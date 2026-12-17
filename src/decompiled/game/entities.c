@@ -1138,9 +1138,9 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 	entity_start = start;
 	entity = entity_record;
 	MatrixSetEulerAngles(entity + 0x30u, EntityStart_angles_BITS(entity_start)[0], EntityStart_angles_BITS(entity_start)[1], EntityStart_angles_BITS(entity_start)[2]);
-	Entity_position(entity)[0] = EntityStart_position(entity_start)[0];
-	Entity_position(entity)[1] = EntityStart_position(entity_start)[1];
-	Entity_position(entity)[2] = EntityStart_position(entity_start)[2];
+	Vector3_x(Entity_position_VA(entity)) = EntityStart_position(entity_start)[0];
+	Vector3_y(Entity_position_VA(entity)) = EntityStart_position(entity_start)[1];
+	Vector3_z(Entity_position_VA(entity)) = EntityStart_position(entity_start)[2];
 	ebp = 0u;
 	t1 = ((uint16_t)(Entity_model(entity) >> 16));
 	Entity_roll_angle(entity) = EntityStart_angles(entity_start)[2];
@@ -1154,16 +1154,16 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 		ObjectStopFade(Entity_model(entity));
 	}
 	spec = Entity_spec(entity);
-	Entity_velocity(entity)[0] = 0.0f;
-	Entity_velocity(entity)[1] = 0.0f;
-	Entity_velocity(entity)[2] = 0.0f;
+	Vector3_x(Entity_velocity_VA(entity)) = 0.0f;
+	Vector3_y(Entity_velocity_VA(entity)) = 0.0f;
+	Vector3_z(Entity_velocity_VA(entity)) = 0.0f;
 	Entity_pitch_speed(entity) = 0.0f;
 	Entity_yaw_speed(entity) = 0.0f;
 	Entity_roll_speed(entity) = 0.0f;
 	Entity_knock_back_count(entity) = ebp;
-	Entity_knock_back(entity)[0] = 0.0f;
-	Entity_knock_back(entity)[1] = 0.0f;
-	Entity_knock_back(entity)[2] = 0.0f;
+	Vector3_x(Entity_knock_back_VA(entity)) = 0.0f;
+	Vector3_y(Entity_knock_back_VA(entity)) = 0.0f;
+	Vector3_z(Entity_knock_back_VA(entity)) = 0.0f;
 	Entity_control_boost(entity) = 0.0f;
 	Entity_control_sideways(entity) = 0.0f;
 	Entity_control_jetpack(entity) = 0.0f;
@@ -1239,26 +1239,26 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 		SceneObjectGetAttachedTransform(Entity_model(entity), MEM32(EntitySpec_target_node(Entity_spec(entity))), frame, target_point, &ignored, &ignored_3);
 		position = entity + 8u;
 		target_offset = entity + 0xC4u;
-		f1 = x87_round(FLOAT_AT(target_point + 4u) - FLOAT_AT(position + 4u));
-		t3 = x87_round(FLOAT_AT(target_point + 8u) - FLOAT_AT(position + 8u));
-		MEMF(target_offset) = (float)x87_round(FLOAT_AT(target_point) - FLOAT_AT(position));
+		f1 = x87_round((double)Vector3_y(target_point) - (double)Vector3_y(position));
+		t3 = x87_round((double)Vector3_z(target_point) - (double)Vector3_z(position));
+		MEMF(target_offset) = (float)x87_round((double)Vector3_x(target_point) - (double)Vector3_x(position));
 		MEMF(target_offset + 4u) = (float)f1;
 		MEMF(target_offset + 8u) = (float)t3;
 	}
 	PairTableAddObject(own_handle, entity);
 	vcSceneObjectSetUser(Entity_model(entity), own_handle);
-	Entity_wanted_direction(entity)[0] = 0.0f;
-	Entity_wanted_direction(entity)[1] = 0.0f;
+	Vector3_x(Entity_wanted_direction_VA(entity)) = 0.0f;
+	Vector3_y(Entity_wanted_direction_VA(entity)) = 0.0f;
 	Entity_pitch_flipped(entity) = ebp;
-	Entity_wanted_direction(entity)[2] = 1.0;
+	Vector3_z(Entity_wanted_direction_VA(entity)) = 1.0;
 	x86_rep_stos32(entity + 0x220u, 0u, 8u);
 	Entity_targeted_time(entity) = ebp;
 	Entity_friendly_reticle(entity) = ebp;
 	Entity_aim_scatter_x(entity) = 0.0f;
 	Entity_aim_scatter_y(entity) = 0.0f;
-	Entity_aim_scatter_point(entity)[0] = 0.0f;
-	Entity_aim_scatter_point(entity)[1] = 0.0f;
-	Entity_aim_scatter_point(entity)[2] = 0.0f;
+	Vector3_x(Entity_aim_scatter_point_VA(entity)) = 0.0f;
+	Vector3_y(Entity_aim_scatter_point_VA(entity)) = 0.0f;
+	Vector3_z(Entity_aim_scatter_point_VA(entity)) = 0.0f;
 	Entity_launch_speed(entity) = 0.0f;
 	Entity_missile_volley(entity) = 1;
 	g_esp = g_esp + 0x24u;
@@ -1281,7 +1281,7 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 	uint32_t aim = 0, eax = 0, ebx = 0, edi = 0, entity = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle_2 = 0, fire = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, knock_back = 0, knock_back_vector = 0, move = 0, move_effects = 0, spec = 0, special_action = 0, speed_minimum = 0, update_interval = 0, velocity = 0;
 	uint32_t stack = 0;
 	float orientation = 0, orientation_2 = 0;
-	double f0 = 0, f1 = 0, launch_speed = 0, t1 = 0, t2 = 0, t3 = 0;
+	double f0 = 0, launch_speed = 0, y = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -1335,11 +1335,11 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 		local->at_0[2] = orientation_2;
 		ebx = frame;
 		velocity = entity + 0x14u;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack));
+		y = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack));
 		t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack));
-		MEMF(velocity) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack));
-		MEMF(velocity + 4u) = (float)f1;
-		MEMF(velocity + 8u) = (float)t2;
+		Vector3_x(velocity) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack));
+		Vector3_y(velocity) = (float)y;
+		Vector3_z(velocity) = (float)t2;
 		eax = EntitySpec_speed_forward(Entity_spec(entity));
 		f0 = FLOAT_AT(eax);
 		Entity_launch_speed(entity) = 0.0f;
@@ -1387,20 +1387,20 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 	eax = Entity_knock_back_count(entity);
 	if (eax <= edi)
 	{
-		Entity_knock_back(entity)[0] = 0.0f;
-		Entity_knock_back(entity)[1] = 0.0f;
-		Entity_knock_back(entity)[2] = 0.0f;
+		Vector3_x(Entity_knock_back_VA(entity)) = 0.0f;
+		Vector3_y(Entity_knock_back_VA(entity)) = 0.0f;
+		Vector3_z(Entity_knock_back_VA(entity)) = 0.0f;
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
 	Entity_knock_back_count(entity) = eax - 1u;
 	knock_back = entity + 0x78u;
 	knock_back_vector = knock_back;
-	f1 = x87_round(FLOAT_AT(knock_back_vector + 4u) * x87_float(0x3F000000u));
-	t3 = x87_round(FLOAT_AT(knock_back_vector + 8u) * x87_float(0x3F000000u));
-	MEMF(knock_back) = (float)x87_round(FLOAT_AT(knock_back_vector) * x87_float(0x3F000000u));
-	MEMF(knock_back + 4u) = (float)f1;
-	MEMF(knock_back + 8u) = (float)t3;
+	y = x87_round((double)Vector3_y(knock_back_vector) * x87_float(0x3F000000u));
+	t3 = x87_round((double)Vector3_z(knock_back_vector) * x87_float(0x3F000000u));
+	Vector3_x(knock_back) = (float)x87_round((double)Vector3_x(knock_back_vector) * x87_float(0x3F000000u));
+	Vector3_y(knock_back) = (float)y;
+	Vector3_z(knock_back) = (float)t3;
 	g_esp = g_esp + 0x30u;
 	return knock_back;
 }
@@ -1420,12 +1420,12 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 {
 	EntityTakeDamage_Locals *local = NULL;
 	uint8_t flags = 0, mask = 0;
-	uint32_t attacker = 0, attacker_object = 0, cheat_on = 0, controller = 0, damage_data = 0, damage_data_2 = 0, damage_kind_index = 0, death_motions = 0, death_stage = 0, direction = 0, direction_2 = 0, direction_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, effect = 0, effect_handle = 0, effect_slot = 0, entity_2 = 0, entity_3 = 0, entity_death_record = 0, entity_type = 0, frame = 0, game_mode = 0, hit_trigger = 0, hit_trigger_slot = 0, hostile = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, knock_back = 0, knock_back_2 = 0, knock_back_vector = 0, next_stage = 0, own_handle = 0, pad = 0, pad_2 = 0, player = 0, player_handle = 0, player_handle_3 = 0, position = 0, position_2 = 0, side = 0, spec = 0, spec_2 = 0, stat_entry = 0, stat_value = 0, triggers_left = 0;
+	uint32_t attacker = 0, attacker_object = 0, cheat_on = 0, controller = 0, damage_data = 0, damage_data_2 = 0, damage_kind_index = 0, death_motions = 0, death_stage = 0, direction = 0, direction_2 = 0, direction_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, effect = 0, effect_handle = 0, effect_slot = 0, entity_2 = 0, entity_3 = 0, entity_death_record = 0, entity_type = 0, frame = 0, game_mode = 0, hit_trigger = 0, hit_trigger_slot = 0, hostile = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, knock_back = 0, knock_back_2 = 0, knock_back_vector = 0, next_stage = 0, own_handle = 0, pad = 0, pad_2 = 0, player = 0, player_handle = 0, player_handle_3 = 0, position = 0, side = 0, spec = 0, spec_2 = 0, stat_entry = 0, stat_value = 0, triggers_left = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t death_motions_2 = 0, stack_44 = 0, stack_48 = 0, stack_4C = 0, stack_60 = 0, stack_64 = 0, player_index = 0, damage_2 = 0, entity_4 = 0, handle_2 = 0;
 	float stack = 0, stack_34 = 0, stack_3C = 0, stack_40 = 0;
 	uint32_t t1 = 0, t9 = 0, jump_target = 0;
 	float orientation = 0;
-	double f0 = 0, f1 = 0, random_unit = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
+	double f0 = 0, f1 = 0, random_unit = 0, y = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
@@ -1558,22 +1558,22 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					position = entity_2 + 8u;
 					stack_34 = (float)-FLOAT_AT(EntitySpec_radius(spec_2));
 					ebx = frame;
-					position_2 = position;
+					vector3_2 = position;
 					eax = frame + 0xCu;
 					t3 = x87_round(FLOAT_AT(ebx + 8u) * stack_34);
-					t4 = x87_round(x87_round(FLOAT_AT(ebx) * stack_34) + FLOAT_AT(position_2));
-					t5 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_34) + FLOAT_AT(position_2 + 4u));
-					MEMF(eax + 8u) = (float)x87_round(t3 + FLOAT_AT(position_2 + 8u));
+					t4 = x87_round(x87_round(FLOAT_AT(ebx) * stack_34) + (double)Vector3_x(vector3_2));
+					t5 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_34) + (double)Vector3_y(vector3_2));
+					MEMF(eax + 8u) = (float)x87_round(t3 + (double)Vector3_z(vector3_2));
 					MEMF(eax) = (float)t4;
 					MEMF(eax + 4u) = (float)t5;
 					stack = (float)FLOAT_AT(EntitySpec_radius(Entity_spec(entity_2)));
 					ebx = frame;
-					position_2 = position;
+					vector3_2 = position;
 					eax = frame + 0x18u;
 					t6 = x87_round(FLOAT_AT(ebx + 8u) * stack);
-					t7 = x87_round(x87_round(FLOAT_AT(ebx) * stack) + FLOAT_AT(position_2));
-					t8 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack) + FLOAT_AT(position_2 + 4u));
-					MEMF(eax + 8u) = (float)x87_round(t6 + FLOAT_AT(position_2 + 8u));
+					t7 = x87_round(x87_round(FLOAT_AT(ebx) * stack) + (double)Vector3_x(vector3_2));
+					t8 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack) + (double)Vector3_y(vector3_2));
+					MEMF(eax + 8u) = (float)x87_round(t6 + (double)Vector3_z(vector3_2));
 					MEMF(eax) = (float)t7;
 					MEMF(eax + 4u) = (float)t8;
 					i = 0u;
@@ -1979,11 +1979,11 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					MEMF(direction + 8u) = (float)t10;
 					direction_2 = direction_3;
 					knock_back = entity_2 + 0x78u;
-					f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x469C4000u));
+					y = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x469C4000u));
 					t11 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(0x469C4000u));
-					MEMF(knock_back) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(0x469C4000u));
-					MEMF(knock_back + 4u) = (float)f1;
-					MEMF(knock_back + 8u) = (float)t11;
+					Vector3_x(knock_back) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(0x469C4000u));
+					Vector3_y(knock_back) = (float)y;
+					Vector3_z(knock_back) = (float)t11;
 					eax = stack_44;
 					Entity_knock_back_count(entity_2) = ebp;
 					g_esp = g_esp + 0x24u;
@@ -2001,12 +2001,12 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					MEMF(direction + 8u) = (float)t12;
 					knock_back_2 = entity_2 + 0x78u;
 					direction_2 = direction_3;
-					knock_back = knock_back_2;
-					f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x4708B800u));
+					vector3 = knock_back_2;
+					y = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x4708B800u));
 					t13 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(0x4708B800u));
-					MEMF(knock_back) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(0x4708B800u));
-					MEMF(knock_back + 4u) = (float)f1;
-					MEMF(knock_back + 8u) = (float)t13;
+					Vector3_x(vector3) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(0x4708B800u));
+					Vector3_y(vector3) = (float)y;
+					Vector3_z(vector3) = (float)t13;
 					eax = stack_44;
 					Entity_knock_back_count(entity_2) = ebp;
 					g_esp = g_esp + 0x24u;
@@ -2016,11 +2016,11 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 				case 0x01B0ABu:
 					direction_2 = direction_3;
 					knock_back = entity_2 + 0x78u;
-					f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x46C35000u));
+					y = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x46C35000u));
 					t14 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(0x46C35000u));
-					MEMF(knock_back) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(0x46C35000u));
-					MEMF(knock_back + 4u) = (float)f1;
-					MEMF(knock_back + 8u) = (float)t14;
+					Vector3_x(knock_back) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(0x46C35000u));
+					Vector3_y(knock_back) = (float)y;
+					Vector3_z(knock_back) = (float)t14;
 					eax = stack_44;
 					Entity_knock_back_count(entity_2) = 2;
 					g_esp = g_esp + 0x24u;
@@ -2030,11 +2030,11 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 				case 0x01B0F7u:
 					direction_2 = direction_3;
 					knock_back = entity_2 + 0x78u;
-					f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x447A0000u));
+					y = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x447A0000u));
 					t15 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(0x447A0000u));
-					MEMF(knock_back) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(0x447A0000u));
-					MEMF(knock_back + 4u) = (float)f1;
-					MEMF(knock_back + 8u) = (float)t15;
+					Vector3_x(knock_back) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(0x447A0000u));
+					Vector3_y(knock_back) = (float)y;
+					Vector3_z(knock_back) = (float)t15;
 					eax = stack_44;
 					Entity_knock_back_count(entity_2) = 1;
 					g_esp = g_esp + 0x24u;
@@ -2045,11 +2045,11 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					ecx = entity_2 + 0x78u;
 					direction_2 = direction_3;
 					knock_back_vector = ecx;
-					f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x469C4000u));
+					y = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x469C4000u));
 					t16 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(0x469C4000u));
-					MEMF(knock_back_vector) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(0x469C4000u));
-					MEMF(knock_back_vector + 4u) = (float)f1;
-					MEMF(knock_back_vector + 8u) = (float)t16;
+					Vector3_x(knock_back_vector) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(0x469C4000u));
+					Vector3_y(knock_back_vector) = (float)y;
+					Vector3_z(knock_back_vector) = (float)t16;
 					Entity_knock_back_count(entity_2) = 3;
 					break;
 				case 0x01B183u:
@@ -2171,9 +2171,9 @@ uint32_t AIAlertNearPoint(uint32_t sender, uint32_t source_handle, uint32_t posi
 					source_position = source_object_2 + 8u;
 					enemy_position = enemy_position_2;
 					eax = frame + 0x1Cu;
-					f1 = x87_round(FLOAT_AT(source_position + 4u) - FLOAT_AT(enemy_position + 4u));
-					t2 = x87_round(FLOAT_AT(source_position + 8u) - FLOAT_AT(enemy_position + 8u));
-					MEMF(eax) = (float)x87_round(FLOAT_AT(source_position) - FLOAT_AT(enemy_position));
+					f1 = x87_round(FLOAT_AT(source_position + 4u) - (double)Vector3_y(enemy_position));
+					t2 = x87_round(FLOAT_AT(source_position + 8u) - (double)Vector3_z(enemy_position));
+					MEMF(eax) = (float)x87_round(FLOAT_AT(source_position) - (double)Vector3_x(enemy_position));
 					MEMF(eax + 4u) = (float)f1;
 					MEMF(eax + 8u) = (float)t2;
 					distance_squared_bits = float_to_bits(distance_squared_bits_2);
@@ -2241,10 +2241,10 @@ void EntityHitSceneObject(uint32_t object_handle, uint32_t position_x, uint32_t 
 	EntityHitSceneObject_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint8_t mask = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, hit_hostile = 0, hit_point_y_2 = 0, hostile = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, impact_strength_bits = 0, knock_back = 0, knock_back_2 = 0, knock_back_limit = 0, player = 0, player_handle = 0, player_handle_3 = 0, scene_object = 0, scene_object_2 = 0, scene_object_user = 0, spec = 0, user = 0, user_handle = 0, user_object = 0, velocity_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, hit_hostile = 0, hit_point_y_2 = 0, hostile = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, impact_strength_bits = 0, knock_back = 0, knock_back_limit = 0, player = 0, player_handle = 0, player_handle_3 = 0, scene_object = 0, scene_object_2 = 0, scene_object_user = 0, spec = 0, user = 0, user_handle = 0, user_object = 0, vector3 = 0, velocity_2 = 0;
 	uint32_t user_handle_2 = 0, stack_6C = 0, stack_74 = 0, index = 0;
 	float stack = 0, stack_50 = 0, stack_54 = 0, stack_58 = 0, stack_60 = 0, stack_64 = 0, stack_68 = 0, stack_70 = 0;
-	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
+	double f0 = 0, f1 = 0, ignored64 = 0, y = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xB4u;
 	frame = g_esp;
@@ -2405,18 +2405,18 @@ void EntityHitSceneObject(uint32_t object_handle, uint32_t position_x, uint32_t 
 	}
 	if (stack_64 > 75.0 && (uint32_t)Entity_knock_back_count(entity_2) == 0u)
 	{
-		knock_back_2 = entity_2 + 0x78u;
+		knock_back = entity_2 + 0x78u;
 		stack = (float)x87_round(x87_round(stack_64 * 2.5e+03) * -1.0);
 		ebx = frame + 0xCu;
-		knock_back = knock_back_2;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) * stack);
+		vector3 = knock_back;
+		y = x87_round(FLOAT_AT(ebx + 4u) * stack);
 		t2 = x87_round(FLOAT_AT(ebx + 8u) * stack);
-		MEMF(knock_back) = (float)x87_round(FLOAT_AT(ebx) * stack);
-		MEMF(knock_back + 4u) = (float)f1;
-		MEMF(knock_back + 8u) = (float)t2;
+		Vector3_x(vector3) = (float)x87_round(FLOAT_AT(ebx) * stack);
+		Vector3_y(vector3) = (float)y;
+		Vector3_z(vector3) = (float)t2;
 		knock_back_limit = EntitySpec_knock_back_limit(Entity_spec(entity_2));
-		Vector3Clamp(knock_back_limit, knock_back_2, float_to_bits((float)-FLOAT_AT(knock_back_limit)), MEM32(knock_back_limit));
-		Entity_knock_back(entity_2)[1] = 0.0f;
+		Vector3Clamp(knock_back_limit, knock_back, float_to_bits((float)-FLOAT_AT(knock_back_limit)), MEM32(knock_back_limit));
+		Vector3_y(Entity_knock_back_VA(entity_2)) = 0.0f;
 		Entity_knock_back_count(entity_2) = 3;
 		ebx = 0x8000u;
 	}
@@ -2537,11 +2537,11 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 {
 	EntityUpdateDustAndSplash_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, effect_handle = 0, effect_kind = 0, entity_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, moving_fast = 0, moving_vertically = 0, random_number = 0, spec = 0, splash_count = 0, terrain = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, velocity = 0, velocity_2 = 0, water_object = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, effect_handle = 0, effect_kind = 0, entity_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, moving_fast = 0, moving_vertically = 0, random_number = 0, spec = 0, splash_count = 0, terrain = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vector3 = 0, velocity = 0, water_object = 0;
 	uint32_t kind_2 = 0;
 	float stack_BC = 0, stack_C0 = 0;
 	uint32_t t1 = 0, t5 = 0;
-	float orientation = 0, orientation_2 = 0, orientation_3 = 0, position = 0, position_5 = 0;
+	float orientation = 0, orientation_2 = 0, orientation_3 = 0, y = 0, z = 0;
 	double f0 = 0, height = 0, length = 0, random_spread = 0, t2 = 0, t3 = 0, t4 = 0, t6 = 0;
 
 	g_esp = g_esp - 0xB8u;
@@ -2598,27 +2598,27 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 	local->at_64[1] = orientation;
 	local->at_64[2] = orientation_2;
 	local->at_C.u = velocity;
-	ebx = local->at_C.u;
+	vector3 = local->at_C.u;
 	ecx = frame + 0x64u;
-	local->at_C.f = (float)fabs((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-	velocity_2 = velocity;
+	local->at_C.f = (float)fabs((float)x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(ecx)))));
+	vector3 = velocity;
 	ecx = frame + 0x4Cu;
-	local->at_38[1].f = (float)x87_round(x87_round(FLOAT_AT(velocity_2 + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(velocity_2 + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(velocity_2) * FLOAT_AT(ecx))));
+	local->at_38[1].f = (float)x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(ecx))));
 	stack_BC = (float)fabs(x87_float(local->at_38[1].u));
 	local->at_38[1].u = frame + 0x58u;
-	velocity_2 = velocity;
+	vector3 = velocity;
 	ecx = local->at_38[1].u;
-	local->at_38[0].f = (float)x87_round(x87_round(FLOAT_AT(velocity_2 + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(velocity_2 + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(velocity_2) * FLOAT_AT(ecx))));
+	local->at_38[0].f = (float)x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(ecx))));
 	spec = Entity_spec(entity_2);
 	f0 = fabs(x87_float(local->at_38[0].u));
 	if (x87_round(FLOAT_AT(EntitySpec_speed_forward(spec)) * 0.9f) < x87_float(local->at_C.u) || x87_round(FLOAT_AT(EntitySpec_speed_sideways(spec)) * 0.9f) < stack_BC)
 		local->at_34 = 1u;
 	if (f0 > 5.0)
 		moving_vertically = 1u;
-	f0 = x87_round(FLOAT_AT(velocity) * 0.5);
+	f0 = x87_round((double)Vector3_x(velocity) * 0.5);
 	local->at_20 = 0u;
 	local->at_1C = (float)f0;
-	local->at_24 = (float)x87_round((double)Entity_velocity(entity_2)[2] * 0.5);
+	local->at_24 = (float)x87_round((double)Vector3_z(Entity_velocity_VA(entity_2)) * 0.5);
 	VectorNormalize(frame + 0x1Cu, &ignored, &length);
 	local->at_38[0].f = (float)length;
 	OrthonormalBasisBuildFromDirection(frame + 0x70u, frame + 0x1Cu, &ignored, &ignored_2);
@@ -2627,11 +2627,11 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 	if (effect_kind == 0u)
 		f0 = x87_round(f0 * 0.5);
 	stack_C0 = (float)f0;
-	position = Entity_position(entity_2)[1];
-	position_5 = Entity_position(entity_2)[2];
-	local->at_10[0] = Entity_position(entity_2)[0];
-	local->at_10[1] = position;
-	local->at_10[2] = position_5;
+	y = Vector3_y(Entity_position_VA(entity_2));
+	z = Vector3_z(Entity_position_VA(entity_2));
+	local->at_10[0] = Vector3_x(Entity_position_VA(entity_2));
+	local->at_10[1] = y;
+	local->at_10[2] = z;
 	terrain = LevelTerrainGetObject();
 	TerrainGetHeightAtPoint(terrain, frame + 0x10u, 0u, &ignored, &effect_kind, &entity_2, &height);
 	local->at_10[1] = (float)height;
@@ -3511,9 +3511,9 @@ uint32_t IsPointInViewCone(uint32_t entity, uint32_t point)
 	vector3 = point;
 	position = entity_2 + 8u;
 	eax = frame;
-	f1 = x87_round((double)Vector3_y(vector3) - FLOAT_AT(position + 4u));
-	t1 = x87_round((double)Vector3_z(vector3) - FLOAT_AT(position + 8u));
-	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - FLOAT_AT(position));
+	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(position));
+	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(position));
+	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(position));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	VectorNormalize(frame, &ignored, &ignored64);
@@ -3574,14 +3574,14 @@ void EntityDropTargetOutOfRange(uint32_t tracker)
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	local->at_0[0] = Entity_position(entity)[0];
-	local->at_0[1] = Entity_position(entity)[1];
-	local->at_0[2] = Entity_position(entity)[2];
+	local->at_0[0] = Vector3_x(Entity_position_VA(entity));
+	local->at_0[1] = Vector3_y(Entity_position_VA(entity));
+	local->at_0[2] = Vector3_z(Entity_position_VA(entity));
 	position = entity_2 + 8u;
 	ecx = frame;
-	f0 = x87_round(FLOAT_AT(position) - FLOAT_AT(ecx));
-	f1 = x87_round(FLOAT_AT(position + 4u) - FLOAT_AT(ecx + 4u));
-	f2 = x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(ecx + 8u));
+	f0 = x87_round((double)Vector3_x(position) - FLOAT_AT(ecx));
+	f1 = x87_round((double)Vector3_y(position) - FLOAT_AT(ecx + 4u));
+	f2 = x87_round((double)Vector3_z(position) - FLOAT_AT(ecx + 8u));
 	stack = (float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
 	launcher_spec = Entity_launcher_spec(entity_2);
 	if (launcher_spec == ebp)
@@ -3647,9 +3647,9 @@ uint32_t EntityIsTargetInViewCone(uint32_t entity, uint32_t target)
 	target_position = target + 8u;
 	position = entity_2 + 8u;
 	eax = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(target_position + 4u) - FLOAT_AT(position + 4u));
-	t1 = x87_round(FLOAT_AT(target_position + 8u) - FLOAT_AT(position + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(target_position) - FLOAT_AT(position));
+	f1 = x87_round((double)Vector3_y(target_position) - (double)Vector3_y(position));
+	t1 = x87_round((double)Vector3_z(target_position) - (double)Vector3_z(position));
+	MEMF(eax) = (float)x87_round((double)Vector3_x(target_position) - (double)Vector3_x(position));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
@@ -3793,7 +3793,7 @@ uint32_t EntityAcquireTarget(uint32_t player, uint32_t entity_record)
 {
 	EntityAcquireTarget_Locals *local = NULL;
 	bool L_02B0A1 = false;
-	uint32_t best_handle = 0, camera = 0, camera_3 = 0, candidate = 0, candidate_handle = 0, candidate_handle_2 = 0, candidate_position = 0, candidate_x = 0, candidate_y = 0, cost = 0, demo_active = 0, eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, frame = 0, has_target = 0, ignored = 0, ignored_2 = 0, in_view = 0, level_on = 0, list_count = 0, list_count_2 = 0, list_count_3 = 0, list_index = 0, lock_count = 0, object = 0, screen_x = 0, screen_y = 0, viewport_height = 0, viewport_size_squared = 0, viewport_width = 0, viewport_width_2 = 0, visible = 0, world_point = 0;
+	uint32_t best_handle = 0, camera = 0, camera_3 = 0, candidate = 0, candidate_handle = 0, candidate_handle_2 = 0, candidate_position = 0, candidate_x = 0, candidate_y = 0, cost = 0, demo_active = 0, eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, frame = 0, has_target = 0, ignored = 0, ignored_2 = 0, in_view = 0, level_on = 0, list_count = 0, list_count_2 = 0, list_count_3 = 0, list_index = 0, lock_count = 0, object = 0, screen_x = 0, screen_y = 0, vector3 = 0, viewport_height = 0, viewport_size_squared = 0, viewport_width = 0, viewport_width_2 = 0, visible = 0, world_point = 0;
 	double dot = 0, f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x4Cu;
@@ -3930,12 +3930,12 @@ uint32_t EntityAcquireTarget(uint32_t player, uint32_t entity_record)
 				local->at_24[1] = candidate_position;
 				local->at_24[2] = entity + 8u;
 				local->at_24[0] = frame + 0x34u;
-				ebx = local->at_24[2];
+				vector3 = local->at_24[2];
 				ecx = local->at_24[1];
 				eax = local->at_24[0];
-				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-				t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+				f1 = x87_round((double)Vector3_y(vector3) - FLOAT_AT(ecx + 4u));
+				t2 = x87_round((double)Vector3_z(vector3) - FLOAT_AT(ecx + 8u));
+				MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t2;
 				local->at_24[2] = frame + 0x34u;
@@ -5141,9 +5141,9 @@ void EntityGetForward(uint32_t out, uint32_t object)
 		Vector3_y(vector3) = 0.0f;
 		Vector3_z(vector3) = 0.0f;
 		EntityComputeForward(entity);
-		Vector3_x(vector3) = Entity_forward(entity)[0];
-		Vector3_y(vector3) = Entity_forward(entity)[1];
-		Vector3_z(vector3) = Entity_forward(entity)[2];
+		Vector3_x(vector3) = Vector3_x(Entity_forward_VA(entity));
+		Vector3_y(vector3) = Vector3_y(Entity_forward_VA(entity));
+		Vector3_z(vector3) = Vector3_z(Entity_forward_VA(entity));
 	}
 }
 
@@ -5308,22 +5308,22 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 	VeritechGuardianCanPutDown_Locals *local = NULL;
 	uint32_t carry = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, embedded_child_index = 0, frame = 0, hit = 0, ignored = 0, ignored_2 = 0, level_flags = 0, model = 0, scene_object = 0, water_handle = 0;
-	float velocity = 0, veritech_put_down_ray_length = 0;
+	float veritech_put_down_ray_length = 0, z = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (VeritechGuardianCanPutDown_Locals *)XBOX_PTR(frame);
-	velocity = Entity_velocity(veritech)[2];
-	local->at_0 = Entity_velocity(veritech)[0];
+	z = Vector3_z(Entity_velocity_VA(veritech));
+	local->at_0 = Vector3_x(Entity_velocity_VA(veritech));
 	local->at_C[0] = 0u;
 	local->at_C[1] = 0x40600000u;
 	local->at_C[2] = 0u;
-	local->at_8 = velocity;
+	local->at_8 = z;
 	local->at_4 = 0u;
 	ebx = frame;
 	ecx = frame;
-	if (x87_round(125.0 * 125.0) < (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) || 5e+01 < fabs((double)Entity_velocity(veritech)[1]))
+	if (x87_round(125.0 * 125.0) < (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) || 5e+01 < fabs((double)Vector3_y(Entity_velocity_VA(veritech))))
 	{
 		g_esp = g_esp + 0x84u;
 		return 0u;
@@ -6127,7 +6127,7 @@ void VeritechCreateModel(uint32_t entity_handle, uint32_t entity)
 	uint32_t ebx = 0, frame = 0, model = 0, model_constants = 0, shadow = 0, terrain = 0, veritech_model = 0, voice_bank = 0;
 	uint32_t model_3 = 0;
 	uint32_t jump_target = 0;
-	float position = 0, position_3 = 0;
+	float y = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -6211,11 +6211,11 @@ void VeritechCreateModel(uint32_t entity_handle, uint32_t entity)
 		}
 	}
 	model = vcObjectClone(VeritechModel_model(Veritech_model_constants(entity)));
-	position = Entity_position(entity)[1];
-	local->at_0[0] = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
-	local->at_0[1] = position;
-	local->at_0[2] = position_3;
+	y = Vector3_y(Entity_position_VA(entity));
+	local->at_0[0] = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
+	local->at_0[1] = y;
+	local->at_0[2] = z;
 	model_constants = Veritech_model_constants(entity);
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round((double)local->at_0[1] - FLOAT_AT(EntitySpec_radius(VeritechModel_battloid_spec_VA(model_constants))));
@@ -6322,7 +6322,7 @@ void VeritechBattloidLeave(uint32_t entity)
 void VeritechBattloidChangeMode(uint32_t entity, uint32_t entry, uint32_t data)
 {
 	uint32_t data_2 = 0, edx = 0, flags = 0, flags_2 = 0, flags_3 = 0, mode_after_pack = 0, object_handle = 0, sound_list = 0;
-	uint32_t position = 0;
+	uint32_t vector3 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	data_2 = data;
@@ -6345,9 +6345,9 @@ void VeritechBattloidChangeMode(uint32_t entity, uint32_t entry, uint32_t data)
 		GameObjectEntry_next_state(entry) = 5;
 		GameObjectEntry_flags(entry) = flags;
 		sound_list = Veritech_model_constants(entity) + 0x15FCu;
-		position = entity + 8u;
+		vector3 = entity + 8u;
 		object_handle = vcObjectListGetNext(sound_list);
-		vcSoundPlayAtPoint(object_handle, position);
+		vcSoundPlayAtPoint(object_handle, vector3);
 		return;
 	}
 	t2 = edx;
@@ -6358,9 +6358,9 @@ void VeritechBattloidChangeMode(uint32_t entity, uint32_t entry, uint32_t data)
 		GameObjectEntry_next_state(entry) = 4;
 		GameObjectEntry_flags(entry) = flags;
 		sound_list = Veritech_model_constants(entity) + 0x14DCu;
-		position = entity + 8u;
+		vector3 = entity + 8u;
 		object_handle = vcObjectListGetNext(sound_list);
-		vcSoundPlayAtPoint(object_handle, position);
+		vcSoundPlayAtPoint(object_handle, vector3);
 		return;
 	}
 	if (edx != 1u)
@@ -6544,7 +6544,7 @@ void VeritechGuardianLeave(uint32_t entity)
 void VeritechGuardianChangeMode(uint32_t entity, uint32_t entry, uint32_t data)
 {
 	uint32_t eax = 0, object_handle = 0;
-	uint32_t position = 0;
+	uint32_t vector3 = 0;
 	uint32_t t1 = 0;
 
 	if ((((uint8_t)Entity_flags(entity)) & 0x40u) != 0u || Entity_carried(entity) != 0u || (double)Entity_hit_points(entity) <= 0.0f)
@@ -6555,17 +6555,17 @@ void VeritechGuardianChangeMode(uint32_t entity, uint32_t entry, uint32_t data)
 	{
 		GameObjectEntry_next_state(entry) = 6;
 		GameObjectEntry_flags(entry) |= 1u;
-		position = entity + 8u;
+		vector3 = entity + 8u;
 		object_handle = vcObjectListGetNext(Veritech_model_constants(entity) + 0x14DCu);
-		vcSoundPlayAtPoint(object_handle, position);
+		vcSoundPlayAtPoint(object_handle, vector3);
 	}
 	else if (eax == 2u)
 	{
 		GameObjectEntry_next_state(entry) = 7;
 		GameObjectEntry_flags(entry) |= 1u;
-		position = entity + 8u;
+		vector3 = entity + 8u;
 		object_handle = vcObjectListGetNext(Veritech_model_constants(entity) + 0x14DCu);
-		vcSoundPlayAtPoint(object_handle, position);
+		vcSoundPlayAtPoint(object_handle, vector3);
 		return;
 	}
 }
@@ -6597,7 +6597,7 @@ void VeritechFighterLeave(uint32_t entity)
 void VeritechFighterChangeMode(uint32_t entry, uint32_t entity, uint32_t data)
 {
 	uint32_t eax = 0, flags = 0, object_handle = 0;
-	uint32_t position = 0;
+	uint32_t vector3 = 0;
 	uint32_t t1 = 0;
 
 	if ((double)Entity_hit_points(entity) <= 0.0f)
@@ -6608,9 +6608,9 @@ void VeritechFighterChangeMode(uint32_t entry, uint32_t entity, uint32_t data)
 	{
 		GameObjectEntry_flags(entry) |= 1u;
 		GameObjectEntry_next_state(entry) = 8;
-		position = entity + 8u;
+		vector3 = entity + 8u;
 		object_handle = vcObjectListGetNext(Veritech_model_constants(entity) + 0x14DCu);
-		vcSoundPlayAtPoint(object_handle, position);
+		vcSoundPlayAtPoint(object_handle, vector3);
 		return;
 	}
 	if (eax != 1u)
@@ -6618,9 +6618,9 @@ void VeritechFighterChangeMode(uint32_t entry, uint32_t entity, uint32_t data)
 	flags = GameObjectEntry_flags(entry) | 1u;
 	GameObjectEntry_next_state(entry) = 9;
 	GameObjectEntry_flags(entry) = flags;
-	position = entity + 8u;
+	vector3 = entity + 8u;
 	object_handle = vcObjectListGetNext(Veritech_model_constants(entity) + 0x15FCu);
-	vcSoundPlayAtPoint(object_handle, position);
+	vcSoundPlayAtPoint(object_handle, vector3);
 }
 
 typedef volatile struct
@@ -8236,9 +8236,9 @@ uint32_t VeritechAskVictory(uint32_t ecx, uint32_t entity_handle)
 	eax = 0u;
 	if (veritech_2 != 0u)
 	{
-		Entity_velocity(veritech_2)[0] = 0.0f;
-		Entity_velocity(veritech_2)[1] = 0.0f;
-		Entity_velocity(veritech_2)[2] = 0.0f;
+		Vector3_x(Entity_velocity_VA(veritech_2)) = 0.0f;
+		Vector3_y(Entity_velocity_VA(veritech_2)) = 0.0f;
+		Vector3_z(Entity_velocity_VA(veritech_2)) = 0.0f;
 		Entity_pitch_speed(veritech_2) = 0.0f;
 		Entity_yaw_speed(veritech_2) = 0.0f;
 		Entity_roll_speed(veritech_2) = 0.0f;
@@ -8256,7 +8256,7 @@ typedef volatile struct
 	union { uint32_t u; float f; } at_8[3];
 	uint32_t at_14[3];
 	uint32_t at_20[3];
-	uint32_t position;    /* into Veritech, at 0x8 */
+	uint32_t position;    /* Vector3 * */
 	uint32_t at_30[2];
 	uint8_t gap_38[68];
 	uint32_t at_7C;
@@ -8272,7 +8272,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 {
 	VeritechBattloidAim_Locals *local = NULL;
 	uint8_t flags_low = 0;
-	uint32_t aim_y = 0, aim_z = 0, eax = 0, ebx = 0, entity_handle = 0, entity_handle_3 = 0, forward_y = 0, forward_z = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile = 0, missile_target = 0, missile_y = 0, missile_z = 0, orientation = 0, position = 0, position_2 = 0, speed = 0, vc_multi_sub_object = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0, within_angle = 0;
+	uint32_t aim_y = 0, aim_z = 0, eax = 0, ebx = 0, entity_handle = 0, entity_handle_3 = 0, forward_y = 0, forward_z = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile = 0, missile_target = 0, missile_y = 0, missile_z = 0, orientation = 0, position = 0, position_3 = 0, speed = 0, vc_multi_sub_object = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0, within_angle = 0;
 	float stack_9C = 0;
 	float orientation_2 = 0, orientation_3 = 0;
 	double f1 = 0, t1 = 0;
@@ -8376,17 +8376,17 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 				g_esp = g_esp + 0x98u;
 				return eax;
 			}
-			position_2 = veritech_3 + 8u;
+			position_3 = veritech_3 + 8u;
 			stack_9C = (float)FLOAT_AT(VeritechMode_waist_heading_max(Veritech_mode_record(veritech_3)));
-			local->position = position_2;
+			local->position = position_3;
 			local->at_30[1] = frame + 0x14u;
 			local->at_30[0] = frame + 0x38u;
 			ebx = local->at_30[1];
 			position = local->position;
 			eax = local->at_30[0];
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(position + 4u));
-			t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(position + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(position));
+			f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Vector3_y(position));
+			t1 = x87_round(FLOAT_AT(ebx + 8u) - (double)Vector3_z(position));
+			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Vector3_x(position));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
 			orientation = veritech_3 + 0x30u;
@@ -8404,7 +8404,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 			local->at_8[0].u = local->at_7C;
 			local->at_8[1].u = forward_y;
 			local->at_8[2].u = forward_z;
-			VectorScaleAdd(frame + 0x14u, position_2, frame + 8u, 0x447A0000u);
+			VectorScaleAdd(frame + 0x14u, position_3, frame + 8u, 0x447A0000u);
 		}
 		else if (missile_target == 0u && (((uint8_t)AimNode_flags(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0))) & 1u) != 0u)
 		{
@@ -8576,9 +8576,9 @@ void EntityAimNodeAtTarget(uint32_t entity_handle)
 		position = veritech_3 + 8u;
 		eax = frame;
 		t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x447A0000u));
-		t2 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(0x447A0000u)) + FLOAT_AT(position));
-		t3 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x447A0000u)) + FLOAT_AT(position + 4u));
-		MEMF(eax + 8u) = (float)x87_round(t1 + FLOAT_AT(position + 8u));
+		t2 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(0x447A0000u)) + (double)Vector3_x(position));
+		t3 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x447A0000u)) + (double)Vector3_y(position));
+		MEMF(eax + 8u) = (float)x87_round(t1 + (double)Vector3_z(position));
 		MEMF(eax) = (float)t2;
 		MEMF(eax + 4u) = (float)t3;
 		ObjectSetNodePosition(Entity_model(veritech_3), 0u, frame);
@@ -8599,9 +8599,9 @@ void EntityAimNodeAtTarget(uint32_t entity_handle)
 		position = veritech_3 + 8u;
 		eax = frame;
 		t4 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x447A0000u));
-		t5 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(0x447A0000u)) + FLOAT_AT(position));
-		t6 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x447A0000u)) + FLOAT_AT(position + 4u));
-		MEMF(eax + 8u) = (float)x87_round(t4 + FLOAT_AT(position + 8u));
+		t5 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(0x447A0000u)) + (double)Vector3_x(position));
+		t6 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x447A0000u)) + (double)Vector3_y(position));
+		MEMF(eax + 8u) = (float)x87_round(t4 + (double)Vector3_z(position));
 		MEMF(eax) = (float)t5;
 		MEMF(eax + 4u) = (float)t6;
 		Veritech_sniper_turn_step(veritech_3) = 0.0f;
@@ -9018,7 +9018,7 @@ typedef volatile struct
 uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t use_model)
 {
 	VeritechFindMissile_Locals *local = NULL;
-	uint32_t best_distance = 0, best_distance_2 = 0, camera = 0, candidate = 0, candidate_handle = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, family_count = 0, family_list = 0, frame = 0, ignored = 0, ignored_2 = 0, index = 0, missile_search_range = 0, mode_record = 0, model = 0, player = 0, player_handle = 0, player_handle_2 = 0, vc_multi_sub_object = 0, veritech = 0;
+	uint32_t best_distance = 0, best_distance_2 = 0, camera = 0, candidate = 0, candidate_handle = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, family_count = 0, family_list = 0, frame = 0, ignored = 0, ignored_2 = 0, index = 0, missile_search_range = 0, mode_record = 0, model = 0, player = 0, player_handle = 0, player_handle_2 = 0, vc_multi_sub_object = 0, vector3 = 0, veritech = 0;
 	uint32_t player_handle_4 = 0, entity_2 = 0, entity_handle_2 = 0;
 	float stack_1FFFF8 = 0;
 	float rotation = 0;
@@ -9137,11 +9137,11 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 						local->at_74 = veritech + 8u;
 						local->at_48[2] = frame + 0x60u;
 						ebx = local->at_88[1];
-						ecx = local->at_74;
+						vector3 = local->at_74;
 						eax = local->at_48[2];
-						f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-						t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+						f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Vector3_y(vector3));
+						t1 = x87_round(FLOAT_AT(ebx + 8u) - (double)Vector3_z(vector3));
+						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Vector3_x(vector3));
 						MEMF(eax + 4u) = (float)f1;
 						MEMF(eax + 8u) = (float)t1;
 						local->at_88[1] = frame + 0x60u;
@@ -9399,7 +9399,7 @@ uint32_t VeritechUpdate(uint32_t entry, uint32_t entity, uint32_t arg2)
 		{
 			velocity = veritech + 0x14u;
 			trail_effect_handle = Veritech_contrails(veritech)[0];
-			eax_2 = (uint16_t)x87_status((float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity)))))), x87_round(1.33f * FLOAT_AT(EntitySpec_speed_forward(Entity_spec(veritech)))), 1u);
+			eax_2 = (uint16_t)x87_status((float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(velocity) * (double)Vector3_z(velocity)) + x87_round(x87_round((double)Vector3_y(velocity) * (double)Vector3_y(velocity)) + x87_round((double)Vector3_x(velocity) * (double)Vector3_x(velocity)))))), x87_round(1.33f * FLOAT_AT(EntitySpec_speed_forward(Entity_spec(veritech)))), 1u);
 			if (trail_effect_handle != ebp)
 			{
 				if (x86_parity_even((eax_2 >> 8) & 5u) == 0u)
@@ -9445,7 +9445,7 @@ uint32_t VeritechUpdate(uint32_t entry, uint32_t entity, uint32_t arg2)
 	velocity = veritech + 0x14u;
 	spec = Entity_spec(veritech);
 	f0 = FLOAT_AT(EntitySpec_speed_forward(spec));
-	f1 = x87_round((float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity)))))) - f0);
+	f1 = x87_round((float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(velocity) * (double)Vector3_z(velocity)) + x87_round(x87_round((double)Vector3_y(velocity) * (double)Vector3_y(velocity)) + x87_round((double)Vector3_x(velocity) * (double)Vector3_x(velocity)))))) - f0);
 	stack_1FFFFC = 1u;
 	stack = float_to_bits((float)x87_round(f1 / x87_round(x87_round(FLOAT_AT(EntitySpec_boost(spec)) * f0) - f0)));
 	if (!(x87_float(stack) < 0.0001f))
@@ -10439,7 +10439,7 @@ void VeritechTakeDamage(uint32_t attacker_handle, uint32_t data, uint32_t entry,
    goes to state 2. */
 uint32_t VeritechBattloidToFighterUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, transform_time = 0, vector3 = 0, veritech = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -10462,12 +10462,12 @@ uint32_t VeritechBattloidToFighterUpdate(uint32_t entry, uint32_t entity)
 		{
 			target_point = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
-			target_point_2 = target_point;
+			vector3 = target_point;
 			position = veritech + 8u;
 			eax = veritech + 0xC4u;
-			f1 = x87_round(FLOAT_AT(target_point_2 + 4u) - FLOAT_AT(position + 4u));
-			t1 = x87_round(FLOAT_AT(target_point_2 + 8u) - FLOAT_AT(position + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(target_point_2) - FLOAT_AT(position));
+			f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(position));
+			t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(position));
+			MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(position));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
 		}
@@ -10488,7 +10488,7 @@ uint32_t VeritechBattloidToFighterUpdate(uint32_t entry, uint32_t entity)
 /* State 5's update: counts the time down and, at 0, goes to state 1 with the forward it had (+0x2D4). */
 uint32_t VeritechBattloidToGuardianUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, saved_forward = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, saved_forward = 0, target_point = 0, transform_time = 0, vector3 = 0, veritech = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -10504,12 +10504,12 @@ uint32_t VeritechBattloidToGuardianUpdate(uint32_t entry, uint32_t entity)
 		{
 			target_point = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
-			target_point_2 = target_point;
+			vector3 = target_point;
 			position = veritech + 8u;
 			eax = veritech + 0xC4u;
-			f1 = x87_round(FLOAT_AT(target_point_2 + 4u) - FLOAT_AT(position + 4u));
-			t1 = x87_round(FLOAT_AT(target_point_2 + 8u) - FLOAT_AT(position + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(target_point_2) - FLOAT_AT(position));
+			f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(position));
+			t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(position));
+			MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(position));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
 		}
@@ -10531,7 +10531,7 @@ uint32_t VeritechBattloidToGuardianUpdate(uint32_t entry, uint32_t entity)
 /* State 6's update: counts the time down (EntityLockOnKeepFirst on the way) and, at 0, goes to state 0. */
 uint32_t VeritechGuardianToBattloidUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, transform_time = 0, vector3 = 0, veritech = 0;
 	uint32_t veritech_3 = 0;
 	double f1 = 0, t1 = 0;
 
@@ -10550,12 +10550,12 @@ uint32_t VeritechGuardianToBattloidUpdate(uint32_t entry, uint32_t entity)
 		{
 			target_point = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
-			target_point_2 = target_point;
+			vector3 = target_point;
 			position = veritech + 8u;
 			eax = veritech + 0xC4u;
-			f1 = x87_round(FLOAT_AT(target_point_2 + 4u) - FLOAT_AT(position + 4u));
-			t1 = x87_round(FLOAT_AT(target_point_2 + 8u) - FLOAT_AT(position + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(target_point_2) - FLOAT_AT(position));
+			f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(position));
+			t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(position));
+			MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(position));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
 		}
@@ -10575,7 +10575,7 @@ uint32_t VeritechGuardianToBattloidUpdate(uint32_t entry, uint32_t entity)
 /* State 7's update: counts the time down and, at 0, sets the forward to 1 and goes to state 2. */
 uint32_t VeritechGuardianToFighterUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, transform_time = 0, vector3 = 0, veritech = 0;
 	uint16_t t1 = 0;
 	double f1 = 0, t2 = 0;
 
@@ -10597,12 +10597,12 @@ uint32_t VeritechGuardianToFighterUpdate(uint32_t entry, uint32_t entity)
 		{
 			target_point = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
-			target_point_2 = target_point;
+			vector3 = target_point;
 			position = veritech + 8u;
 			eax = veritech + 0xC4u;
-			f1 = x87_round(FLOAT_AT(target_point_2 + 4u) - FLOAT_AT(position + 4u));
-			t2 = x87_round(FLOAT_AT(target_point_2 + 8u) - FLOAT_AT(position + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(target_point_2) - FLOAT_AT(position));
+			f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(position));
+			t2 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(position));
+			MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(position));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t2;
 		}
@@ -10635,7 +10635,7 @@ typedef volatile struct
 uint32_t VeritechFighterToBattloidUpdate(uint32_t entry, uint32_t entity, uint32_t time, uint32_t elapsed, uint32_t seconds)
 {
 	VeritechFighterToBattloidUpdate_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, orientation = 0, pitch = 0, position = 0, result = 0, target_point = 0, target_point_2 = 0, transform_time = 0, transform_time_2 = 0, veritech = 0;
+	uint32_t eax = 0, ebx = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, orientation = 0, pitch = 0, position = 0, result = 0, target_point = 0, transform_time = 0, transform_time_2 = 0, vector3 = 0, veritech = 0;
 	uint16_t t1 = 0;
 	double f1 = 0, t2 = 0;
 
@@ -10681,12 +10681,12 @@ uint32_t VeritechFighterToBattloidUpdate(uint32_t entry, uint32_t entity, uint32
 		{
 			target_point = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
-			target_point_2 = target_point;
+			vector3 = target_point;
 			position = veritech + 8u;
 			eax = veritech + 0xC4u;
-			f1 = x87_round(FLOAT_AT(target_point_2 + 4u) - FLOAT_AT(position + 4u));
-			t2 = x87_round(FLOAT_AT(target_point_2 + 8u) - FLOAT_AT(position + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(target_point_2) - FLOAT_AT(position));
+			f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(position));
+			t2 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(position));
+			MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(position));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t2;
 		}
@@ -10723,7 +10723,7 @@ typedef volatile struct
 uint32_t VeritechFighterToGuardianUpdate(uint32_t entry, uint32_t entity, uint32_t time, uint32_t elapsed, uint32_t seconds)
 {
 	VeritechFighterToGuardianUpdate_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, orientation = 0, pitch = 0, position = 0, result = 0, target_point = 0, target_point_2 = 0, transform_time = 0, transform_time_2 = 0, veritech = 0;
+	uint32_t eax = 0, ebx = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, orientation = 0, pitch = 0, position = 0, result = 0, target_point = 0, transform_time = 0, transform_time_2 = 0, vector3 = 0, veritech = 0;
 	uint16_t t1 = 0;
 	double f1 = 0, t2 = 0;
 
@@ -10769,12 +10769,12 @@ uint32_t VeritechFighterToGuardianUpdate(uint32_t entry, uint32_t entity, uint32
 		{
 			target_point = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
-			target_point_2 = target_point;
+			vector3 = target_point;
 			position = veritech + 8u;
 			eax = veritech + 0xC4u;
-			f1 = x87_round(FLOAT_AT(target_point_2 + 4u) - FLOAT_AT(position + 4u));
-			t2 = x87_round(FLOAT_AT(target_point_2 + 8u) - FLOAT_AT(position + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(target_point_2) - FLOAT_AT(position));
+			f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(position));
+			t2 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(position));
+			MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(position));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t2;
 		}
@@ -10881,8 +10881,9 @@ void VeritechBattloidToSniperStart(uint32_t sender, uint32_t entity)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
-	uint32_t target_point;    /* into Veritech, at 0xB8 */
+	uint32_t at_0;
+	uint32_t vector3;    /* Vector3 * */
+	uint32_t target_point;    /* Vector3 * */
 	uint8_t gap_C[40];
 	union { uint32_t u; float f; } at_34;
 	uint32_t at_38;
@@ -10896,7 +10897,7 @@ typedef volatile struct
 uint32_t VeritechBattloidToSniperUpdate(uint32_t entry, uint32_t entity, uint32_t time, uint32_t elapsed, uint32_t seconds)
 {
 	VeritechBattloidToSniperUpdate_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, orientation = 0, pitch = 0, sniper_turn_target = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, orientation = 0, pitch = 0, sniper_turn_target = 0, target_point = 0, target_point_2 = 0, transform_time = 0, vector3 = 0, veritech = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x48u;
@@ -10918,20 +10919,20 @@ uint32_t VeritechBattloidToSniperUpdate(uint32_t entry, uint32_t entity, uint32_
 	Veritech_transform_time(veritech) = transform_time;
 	if ((int32_t)transform_time > 0)
 	{
-		MatrixSetHeadingPitch(orientation, local->at_34.u, local->at_0[0], &ignored, &ignored_2);
+		MatrixSetHeadingPitch(orientation, local->at_34.u, local->at_0, &ignored, &ignored_2);
 		if (((uint16_t)(Entity_model(veritech) >> 16)) == 0xCu)
 		{
 			target_point_2 = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame + 0xCu, target_point_2, &ignored, &ignored_2);
-			local->at_0[1] = veritech + 8u;
+			local->vector3 = veritech + 8u;
 			local->target_point = target_point_2;
 			local->at_38 = veritech + 0xC4u;
 			target_point = local->target_point;
-			ecx = local->at_0[1];
+			vector3 = local->vector3;
 			eax = local->at_38;
-			f1 = x87_round(FLOAT_AT(target_point + 4u) - FLOAT_AT(ecx + 4u));
-			t1 = x87_round(FLOAT_AT(target_point + 8u) - FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(target_point) - FLOAT_AT(ecx));
+			f1 = x87_round((double)Vector3_y(target_point) - (double)Vector3_y(vector3));
+			t1 = x87_round((double)Vector3_z(target_point) - (double)Vector3_z(vector3));
+			MEMF(eax) = (float)x87_round((double)Vector3_x(target_point) - (double)Vector3_x(vector3));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
 		}
@@ -10940,7 +10941,7 @@ uint32_t VeritechBattloidToSniperUpdate(uint32_t entry, uint32_t entity, uint32_
 		return eax;
 	}
 	sniper_turn_target = Veritech_sniper_turn_target_BITS(veritech);
-	pitch = local->at_0[0];
+	pitch = local->at_0;
 	local->at_34.u = sniper_turn_target;
 	MatrixSetHeadingPitch(orientation, sniper_turn_target, pitch, &ignored, &ignored_2);
 	flags = GameObjectEntry_flags(game_object_entry) | 1u;
@@ -10953,7 +10954,7 @@ uint32_t VeritechBattloidToSniperUpdate(uint32_t entry, uint32_t entity, uint32_
 /* State 11's update: counts 500 ms down (aiming its node while its guns are out) and goes to state 0. */
 uint32_t VeritechSniperToBattloidUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, transform_time = 0, vector3 = 0, veritech = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -10977,12 +10978,12 @@ uint32_t VeritechSniperToBattloidUpdate(uint32_t entry, uint32_t entity)
 	{
 		target_point = veritech + 0xB8u;
 		SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
-		target_point_2 = target_point;
+		vector3 = target_point;
 		position = veritech + 8u;
 		eax = veritech + 0xC4u;
-		f1 = x87_round(FLOAT_AT(target_point_2 + 4u) - FLOAT_AT(position + 4u));
-		t1 = x87_round(FLOAT_AT(target_point_2 + 8u) - FLOAT_AT(position + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(target_point_2) - FLOAT_AT(position));
+		f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(position));
+		t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(position));
+		MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(position));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 	}
@@ -11385,7 +11386,7 @@ uint32_t Veritech_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
 										}
 										veritech_6 = local->at_4;
 										VeritechVictoryDanceEnter(veritech_6, state_2, entry_2, handle);
-										Entity_position(veritech_6)[1] = (float)x87_round((double)Entity_position(veritech_6)[1] + 1.5);
+										Vector3_y(Entity_position_VA(veritech_6)) = (float)x87_round((double)Vector3_y(Entity_position_VA(veritech_6)) + 1.5);
 										GameObjectEntry_timer(entry_2) = 0x1F4;
 										g_esp = g_esp + 0x24u;
 										return 1u;
@@ -13514,38 +13515,38 @@ void EntityCollideAlongMove(uint32_t entity_handle, uint32_t entity, uint32_t sp
 	EntityCollideAlongMove_Locals *local = NULL;
 	uint32_t carry = 0;
 	uint32_t controller_family = 0, edx = 0, entity_2 = 0, flags = 0, frame = 0, hit_found = 0, i = 0, movement = 0, movement_2 = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
-	uint32_t velocity_2 = 0, position_5 = 0, entity_handle_2 = 0;
-	float position_2 = 0, position_3 = 0, position_4 = 0, y = 0, z = 0;
+	uint32_t velocity_2 = 0, position_2 = 0, entity_handle_2 = 0;
+	float y = 0, y_3 = 0, y_4 = 0, z = 0, z_2 = 0, z_3 = 0;
 	double f1 = 0, x = 0, y_2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xF8u;
 	frame = g_esp;
 	local = (EntityCollideAlongMove_Locals *)XBOX_PTR(frame);
 	entity_handle_2 = entity_handle;
-	position_5 = position;
+	position_2 = position;
 	velocity_2 = velocity;
 	entity_2 = entity;
-	position_2 = Entity_position(entity_2)[1];
-	position_3 = Entity_position(entity_2)[2];
+	y_3 = Vector3_y(Entity_position_VA(entity_2));
+	z_2 = Vector3_z(Entity_position_VA(entity_2));
 	vector3 = velocity;
 	x = (double)Vector3_x(vector3);
-	local->at_84[0] = Entity_position(entity_2)[0];
-	local->at_84[1] = position_2;
-	local->at_84[2] = position_3;
+	local->at_84[0] = Vector3_x(Entity_position_VA(entity_2));
+	local->at_84[1] = y_3;
+	local->at_84[2] = z_2;
 	if (x == 0.0f && (double)Vector3_y(vector3) == 0.0f && (double)Vector3_z(vector3) == 0.0f)
 	{
 		g_esp = g_esp + 0xF8u;
 		return;
 	}
-	position_3 = Entity_position(entity_2)[1];
+	y_4 = Vector3_y(Entity_position_VA(entity_2));
 	controller_family = Entity_controller(entity_2) & 0x7C0000u;
-	local->at_90[0] = Entity_position(entity_2)[0];
-	position_4 = Entity_position(entity_2)[2];
-	local->at_90[1] = position_3;
+	local->at_90[0] = Vector3_x(Entity_position_VA(entity_2));
+	z_3 = Vector3_z(Entity_position_VA(entity_2));
+	local->at_90[1] = y_4;
 	controller_family -= 0x40000u;
 	carry = controller_family != 0u;
 	controller_family = 0u - controller_family;
-	local->at_90[2] = position_4;
+	local->at_90[2] = z_3;
 	local->at_90[3] = (float)FLOAT_AT(EntitySpec_radius(spec));
 	local->at_E8[0] = 0u;
 	local->at_E8[1] = 0u;
@@ -13588,14 +13589,14 @@ void EntityCollideAlongMove(uint32_t entity_handle, uint32_t entity, uint32_t sp
 		SceneObjectSendUserMessage(local->at_0[23], local->at_0[24], local->at_0[25], local->at_0[26]);
 		i++;
 	} while ((int32_t)i < 4);
-	vector3_2 = position_5;
+	vector3_2 = position_2;
 	y = local->at_90[1];
 	Vector3_x(vector3_2) = local->at_90[0];
 	z = local->at_90[2];
 	Vector3_y(vector3_2) = y;
 	Vector3_z(vector3_2) = z;
 	local->at_7C[1] = frame + 0x84u;
-	vector3_3 = position_5;
+	vector3_3 = position_2;
 	movement = local->at_7C[1];
 	vector3_2 = velocity_2;
 	y_2 = x87_round((double)Vector3_y(vector3_3) - FLOAT_AT(movement + 4u));
@@ -13632,7 +13633,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 {
 	uint32_t carry = 0;
 	uint16_t eax_2 = 0;
-	uint32_t axis = 0, eax = 0, ebx = 0, esi = 0, flags = 0, hover_motion = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_player = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_2 = 0, motion_list_entry_3 = 0, motions = 0, pad = 0, rumble_on = 0, second_motion = 0, spec_2 = 0, velocity = 0, velocity_2 = 0;
+	uint32_t axis = 0, eax = 0, ebx = 0, esi = 0, flags = 0, hover_motion = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_player = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_2 = 0, motion_list_entry_3 = 0, motions = 0, pad = 0, rumble_on = 0, second_motion = 0, spec_2 = 0, vector3 = 0, velocity = 0;
 	uint32_t stack_C = 0, stack_14 = 0, spec_3 = 0;
 	float stack = 0, stack_1FFFF8 = 0;
 	uint32_t t4 = 0;
@@ -13644,17 +13645,17 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 	stack_C = vcGameTime;
 	velocity = entity + 0x14u;
 	axis = matrix_rows + 0x18u;
-	velocity_2 = velocity;
-	t1 = x87_round(FLOAT_AT(axis + 8u) * FLOAT_AT(velocity_2 + 8u));
-	stack_14 = float_to_bits((float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(axis + 4u) * FLOAT_AT(velocity_2 + 4u)) + x87_round(FLOAT_AT(axis) * FLOAT_AT(velocity_2)))));
+	vector3 = velocity;
+	t1 = x87_round(FLOAT_AT(axis + 8u) * (double)Vector3_z(vector3));
+	stack_14 = float_to_bits((float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(axis + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(axis) * (double)Vector3_x(vector3)))));
 	axis = orientation;
-	velocity_2 = velocity;
-	t2 = x87_round((double)Matrix3x3_xz(axis) * FLOAT_AT(velocity_2 + 8u));
-	stack = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(axis) * FLOAT_AT(velocity_2 + 4u)) + x87_round((double)Matrix3x3_xx(axis) * FLOAT_AT(velocity_2))));
+	vector3 = velocity;
+	t2 = x87_round((double)Matrix3x3_xz(axis) * (double)Vector3_z(vector3));
+	stack = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(axis) * (double)Vector3_y(vector3)) + x87_round((double)Matrix3x3_xx(axis) * (double)Vector3_x(vector3))));
 	axis = matrix_rows + 0xCu;
-	velocity_2 = velocity;
-	t3 = x87_round(FLOAT_AT(axis + 8u) * FLOAT_AT(velocity_2 + 8u));
-	stack_1FFFF8 = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(axis + 4u) * FLOAT_AT(velocity_2 + 4u)) + x87_round(FLOAT_AT(axis) * FLOAT_AT(velocity_2))));
+	vector3 = velocity;
+	t3 = x87_round(FLOAT_AT(axis + 8u) * (double)Vector3_z(vector3));
+	stack_1FFFF8 = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(axis + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(axis) * (double)Vector3_x(vector3))));
 	if (!(fabs(x87_float(stack_14)) > 1.0))
 		stack_14 = MEM32(motions + 8u);
 	else if ((double)Entity_control_forward(entity) != 0.0f)
@@ -13978,7 +13979,7 @@ typedef volatile struct
 uint32_t EntityMoveHover(uint32_t handle)
 {
 	EntityMoveHover_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_limit = 0, spec = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_limit = 0, spec = 0, vector3 = 0;
 	uint32_t knock_back_2 = 0, handle_2 = 0;
 	float stack_D0 = 0;
 	float roll_angle = 0;
@@ -14035,11 +14036,11 @@ uint32_t EntityMoveHover(uint32_t handle)
 	Vector3Clamp(knock_back_limit, knock_back, float_to_bits((float)-FLOAT_AT(knock_back_limit)), MEM32(knock_back_limit));
 	knock_back_2 = knock_back;
 	ebx = frame + 4u;
-	ecx = knock_back_2;
+	vector3 = knock_back_2;
 	eax = frame + 4u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-	t4 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(vector3));
+	t4 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(vector3));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Vector3_x(vector3));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t4;
 	entity_spec = spec;
@@ -14047,9 +14048,9 @@ uint32_t EntityMoveHover(uint32_t handle)
 	GameObjectTurnStepBuildMatrix(entity_2, frame + 0x5Cu, frame + 0x50u, local->at_34.u, frame + 0x80u, frame + 0xA4u, frame + 0x28u, frame);
 	EntityCollideAlongMove(handle_2, entity_2, spec, frame + 0x1Cu, frame + 0x10u);
 	f0 = x87_float(local->at_0.u);
-	Entity_position(entity_2)[0] = local->at_1C[0];
-	Entity_position(entity_2)[1] = local->at_1C[1];
-	Entity_position(entity_2)[2] = local->at_1C[2];
+	Vector3_x(Entity_position_VA(entity_2)) = local->at_1C[0];
+	Vector3_y(Entity_position_VA(entity_2)) = local->at_1C[1];
+	Vector3_z(Entity_position_VA(entity_2)) = local->at_1C[2];
 	Entity_orientation(entity_2)[0] = local->at_80[0];
 	Entity_orientation(entity_2)[1] = local->at_80[1];
 	Entity_orientation(entity_2)[2] = local->at_80[2];
@@ -14059,9 +14060,9 @@ uint32_t EntityMoveHover(uint32_t handle)
 	Entity_orientation(entity_2)[6] = local->at_80[6];
 	Entity_orientation(entity_2)[7] = local->at_80[7];
 	Entity_orientation(entity_2)[8] = local->at_80[8];
-	Entity_velocity(entity_2)[0] = local->at_10[0];
-	Entity_velocity(entity_2)[1] = local->at_10[1];
-	Entity_velocity(entity_2)[2] = local->at_10[2];
+	Vector3_x(Entity_velocity_VA(entity_2)) = local->at_10[0];
+	Vector3_y(Entity_velocity_VA(entity_2)) = local->at_10[1];
+	Vector3_z(Entity_velocity_VA(entity_2)) = local->at_10[2];
 	Entity_pitch_speed(entity_2) = local->at_28[0];
 	roll_angle = local->at_0.f;
 	Entity_yaw_speed(entity_2) = local->at_28[1];
@@ -14210,7 +14211,7 @@ uint32_t EntityControlForce(uint32_t entity_spec, uint32_t entity, uint32_t matr
 {
 	EntityControlForce_Locals *local = NULL;
 	uint16_t status = 0;
-	uint32_t axis = 0, boost = 0, brake_vertical = 0, ecx = 0, entity_2 = 0, entity_spec_2 = 0, force_limit = 0, force_limit_2 = 0, forward_row = 0, frame = 0, mass = 0, matrix3x3 = 0, matrix_row = 0, out_vector = 0, spec = 0, spec_2 = 0, speed_limit = 0, thrust_vertical = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0, velocity = 0, velocity_2 = 0;
+	uint32_t axis = 0, boost = 0, brake_vertical = 0, ecx = 0, entity_2 = 0, entity_spec_2 = 0, force_limit = 0, force_limit_2 = 0, forward_row = 0, frame = 0, mass = 0, matrix3x3 = 0, matrix_row = 0, out_vector = 0, spec = 0, spec_2 = 0, speed_limit = 0, thrust_vertical = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0, velocity = 0;
 	uint32_t matrix_row_2 = 0, stack_20 = 0, stack_1FFFFC = 0;
 	float stack = 0, stack_18 = 0, stack_1C = 0, stack_24 = 0;
 	double control_jetpack = 0, f0 = 0, f1 = 0, gravity = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0;
@@ -14224,16 +14225,16 @@ uint32_t EntityControlForce(uint32_t entity_spec, uint32_t entity, uint32_t matr
 	velocity = entity_2 + 0x14u;
 	forward_row = matrix_row + 0x18u;
 	axis = forward_row;
-	velocity_2 = velocity;
-	stack_1C = (float)x87_round(x87_round(FLOAT_AT(axis + 8u) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(axis + 4u) * FLOAT_AT(velocity_2 + 4u)) + x87_round(FLOAT_AT(axis) * FLOAT_AT(velocity_2))));
+	vector3_4 = velocity;
+	stack_1C = (float)x87_round(x87_round(FLOAT_AT(axis + 8u) * (double)Vector3_z(vector3_4)) + x87_round(x87_round(FLOAT_AT(axis + 4u) * (double)Vector3_y(vector3_4)) + x87_round(FLOAT_AT(axis) * (double)Vector3_x(vector3_4))));
 	matrix3x3 = matrix;
-	velocity_2 = velocity;
-	stack_18 = (float)x87_round(x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(velocity_2 + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(velocity_2))));
+	vector3_4 = velocity;
+	stack_18 = (float)x87_round(x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_z(vector3_4)) + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_y(vector3_4)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3_4))));
 	matrix_row += 0xCu;
 	matrix_row_2 = matrix_row;
 	axis = matrix_row;
-	velocity_2 = velocity;
-	stack = (float)x87_round(x87_round(FLOAT_AT(axis + 8u) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(axis + 4u) * FLOAT_AT(velocity_2 + 4u)) + x87_round(FLOAT_AT(axis) * FLOAT_AT(velocity_2))));
+	vector3_4 = velocity;
+	stack = (float)x87_round(x87_round(FLOAT_AT(axis + 8u) * (double)Vector3_z(vector3_4)) + x87_round(x87_round(FLOAT_AT(axis + 4u) * (double)Vector3_y(vector3_4)) + x87_round(FLOAT_AT(axis) * (double)Vector3_x(vector3_4))));
 	gravity = LevelGravityGet();
 	local->gravity.f = (float)gravity;
 	vector3 = force;
@@ -14801,7 +14802,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 	uint32_t carry = 0;
 	uint8_t ebx = 0;
 	uint16_t status = 0;
-	uint32_t axis = 0, controller = 0, eax = 0, effect = 0, entity_spec = 0, entry_second_motion = 0, family_offset = 0, flags = 0, flags_2 = 0, idle_motion = 0, idle_motion_2 = 0, idle_motion_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, landing_ms = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, pad_2 = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_limit_vertical_2 = 0, speed_sideways = 0, velocity = 0, velocity_2 = 0, wanted_motion = 0;
+	uint32_t axis = 0, controller = 0, eax = 0, effect = 0, entity_spec = 0, entry_second_motion = 0, family_offset = 0, flags = 0, flags_2 = 0, idle_motion = 0, idle_motion_2 = 0, idle_motion_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, landing_ms = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, pad_2 = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_limit_vertical_2 = 0, speed_sideways = 0, vector3 = 0, velocity = 0, wanted_motion = 0;
 	uint32_t stack_18 = 0, stack_1C = 0, idle_motion_5 = 0, stack_24 = 0, stack_2C = 0, blend_ms = 0, stack_4C = 0, motion_handle = 0, model_2 = 0, stack_1FFFF8 = 0, entity_spec_2 = 0;
 	float stack = 0, stack_10 = 0, stack_14 = 0, stack_28 = 0, stack_30 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -14852,16 +14853,16 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 		MotionListEntry_weight(motion_list_entry_3) = 1.0;
 	}
 	matrix_rows = stack_1FFFF8;
-	velocity_2 = entity + 0x14u;
+	velocity = entity + 0x14u;
 	axis = matrix_rows + 0x18u;
-	velocity = velocity_2;
-	stack_30 = (float)x87_round(x87_round(FLOAT_AT(axis + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(axis + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(axis) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	stack_30 = (float)x87_round(x87_round(FLOAT_AT(axis + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(axis + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(axis) * (double)Vector3_x(vector3))));
 	axis = stack_1FFFF8;
-	velocity = velocity_2;
-	stack_28 = (float)x87_round(x87_round((double)Matrix3x3_xz(axis) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round((double)Matrix3x3_xy(axis) * FLOAT_AT(velocity + 4u)) + x87_round((double)Matrix3x3_xx(axis) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	stack_28 = (float)x87_round(x87_round((double)Matrix3x3_xz(axis) * (double)Vector3_z(vector3)) + x87_round(x87_round((double)Matrix3x3_xy(axis) * (double)Vector3_y(vector3)) + x87_round((double)Matrix3x3_xx(axis) * (double)Vector3_x(vector3))));
 	axis = matrix_rows + 0xCu;
-	velocity = velocity_2;
-	stack_1FFFF8 = float_to_bits((float)x87_round(x87_round(FLOAT_AT(axis + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(axis + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(axis) * FLOAT_AT(velocity)))));
+	vector3 = velocity;
+	stack_1FFFF8 = float_to_bits((float)x87_round(x87_round(FLOAT_AT(axis + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(axis + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(axis) * (double)Vector3_x(vector3)))));
 	flags_2 = Entity_flags(entity);
 	if (((flags_2 >> 8) & 0x10u) != 0u)
 	{
@@ -15859,7 +15860,7 @@ typedef volatile struct
 uint32_t EntityMoveOnGround(uint32_t own_handle)
 {
 	EntityMoveOnGround_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_spec = 0, entity_spec_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_limit = 0, spec = 0, type = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_spec = 0, entity_spec_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_limit = 0, spec = 0, type = 0, vector3 = 0;
 	uint32_t stack_E4 = 0;
 	uint32_t jump_target = 0;
 	float roll_angle = 0;
@@ -15956,11 +15957,11 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 	stack_E4 = knock_back;
 	local->at_34[1] = frame;
 	ebx = frame;
-	ecx = stack_E4;
+	vector3 = stack_E4;
 	eax = local->at_34[1];
-	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-	t5 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(vector3));
+	t5 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(vector3));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Vector3_x(vector3));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t5;
 	entity_spec = spec;
@@ -15972,9 +15973,9 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 		length = Vector3NormalizeReturnLength(frame, frame + 0x18u);
 		if (length < 6.0 && x87_float(local->at_4.u) > -0.766f)
 		{
-			local->at_24[0] = Entity_position(entity_3)[0];
-			local->at_24[1] = Entity_position(entity_3)[1];
-			local->at_24[2] = Entity_position(entity_3)[2];
+			local->at_24[0] = Vector3_x(Entity_position_VA(entity_3));
+			local->at_24[1] = Vector3_y(Entity_position_VA(entity_3));
+			local->at_24[2] = Vector3_z(Entity_position_VA(entity_3));
 			local->at_18[0].u = 0u;
 			local->at_18[1].u = 0u;
 			local->at_18[2].u = 0u;
@@ -15982,9 +15983,9 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 		}
 	}
 	f0 = x87_float(local->at_30.u);
-	Entity_position(entity_3)[0] = local->at_24[0];
-	Entity_position(entity_3)[1] = local->at_24[1];
-	Entity_position(entity_3)[2] = local->at_24[2];
+	Vector3_x(Entity_position_VA(entity_3)) = local->at_24[0];
+	Vector3_y(Entity_position_VA(entity_3)) = local->at_24[1];
+	Vector3_z(Entity_position_VA(entity_3)) = local->at_24[2];
 	Entity_orientation(entity_3)[0] = local->at_94[0];
 	Entity_orientation(entity_3)[1] = local->at_94[1];
 	Entity_orientation(entity_3)[2] = local->at_94[2];
@@ -15994,9 +15995,9 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 	Entity_orientation(entity_3)[6] = local->at_94[6];
 	Entity_orientation(entity_3)[7] = local->at_94[7];
 	Entity_orientation(entity_3)[8] = local->at_94[8];
-	Entity_velocity(entity_3)[0] = local->at_18[0].f;
-	Entity_velocity(entity_3)[1] = local->at_18[1].f;
-	Entity_velocity(entity_3)[2] = local->at_18[2].f;
+	Vector3_x(Entity_velocity_VA(entity_3)) = local->at_18[0].f;
+	Vector3_y(Entity_velocity_VA(entity_3)) = local->at_18[1].f;
+	Vector3_z(Entity_velocity_VA(entity_3)) = local->at_18[2].f;
 	Entity_pitch_speed(entity_3) = local->at_3C[0];
 	roll_angle = local->at_30.f;
 	Entity_yaw_speed(entity_3) = local->at_3C[1];
@@ -16878,14 +16879,14 @@ void VehicleStartTumble(uint32_t entity)
 	f0 = (double)(int32_t)random_remainder;
 	if ((int32_t)random_remainder < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	Entity_knock_back(entity)[1] = 5.5e+04;
-	Entity_knock_back(entity)[0] = (float)x87_round(f0 - 5e+01);
+	Vector3_y(Entity_knock_back_VA(entity)) = 5.5e+04;
+	Vector3_x(Entity_knock_back_VA(entity)) = (float)x87_round(f0 - 5e+01);
 	random_number = vcRandom();
 	random_remainder = x86_urem64(0u, random_number, 0x64u);
 	f0 = (double)(int32_t)random_remainder;
 	if ((int32_t)random_remainder < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	Entity_knock_back(entity)[2] = (float)x87_round(f0 - 5e+01);
+	Vector3_z(Entity_knock_back_VA(entity)) = (float)x87_round(f0 - 5e+01);
 	random_number = vcRandom();
 	random_remainder = x86_urem64(0u, random_number, 0x96u);
 	f0 = (double)(int32_t)random_remainder;
@@ -16911,9 +16912,9 @@ void VehicleTumbleExplode(uint32_t entity)
 {
 	uint32_t ignored = 0, ignored_2 = 0;
 
-	Entity_velocity(entity)[0] = 0.0f;
-	Entity_velocity(entity)[1] = 0.0f;
-	Entity_velocity(entity)[2] = 0.0f;
+	Vector3_x(Entity_velocity_VA(entity)) = 0.0f;
+	Vector3_y(Entity_velocity_VA(entity)) = 0.0f;
+	Vector3_z(Entity_velocity_VA(entity)) = 0.0f;
 	Entity_pitch_speed(entity) = 0.0f;
 	Entity_yaw_speed(entity) = 0.0f;
 	Entity_roll_speed(entity) = 0.0f;
@@ -17274,22 +17275,22 @@ void ZenHeavyMissileTurretCreateModel(uint32_t entity)
 	ZenHeavyMissileTurretCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ZenHeavyMissileTurretCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(ZenHeavyMissileTurretModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 11.61f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 11.61f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x43160000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -17527,9 +17528,9 @@ uint32_t EntityAimModelAtTarget(uint32_t entity_handle)
 		target_point = entity + 0xB8u;
 		bone_position = frame + 0x18u;
 		eax = frame;
-		f1 = x87_round(FLOAT_AT(target_point + 4u) - FLOAT_AT(bone_position + 4u));
-		t1 = x87_round(FLOAT_AT(target_point + 8u) - FLOAT_AT(bone_position + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(target_point) - FLOAT_AT(bone_position));
+		f1 = x87_round((double)Vector3_y(target_point) - FLOAT_AT(bone_position + 4u));
+		t1 = x87_round((double)Vector3_z(target_point) - FLOAT_AT(bone_position + 8u));
+		MEMF(eax) = (float)x87_round((double)Vector3_x(target_point) - FLOAT_AT(bone_position));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		local->at_4 = 0u;
@@ -18063,22 +18064,22 @@ void ZenLightMissileTurretCreateModel(uint32_t entity)
 	ZenLightMissileTurretCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ZenLightMissileTurretCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(ZenLightMissileTurretModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 11.61f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 11.61f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x43160000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -18296,9 +18297,9 @@ uint32_t ObjectAimModelNodeAtTarget(uint32_t entity_handle)
 			target_point = entity + 0xB8u;
 			bone_position = frame + 0x18u;
 			eax = frame;
-			f1 = x87_round(FLOAT_AT(target_point + 4u) - FLOAT_AT(bone_position + 4u));
-			t1 = x87_round(FLOAT_AT(target_point + 8u) - FLOAT_AT(bone_position + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(target_point) - FLOAT_AT(bone_position));
+			f1 = x87_round((double)Vector3_y(target_point) - FLOAT_AT(bone_position + 4u));
+			t1 = x87_round((double)Vector3_z(target_point) - FLOAT_AT(bone_position + 8u));
+			MEMF(eax) = (float)x87_round((double)Vector3_x(target_point) - FLOAT_AT(bone_position));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
 			local->at_4 = 0u;
@@ -18834,22 +18835,22 @@ void ZenCruiserTurret1CreateModel(uint32_t entity)
 	ZenCruiserTurret1CreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ZenCruiserTurret1CreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(ZenCruiserTurret1Model);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 11.61f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 11.61f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x43160000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -19458,22 +19459,22 @@ void VF1SXFighterCreateModel(uint32_t entity)
 	VF1SXFighterCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (VF1SXFighterCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(VF1SXFighterModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 6.425f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 6.425f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -19779,8 +19780,8 @@ uint32_t VF1SXFighterUpdate(uint32_t entry, uint32_t entity)
 	handle = GameObjectEntry_handle(entry);
 	vf1_sx_fighter = entity;
 	velocity = vf1_sx_fighter + 0x14u;
-	t1 = x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u));
-	stack_8 = (float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity))))));
+	t1 = x87_round((double)Vector3_z(velocity) * (double)Vector3_z(velocity));
+	stack_8 = (float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round((double)Vector3_y(velocity) * (double)Vector3_y(velocity)) + x87_round((double)Vector3_x(velocity) * (double)Vector3_x(velocity))))));
 	spec = Entity_spec(vf1_sx_fighter);
 	stack_200000 = (float)FLOAT_AT(EntitySpec_speed_forward(spec));
 	ebx = 0u;
@@ -20186,22 +20187,22 @@ void VF1AXFighterCreateModel(uint32_t entity)
 	VF1AXFighterCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (VF1AXFighterCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(VF1AXFighterModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 6.425f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 6.425f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -20472,8 +20473,8 @@ uint32_t VF1AXFighterUpdate(uint32_t entry, uint32_t entity)
 	handle = GameObjectEntry_handle(entry);
 	vf1_ax_fighter = entity;
 	velocity = vf1_ax_fighter + 0x14u;
-	t1 = x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u));
-	stack_8 = (float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity))))));
+	t1 = x87_round((double)Vector3_z(velocity) * (double)Vector3_z(velocity));
+	stack_8 = (float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round((double)Vector3_y(velocity) * (double)Vector3_y(velocity)) + x87_round((double)Vector3_x(velocity) * (double)Vector3_x(velocity))))));
 	spec = Entity_spec(vf1_ax_fighter);
 	stack_200000 = (float)FLOAT_AT(EntitySpec_speed_forward(spec));
 	ebx = 0u;
@@ -21681,7 +21682,7 @@ uint32_t MissileMoveWarheadParts(uint32_t count, uint32_t missile)
 	uint32_t i = 0, place_before = 0, warhead_place = 0;
 	uint32_t count_2 = 0;
 	uint32_t t1 = 0;
-	float position = 0, position_3 = 0, position_4 = 0;
+	float x = 0, y = 0, z = 0;
 
 	if ((int32_t)count <= 0)
 		return count;
@@ -21691,16 +21692,16 @@ uint32_t MissileMoveWarheadParts(uint32_t count, uint32_t missile)
 	{
 		if (MEM32(warhead_place - 0x18u) != 0u)
 		{
-			position = Entity_position(missile)[0];
-			MEMF(warhead_place) = position;
-			position_3 = Entity_position(missile)[1];
-			MEMF(warhead_place + 4u) = position_3;
-			position_4 = Entity_position(missile)[2];
+			x = Vector3_x(Entity_position_VA(missile));
+			MEMF(warhead_place) = x;
+			y = Vector3_y(Entity_position_VA(missile));
+			MEMF(warhead_place + 4u) = y;
+			z = Vector3_z(Entity_position_VA(missile));
 			place_before = warhead_place + 0xCu;
-			MEMF(warhead_place + 8u) = position_4;
-			MEMF(place_before) = position;
-			MEMF(warhead_place + 0x10u) = position_3;
-			MEMF(warhead_place + 0x14u) = position_4;
+			MEMF(warhead_place + 8u) = z;
+			MEMF(place_before) = x;
+			MEMF(warhead_place + 0x10u) = y;
+			MEMF(warhead_place + 0x14u) = z;
 			i = 0u;
 			if (Missile_piece_count(missile) > 0)
 			{
@@ -22122,7 +22123,7 @@ void EntityAddIncomingMissile(uint32_t entity_handle, uint32_t entity, uint32_t 
    notes target_distance. */
 void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t time, uint32_t steering)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_spec = 0, object = 0, position = 0, side = 0, target = 0, thrust = 0, vector3 = 0, vector3_3 = 0, velocity = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_spec = 0, object = 0, position = 0, side = 0, target = 0, thrust = 0, vector3 = 0, vector3_2 = 0, vector3_5 = 0, velocity = 0;
 	uint32_t stack = 0, stack_94 = 0, saved_ebx = 0, stack_A0 = 0;
 	float stack_9C = 0;
 	uint8_t t10 = 0;
@@ -22177,11 +22178,11 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 					MEM32(frame + 0x28u) = ecx + 8u;
 					MEM32(frame + 0x2Cu) = missile + 8u;
 					ebx = MEM32(frame + 0x28u);
-					ecx = MEM32(frame + 0x2Cu);
+					vector3_2 = MEM32(frame + 0x2Cu);
 					eax = frame + 0x58u;
-					f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-					t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-					MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+					f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Vector3_y(vector3_2));
+					t1 = x87_round(FLOAT_AT(ebx + 8u) - (double)Vector3_z(vector3_2));
+					MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Vector3_x(vector3_2));
 					MEMF(eax + 4u) = (float)f1;
 					MEMF(eax + 8u) = (float)t1;
 					MEM32(frame + 0x28u) = frame + 0x58u;
@@ -22251,22 +22252,22 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 		EntityComputeLeadPoint(position, missile + 0x14u, entity_2, float_to_bits((float)x87_round(FLOAT_AT(frame + 0x84u) + 1.0)), frame + 0x4Cu);
 		MEM32(frame + 0x84u) = position;
 		MEM32(frame + 0x80u) = entity_2 + 8u;
-		ebx = MEM32(frame + 0x80u);
-		ecx = MEM32(frame + 0x84u);
-		f0 = x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		f2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+		vector3_5 = MEM32(frame + 0x80u);
+		vector3_2 = MEM32(frame + 0x84u);
+		f0 = x87_round((double)Vector3_x(vector3_5) - (double)Vector3_x(vector3_2));
+		f1 = x87_round((double)Vector3_y(vector3_5) - (double)Vector3_y(vector3_2));
+		f2 = x87_round((double)Vector3_z(vector3_5) - (double)Vector3_z(vector3_2));
 		MEMF(frame + 0x7Cu) = (float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
 		Missile_target_distance(missile) = MEMF(frame + 0x7Cu);
 		MEM32(frame + 0x80u) = position;
 		MEM32(frame + 0x7Cu) = frame + 0x4Cu;
 		MEM32(frame + 0x84u) = frame + 0x64u;
 		ebx = MEM32(frame + 0x7Cu);
-		ecx = MEM32(frame + 0x80u);
+		vector3_2 = MEM32(frame + 0x80u);
 		eax = MEM32(frame + 0x84u);
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+		f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Vector3_y(vector3_2));
+		t2 = x87_round(FLOAT_AT(ebx + 8u) - (double)Vector3_z(vector3_2));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Vector3_x(vector3_2));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t2;
 		MEM32(frame + 0x84u) = frame + 0x64u;
@@ -22300,33 +22301,33 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 		MEM32(frame + 0x84u) = velocity;
 		MEM32(frame + 0x80u) = frame + 0x40u;
 		ebx = MEM32(frame + 0x80u);
-		ecx = MEM32(frame + 0x84u);
+		vector3_2 = MEM32(frame + 0x84u);
 		vector3 = MEM32(frame + 0x98u);
-		y = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t6 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		Vector3_x(vector3) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+		y = x87_round(FLOAT_AT(ebx + 4u) - (double)Vector3_y(vector3_2));
+		t6 = x87_round(FLOAT_AT(ebx + 8u) - (double)Vector3_z(vector3_2));
+		Vector3_x(vector3) = (float)x87_round(FLOAT_AT(ebx) - (double)Vector3_x(vector3_2));
 		Vector3_y(vector3) = (float)y;
 		Vector3_z(vector3) = (float)t6;
 		MEMF(frame + 0x84u) = (float)x87_round(FLOAT_AT(MissileSpec_mass(Missile_missile_spec(missile))) * 30.30303f);
-		vector3_3 = MEM32(frame + 0x98u);
+		vector3_5 = MEM32(frame + 0x98u);
 		vector3 = MEM32(frame + 0x98u);
-		y = x87_round((double)Vector3_y(vector3_3) * FLOAT_AT(frame + 0x84u));
-		t7 = x87_round((double)Vector3_z(vector3_3) * FLOAT_AT(frame + 0x84u));
-		Vector3_x(vector3) = (float)x87_round((double)Vector3_x(vector3_3) * FLOAT_AT(frame + 0x84u));
+		y = x87_round((double)Vector3_y(vector3_5) * FLOAT_AT(frame + 0x84u));
+		t7 = x87_round((double)Vector3_z(vector3_5) * FLOAT_AT(frame + 0x84u));
+		Vector3_x(vector3) = (float)x87_round((double)Vector3_x(vector3_5) * FLOAT_AT(frame + 0x84u));
 		Vector3_y(vector3) = (float)y;
 		Vector3_z(vector3) = (float)t7;
-		vector3_3 = MEM32(frame + 0x98u);
-		f0 = x87_round(x87_round((double)Vector3_z(vector3_3) * (double)Vector3_z(vector3_3)) + x87_round(x87_round((double)Vector3_y(vector3_3) * (double)Vector3_y(vector3_3)) + x87_round((double)Vector3_x(vector3_3) * (double)Vector3_x(vector3_3))));
+		vector3_5 = MEM32(frame + 0x98u);
+		f0 = x87_round(x87_round((double)Vector3_z(vector3_5) * (double)Vector3_z(vector3_5)) + x87_round(x87_round((double)Vector3_y(vector3_5) * (double)Vector3_y(vector3_5)) + x87_round((double)Vector3_x(vector3_5) * (double)Vector3_x(vector3_5))));
 		if (!(0.0f >= f0))
 		{
 			f0 = x87_round(sqrt(f0));
 			f1 = x87_round(1.0 / f0);
 			f3 = f1;
-			t8 = x87_round((double)Vector3_y(vector3_3) * f1);
-			t9 = x87_round(f3 * (double)Vector3_x(vector3_3));
-			Vector3_z(vector3_3) = (float)x87_round((double)Vector3_z(vector3_3) * f3);
-			Vector3_y(vector3_3) = (float)t8;
-			Vector3_x(vector3_3) = (float)t9;
+			t8 = x87_round((double)Vector3_y(vector3_5) * f1);
+			t9 = x87_round(f3 * (double)Vector3_x(vector3_5));
+			Vector3_z(vector3_5) = (float)x87_round((double)Vector3_z(vector3_5) * f3);
+			Vector3_y(vector3_5) = (float)t8;
+			Vector3_x(vector3_5) = (float)t9;
 			MEMF(frame + 0x30u) = (float)f0;
 		}
 		else
@@ -22372,21 +22373,21 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 			MEMF(eax) = (float)f0;
 			MEM32(frame + 0x84u) = MEM32(MissileSpec_reverse_direction_weight(Missile_missile_spec(missile)));
 			MEM32(frame + 0x80u) = frame;
-			vector3_3 = MEM32(frame + 0x98u);
+			vector3_5 = MEM32(frame + 0x98u);
 			ecx = MEM32(frame + 0x80u);
 			vector3 = MEM32(frame + 0x98u);
-			t11 = x87_round(x87_round((double)Vector3_x(vector3_3) * FLOAT_AT(frame + 0x84u)) + FLOAT_AT(ecx));
-			t12 = x87_round(x87_round((double)Vector3_y(vector3_3) * FLOAT_AT(frame + 0x84u)) + FLOAT_AT(ecx + 4u));
-			Vector3_z(vector3) = (float)x87_round(x87_round((double)Vector3_z(vector3_3) * FLOAT_AT(frame + 0x84u)) + FLOAT_AT(ecx + 8u));
+			t11 = x87_round(x87_round((double)Vector3_x(vector3_5) * FLOAT_AT(frame + 0x84u)) + FLOAT_AT(ecx));
+			t12 = x87_round(x87_round((double)Vector3_y(vector3_5) * FLOAT_AT(frame + 0x84u)) + FLOAT_AT(ecx + 4u));
+			Vector3_z(vector3) = (float)x87_round(x87_round((double)Vector3_z(vector3_5) * FLOAT_AT(frame + 0x84u)) + FLOAT_AT(ecx + 8u));
 			Vector3_x(vector3) = (float)t11;
 			Vector3_y(vector3) = (float)t12;
 			VectorNormalize(MEM32(frame + 0x98u), &ignored_3, &ignored64);
 		}
-		vector3_3 = MEM32(frame + 0x98u);
+		vector3_5 = MEM32(frame + 0x98u);
 		vector3 = MEM32(frame + 0x98u);
-		y = x87_round((double)Vector3_y(vector3_3) * FLOAT_AT(frame + 0x24u));
-		t13 = x87_round((double)Vector3_z(vector3_3) * FLOAT_AT(frame + 0x24u));
-		Vector3_x(vector3) = (float)x87_round((double)Vector3_x(vector3_3) * FLOAT_AT(frame + 0x24u));
+		y = x87_round((double)Vector3_y(vector3_5) * FLOAT_AT(frame + 0x24u));
+		t13 = x87_round((double)Vector3_z(vector3_5) * FLOAT_AT(frame + 0x24u));
+		Vector3_x(vector3) = (float)x87_round((double)Vector3_x(vector3_5) * FLOAT_AT(frame + 0x24u));
 		Vector3_y(vector3) = (float)y;
 		Vector3_z(vector3) = (float)t13;
 		g_esp = g_esp + 0x9Cu;
@@ -22418,9 +22419,9 @@ typedef volatile struct
 void MissileIntegrateDrift(uint32_t missile)
 {
 	MissileIntegrateDrift_Locals *local = NULL;
-	uint32_t force = 0, frame = 0, missile_spec = 0, model = 0, position = 0, position_2 = 0, position_3 = 0, velocity = 0, velocity_2 = 0, velocity_3 = 0, velocity_4 = 0;
+	uint32_t force = 0, frame = 0, missile_spec = 0, model = 0, position = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, velocity = 0;
 	float stack_1C = 0;
-	float step_position = 0, step_position_2 = 0, target_point = 0, target_point_2 = 0;
+	float step_position = 0, step_position_2 = 0, y = 0, z = 0;
 	double gravity = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -22432,37 +22433,37 @@ void MissileIntegrateDrift(uint32_t missile)
 	gravity = LevelGravityGet();
 	missile_spec = Missile_missile_spec(missile);
 	local->at_4.f = (float)x87_round(gravity * 0.6f);
-	velocity_2 = missile + 0x14u;
+	velocity = missile + 0x14u;
 	stack_1C = (float)x87_round(0.033f / FLOAT_AT(MissileSpec_mass(missile_spec)));
 	force = frame;
-	velocity_4 = velocity_2;
-	velocity = velocity_2;
-	t1 = x87_round(x87_round(FLOAT_AT(force) * stack_1C) + FLOAT_AT(velocity_4));
-	t2 = x87_round(x87_round(FLOAT_AT(force + 4u) * stack_1C) + FLOAT_AT(velocity_4 + 4u));
-	MEMF(velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(force + 8u) * stack_1C) + FLOAT_AT(velocity_4 + 8u));
-	MEMF(velocity) = (float)t1;
-	MEMF(velocity + 4u) = (float)t2;
-	position_3 = missile + 8u;
-	velocity_3 = velocity_2;
-	position_2 = position_3;
-	position = position_3;
-	t3 = x87_round(x87_round(FLOAT_AT(velocity_3) * x87_float(0x3D072B02u)) + FLOAT_AT(position_2));
-	t4 = x87_round(x87_round(FLOAT_AT(velocity_3 + 4u) * x87_float(0x3D072B02u)) + FLOAT_AT(position_2 + 4u));
-	MEMF(position + 8u) = (float)x87_round(x87_round(FLOAT_AT(velocity_3 + 8u) * x87_float(0x3D072B02u)) + FLOAT_AT(position_2 + 8u));
-	MEMF(position) = (float)t3;
-	MEMF(position + 4u) = (float)t4;
-	step_position = Entity_position(missile)[1];
-	step_position_2 = Entity_position(missile)[2];
-	Missile_step_position(missile)[0] = MEMF(position_3);
+	vector3_3 = velocity;
+	vector3 = velocity;
+	t1 = x87_round(x87_round(FLOAT_AT(force) * stack_1C) + (double)Vector3_x(vector3_3));
+	t2 = x87_round(x87_round(FLOAT_AT(force + 4u) * stack_1C) + (double)Vector3_y(vector3_3));
+	Vector3_z(vector3) = (float)x87_round(x87_round(FLOAT_AT(force + 8u) * stack_1C) + (double)Vector3_z(vector3_3));
+	Vector3_x(vector3) = (float)t1;
+	Vector3_y(vector3) = (float)t2;
+	position = missile + 8u;
+	vector3_2 = velocity;
+	vector3_3 = position;
+	vector3 = position;
+	t3 = x87_round(x87_round((double)Vector3_x(vector3_2) * x87_float(0x3D072B02u)) + (double)Vector3_x(vector3_3));
+	t4 = x87_round(x87_round((double)Vector3_y(vector3_2) * x87_float(0x3D072B02u)) + (double)Vector3_y(vector3_3));
+	Vector3_z(vector3) = (float)x87_round(x87_round((double)Vector3_z(vector3_2) * x87_float(0x3D072B02u)) + (double)Vector3_z(vector3_3));
+	Vector3_x(vector3) = (float)t3;
+	Vector3_y(vector3) = (float)t4;
+	step_position = Vector3_y(Entity_position_VA(missile));
+	step_position_2 = Vector3_z(Entity_position_VA(missile));
+	Missile_step_position(missile)[0] = Vector3_x(position);
 	Missile_step_position(missile)[1] = step_position;
 	model = Entity_model(missile);
 	Missile_step_position(missile)[2] = step_position_2;
-	SceneObjectSetTransform(model, missile + 0x30u, position_3);
-	target_point = Entity_position(missile)[1];
-	target_point_2 = Entity_position(missile)[2];
-	Entity_target_point(missile)[0] = MEMF(position_3);
-	Entity_target_point(missile)[1] = target_point;
-	Entity_target_point(missile)[2] = target_point_2;
+	SceneObjectSetTransform(model, missile + 0x30u, position);
+	y = Vector3_y(Entity_position_VA(missile));
+	z = Vector3_z(Entity_position_VA(missile));
+	Vector3_x(Entity_target_point_VA(missile)) = Vector3_x(position);
+	Vector3_y(Entity_target_point_VA(missile)) = y;
+	Vector3_z(Entity_target_point_VA(missile)) = z;
 	g_esp = g_esp + 0xCu;
 }
 
@@ -22470,11 +22471,11 @@ void MissileIntegrateDrift(uint32_t missile)
    MissileSpec's, advances step_position and turns the model along the way it moved. */
 void MissileAdvance(uint32_t missile, uint32_t thrust, uint32_t direction)
 {
-	uint32_t frame = 0, ignored = 0, ignored_2 = 0, orientation = 0, position = 0, position_2 = 0, speed = 0, step_direction = 0, step_position = 0, step_position_2 = 0, step_position_3 = 0, step_position_4 = 0, vector3 = 0, vector3_2 = 0, velocity = 0, velocity_2 = 0, velocity_3 = 0, velocity_4 = 0;
-	uint32_t velocity_5 = 0, stack = 0;
+	uint32_t frame = 0, ignored = 0, ignored_2 = 0, orientation = 0, position = 0, speed = 0, step_direction = 0, step_position = 0, step_position_2 = 0, step_position_3 = 0, step_position_4 = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0, velocity = 0, velocity_2 = 0;
+	uint32_t velocity_3 = 0, stack = 0;
 	float stack_1C = 0;
-	float position_4 = 0, position_5 = 0, target_point = 0, target_point_2 = 0;
-	double f1 = 0, ignored64 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
+	float y = 0, y_2 = 0, z = 0, z_2 = 0;
+	double f1 = 0, ignored64 = 0, length = 0, y_3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -22482,13 +22483,13 @@ void MissileAdvance(uint32_t missile, uint32_t thrust, uint32_t direction)
 	velocity = missile + 0x14u;
 	stack_1C = (float)x87_round(0.033f / FLOAT_AT(MissileSpec_mass(Missile_missile_spec(missile))));
 	vector3_2 = thrust;
-	velocity_3 = velocity;
-	velocity_4 = velocity;
-	t1 = x87_round(x87_round((double)Vector3_x(vector3_2) * stack_1C) + FLOAT_AT(velocity_3));
-	t2 = x87_round(x87_round((double)Vector3_y(vector3_2) * stack_1C) + FLOAT_AT(velocity_3 + 4u));
-	MEMF(velocity_4 + 8u) = (float)x87_round(x87_round((double)Vector3_z(vector3_2) * stack_1C) + FLOAT_AT(velocity_3 + 8u));
-	MEMF(velocity_4) = (float)t1;
-	MEMF(velocity_4 + 4u) = (float)t2;
+	vector3_3 = velocity;
+	vector3_4 = velocity;
+	t1 = x87_round(x87_round((double)Vector3_x(vector3_2) * stack_1C) + (double)Vector3_x(vector3_3));
+	t2 = x87_round(x87_round((double)Vector3_y(vector3_2) * stack_1C) + (double)Vector3_y(vector3_3));
+	Vector3_z(vector3_4) = (float)x87_round(x87_round((double)Vector3_z(vector3_2) * stack_1C) + (double)Vector3_z(vector3_3));
+	Vector3_x(vector3_4) = (float)t1;
+	Vector3_y(vector3_4) = (float)t2;
 	length = Vector3NormalizeReturnLength(vector3, velocity);
 	if (!(length > 0.0001f))
 	{
@@ -22503,46 +22504,46 @@ void MissileAdvance(uint32_t missile, uint32_t thrust, uint32_t direction)
 	{
 		stack = MEM32(speed);
 		vector3_2 = direction;
-		velocity_4 = velocity;
-		f1 = x87_round((double)Vector3_y(vector3_2) * x87_float(stack));
+		vector3_4 = velocity;
+		y_3 = x87_round((double)Vector3_y(vector3_2) * x87_float(stack));
 		t3 = x87_round((double)Vector3_z(vector3_2) * x87_float(stack));
-		MEMF(velocity_4) = (float)x87_round((double)Vector3_x(vector3_2) * x87_float(stack));
-		MEMF(velocity_4 + 4u) = (float)f1;
-		MEMF(velocity_4 + 8u) = (float)t3;
+		Vector3_x(vector3_4) = (float)x87_round((double)Vector3_x(vector3_2) * x87_float(stack));
+		Vector3_y(vector3_4) = (float)y_3;
+		Vector3_z(vector3_4) = (float)t3;
 	}
-	velocity_5 = velocity;
+	velocity_3 = velocity;
 	step_position = missile + 0x28Cu;
-	velocity_2 = velocity_5;
+	velocity_2 = velocity_3;
 	step_position_3 = step_position;
 	step_position_4 = step_position;
-	t4 = x87_round(x87_round(FLOAT_AT(velocity_2) * x87_float(0x3D072B02u)) + FLOAT_AT(step_position_3));
-	t5 = x87_round(x87_round(FLOAT_AT(velocity_2 + 4u) * x87_float(0x3D072B02u)) + FLOAT_AT(step_position_3 + 4u));
-	MEMF(step_position_4 + 8u) = (float)x87_round(x87_round(FLOAT_AT(velocity_2 + 8u) * x87_float(0x3D072B02u)) + FLOAT_AT(step_position_3 + 8u));
+	t4 = x87_round(x87_round((double)Vector3_x(velocity_2) * x87_float(0x3D072B02u)) + FLOAT_AT(step_position_3));
+	t5 = x87_round(x87_round((double)Vector3_y(velocity_2) * x87_float(0x3D072B02u)) + FLOAT_AT(step_position_3 + 4u));
+	MEMF(step_position_4 + 8u) = (float)x87_round(x87_round((double)Vector3_z(velocity_2) * x87_float(0x3D072B02u)) + FLOAT_AT(step_position_3 + 8u));
 	MEMF(step_position_4) = (float)t4;
 	MEMF(step_position_4 + 4u) = (float)t5;
 	position = missile + 8u;
 	step_position_2 = step_position;
-	position_2 = position;
+	vector3_3 = position;
 	step_direction = frame;
-	f1 = x87_round(FLOAT_AT(step_position_2 + 4u) - FLOAT_AT(position_2 + 4u));
-	t6 = x87_round(FLOAT_AT(step_position_2 + 8u) - FLOAT_AT(position_2 + 8u));
-	MEMF(step_direction) = (float)x87_round(FLOAT_AT(step_position_2) - FLOAT_AT(position_2));
+	f1 = x87_round(FLOAT_AT(step_position_2 + 4u) - (double)Vector3_y(vector3_3));
+	t6 = x87_round(FLOAT_AT(step_position_2 + 8u) - (double)Vector3_z(vector3_3));
+	MEMF(step_direction) = (float)x87_round(FLOAT_AT(step_position_2) - (double)Vector3_x(vector3_3));
 	MEMF(step_direction + 4u) = (float)f1;
 	MEMF(step_direction + 8u) = (float)t6;
 	VectorNormalize(frame, &ignored, &ignored64);
-	position_4 = Missile_step_position(missile)[1];
-	position_5 = Missile_step_position(missile)[2];
-	MEM32(position) = MEM32(step_position);
+	y = Missile_step_position(missile)[1];
+	z_2 = Missile_step_position(missile)[2];
+	Vector3_x(position) = MEMF(step_position);
 	orientation = missile + 0x30u;
-	Entity_position(missile)[1] = position_4;
-	Entity_position(missile)[2] = position_5;
+	Vector3_y(Entity_position_VA(missile)) = y;
+	Vector3_z(Entity_position_VA(missile)) = z_2;
 	OrthonormalBasisBuildFromDirection(orientation, frame, &ignored, &ignored_2);
 	SceneObjectSetTransform(Entity_model(missile), orientation, position);
-	target_point = Entity_position(missile)[1];
-	target_point_2 = Entity_position(missile)[2];
-	Entity_target_point(missile)[0] = MEMF(position);
-	Entity_target_point(missile)[1] = target_point;
-	Entity_target_point(missile)[2] = target_point_2;
+	y_2 = Vector3_y(Entity_position_VA(missile));
+	z = Vector3_z(Entity_position_VA(missile));
+	Vector3_x(Entity_target_point_VA(missile)) = Vector3_x(position);
+	Vector3_y(Entity_target_point_VA(missile)) = y_2;
+	Vector3_z(Entity_target_point_VA(missile)) = z;
 	g_esp = g_esp + 0xCu;
 }
 
@@ -22589,10 +22590,10 @@ uint32_t MissileUpdateWarheads(uint32_t time, uint32_t missile, uint32_t missile
 {
 	MissileUpdateWarheads_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t ai_level = 0, blast_inner = 0, blast_outer = 0, controller = 0, controller_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, flight_time = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, place_before = 0, player = 0, target = 0, target_object = 0, trail_effect_handle = 0, user = 0, user_2 = 0, vc_class = 0, vc_object_cache_handle = 0, velocity = 0, velocity_2 = 0, warhead_place = 0, warhead_place_2 = 0, warheads = 0;
+	uint32_t ai_level = 0, blast_inner = 0, blast_outer = 0, controller = 0, controller_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, flight_time = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, place_before = 0, player = 0, target = 0, target_object = 0, trail_effect_handle = 0, user = 0, user_2 = 0, vc_class = 0, vc_object_cache_handle = 0, vector3 = 0, velocity = 0, velocity_2 = 0, warhead_place = 0, warhead_place_2 = 0, warheads = 0;
 	uint32_t stack_1FFFFC = 0, missile_handle_5 = 0;
 	uint32_t t8 = 0, t9 = 0;
-	float position = 0;
+	float x = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
 	g_esp = g_esp - 0x134u;
@@ -22644,19 +22645,19 @@ uint32_t MissileUpdateWarheads(uint32_t time, uint32_t missile, uint32_t missile
 			local->at_94 = 0x3D072B02u;
 			local->at_11C[3].u = velocity_2;
 			local->at_11C[4].u = warhead_place;
-			ebx = local->at_11C[3].u;
+			vector3 = local->at_11C[3].u;
 			ecx = local->at_11C[4].u;
 			warhead_place_2 = warhead_place;
-			t1 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_94)) + FLOAT_AT(ecx));
-			t2 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_94)) + FLOAT_AT(ecx + 4u));
-			MEMF(warhead_place_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_94)) + FLOAT_AT(ecx + 8u));
+			t1 = x87_round(x87_round((double)Vector3_x(vector3) * x87_float(local->at_94)) + FLOAT_AT(ecx));
+			t2 = x87_round(x87_round((double)Vector3_y(vector3) * x87_float(local->at_94)) + FLOAT_AT(ecx + 4u));
+			MEMF(warhead_place_2 + 8u) = (float)x87_round(x87_round((double)Vector3_z(vector3) * x87_float(local->at_94)) + FLOAT_AT(ecx + 8u));
 			MEMF(warhead_place_2) = (float)t1;
 			MEMF(warhead_place_2 + 4u) = (float)t2;
 			f0 = (double)local->at_DC;
-			position = Entity_position(missile)[0];
-			local->at_11C[1].f = Entity_position(missile)[1];
-			local->at_11C[0].f = position;
-			local->at_11C[2].f = Entity_position(missile)[2];
+			x = Vector3_x(Entity_position_VA(missile));
+			local->at_11C[1].f = Vector3_y(Entity_position_VA(missile));
+			local->at_11C[0].f = x;
+			local->at_11C[2].f = Vector3_z(Entity_position_VA(missile));
 			if (f0 >= 5e+01)
 			{
 				local->at_11C[4].f = (float)x87_round((double)local->at_DC - 5e+01);
@@ -22840,7 +22841,7 @@ uint32_t MissileUpdateWarheads(uint32_t time, uint32_t missile, uint32_t missile
 						if (vc_object_cache_handle >> 16 != 0xEu)
 						{
 							velocity = missile + 0x14u;
-							local->at_98[0].f = (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity))))));
+							local->at_98[0].f = (float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(velocity) * (double)Vector3_z(velocity)) + x87_round(x87_round((double)Vector3_y(velocity) * (double)Vector3_y(velocity)) + x87_round((double)Vector3_x(velocity) * (double)Vector3_x(velocity))))));
 							edx = local->at_98[0].u;
 						}
 						else
@@ -22861,7 +22862,7 @@ uint32_t MissileUpdateWarheads(uint32_t time, uint32_t missile, uint32_t missile
 								eax = vcObjectCacheData;
 							DecalMgrRequestDecal(MEM32(eax + 0x2A7ACu), frame + 0xD0u, 1u);
 							velocity = missile + 0x14u;
-							local->at_8C[0].f = (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity))))));
+							local->at_8C[0].f = (float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(velocity) * (double)Vector3_z(velocity)) + x87_round(x87_round((double)Vector3_y(velocity) * (double)Vector3_y(velocity)) + x87_round((double)Vector3_x(velocity) * (double)Vector3_x(velocity))))));
 							edx = local->at_8C[0].u;
 						}
 						EffectCreateInstance(0u, 0u, 0xFFFFFFFFu, edx, warhead_place + 0xCu, missile + 0x30u, 0u, &ignored_3, &ignored);
@@ -22995,7 +22996,7 @@ typedef volatile struct
 {
 	union { uint32_t u; float f; } at_0[4];
 	uint32_t at_10[4];
-	uint32_t position;    /* into Missile, at 0x8 */
+	uint32_t position;    /* Vector3 * */
 	float at_24[3];
 } MissileIgnite_Locals;
 
@@ -23004,10 +23005,10 @@ typedef volatile struct
 void MissileIgnite(uint32_t missile, uint32_t entry, uint32_t missile_handle, uint32_t time)
 {
 	MissileIgnite_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, effect_handle = 0, entity = 0, flags = 0, frame = 0, game_object_entry = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, model = 0, object_handle = 0, orientation = 0, position = 0, target = 0, vc_scene_object_handle = 0, velocity = 0, warheads = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, effect_handle = 0, entity = 0, flags = 0, frame = 0, game_object_entry = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, model = 0, object_handle = 0, orientation = 0, position = 0, target = 0, vc_scene_object_handle = 0, vector3 = 0, vector3_2 = 0, velocity = 0, warheads = 0;
 	uint32_t time_2 = 0, entry_2 = 0;
 	float orientation_2 = 0, orientation_3 = 0;
-	double f0 = 0, f1 = 0, random_unit = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
+	double f0 = 0, f1 = 0, random_unit = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
 	g_esp = g_esp - 0x48u;
 	frame = g_esp;
@@ -23023,20 +23024,20 @@ void MissileIgnite(uint32_t missile, uint32_t entry, uint32_t missile_handle, ui
 	local->at_0[1].u = velocity;
 	local->at_0[0].u = frame + 0x24u;
 	ebx = local->at_0[0].u;
-	ecx = local->at_0[1].u;
-	t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	local->at_0[2].f = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+	vector3 = local->at_0[1].u;
+	t1 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3));
+	local->at_0[2].f = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3))));
 	ecx = local->at_0[2].u;
 	local->at_0[2].u = ecx;
 	local->at_0[0].u = frame + 0x24u;
 	local->at_0[1].u = velocity;
 	ebx = local->at_0[0].u;
-	eax = local->at_0[1].u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_0[2].u));
+	vector3_2 = local->at_0[1].u;
+	y = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_0[2].u));
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_0[2].u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_0[2].u));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t2;
+	Vector3_x(vector3_2) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_0[2].u));
+	Vector3_y(vector3_2) = (float)y;
+	Vector3_z(vector3_2) = (float)t2;
 	missile_spec = Missile_missile_spec(missile);
 	f0 = vcRandomSpread();
 	f0 = x87_round(x87_round(f0 * FLOAT_AT(MissileSpec_launch_speed_random(missile_spec))) + x87_round(FLOAT_AT(MissileSpec_launch_speed(missile_spec)) * FLOAT_AT(MissileSpec_speed(missile_spec))));
@@ -23045,14 +23046,14 @@ void MissileIgnite(uint32_t missile, uint32_t entry, uint32_t missile_handle, ui
 	local->at_0[0].u = velocity;
 	local->at_0[1].u = velocity;
 	ebx = local->at_0[3].u;
-	ecx = local->at_0[0].u;
-	eax = local->at_0[1].u;
+	vector3 = local->at_0[0].u;
+	vector3_2 = local->at_0[1].u;
 	t3 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_0[2].u));
-	t4 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_0[2].u)) + FLOAT_AT(ecx));
-	t5 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_0[2].u)) + FLOAT_AT(ecx + 4u));
-	MEMF(eax + 8u) = (float)x87_round(t3 + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)t4;
-	MEMF(eax + 4u) = (float)t5;
+	t4 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_0[2].u)) + (double)Vector3_x(vector3));
+	t5 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_0[2].u)) + (double)Vector3_y(vector3));
+	Vector3_z(vector3_2) = (float)x87_round(t3 + (double)Vector3_z(vector3));
+	Vector3_x(vector3_2) = (float)t4;
+	Vector3_y(vector3_2) = (float)t5;
 	target = Missile_target(missile);
 	if (target != GameObjectLastHandle)
 		GameObjectFromHandle(target, &entity, &ignored, &ignored_2);
@@ -23087,12 +23088,12 @@ void MissileIgnite(uint32_t missile, uint32_t entry, uint32_t missile_handle, ui
 	local->at_10[0] = position;
 	local->at_0[2].u = frame + 0x30u;
 	ebx = local->at_10[1];
-	ecx = local->at_10[0];
+	vector3 = local->at_10[0];
 	eax = local->at_0[2].u;
 	t6 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_0[3].u));
-	t7 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_0[3].u)) + FLOAT_AT(ecx));
-	t8 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_0[3].u)) + FLOAT_AT(ecx + 4u));
-	MEMF(eax + 8u) = (float)x87_round(t6 + FLOAT_AT(ecx + 8u));
+	t7 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_0[3].u)) + (double)Vector3_x(vector3));
+	t8 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_0[3].u)) + (double)Vector3_y(vector3));
+	MEMF(eax + 8u) = (float)x87_round(t6 + (double)Vector3_z(vector3));
 	MEMF(eax) = (float)t7;
 	MEMF(eax + 4u) = (float)t8;
 	i = 0u;
@@ -23163,10 +23164,10 @@ typedef volatile struct
 void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle, uint32_t time)
 {
 	MissileLeaveTube_Locals *local = NULL;
-	uint32_t camera = 0, controller = 0, eax = 0, ebx = 0, ecx = 0, entity_handle = 0, frame = 0, game_object_entry = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_2 = 0, missile_launcher = 0, missile_launcher_2 = 0, missile_launcher_handle = 0, missile_spec = 0, model = 0, object_handle = 0, orientation = 0, player = 0, player_2 = 0, player_velocity = 0, position = 0, scene_object_slot = 0, tube = 0, tube_model = 0, warhead_place_y = 0, warheads = 0, warheads_2 = 0;
+	uint32_t camera = 0, controller = 0, eax = 0, ebx = 0, ecx = 0, entity_handle = 0, frame = 0, game_object_entry = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_2 = 0, missile_launcher = 0, missile_launcher_2 = 0, missile_launcher_handle = 0, missile_spec = 0, model = 0, object_handle = 0, orientation = 0, player = 0, player_2 = 0, player_velocity = 0, position = 0, scene_object_slot = 0, tube = 0, tube_model = 0, vector3 = 0, warhead_place_y = 0, warheads = 0, warheads_2 = 0;
 	uint32_t stack = 0, matrix = 0, slot = 0, time_2 = 0, missile_handle_3 = 0, entry_2 = 0;
-	float position_5 = 0, step_position = 0;
-	double f0 = 0, f1 = 0, f2 = 0, length = 0, random_spread = 0, random_unit = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
+	float x = 0, z = 0;
+	double f0 = 0, f1 = 0, f2 = 0, length = 0, random_spread = 0, random_unit = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x4Cu;
 	frame = g_esp;
@@ -23277,12 +23278,12 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 	local->at_C = missile_2 + 0x14u;
 	ebx = local->at_0[1];
 	ecx = local->at_8.u;
-	eax = local->at_C;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
+	vector3 = local->at_C;
+	y = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 	t7 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t7;
+	Vector3_x(vector3) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+	Vector3_y(vector3) = (float)y;
+	Vector3_z(vector3) = (float)t7;
 	local->at_0[0] = player_velocity;
 	local->at_0[1] = frame + 0x1Cu;
 	position = missile_2 + 8u;
@@ -23290,18 +23291,18 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 	local->at_8.u = position;
 	ebx = local->at_0[0];
 	ecx = local->at_0[1];
-	eax = local->at_8.u;
+	vector3 = local->at_8.u;
 	t8 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_C));
 	t9 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_C)) + FLOAT_AT(ecx));
 	t10 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_C)) + FLOAT_AT(ecx + 4u));
-	MEMF(eax + 8u) = (float)x87_round(t8 + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)t9;
-	MEMF(eax + 4u) = (float)t10;
-	step_position = MEMF(position);
-	Missile_step_position(missile_2)[1] = Entity_position(missile_2)[1];
+	Vector3_z(vector3) = (float)x87_round(t8 + FLOAT_AT(ecx + 8u));
+	Vector3_x(vector3) = (float)t9;
+	Vector3_y(vector3) = (float)t10;
+	x = Vector3_x(position);
+	Missile_step_position(missile_2)[1] = Vector3_y(Entity_position_VA(missile_2));
 	model = Entity_model(missile_2);
-	Missile_step_position(missile_2)[0] = step_position;
-	Missile_step_position(missile_2)[2] = Entity_position(missile_2)[2];
+	Missile_step_position(missile_2)[0] = x;
+	Missile_step_position(missile_2)[2] = Vector3_z(Entity_position_VA(missile_2));
 	SceneObjectSetTransform(model, orientation, position);
 	warheads = Missile_warheads(missile_2);
 	local->at_0[1] = 0u;
@@ -23324,13 +23325,13 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 	warhead_place_y = missile_2 + 0x2DCu;
 	do
 	{
-		MEMF(warhead_place_y - 4u) = Entity_position(missile_2)[0];
-		MEMF(warhead_place_y) = Entity_position(missile_2)[1];
-		MEMF(warhead_place_y + 4u) = Entity_position(missile_2)[2];
-		MEMF(warhead_place_y + 8u) = Entity_position(missile_2)[0];
-		MEMF(warhead_place_y + 0xCu) = Entity_position(missile_2)[1];
-		position_5 = Entity_position(missile_2)[2];
-		MEMF(warhead_place_y + 0x10u) = position_5;
+		MEMF(warhead_place_y - 4u) = Vector3_x(Entity_position_VA(missile_2));
+		MEMF(warhead_place_y) = Vector3_y(Entity_position_VA(missile_2));
+		MEMF(warhead_place_y + 4u) = Vector3_z(Entity_position_VA(missile_2));
+		MEMF(warhead_place_y + 8u) = Vector3_x(Entity_position_VA(missile_2));
+		MEMF(warhead_place_y + 0xCu) = Vector3_y(Entity_position_VA(missile_2));
+		z = Vector3_z(Entity_position_VA(missile_2));
+		MEMF(warhead_place_y + 0x10u) = z;
 		random_unit = vcRandomUnit();
 		MEMF(warhead_place_y - 8u) = (float)x87_round(x87_round(x87_round(x87_round(random_unit + 1.0) * FLOAT_AT(MissileSpec_swing_time(Missile_missile_spec(missile_2)))) * 0.75) + 2.0);
 		random_unit = vcRandomUnit();
@@ -23500,7 +23501,7 @@ void Missile_ExplodeOnTarget(uint32_t missile, uint32_t missile_handle, uint32_t
 		if (MEM32(warhead_place_before - 0x24u) != 0u)
 		{
 			velocity = missile + 0x14u;
-			EffectCreateInstance(0u, 0u, 0xFFFFFFFFu, float_to_bits((float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity))))))), warhead_place_before, missile + 0x30u, 0u, &ignored, &ignored_2);
+			EffectCreateInstance(0u, 0u, 0xFFFFFFFFu, float_to_bits((float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(velocity) * (double)Vector3_z(velocity)) + x87_round(x87_round((double)Vector3_y(velocity) * (double)Vector3_y(velocity)) + x87_round((double)Vector3_x(velocity) * (double)Vector3_x(velocity))))))), warhead_place_before, missile + 0x30u, 0u, &ignored, &ignored_2);
 		}
 		t1 = warheads_left;
 		warheads_left = t1 - 1u;
@@ -23540,7 +23541,7 @@ void MissileExpire(uint32_t missile, uint32_t missile_handle)
 		if (MEM32(warhead_place_before - 0x24u) != 0u)
 		{
 			velocity = missile + 0x14u;
-			EffectCreateInstance(6u, 0u, 0xFFFFFFFFu, float_to_bits((float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity))))))), warhead_place_before, missile + 0x30u, 0u, &ignored, &ignored_2);
+			EffectCreateInstance(6u, 0u, 0xFFFFFFFFu, float_to_bits((float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(velocity) * (double)Vector3_z(velocity)) + x87_round(x87_round((double)Vector3_y(velocity) * (double)Vector3_y(velocity)) + x87_round((double)Vector3_x(velocity) * (double)Vector3_x(velocity))))))), warhead_place_before, missile + 0x30u, 0u, &ignored, &ignored_2);
 		}
 		t1 = warheads_left;
 		warheads_left = t1 - 1u;
@@ -31043,7 +31044,7 @@ void ExcaliburCreateModel(uint32_t entity_handle, uint32_t entity)
 	uint32_t excalibur = 0, frame = 0, model = 0, model_constants = 0, model_constants_2 = 0, terrain = 0, voice_table = 0;
 	uint32_t model_3 = 0;
 	uint32_t jump_target = 0;
-	float position = 0, position_3 = 0;
+	float y = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -31080,13 +31081,13 @@ void ExcaliburCreateModel(uint32_t entity_handle, uint32_t entity)
 		}
 	}
 	model = vcObjectClone(ExcaliburModel_model(Excalibur_model_constants(excalibur)));
-	position = Entity_position(excalibur)[1];
-	local->at_0[0] = Entity_position(excalibur)[0];
-	position_3 = Entity_position(excalibur)[2];
+	y = Vector3_y(Entity_position_VA(excalibur));
+	local->at_0[0] = Vector3_x(Entity_position_VA(excalibur));
+	z = Vector3_z(Entity_position_VA(excalibur));
 	Entity_model(excalibur) = model;
 	model_constants_2 = Excalibur_model_constants(excalibur);
-	local->at_0[1] = position;
-	local->at_0[2] = position_3;
+	local->at_0[1] = y;
+	local->at_0[2] = z;
 	local->at_0[1] = (float)x87_round((double)local->at_0[1] - FLOAT_AT(EntitySpec_radius(ExcaliburModel_spec_VA(model_constants_2))));
 	f0 = FLOAT_AT(EntitySpec_radius(ExcaliburModel_spec_VA(model_constants_2)));
 	model_3 = model;
@@ -35328,7 +35329,7 @@ void FemalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 	FemalePowerArmorCreateModel_Locals *local = NULL;
 	uint32_t female_power_armor = 0, frame = 0, model = 0, model_constants = 0, model_constants_2 = 0, terrain = 0;
 	uint32_t model_3 = 0;
-	float position = 0, position_3 = 0;
+	float y = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -35347,13 +35348,13 @@ void FemalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 		FemalePowerArmor_model_constants(female_power_armor) = model_constants;
 	}
 	model = vcObjectClone(FemalePowerArmorModel_model(FemalePowerArmor_model_constants(female_power_armor)));
-	position = Entity_position(female_power_armor)[1];
-	local->at_0[0] = Entity_position(female_power_armor)[0];
-	position_3 = Entity_position(female_power_armor)[2];
+	y = Vector3_y(Entity_position_VA(female_power_armor));
+	local->at_0[0] = Vector3_x(Entity_position_VA(female_power_armor));
+	z = Vector3_z(Entity_position_VA(female_power_armor));
 	Entity_model(female_power_armor) = model;
 	model_constants_2 = FemalePowerArmor_model_constants(female_power_armor);
-	local->at_0[1] = position;
-	local->at_0[2] = position_3;
+	local->at_0[1] = y;
+	local->at_0[2] = z;
 	local->at_0[1] = (float)x87_round((double)local->at_0[1] - FLOAT_AT(EntitySpec_radius(FemalePowerArmorModel_state0_spec_VA(model_constants_2))));
 	f0 = FLOAT_AT(EntitySpec_radius(FemalePowerArmorModel_state0_spec_VA(model_constants_2)));
 	model_3 = model;
@@ -35542,9 +35543,9 @@ uint32_t FemalePowerArmorAskVictory(uint32_t model_constants, uint32_t object_ha
 		model_constants = FemalePowerArmor_model_constants(female_power_armor_2);
 		if (FemalePowerArmorNodes_victory_motion(FemalePowerArmorModel_nodes_VA(model_constants)) != eax)
 		{
-			Entity_velocity(female_power_armor_2)[0] = 0.0f;
-			Entity_velocity(female_power_armor_2)[1] = 0.0f;
-			Entity_velocity(female_power_armor_2)[2] = 0.0f;
+			Vector3_x(Entity_velocity_VA(female_power_armor_2)) = 0.0f;
+			Vector3_y(Entity_velocity_VA(female_power_armor_2)) = 0.0f;
+			Vector3_z(Entity_velocity_VA(female_power_armor_2)) = 0.0f;
 			Entity_pitch_speed(female_power_armor_2) = 0.0f;
 			Entity_yaw_speed(female_power_armor_2) = 0.0f;
 			Entity_roll_speed(female_power_armor_2) = 0.0f;
@@ -35720,7 +35721,7 @@ uint32_t FemalePowerArmorUpdate(uint32_t entry, uint32_t entity)
 	velocity = female_power_armor + 0x14u;
 	spec = Entity_spec(female_power_armor);
 	f0 = FLOAT_AT(EntitySpec_speed_forward(spec));
-	f1 = x87_round((float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity)))))) - f0);
+	f1 = x87_round((float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(velocity) * (double)Vector3_z(velocity)) + x87_round(x87_round((double)Vector3_y(velocity) * (double)Vector3_y(velocity)) + x87_round((double)Vector3_x(velocity) * (double)Vector3_x(velocity)))))) - f0);
 	stack_1FFFFC = 1u;
 	stack = float_to_bits((float)x87_round(f1 / x87_round(x87_round(FLOAT_AT(EntitySpec_boost(spec)) * f0) - f0)));
 	if (!(x87_float(stack) < 0.0001f))
@@ -38498,7 +38499,7 @@ void MalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 	MalePowerArmorCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, male_power_armor = 0, model = 0, model_constants = 0, model_constants_2 = 0, terrain = 0;
 	uint32_t model_3 = 0;
-	float position = 0, position_3 = 0;
+	float y = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -38517,13 +38518,13 @@ void MalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 		MalePowerArmor_model_constants(male_power_armor) = model_constants;
 	}
 	model = vcObjectClone(MalePowerArmorModel_model(MalePowerArmor_model_constants(male_power_armor)));
-	position = Entity_position(male_power_armor)[1];
-	local->at_0[0] = Entity_position(male_power_armor)[0];
-	position_3 = Entity_position(male_power_armor)[2];
+	y = Vector3_y(Entity_position_VA(male_power_armor));
+	local->at_0[0] = Vector3_x(Entity_position_VA(male_power_armor));
+	z = Vector3_z(Entity_position_VA(male_power_armor));
 	Entity_model(male_power_armor) = model;
 	model_constants_2 = MalePowerArmor_model_constants(male_power_armor);
-	local->at_0[1] = position;
-	local->at_0[2] = position_3;
+	local->at_0[1] = y;
+	local->at_0[2] = z;
 	local->at_0[1] = (float)x87_round((double)local->at_0[1] - FLOAT_AT(EntitySpec_radius(MalePowerArmorModel_state0_spec_VA(model_constants_2))));
 	f0 = FLOAT_AT(EntitySpec_radius(MalePowerArmorModel_state0_spec_VA(model_constants_2)));
 	model_3 = model;
@@ -40551,22 +40552,22 @@ void PodOfficerSkarredDisabledCreateModel(uint32_t entity)
 	PodOfficerSkarredDisabledCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (PodOfficerSkarredDisabledCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(PodOfficerSkarredDisabledScene);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 13.716f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 13.716f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -41305,22 +41306,22 @@ void PodOfficerSkarredCreateModel(uint32_t entity)
 	PodOfficerSkarredCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (PodOfficerSkarredCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(PodOfficerSkarredScene);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 13.716f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 13.716f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -42041,22 +42042,22 @@ void PodOfficerCreateModel(uint32_t entity)
 	PodOfficerCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (PodOfficerCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(PodOfficerScene);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 13.716f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 13.716f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -42989,22 +42990,22 @@ void ZenReEntryPodCreateSceneObject(uint32_t entity)
 	ZenReEntryPodCreateSceneObject_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, shadow_handle = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ZenReEntryPodCreateSceneObject_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(ZenReEntryPodModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 8e+01);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 8e+01;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	shadow_handle = ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x43FA0000u, frame, 0x42340000u, 0x43FA0000u);
 	vcShadowSetVisible(shadow_handle, 0u);
@@ -43284,9 +43285,9 @@ void ZenReEntryPodStartLanding(uint32_t data, uint32_t entry, uint32_t entity_ha
 					landing_position = landing + 8u;
 					position = zen_re_entry_pod + 8u;
 					offset_2 = frame;
-					f1 = x87_round(FLOAT_AT(landing_position + 4u) - FLOAT_AT(position + 4u));
-					t1 = x87_round(FLOAT_AT(landing_position + 8u) - FLOAT_AT(position + 8u));
-					MEMF(offset_2) = (float)x87_round(FLOAT_AT(landing_position) - FLOAT_AT(position));
+					f1 = x87_round(FLOAT_AT(landing_position + 4u) - (double)Vector3_y(position));
+					t1 = x87_round(FLOAT_AT(landing_position + 8u) - (double)Vector3_z(position));
+					MEMF(offset_2) = (float)x87_round(FLOAT_AT(landing_position) - (double)Vector3_x(position));
 					MEMF(offset_2 + 4u) = (float)f1;
 					MEMF(offset_2 + 8u) = (float)t1;
 					offset = frame;
@@ -43932,22 +43933,22 @@ void SpartanCreateModel(uint32_t entity)
 	SpartanCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (SpartanCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(SpartanModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 5.498f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 5.498f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -44738,22 +44739,22 @@ void RaiderXCreateModel(uint32_t entity)
 	RaiderXCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (RaiderXCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(RaiderXModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 5.498f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 5.498f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -45484,21 +45485,21 @@ void MacIICreateModel(uint32_t entity)
 	MacIICreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (MacIICreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(MacIIModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 15.3f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(15.3f * 3.0)), 0x435C0000u, frame, 0x42340000u, 0x43160000u);
 	g_esp = g_esp + 0xCu;
@@ -45903,7 +45904,7 @@ uint32_t MacIIUpdateFiring(uint32_t entry, uint32_t entity)
 	MacIIUpdateFiring_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint32_t cannon_index = 0, entity_handle = 0, exhaust_index = 0, exhaust_node = 0, exhaust_position = 0, fire_mode = 0, fire_wait = 0, fired = 0, forward = 0, forward_y = 0, forward_y_2 = 0, forward_z = 0, forward_z_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mac_ii = 0, own_handle = 0, particle_position = 0, particles_left = 0, spec = 0, update_result = 0;
-	uint32_t stack = 0, velocity = 0, stack_A4 = 0;
+	uint32_t stack = 0, vector3 = 0, stack_A4 = 0;
 	uint32_t t1 = 0, t5 = 0, t6 = 0;
 	double random_spread = 0, random_unit = 0, scaled_amount = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -45985,14 +45986,14 @@ uint32_t MacIIUpdateFiring(uint32_t entry, uint32_t entity)
 		exhaust_node = MEM32(exhaust_index * 4u + MacIIExhaust02Node_VA);
 		t1 = fire_mode;
 		stack = local->at_4[1].u;
-		velocity = mac_ii + 0x14u;
+		vector3 = mac_ii + 0x14u;
 		stack_A4 = frame;
 		local->at_4[0].u = 0x40000000u;
 		if (t1 != 4u)
-			WeaponFire(MacII_cannons(mac_ii)[(int32_t)cannon_index], 1u, 0x10u, 0x3F800000u, 0x3F800000u, 1u, stack_A4, velocity, 0u, stack);
+			WeaponFire(MacII_cannons(mac_ii)[(int32_t)cannon_index], 1u, 0x10u, 0x3F800000u, 0x3F800000u, 1u, stack_A4, vector3, 0u, stack);
 		else
 		{
-			fired = WeaponFire(MacII_cannons(mac_ii)[(int32_t)cannon_index], 1u, Entity_flags(mac_ii) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, stack_A4, velocity, 0u, stack);
+			fired = WeaponFire(MacII_cannons(mac_ii)[(int32_t)cannon_index], 1u, Entity_flags(mac_ii) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, stack_A4, vector3, 0u, stack);
 			if (fired == 0u)
 			{
 				MacII_fire_mode(mac_ii)--;
@@ -46959,21 +46960,21 @@ void ZenReconShipCreateClone(uint32_t entity)
 	ZenReconShipCreateClone_Locals *local = NULL;
 	uint32_t frame = 0, jet_effect_ptr = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ZenReconShipCreateClone_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(ZenReconShipModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 9e+01);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(9e+01 * 5.0)), 0x447A0000u, frame, 0x42340000u, 0x442F0000u);
 	jet_effect_ptr = entity + 0x26Cu;
@@ -47481,9 +47482,9 @@ void ZenReconShipStartLanding(uint32_t data, uint32_t entry, uint32_t entity_han
 					landing_position = landing + 8u;
 					position = zen_recon_ship + 8u;
 					offset_2 = frame;
-					f1 = x87_round(FLOAT_AT(landing_position + 4u) - FLOAT_AT(position + 4u));
-					t1 = x87_round(FLOAT_AT(landing_position + 8u) - FLOAT_AT(position + 8u));
-					MEMF(offset_2) = (float)x87_round(FLOAT_AT(landing_position) - FLOAT_AT(position));
+					f1 = x87_round(FLOAT_AT(landing_position + 4u) - (double)Vector3_y(position));
+					t1 = x87_round(FLOAT_AT(landing_position + 8u) - (double)Vector3_z(position));
+					MEMF(offset_2) = (float)x87_round(FLOAT_AT(landing_position) - (double)Vector3_x(position));
 					MEMF(offset_2 + 4u) = (float)f1;
 					MEMF(offset_2 + 8u) = (float)t1;
 					offset = frame;
@@ -47993,19 +47994,19 @@ void FlareInitFromSpawn(uint32_t start, uint32_t flare, uint32_t entry, uint32_t
 		GameObjectFromHandle(owner, &owner_object, &ignored, &ignored_2);
 	else
 		owner_object = GameObjectLastObject;
-	Entity_position(flare)[0] = EntityStart_position(entity_start)[0];
-	Entity_position(flare)[1] = EntityStart_position(entity_start)[1];
+	Vector3_x(Entity_position_VA(flare)) = EntityStart_position(entity_start)[0];
+	Vector3_y(Entity_position_VA(flare)) = EntityStart_position(entity_start)[1];
 	position = flare + 8u;
 	owner_object_2 = owner_object;
-	Entity_position(flare)[2] = EntityStart_position(entity_start)[2];
+	Vector3_z(Entity_position_VA(flare)) = EntityStart_position(entity_start)[2];
 	Flare_angles(flare)[0] = EntityStart_angles(entity_start)[0];
 	Flare_angles(flare)[1] = EntityStart_angles(entity_start)[1];
 	Flare_angles(flare)[2] = EntityStart_angles(entity_start)[2];
 	orientation = flare + 0x30u;
 	MatrixSetEulerAngles(orientation, EntityStart_angles_BITS(entity_start)[0], EntityStart_angles_BITS(entity_start)[1], EntityStart_angles_BITS(entity_start)[2]);
-	Entity_velocity(flare)[0] = EntityStart_velocity(entity_start)[0];
-	Entity_velocity(flare)[1] = EntityStart_velocity(entity_start)[1];
-	Entity_velocity(flare)[2] = EntityStart_velocity(entity_start)[2];
+	Vector3_x(Entity_velocity_VA(flare)) = EntityStart_velocity(entity_start)[0];
+	Vector3_y(Entity_velocity_VA(flare)) = EntityStart_velocity(entity_start)[1];
+	Vector3_z(Entity_velocity_VA(flare)) = EntityStart_velocity(entity_start)[2];
 	owner_2 = EntityStart_owner(entity_start);
 	next_state = 0u;
 	Entity_controller(flare) = owner_2;
@@ -48196,8 +48197,8 @@ typedef volatile struct
 uint32_t FlareUpdate(uint32_t object)
 {
 	FlareUpdate_Locals *local = NULL;
-	uint32_t angles = 0, angles_2 = 0, angles_3 = 0, flare = 0, frame = 0, new_position = 0, new_z_bits = 0, orientation = 0, position = 0, position_2 = 0, spin = 0, velocity = 0;
-	float target_point = 0, value = 0;
+	uint32_t angles = 0, angles_2 = 0, angles_3 = 0, flare = 0, frame = 0, new_position = 0, new_z_bits = 0, orientation = 0, position = 0, spin = 0, vector3 = 0, velocity = 0;
+	float x = 0, y = 0;
 	double f1 = 0, gravity = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -48206,14 +48207,14 @@ uint32_t FlareUpdate(uint32_t object)
 	gravity = LevelGravityGet();
 	flare = object;
 	if (gravity != 0.0f)
-		Entity_velocity(flare)[1] = (float)x87_round(x87_round(gravity * 0.001089f) + (double)Entity_velocity(flare)[1]);
+		Vector3_y(Entity_velocity_VA(flare)) = (float)x87_round(x87_round(gravity * 0.001089f) + (double)Vector3_y(Entity_velocity_VA(flare)));
 	position = flare + 8u;
 	velocity = flare + 0x14u;
-	position_2 = position;
+	vector3 = position;
 	new_position = frame;
-	t1 = x87_round(x87_round(FLOAT_AT(velocity) * x87_float(0x3D072B02u)) + FLOAT_AT(position_2));
-	t2 = x87_round(x87_round(FLOAT_AT(velocity + 4u) * x87_float(0x3D072B02u)) + FLOAT_AT(position_2 + 4u));
-	MEMF(new_position + 8u) = (float)x87_round(x87_round(FLOAT_AT(velocity + 8u) * x87_float(0x3D072B02u)) + FLOAT_AT(position_2 + 8u));
+	t1 = x87_round(x87_round((double)Vector3_x(velocity) * x87_float(0x3D072B02u)) + (double)Vector3_x(vector3));
+	t2 = x87_round(x87_round((double)Vector3_y(velocity) * x87_float(0x3D072B02u)) + (double)Vector3_y(vector3));
+	MEMF(new_position + 8u) = (float)x87_round(x87_round((double)Vector3_z(velocity) * x87_float(0x3D072B02u)) + (double)Vector3_z(vector3));
 	MEMF(new_position) = (float)t1;
 	MEMF(new_position + 4u) = (float)t2;
 	angles_3 = flare + 0x28Cu;
@@ -48229,15 +48230,15 @@ uint32_t FlareUpdate(uint32_t object)
 	MatrixSetEulerAngles(orientation, MEM32(angles_3), Flare_angles_BITS(flare)[1], Flare_angles_BITS(flare)[2]);
 	SceneObjectSetTransform(Entity_model(flare), orientation, frame);
 	SceneObjectSetTransform(Flare_clones(flare)[0], orientation, frame);
-	target_point = local->at_0[0];
-	value = local->at_0[1];
+	x = local->at_0[0];
+	y = local->at_0[1];
 	new_z_bits = local->at_8;
-	Entity_position(flare)[1] = value;
-	Entity_position_BITS(flare)[2] = new_z_bits;
-	Entity_target_point(flare)[0] = target_point;
-	Entity_target_point(flare)[1] = value;
-	Entity_target_point_BITS(flare)[2] = new_z_bits;
-	MEMF(position) = target_point;
+	Vector3_y(Entity_position_VA(flare)) = y;
+	Vector3_z_BITS(Entity_position_VA(flare)) = new_z_bits;
+	Vector3_x(Entity_target_point_VA(flare)) = x;
+	Vector3_y(Entity_target_point_VA(flare)) = y;
+	Vector3_z_BITS(Entity_target_point_VA(flare)) = new_z_bits;
+	Vector3_x(position) = x;
 	g_esp = g_esp + 0xCu;
 	return new_z_bits;
 }
@@ -48252,10 +48253,10 @@ typedef volatile struct
 uint32_t FlareBurnUpdate(uint32_t entry, uint32_t object)
 {
 	FlareBurnUpdate_Locals *local = NULL;
-	uint32_t flare = 0, frame = 0, new_position = 0, orientation = 0, position = 0, position_2 = 0, result = 0, velocity = 0, velocity_2 = 0, velocity_3 = 0, velocity_4 = 0;
+	uint32_t flare = 0, frame = 0, new_position = 0, orientation = 0, position = 0, result = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, velocity = 0;
 	uint32_t entry_2 = 0;
-	float target_point = 0, value = 0, value_2 = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	float x = 0, y = 0, z = 0;
+	double f0 = 0, y_2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -48264,46 +48265,46 @@ uint32_t FlareBurnUpdate(uint32_t entry, uint32_t object)
 	flare = object;
 	velocity = flare + 0x14u;
 	position = flare + 8u;
-	velocity_2 = velocity;
-	position_2 = position;
+	vector3 = velocity;
+	vector3_2 = position;
 	new_position = frame;
-	t1 = x87_round(x87_round(FLOAT_AT(velocity_2) * x87_float(0x3D072B02u)) + FLOAT_AT(position_2));
-	t2 = x87_round(x87_round(FLOAT_AT(velocity_2 + 4u) * x87_float(0x3D072B02u)) + FLOAT_AT(position_2 + 4u));
-	MEMF(new_position + 8u) = (float)x87_round(x87_round(FLOAT_AT(velocity_2 + 8u) * x87_float(0x3D072B02u)) + FLOAT_AT(position_2 + 8u));
+	t1 = x87_round(x87_round((double)Vector3_x(vector3) * x87_float(0x3D072B02u)) + (double)Vector3_x(vector3_2));
+	t2 = x87_round(x87_round((double)Vector3_y(vector3) * x87_float(0x3D072B02u)) + (double)Vector3_y(vector3_2));
+	MEMF(new_position + 8u) = (float)x87_round(x87_round((double)Vector3_z(vector3) * x87_float(0x3D072B02u)) + (double)Vector3_z(vector3_2));
 	MEMF(new_position) = (float)t1;
 	MEMF(new_position + 4u) = (float)t2;
 	orientation = flare + 0x30u;
 	SceneObjectSetTransform(Entity_model(flare), orientation, frame);
 	SceneObjectSetTransform(Flare_clones(flare)[1], orientation, frame);
 	SceneObjectSetTransform(Flare_clones(flare)[2], orientation, frame);
-	target_point = local->at_0[0];
-	value = local->at_0[1];
-	value_2 = local->at_0[2];
-	MEMF(position) = target_point;
-	Entity_position(flare)[1] = value;
-	Entity_position(flare)[2] = value_2;
-	Entity_target_point(flare)[0] = target_point;
-	Entity_target_point(flare)[1] = value;
-	Entity_target_point(flare)[2] = value_2;
-	velocity_2 = velocity;
-	velocity_4 = velocity;
-	f1 = x87_round(FLOAT_AT(velocity_2 + 4u) * x87_float(0x3F733333u));
-	t3 = x87_round(FLOAT_AT(velocity_2 + 8u) * x87_float(0x3F733333u));
-	MEMF(velocity_4) = (float)x87_round(FLOAT_AT(velocity_2) * x87_float(0x3F733333u));
-	MEMF(velocity_4 + 4u) = (float)f1;
-	MEMF(velocity_4 + 8u) = (float)t3;
-	velocity_2 = velocity;
-	velocity_3 = velocity;
-	f0 = (float)x87_round(x87_round(FLOAT_AT(velocity_2 + 8u) * FLOAT_AT(velocity_3 + 8u)) + x87_round(x87_round(FLOAT_AT(velocity_2 + 4u) * FLOAT_AT(velocity_3 + 4u)) + x87_round(FLOAT_AT(velocity_2) * FLOAT_AT(velocity_3))));
+	x = local->at_0[0];
+	y = local->at_0[1];
+	z = local->at_0[2];
+	Vector3_x(position) = x;
+	Vector3_y(Entity_position_VA(flare)) = y;
+	Vector3_z(Entity_position_VA(flare)) = z;
+	Vector3_x(Entity_target_point_VA(flare)) = x;
+	Vector3_y(Entity_target_point_VA(flare)) = y;
+	Vector3_z(Entity_target_point_VA(flare)) = z;
+	vector3 = velocity;
+	vector3_3 = velocity;
+	y_2 = x87_round((double)Vector3_y(vector3) * x87_float(0x3F733333u));
+	t3 = x87_round((double)Vector3_z(vector3) * x87_float(0x3F733333u));
+	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) * x87_float(0x3F733333u));
+	Vector3_y(vector3_3) = (float)y_2;
+	Vector3_z(vector3_3) = (float)t3;
+	vector3 = velocity;
+	vector3_2 = velocity;
+	f0 = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3_2)) + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2))));
 	t4 = 1.0;
-	result = (velocity_4 & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
+	result = (vector3_3 & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 	if (f0 < t4)
 	{
 		result = 0u;
 		MEM32(entry_2 + 8u) = 0u;
-		MEM32(velocity) = 0u;
-		Entity_velocity(flare)[1] = 0.0f;
-		Entity_velocity(flare)[2] = 0.0f;
+		Vector3_x(velocity) = 0.0f;
+		Vector3_y(Entity_velocity_VA(flare)) = 0.0f;
+		Vector3_z(Entity_velocity_VA(flare)) = 0.0f;
 	}
 	g_esp = g_esp + 0xCu;
 	return result;
@@ -48314,15 +48315,15 @@ uint32_t FlareBurnUpdate(uint32_t entry, uint32_t object)
 void FlareIgnite(uint32_t flare, uint32_t entry)
 {
 	uint32_t flags = 0, flare_velocity = 0, flare_velocity_2 = 0, orientation = 0, position = 0;
-	double f1 = 0, t1 = 0;
+	double y = 0, t1 = 0;
 
 	flare_velocity = flare + 0x14u;
 	flare_velocity_2 = flare_velocity;
-	f1 = x87_round(FLOAT_AT(flare_velocity_2 + 4u) * x87_float(0x3F4CCCCDu));
-	t1 = x87_round(FLOAT_AT(flare_velocity_2 + 8u) * x87_float(0x3F4CCCCDu));
-	MEMF(flare_velocity) = (float)x87_round(FLOAT_AT(flare_velocity_2) * x87_float(0x3F4CCCCDu));
-	MEMF(flare_velocity + 4u) = (float)f1;
-	MEMF(flare_velocity + 8u) = (float)t1;
+	y = x87_round((double)Vector3_y(flare_velocity_2) * x87_float(0x3F4CCCCDu));
+	t1 = x87_round((double)Vector3_z(flare_velocity_2) * x87_float(0x3F4CCCCDu));
+	Vector3_x(flare_velocity) = (float)x87_round((double)Vector3_x(flare_velocity_2) * x87_float(0x3F4CCCCDu));
+	Vector3_y(flare_velocity) = (float)y;
+	Vector3_z(flare_velocity) = (float)t1;
 	position = flare + 8u;
 	orientation = flare + 0x30u;
 	SceneObjectSetTransform(Flare_clones(flare)[1], orientation, position);
@@ -48349,9 +48350,9 @@ typedef volatile struct
 void FlareLaunch(uint32_t flare, uint32_t entry, uint32_t flare_handle)
 {
 	FlareLaunch_Locals *local = NULL;
-	uint32_t controller = 0, flare_2 = 0, flare_velocity = 0, flare_velocity_2 = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, launch_velocity = 0, object_handle = 0, orientation = 0, player = 0, player_2 = 0, player_velocity = 0, position = 0, position_2 = 0, position_3 = 0;
+	uint32_t controller = 0, flare_2 = 0, flare_velocity = 0, flare_velocity_2 = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, launch_velocity = 0, object_handle = 0, orientation = 0, player = 0, player_2 = 0, player_velocity = 0, position = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t player_velocity_2 = 0, entry_2 = 0;
-	double f0 = 0, f1 = 0, random_spread = 0, t1 = 0, t2 = 0, t3 = 0;
+	double f0 = 0, random_spread = 0, y = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
@@ -48393,23 +48394,23 @@ void FlareLaunch(uint32_t flare, uint32_t entry, uint32_t flare_handle)
 	flare_velocity = flare_2 + 0x14u;
 	flare_velocity_2 = flare_velocity;
 	launch_velocity = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(flare_velocity_2 + 4u) + FLOAT_AT(launch_velocity + 4u));
-	t1 = x87_round(FLOAT_AT(flare_velocity_2 + 8u) + FLOAT_AT(launch_velocity + 8u));
-	MEMF(flare_velocity) = (float)x87_round(FLOAT_AT(flare_velocity_2) + FLOAT_AT(launch_velocity));
-	MEMF(flare_velocity + 4u) = (float)f1;
-	MEMF(flare_velocity + 8u) = (float)t1;
+	y = x87_round((double)Vector3_y(flare_velocity_2) + FLOAT_AT(launch_velocity + 4u));
+	t1 = x87_round((double)Vector3_z(flare_velocity_2) + FLOAT_AT(launch_velocity + 8u));
+	Vector3_x(flare_velocity) = (float)x87_round((double)Vector3_x(flare_velocity_2) + FLOAT_AT(launch_velocity));
+	Vector3_y(flare_velocity) = (float)y;
+	Vector3_z(flare_velocity) = (float)t1;
 	player_velocity_2 = player_2 + 0x14u;
-	position_3 = flare_2 + 8u;
+	position = flare_2 + 8u;
 	player_velocity = player_velocity_2;
-	position = position_3;
-	position_2 = position_3;
-	t2 = x87_round(x87_round(FLOAT_AT(player_velocity) * x87_float(0xBD072B02u)) + FLOAT_AT(position));
-	t3 = x87_round(x87_round(FLOAT_AT(player_velocity + 4u) * x87_float(0xBD072B02u)) + FLOAT_AT(position + 4u));
-	MEMF(position_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(player_velocity + 8u) * x87_float(0xBD072B02u)) + FLOAT_AT(position + 8u));
-	MEMF(position_2) = (float)t2;
-	MEMF(position_2 + 4u) = (float)t3;
-	SceneObjectSetTransform(Entity_model(flare_2), orientation, position_3);
-	SceneObjectSetTransform(Flare_clones(flare_2)[0], orientation, position_3);
+	vector3 = position;
+	vector3_2 = position;
+	t2 = x87_round(x87_round(FLOAT_AT(player_velocity) * x87_float(0xBD072B02u)) + (double)Vector3_x(vector3));
+	t3 = x87_round(x87_round(FLOAT_AT(player_velocity + 4u) * x87_float(0xBD072B02u)) + (double)Vector3_y(vector3));
+	Vector3_z(vector3_2) = (float)x87_round(x87_round(FLOAT_AT(player_velocity + 8u) * x87_float(0xBD072B02u)) + (double)Vector3_z(vector3));
+	Vector3_x(vector3_2) = (float)t2;
+	Vector3_y(vector3_2) = (float)t3;
+	SceneObjectSetTransform(Entity_model(flare_2), orientation, position);
+	SceneObjectSetTransform(Flare_clones(flare_2)[0], orientation, position);
 	vcSceneObjectChangeFlags(Flare_clones(flare_2)[0], 0u, 4u);
 	if (MEM32(flare_2 + 0x280u) != 0u)
 	{
@@ -48420,7 +48421,7 @@ void FlareLaunch(uint32_t flare, uint32_t entry, uint32_t flare_handle)
 	else
 		FlareIgnite(flare_2, entry_2);
 	object_handle = vcObjectListGetNext(FlareFireSounds_VA);
-	vcSoundPlayAtPoint(object_handle, position_3);
+	vcSoundPlayAtPoint(object_handle, position);
 	g_esp = g_esp + 0x18u;
 }
 
@@ -48433,7 +48434,7 @@ void FlareExplode(uint32_t flare, uint32_t flare_handle)
 
 	flare_handle_3 = flare_handle;
 	flare_velocity = flare + 0x14u;
-	EffectCreateInstance(6u, 0u, 0xFFFFFFFFu, float_to_bits((float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(flare_velocity + 8u) * FLOAT_AT(flare_velocity + 8u)) + x87_round(x87_round(FLOAT_AT(flare_velocity + 4u) * FLOAT_AT(flare_velocity + 4u)) + x87_round(FLOAT_AT(flare_velocity) * FLOAT_AT(flare_velocity))))))), flare + 8u, flare + 0x30u, 0u, &ignored, &ignored_2);
+	EffectCreateInstance(6u, 0u, 0xFFFFFFFFu, float_to_bits((float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(flare_velocity) * (double)Vector3_z(flare_velocity)) + x87_round(x87_round((double)Vector3_y(flare_velocity) * (double)Vector3_y(flare_velocity)) + x87_round((double)Vector3_x(flare_velocity) * (double)Vector3_x(flare_velocity))))))), flare + 8u, flare + 0x30u, 0u, &ignored, &ignored_2);
 	GameObjectDestroy(flare_handle_3, &ignored, &ignored_2, &ignored_3);
 }
 
@@ -49234,22 +49235,22 @@ void GladiatorCreateModel(uint32_t entity)
 	GladiatorCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (GladiatorCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(GladiatorModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 5.742f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 5.742f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -52314,22 +52315,22 @@ void PodHeavyArtilleryCreateModel(uint32_t entity)
 	PodHeavyArtilleryCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (PodHeavyArtilleryCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(PodHeavyArtilleryScene);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 11.61f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 11.61f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -53097,22 +53098,22 @@ void ZenWarriorNoArmourCreateModel(uint32_t entity)
 	ZenWarriorNoArmourCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ZenWarriorNoArmourCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(ZenWarriorNoArmourModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 6.425f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 6.425f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -53875,22 +53876,22 @@ void ZenWarriorHeavyCreateModel(uint32_t entity)
 	ZenWarriorHeavyCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ZenWarriorHeavyCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(ZenWarriorHeavyModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 6.425f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 6.425f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -54648,22 +54649,22 @@ void ZenWarriorLiteCreateModel(uint32_t entity)
 	ZenWarriorLiteCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ZenWarriorLiteCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(ZenWarriorLiteModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 6.425f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 6.425f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -56028,22 +56029,22 @@ void ZenShuttleCloneObject(uint32_t entity)
 	ZenShuttleCloneObject_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, shadow_handle = 0, terrain = 0, thrust_effect_ptr = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ZenShuttleCloneObject_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(ZenShuttleModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 44.0);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 44.0;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	shadow_handle = ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x43960000u, frame, 0x42340000u, 0x43160000u);
 	vcShadowSetVisible(shadow_handle, 0u);
@@ -56340,9 +56341,9 @@ uint32_t ZenShuttleStartLanding(uint32_t data, uint32_t entry, uint32_t entity_h
 					spot_position = spot_2 + 8u;
 					position = zen_shuttle + 8u;
 					offset_2 = frame;
-					f1 = x87_round(FLOAT_AT(spot_position + 4u) - FLOAT_AT(position + 4u));
-					t1 = x87_round(FLOAT_AT(spot_position + 8u) - FLOAT_AT(position + 8u));
-					MEMF(offset_2) = (float)x87_round(FLOAT_AT(spot_position) - FLOAT_AT(position));
+					f1 = x87_round(FLOAT_AT(spot_position + 4u) - (double)Vector3_y(position));
+					t1 = x87_round(FLOAT_AT(spot_position + 8u) - (double)Vector3_z(position));
+					MEMF(offset_2) = (float)x87_round(FLOAT_AT(spot_position) - (double)Vector3_x(position));
 					MEMF(offset_2 + 4u) = (float)f1;
 					MEMF(offset_2 + 8u) = (float)t1;
 					offset = frame;
@@ -58793,22 +58794,22 @@ void SeaSergeantCreateModel(uint32_t entity)
 	SeaSergeantCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (SeaSergeantCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(SeaSergeantModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 20.5);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 20.5;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x43480000u, frame, 0x42340000u, 0x43160000u);
 	SeaSergeant_missile_launcher(entity) = 0u;
@@ -59166,9 +59167,9 @@ void SeaSergeantStartLanding(uint32_t data, uint32_t entry, uint32_t entity_hand
 					spot_position = spot_2 + 8u;
 					position = sea_sergeant + 8u;
 					offset_2 = frame;
-					f1 = x87_round(FLOAT_AT(spot_position + 4u) - FLOAT_AT(position + 4u));
-					t1 = x87_round(FLOAT_AT(spot_position + 8u) - FLOAT_AT(position + 8u));
-					MEMF(offset_2) = (float)x87_round(FLOAT_AT(spot_position) - FLOAT_AT(position));
+					f1 = x87_round(FLOAT_AT(spot_position + 4u) - (double)Vector3_y(position));
+					t1 = x87_round(FLOAT_AT(spot_position + 8u) - (double)Vector3_z(position));
+					MEMF(offset_2) = (float)x87_round(FLOAT_AT(spot_position) - (double)Vector3_x(position));
 					MEMF(offset_2 + 4u) = (float)f1;
 					MEMF(offset_2 + 8u) = (float)t1;
 					offset = frame;
@@ -60550,22 +60551,22 @@ void ZenWarriorScavengerCloneModel(uint32_t entity)
 	ZenWarriorScavengerCloneModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ZenWarriorScavengerCloneModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(ZenWarriorScavengerModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 6.425f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 6.425f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -61410,22 +61411,22 @@ void PodLightArtilleryCreateModel(uint32_t entity)
 	PodLightArtilleryCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (PodLightArtilleryCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(PodLightArtilleryScene);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 11.61f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 11.61f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -62181,22 +62182,22 @@ void CatsEyeCloneModel(uint32_t entity)
 	CatsEyeCloneModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (CatsEyeCloneModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(CatsEyeModel);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 19.5);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 19.5;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x43160000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -62676,22 +62677,22 @@ void PodScoutCreateModel(uint32_t entity)
 	PodScoutCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (PodScoutCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(PodScoutScene);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 11.61f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 11.61f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	PodScout_radar_effect(entity) = 0u;
@@ -63546,22 +63547,22 @@ void PodStandardWarriorCreateModel(uint32_t entity)
 	PodStandardWarriorCreateModel_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (PodStandardWarriorCreateModel_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(PodStandardWarriorScene);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 11.61f);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 11.61f;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -64479,22 +64480,22 @@ void FighterPodCreateSceneObject(uint32_t entity)
 	FighterPodCreateSceneObject_Locals *local = NULL;
 	uint32_t frame = 0, model = 0, terrain = 0;
 	uint32_t model_2 = 0;
-	float position = 0, position_3 = 0;
+	float x = 0, z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (FighterPodCreateSceneObject_Locals *)XBOX_PTR(frame);
 	model = vcObjectClone(FighterPodScene);
-	f0 = (double)Entity_position(entity)[1];
-	position = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
+	f0 = (double)Vector3_y(Entity_position_VA(entity));
+	x = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
 	Entity_model(entity) = model;
 	local->at_0[1] = (float)x87_round(f0 - 12.0);
-	local->at_0[0] = position;
+	local->at_0[0] = x;
 	f0 = 12.0;
 	model_2 = model;
-	local->at_0[2] = position_3;
+	local->at_0[2] = z;
 	terrain = LevelTerrainGetObject();
 	ShadowCreateForObject(terrain, model_2, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -65006,17 +65007,17 @@ void FighterPod_Register(uint32_t family)
 void BuildingTargetInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t flags = 0;
-	float target_point = 0, target_point_2 = 0;
+	float y = 0, z = 0;
 
 	Entity_spec(entity) = BuildingTargetSpec_VA;
 	EntityInitialize(entity_handle, entity, start);
 	GameObjectEntry_update(entry) = DoNothing_VA;
 	vcSceneObjectChangeFlags(Entity_model(entity), 0x14u, 0u);
-	target_point = Entity_position(entity)[1];
-	target_point_2 = Entity_position(entity)[2];
-	Entity_target_point(entity)[0] = Entity_position(entity)[0];
-	Entity_target_point(entity)[1] = target_point;
-	Entity_target_point(entity)[2] = target_point_2;
+	y = Vector3_y(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
+	Vector3_x(Entity_target_point_VA(entity)) = Vector3_x(Entity_position_VA(entity));
+	Vector3_y(Entity_target_point_VA(entity)) = y;
+	Vector3_z(Entity_target_point_VA(entity)) = z;
 	flags = GameObjectEntry_flags(entry) | 1u;
 	GameObjectEntry_next_state(entry) = 0;
 	GameObjectEntry_flags(entry) = flags;
@@ -65307,10 +65308,10 @@ uint32_t EntitySetOriginFromPathPoint(uint32_t entity, uint32_t data)
 						eax = NodeGetOwnPart(eax);
 						if (eax != 0u)
 						{
-							EntityAI_origin(entity_ai)[0] = MEMF((MEM32(data_2) << 5) + MEM32(eax + 8u));
-							EntityAI_origin(entity_ai)[1] = MEMF((MEM32(data_2) << 5) + MEM32(eax + 8u) + 4u);
+							Vector3_x(EntityAI_origin_VA(entity_ai)) = MEMF((MEM32(data_2) << 5) + MEM32(eax + 8u));
+							Vector3_y(EntityAI_origin_VA(entity_ai)) = MEMF((MEM32(data_2) << 5) + MEM32(eax + 8u) + 4u);
 							eax = MEM32((MEM32(data_2) << 5) + MEM32(eax + 8u) + 8u);
-							EntityAI_origin_BITS(entity_ai)[2] = eax;
+							Vector3_z_BITS(EntityAI_origin_VA(entity_ai)) = eax;
 						}
 					}
 				}
@@ -66293,9 +66294,9 @@ void EntitySetMoveDestination(uint32_t ai, uint32_t position)
 			{
 				AIRequestState(state_category, entity_ai, 2u);
 				vector3 = position;
-				EntityAI_move_destination(entity_ai)[0] = Vector3_x(vector3);
-				EntityAI_move_destination(entity_ai)[1] = Vector3_y(vector3);
-				EntityAI_move_destination(entity_ai)[2] = Vector3_z(vector3);
+				Vector3_x(EntityAI_move_destination_VA(entity_ai)) = Vector3_x(vector3);
+				Vector3_y(EntityAI_move_destination_VA(entity_ai)) = Vector3_y(vector3);
+				Vector3_z(EntityAI_move_destination_VA(entity_ai)) = Vector3_z(vector3);
 			}
 		}
 	}
@@ -67047,7 +67048,7 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 	EntityUpdateAvoidanceSteering_Locals *local = NULL;
 	bool L_0D3D21 = false;
 	uint32_t carry = 0;
-	uint32_t controller_bits = 0, displacement = 0, ebp = 0, ebx = 0, entity = 0, entity_handle = 0, frame = 0, handle = 0, hit_found = 0, hit_point = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, move_to_point_steering = 0, move_to_point_steering_2 = 0, move_to_point_steering_handle = 0, mover = 0, object = 0, obstacle = 0, obstacle_spec = 0, obstacle_velocity = 0, offset = 0, position = 0, spec = 0, user = 0, velocity = 0, velocity_2 = 0;
+	uint32_t controller_bits = 0, displacement = 0, ebp = 0, ebx = 0, entity = 0, entity_handle = 0, frame = 0, handle = 0, hit_found = 0, hit_point = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, move_to_point_steering = 0, move_to_point_steering_2 = 0, move_to_point_steering_handle = 0, mover = 0, object = 0, obstacle = 0, obstacle_spec = 0, obstacle_velocity = 0, offset = 0, position = 0, spec = 0, user = 0, vector3 = 0, velocity = 0;
 	uint32_t stack_B0 = 0, move_to_point_steering_3 = 0, scale = 0, stack_CC = 0;
 	float stack_AC = 0;
 	double dot = 0, f0 = 0, f1 = 0, ignored64 = 0, length = 0, t1 = 0, t2 = 0;
@@ -67088,9 +67089,9 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 	}
 	if (MEM32(EntitySpec_walks(Entity_spec(mover))) != 0u)
 		stack_B0 = 0x3FC00000u;
-	local->at_30[0] = Entity_position(mover)[0];
-	local->at_30[1] = Entity_position(mover)[1];
-	local->at_30[2] = Entity_position(mover)[2];
+	local->at_30[0] = Vector3_x(Entity_position_VA(mover));
+	local->at_30[1] = Vector3_y(Entity_position_VA(mover));
+	local->at_30[2] = Vector3_z(Entity_position_VA(mover));
 	spec = Entity_spec(mover);
 	if (MEM32(EntitySpec_walks(spec)) != 0u)
 		local->at_30[1] = (float)x87_round(x87_round(x87_round(FLOAT_AT(EntitySpec_radius(spec)) * 0.25) + (double)local->at_30[1]) + 0.2f);
@@ -67099,11 +67100,11 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 	local->at_88[0] = 0u;
 	local->at_88[1] = 0u;
 	local->at_88[2] = 0u;
-	velocity_2 = velocity;
+	vector3 = velocity;
 	displacement = frame + 0x40u;
-	f1 = x87_round(FLOAT_AT(velocity_2 + 4u) * x87_float(stack_B0));
-	t1 = x87_round(FLOAT_AT(velocity_2 + 8u) * x87_float(stack_B0));
-	MEMF(displacement) = (float)x87_round(FLOAT_AT(velocity_2) * x87_float(stack_B0));
+	f1 = x87_round((double)Vector3_y(vector3) * x87_float(stack_B0));
+	t1 = x87_round((double)Vector3_z(vector3) * x87_float(stack_B0));
+	MEMF(displacement) = (float)x87_round((double)Vector3_x(vector3) * x87_float(stack_B0));
 	MEMF(displacement + 4u) = (float)f1;
 	MEMF(displacement + 8u) = (float)t1;
 	ebx = 0u;
@@ -67252,7 +67253,7 @@ uint32_t EntityLineOfSightCheck(uint32_t steering, uint32_t entity, uint32_t tim
 	EntityLineOfSightCheck_Locals *local = NULL;
 	uint32_t destination = 0, direction_x = 0, direction_z = 0, frame = 0, hit = 0, ignored = 0, ignored_2 = 0, los_blocked = 0, offset = 0, position = 0;
 	uint32_t time_ms_2 = 0;
-	float position_2 = 0, position_3 = 0;
+	float y = 0, z = 0;
 	double f1 = 0, length = 0, t1 = 0;
 
 	g_esp = g_esp - 0x54u;
@@ -67264,11 +67265,11 @@ uint32_t EntityLineOfSightCheck(uint32_t steering, uint32_t entity, uint32_t tim
 		g_esp = g_esp + 0x54u;
 		return MoveToPointSteering_los_blocked(steering);
 	}
-	position_2 = Entity_position(entity)[1];
+	y = Vector3_y(Entity_position_VA(entity));
 	los_blocked = 0u;
-	local->at_C[0] = Entity_position(entity)[0];
-	position_3 = Entity_position(entity)[2];
-	local->at_C[1] = position_2;
+	local->at_C[0] = Vector3_x(Entity_position_VA(entity));
+	z = Vector3_z(Entity_position_VA(entity));
+	local->at_C[1] = y;
 	local->at_28[0] = 0u;
 	local->at_28[1] = 0u;
 	local->at_28[2] = 0u;
@@ -67280,13 +67281,13 @@ uint32_t EntityLineOfSightCheck(uint32_t steering, uint32_t entity, uint32_t tim
 	local->at_28[8] = 0u;
 	local->at_28[9] = 0u;
 	local->at_28[10] = 0u;
-	local->at_C[2] = position_3;
+	local->at_C[2] = z;
 	destination = steering + 0x7Cu;
 	position = entity + 8u;
 	offset = frame;
-	f1 = x87_round(FLOAT_AT(destination + 4u) - FLOAT_AT(position + 4u));
-	t1 = x87_round(FLOAT_AT(destination + 8u) - FLOAT_AT(position + 8u));
-	MEMF(offset) = (float)x87_round(FLOAT_AT(destination) - FLOAT_AT(position));
+	f1 = x87_round((double)Vector3_y(destination) - (double)Vector3_y(position));
+	t1 = x87_round((double)Vector3_z(destination) - (double)Vector3_z(position));
+	MEMF(offset) = (float)x87_round((double)Vector3_x(destination) - (double)Vector3_x(position));
 	MEMF(offset + 4u) = (float)f1;
 	MEMF(offset + 8u) = (float)t1;
 	VectorNormalize(frame, &ignored, &length);
@@ -67446,29 +67447,29 @@ uint32_t EntityHandleGetCategory(uint32_t handle)
 void EntityComputeFlyingAcceleration(uint32_t spec, uint32_t entity, uint32_t matrix, uint32_t acceleration)
 {
 	uint16_t status = 0;
-	uint32_t axes_matrix = 0, brake_sideways = 0, brake_vertical = 0, forward_axis = 0, forward_axis_2 = 0, limit = 0, limit_2 = 0, matrix3x3 = 0, side_axis = 0, speed_minimum = 0, thrust_sideways = 0, thrust_vertical = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, velocity = 0, velocity_2 = 0;
+	uint32_t axes_matrix = 0, brake_sideways = 0, brake_vertical = 0, forward_axis = 0, forward_axis_2 = 0, limit = 0, limit_2 = 0, matrix3x3 = 0, side_axis = 0, speed_minimum = 0, thrust_sideways = 0, thrust_vertical = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, velocity = 0;
 	uint32_t forward_axis_3 = 0, stack_18 = 0, stack_1FFFFC = 0;
 	float stack_C = 0, stack = 0, stack_14 = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0;
 
 	axes_matrix = matrix;
 	forward_axis = axes_matrix + 0x18u;
-	velocity_2 = entity + 0x14u;
+	velocity = entity + 0x14u;
 	vector3_3 = acceleration;
 	forward_axis_3 = forward_axis;
 	forward_axis_2 = forward_axis;
-	velocity = velocity_2;
-	t1 = x87_round(FLOAT_AT(forward_axis_2 + 8u) * FLOAT_AT(velocity + 8u));
-	stack_14 = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(forward_axis_2 + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward_axis_2) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	t1 = x87_round(FLOAT_AT(forward_axis_2 + 8u) * (double)Vector3_z(vector3));
+	stack_14 = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(forward_axis_2 + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(forward_axis_2) * (double)Vector3_x(vector3))));
 	matrix3x3 = matrix;
-	velocity = velocity_2;
-	t2 = x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(velocity + 8u));
-	stack = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(velocity + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	t2 = x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_z(vector3));
+	stack = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_y(vector3)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3))));
 	axes_matrix += 0xCu;
 	side_axis = axes_matrix;
-	velocity = velocity_2;
-	t3 = x87_round(FLOAT_AT(side_axis + 8u) * FLOAT_AT(velocity + 8u));
-	stack_C = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(side_axis + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(side_axis) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	t3 = x87_round(FLOAT_AT(side_axis + 8u) * (double)Vector3_z(vector3));
+	stack_C = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(side_axis + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(side_axis) * (double)Vector3_x(vector3))));
 	Vector3_z(vector3_3) = 0.0f;
 	Vector3_y(vector3_3) = 0.0f;
 	Vector3_x(vector3_3) = 0.0f;
@@ -67855,38 +67856,38 @@ void EntityFlyingCollideWithScene(uint32_t entity_handle, uint32_t entity, uint3
 	EntityFlyingCollideWithScene_Locals *local = NULL;
 	uint32_t carry = 0;
 	uint32_t entity_2 = 0, flags = 0, frame = 0, hit_found = 0, hit_object = 0, i = 0, start_position = 0, step = 0, sweep_flags = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
-	uint32_t velocity_2 = 0, position_5 = 0, entity_handle_2 = 0;
-	float position_2 = 0, position_3 = 0, position_4 = 0, y = 0, z = 0;
+	uint32_t velocity_2 = 0, position_2 = 0, entity_handle_2 = 0;
+	float y = 0, y_3 = 0, y_4 = 0, z = 0, z_2 = 0, z_3 = 0;
 	double f1 = 0, x = 0, y_2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xF8u;
 	frame = g_esp;
 	local = (EntityFlyingCollideWithScene_Locals *)XBOX_PTR(frame);
 	entity_handle_2 = entity_handle;
-	position_5 = position;
+	position_2 = position;
 	velocity_2 = velocity;
 	entity_2 = entity;
-	position_2 = Entity_position(entity_2)[1];
-	position_3 = Entity_position(entity_2)[2];
+	y_3 = Vector3_y(Entity_position_VA(entity_2));
+	z_2 = Vector3_z(Entity_position_VA(entity_2));
 	vector3 = velocity;
 	x = (double)Vector3_x(vector3);
-	local->at_84[0] = Entity_position(entity_2)[0];
-	local->at_84[1] = position_2;
-	local->at_84[2] = position_3;
+	local->at_84[0] = Vector3_x(Entity_position_VA(entity_2));
+	local->at_84[1] = y_3;
+	local->at_84[2] = z_2;
 	if (x == 0.0f && (double)Vector3_y(vector3) == 0.0f && (double)Vector3_z(vector3) == 0.0f)
 	{
 		g_esp = g_esp + 0xF8u;
 		return;
 	}
-	position_3 = Entity_position(entity_2)[1];
+	y_4 = Vector3_y(Entity_position_VA(entity_2));
 	sweep_flags = Entity_controller(entity_2) & 0x7C0000u;
-	local->at_90[0] = Entity_position(entity_2)[0];
-	position_4 = Entity_position(entity_2)[2];
-	local->at_90[1] = position_3;
+	local->at_90[0] = Vector3_x(Entity_position_VA(entity_2));
+	z_3 = Vector3_z(Entity_position_VA(entity_2));
+	local->at_90[1] = y_4;
 	sweep_flags -= 0x40000u;
 	carry = sweep_flags != 0u;
 	sweep_flags = 0u - sweep_flags;
-	local->at_90[2] = position_4;
+	local->at_90[2] = z_3;
 	local->at_90[3] = (float)FLOAT_AT(EntitySpec_radius(spec));
 	local->at_E8[0] = 0u;
 	local->at_E8[1] = 0u;
@@ -67933,14 +67934,14 @@ void EntityFlyingCollideWithScene(uint32_t entity_handle, uint32_t entity, uint3
 		SceneObjectSendUserMessage(local->at_0[23], local->at_0[24], local->at_0[25], local->at_0[26]);
 		i++;
 	} while ((int32_t)i < 4);
-	vector3_2 = position_5;
+	vector3_2 = position_2;
 	y = local->at_90[1];
 	Vector3_x(vector3_2) = local->at_90[0];
 	z = local->at_90[2];
 	Vector3_y(vector3_2) = y;
 	Vector3_z(vector3_2) = z;
 	local->at_7C[1] = frame + 0x84u;
-	vector3_3 = position_5;
+	vector3_3 = position_2;
 	start_position = local->at_7C[1];
 	vector3_2 = velocity_2;
 	y_2 = x87_round((double)Vector3_y(vector3_3) - FLOAT_AT(start_position + 4u));
@@ -68087,7 +68088,7 @@ typedef volatile struct
 uint32_t EntityMoveFlying(uint32_t own_handle)
 {
 	EntityMoveFlying_Locals *local = NULL;
-	uint32_t control_force = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_handle_3 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_2 = 0, knock_back_limit = 0, limit_force = 0, result = 0, spec = 0, total_force = 0, total_force_2 = 0, total_force_3 = 0;
+	uint32_t control_force = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_handle_3 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_limit = 0, limit_force = 0, result = 0, spec = 0, total_force = 0, total_force_2 = 0, total_force_3 = 0, vector3 = 0;
 	uint32_t own_handle_2 = 0;
 	float stack_D0 = 0;
 	float roll_angle = 0;
@@ -68139,14 +68140,14 @@ uint32_t EntityMoveFlying(uint32_t own_handle)
 	MEMF(total_force_2) = (float)t2;
 	MEMF(total_force_2 + 4u) = (float)t3;
 	knock_back_limit = EntitySpec_knock_back_limit(spec);
-	knock_back_2 = entity_3 + 0x78u;
-	Vector3Clamp(knock_back_limit, knock_back_2, float_to_bits((float)-FLOAT_AT(knock_back_limit)), MEM32(knock_back_limit));
+	knock_back = entity_3 + 0x78u;
+	Vector3Clamp(knock_back_limit, knock_back, float_to_bits((float)-FLOAT_AT(knock_back_limit)), MEM32(knock_back_limit));
 	total_force = frame;
-	knock_back = knock_back_2;
+	vector3 = knock_back;
 	total_force_2 = frame;
-	f1 = x87_round(FLOAT_AT(total_force + 4u) + FLOAT_AT(knock_back + 4u));
-	t4 = x87_round(FLOAT_AT(total_force + 8u) + FLOAT_AT(knock_back + 8u));
-	MEMF(total_force_2) = (float)x87_round(FLOAT_AT(total_force) + FLOAT_AT(knock_back));
+	f1 = x87_round(FLOAT_AT(total_force + 4u) + (double)Vector3_y(vector3));
+	t4 = x87_round(FLOAT_AT(total_force + 8u) + (double)Vector3_z(vector3));
+	MEMF(total_force_2) = (float)x87_round(FLOAT_AT(total_force) + (double)Vector3_x(vector3));
 	MEMF(total_force_2 + 4u) = (float)f1;
 	MEMF(total_force_2 + 8u) = (float)t4;
 	entity_handle_3 = own_handle_2;
@@ -68155,9 +68156,9 @@ uint32_t EntityMoveFlying(uint32_t own_handle)
 	AngularVelocityIntegrateOrientation(entity_3, entity_handle_3, spec, frame + 0x5Cu, frame + 0x50u, local->at_34.u, frame + 0x80u, frame + 0xA4u, frame + 0x28u, frame + 0xCu);
 	EntityFlyingCollideWithScene(entity_handle_3, entity_3, spec, frame + 0x10u, frame + 0x1Cu);
 	f0 = x87_float(local->at_C.u);
-	Entity_position(entity_3)[0] = local->at_10[0];
-	Entity_position(entity_3)[1] = local->at_10[1];
-	Entity_position(entity_3)[2] = local->at_10[2];
+	Vector3_x(Entity_position_VA(entity_3)) = local->at_10[0];
+	Vector3_y(Entity_position_VA(entity_3)) = local->at_10[1];
+	Vector3_z(Entity_position_VA(entity_3)) = local->at_10[2];
 	Entity_orientation(entity_3)[0] = local->at_80[0];
 	Entity_orientation(entity_3)[1] = local->at_80[1];
 	Entity_orientation(entity_3)[2] = local->at_80[2];
@@ -68167,9 +68168,9 @@ uint32_t EntityMoveFlying(uint32_t own_handle)
 	Entity_orientation(entity_3)[6] = local->at_80[6];
 	Entity_orientation(entity_3)[7] = local->at_80[7];
 	Entity_orientation(entity_3)[8] = local->at_80[8];
-	Entity_velocity(entity_3)[0] = local->at_1C[0];
-	Entity_velocity(entity_3)[1] = local->at_1C[1];
-	Entity_velocity(entity_3)[2] = local->at_1C[2];
+	Vector3_x(Entity_velocity_VA(entity_3)) = local->at_1C[0];
+	Vector3_y(Entity_velocity_VA(entity_3)) = local->at_1C[1];
+	Vector3_z(Entity_velocity_VA(entity_3)) = local->at_1C[2];
 	Entity_pitch_speed(entity_3) = local->at_28[0];
 	roll_angle = local->at_C.f;
 	Entity_yaw_speed(entity_3) = local->at_28[1];
@@ -68189,7 +68190,7 @@ uint32_t EntityMoveFlying(uint32_t own_handle)
 void VeritechComputeFighterAcceleration(uint32_t spec, uint32_t entity, uint32_t matrix, uint32_t acceleration)
 {
 	uint16_t status = 0;
-	uint32_t axes_matrix = 0, brake = 0, brake_sideways = 0, brake_vertical = 0, entity_spec = 0, forward_axis = 0, forward_axis_2 = 0, matrix3x3 = 0, side_axis = 0, speed_minimum = 0, thrust = 0, thrust_sideways = 0, thrust_vertical = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, velocity = 0, velocity_2 = 0;
+	uint32_t axes_matrix = 0, brake = 0, brake_sideways = 0, brake_vertical = 0, entity_spec = 0, forward_axis = 0, forward_axis_2 = 0, matrix3x3 = 0, side_axis = 0, speed_minimum = 0, thrust = 0, thrust_sideways = 0, thrust_vertical = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, velocity = 0;
 	uint32_t forward_axis_3 = 0, stack_18 = 0, stack_1FFFFC = 0;
 	float stack_C = 0, stack = 0, stack_14 = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0;
@@ -68198,21 +68199,21 @@ void VeritechComputeFighterAcceleration(uint32_t spec, uint32_t entity, uint32_t
 	axes_matrix = matrix;
 	entity_spec = spec;
 	forward_axis = axes_matrix + 0x18u;
-	velocity_2 = entity + 0x14u;
+	velocity = entity + 0x14u;
 	forward_axis_3 = forward_axis;
 	forward_axis_2 = forward_axis;
-	velocity = velocity_2;
-	t1 = x87_round(FLOAT_AT(forward_axis_2 + 8u) * FLOAT_AT(velocity + 8u));
-	stack_14 = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(forward_axis_2 + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward_axis_2) * FLOAT_AT(velocity))));
+	vector3_2 = velocity;
+	t1 = x87_round(FLOAT_AT(forward_axis_2 + 8u) * (double)Vector3_z(vector3_2));
+	stack_14 = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(forward_axis_2 + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(forward_axis_2) * (double)Vector3_x(vector3_2))));
 	matrix3x3 = matrix;
-	velocity = velocity_2;
-	t2 = x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(velocity + 8u));
-	stack = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(velocity + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(velocity))));
+	vector3_2 = velocity;
+	t2 = x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_z(vector3_2));
+	stack = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3_2))));
 	axes_matrix += 0xCu;
 	side_axis = axes_matrix;
-	velocity = velocity_2;
-	t3 = x87_round(FLOAT_AT(side_axis + 8u) * FLOAT_AT(velocity + 8u));
-	stack_C = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(side_axis + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(side_axis) * FLOAT_AT(velocity))));
+	vector3_2 = velocity;
+	t3 = x87_round(FLOAT_AT(side_axis + 8u) * (double)Vector3_z(vector3_2));
+	stack_C = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(side_axis + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(side_axis) * (double)Vector3_x(vector3_2))));
 	Vector3_z(vector3) = 0.0f;
 	Vector3_y(vector3) = 0.0f;
 	Vector3_x(vector3) = 0.0f;
@@ -68771,9 +68772,9 @@ uint32_t VeritechMoveFighter(uint32_t own_handle)
 	total_force_3 = frame;
 	knock_back_force = knock_back_2;
 	total_force = frame;
-	f1 = x87_round(FLOAT_AT(total_force_3 + 4u) + FLOAT_AT(knock_back_force + 4u));
-	t4 = x87_round(FLOAT_AT(total_force_3 + 8u) + FLOAT_AT(knock_back_force + 8u));
-	MEMF(total_force) = (float)x87_round(FLOAT_AT(total_force_3) + FLOAT_AT(knock_back_force));
+	f1 = x87_round(FLOAT_AT(total_force_3 + 4u) + (double)Vector3_y(knock_back_force));
+	t4 = x87_round(FLOAT_AT(total_force_3 + 8u) + (double)Vector3_z(knock_back_force));
+	MEMF(total_force) = (float)x87_round(FLOAT_AT(total_force_3) + (double)Vector3_x(knock_back_force));
 	MEMF(total_force + 4u) = (float)f1;
 	MEMF(total_force + 8u) = (float)t4;
 	entity_spec = spec;
@@ -68781,9 +68782,9 @@ uint32_t VeritechMoveFighter(uint32_t own_handle)
 	VeritechIntegrateOrientation(entity_3, entity_handle, spec, frame + 0x5Cu, frame + 0x50u, local->at_34.u, frame + 0x80u, frame + 0xA4u, frame + 0x28u, frame + 0xCu);
 	EntityCollideAlongMove(entity_handle, entity_3, spec, frame + 0x10u, frame + 0x1Cu);
 	f0 = x87_round(x87_float(local->at_C.u) * 0.017453292f);
-	Entity_position(entity_3)[0] = local->at_10[0];
-	Entity_position(entity_3)[1] = local->at_10[1];
-	Entity_position(entity_3)[2] = local->at_10[2];
+	Vector3_x(Entity_position_VA(entity_3)) = local->at_10[0];
+	Vector3_y(Entity_position_VA(entity_3)) = local->at_10[1];
+	Vector3_z(Entity_position_VA(entity_3)) = local->at_10[2];
 	Entity_orientation(entity_3)[0] = local->at_80[0];
 	Entity_orientation(entity_3)[1] = local->at_80[1];
 	Entity_orientation(entity_3)[2] = local->at_80[2];
@@ -68793,9 +68794,9 @@ uint32_t VeritechMoveFighter(uint32_t own_handle)
 	Entity_orientation(entity_3)[6] = local->at_80[6];
 	Entity_orientation(entity_3)[7] = local->at_80[7];
 	Entity_orientation(entity_3)[8] = local->at_80[8];
-	Entity_velocity(entity_3)[0] = local->at_1C[0];
-	Entity_velocity(entity_3)[1] = local->at_1C[1];
-	Entity_velocity(entity_3)[2] = local->at_1C[2];
+	Vector3_x(Entity_velocity_VA(entity_3)) = local->at_1C[0];
+	Vector3_y(Entity_velocity_VA(entity_3)) = local->at_1C[1];
+	Vector3_z(Entity_velocity_VA(entity_3)) = local->at_1C[2];
 	Entity_pitch_speed(entity_3) = local->at_28[0];
 	roll_angle = local->at_C.f;
 	Entity_yaw_speed(entity_3) = local->at_28[1];
@@ -68831,7 +68832,7 @@ void VehicleControlForce(uint32_t spec, uint32_t entity, uint32_t axes, uint32_t
 {
 	VehicleControlForce_Locals *local = NULL;
 	uint16_t status = 0;
-	uint32_t axes_matrix = 0, boost = 0, brake_vertical = 0, check = 0, entity_spec = 0, forward_axis = 0, forward_axis_2 = 0, frame = 0, limit = 0, limit_2 = 0, mass = 0, matrix3x3 = 0, side_axis = 0, spec_2 = 0, spec_3 = 0, thrust_vertical = 0, top_speed = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0, velocity = 0, velocity_2 = 0;
+	uint32_t axes_matrix = 0, boost = 0, brake_vertical = 0, check = 0, entity_spec = 0, forward_axis = 0, forward_axis_2 = 0, frame = 0, limit = 0, limit_2 = 0, mass = 0, matrix3x3 = 0, side_axis = 0, spec_2 = 0, spec_3 = 0, thrust_vertical = 0, top_speed = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0, velocity = 0;
 	uint32_t forward_axis_3 = 0, stack_20 = 0;
 	float stack = 0, stack_18 = 0, stack_1C = 0, stack_24 = 0, stack_1FFFFC = 0;
 	double f0 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0;
@@ -68842,19 +68843,19 @@ void VehicleControlForce(uint32_t spec, uint32_t entity, uint32_t axes, uint32_t
 	axes_matrix = axes;
 	entity_spec = spec;
 	forward_axis = axes_matrix + 0x18u;
-	velocity_2 = entity + 0x14u;
+	velocity = entity + 0x14u;
 	vector3_3 = force;
 	forward_axis_3 = forward_axis;
 	forward_axis_2 = forward_axis;
-	velocity = velocity_2;
-	stack_1C = (float)x87_round(x87_round(FLOAT_AT(forward_axis_2 + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(forward_axis_2 + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward_axis_2) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	stack_1C = (float)x87_round(x87_round(FLOAT_AT(forward_axis_2 + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(forward_axis_2 + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(forward_axis_2) * (double)Vector3_x(vector3))));
 	matrix3x3 = axes;
-	velocity = velocity_2;
-	stack_18 = (float)x87_round(x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(velocity + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	stack_18 = (float)x87_round(x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_z(vector3)) + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_y(vector3)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3))));
 	axes_matrix += 0xCu;
 	side_axis = axes_matrix;
-	velocity = velocity_2;
-	stack = (float)x87_round(x87_round(FLOAT_AT(side_axis + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(side_axis + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(side_axis) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	stack = (float)x87_round(x87_round(FLOAT_AT(side_axis + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(side_axis + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(side_axis) * (double)Vector3_x(vector3))));
 	Vector3_z(vector3_3) = 0.0f;
 	Vector3_y(vector3_3) = 0.0f;
 	Vector3_x(vector3_3) = 0.0f;
@@ -69272,9 +69273,9 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 	total_force_3 = frame + 0x18u;
 	knock_back_force = stack_E0;
 	total_force = local->at_2C;
-	f1 = x87_round(FLOAT_AT(total_force_3 + 4u) + FLOAT_AT(knock_back_force + 4u));
-	t5 = x87_round(FLOAT_AT(total_force_3 + 8u) + FLOAT_AT(knock_back_force + 8u));
-	MEMF(total_force) = (float)x87_round(FLOAT_AT(total_force_3) + FLOAT_AT(knock_back_force));
+	f1 = x87_round(FLOAT_AT(total_force_3 + 4u) + (double)Vector3_y(knock_back_force));
+	t5 = x87_round(FLOAT_AT(total_force_3 + 8u) + (double)Vector3_z(knock_back_force));
+	MEMF(total_force) = (float)x87_round(FLOAT_AT(total_force_3) + (double)Vector3_x(knock_back_force));
 	MEMF(total_force + 4u) = (float)f1;
 	MEMF(total_force + 8u) = (float)t5;
 	entity_spec = spec;
@@ -69286,9 +69287,9 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 		length = Vector3NormalizeReturnLength(frame + 0x30u, frame);
 		if (length < 6.0 && (double)local->at_30[1] > -0.766f)
 		{
-			local->at_C[0] = Entity_position(vehicle_3)[0];
-			local->at_C[1] = Entity_position(vehicle_3)[1];
-			local->at_C[2] = Entity_position(vehicle_3)[2];
+			local->at_C[0] = Vector3_x(Entity_position_VA(vehicle_3));
+			local->at_C[1] = Vector3_y(Entity_position_VA(vehicle_3));
+			local->at_C[2] = Vector3_z(Entity_position_VA(vehicle_3));
 			local->at_0[0].u = 0u;
 			local->at_0[1].u = 0u;
 			local->at_0[2].u = 0u;
@@ -69296,9 +69297,9 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 		}
 	}
 	f0 = x87_float(local->at_28.u);
-	Entity_position(vehicle_3)[0] = local->at_C[0];
-	Entity_position(vehicle_3)[1] = local->at_C[1];
-	Entity_position(vehicle_3)[2] = local->at_C[2];
+	Vector3_x(Entity_position_VA(vehicle_3)) = local->at_C[0];
+	Vector3_y(Entity_position_VA(vehicle_3)) = local->at_C[1];
+	Vector3_z(Entity_position_VA(vehicle_3)) = local->at_C[2];
 	Entity_orientation(vehicle_3)[0] = local->at_94[0];
 	Entity_orientation(vehicle_3)[1] = local->at_94[1];
 	Entity_orientation(vehicle_3)[2] = local->at_94[2];
@@ -69308,9 +69309,9 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 	Entity_orientation(vehicle_3)[6] = local->at_94[6];
 	Entity_orientation(vehicle_3)[7] = local->at_94[7];
 	Entity_orientation(vehicle_3)[8] = local->at_94[8];
-	Entity_velocity(vehicle_3)[0] = local->at_0[0].f;
-	Entity_velocity(vehicle_3)[1] = local->at_0[1].f;
-	Entity_velocity(vehicle_3)[2] = local->at_0[2].f;
+	Vector3_x(Entity_velocity_VA(vehicle_3)) = local->at_0[0].f;
+	Vector3_y(Entity_velocity_VA(vehicle_3)) = local->at_0[1].f;
+	Vector3_z(Entity_velocity_VA(vehicle_3)) = local->at_0[2].f;
 	Entity_pitch_speed(vehicle_3) = local->at_3C[0];
 	roll_angle = local->at_28.f;
 	Entity_yaw_speed(vehicle_3) = local->at_3C[1];
@@ -69333,29 +69334,29 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 void EntityComputeShipAcceleration(uint32_t spec, uint32_t entity, uint32_t matrix, uint32_t acceleration)
 {
 	uint16_t status = 0;
-	uint32_t axes_matrix = 0, brake_sideways = 0, brake_vertical = 0, forward_axis = 0, forward_axis_2 = 0, limit = 0, limit_2 = 0, matrix3x3 = 0, side_axis = 0, thrust_sideways = 0, thrust_vertical = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, velocity = 0, velocity_2 = 0;
+	uint32_t axes_matrix = 0, brake_sideways = 0, brake_vertical = 0, forward_axis = 0, forward_axis_2 = 0, limit = 0, limit_2 = 0, matrix3x3 = 0, side_axis = 0, thrust_sideways = 0, thrust_vertical = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, velocity = 0;
 	uint32_t forward_axis_3 = 0, stack_18 = 0, stack_1FFFFC = 0;
 	float stack_C = 0, stack = 0, stack_14 = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0;
 
 	axes_matrix = matrix;
 	forward_axis = axes_matrix + 0x18u;
-	velocity_2 = entity + 0x14u;
+	velocity = entity + 0x14u;
 	vector3_3 = acceleration;
 	forward_axis_3 = forward_axis;
 	forward_axis_2 = forward_axis;
-	velocity = velocity_2;
-	t1 = x87_round(FLOAT_AT(forward_axis_2 + 8u) * FLOAT_AT(velocity + 8u));
-	stack_14 = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(forward_axis_2 + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward_axis_2) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	t1 = x87_round(FLOAT_AT(forward_axis_2 + 8u) * (double)Vector3_z(vector3));
+	stack_14 = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(forward_axis_2 + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(forward_axis_2) * (double)Vector3_x(vector3))));
 	matrix3x3 = matrix;
-	velocity = velocity_2;
-	t2 = x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(velocity + 8u));
-	stack = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(velocity + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	t2 = x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_z(vector3));
+	stack = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_y(vector3)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3))));
 	axes_matrix += 0xCu;
 	side_axis = axes_matrix;
-	velocity = velocity_2;
-	t3 = x87_round(FLOAT_AT(side_axis + 8u) * FLOAT_AT(velocity + 8u));
-	stack_C = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(side_axis + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(side_axis) * FLOAT_AT(velocity))));
+	vector3 = velocity;
+	t3 = x87_round(FLOAT_AT(side_axis + 8u) * (double)Vector3_z(vector3));
+	stack_C = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(side_axis + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(side_axis) * (double)Vector3_x(vector3))));
 	Vector3_z(vector3_3) = 0.0f;
 	Vector3_y(vector3_3) = 0.0f;
 	Vector3_x(vector3_3) = 0.0f;
@@ -69666,11 +69667,11 @@ void SceneObjectRaycastReactNearbyPlayer(uint32_t entity_handle, uint32_t entity
 	position_4 = position;
 	velocity_5 = velocity;
 	entity_2 = entity;
-	position_y = Entity_position(entity_2)[1];
-	position_z_2 = Entity_position(entity_2)[2];
+	position_y = Vector3_y(Entity_position_VA(entity_2));
+	position_z_2 = Vector3_z(Entity_position_VA(entity_2));
 	velocity_2 = velocity;
 	x = (double)Vector3_x(velocity_2);
-	local->at_84 = Entity_position(entity_2)[0];
+	local->at_84 = Vector3_x(Entity_position_VA(entity_2));
 	local->position_y = position_y;
 	local->position_z = position_z_2;
 	if (x == 0.0f && (double)Vector3_y(velocity_2) == 0.0f && (double)Vector3_z(velocity_2) == 0.0f)
@@ -69678,9 +69679,9 @@ void SceneObjectRaycastReactNearbyPlayer(uint32_t entity_handle, uint32_t entity
 		g_esp = g_esp + 0xF8u;
 		return;
 	}
-	position_y = Entity_position(entity_2)[1];
-	position_z_2 = Entity_position(entity_2)[2];
-	local->at_90[0] = Entity_position(entity_2)[0];
+	position_y = Vector3_y(Entity_position_VA(entity_2));
+	position_z_2 = Vector3_z(Entity_position_VA(entity_2));
+	local->at_90[0] = Vector3_x(Entity_position_VA(entity_2));
 	local->at_90[1] = position_y;
 	radius = EntitySpec_radius(spec);
 	local->at_90[2] = position_z_2;
@@ -69777,8 +69778,8 @@ uint32_t ShipSelectMotion(uint32_t spec, uint32_t entity, uint32_t axes)
 	eax = entity + 0x14u;
 	forward_axis = axes + 0x18u;
 	velocity = eax;
-	t1 = x87_round(FLOAT_AT(forward_axis + 8u) * FLOAT_AT(velocity + 8u));
-	stack_C = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(forward_axis + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward_axis) * FLOAT_AT(velocity))));
+	t1 = x87_round(FLOAT_AT(forward_axis + 8u) * (double)Vector3_z(velocity));
+	stack_C = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(forward_axis + 4u) * (double)Vector3_y(velocity)) + x87_round(FLOAT_AT(forward_axis) * (double)Vector3_x(velocity))));
 	if (!(fabs(stack_C) > 1.0) || !((double)Entity_control_forward(entity) < 1.0))
 		motion = MEM32(motions + 8u);
 	else
@@ -69928,18 +69929,18 @@ uint32_t EntityMoveShip(uint32_t own_handle)
 	total_force = frame + 4u;
 	knock_back_force = knock_back_2;
 	total_force_2 = frame + 4u;
-	f1 = x87_round(FLOAT_AT(total_force + 4u) + FLOAT_AT(knock_back_force + 4u));
-	t4 = x87_round(FLOAT_AT(total_force + 8u) + FLOAT_AT(knock_back_force + 8u));
-	MEMF(total_force_2) = (float)x87_round(FLOAT_AT(total_force) + FLOAT_AT(knock_back_force));
+	f1 = x87_round(FLOAT_AT(total_force + 4u) + (double)Vector3_y(knock_back_force));
+	t4 = x87_round(FLOAT_AT(total_force + 8u) + (double)Vector3_z(knock_back_force));
+	MEMF(total_force_2) = (float)x87_round(FLOAT_AT(total_force) + (double)Vector3_x(knock_back_force));
 	MEMF(total_force_2 + 4u) = (float)f1;
 	MEMF(total_force_2 + 8u) = (float)t4;
 	entity_spec = spec;
 	EntityIntegrateForce(entity_spec, entity_2, frame + 4u, frame + 0x1Cu, frame + 0x10u);
 	EntityIntegrateMotion(entity_2, own_handle_2, spec, frame + 0x5Cu, frame + 0x50u, local->at_34.u, frame + 0x80u, frame + 0xA4u, frame + 0x28u, frame);
 	SceneObjectRaycastReactNearbyPlayer(own_handle_2, entity_2, spec, frame + 0x1Cu, frame + 0x10u);
-	Entity_position(entity_2)[0] = local->at_1C[0];
-	Entity_position(entity_2)[1] = local->at_1C[1];
-	Entity_position(entity_2)[2] = local->at_1C[2];
+	Vector3_x(Entity_position_VA(entity_2)) = local->at_1C[0];
+	Vector3_y(Entity_position_VA(entity_2)) = local->at_1C[1];
+	Vector3_z(Entity_position_VA(entity_2)) = local->at_1C[2];
 	Entity_orientation(entity_2)[0] = local->at_80[0];
 	Entity_orientation(entity_2)[1] = local->at_80[1];
 	Entity_orientation(entity_2)[2] = local->at_80[2];
@@ -69949,9 +69950,9 @@ uint32_t EntityMoveShip(uint32_t own_handle)
 	Entity_orientation(entity_2)[6] = local->at_80[6];
 	Entity_orientation(entity_2)[7] = local->at_80[7];
 	Entity_orientation(entity_2)[8] = local->at_80[8];
-	Entity_velocity(entity_2)[0] = local->at_10[0];
-	Entity_velocity(entity_2)[1] = local->at_10[1];
-	Entity_velocity(entity_2)[2] = local->at_10[2];
+	Vector3_x(Entity_velocity_VA(entity_2)) = local->at_10[0];
+	Vector3_y(Entity_velocity_VA(entity_2)) = local->at_10[1];
+	Vector3_z(Entity_velocity_VA(entity_2)) = local->at_10[2];
 	Entity_pitch_speed(entity_2) = local->at_28[0];
 	roll_angle = local->at_0.f;
 	Entity_yaw_speed(entity_2) = local->at_28[1];

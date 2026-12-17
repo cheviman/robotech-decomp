@@ -1319,7 +1319,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 	uint32_t eax = 0, ebx = 0, ecx = 0, entity_2 = 0, entity_position = 0, entity_position_2 = 0, frame = 0, radius = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0;
 	float stack = 0;
 	float y = 0, y_2 = 0, z = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
+	double f0 = 0, f1 = 0, x = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
@@ -1339,9 +1339,9 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		entity_position = entity_position_2;
 		vector3_4 = next_position;
 		t1 = x87_round((double)Vector3_z(vector3_3) * x87_float(0x3D072B02u));
-		t2 = x87_round(x87_round((double)Vector3_x(vector3_3) * x87_float(0x3D072B02u)) + FLOAT_AT(entity_position));
-		t3 = x87_round(x87_round((double)Vector3_y(vector3_3) * x87_float(0x3D072B02u)) + FLOAT_AT(entity_position + 4u));
-		Vector3_z(vector3_4) = (float)x87_round(t1 + FLOAT_AT(entity_position + 8u));
+		t2 = x87_round(x87_round((double)Vector3_x(vector3_3) * x87_float(0x3D072B02u)) + (double)Vector3_x(entity_position));
+		t3 = x87_round(x87_round((double)Vector3_y(vector3_3) * x87_float(0x3D072B02u)) + (double)Vector3_y(entity_position));
+		Vector3_z(vector3_4) = (float)x87_round(t1 + (double)Vector3_z(entity_position));
 		Vector3_x(vector3_4) = (float)t2;
 		Vector3_y(vector3_4) = (float)t3;
 		LevelGetBounds(LevelInPlay, frame + 0xCu);
@@ -1353,15 +1353,15 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		local->at_C[3] = (float)x87_round((double)local->at_C[3] - f0);
 		local->at_C[4] = (float)x87_round((double)local->at_C[4] - f0);
 		local->at_C[5] = (float)x87_round((double)local->at_C[5] - f0);
-		f0 = FLOAT_AT(entity_position_2);
+		x = (double)Vector3_x(entity_position_2);
 		t4 = (double)local->at_C[0];
-		eax = (radius & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
-		if (f0 < t4)
+		eax = (radius & ~0xFFFFu) | (uint16_t)x87_status(x, t4, 0u);
+		if (x < t4)
 		{
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
-		f0 = (double)Entity_position(entity_2)[1];
+		f0 = (double)Vector3_y(Entity_position_VA(entity_2));
 		t5 = (double)local->at_C[1];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
 		if (f0 < t5)
@@ -1369,7 +1369,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
-		f0 = (double)Entity_position(entity_2)[2];
+		f0 = (double)Vector3_z(Entity_position_VA(entity_2));
 		t6 = (double)local->at_C[2];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
 		if (f0 < t6)
@@ -1377,15 +1377,15 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
-		f0 = FLOAT_AT(entity_position_2);
+		x = (double)Vector3_x(entity_position_2);
 		t7 = (double)local->at_C[3];
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t7, 0u);
-		if (f0 > t7)
+		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(x, t7, 0u);
+		if (x > t7)
 		{
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
-		f0 = (double)Entity_position(entity_2)[1];
+		f0 = (double)Vector3_y(Entity_position_VA(entity_2));
 		t8 = (double)local->at_C[4];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t8, 0u);
 		if (f0 > t8)
@@ -1393,7 +1393,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
-		f0 = (double)Entity_position(entity_2)[2];
+		f0 = (double)Vector3_z(Entity_position_VA(entity_2));
 		t9 = (double)local->at_C[5];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t9, 0u);
 		if (f0 > t9)
