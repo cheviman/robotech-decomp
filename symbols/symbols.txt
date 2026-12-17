@@ -37708,7 +37708,6 @@ local  HUDScreenPlaceElements  0002A118  esi  hud_bottom  # that word of the fra
 local  HUDScreenPlaceElements  0002A1E2  ecx  frame_rect  # the middle of the HUD's rect; the word at +0x14C; the screen's right edge; the rect copied on the stack
 local  HUDScreenSetEnemyTargetVisible  0002A29A  eax  set_visible_out  # ScreenElementSetVisible's p_eax, returned
 local  HUDScreenSetBoundaryWarning  0002A2AC  eax  game_object_last_object  # what it is read from
-local  HUDScreenShowMessagePortrait  0002A30C  eax  object  # the object the handle gives (the HUD screen), then its message portrait element
 local  MissionCompleteScreenUpdatePulseAndFade  000306D9  eax  fade_alpha  # the fade's next alpha; 0xFF
 local  MissionCompleteScreenEvaluateVersusResult  00030768  edi  first_score  # the two players' counts, compared with each other and with VersusKillLimit
 local  MissionCompleteScreenEvaluateVersusResult  0003076F  esi  second_score  # the two players' kills and their difference
