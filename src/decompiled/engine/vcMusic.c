@@ -200,7 +200,6 @@ typedef volatile struct
 uint32_t SoundStreamBufferUpdate(uint32_t edx)
 {
 	SoundStreamBufferUpdate_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t current_part = 0, eax = 0, ebx = 0, edi = 0, edx_2 = 0, frame = 0, object_name = 0, read_buffer = 0, read_buffer_2 = 0, read_size = 0, ring_offset = 0, second_half_filled = 0, stream_file = 0, vc_music = 0, vc_music_2 = 0, vc_music_3 = 0, volume = 0, volume_2 = 0;
 	uint32_t current_part_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -228,9 +227,8 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 		x86_call(IDirectSoundBuffer_GetCurrentPosition, 0x00129795u, 3, vcMusic_stream_buffer(vc_music), frame + 8u, ebx);
 		eax = g_eax;
 		edx = 0xFFF0u;
-		carry = local->at_8 < 0xFFF0u;
 		vc_music_3 = MusicStream;
-		t1 = eax - eax - carry;
+		t1 = eax - eax - (local->at_8 < 0xFFF0u);
 		local->at_14 = 0u - t1;
 		second_half_filled = vcMusic_second_half_filled(vc_music_3);
 		if (0u == t1)

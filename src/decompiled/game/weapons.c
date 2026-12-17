@@ -194,7 +194,7 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 	uint32_t aim_point_2 = 0, speed_3 = 0, target_2 = 0;
 	float stack = 0, stack_3C = 0, stack_40 = 0, stack_200000 = 0;
 	float y = 0, z = 0;
-	double f0 = 0, f1 = 0, random_spread = 0, random_unit = 0, t1 = 0, t2 = 0;
+	double aim_scatter_x = 0, aim_scatter_y = 0, f0 = 0, f1 = 0, random_spread = 0, random_unit = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -218,48 +218,48 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
-	f0 = (double)Entity_aim_scatter_x(entity);
+	aim_scatter_x = (double)Entity_aim_scatter_x(entity);
 	if (!((double)Entity_aim_scatter_x(entity) < 0.0f))
 	{
-		f0 = x87_round(f0 - 0.5);
-		if (!(f0 < 0.0f))
+		aim_scatter_x = x87_round(aim_scatter_x - 0.5);
+		if (!(aim_scatter_x < 0.0f))
 		{
-			if (f0 > (double)Entity_aim_scatter_x(entity))
-				f0 = (double)Entity_aim_scatter_x(entity);
+			if (aim_scatter_x > (double)Entity_aim_scatter_x(entity))
+				aim_scatter_x = (double)Entity_aim_scatter_x(entity);
 		}
 		else
-			f0 = 0.0f;
+			aim_scatter_x = 0.0f;
 	}
 	else
 	{
-		f0 = x87_round(f0 + 0.5);
-		if (f0 < (double)Entity_aim_scatter_x(entity))
-			f0 = (double)Entity_aim_scatter_x(entity);
-		else if (f0 > 0.0f)
-			f0 = 0.0f;
+		aim_scatter_x = x87_round(aim_scatter_x + 0.5);
+		if (aim_scatter_x < (double)Entity_aim_scatter_x(entity))
+			aim_scatter_x = (double)Entity_aim_scatter_x(entity);
+		else if (aim_scatter_x > 0.0f)
+			aim_scatter_x = 0.0f;
 	}
-	Entity_aim_scatter_x(entity) = (float)f0;
-	f0 = (double)Entity_aim_scatter_y(entity);
+	Entity_aim_scatter_x(entity) = (float)aim_scatter_x;
+	aim_scatter_y = (double)Entity_aim_scatter_y(entity);
 	if (!((double)Entity_aim_scatter_y(entity) < 0.0f))
 	{
-		f0 = x87_round(f0 - 0.5);
-		if (!(f0 < 0.0f))
+		aim_scatter_y = x87_round(aim_scatter_y - 0.5);
+		if (!(aim_scatter_y < 0.0f))
 		{
-			if (f0 > (double)Entity_aim_scatter_y(entity))
-				f0 = (double)Entity_aim_scatter_y(entity);
+			if (aim_scatter_y > (double)Entity_aim_scatter_y(entity))
+				aim_scatter_y = (double)Entity_aim_scatter_y(entity);
 		}
 		else
-			f0 = 0.0f;
+			aim_scatter_y = 0.0f;
 	}
 	else
 	{
-		f0 = x87_round(f0 + 0.5);
-		if (f0 < (double)Entity_aim_scatter_y(entity))
-			f0 = (double)Entity_aim_scatter_y(entity);
-		else if (f0 > 0.0f)
-			f0 = 0.0f;
+		aim_scatter_y = x87_round(aim_scatter_y + 0.5);
+		if (aim_scatter_y < (double)Entity_aim_scatter_y(entity))
+			aim_scatter_y = (double)Entity_aim_scatter_y(entity);
+		else if (aim_scatter_y > 0.0f)
+			aim_scatter_y = 0.0f;
 	}
-	Entity_aim_scatter_y(entity) = (float)f0;
+	Entity_aim_scatter_y(entity) = (float)aim_scatter_y;
 	entity_3 = target_2;
 	target_point = entity_3 + 0xB8u;
 	if ((fabs(x87_round((double)Entity_aim_scatter_point(entity)[0] - (double)Entity_target_point(entity_3)[0])) > 1.0 || fabs(x87_round((double)Entity_aim_scatter_point(entity)[1] - (double)Entity_target_point(entity_3)[1])) > 1.0 || fabs(x87_round((double)Entity_aim_scatter_point(entity)[2] - (double)Entity_target_point(entity_3)[2])) > 1.0) && fabs((double)Entity_aim_scatter_x(entity)) <= 0.5 && fabs((double)Entity_aim_scatter_y(entity)) <= 0.5)
@@ -1110,7 +1110,6 @@ void WeaponHitTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry, uint3
    type field and setting esi+0x4C. */
 void WeaponHitTriggerTargetListAdd(uint32_t trigger, uint32_t trigger_handle)
 {
-	uint32_t zero = 0;
 	uint32_t carried_family = 0, carried_object = 0, entity = 0, hit_trigger_index = 0, i = 0, ignored = 0, ignored_2 = 0, j = 0, member_entity = 0, member_handle = 0, member_slot = 0, on_weapon_hit_trigger = 0, own_part = 0, own_part_2 = 0, player = 0, trigger_handle_2 = 0, trigger_slot = 0, watched = 0, watched_2 = 0, watched_type = 0;
 
 	trigger_handle_2 = trigger_handle;
@@ -1174,8 +1173,7 @@ void WeaponHitTriggerTargetListAdd(uint32_t trigger, uint32_t trigger_handle)
 	carried_family = ((int32_t)carried_object >> 18) & 0x1Fu;
 	if (carried_family != 1u)
 	{
-		zero = carried_family - 2u == 0u;
-		watched_2 = ((zero == 0u) - 1u) & carried_object;
+		watched_2 = ((carried_family != 2u) - 1u) & carried_object;
 		OnWeaponHitTrigger_watched(on_weapon_hit_trigger) = watched_2;
 	}
 	else
@@ -8059,7 +8057,6 @@ typedef volatile struct
 uint32_t HeavyShotWeaponShoot(uint32_t entry, uint32_t weapon)
 {
 	HeavyShotWeaponShoot_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint16_t hit_class = 0;
 	uint32_t direction_y = 0, direction_z = 0, eax = 0, ebp = 0, entity = 0, entity_handle = 0, flags = 0, frame = 0, game_object_entry = 0, hit_found = 0, hit_object = 0, hit_point_z = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, owner = 0, owner_2 = 0, position_y = 0, position_z = 0, ray_direction = 0, ray_end = 0, ray_origin = 0, user = 0, user_2 = 0, weapon_2 = 0, weapon_spec = 0;
 	uint32_t stack_EC = 0, stack = 0, stack_104 = 0, stack_108 = 0, entry_2 = 0;
@@ -8117,8 +8114,7 @@ uint32_t HeavyShotWeaponShoot(uint32_t entry, uint32_t weapon)
 	local->at_68.f = (float)FLOAT_AT(WeaponSpec_range(weapon_spec));
 	local->at_0[0] = Entity_model(entity);
 	local->at_0[2] = 0xCF01u;
-	zero = Entity_side(entity) + 1u == 0u;
-	local->at_0[2] = (((zero == 0u) - 1u) & 0x40u) + 0xCF41u;
+	local->at_0[2] = ((((uint32_t)Entity_side(entity) != 0xFFFFFFFFu) - 1u) & 0x40u) + 0xCF41u;
 	SceneHitTreeRaycast(frame + 0x50u, ebp, frame, &hit_found, &ignored);
 	if (hit_found == 0u)
 	{

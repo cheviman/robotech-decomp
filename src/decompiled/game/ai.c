@@ -1807,7 +1807,6 @@ uint32_t ObjectPairGetDistance(uint32_t object_a, uint32_t handle_b, uint32_t ob
    the answer is 300 ms old; also gives how long a kept answer still holds. */
 uint32_t ObjectPairIsVisible(uint32_t object_a, uint32_t handle_b, uint32_t object_b, uint32_t remaining_ms)
 {
-	uint32_t carry = 0;
 	uint32_t entity = 0, entity_2 = 0, expiry = 0, handle_b_2 = 0, now = 0, other_slot = 0, remaining_ms_2 = 0, slot = 0;
 
 	entity = object_a;
@@ -1834,8 +1833,7 @@ uint32_t ObjectPairIsVisible(uint32_t object_a, uint32_t handle_b, uint32_t obje
 		remaining_ms_2 = remaining_ms;
 		if (remaining_ms_2 != 0u)
 			MEM32(remaining_ms_2) = expiry - now;
-		carry = (ObjectPairCache(other_slot * 0x3Au + slot) & 0x80000000u) > 0u;
-		return 0u - (0u - carry);
+		return 0u - (0u - ((ObjectPairCache(other_slot * 0x3Au + slot) & 0x80000000u) > 0u));
 	}
 	handle_b_2 = handle_b;
 	other_slot = ObjectPairMeasure(other_slot, handle_b_2, slot, entity, handle_b_2, entity_2);
@@ -2353,7 +2351,6 @@ uint32_t AIGetActivity(uint32_t ai)
    or a look around. */
 uint32_t AICanStartActivity(uint32_t ai, uint32_t activity)
 {
-	uint32_t zero = 0;
 	uint32_t activity_2 = 0, behaviour_instance = 0, current_activity = 0, entity_ai = 0, own_part = 0, path = 0;
 
 	entity_ai = ai;
@@ -2430,15 +2427,13 @@ uint32_t AICanStartActivity(uint32_t ai, uint32_t activity)
 			return 1u;
 		return 0u;
 	case 13:
-		zero = current_activity - 6u == 0u;
-		if (zero)
+		if (current_activity == 6u)
 			return 1u;
 		return 0u;
 	case 8:
 		return 0u;
 	case 16:
-		zero = current_activity - 0xDu == 0u;
-		if (zero)
+		if (current_activity == 0xDu)
 			return 1u;
 		return 0u;
 	case 15:
@@ -2503,8 +2498,7 @@ typedef volatile struct
 void gcAIDataReadRules(uint32_t file)
 {
 	gcAIDataReadRules_Locals *local = NULL;
-	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t ai_action_function_index = 0, ai_condition_function_index = 0, ai_rule_index = 0, ai_rule_offset = 0, condition_index = 0, condition_read = 0, expected = 0, frame = 0, rule_read = 0, stream = 0, tag = 0;
+	uint32_t ai_action_function_index = 0, ai_condition_function_index = 0, ai_rule_index = 0, ai_rule_offset = 0, condition_index = 0, condition_read = 0, frame = 0, rule_read = 0, stream = 0, tag = 0;
 	uint32_t file_2 = 0;
 	uint32_t jump_target = 0;
 
@@ -2567,11 +2561,7 @@ void gcAIDataReadRules(uint32_t file)
 					condition_read = 0u;
 					vcFileReadU32(stream, frame + 4u);
 					vcFileReadU32(stream, frame + 8u);
-					expected = local->at_8;
-					overflow = 0u;
-					zero = expected == 0u;
-					negative = expected >> 31;
-					local->at_8 = ((negative ^ overflow) | zero) == 0u;
+					local->at_8 = (int32_t)local->at_8 > 0;
 					vcFileReadU32(stream, frame + 0xCu);
 					vcFileReadU32(stream, frame + 0x14u);
 					ai_condition_function_index = local->at_14;
@@ -4868,7 +4858,6 @@ void AIGroupUpdate(uint32_t group_record)
    does not act on its own. */
 uint32_t AIIsHeldByGroup(uint32_t group)
 {
-	uint32_t zero = 0;
 	uint32_t ai_group = 0, parent = 0;
 
 	ai_group = group;
@@ -4876,10 +4865,7 @@ uint32_t AIIsHeldByGroup(uint32_t group)
 	{
 		parent = AIGroup_parent(ai_group);
 		if (parent == 0u || (uint32_t)AIGroup_state(parent) != 2u)
-		{
-			zero = (uint32_t)AIGroup_leads(ai_group) == 0u;
-			return zero;
-		}
+			return (uint32_t)AIGroup_leads(ai_group) == 0u;
 	}
 	return 0u;
 }
@@ -5429,7 +5415,6 @@ void AIGroupCreate(uint32_t ai)
    5 (25 otherwise), 10 less on easy and 10 more on hard for an AI of team -1. */
 uint32_t AIRollSkillChance(uint32_t ai)
 {
-	uint32_t negative = 0, overflow = 0;
 	uint32_t difficulty = 0, difficulty_minus_one = 0, entity_ai = 0, random_number = 0, roll = 0, skill_minus_one = 0, threshold = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -5457,39 +5442,19 @@ uint32_t AIRollSkillChance(uint32_t ai)
 	}
 	skill_minus_one = EntityAI_skill(entity_ai) - 1u;
 	if (skill_minus_one > 4u)
-	{
-		threshold += 0x19u;
-		overflow = x86_overflow_sub32(roll, threshold, 0u);
-		negative = (roll - threshold) >> 31;
-		return negative ^ overflow;
-	}
+		return (int32_t)roll < (int32_t)(threshold + 0x19u);
 	switch (skill_minus_one)
 	{
 	case 0:
-		threshold += 0x23u;
-		overflow = x86_overflow_sub32(roll, threshold, 0u);
-		negative = (roll - threshold) >> 31;
-		return negative ^ overflow;
+		return (int32_t)roll < (int32_t)(threshold + 0x23u);
 	case 1:
-		threshold += 0x2Du;
-		overflow = x86_overflow_sub32(roll, threshold, 0u);
-		negative = (roll - threshold) >> 31;
-		return negative ^ overflow;
+		return (int32_t)roll < (int32_t)(threshold + 0x2Du);
 	case 2:
-		threshold += 0x4Bu;
-		overflow = x86_overflow_sub32(roll, threshold, 0u);
-		negative = (roll - threshold) >> 31;
-		return negative ^ overflow;
+		return (int32_t)roll < (int32_t)(threshold + 0x4Bu);
 	case 3:
-		threshold += 0x55u;
-		overflow = x86_overflow_sub32(roll, threshold, 0u);
-		negative = (roll - threshold) >> 31;
-		return negative ^ overflow;
+		return (int32_t)roll < (int32_t)(threshold + 0x55u);
 	case 4:
-		threshold += 0x64u;
-		overflow = x86_overflow_sub32(roll, threshold, 0u);
-		negative = (roll - threshold) >> 31;
-		return negative ^ overflow;
+		return (int32_t)roll < (int32_t)(threshold + 0x64u);
 	}
 	unreachable();
 }
@@ -5563,37 +5528,37 @@ double AIRandomDelayBySkill(uint32_t ai)
 double AIScaleBySkill(uint32_t ai, uint32_t amount)
 {
 	uint32_t entity_ai = 0, skill_minus_one = 0;
-	double f0 = 0;
+	double scaled_amount = 0;
 
 	entity_ai = ai;
 	if (entity_ai == 0u)
 	{
-		f0 = 0.0f;
-		return f0;
+		scaled_amount = 0.0f;
+		return scaled_amount;
 	}
 	skill_minus_one = EntityAI_skill(entity_ai) - 1u;
 	if (skill_minus_one > 4u)
 	{
-		f0 = x87_float(amount);
-		return f0;
+		scaled_amount = x87_float(amount);
+		return scaled_amount;
 	}
 	switch (skill_minus_one)
 	{
 	case 0:
-		f0 = x87_round(x87_float(amount) * 0.8f);
-		return f0;
+		scaled_amount = x87_round(x87_float(amount) * 0.8f);
+		return scaled_amount;
 	case 1:
-		f0 = x87_round(x87_float(amount) * 0.85f);
-		return f0;
+		scaled_amount = x87_round(x87_float(amount) * 0.85f);
+		return scaled_amount;
 	case 2:
-		f0 = x87_round(x87_float(amount) * 0.9f);
-		return f0;
+		scaled_amount = x87_round(x87_float(amount) * 0.9f);
+		return scaled_amount;
 	case 3:
-		f0 = x87_round(x87_float(amount) * 0.95f);
-		return f0;
+		scaled_amount = x87_round(x87_float(amount) * 0.95f);
+		return scaled_amount;
 	case 4:
-		f0 = x87_float(amount);
-		return f0;
+		scaled_amount = x87_float(amount);
+		return scaled_amount;
 	}
 	unreachable();
 }
@@ -6572,8 +6537,7 @@ void AIDataInitFireSteps(void)
    (AIChooseWeapon), starts that row over and says whether there is one. */
 uint32_t AIUpdateWeaponChoice(uint32_t ai, uint32_t target_handle)
 {
-	uint32_t negative = 0, overflow = 0;
-	uint32_t alive = 0, entity = 0, entity_ai = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, weapon_choice = 0;
+	uint32_t alive = 0, eax = 0, entity = 0, entity_ai = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
 
 	entity_ai = ai;
 	if (entity_ai != 0u)
@@ -6585,12 +6549,11 @@ uint32_t AIUpdateWeaponChoice(uint32_t ai, uint32_t target_handle)
 			ObjectHandleIsAlive(entity_handle, &alive, &ignored, &ignored_2);
 			if (alive == 0u)
 				return 0u;
-			weapon_choice = AIChooseWeapon(entity_ai);
-			overflow = 0u;
-			negative = weapon_choice >> 31;
-			EntityAI_weapon_choice(entity_ai) = weapon_choice;
+			eax = AIChooseWeapon(entity_ai);
+			EntityAI_weapon_choice(entity_ai) = eax;
 			EntityAI_weapon_step(entity_ai) = 0;
-			return (negative ^ overflow) == 0u;
+			eax = (int32_t)eax >= 0;
+			return eax;
 		}
 	}
 	return 0u;
@@ -6634,15 +6597,11 @@ uint32_t AIConditionHasAssignedTarget(uint32_t ai)
    AIUpdateDistances sets when it has a target within attention_radius and a player within player_radius. */
 uint32_t AIConditionTargetAndPlayerNear(uint32_t ai)
 {
-	uint32_t zero = 0;
 	uint32_t entity_ai = 0;
 
 	entity_ai = ai;
 	if (entity_ai != 0u)
-	{
-		zero = EntityAI_detail(entity_ai) - 3u == 0u;
-		return zero;
-	}
+		return (uint32_t)EntityAI_detail(entity_ai) == 3u;
 	return entity_ai;
 }
 
@@ -6650,15 +6609,11 @@ uint32_t AIConditionTargetAndPlayerNear(uint32_t ai)
    path (EntityAI.path). */
 uint32_t AIConditionHasPath(uint32_t ai)
 {
-	uint32_t zero = 0;
 	uint32_t entity_ai = 0;
 
 	entity_ai = ai;
 	if (entity_ai != 0u)
-	{
-		zero = EntityAI_path(entity_ai) == 0u;
-		return zero == 0u;
-	}
+		return EntityAI_path(entity_ai) != 0u;
 	return entity_ai;
 }
 
@@ -6666,15 +6621,14 @@ uint32_t AIConditionHasPath(uint32_t ai)
    the AI in none of Alert, Attack, Pursue and Search. */
 uint32_t AIConditionNotEngaged(uint32_t ai)
 {
-	uint32_t zero = 0;
-	uint32_t entity_ai = 0, state_category = 0;
+	uint32_t eax = 0, entity_ai = 0;
 
 	entity_ai = ai;
 	if (entity_ai != 0u)
 	{
-		state_category = AIGetStateCategory(entity_ai);
-		zero = state_category - 2u == 0u;
-		return zero == 0u;
+		eax = AIGetStateCategory(entity_ai);
+		eax = eax != 2u;
+		return eax;
 	}
 	return entity_ai;
 }
@@ -7244,9 +7198,7 @@ uint32_t AIConditionNoTeammateNearby(uint32_t ai, uint32_t entity)
    the entity (TeamCountWithinRadius twice). */
 uint32_t AIConditionOutnumbered(uint32_t ai, uint32_t entity)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t alive = 0, entity_2 = 0, entity_ai = 0, ignored = 0, ignored_2 = 0, target = 0, target_object = 0, team_count = 0, team_count_2 = 0;
-	uint32_t t1 = 0;
+	uint32_t alive = 0, eax = 0, entity_2 = 0, entity_ai = 0, ignored = 0, ignored_2 = 0, target = 0, target_object = 0, team_count = 0, team_count_2 = 0;
 
 	entity_ai = ai;
 	if (entity_ai == 0u)
@@ -7264,12 +7216,9 @@ uint32_t AIConditionOutnumbered(uint32_t ai, uint32_t entity)
 		GameObjectFromHandle(target, &target_object, &ignored, &ignored_2);
 	else
 		target_object = GameObjectLastObject;
-	team_count = TeamCountWithinRadius(target_object, EntityAI_attention_radius(entity_ai));
-	t1 = team_count - team_count_2;
-	overflow = x86_overflow_sub32(team_count, team_count_2, 0u);
-	zero = t1 == 0u;
-	negative = t1 >> 31;
-	return ((negative ^ overflow) | zero) == 0u;
+	eax = TeamCountWithinRadius(target_object, EntityAI_attention_radius(entity_ai));
+	eax = (int32_t)team_count_2 < (int32_t)eax;
+	return eax;
 }
 
 /* Condition 0x22, Flee_ReversePath's: with a path, whether the node the AI heads to is nearer to the
@@ -8084,7 +8033,6 @@ uint32_t MovementPatternFigureNodesDestroy(void)
    the new one's and keeps it in figure_kind and figure_slot. */
 uint32_t EntityAISetSlot(uint32_t ai, uint32_t new_kind, uint32_t new_slot, uint32_t old_kind, uint32_t old_slot)
 {
-	uint32_t negative = 0, overflow = 0;
 	uint32_t entity_ai = 0, figure_kind = 0, kind = 0, kind_minus_one = 0, old_figure_kind = 0, old_kind_minus_one = 0, old_slot_2 = 0, slot = 0, users = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -8095,10 +8043,8 @@ uint32_t EntityAISetSlot(uint32_t ai, uint32_t new_kind, uint32_t new_slot, uint
 		old_slot_2 = old_slot;
 		if ((int32_t)old_slot_2 >= 0 && (int32_t)old_slot_2 < 6)
 		{
-			overflow = 0u;
 			users = MovementPatternFigureSlotUsers(old_slot_2) - 1u;
-			negative = users >> 31;
-			MovementPatternFigureSlotUsers(old_slot_2) = users & ((negative ^ overflow) - 1u);
+			MovementPatternFigureSlotUsers(old_slot_2) = users & (((int32_t)users < 0) - 1u);
 		}
 	}
 	else
@@ -8110,10 +8056,8 @@ uint32_t EntityAISetSlot(uint32_t ai, uint32_t new_kind, uint32_t new_slot, uint
 			old_slot_2 = old_slot;
 			if ((int32_t)old_slot_2 >= 0 && (int32_t)old_slot_2 < 6)
 			{
-				overflow = 0u;
 				users = MovementPatternFigure1SlotUsers(old_slot_2) - 1u;
-				negative = users >> 31;
-				MovementPatternFigure1SlotUsers(old_slot_2) = users & ((negative ^ overflow) - 1u);
+				MovementPatternFigure1SlotUsers(old_slot_2) = users & (((int32_t)users < 0) - 1u);
 			}
 		}
 		else if (old_kind_minus_one == 1u)
@@ -8121,10 +8065,8 @@ uint32_t EntityAISetSlot(uint32_t ai, uint32_t new_kind, uint32_t new_slot, uint
 			old_slot_2 = old_slot;
 			if ((int32_t)old_slot_2 >= 0 && (int32_t)old_slot_2 < 6)
 			{
-				overflow = 0u;
 				users = MovementPatternFigure2SlotUsers(old_slot_2) - 1u;
-				negative = users >> 31;
-				MovementPatternFigure2SlotUsers(old_slot_2) = users & ((negative ^ overflow) - 1u);
+				MovementPatternFigure2SlotUsers(old_slot_2) = users & (((int32_t)users < 0) - 1u);
 			}
 		}
 	}
@@ -8178,7 +8120,6 @@ uint32_t EntityAISetSlot(uint32_t ai, uint32_t new_kind, uint32_t new_slot, uint
    0x2C1530 is not a table's but data that happens to hold the number. */
 uint32_t EntityAISetSlotTail(uint32_t figure_slot, uint32_t ai, uint32_t new_kind, uint32_t new_slot)
 {
-	uint32_t negative = 0, overflow = 0;
 	uint32_t entity_ai = 0, figure_kind = 0, kind = 0, kind_minus_one = 0, slot = 0, users = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -8188,10 +8129,8 @@ uint32_t EntityAISetSlotTail(uint32_t figure_slot, uint32_t ai, uint32_t new_kin
 	MEM32(g_esp + 0xCu) = new_slot;
 	if ((int32_t)figure_slot < 6)
 	{
-		overflow = 0u;
 		users = MovementPatternFigure2SlotUsers(figure_slot) - 1u;
-		negative = users >> 31;
-		MovementPatternFigure2SlotUsers(figure_slot) = users & ((negative ^ overflow) - 1u);
+		MovementPatternFigure2SlotUsers(figure_slot) = users & (((int32_t)users < 0) - 1u);
 	}
 	kind = MEM32(g_esp + 8u);
 	slot = MEM32(g_esp + 0xCu);
@@ -9751,7 +9690,6 @@ void AITakeAssignedTarget(uint32_t ai, uint32_t entity)
    longer alert, it stops the strafe. */
 uint32_t AIActionStrafeAttack(uint32_t result, uint32_t ai, uint32_t entity)
 {
-	uint32_t zero = 0;
 	uint32_t alert = 0, entity_2 = 0, entity_ai = 0;
 
 	entity_ai = ai;
@@ -9761,36 +9699,34 @@ uint32_t AIActionStrafeAttack(uint32_t result, uint32_t ai, uint32_t entity)
 	if (entity_2 == 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 1u) != 0u || (MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u)
 		return result;
 	alert = AIUpdateAlert(entity_ai);
-	if (alert != 0u)
+	if (alert == 0u)
 	{
-		result = EntityAI_flags(entity_ai);
-		if ((result & 8u) == 0u)
-		{
-			if ((result & 0x10u) == 0u)
-			{
-				result = EntityAI_target(entity_ai);
-				result = EntityStartStrafeAttack(result, EntityAI_owner(entity_ai), entity_2, result, 0x3F800000u, 0u);
-				return result;
-			}
-			result = EntityStartStrafeAttack(result, EntityAI_owner(entity_ai), entity_2, EntityAI_target(entity_ai), 0x3F800000u, 1u);
-			return result;
-		}
 		result = Entity_move_steering(entity_2);
-		if (result != 0u)
+		if (result == 0u)
 			return result;
-		result = AIMoveToNodeInSight(entity_ai, EntityAI_target(entity_ai));
-		zero = result == 0u;
-		if (zero == 0u)
+		result &= 0x3F800u;
+		if (result != 0x2800u)
 			return result;
 		result = AIActionStop(result, entity_ai);
 		return result;
 	}
-	result = Entity_move_steering(entity_2);
-	if (result == 0u)
+	result = EntityAI_flags(entity_ai);
+	if ((result & 8u) == 0u)
+	{
+		if ((result & 0x10u) == 0u)
+		{
+			result = EntityAI_target(entity_ai);
+			result = EntityStartStrafeAttack(result, EntityAI_owner(entity_ai), entity_2, result, 0x3F800000u, 0u);
+			return result;
+		}
+		result = EntityStartStrafeAttack(result, EntityAI_owner(entity_ai), entity_2, EntityAI_target(entity_ai), 0x3F800000u, 1u);
 		return result;
-	result &= 0x3F800u;
-	zero = result - 0x2800u == 0u;
-	if (zero == 0u)
+	}
+	result = Entity_move_steering(entity_2);
+	if (result != 0u)
+		return result;
+	result = AIMoveToNodeInSight(entity_ai, EntityAI_target(entity_ai));
+	if (result != 0u)
 		return result;
 	result = AIActionStop(result, entity_ai);
 	return result;
@@ -11366,7 +11302,6 @@ uint32_t AITargetTriggerContainsEntity(uint32_t target_handle, uint32_t entity)
    two handles into its player's entity (0 when there is none). */
 void AITargetTriggerResolveTargetHandles(uint32_t object)
 {
-	uint32_t zero = 0;
 	uint32_t carried = 0, carried_object = 0, family = 0, ignored = 0, ignored_2 = 0, target = 0, watched = 0;
 
 	watched = OnAITargetTrigger_watched(object);
@@ -11375,10 +11310,7 @@ void AITargetTriggerResolveTargetHandles(uint32_t object)
 		PlayerStandInEntityNodeGetObject(watched, &carried_object, &ignored);
 		family = ((int32_t)carried_object >> 18) & 0x1Fu;
 		if (family != 1u)
-		{
-			zero = family - 2u == 0u;
-			OnAITargetTrigger_watched(object) = ((zero == 0u) - 1u) & carried_object;
-		}
+			OnAITargetTrigger_watched(object) = ((family != 2u) - 1u) & carried_object;
 		else
 		{
 			if (carried_object != GameObjectLastHandle)
@@ -11400,8 +11332,7 @@ void AITargetTriggerResolveTargetHandles(uint32_t object)
 	family = ((int32_t)carried_object >> 18) & 0x1Fu;
 	if (family != 1u)
 	{
-		zero = family - 2u == 0u;
-		OnAITargetTrigger_target(object) = ((zero == 0u) - 1u) & carried_object;
+		OnAITargetTrigger_target(object) = ((family != 2u) - 1u) & carried_object;
 		return;
 	}
 	if (carried_object != GameObjectLastHandle)

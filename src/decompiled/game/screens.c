@@ -622,7 +622,6 @@ void ScreenShowCenteredMessage(uint32_t text, uint32_t *p_eax, uint32_t *p_edx, 
    once when it has no parent (ScreenSetActive). */
 uint32_t ScreenInitialize(uint32_t edx, uint32_t screen_handle, uint32_t start)
 {
-	uint32_t zero = 0;
 	uint32_t camera_2 = 0, frame = 0, ignored = 0, parent = 0, port = 0, screen_2 = 0, screen_3 = 0, screen_handle_2 = 0, screen_start = 0;
 	uint32_t start_2 = 0;
 
@@ -655,8 +654,7 @@ uint32_t ScreenInitialize(uint32_t edx, uint32_t screen_handle, uint32_t start)
 	port = ScreenStart_port(screen_start);
 	Screen_port(screen_3) = port;
 	Screen_start_port(screen_3) = port;
-	zero = parent == 0u;
-	ScreenSetActive(screen_handle_2, zero);
+	ScreenSetActive(screen_handle_2, parent == 0u);
 	x86_rep_stos32(screen_3 + 0x24u, 0u, 0x40u);
 	g_esp = g_esp + 0x10u;
 	return 0u;
@@ -694,8 +692,7 @@ typedef volatile struct
 void ConfirmDialogScreenInit(uint32_t screen_start, uint32_t handle, uint32_t screen, uint32_t entry, uint32_t screen_handle)
 {
 	ConfirmDialogScreenInit_Locals *local = NULL;
-	uint32_t zero = 0;
-	uint8_t text_char = 0;
+	uint8_t edx = 0, text_char = 0;
 	uint16_t next_state = 0;
 	uint32_t back_prompt = 0, box = 0, box_center_x = 0, box_left = 0, confirm_dialog_screen_handle = 0, confirm_prompt = 0, ebx = 0, edi = 0, flags = 0, flags_2 = 0, flags_3 = 0, flags_4 = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen_start_2 = 0, scrolled_text_element = 0, string_table = 0, style = 0, text = 0, text_2 = 0, text_scan = 0, text_start = 0;
 	uint32_t stack = 0, stack_24 = 0, button = 0, confirm_prompt_3 = 0, screen_handle_2 = 0;
@@ -721,11 +718,10 @@ void ConfirmDialogScreenInit(uint32_t screen_start, uint32_t handle, uint32_t sc
 	x86_rep_stos32(frame, 0u, 7u);
 	local->confirm_dialog_screen_handle = screen_handle_2;
 	next_state = 4u;
-	zero = ConfirmDialogScreen_style(screen) - 4u == 0u;
+	edx = (uint32_t)ConfirmDialogScreen_style(screen) != 4u;
 	local->at_10 = 0xCu;
-	vcRectSet(frame, 0u, 0u, (((zero == 0u) - 1u) & 0xC8u) + 0x14Au, 0x96u);
-	zero = ConfirmDialogScreen_style(screen) - 4u == 0u;
-	vcRectOffset(frame, x87_ftol(x87_round((double)(int32_t)stack_24 - x87_round((double)(int32_t)((((zero == 0u) - 1u) & 0xC8u) + 0x14Au) * 0.5))), x87_ftol(x87_round((double)(int32_t)stack - 91.0)));
+	vcRectSet(frame, 0u, 0u, ((edx - 1u) & 0xC8u) + 0x14Au, 0x96u);
+	vcRectOffset(frame, x87_ftol(x87_round((double)(int32_t)stack_24 - x87_round((double)(int32_t)(((((uint32_t)ConfirmDialogScreen_style(screen) != 4u) - 1u) & 0xC8u) + 0x14Au) * 0.5))), x87_ftol(x87_round((double)(int32_t)stack - 91.0)));
 	if (ScreenStart_own(screen_start_2) == 4u)
 		local->at_18 = 1u;
 	GameObjectCreate(0xCu, 2u, frame, 0x1Cu, &box, &ignored_2, &ignored_3);
@@ -994,40 +990,23 @@ void ConfirmDialogScreenDrawBoxOnly(uint32_t screen, uint32_t time, uint32_t scr
    and, on press, sets the object's state to 1, calls vcPadClearPresses and sets MenuConfirmSoundAsked. */
 void MenuConfirmOnPadPress(uint32_t screen)
 {
-	uint32_t zero = 0;
 	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, port = 0, vc_pad_offset = 0;
 
 	DoNothing();
 	port = Screen_port(screen);
-	if ((int32_t)port >= 0)
+	if ((int32_t)port < 0)
 	{
-		vc_pad_offset = port * 0x210u;
-		if (MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
-		{
-			ConfirmDialogScreen_result(screen) = 1;
-			vcPadClearPresses(port, &ignored, &ignored_2, &ignored_3);
-			MenuConfirmSoundAsked = 1u;
-			return;
-		}
-		zero = MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-		if (zero == 0u)
+		if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 		{
 			ConfirmDialogScreen_result(screen) = 1;
 			vcPadClearPresses(port, &ignored, &ignored_2, &ignored_3);
 			MenuConfirmSoundAsked = 1u;
 		}
-		return;
-	}
-	if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
-	{
-		ConfirmDialogScreen_result(screen) = 1;
-		vcPadClearPresses(port, &ignored, &ignored_2, &ignored_3);
-		MenuConfirmSoundAsked = 1u;
 	}
 	else
 	{
-		zero = vcPad_pressed_start(vcPads(3)) == 0u;
-		if (zero == 0u)
+		vc_pad_offset = port * 0x210u;
+		if (MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
 		{
 			ConfirmDialogScreen_result(screen) = 1;
 			vcPadClearPresses(port, &ignored, &ignored_2, &ignored_3);
@@ -1078,7 +1057,6 @@ void MenuConfirmOnStartPress(uint32_t screen)
    the pad with vcPadClearPresses. */
 void ConfirmDialogScreenReadPad(uint32_t screen)
 {
-	uint32_t zero = 0;
 	uint32_t edi = 0, ignored = 0, ignored_2 = 0, port = 0, port_2 = 0, pressed = 0, pressed_2 = 0, vc_pad_offset = 0;
 	uint32_t port_4 = 0;
 
@@ -1125,80 +1103,50 @@ void ConfirmDialogScreenReadPad(uint32_t screen)
 		port_2 = Screen_port(screen);
 		if ((int32_t)port_2 < 0)
 		{
-			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
+			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 			{
 				port_4 = port_2;
 				ConfirmDialogScreen_result(screen) = edi;
 				vcPadClearPresses(port_4, &ignored, &ignored_2, &edi);
 				MenuConfirmSoundAsked = edi;
-			}
-			else
-			{
-				zero = vcPad_pressed_start(vcPads(3)) == 0u;
-				if (zero == 0u)
-				{
-					port_4 = port_2;
-					ConfirmDialogScreen_result(screen) = edi;
-					vcPadClearPresses(port_4, &ignored, &ignored_2, &edi);
-					MenuConfirmSoundAsked = edi;
-				}
 			}
 		}
 		else
 		{
 			vc_pad_offset = port_2 * 0x210u;
-			if (MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
+			if (MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
 			{
 				port_4 = port_2;
 				ConfirmDialogScreen_result(screen) = edi;
 				vcPadClearPresses(port_4, &ignored, &ignored_2, &edi);
 				MenuConfirmSoundAsked = edi;
-			}
-			else
-			{
-				zero = MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-				if (zero == 0u)
-				{
-					port_4 = port_2;
-					ConfirmDialogScreen_result(screen) = edi;
-					vcPadClearPresses(port_4, &ignored, &ignored_2, &edi);
-					MenuConfirmSoundAsked = edi;
-				}
 			}
 		}
 	}
 	port_2 = Screen_port(screen);
 	if (ConfirmDialogScreen_confirm_on_x(screen) == 0u)
 	{
-		if ((int32_t)port_2 < 0)
+		if ((int32_t)port_2 >= 0)
 		{
-			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
+			vc_pad_offset = port_2 * 0x210u;
+			if (MEM32(vc_pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(vc_pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 			{
 				ConfirmDialogScreen_result(screen) = 2;
 				vcPadClearPresses(port_2, &ignored, &ignored_2, &edi);
 				MenuCancelSoundAsked = edi;
 				return;
 			}
-			pressed = vcPad_pressed_back(vcPads(3));
-			zero = pressed == 0u;
-			if (zero == 0u)
-			{
-				ConfirmDialogScreen_result(screen) = 2;
-				vcPadClearPresses(port_2, &ignored, &ignored_2, &edi);
-				MenuCancelSoundAsked = edi;
-			}
 			return;
 		}
-		vc_pad_offset = port_2 * 0x210u;
-		if (MEM32(vc_pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
+		if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
 		{
 			ConfirmDialogScreen_result(screen) = 2;
 			vcPadClearPresses(port_2, &ignored, &ignored_2, &edi);
 			MenuCancelSoundAsked = edi;
 			return;
 		}
-		zero = MEM32(vc_pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-		if (zero == 0u)
+		pressed = vcPad_pressed_back(vcPads(3));
+		if (pressed != 0u)
 		{
 			ConfirmDialogScreen_result(screen) = 2;
 			vcPadClearPresses(port_2, &ignored, &ignored_2, &edi);
@@ -1209,15 +1157,7 @@ void ConfirmDialogScreenReadPad(uint32_t screen)
 	if ((int32_t)port_2 >= 0)
 	{
 		vc_pad_offset = port_2 * 0x210u;
-		if (MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
-		{
-			ConfirmDialogScreen_result(screen) = 2;
-			vcPadClearPresses(port_2, &ignored, &ignored_2, &edi);
-			MenuCancelSoundAsked = edi;
-			return;
-		}
-		zero = MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-		if (zero == 0u)
+		if (MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
 		{
 			ConfirmDialogScreen_result(screen) = 2;
 			vcPadClearPresses(port_2, &ignored, &ignored_2, &edi);
@@ -1233,8 +1173,7 @@ void ConfirmDialogScreenReadPad(uint32_t screen)
 		return;
 	}
 	pressed = vcPad_pressed_start(vcPads(3));
-	zero = pressed == 0u;
-	if (zero == 0u)
+	if (pressed != 0u)
 	{
 		ConfirmDialogScreen_result(screen) = 2;
 		vcPadClearPresses(port_2, &ignored, &ignored_2, &edi);
@@ -1853,7 +1792,6 @@ void MissionFailedScreenDrawMenu(uint32_t screen, uint32_t screen_handle)
    SoundSystemRestartBuffers. */
 void MissionFailedScreenMenuReadInput(uint32_t screen, uint32_t screen_handle)
 {
-	uint32_t zero = 0;
 	uint32_t edx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level = 0, mission_failed_screen = 0, pad0_left_x_moved = 0, pad_port = 0, pad_port_2 = 0, port = 0, selected = 0, selected_2 = 0, selected_3 = 0, selected_item = 0, vc_pad_offset = 0;
 	uint32_t t1 = 0;
 	double f0 = 0;
@@ -2069,22 +2007,14 @@ void MissionFailedScreenMenuReadInput(uint32_t screen, uint32_t screen_handle)
 	pad_port_2 = Screen_port(mission_failed_screen);
 	if ((int32_t)pad_port_2 < 0)
 	{
-		if (vcPad_pressed_a(vcPads(0)) == 0u && vcPad_pressed_start(vcPads(0)) == 0u && vcPad_pressed_a(vcPads(1)) == 0u && vcPad_pressed_start(vcPads(1)) == 0u && vcPad_pressed_a(vcPads(2)) == 0u && vcPad_pressed_start(vcPads(2)) == 0u && vcPad_pressed_a(vcPads(3)) == 0u)
-		{
-			zero = vcPad_pressed_start(vcPads(3)) == 0u;
-			if (zero)
-				return;
-		}
+		if (vcPad_pressed_a(vcPads(0)) == 0u && vcPad_pressed_start(vcPads(0)) == 0u && vcPad_pressed_a(vcPads(1)) == 0u && vcPad_pressed_start(vcPads(1)) == 0u && vcPad_pressed_a(vcPads(2)) == 0u && vcPad_pressed_start(vcPads(2)) == 0u && vcPad_pressed_a(vcPads(3)) == 0u && vcPad_pressed_start(vcPads(3)) == 0u)
+			return;
 	}
 	else
 	{
 		pad_port_2 = pad_port_2 * 0x210u;
-		if (MEM32(pad_port_2 + vcPad_pressed_a_VA(vcPads_VA)) == 0u)
-		{
-			zero = MEM32(pad_port_2 + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-			if (zero)
-				return;
-		}
+		if (MEM32(pad_port_2 + vcPad_pressed_a_VA(vcPads_VA)) == 0u && MEM32(pad_port_2 + vcPad_pressed_start_VA(vcPads_VA)) == 0u)
+			return;
 	}
 	selected = MissionFailedScreen_selected(mission_failed_screen);
 	if (selected != 0u)
@@ -2123,7 +2053,6 @@ typedef volatile struct
 void MissionFailedScreenMenuUpdate(uint32_t screen, uint32_t screen_handle)
 {
 	MissionFailedScreenMenuUpdate_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t backdrop = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mission_failed_screen = 0, mission_failed_screen_2 = 0, object_handle = 0, pad0_left_x_moved = 0, pad1_left_x_moved = 0, pad2_left_x_moved = 0, pad3_left_x_moved = 0, pad_port = 0, player = 0, player_handle = 0, port = 0, vc_pad_offset = 0;
 	uint32_t screen_handle_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -2162,26 +2091,14 @@ void MissionFailedScreenMenuUpdate(uint32_t screen, uint32_t screen_handle)
 	pad_port = Screen_port(mission_failed_screen);
 	if ((int32_t)pad_port < 0)
 	{
-		if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
+		if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 			SoundSlotPlayBuffer(MissionFailedScreenConfirmSSound);
-		else
-		{
-			zero = vcPad_pressed_start(vcPads(3)) == 0u;
-			if (zero == 0u)
-				SoundSlotPlayBuffer(MissionFailedScreenConfirmSSound);
-		}
 	}
 	else
 	{
 		pad_port = pad_port * 0x210u;
-		if (MEM32(pad_port + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
+		if (MEM32(pad_port + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(pad_port + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
 			SoundSlotPlayBuffer(MissionFailedScreenConfirmSSound);
-		else
-		{
-			zero = MEM32(pad_port + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-			if (zero == 0u)
-				SoundSlotPlayBuffer(MissionFailedScreenConfirmSSound);
-		}
 	}
 	port = Screen_port(mission_failed_screen);
 	pad0_left_x_moved = vcPad_pressed_left_x(vcPads(0));
@@ -3861,7 +3778,6 @@ uint32_t MissionCompleteScreenUpdatePulseAndFade(void)
    MissionCompleteScreenVersusResultText from VersusKillLimit, MEM32(0x1BC494) and those percentages. */
 void MissionCompleteScreenEvaluateVersusResult(uint32_t versus)
 {
-	uint32_t negative = 0, overflow = 0, carry = 0;
 	uint32_t difference_sign = 0, eax = 0, first_score = 0, limit = 0, mission_complete_winner = 0, mission_time = 0, score_difference = 0, scores = 0, scores_2 = 0, second_score = 0, stat_value = 0, versus_2 = 0, versus_shots_hit = 0;
 	uint32_t stack = 0, stack_8 = 0;
 	double f0 = 0;
@@ -3880,11 +3796,7 @@ void MissionCompleteScreenEvaluateVersusResult(uint32_t versus)
 		second_score = stat_value;
 		eax = VersusKillLimit;
 		if ((int32_t)eax <= (int32_t)first_score || (int32_t)eax <= (int32_t)second_score)
-		{
-			overflow = x86_overflow_sub32(first_score, second_score, 0u);
-			negative = (first_score - second_score) >> 31;
-			MissionCompleteWinner = negative ^ overflow;
-		}
+			MissionCompleteWinner = (int32_t)first_score < (int32_t)second_score;
 		else
 			MissionCompleteWinner = 0xFFFFFFFFu;
 	}
@@ -3935,15 +3847,13 @@ void MissionCompleteScreenEvaluateVersusResult(uint32_t versus)
 	if ((score_difference ^ difference_sign) - difference_sign == limit)
 	{
 		limit = limit * 0x7530u;
-		carry = MissionTime < limit;
-		MissionCompleteScreenVersusResultText = 0u - (limit - limit - carry) + 0x73Cu;
+		MissionCompleteScreenVersusResultText = 0u - (limit - limit - (MissionTime < limit)) + 0x73Cu;
 		return;
 	}
 	if ((double)VersusShotAccuracy(0) > 0.25 && (double)VersusMissileAccuracy(0) > 0.25 && fabs(x87_round((double)VersusShotAccuracy(0) - (double)VersusShotAccuracy(1))) < 0.05000000074505806 && fabs(x87_round((double)VersusMissileAccuracy(0) - (double)VersusMissileAccuracy(1))) < 0.05000000074505806)
 	{
 		mission_time = MissionTime;
-		carry = limit * 0xEA60u < mission_time;
-		MissionCompleteScreenVersusResultText = 0u - (mission_time - mission_time - carry) + 0x73Eu;
+		MissionCompleteScreenVersusResultText = 0u - (mission_time - mission_time - (limit * 0xEA60u < mission_time)) + 0x73Eu;
 		return;
 	}
 	if (scores_2 != 0u)
@@ -4114,7 +4024,7 @@ uint32_t MissionCompleteScreenDrawTimelineEntry(uint32_t eax)
 {
 	uint32_t formatted_text = 0, frame = 0, ignored = 0, ignored_3 = 0, line_y = 0, missiles_fired = 0, old_text_size = 0, screen_right = 0, section_cursor = 0, shots_fired = 0, text = 0;
 	uint32_t stack = 0;
-	double f0 = 0, f0_2 = 0, ignored64 = 0, mission_complete_screen_line_y = 0;
+	double f0 = 0, ignored64 = 0, mission_complete_screen_line_x = 0, mission_complete_screen_line_y = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
@@ -4122,10 +4032,10 @@ uint32_t MissionCompleteScreenDrawTimelineEntry(uint32_t eax)
 	f0 = vcTextSetSize(MEM32(frame + 4u));
 	MEMF(frame + 8u) = (float)f0;
 	line_y = x87_ftol((double)MissionCompleteScreenLineY);
-	f0_2 = (double)MissionCompleteScreenLineX;
+	mission_complete_screen_line_x = (double)MissionCompleteScreenLineX;
 	screen_right = vcRect_right(vcScreenRect_VA);
 	MEM32(frame) = line_y + 0x12u;
-	vcRectSet(frame + 0xCu, x87_ftol(f0_2), line_y, screen_right - 5u, MEM32(frame));
+	vcRectSet(frame + 0xCu, x87_ftol(mission_complete_screen_line_x), line_y, screen_right - 5u, MEM32(frame));
 	vcStringManagerGetTextById(0x739u, &text, &ignored, &ignored_3);
 	x86_call(vcFormat_entry, 0x00030DA1u, 1, text);
 	ignored64 = vcTextSetSize(0x41800000u);
@@ -4187,8 +4097,8 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
 {
 	uint8_t text_char = 0;
 	uint32_t copy_to = 0, count_text = 0, count_text_2 = 0, ecx = 0, edx = 0, formatted_text = 0, highlight_alpha = 0, ignored = 0, ignored_2 = 0, label_text = 0, left_color = 0, left_column_x = 0, line_y = 0, old_text_size = 0, percent_text = 0, percent_text_2 = 0, pulse_alpha_bits = 0, result_text_number = 0, right_color = 0, screen_right = 0, text = 0, text_rect = 0, text_rect_2 = 0, time_text = 0, winner = 0, winner_2 = 0;
-	float mission_complete_screen_line_x = 0, mission_complete_screen_line_x_2 = 0, mission_complete_screen_line_x_3 = 0, mission_complete_screen_line_y_2 = 0, mission_complete_screen_line_y_3 = 0, mission_complete_screen_line_y_4 = 0;
-	double f0 = 0, f0_2 = 0, mission_complete_screen_line_y = 0;
+	float mission_complete_screen_line_x_2 = 0, mission_complete_screen_line_x_3 = 0, mission_complete_screen_line_x_4 = 0, mission_complete_screen_line_y_2 = 0, mission_complete_screen_line_y_3 = 0, mission_complete_screen_line_y_4 = 0;
+	double f0 = 0, mission_complete_screen_line_x = 0, mission_complete_screen_line_y = 0;
 
 	g_esp = g_esp - 0x118u;
 	g_esp = g_esp - 4u;
@@ -4225,7 +4135,7 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
 	if (MissionCompleteWinner >= 0)
 	{
 		line_y = x87_ftol((double)MissionCompleteScreenLineY);
-		f0_2 = (double)MissionCompleteScreenLineX;
+		mission_complete_screen_line_x = (double)MissionCompleteScreenLineX;
 		screen_right = vcRect_right(vcScreenRect_VA);
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = line_y + 0x12u;
@@ -4234,7 +4144,7 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = line_y;
 		g_esp = g_esp - 4u;
-		MEM32(g_esp) = x87_ftol(f0_2);
+		MEM32(g_esp) = x87_ftol(mission_complete_screen_line_x);
 		text_rect = g_esp + 0x18u;
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = text_rect;
@@ -4373,13 +4283,13 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
 	mission_complete_screen_line_y_2 = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = formatted_text;
-	mission_complete_screen_line_x = MissionCompleteScreenLineX;
+	mission_complete_screen_line_x_2 = MissionCompleteScreenLineX;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0xFFC4CAD0u;
 	g_esp = g_esp - 4u;
 	MEMF(g_esp) = mission_complete_screen_line_y_2;
 	g_esp = g_esp - 4u;
-	MEMF(g_esp) = mission_complete_screen_line_x;
+	MEMF(g_esp) = mission_complete_screen_line_x_2;
 	x86_call(vcTextDrawAligned_entry, 0x00031130u, 0);
 	mission_complete_screen_line_y = x87_round((double)MissionCompleteScreenLineY + 18.0);
 	g_esp = g_esp - 4u;
@@ -4444,7 +4354,7 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
 	MEM32(g_esp) = 4u;
 	formatted_text = vcFormatLast();
 	mission_complete_screen_line_y_4 = MissionCompleteScreenLineY;
-	mission_complete_screen_line_x_2 = MissionCompleteScreenLineX;
+	mission_complete_screen_line_x_3 = MissionCompleteScreenLineX;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = formatted_text;
 	g_esp = g_esp - 4u;
@@ -4452,7 +4362,7 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
 	g_esp = g_esp - 4u;
 	MEMF(g_esp) = mission_complete_screen_line_y_4;
 	g_esp = g_esp - 4u;
-	MEMF(g_esp) = mission_complete_screen_line_x_2;
+	MEMF(g_esp) = mission_complete_screen_line_x_3;
 	x86_call(vcTextDrawAligned_entry, 0x00031207u, 0);
 	mission_complete_screen_line_y = x87_round((double)MissionCompleteScreenLineY + 18.0);
 	g_esp = g_esp - 4u;
@@ -4515,7 +4425,7 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 4u;
 	formatted_text = vcFormatLast();
-	mission_complete_screen_line_x_3 = MissionCompleteScreenLineX;
+	mission_complete_screen_line_x_4 = MissionCompleteScreenLineX;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = formatted_text;
 	mission_complete_screen_line_y_3 = MissionCompleteScreenLineY;
@@ -4524,7 +4434,7 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
 	g_esp = g_esp - 4u;
 	MEMF(g_esp) = mission_complete_screen_line_y_3;
 	g_esp = g_esp - 4u;
-	MEMF(g_esp) = mission_complete_screen_line_x_3;
+	MEMF(g_esp) = mission_complete_screen_line_x_4;
 	x86_call(vcTextDrawAligned_entry, 0x000312D9u, 0);
 	mission_complete_screen_line_y = x87_round((double)MissionCompleteScreenLineY + 18.0);
 	g_esp = g_esp - 4u;
@@ -4612,7 +4522,7 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 4u;
 	formatted_text = vcFormatLast();
-	mission_complete_screen_line_x_3 = MissionCompleteScreenLineX;
+	mission_complete_screen_line_x_4 = MissionCompleteScreenLineX;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = formatted_text;
 	mission_complete_screen_line_y_3 = MissionCompleteScreenLineY;
@@ -4621,7 +4531,7 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
 	g_esp = g_esp - 4u;
 	MEMF(g_esp) = mission_complete_screen_line_y_3;
 	g_esp = g_esp - 4u;
-	MEMF(g_esp) = mission_complete_screen_line_x_3;
+	MEMF(g_esp) = mission_complete_screen_line_x_4;
 	x86_call(vcTextDrawAligned_entry, 0x0003145Eu, 0);
 	mission_complete_screen_line_y = x87_round((double)MissionCompleteScreenLineY + 18.0);
 	g_esp = g_esp - 4u;
@@ -5405,7 +5315,6 @@ void MissionCompleteScreenCountSections(uint32_t screen)
    MissionCompleteScreenSectionCursors(3) and the fade alpha/hold. */
 uint32_t MissionCompleteScreenDrawSectionLines(uint32_t screen)
 {
-	uint32_t zero = 0;
 	uint32_t drawn = 0, eax = 0, ebx = 0, edi = 0, entries_left = 0, entry_kind = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, level = 0, line_color = 0, line_text = 0, line_y = 0, mission_complete_screen = 0, mission_complete_screen_section_count = 0, mission_unlock_count = 0, text = 0, unlock_entry = 0;
 	uint32_t stack = 0, stack_18 = 0, stack_1C = 0, mission_complete_screen_section_count_2 = 0, screen_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -5469,8 +5378,7 @@ uint32_t MissionCompleteScreenDrawSectionLines(uint32_t screen)
 	{
 		if ((uint32_t)MissionCompleteScreenSectionCursors(3) != ebx)
 			MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFEu;
-		zero = MissionCompleteScreen_level(mission_complete_screen) - 0x1Du == 0u;
-		edi = (zero == 0u) * 2u + 0x35Bu;
+		edi = ((uint32_t)MissionCompleteScreen_level(mission_complete_screen) != 0x1Du) * 2u + 0x35Bu;
 		ignored64 = vcTextSetSize(0x41600000u);
 		if ((uint32_t)MissionCompleteScreenSectionCursors(3) == ebx)
 			line_color = 0xFF92BAE2u;
@@ -5520,40 +5428,43 @@ uint32_t MissionCompleteScreenDrawSectionLines(uint32_t screen)
 	eax = MissionCompleteScreenSectionCursors(3);
 	if (t2 == 0u)
 	{
-		zero = eax + 4u == 0u;
-		if (zero)
+		if (eax == 0xFFFFFFFCu)
 			MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFFu;
+		MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 22.0);
+		g_esp = g_esp + 0x10u;
+		return eax;
 	}
+	if (eax != ebx)
+		MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFCu;
+	ignored64 = vcTextSetSize(0x41600000u);
+	if ((uint32_t)MissionCompleteScreenSectionCursors(3) == ebx)
+		esi = 0xFF92BAE2u;
 	else
+		esi = ((uint32_t)MissionCompleteScreenFadeAlpha << 24) | 0x92BAE2u;
+	vcStringManagerGetTextById(0x35Eu, &text, &ignored, &ignored_3);
+	vcTextDrawInRect(frame, esi, text, 3u, 0u);
+	eax = MissionCompleteScreenFadeAlpha;
+	if (eax != 0u)
 	{
-		if (eax != ebx)
-			MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFCu;
-		ignored64 = vcTextSetSize(0x41600000u);
-		if ((uint32_t)MissionCompleteScreenSectionCursors(3) == ebx)
-			esi = 0xFF92BAE2u;
-		else
-			esi = ((uint32_t)MissionCompleteScreenFadeAlpha << 24) | 0x92BAE2u;
-		vcStringManagerGetTextById(0x35Eu, &text, &ignored, &ignored_3);
-		vcTextDrawInRect(frame, esi, text, 3u, 0u);
-		eax = MissionCompleteScreenFadeAlpha;
-		if (eax == 0u)
-		{
-			eax = MissionCompleteScreenFadeHold;
-			if (eax != 0u || (uint32_t)MissionCompleteScreenSectionCursors(3) == ebx)
-			{
-				MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 22.0);
-				g_esp = g_esp + 0x10u;
-				return eax;
-			}
-			eax = stack_1C;
-			zero = eax == 0u;
-			if (zero)
-				MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFFu;
-			MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 22.0);
-			g_esp = g_esp + 0x10u;
-			return eax;
-		}
+		MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 22.0);
+		g_esp = g_esp + 0x10u;
+		return eax;
 	}
+	eax = MissionCompleteScreenFadeHold;
+	if (eax != 0u || (uint32_t)MissionCompleteScreenSectionCursors(3) == ebx)
+	{
+		MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 22.0);
+		g_esp = g_esp + 0x10u;
+		return eax;
+	}
+	eax = stack_1C;
+	if (eax != 0u)
+	{
+		MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 22.0);
+		g_esp = g_esp + 0x10u;
+		return eax;
+	}
+	MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFFu;
 	MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 22.0);
 	g_esp = g_esp + 0x10u;
 	return eax;
@@ -5932,7 +5843,6 @@ typedef volatile struct
 uint32_t MissionCompleteScreenUpdate(uint32_t screen, uint32_t screen_handle)
 {
 	MissionCompleteScreenUpdate_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t active_result = 0, answer = 0, back_prompt = 0, box = 0, count_left = 0, ebp = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, mission_complete_screen_handle = 0, pad_offset = 0, port = 0, save_game_screen_handle = 0, save_screen = 0, selected = 0;
 	uint32_t screen_handle_3 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
@@ -5957,26 +5867,14 @@ uint32_t MissionCompleteScreenUpdate(uint32_t screen, uint32_t screen_handle)
 		pad_offset = Screen_port(screen);
 		if ((int32_t)pad_offset < (int32_t)ebp)
 		{
-			if (vcPad_pressed_a(vcPads(0)) != ebp || vcPad_pressed_start(vcPads(0)) != ebp || vcPad_pressed_a(vcPads(1)) != ebp || vcPad_pressed_start(vcPads(1)) != ebp || vcPad_pressed_a(vcPads(2)) != ebp || vcPad_pressed_start(vcPads(2)) != ebp || vcPad_pressed_a(vcPads(3)) != ebp)
+			if (vcPad_pressed_a(vcPads(0)) != ebp || vcPad_pressed_start(vcPads(0)) != ebp || vcPad_pressed_a(vcPads(1)) != ebp || vcPad_pressed_start(vcPads(1)) != ebp || vcPad_pressed_a(vcPads(2)) != ebp || vcPad_pressed_start(vcPads(2)) != ebp || vcPad_pressed_a(vcPads(3)) != ebp || vcPad_pressed_start(vcPads(3)) != ebp)
 				SoundSlotPlayBuffer(MissionCompleteScreenCancelBackSSound);
-			else
-			{
-				zero = vcPad_pressed_start(vcPads(3)) - ebp == 0u;
-				if (zero == 0u)
-					SoundSlotPlayBuffer(MissionCompleteScreenCancelBackSSound);
-			}
 		}
 		else
 		{
 			pad_offset = pad_offset * 0x210u;
-			if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != ebp)
+			if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != ebp || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != ebp)
 				SoundSlotPlayBuffer(MissionCompleteScreenCancelBackSSound);
-			else
-			{
-				zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) - ebp == 0u;
-				if (zero == 0u)
-					SoundSlotPlayBuffer(MissionCompleteScreenCancelBackSSound);
-			}
 		}
 	}
 	if (MenuCursorSoundAsked != ebp)
@@ -5995,27 +5893,19 @@ uint32_t MissionCompleteScreenUpdate(uint32_t screen, uint32_t screen_handle)
 			pad_offset = Screen_port(screen);
 			if ((int32_t)pad_offset < (int32_t)ebp)
 			{
-				if (vcPad_pressed_a(vcPads(0)) == ebp && vcPad_pressed_start(vcPads(0)) == ebp && vcPad_pressed_a(vcPads(1)) == ebp && vcPad_pressed_start(vcPads(1)) == ebp && vcPad_pressed_a(vcPads(2)) == ebp && vcPad_pressed_start(vcPads(2)) == ebp && vcPad_pressed_a(vcPads(3)) == ebp)
+				if (vcPad_pressed_a(vcPads(0)) == ebp && vcPad_pressed_start(vcPads(0)) == ebp && vcPad_pressed_a(vcPads(1)) == ebp && vcPad_pressed_start(vcPads(1)) == ebp && vcPad_pressed_a(vcPads(2)) == ebp && vcPad_pressed_start(vcPads(2)) == ebp && vcPad_pressed_a(vcPads(3)) == ebp && vcPad_pressed_start(vcPads(3)) == ebp)
 				{
-					zero = vcPad_pressed_start(vcPads(3)) - ebp == 0u;
-					if (zero)
-					{
-						g_esp = g_esp + 0x24u;
-						return pad_offset;
-					}
+					g_esp = g_esp + 0x24u;
+					return pad_offset;
 				}
 			}
 			else
 			{
 				pad_offset = pad_offset * 0x210u;
-				if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) == ebp)
+				if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) == ebp && MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == ebp)
 				{
-					zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) - ebp == 0u;
-					if (zero)
-					{
-						g_esp = g_esp + 0x24u;
-						return pad_offset;
-					}
+					g_esp = g_esp + 0x24u;
+					return pad_offset;
 				}
 			}
 			selected = MenuListScreenGetSelected(MissionCompleteScreen_list(screen));
@@ -6114,27 +6004,19 @@ uint32_t MissionCompleteScreenUpdate(uint32_t screen, uint32_t screen_handle)
 	pad_offset = Screen_port(screen);
 	if ((int32_t)pad_offset < (int32_t)ebp)
 	{
-		if (vcPad_pressed_a(vcPads(0)) == ebp && vcPad_pressed_start(vcPads(0)) == ebp && vcPad_pressed_a(vcPads(1)) == ebp && vcPad_pressed_start(vcPads(1)) == ebp && vcPad_pressed_a(vcPads(2)) == ebp && vcPad_pressed_start(vcPads(2)) == ebp && vcPad_pressed_a(vcPads(3)) == ebp)
+		if (vcPad_pressed_a(vcPads(0)) == ebp && vcPad_pressed_start(vcPads(0)) == ebp && vcPad_pressed_a(vcPads(1)) == ebp && vcPad_pressed_start(vcPads(1)) == ebp && vcPad_pressed_a(vcPads(2)) == ebp && vcPad_pressed_start(vcPads(2)) == ebp && vcPad_pressed_a(vcPads(3)) == ebp && vcPad_pressed_start(vcPads(3)) == ebp)
 		{
-			zero = vcPad_pressed_start(vcPads(3)) - ebp == 0u;
-			if (zero)
-			{
-				g_esp = g_esp + 0x24u;
-				return pad_offset;
-			}
+			g_esp = g_esp + 0x24u;
+			return pad_offset;
 		}
 	}
 	else
 	{
 		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) == ebp)
+		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) == ebp && MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == ebp)
 		{
-			zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) - ebp == 0u;
-			if (zero)
-			{
-				g_esp = g_esp + 0x24u;
-				return pad_offset;
-			}
+			g_esp = g_esp + 0x24u;
+			return pad_offset;
 		}
 	}
 	MenuConfirmSoundAsked = 1u;
@@ -6277,9 +6159,8 @@ typedef volatile struct
 void MissionCompleteScreenInit(uint32_t data, uint32_t sender, uint32_t handle, uint32_t screen, uint32_t entry)
 {
 	MissionCompleteScreenInit_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint8_t kind = 0;
-	uint32_t alignment = 0, back_prompt = 0, box = 0, box_height = 0, chapter_2 = 0, confirm_prompt = 0, ebp = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_2 = 0, list = 0, next_level = 0, port = 0, row_spacing = 0, texture = 0, title_row = 0;
+	uint32_t alignment = 0, back_prompt = 0, box = 0, box_height = 0, chapter_2 = 0, confirm_prompt = 0, ebp = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_2 = 0, list = 0, next_level = 0, port = 0, row_spacing = 0, texture = 0, title_row = 0;
 	uint32_t row_count = 0, count = 0, texts = 0, list_3 = 0, stack_200000 = 0;
 	float stack = 0;
 
@@ -6402,9 +6283,9 @@ void MissionCompleteScreenInit(uint32_t data, uint32_t sender, uint32_t handle, 
 	}
 	MEM32(screen + 0x144u) = ebp;
 	MissionCompleteScreen_result(screen) = ebp;
-	zero = MissionCompleteScreen_chapter(screen) - alignment == 0u;
+	ecx = (uint32_t)MissionCompleteScreen_chapter(screen) == alignment;
 	MissionCompleteScreen_held(screen) = 1u;
-	MissionCompleteScreenEvaluateVersusResult(zero);
+	MissionCompleteScreenEvaluateVersusResult(ecx);
 	if ((uint32_t)MissionCompleteScreen_chapter(screen) != alignment)
 	{
 		MissionCompleteScreenComputeSectionCount();
@@ -6768,32 +6649,21 @@ void ChapterLoadingScreenDraw(uint32_t screen, uint32_t screen_handle)
    is negative. */
 void PadConfirmFlagSet(uint32_t screen)
 {
-	uint32_t zero = 0;
 	uint32_t pad_offset = 0;
 
 	DoNothing();
 	if ((uint32_t)LoadingScreenFinished == 0u)
 		return;
 	pad_offset = Screen_port(screen);
-	if ((int32_t)pad_offset >= 0)
+	if ((int32_t)pad_offset < 0)
 	{
-		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
-		{
+		if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 			ChapterLoadingScreen_confirmed(screen) = 1u;
-			return;
-		}
-		zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-		if (zero == 0u)
-			ChapterLoadingScreen_confirmed(screen) = 1u;
-		return;
 	}
-	if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
-		ChapterLoadingScreen_confirmed(screen) = 1u;
 	else
 	{
-		zero = vcPad_pressed_start(vcPads(3)) == 0u;
-		if (zero == 0u)
+		pad_offset = pad_offset * 0x210u;
+		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
 		{
 			ChapterLoadingScreen_confirmed(screen) = 1u;
 			return;
@@ -10527,8 +10397,6 @@ void VersusSetupScreenDraw(uint32_t screen, uint32_t screen_handle)
    menu's state field at 0x180. */
 void VersusSetupScreenReadPad(uint32_t screen_handle, uint32_t screen, uint32_t time)
 {
-	bool L_0AF278 = false, L_0AF27E = false;
-	uint32_t zero = 0;
 	uint32_t down = 0, ecx = 0, edi = 0, fog_on = 0, left = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_x_pressed_2 = 0, pad1_left_y_pressed = 0, pad1_left_y_pressed_2 = 0, pad2_left_x_pressed = 0, pad2_left_x_pressed_2 = 0, pad2_left_y_pressed = 0, pad2_left_y_pressed_2 = 0, pad3_left_x_pressed = 0, pad3_left_x_pressed_2 = 0, pad3_left_y_pressed = 0, pad3_left_y_pressed_2 = 0, pad_offset = 0, port = 0, right = 0, row = 0, selected = 0, time_2 = 0, time_3 = 0, up = 0, vc_pad_offset = 0, versus_auto_target_off = 0, versus_double_damage_on = 0, versus_setup_screen = 0, versus_setup_screen_2 = 0, versus_setup_screen_3 = 0, versus_setup_screen_4 = 0, versus_setup_screen_handle = 0, versus_sniper_on = 0, versus_survivor_on = 0;
 	uint32_t stack = 0, stack_8 = 0, port_2 = 0, screen_handle_2 = 0;
 	double f0 = 0;
@@ -10539,87 +10407,83 @@ void VersusSetupScreenReadPad(uint32_t screen_handle, uint32_t screen, uint32_t 
 	DoNothing();
 	pad_offset = Screen_port(versus_setup_screen);
 	edi = 0u;
-	if ((int32_t)pad_offset >= 0)
+	if ((int32_t)pad_offset < 0)
+	{
+		if (vcPad_pressed_a(vcPads(0)) != edi || vcPad_pressed_start(vcPads(0)) != edi || vcPad_pressed_a(vcPads(1)) != edi || vcPad_pressed_start(vcPads(1)) != edi || vcPad_pressed_a(vcPads(2)) != edi || vcPad_pressed_start(vcPads(2)) != edi || vcPad_pressed_a(vcPads(3)) != edi || vcPad_pressed_start(vcPads(3)) != edi)
+		{
+			fog_on = VersusSetupScreen_fog_on(versus_setup_screen);
+			if (fog_on == edi)
+				VersusHighFogDistance = -1.0;
+			else
+			{
+				selected = ScreenElementIsSelected(fog_on);
+				VersusHighFogDistance = 5e+02;
+				if (selected == 0u)
+					VersusHighFogDistance = -1.0;
+			}
+			versus_auto_target_off = ScreenElementIsSelected(VersusSetupScreen_auto_off(versus_setup_screen));
+			VersusAutoTargetOff = versus_auto_target_off;
+			versus_sniper_on = ScreenElementIsSelected(VersusSetupScreen_sniper_on(versus_setup_screen));
+			VersusSniperOn = versus_sniper_on;
+			VersusKillLimit = VersusSetupScreen_kill_limit(versus_setup_screen);
+			versus_survivor_on = ScreenElementIsSelected(VersusSetupScreen_survivor_on(versus_setup_screen));
+			VersusSurvivorOn = versus_survivor_on;
+			versus_double_damage_on = ScreenElementIsSelected(VersusSetupScreen_double_on(versus_setup_screen));
+			ecx = 1u;
+			VersusDoubleDamageOn = versus_double_damage_on;
+			VersusSetupScreen_accepted(versus_setup_screen) = 1u;
+			MenuConfirmSoundAsked = 1u;
+		}
+		else
+			ecx = 1u;
+	}
+	else
 	{
 		pad_offset = pad_offset * 0x210u;
-		L_0AF27E = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != edi;
-		if (!L_0AF27E)
+		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != edi || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != edi)
 		{
-			zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) - edi == 0u;
-			L_0AF278 = true;
-		}
-	}
-	if (!L_0AF27E)
-	{
-		L_0AF27E = !L_0AF278 && (vcPad_pressed_a(vcPads(0)) != edi || vcPad_pressed_start(vcPads(0)) != edi || vcPad_pressed_a(vcPads(1)) != edi || vcPad_pressed_start(vcPads(1)) != edi || vcPad_pressed_a(vcPads(2)) != edi || vcPad_pressed_start(vcPads(2)) != edi || vcPad_pressed_a(vcPads(3)) != edi);
-		if (!L_0AF27E)
-		{
-			if (!L_0AF278)
-				zero = vcPad_pressed_start(vcPads(3)) - edi == 0u;
-			L_0AF27E = zero == 0u;
-			if (!L_0AF27E)
-				ecx = 1u;
-		}
-	}
-	if (L_0AF27E)
-	{
-		fog_on = VersusSetupScreen_fog_on(versus_setup_screen);
-		if (fog_on == edi)
-			VersusHighFogDistance = -1.0;
-		else
-		{
-			selected = ScreenElementIsSelected(fog_on);
-			VersusHighFogDistance = 5e+02;
-			if (selected == 0u)
+			fog_on = VersusSetupScreen_fog_on(versus_setup_screen);
+			if (fog_on == edi)
 				VersusHighFogDistance = -1.0;
+			else
+			{
+				selected = ScreenElementIsSelected(fog_on);
+				VersusHighFogDistance = 5e+02;
+				if (selected == 0u)
+					VersusHighFogDistance = -1.0;
+			}
+			versus_auto_target_off = ScreenElementIsSelected(VersusSetupScreen_auto_off(versus_setup_screen));
+			VersusAutoTargetOff = versus_auto_target_off;
+			versus_sniper_on = ScreenElementIsSelected(VersusSetupScreen_sniper_on(versus_setup_screen));
+			VersusSniperOn = versus_sniper_on;
+			VersusKillLimit = VersusSetupScreen_kill_limit(versus_setup_screen);
+			versus_survivor_on = ScreenElementIsSelected(VersusSetupScreen_survivor_on(versus_setup_screen));
+			VersusSurvivorOn = versus_survivor_on;
+			versus_double_damage_on = ScreenElementIsSelected(VersusSetupScreen_double_on(versus_setup_screen));
+			ecx = 1u;
+			VersusDoubleDamageOn = versus_double_damage_on;
+			VersusSetupScreen_accepted(versus_setup_screen) = 1u;
+			MenuConfirmSoundAsked = 1u;
 		}
-		versus_auto_target_off = ScreenElementIsSelected(VersusSetupScreen_auto_off(versus_setup_screen));
-		VersusAutoTargetOff = versus_auto_target_off;
-		versus_sniper_on = ScreenElementIsSelected(VersusSetupScreen_sniper_on(versus_setup_screen));
-		VersusSniperOn = versus_sniper_on;
-		VersusKillLimit = VersusSetupScreen_kill_limit(versus_setup_screen);
-		versus_survivor_on = ScreenElementIsSelected(VersusSetupScreen_survivor_on(versus_setup_screen));
-		VersusSurvivorOn = versus_survivor_on;
-		versus_double_damage_on = ScreenElementIsSelected(VersusSetupScreen_double_on(versus_setup_screen));
-		ecx = 1u;
-		VersusDoubleDamageOn = versus_double_damage_on;
-		VersusSetupScreen_accepted(versus_setup_screen) = 1u;
-		MenuConfirmSoundAsked = 1u;
+		else
+			ecx = 1u;
 	}
 	pad_offset = Screen_port(versus_setup_screen);
 	if ((int32_t)pad_offset < (int32_t)edi)
 	{
-		if (vcPad_pressed_b(vcPads(0)) != edi || vcPad_pressed_back(vcPads(0)) != edi || vcPad_pressed_b(vcPads(1)) != edi || vcPad_pressed_back(vcPads(1)) != edi || vcPad_pressed_b(vcPads(2)) != edi || vcPad_pressed_back(vcPads(2)) != edi || vcPad_pressed_b(vcPads(3)) != edi)
+		if (vcPad_pressed_b(vcPads(0)) != edi || vcPad_pressed_back(vcPads(0)) != edi || vcPad_pressed_b(vcPads(1)) != edi || vcPad_pressed_back(vcPads(1)) != edi || vcPad_pressed_b(vcPads(2)) != edi || vcPad_pressed_back(vcPads(2)) != edi || vcPad_pressed_b(vcPads(3)) != edi || vcPad_pressed_back(vcPads(3)) != edi)
 		{
 			VersusSetupScreen_cancelled(versus_setup_screen) = ecx;
 			MenuCancelSoundAsked = ecx;
-		}
-		else
-		{
-			zero = vcPad_pressed_back(vcPads(3)) - edi == 0u;
-			if (zero == 0u)
-			{
-				VersusSetupScreen_cancelled(versus_setup_screen) = ecx;
-				MenuCancelSoundAsked = ecx;
-			}
 		}
 	}
 	else
 	{
 		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != edi)
+		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != edi || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != edi)
 		{
 			VersusSetupScreen_cancelled(versus_setup_screen) = ecx;
 			MenuCancelSoundAsked = ecx;
-		}
-		else
-		{
-			zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) - edi == 0u;
-			if (zero == 0u)
-			{
-				VersusSetupScreen_cancelled(versus_setup_screen) = ecx;
-				MenuCancelSoundAsked = ecx;
-			}
 		}
 	}
 	if (time_2 <= VersusSetupScreen_step_time(versus_setup_screen))
@@ -11493,7 +11357,6 @@ void DifficultyScreenCreate(uint32_t data, uint32_t screen, uint32_t screen_hand
    MenuCancelSoundAsked on cancel. */
 void DifficultyScreenUpdate(uint32_t screen_handle, uint32_t screen)
 {
-	uint32_t zero = 0;
 	uint32_t chosen = 0, difficulty = 0, difficulty_screen_handle = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, list = 0, list_2 = 0, pad_offset = 0;
 
 	difficulty_screen_handle = screen_handle;
@@ -11512,38 +11375,20 @@ void DifficultyScreenUpdate(uint32_t screen_handle, uint32_t screen)
 		Difficulty = difficulty;
 	}
 	pad_offset = Screen_port(screen);
-	if ((int32_t)pad_offset >= 0)
+	if ((int32_t)pad_offset < 0)
 	{
-		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
-		{
-			list = DifficultyScreen_list(screen);
-			DifficultyScreen_closed(screen) = edi;
-			MenuListScreenSetSelectedUnchecked(list, Difficulty, &ignored, &ignored_4, &ignored_5);
-			MenuCancelSoundAsked = edi;
-			return;
-		}
-		zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-		if (zero == 0u)
+		if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 		{
 			list = DifficultyScreen_list(screen);
 			DifficultyScreen_closed(screen) = edi;
 			MenuListScreenSetSelectedUnchecked(list, Difficulty, &ignored, &ignored_4, &ignored_5);
 			MenuCancelSoundAsked = edi;
 		}
-		return;
-	}
-	if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
-	{
-		list = DifficultyScreen_list(screen);
-		DifficultyScreen_closed(screen) = edi;
-		MenuListScreenSetSelectedUnchecked(list, Difficulty, &ignored, &ignored_4, &ignored_5);
-		MenuCancelSoundAsked = edi;
 	}
 	else
 	{
-		zero = vcPad_pressed_back(vcPads(3)) == 0u;
-		if (zero == 0u)
+		pad_offset = pad_offset * 0x210u;
+		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 		{
 			list = DifficultyScreen_list(screen);
 			DifficultyScreen_closed(screen) = edi;
@@ -11843,8 +11688,7 @@ void SubtitlesScreenClose(uint32_t screen, uint32_t screen_handle, uint32_t edx)
    MenuCancelSoundAsked and MenuCursorSoundAsked before calling SubtitlesScreenSelectOption. */
 void SubtitlesScreenReadPad(uint32_t time, uint32_t screen_handle, uint32_t screen_object)
 {
-	bool L_0B0E86 = false, L_0B0E88 = false, L_0B0F57 = false, L_0B0F59 = false;
-	uint32_t zero = 0;
+	bool L_0B0E88 = false, L_0B0F59 = false;
 	uint32_t ebx = 0, edi = 0, hold_from = 0, ignored = 0, ignored_2 = 0, left = 0, now = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_y_pressed = 0, pad2_left_x_pressed = 0, pad2_left_y_pressed = 0, pad3_left_x_pressed = 0, pad3_left_y_pressed = 0, pad_offset = 0, paused = 0, port = 0, subtitles_on = 0, subtitles_screen = 0, subtitles_screen_2 = 0, subtitles_screen_3 = 0, subtitles_screen_choice = 0, subtitles_screen_handle = 0, subtitles_screen_paused_ticks = 0, time_2 = 0, vc_pad_offset = 0;
 	uint32_t now_2 = 0, stack = 0, stack_C = 0, stack_10 = 0, text_label_element_handle = 0, screen_object_2 = 0, screen_handle_2 = 0;
 	double f0 = 0;
@@ -11866,86 +11710,72 @@ void SubtitlesScreenReadPad(uint32_t time, uint32_t screen_handle, uint32_t scre
 		now_2 = now;
 	}
 	pad_offset = Screen_port(subtitles_screen);
-	if ((int32_t)pad_offset >= 0)
+	do
 	{
-		pad_offset = pad_offset * 0x210u;
-		L_0B0E88 = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u;
-		if (!L_0B0E88)
+		if (L_0B0E88 || (int32_t)pad_offset < 0)
 		{
-			zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-			L_0B0E86 = true;
+			if (L_0B0E88 || vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
+			{
+				L_0B0E88 = false;
+				subtitles_on = SubtitlesScreenChoice;
+				ebx = 1u;
+				MenuConfirmSoundAsked = 1u;
+				SubtitlesOn = subtitles_on;
+				if (subtitles_on != 0u)
+				{
+					ScreenElementSendSelect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[1], &ignored, &ignored_2);
+					ScreenElementSendDeselect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[0]);
+					SubtitlesScreen_accepted(subtitles_screen) = ebx;
+				}
+				else
+				{
+					ScreenElementSendSelect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[0], &ignored, &ignored_2);
+					ScreenElementSendDeselect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[1]);
+					SubtitlesScreen_accepted(subtitles_screen) = ebx;
+				}
+			}
+			else
+				ebx = 1u;
 		}
-	}
-	if (!L_0B0E88)
-	{
-		L_0B0E88 = !L_0B0E86 && (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u);
-		if (!L_0B0E88)
+		else
 		{
-			if (!L_0B0E86)
-				zero = vcPad_pressed_start(vcPads(3)) == 0u;
-			L_0B0E88 = zero == 0u;
+			pad_offset = pad_offset * 0x210u;
+			L_0B0E88 = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u;
 			if (!L_0B0E88)
 				ebx = 1u;
 		}
-	}
-	if (L_0B0E88)
-	{
-		subtitles_on = SubtitlesScreenChoice;
-		ebx = 1u;
-		MenuConfirmSoundAsked = 1u;
-		SubtitlesOn = subtitles_on;
-		if (subtitles_on != 0u)
-		{
-			ScreenElementSendSelect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[1], &ignored, &ignored_2);
-			ScreenElementSendDeselect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[0]);
-			SubtitlesScreen_accepted(subtitles_screen) = ebx;
-		}
-		else
-		{
-			ScreenElementSendSelect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[0], &ignored, &ignored_2);
-			ScreenElementSendDeselect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[1]);
-			SubtitlesScreen_accepted(subtitles_screen) = ebx;
-		}
-	}
+	} while (L_0B0E88);
 	pad_offset = Screen_port(subtitles_screen);
-	if ((int32_t)pad_offset >= 0)
+	do
 	{
-		pad_offset = pad_offset * 0x210u;
-		L_0B0F59 = MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u;
-		if (!L_0B0F59)
+		if (L_0B0F59 || (int32_t)pad_offset < 0)
 		{
-			zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-			L_0B0F57 = true;
-		}
-	}
-	if (!L_0B0F59)
-	{
-		L_0B0F59 = !L_0B0F57 && (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u);
-		if (!L_0B0F59)
-		{
-			if (!L_0B0F57)
-				zero = vcPad_pressed_back(vcPads(3)) == 0u;
-			L_0B0F59 = zero == 0u;
-		}
-	}
-	if (L_0B0F59)
-	{
-		subtitles_screen_choice = SubtitlesOn;
-		MenuCancelSoundAsked = ebx;
-		SubtitlesScreenChoice = subtitles_screen_choice;
-		if (subtitles_screen_choice != 0u)
-		{
-			ScreenElementSendSelect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[1], &ignored, &ignored_2);
-			text_label_element_handle = SubtitlesScreen_options(subtitles_screen)[0];
+			if (L_0B0F59 || vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
+			{
+				L_0B0F59 = false;
+				subtitles_screen_choice = SubtitlesOn;
+				MenuCancelSoundAsked = ebx;
+				SubtitlesScreenChoice = subtitles_screen_choice;
+				if (subtitles_screen_choice != 0u)
+				{
+					ScreenElementSendSelect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[1], &ignored, &ignored_2);
+					text_label_element_handle = SubtitlesScreen_options(subtitles_screen)[0];
+				}
+				else
+				{
+					ScreenElementSendSelect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[0], &ignored, &ignored_2);
+					text_label_element_handle = SubtitlesScreen_options(subtitles_screen)[1];
+				}
+				ScreenElementSendDeselect(subtitles_screen_handle, text_label_element_handle);
+				SubtitlesScreen_cancelled(subtitles_screen) = ebx;
+			}
 		}
 		else
 		{
-			ScreenElementSendSelect(subtitles_screen_handle, SubtitlesScreen_options(subtitles_screen)[0], &ignored, &ignored_2);
-			text_label_element_handle = SubtitlesScreen_options(subtitles_screen)[1];
+			pad_offset = pad_offset * 0x210u;
+			L_0B0F59 = MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u;
 		}
-		ScreenElementSendDeselect(subtitles_screen_handle, text_label_element_handle);
-		SubtitlesScreen_cancelled(subtitles_screen) = ebx;
-	}
+	} while (L_0B0F59);
 	if (now <= SubtitlesScreen_step_time(subtitles_screen))
 	{
 		subtitles_screen_2 = screen_object_2;
@@ -12812,10 +12642,9 @@ void SoundOptionsDestroy(uint32_t screen, uint32_t screen_handle)
    MEM32(esi+0x13Cu) select which segments are highlighted. */
 void VolumeBarsDraw(uint32_t screen_handle, uint32_t screen)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t bar_offset = 0, ebp = 0, ebx = 0, filled_bars = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, music_volume = 0, sound_volume = 0, volume_bar_alpha = 0;
 	uint32_t stack = 0;
-	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
+	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	ScreenDrawElements(screen_handle, 0u);
 	ebx = 0u;
@@ -12835,16 +12664,12 @@ void VolumeBarsDraw(uint32_t screen_handle, uint32_t screen)
 		if ((uint32_t)SoundSettingsScreen_row(screen) != ebx)
 			volume_bar_alpha = VolumeBarAlphas(1);
 		music_volume--;
-		t1 = music_volume - ebx;
-		overflow = x86_overflow_sub32(music_volume, ebx, 0u);
-		zero = t1 == 0u;
-		negative = t1 >> 31;
-		filled_bars = (((negative ^ overflow) | zero) - 1u) & music_volume;
+		filled_bars = (((int32_t)music_volume <= (int32_t)ebx) - 1u) & music_volume;
 		UiElementSetColor(SoundSettingsScreenVolumeFillSprite_VA, (((((VolumeBarColor(0) & 0xFFu) | (volume_bar_alpha << 8)) << 8) | (VolumeBarColor(1) & 0xFFu)) << 8) | (VolumeBarColor(2) & 0xFFu));
 		QuadDrawClipped(SoundSettingsScreenVolumeFillSprite_VA, float_to_bits((float)x87_round((double)(int32_t)(filled_bars * 5u + Screen_rect(screen)[0] * 2u + 0xC2u) + x87_round((double)(int32_t)filled_bars * (double)vcSprite_width(SoundSettingsScreenVolumeEmptySprite_VA)))), float_to_bits((float)(double)(int32_t)(Screen_rect(screen)[1] + 0x3Cu)), &ignored, &ignored_2, &ignored_3);
-		t2 = SoundSettingsScreen_row(screen);
+		t1 = SoundSettingsScreen_row(screen);
 		volume_bar_alpha = VolumeBarAlphas(1);
-		if (t2 != ebx)
+		if (t1 != ebx)
 			volume_bar_alpha = VolumeBarAlphas(2);
 		UiElementSetColor(SoundSettingsScreenVolumeFillSprite_VA, (((((VolumeBarColor(0) & 0xFFu) | (volume_bar_alpha << 8)) << 8) | (VolumeBarColor(1) & 0xFFu)) << 8) | (VolumeBarColor(2) & 0xFFu));
 		i = 0u;
@@ -12894,16 +12719,12 @@ void VolumeBarsDraw(uint32_t screen_handle, uint32_t screen)
 		if ((uint32_t)SoundSettingsScreen_row(screen) != ebp)
 			volume_bar_alpha = VolumeBarAlphas(1);
 		sound_volume--;
-		t3 = sound_volume - ebx;
-		overflow = x86_overflow_sub32(sound_volume, ebx, 0u);
-		zero = t3 == 0u;
-		negative = t3 >> 31;
-		filled_bars = (((negative ^ overflow) | zero) - 1u) & sound_volume;
+		filled_bars = (((int32_t)sound_volume <= (int32_t)ebx) - 1u) & sound_volume;
 		UiElementSetColor(SoundSettingsScreenVolumeFillSprite_VA, (((((VolumeBarColor(0) & 0xFFu) | (volume_bar_alpha << 8)) << 8) | (VolumeBarColor(1) & 0xFFu)) << 8) | (VolumeBarColor(2) & 0xFFu));
 		QuadDrawClipped(SoundSettingsScreenVolumeFillSprite_VA, float_to_bits((float)x87_round((double)(int32_t)(filled_bars * 5u + Screen_rect(screen)[0] * 2u + 0xC2u) + x87_round((double)(int32_t)filled_bars * (double)vcSprite_width(SoundSettingsScreenVolumeEmptySprite_VA)))), float_to_bits((float)(double)(int32_t)(Screen_rect(screen)[1] + 0x66u)), &ignored, &ignored_2, &ignored_3);
-		t4 = SoundSettingsScreen_row(screen);
+		t2 = SoundSettingsScreen_row(screen);
 		volume_bar_alpha = VolumeBarAlphas(1);
-		if (t4 != ebp)
+		if (t2 != ebp)
 			volume_bar_alpha = VolumeBarAlphas(2);
 		UiElementSetColor(SoundSettingsScreenVolumeFillSprite_VA, (((((VolumeBarColor(0) & 0xFFu) | (volume_bar_alpha << 8)) << 8) | (VolumeBarColor(1) & 0xFFu)) << 8) | (VolumeBarColor(2) & 0xFFu));
 		i = 0u;
@@ -12921,18 +12742,18 @@ void VolumeBarsDraw(uint32_t screen_handle, uint32_t screen)
 		volume_bar_alpha = VolumeBarAlphas(1);
 	else
 	{
-		t5 = SoundSettingsScreen_minus_arrow_state(screen);
+		t3 = SoundSettingsScreen_minus_arrow_state(screen);
 		volume_bar_alpha = VolumeBarAlphas(0);
-		if (t5 == 0u)
+		if (t3 == 0u)
 			volume_bar_alpha = VolumeBarAlphas(1);
 	}
 	UiElementSetColor(SoundSettingsScreenVolumeMinusSprite_VA, (((((VolumeBarColor(0) & 0xFFu) | (volume_bar_alpha << 8)) << 8) | (VolumeBarColor(1) & 0xFFu)) << 8) | (VolumeBarColor(2) & 0xFFu));
 	QuadDrawClipped(SoundSettingsScreenVolumeMinusSprite_VA, float_to_bits((float)(double)(int32_t)(Screen_rect(screen)[0] * 2u + 0xA5u)), float_to_bits((float)(double)(int32_t)(Screen_rect(screen)[1] + 0x73u)), &ignored, &ignored_2, &ignored_3);
 	if ((uint32_t)SoundSettingsScreen_row(screen) == ebp)
 	{
-		t6 = SoundSettingsScreen_plus_arrow_state(screen);
+		t4 = SoundSettingsScreen_plus_arrow_state(screen);
 		volume_bar_alpha = VolumeBarAlphas(0);
-		if (t6 == 0u)
+		if (t4 == 0u)
 			volume_bar_alpha = VolumeBarAlphas(1);
 		UiElementSetColor(SoundSettingsScreenVolumePlusSprite_VA, (((((VolumeBarColor(0) & 0xFFu) | (volume_bar_alpha << 8)) << 8) | (VolumeBarColor(1) & 0xFFu)) << 8) | (VolumeBarColor(2) & 0xFFu));
 		QuadDrawClipped(SoundSettingsScreenVolumePlusSprite_VA, float_to_bits((float)x87_round(x87_round((double)(int32_t)(Screen_rect(screen)[0] * 2u + 0xA5u) + x87_round((double)vcSprite_width(SoundSettingsScreenVolumeEmptySprite_VA) * 14.0)) + 104.0)), float_to_bits((float)(double)(int32_t)(Screen_rect(screen)[1] + 0x6Au)), &ignored, &ignored_2, &ignored_3);
@@ -12950,11 +12771,9 @@ void VolumeBarsDraw(uint32_t screen_handle, uint32_t screen)
    flags to MusicVolumeAdjust or SoundVolumeAdjust depending on the mode at +0x134. */
 void SoundSettingsScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t screen_object)
 {
-	bool L_0B279F = false, L_0B27A1 = false;
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t clamped_volume = 0, ebx = 0, edi = 0, hold_from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, left_word = 0, music_volume = 0, now = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_y_pressed = 0, pad2_left_x_pressed = 0, pad2_left_x_pressed_2 = 0, pad2_left_y_pressed = 0, pad2_left_y_pressed_2 = 0, pad3_left_x_pressed = 0, pad3_left_x_pressed_2 = 0, pad3_left_y_pressed = 0, pad3_left_y_pressed_2 = 0, pad_offset = 0, paused = 0, port = 0, right = 0, row_count = 0, sound_settings_screen = 0, sound_settings_screen_2 = 0, sound_settings_screen_paused_ticks = 0, sound_volume = 0, sound_volume_2 = 0, sound_volume_edit = 0, time_2 = 0, vc_pad_offset = 0;
 	uint32_t now_2 = 0, stack = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, screen_object_2 = 0, own_handle_2 = 0;
-	uint32_t t1 = 0, t2 = 0, t3 = 0;
+	uint32_t t1 = 0;
 	double f0 = 0, ignored64 = 0;
 
 	own_handle_2 = own_handle;
@@ -12976,7 +12795,7 @@ void SoundSettingsScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scr
 	edi = 0u;
 	if ((int32_t)pad_offset < 0)
 	{
-		if (vcPad_pressed_a(vcPads(0)) != edi || vcPad_pressed_start(vcPads(0)) != edi || vcPad_pressed_a(vcPads(1)) != edi || vcPad_pressed_start(vcPads(1)) != edi || vcPad_pressed_a(vcPads(2)) != edi || vcPad_pressed_start(vcPads(2)) != edi || vcPad_pressed_a(vcPads(3)) != edi)
+		if (vcPad_pressed_a(vcPads(0)) != edi || vcPad_pressed_start(vcPads(0)) != edi || vcPad_pressed_a(vcPads(1)) != edi || vcPad_pressed_start(vcPads(1)) != edi || vcPad_pressed_a(vcPads(2)) != edi || vcPad_pressed_start(vcPads(2)) != edi || vcPad_pressed_a(vcPads(3)) != edi || vcPad_pressed_start(vcPads(3)) != edi)
 		{
 			music_volume = MusicVolumeEdit;
 			sound_volume_2 = SoundVolumeEdit;
@@ -12988,28 +12807,14 @@ void SoundSettingsScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scr
 		}
 		else
 		{
-			zero = vcPad_pressed_start(vcPads(3)) - edi == 0u;
-			if (zero)
-			{
-				music_volume = MusicVolume;
-				ebx = 1u;
-			}
-			else
-			{
-				music_volume = MusicVolumeEdit;
-				sound_volume_2 = SoundVolumeEdit;
-				ebx = 1u;
-				MenuConfirmSoundAsked = 1u;
-				MusicVolume = music_volume;
-				SoundVolume = sound_volume_2;
-				SoundSettingsScreen_accepted(sound_settings_screen) = 1u;
-			}
+			music_volume = MusicVolume;
+			ebx = 1u;
 		}
 	}
 	else
 	{
 		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != edi)
+		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != edi || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != edi)
 		{
 			music_volume = MusicVolumeEdit;
 			sound_volume_2 = SoundVolumeEdit;
@@ -13021,65 +12826,43 @@ void SoundSettingsScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scr
 		}
 		else
 		{
-			zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) - edi == 0u;
-			if (zero)
-			{
-				music_volume = MusicVolume;
-				ebx = 1u;
-			}
-			else
-			{
-				music_volume = MusicVolumeEdit;
-				sound_volume_2 = SoundVolumeEdit;
-				ebx = 1u;
-				MenuConfirmSoundAsked = 1u;
-				MusicVolume = music_volume;
-				SoundVolume = sound_volume_2;
-				SoundSettingsScreen_accepted(sound_settings_screen) = 1u;
-			}
+			music_volume = MusicVolume;
+			ebx = 1u;
 		}
 	}
 	pad_offset = Screen_port(sound_settings_screen);
-	if ((int32_t)edi <= (int32_t)pad_offset)
+	if ((int32_t)pad_offset < (int32_t)edi)
+	{
+		if (vcPad_pressed_b(vcPads(0)) != edi || vcPad_pressed_back(vcPads(0)) != edi || vcPad_pressed_b(vcPads(1)) != edi || vcPad_pressed_back(vcPads(1)) != edi || vcPad_pressed_b(vcPads(2)) != edi || vcPad_pressed_back(vcPads(2)) != edi || vcPad_pressed_b(vcPads(3)) != edi || vcPad_pressed_back(vcPads(3)) != edi)
+		{
+			MenuCancelSoundAsked = ebx;
+			LevelMusicSetVolume(float_to_bits((float)x87_round((double)(int32_t)((((int32_t)music_volume <= (int32_t)edi) - 1u) & music_volume) * 0.071428575f)));
+			sound_volume = SoundVolume;
+			clamped_volume = (((int32_t)sound_volume <= (int32_t)edi) - 1u) & sound_volume;
+			stack = clamped_volume;
+			SoundMasterVolumeSet(float_to_bits((float)x87_round((double)(int32_t)clamped_volume * 0.071428575f)), &ignored, &ignored_2, &ignored64);
+			sound_volume_edit = SoundVolume;
+			MusicVolumeEdit = MusicVolume;
+			SoundVolumeEdit = sound_volume_edit;
+			SoundSettingsScreen_cancelled(sound_settings_screen) = ebx;
+		}
+	}
+	else
 	{
 		pad_offset = pad_offset * 0x210u;
-		L_0B27A1 = MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != edi;
-		if (!L_0B27A1)
+		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != edi || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != edi)
 		{
-			zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) - edi == 0u;
-			L_0B279F = true;
+			MenuCancelSoundAsked = ebx;
+			LevelMusicSetVolume(float_to_bits((float)x87_round((double)(int32_t)((((int32_t)music_volume <= (int32_t)edi) - 1u) & music_volume) * 0.071428575f)));
+			sound_volume = SoundVolume;
+			clamped_volume = (((int32_t)sound_volume <= (int32_t)edi) - 1u) & sound_volume;
+			stack = clamped_volume;
+			SoundMasterVolumeSet(float_to_bits((float)x87_round((double)(int32_t)clamped_volume * 0.071428575f)), &ignored, &ignored_2, &ignored64);
+			sound_volume_edit = SoundVolume;
+			MusicVolumeEdit = MusicVolume;
+			SoundVolumeEdit = sound_volume_edit;
+			SoundSettingsScreen_cancelled(sound_settings_screen) = ebx;
 		}
-	}
-	if (!L_0B27A1)
-	{
-		L_0B27A1 = !L_0B279F && (vcPad_pressed_b(vcPads(0)) != edi || vcPad_pressed_back(vcPads(0)) != edi || vcPad_pressed_b(vcPads(1)) != edi || vcPad_pressed_back(vcPads(1)) != edi || vcPad_pressed_b(vcPads(2)) != edi || vcPad_pressed_back(vcPads(2)) != edi || vcPad_pressed_b(vcPads(3)) != edi);
-		if (!L_0B27A1)
-		{
-			if (!L_0B279F)
-				zero = vcPad_pressed_back(vcPads(3)) - edi == 0u;
-			L_0B27A1 = zero == 0u;
-		}
-	}
-	if (L_0B27A1)
-	{
-		t1 = music_volume - edi;
-		overflow = x86_overflow_sub32(music_volume, edi, 0u);
-		zero = t1 == 0u;
-		negative = t1 >> 31;
-		MenuCancelSoundAsked = ebx;
-		LevelMusicSetVolume(float_to_bits((float)x87_round((double)(int32_t)((((negative ^ overflow) | zero) - 1u) & music_volume) * 0.071428575f)));
-		sound_volume = SoundVolume;
-		t2 = sound_volume - edi;
-		overflow = x86_overflow_sub32(sound_volume, edi, 0u);
-		zero = t2 == 0u;
-		negative = t2 >> 31;
-		clamped_volume = (((negative ^ overflow) | zero) - 1u) & sound_volume;
-		stack = clamped_volume;
-		SoundMasterVolumeSet(float_to_bits((float)x87_round((double)(int32_t)clamped_volume * 0.071428575f)), &ignored, &ignored_2, &ignored64);
-		sound_volume_edit = SoundVolume;
-		MusicVolumeEdit = MusicVolume;
-		SoundVolumeEdit = sound_volume_edit;
-		SoundSettingsScreen_cancelled(sound_settings_screen) = ebx;
 	}
 	if (SoundSettingsScreen_step_time(sound_settings_screen) < now)
 	{
@@ -13661,9 +13444,9 @@ void SoundSettingsScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scr
 			}
 		}
 	}
-	t3 = MEM32(screen_object_2 + 0x134u);
-	row_count = t3;
-	if (t3 == 0u)
+	t1 = MEM32(screen_object_2 + 0x134u);
+	row_count = t1;
+	if (t1 == 0u)
 	{
 		left = stack_14;
 		right = stack_10;
@@ -13817,30 +13600,22 @@ uint32_t SoundGetVolume(void)
 /* Stores volume in MusicVolume and passes volume scaled by 0.071428575 (1/14) to LevelMusicSetVolume. */
 uint32_t MusicSetVolume(uint32_t volume)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t volume_2 = 0;
 
 	volume_2 = volume;
-	overflow = 0u;
-	zero = volume_2 == 0u;
-	negative = volume_2 >> 31;
 	MusicVolume = volume_2;
-	return LevelMusicSetVolume(float_to_bits((float)x87_round((double)(int32_t)((((negative ^ overflow) | zero) - 1u) & volume_2) * 0.071428575f)));
+	return LevelMusicSetVolume(float_to_bits((float)x87_round((double)(int32_t)((((int32_t)volume_2 <= 0) - 1u) & volume_2) * 0.071428575f)));
 }
 
 /* Stores volume in SoundVolume and passes volume scaled by 0.071428575 (1/14) to SoundMasterVolumeSet. */
 uint32_t SoundSetVolume(uint32_t volume)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t eax = 0, ignored = 0, volume_2 = 0;
 	double ignored64 = 0;
 
 	volume_2 = volume;
-	overflow = 0u;
-	zero = volume_2 == 0u;
-	negative = volume_2 >> 31;
 	SoundVolume = volume_2;
-	SoundMasterVolumeSet(float_to_bits((float)x87_round((double)(int32_t)((((negative ^ overflow) | zero) - 1u) & volume_2) * 0.071428575f)), &eax, &ignored, &ignored64);
+	SoundMasterVolumeSet(float_to_bits((float)x87_round((double)(int32_t)((((int32_t)volume_2 <= 0) - 1u) & volume_2) * 0.071428575f)), &eax, &ignored, &ignored64);
 	return eax;
 }
 
@@ -14334,7 +14109,6 @@ void ControlSetupScreenDestroyElements(uint32_t screen, uint32_t screen_handle, 
    MenuVibrationOptionLeftRightSet, MenuMiddleOptionLeftRightSet or MenuLastOptionLeftRightSet. */
 void ControlSetupScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t screen_object)
 {
-	uint32_t zero = 0;
 	uint32_t control_setup_screen = 0, control_setup_screen_2 = 0, control_setup_screen_3 = 0, control_setup_screen_4 = 0, control_setup_screen_paused_ticks = 0, controls_invert_flight = 0, controls_invert_flight_edit = 0, controls_invert_sniper = 0, controls_invert_sniper_edit = 0, count_left = 0, down = 0, down_2 = 0, ebp = 0, hold_from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, now = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_y_pressed = 0, pad2_left_x_pressed = 0, pad2_left_y_pressed = 0, pad3_left_x_pressed = 0, pad3_left_y_pressed = 0, pad_offset = 0, paused = 0, port = 0, right = 0, right_2 = 0, time_2 = 0, up = 0, up_2 = 0, vc_pad_offset = 0, vibration_on = 0;
 	uint32_t now_2 = 0, stack = 0, stack_C = 0, stack_10 = 0, screen_object_2 = 0, own_handle_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -14359,7 +14133,7 @@ void ControlSetupScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scre
 	ebp = 0u;
 	if ((int32_t)pad_offset < 0)
 	{
-		if (vcPad_pressed_a(vcPads(0)) != ebp || vcPad_pressed_start(vcPads(0)) != ebp || vcPad_pressed_a(vcPads(1)) != ebp || vcPad_pressed_start(vcPads(1)) != ebp || vcPad_pressed_a(vcPads(2)) != ebp || vcPad_pressed_start(vcPads(2)) != ebp || vcPad_pressed_a(vcPads(3)) != ebp)
+		if (vcPad_pressed_a(vcPads(0)) != ebp || vcPad_pressed_start(vcPads(0)) != ebp || vcPad_pressed_a(vcPads(1)) != ebp || vcPad_pressed_start(vcPads(1)) != ebp || vcPad_pressed_a(vcPads(2)) != ebp || vcPad_pressed_start(vcPads(2)) != ebp || vcPad_pressed_a(vcPads(3)) != ebp || vcPad_pressed_start(vcPads(3)) != ebp)
 		{
 			controls_invert_flight = ControlsInvertFlightEdit;
 			controls_invert_sniper = ControlsInvertSniperEdit;
@@ -14369,27 +14143,12 @@ void ControlSetupScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scre
 			MenuOptionWidgetsRefresh(own_handle, control_setup_screen_2);
 			ControlSetupScreen_accepted(control_setup_screen_2) = 1u;
 			MenuConfirmSoundAsked = 1u;
-		}
-		else
-		{
-			zero = vcPad_pressed_start(vcPads(3)) - ebp == 0u;
-			if (zero == 0u)
-			{
-				controls_invert_flight = ControlsInvertFlightEdit;
-				controls_invert_sniper = ControlsInvertSniperEdit;
-				VibrationKept = VibrationKeptEdit;
-				ControlsInvertFlight = controls_invert_flight;
-				ControlsInvertSniper = controls_invert_sniper;
-				MenuOptionWidgetsRefresh(own_handle, control_setup_screen_2);
-				ControlSetupScreen_accepted(control_setup_screen_2) = 1u;
-				MenuConfirmSoundAsked = 1u;
-			}
 		}
 	}
 	else
 	{
 		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != ebp)
+		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != ebp || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != ebp)
 		{
 			controls_invert_flight = ControlsInvertFlightEdit;
 			controls_invert_sniper = ControlsInvertSniperEdit;
@@ -14399,27 +14158,12 @@ void ControlSetupScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scre
 			MenuOptionWidgetsRefresh(own_handle, control_setup_screen_2);
 			ControlSetupScreen_accepted(control_setup_screen_2) = 1u;
 			MenuConfirmSoundAsked = 1u;
-		}
-		else
-		{
-			zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) - ebp == 0u;
-			if (zero == 0u)
-			{
-				controls_invert_flight = ControlsInvertFlightEdit;
-				controls_invert_sniper = ControlsInvertSniperEdit;
-				VibrationKept = VibrationKeptEdit;
-				ControlsInvertFlight = controls_invert_flight;
-				ControlsInvertSniper = controls_invert_sniper;
-				MenuOptionWidgetsRefresh(own_handle, control_setup_screen_2);
-				ControlSetupScreen_accepted(control_setup_screen_2) = 1u;
-				MenuConfirmSoundAsked = 1u;
-			}
 		}
 	}
 	pad_offset = Screen_port(control_setup_screen_2);
 	if ((int32_t)pad_offset < (int32_t)ebp)
 	{
-		if (vcPad_pressed_b(vcPads(0)) != ebp || vcPad_pressed_back(vcPads(0)) != ebp || vcPad_pressed_b(vcPads(1)) != ebp || vcPad_pressed_back(vcPads(1)) != ebp || vcPad_pressed_b(vcPads(2)) != ebp || vcPad_pressed_back(vcPads(2)) != ebp || vcPad_pressed_b(vcPads(3)) != ebp)
+		if (vcPad_pressed_b(vcPads(0)) != ebp || vcPad_pressed_back(vcPads(0)) != ebp || vcPad_pressed_b(vcPads(1)) != ebp || vcPad_pressed_back(vcPads(1)) != ebp || vcPad_pressed_b(vcPads(2)) != ebp || vcPad_pressed_back(vcPads(2)) != ebp || vcPad_pressed_b(vcPads(3)) != ebp || vcPad_pressed_back(vcPads(3)) != ebp)
 		{
 			vibration_on = VibrationKept;
 			VibrationOn = vibration_on;
@@ -14432,30 +14176,12 @@ void ControlSetupScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scre
 			MenuOptionWidgetsRefresh(own_handle_2, control_setup_screen_2);
 			ControlSetupScreen_cancelled(control_setup_screen_2) = 1u;
 			MenuCancelSoundAsked = 1u;
-		}
-		else
-		{
-			zero = vcPad_pressed_back(vcPads(3)) - ebp == 0u;
-			if (zero == 0u)
-			{
-				vibration_on = VibrationKept;
-				VibrationOn = vibration_on;
-				vcPadSetVibrationEnabled(vibration_on, &ignored, &ignored_2, &ignored_3);
-				controls_invert_flight_edit = ControlsInvertFlight;
-				controls_invert_sniper_edit = ControlsInvertSniper;
-				VibrationKeptEdit = VibrationKept;
-				ControlsInvertFlightEdit = controls_invert_flight_edit;
-				ControlsInvertSniperEdit = controls_invert_sniper_edit;
-				MenuOptionWidgetsRefresh(own_handle_2, control_setup_screen_2);
-				ControlSetupScreen_cancelled(control_setup_screen_2) = 1u;
-				MenuCancelSoundAsked = 1u;
-			}
 		}
 	}
 	else
 	{
 		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != ebp)
+		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != ebp || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != ebp)
 		{
 			vibration_on = VibrationKept;
 			VibrationOn = vibration_on;
@@ -14468,24 +14194,6 @@ void ControlSetupScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scre
 			MenuOptionWidgetsRefresh(own_handle_2, control_setup_screen_2);
 			ControlSetupScreen_cancelled(control_setup_screen_2) = 1u;
 			MenuCancelSoundAsked = 1u;
-		}
-		else
-		{
-			zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) - ebp == 0u;
-			if (zero == 0u)
-			{
-				vibration_on = VibrationKept;
-				VibrationOn = vibration_on;
-				vcPadSetVibrationEnabled(vibration_on, &ignored, &ignored_2, &ignored_3);
-				controls_invert_flight_edit = ControlsInvertFlight;
-				controls_invert_sniper_edit = ControlsInvertSniper;
-				VibrationKeptEdit = VibrationKept;
-				ControlsInvertFlightEdit = controls_invert_flight_edit;
-				ControlsInvertSniperEdit = controls_invert_sniper_edit;
-				MenuOptionWidgetsRefresh(own_handle_2, control_setup_screen_2);
-				ControlSetupScreen_cancelled(control_setup_screen_2) = 1u;
-				MenuCancelSoundAsked = 1u;
-			}
 		}
 	}
 	if (now <= ControlSetupScreen_step_time(control_setup_screen_2))
@@ -15662,7 +15370,6 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
    AwardRank at +0x16C/+0x178, and finally calls MedalsScreenFormatAwardText for the description. */
 uint32_t MedalsScreenSetAward(uint32_t screen_handle, uint32_t award_index)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t award = 0, award_index_2 = 0, award_text = 0, award_text_id = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, medal = 0, medals_screen = 0, medals_screen_3 = 0, medals_screen_handle = 0, picture_left = 0, picture_offset = 0, picture_top = 0, rank = 0, rank_value = 0, ranked = 0, text_number = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -15704,10 +15411,7 @@ uint32_t MedalsScreenSetAward(uint32_t screen_handle, uint32_t award_index)
 	UiElement_width(MedalsScreen_medal_VA(medals_screen_3)) = 9e+01;
 	rank = AwardRank(award);
 	rank_value = (int16_t)rank;
-	overflow = 0u;
-	zero = rank_value == 0u;
-	negative = rank_value >> 31;
-	ranked = ((negative ^ overflow) | zero) == 0u;
+	ranked = (int32_t)rank_value > 0;
 	MedalsScreen_ranked(medals_screen_3) = ranked;
 	if (ranked == 0u)
 		MedalsScreen_rank(medals_screen_3) = 0;
@@ -16175,7 +15879,6 @@ void AwardsScreenInit(uint32_t data, uint32_t game_object_entry, uint32_t screen
    MenuCancelSoundAsked. */
 uint32_t AwardsScreenReadPad(uint32_t screen_handle, uint32_t screen)
 {
-	uint32_t zero = 0;
 	uint32_t active_result = 0, awards_screen_handle = 0, chapter_switch = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad_offset = 0, selection_result = 0;
 
 	awards_screen_handle = screen_handle;
@@ -16186,32 +15889,19 @@ uint32_t AwardsScreenReadPad(uint32_t screen_handle, uint32_t screen)
 	pad_offset = Screen_port(screen);
 	if ((int32_t)pad_offset < 0)
 	{
-		if (vcPad_pressed_b(vcPads(0)) == 0u && vcPad_pressed_back(vcPads(0)) == 0u && vcPad_pressed_b(vcPads(1)) == 0u && vcPad_pressed_back(vcPads(1)) == 0u && vcPad_pressed_b(vcPads(2)) == 0u && vcPad_pressed_back(vcPads(2)) == 0u && vcPad_pressed_b(vcPads(3)) == 0u)
+		if (vcPad_pressed_b(vcPads(0)) == 0u && vcPad_pressed_back(vcPads(0)) == 0u && vcPad_pressed_b(vcPads(1)) == 0u && vcPad_pressed_back(vcPads(1)) == 0u && vcPad_pressed_b(vcPads(2)) == 0u && vcPad_pressed_back(vcPads(2)) == 0u && vcPad_pressed_b(vcPads(3)) == 0u && vcPad_pressed_back(vcPads(3)) == 0u)
 		{
-			zero = vcPad_pressed_back(vcPads(3)) == 0u;
-			if (zero)
-			{
-				selection_result = AwardsScreenUpdateSelection(awards_screen_handle, screen);
-				return selection_result;
-			}
+			selection_result = AwardsScreenUpdateSelection(awards_screen_handle, screen);
+			return selection_result;
 		}
 	}
 	else
 	{
 		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) == 0u)
+		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) == 0u && MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u)
 		{
-			zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-			if (zero)
-			{
-				selection_result = AwardsScreenUpdateSelection(awards_screen_handle, screen);
-				return selection_result;
-			}
-			ScreenSetActive(awards_screen_handle, 0u);
-			active_result = ScreenSetActive(Screen_parent(screen), 1u);
-			AwardsScreen_done(screen) = 1u;
-			MenuCancelSoundAsked = 1u;
-			return active_result;
+			selection_result = AwardsScreenUpdateSelection(awards_screen_handle, screen);
+			return selection_result;
 		}
 	}
 	ScreenSetActive(awards_screen_handle, 0u);
@@ -18187,7 +17877,6 @@ void VideoModeDialogScreenCreate(uint32_t start, uint32_t game_object_entry, uin
 void VideoModeDialogScreenReadPad(uint32_t screen, uint32_t screen_handle)
 {
 	bool L_0B872B = false, L_0B876A = false, L_0B8826 = false, L_0B8923 = false;
-	uint32_t zero = 0;
 	uint32_t answer = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad0_left_y_pressed = 0, pad1_left_y_pressed = 0, pad2_left_y_pressed = 0, pad_offset = 0, port = 0, selection = 0, string_table = 0, string_table_2 = 0, text = 0, text_number = 0, vc_pad_offset = 0, video_mode = 0, video_mode_3 = 0, video_mode_dialog_screen_handle = 0;
 	uint32_t port_3 = 0, screen_handle_2 = 0;
 
@@ -18197,41 +17886,21 @@ void VideoModeDialogScreenReadPad(uint32_t screen, uint32_t screen_handle)
 	pad_offset = Screen_port(screen);
 	if ((int32_t)pad_offset < 0)
 	{
-		if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
+		if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 		{
 			MenuCancelSoundAsked = 1u;
 			ScreenSetActive(video_mode_dialog_screen_handle, 0u);
 			ScreenSetActive(Screen_parent(screen), 1u);
-		}
-		else
-		{
-			zero = vcPad_pressed_back(vcPads(3)) == 0u;
-			if (zero == 0u)
-			{
-				MenuCancelSoundAsked = 1u;
-				ScreenSetActive(video_mode_dialog_screen_handle, 0u);
-				ScreenSetActive(Screen_parent(screen), 1u);
-			}
 		}
 	}
 	else
 	{
 		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
+		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 		{
 			MenuCancelSoundAsked = 1u;
 			ScreenSetActive(video_mode_dialog_screen_handle, 0u);
 			ScreenSetActive(Screen_parent(screen), 1u);
-		}
-		else
-		{
-			zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-			if (zero == 0u)
-			{
-				MenuCancelSoundAsked = 1u;
-				ScreenSetActive(video_mode_dialog_screen_handle, 0u);
-				ScreenSetActive(Screen_parent(screen), 1u);
-			}
 		}
 	}
 	port = Screen_port(screen);
@@ -18294,49 +17963,33 @@ void VideoModeDialogScreenReadPad(uint32_t screen, uint32_t screen_handle)
 		{
 			if ((int32_t)port < 0)
 			{
-				if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
+				if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 				{
 					MenuCancelSoundAsked = 1u;
 					VideoModeDialogScreen_closed(screen) = 1u;
 					return;
 				}
-				zero = vcPad_pressed_back(vcPads(3)) == 0u;
 			}
 			else
 			{
 				vc_pad_offset = port * 0x210u;
-				if (MEM32(vc_pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
+				if (MEM32(vc_pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(vc_pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 				{
 					MenuCancelSoundAsked = 1u;
 					VideoModeDialogScreen_closed(screen) = 1u;
 					return;
 				}
-				zero = MEM32(vc_pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-			}
-			if (zero == 0u)
-			{
-				MenuCancelSoundAsked = 1u;
-				VideoModeDialogScreen_closed(screen) = 1u;
-				return;
 			}
 			if ((int32_t)port < 0)
 			{
-				if (vcPad_pressed_a(vcPads(0)) == 0u && vcPad_pressed_start(vcPads(0)) == 0u && vcPad_pressed_a(vcPads(1)) == 0u && vcPad_pressed_start(vcPads(1)) == 0u && vcPad_pressed_a(vcPads(2)) == 0u && vcPad_pressed_start(vcPads(2)) == 0u && vcPad_pressed_a(vcPads(3)) == 0u)
-				{
-					zero = vcPad_pressed_start(vcPads(3)) == 0u;
-					if (zero)
-						return;
-				}
+				if (vcPad_pressed_a(vcPads(0)) == 0u && vcPad_pressed_start(vcPads(0)) == 0u && vcPad_pressed_a(vcPads(1)) == 0u && vcPad_pressed_start(vcPads(1)) == 0u && vcPad_pressed_a(vcPads(2)) == 0u && vcPad_pressed_start(vcPads(2)) == 0u && vcPad_pressed_a(vcPads(3)) == 0u && vcPad_pressed_start(vcPads(3)) == 0u)
+					return;
 			}
 			else
 			{
 				vc_pad_offset = port * 0x210u;
-				if (MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) == 0u)
-				{
-					zero = MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-					if (zero)
-						return;
-				}
+				if (MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) == 0u && MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u)
+					return;
 			}
 			string_table = StringTableGet();
 			video_mode = 1u;
@@ -18904,8 +18557,7 @@ void ScreenCreateWidgets(uint32_t handle, uint32_t data, uint32_t screen, uint32
 	SettingsScreen_closed(screen) = 0u;
 	MEM32(screen + 0x15Cu) = 0u;
 	SettingsScreen_list_ready(screen) = 0u;
-	zero = ScreenStart_own(screen_start_3) - 1u == 0u;
-	versus_pause = zero;
+	versus_pause = ScreenStart_own(screen_start_3) == 1u;
 	SettingsScreen_versus_pause(screen) = versus_pause;
 	if (versus_pause != 0u)
 		vcPadSetVibrationEnabled(enabled, &ignored, &ignored_2, &ignored_3);
@@ -19158,8 +18810,6 @@ void SettingsScreenSendMessageToSelected(uint32_t screen, uint32_t screen_handle
    (SettingsScreenIsClosed). */
 void SettingsScreenUpdate(uint32_t ecx, uint32_t screen, uint32_t screen_handle)
 {
-	bool L_0BA071 = false, L_0BA073 = false, L_0BA0BF = false;
-	uint32_t zero = 0;
 	uint32_t accepted = 0, cancelled = 0, child_screen = 0, chosen = 0, closed = 0, confirmed = 0, control_setup = 0, difficulty = 0, done = 0, ebp = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, list = 0, list_2 = 0, pad_offset = 0, parent_screen = 0, sound = 0, state = 0, state_2 = 0, video = 0;
 
 	DoNothing();
@@ -19258,76 +18908,48 @@ void SettingsScreenUpdate(uint32_t ecx, uint32_t screen, uint32_t screen_handle)
 		MenuListScreenSetSelectedUnchecked(list_2, index, &ignored, &ignored_4, &ignored_5);
 		return;
 	case 4:
-		list = SettingsScreen_list(screen);
-		if (list == 0u)
-			return;
-		GameObjectSendMessage(0x32CBu, screen_handle, list, 0u, 0u, 0u, &ignored, &ecx, &ignored_3);
-		ebp = 1u;
-		if (SettingsScreen_versus_pause(screen) == 0u)
-			L_0BA0BF = true;
+		break;
+	}
+	list = SettingsScreen_list(screen);
+	if (list == 0u)
+		return;
+	GameObjectSendMessage(0x32CBu, screen_handle, list, 0u, 0u, 0u, &ignored, &ecx, &ignored_3);
+	ebp = 1u;
+	if (SettingsScreen_versus_pause(screen) == 0u)
+	{
+		MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ignored_2);
+		if (chosen != 0xFFFFFFFFu)
+		{
+			MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ignored_2);
+			SettingsScreen_state(screen) = chosen;
+			SettingsMenuChoice = chosen;
+			MenuListScreenClearChosen(SettingsScreen_list(screen));
+		}
+		pad_offset = Screen_port(screen);
+		if ((int32_t)pad_offset < 0)
+		{
+			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
+			{
+				MenuCancelSoundAsked = ebp;
+				SettingsScreen_closed(screen) = ebp;
+			}
+		}
 		else
 		{
-			pad_offset = Screen_port(screen);
-			do
+			pad_offset = pad_offset * 0x210u;
+			if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 			{
-				do
-				{
-					if (L_0BA073 || L_0BA073 || (int32_t)pad_offset < 0)
-					{
-						if (L_0BA073 || L_0BA073 || vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
-						{
-							L_0BA073 = false;
-							MenuConfirmSoundAsked = ebp;
-							MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ecx);
-							if (chosen == 2u)
-							{
-								ScreenClose(screen_handle, &ignored_2, &ignored_3);
-								return;
-							}
-							MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ecx);
-							if (chosen == 3u)
-							{
-								ScreenClose(screen_handle, &ecx, &ignored_3);
-								MissionEndStart(ebp, 0u, &ignored, &ecx);
-								return;
-							}
-							L_0BA0BF = true;
-						}
-						if (!L_0BA0BF)
-						{
-							zero = vcPad_pressed_start(vcPads(3)) == 0u;
-							L_0BA071 = true;
-						}
-					}
-					else
-					{
-						pad_offset = pad_offset * 0x210u;
-						ecx = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA));
-						L_0BA073 = ecx != 0u;
-						if (!L_0BA073)
-						{
-							ecx = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA));
-							zero = ecx == 0u;
-							L_0BA071 = true;
-						}
-					}
-					if (L_0BA0BF)
-						break;
-				} while (L_0BA073);
-				if (L_0BA0BF)
-					break;
-				if (L_0BA071)
-				{
-					L_0BA071 = false;
-					L_0BA0BF = zero;
-					if (!L_0BA0BF)
-						L_0BA073 = true;
-				}
-				if (L_0BA0BF)
-					break;
-			} while (L_0BA073);
+				MenuCancelSoundAsked = ebp;
+				SettingsScreen_closed(screen) = ebp;
+				return;
+			}
 		}
-		if (L_0BA0BF)
+		return;
+	}
+	pad_offset = Screen_port(screen);
+	if ((int32_t)pad_offset < 0)
+	{
+		if (vcPad_pressed_a(vcPads(0)) == 0u && vcPad_pressed_start(vcPads(0)) == 0u && vcPad_pressed_a(vcPads(1)) == 0u && vcPad_pressed_start(vcPads(1)) == 0u && vcPad_pressed_a(vcPads(2)) == 0u && vcPad_pressed_start(vcPads(2)) == 0u && vcPad_pressed_a(vcPads(3)) == 0u && vcPad_pressed_start(vcPads(3)) == 0u)
 		{
 			MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ignored_2);
 			if (chosen != 0xFFFFFFFFu)
@@ -19338,32 +18960,18 @@ void SettingsScreenUpdate(uint32_t ecx, uint32_t screen, uint32_t screen_handle)
 				MenuListScreenClearChosen(SettingsScreen_list(screen));
 			}
 			pad_offset = Screen_port(screen);
-			if ((int32_t)pad_offset >= 0)
+			if ((int32_t)pad_offset < 0)
 			{
-				pad_offset = pad_offset * 0x210u;
-				if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
-				{
-					MenuCancelSoundAsked = ebp;
-					SettingsScreen_closed(screen) = ebp;
-					return;
-				}
-				zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-				if (zero == 0u)
+				if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 				{
 					MenuCancelSoundAsked = ebp;
 					SettingsScreen_closed(screen) = ebp;
 				}
-				return;
-			}
-			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
-			{
-				MenuCancelSoundAsked = ebp;
-				SettingsScreen_closed(screen) = ebp;
 			}
 			else
 			{
-				zero = vcPad_pressed_back(vcPads(3)) == 0u;
-				if (zero == 0u)
+				pad_offset = pad_offset * 0x210u;
+				if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 				{
 					MenuCancelSoundAsked = ebp;
 					SettingsScreen_closed(screen) = ebp;
@@ -19373,6 +18981,87 @@ void SettingsScreenUpdate(uint32_t ecx, uint32_t screen, uint32_t screen_handle)
 			return;
 		}
 	}
+	else
+	{
+		pad_offset = pad_offset * 0x210u;
+		ecx = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA));
+		if (ecx == 0u)
+		{
+			ecx = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA));
+			if (ecx == 0u)
+			{
+				MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ignored_2);
+				if (chosen != 0xFFFFFFFFu)
+				{
+					MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ignored_2);
+					SettingsScreen_state(screen) = chosen;
+					SettingsMenuChoice = chosen;
+					MenuListScreenClearChosen(SettingsScreen_list(screen));
+				}
+				pad_offset = Screen_port(screen);
+				if ((int32_t)pad_offset < 0)
+				{
+					if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
+					{
+						MenuCancelSoundAsked = ebp;
+						SettingsScreen_closed(screen) = ebp;
+					}
+				}
+				else
+				{
+					pad_offset = pad_offset * 0x210u;
+					if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
+					{
+						MenuCancelSoundAsked = ebp;
+						SettingsScreen_closed(screen) = ebp;
+						return;
+					}
+				}
+				return;
+			}
+		}
+	}
+	MenuConfirmSoundAsked = ebp;
+	MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ecx);
+	if (chosen == 2u)
+	{
+		ScreenClose(screen_handle, &ignored_2, &ignored_3);
+		return;
+	}
+	MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ecx);
+	if (chosen != 3u)
+	{
+		MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ignored_2);
+		if (chosen != 0xFFFFFFFFu)
+		{
+			MenuListScreenGetChosen(SettingsScreen_list(screen), &chosen, &ignored_2);
+			SettingsScreen_state(screen) = chosen;
+			SettingsMenuChoice = chosen;
+			MenuListScreenClearChosen(SettingsScreen_list(screen));
+		}
+		pad_offset = Screen_port(screen);
+		if ((int32_t)pad_offset < 0)
+		{
+			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
+			{
+				MenuCancelSoundAsked = ebp;
+				SettingsScreen_closed(screen) = ebp;
+			}
+		}
+		else
+		{
+			pad_offset = pad_offset * 0x210u;
+			if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
+			{
+				MenuCancelSoundAsked = ebp;
+				SettingsScreen_closed(screen) = ebp;
+				return;
+			}
+		}
+		return;
+	}
+	ScreenClose(screen_handle, &ecx, &ignored_3);
+	MissionEndStart(ebp, 0u, &ignored, &ecx);
 }
 
 /* The SettingsScreen type's state machine: how its objects answer each message in each state
@@ -20438,8 +20127,7 @@ void LoadGameScreenDraw(uint32_t screen, uint32_t handle, uint32_t time)
    cancel via sub_000174) and sets MenuConfirmSoundAsked or MenuCancelSoundAsked. */
 void LoadGameScreenReadPad(uint32_t screen, uint32_t screen_handle)
 {
-	bool L_0BC5CF = false, L_0BC5D1 = false, L_0BC61E = false;
-	uint32_t zero = 0;
+	bool L_0BC5D1 = false, L_0BC616 = false, L_0BC61E = false;
 	uint32_t confirmed = 0, ecx = 0, game_count = 0, game_count_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, list = 0, load_game_screen = 0, load_game_screen_handle = 0, pad_offset = 0, saved_game_slot = 0, selection = 0, stick_x_moved = 0, string_table = 0, string_table_2 = 0, text = 0, vc_pad_offset = 0;
 	uint32_t device = 0, stack = 0;
 
@@ -20455,175 +20143,181 @@ void LoadGameScreenReadPad(uint32_t screen, uint32_t screen_handle)
 	if (list != 0u)
 		GameObjectSendMessage(0x32CBu, load_game_screen_handle, list, 0u, 0u, 0u, &ignored, &ignored_2, &ignored_3);
 	pad_offset = Screen_port(load_game_screen);
-	if ((int32_t)pad_offset >= 0)
+	do
 	{
-		vc_pad_offset = pad_offset * 0x210u;
-		L_0BC5D1 = MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u;
-		if (!L_0BC5D1)
+		do
 		{
-			zero = MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-			L_0BC5CF = true;
-		}
-	}
-	if (!L_0BC5D1)
-	{
-		L_0BC5D1 = !L_0BC5CF && (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u);
-		if (!L_0BC5D1)
-		{
-			if (!L_0BC5CF)
-				zero = vcPad_pressed_start(vcPads(3)) == 0u;
-			L_0BC5D1 = zero == 0u;
-			if (!L_0BC5D1)
-				L_0BC61E = (int32_t)game_count_2 > 0;
-		}
-	}
-	if (L_0BC5D1)
-	{
-		if ((int32_t)game_count_2 <= 0)
-		{
-			GameFrameSetAfterPresentCallback(SavedGamesCheckDeviceAndContinue_VA);
-			stack = Screen_port(load_game_screen);
-			vcStringManagerGetText(string_table_2, 0x7E8u, &text, &ignored_2, &ignored_3);
-			ScreenCreateTextObject(load_game_screen_handle, text, 0u, 0u, 0u, stack, &ignored, &ignored_3);
-			MenuListScreenClearChosen(LoadGameScreen_list(load_game_screen));
-			return;
-		}
-		L_0BC61E = true;
-	}
-	if (L_0BC61E)
-	{
-		if ((int32_t)pad_offset < 0)
-		{
-			if (vcPad_pressed_x(vcPads(0)) != 0u || vcPad_pressed_x(vcPads(1)) != 0u || vcPad_pressed_x(vcPads(2)) != 0u)
+			if (L_0BC5D1 || L_0BC61E || (int32_t)pad_offset < 0)
 			{
-				selection = MenuListScreenGetSelected(LoadGameScreen_list(load_game_screen));
-				LoadGameScreen_selection(load_game_screen) = selection;
-				if ((int32_t)game_count_2 > 0 && (int32_t)selection >= 0 && (int32_t)selection < (int32_t)game_count_2)
+				if (L_0BC5D1 || L_0BC61E || vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 				{
-					SavedGamesScreenDeleteSelected(load_game_screen_handle, load_game_screen);
-					MenuConfirmSoundAsked = 1u;
+					if (L_0BC61E || (int32_t)game_count_2 > 0)
+					{
+						if ((int32_t)pad_offset < 0)
+						{
+							if (vcPad_pressed_x(vcPads(0)) != 0u || vcPad_pressed_x(vcPads(1)) != 0u || vcPad_pressed_x(vcPads(2)) != 0u)
+							{
+								selection = MenuListScreenGetSelected(LoadGameScreen_list(load_game_screen));
+								LoadGameScreen_selection(load_game_screen) = selection;
+								if ((int32_t)game_count_2 > 0 && (int32_t)selection >= 0 && (int32_t)selection < (int32_t)game_count_2)
+								{
+									SavedGamesScreenDeleteSelected(load_game_screen_handle, load_game_screen);
+									MenuConfirmSoundAsked = 1u;
+									return;
+								}
+							}
+							else
+							{
+								stick_x_moved = vcPad_pressed_x(vcPads(3));
+								if (stick_x_moved != 0u)
+								{
+									selection = MenuListScreenGetSelected(LoadGameScreen_list(load_game_screen));
+									LoadGameScreen_selection(load_game_screen) = selection;
+									if ((int32_t)game_count_2 > 0 && (int32_t)selection >= 0 && (int32_t)selection < (int32_t)game_count_2)
+									{
+										SavedGamesScreenDeleteSelected(load_game_screen_handle, load_game_screen);
+										MenuConfirmSoundAsked = 1u;
+										return;
+									}
+								}
+							}
+						}
+						else
+						{
+							stick_x_moved = vcPad_pressed_x(vcPads(pad_offset));
+							if (stick_x_moved != 0u)
+							{
+								selection = MenuListScreenGetSelected(LoadGameScreen_list(load_game_screen));
+								LoadGameScreen_selection(load_game_screen) = selection;
+								if ((int32_t)game_count_2 > 0 && (int32_t)selection >= 0 && (int32_t)selection < (int32_t)game_count_2)
+								{
+									SavedGamesScreenDeleteSelected(load_game_screen_handle, load_game_screen);
+									MenuConfirmSoundAsked = 1u;
+									return;
+								}
+							}
+						}
+						pad_offset = Screen_port(load_game_screen);
+						if ((int32_t)pad_offset < 0)
+						{
+							if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
+							{
+								MenuListScreenGetChosen(LoadGameScreen_list(load_game_screen), &selection, &ignored_2);
+								LoadGameScreen_selection(load_game_screen) = selection;
+								MenuListScreenClearChosen(LoadGameScreen_list(load_game_screen));
+								selection = LoadGameScreen_selection(load_game_screen);
+								stack = selection;
+								saved_game_slot = SavedGameGetEntry(LoadGameScreen_device(load_game_screen), selection);
+								confirmed = LoadGameScreenConfirmSelection(load_game_screen_handle, load_game_screen, saved_game_slot + 0x94u, stack);
+								ecx = 1u;
+								if (confirmed != 0u)
+									LoadGameScreen_slot_chosen(load_game_screen) = ecx;
+								MenuConfirmSoundAsked = ecx;
+								return;
+							}
+						}
+						else
+						{
+							vc_pad_offset = pad_offset * 0x210u;
+							if (MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
+							{
+								MenuListScreenGetChosen(LoadGameScreen_list(load_game_screen), &selection, &ignored_2);
+								LoadGameScreen_selection(load_game_screen) = selection;
+								MenuListScreenClearChosen(LoadGameScreen_list(load_game_screen));
+								selection = LoadGameScreen_selection(load_game_screen);
+								stack = selection;
+								saved_game_slot = SavedGameGetEntry(LoadGameScreen_device(load_game_screen), selection);
+								confirmed = LoadGameScreenConfirmSelection(load_game_screen_handle, load_game_screen, saved_game_slot + 0x94u, stack);
+								ecx = 1u;
+								if (confirmed != 0u)
+									LoadGameScreen_slot_chosen(load_game_screen) = ecx;
+								MenuConfirmSoundAsked = ecx;
+								return;
+							}
+						}
+						if ((int32_t)pad_offset < 0)
+						{
+							if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
+							{
+								LoadGameScreen_cancelled(load_game_screen) = 1u;
+								MenuCancelSoundAsked = 1u;
+								return;
+							}
+							if (device != (uint32_t)LoadGameScreen_device(load_game_screen))
+							{
+								SavedGamesScreenUpdateDeviceLabel(load_game_screen, 1u);
+								MenuListScreenSetSelectedUnchecked(LoadGameScreen_list(load_game_screen), 0u, &ignored, &ignored_4, &ignored_5);
+							}
+							return;
+						}
+						pad_offset = pad_offset * 0x210u;
+						if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
+						{
+							LoadGameScreen_cancelled(load_game_screen) = 1u;
+							MenuCancelSoundAsked = 1u;
+							return;
+						}
+						if (device != (uint32_t)LoadGameScreen_device(load_game_screen))
+						{
+							SavedGamesScreenUpdateDeviceLabel(load_game_screen, 1u);
+							MenuListScreenSetSelectedUnchecked(LoadGameScreen_list(load_game_screen), 0u, &ignored, &ignored_4, &ignored_5);
+						}
+						return;
+					}
+					GameFrameSetAfterPresentCallback(SavedGamesCheckDeviceAndContinue_VA);
+					stack = Screen_port(load_game_screen);
+					vcStringManagerGetText(string_table_2, 0x7E8u, &text, &ignored_2, &ignored_3);
+					ScreenCreateTextObject(load_game_screen_handle, text, 0u, 0u, 0u, stack, &ignored, &ignored_3);
+					MenuListScreenClearChosen(LoadGameScreen_list(load_game_screen));
 					return;
 				}
+				L_0BC616 = true;
 			}
 			else
 			{
-				stick_x_moved = vcPad_pressed_x(vcPads(3));
-				if (stick_x_moved != 0u)
+				vc_pad_offset = pad_offset * 0x210u;
+				L_0BC5D1 = MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u;
+				if (!L_0BC5D1)
+					L_0BC616 = true;
+			}
+		} while (L_0BC5D1);
+		if (L_0BC616)
+		{
+			L_0BC616 = false;
+			if ((int32_t)game_count_2 <= 0)
+			{
+				if ((int32_t)pad_offset < 0)
 				{
-					selection = MenuListScreenGetSelected(LoadGameScreen_list(load_game_screen));
-					LoadGameScreen_selection(load_game_screen) = selection;
-					if ((int32_t)game_count_2 > 0 && (int32_t)selection >= 0 && (int32_t)selection < (int32_t)game_count_2)
+					if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 					{
-						SavedGamesScreenDeleteSelected(load_game_screen_handle, load_game_screen);
-						MenuConfirmSoundAsked = 1u;
+						LoadGameScreen_cancelled(load_game_screen) = 1u;
+						MenuCancelSoundAsked = 1u;
 						return;
 					}
-				}
-			}
-		}
-		else
-		{
-			stick_x_moved = vcPad_pressed_x(vcPads(pad_offset));
-			if (stick_x_moved != 0u)
-			{
-				selection = MenuListScreenGetSelected(LoadGameScreen_list(load_game_screen));
-				LoadGameScreen_selection(load_game_screen) = selection;
-				if ((int32_t)game_count_2 > 0 && (int32_t)selection >= 0 && (int32_t)selection < (int32_t)game_count_2)
-				{
-					SavedGamesScreenDeleteSelected(load_game_screen_handle, load_game_screen);
-					MenuConfirmSoundAsked = 1u;
+					if (device != (uint32_t)LoadGameScreen_device(load_game_screen))
+					{
+						SavedGamesScreenUpdateDeviceLabel(load_game_screen, 1u);
+						MenuListScreenSetSelectedUnchecked(LoadGameScreen_list(load_game_screen), 0u, &ignored, &ignored_4, &ignored_5);
+					}
 					return;
 				}
-			}
-		}
-		pad_offset = Screen_port(load_game_screen);
-		if ((int32_t)pad_offset < 0)
-		{
-			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
-			{
-				MenuListScreenGetChosen(LoadGameScreen_list(load_game_screen), &selection, &ignored_2);
-				LoadGameScreen_selection(load_game_screen) = selection;
-				MenuListScreenClearChosen(LoadGameScreen_list(load_game_screen));
-				selection = LoadGameScreen_selection(load_game_screen);
-				stack = selection;
-				saved_game_slot = SavedGameGetEntry(LoadGameScreen_device(load_game_screen), selection);
-				confirmed = LoadGameScreenConfirmSelection(load_game_screen_handle, load_game_screen, saved_game_slot + 0x94u, stack);
-				ecx = 1u;
-				if (confirmed != 0u)
-					LoadGameScreen_slot_chosen(load_game_screen) = ecx;
-				MenuConfirmSoundAsked = ecx;
+				pad_offset = pad_offset * 0x210u;
+				if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
+				{
+					LoadGameScreen_cancelled(load_game_screen) = 1u;
+					MenuCancelSoundAsked = 1u;
+					return;
+				}
+				if (device != (uint32_t)LoadGameScreen_device(load_game_screen))
+				{
+					SavedGamesScreenUpdateDeviceLabel(load_game_screen, 1u);
+					MenuListScreenSetSelectedUnchecked(LoadGameScreen_list(load_game_screen), 0u, &ignored, &ignored_4, &ignored_5);
+				}
 				return;
 			}
-			zero = vcPad_pressed_start(vcPads(3)) == 0u;
+			L_0BC61E = true;
 		}
-		else
-		{
-			vc_pad_offset = pad_offset * 0x210u;
-			if (MEM32(vc_pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
-			{
-				MenuListScreenGetChosen(LoadGameScreen_list(load_game_screen), &selection, &ignored_2);
-				LoadGameScreen_selection(load_game_screen) = selection;
-				MenuListScreenClearChosen(LoadGameScreen_list(load_game_screen));
-				selection = LoadGameScreen_selection(load_game_screen);
-				stack = selection;
-				saved_game_slot = SavedGameGetEntry(LoadGameScreen_device(load_game_screen), selection);
-				confirmed = LoadGameScreenConfirmSelection(load_game_screen_handle, load_game_screen, saved_game_slot + 0x94u, stack);
-				ecx = 1u;
-				if (confirmed != 0u)
-					LoadGameScreen_slot_chosen(load_game_screen) = ecx;
-				MenuConfirmSoundAsked = ecx;
-				return;
-			}
-			zero = MEM32(vc_pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-		}
-		if (zero == 0u)
-		{
-			MenuListScreenGetChosen(LoadGameScreen_list(load_game_screen), &selection, &ignored_2);
-			LoadGameScreen_selection(load_game_screen) = selection;
-			MenuListScreenClearChosen(LoadGameScreen_list(load_game_screen));
-			selection = LoadGameScreen_selection(load_game_screen);
-			stack = selection;
-			saved_game_slot = SavedGameGetEntry(LoadGameScreen_device(load_game_screen), selection);
-			confirmed = LoadGameScreenConfirmSelection(load_game_screen_handle, load_game_screen, saved_game_slot + 0x94u, stack);
-			ecx = 1u;
-			if (confirmed != 0u)
-				LoadGameScreen_slot_chosen(load_game_screen) = ecx;
-			MenuConfirmSoundAsked = ecx;
-			return;
-		}
-	}
-	if ((int32_t)pad_offset < 0)
-	{
-		if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
-		{
-			LoadGameScreen_cancelled(load_game_screen) = 1u;
-			MenuCancelSoundAsked = 1u;
-			return;
-		}
-		zero = vcPad_pressed_back(vcPads(3)) == 0u;
-	}
-	else
-	{
-		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
-		{
-			LoadGameScreen_cancelled(load_game_screen) = 1u;
-			MenuCancelSoundAsked = 1u;
-			return;
-		}
-		zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-	}
-	if (zero == 0u)
-	{
-		LoadGameScreen_cancelled(load_game_screen) = 1u;
-		MenuCancelSoundAsked = 1u;
-		return;
-	}
-	if (device != (uint32_t)LoadGameScreen_device(load_game_screen))
-	{
-		SavedGamesScreenUpdateDeviceLabel(load_game_screen, 1u);
-		MenuListScreenSetSelectedUnchecked(LoadGameScreen_list(load_game_screen), 0u, &ignored, &ignored_4, &ignored_5);
-	}
+	} while (L_0BC61E);
 }
 
 /* The LoadGameScreen type's state machine: how its objects answer each message in each state
@@ -21144,7 +20838,6 @@ typedef volatile struct
 void SaveGameScreenRebuildList(uint32_t screen_object)
 {
 	SaveGameScreenRebuildList_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint8_t kind = 0, text_char = 0;
 	uint32_t confirm_label = 0, copy_from = 0, copy_offset = 0, count = 0, datetime = 0, device = 0, ecx = 0, entry_index = 0, frame = 0, free_blocks_label = 0, game_count = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_index = 0, list = 0, name = 0, needed_blocks_label = 0, new_save_entry = 0, next_count = 0, save_game_screen = 0, save_game_screen_level_picture_index = 0, save_label = 0, saved_game_new_save_text_id = 0, saved_game_slot = 0, saved_game_slot_2 = 0, slot = 0, status = 0, status_value = 0, string_index = 0, string_table = 0;
 	uint32_t string_table_2 = 0, stack = 0;
@@ -21272,8 +20965,7 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 			MenuListScreenGetText(list, slot, frame, &ignored, &save_game_screen);
 		}
 		TextLabelElementSetText(MEM32(save_game_screen + 0x13Cu), local->at_0[0], 0x10u, &ignored, &ignored_2);
-		zero = local->at_0[1] - MEM32(save_game_screen + 0x128u) == 0u;
-		ScreenElementRefreshTextLength(MEM32(save_game_screen + 0x13Cu), zero == 0u);
+		ScreenElementRefreshTextLength(MEM32(save_game_screen + 0x13Cu), local->at_0[1] != MEM32(save_game_screen + 0x128u));
 		kind = 2u;
 		MenuListScreenSetTexts(MEM32(save_game_screen + 0x178u), frame + 0x88u, count, kind, &count, &ignored_4);
 		MenuListScreenSetIcons(MEM32(save_game_screen + 0x178u), frame + 0x108u, count);
@@ -21921,7 +21613,6 @@ uint32_t SaveGameScreenSave(uint32_t new_save_entry, uint32_t screen, uint32_t s
    ends), then rebuilds the list and puts the cursor one slot up. */
 void SaveGameScreenDeleteSlot(uint32_t screen_handle, uint32_t screen)
 {
-	uint32_t negative = 0, overflow = 0;
 	uint32_t answer = 0, answer_edx = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_3 = 0, format_buffer = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, message_number = 0, object_handle = 0, row = 0, save_game_screen = 0, save_game_screen_handle = 0, selected = 0, string_table = 0, string_table_2 = 0, text = 0;
 	uint32_t text_3 = 0, screen_handle_2 = 0;
 	uint64_t stack = 0, stack_11C = 0;
@@ -21985,10 +21676,8 @@ void SaveGameScreenDeleteSlot(uint32_t screen_handle, uint32_t screen)
 	} while (message_number != 0u && confirm_dialog_screen_handle_3 != 0u);
 	LevelMusicResume();
 	MenuListScreenClearChosen(MEM32(save_game_screen + 0x178u));
-	overflow = 0u;
 	row = MEM32(save_game_screen + 0x128u) - 1u;
-	negative = row >> 31;
-	row &= (negative ^ overflow) - 1u;
+	row &= ((int32_t)row < 0) - 1u;
 	object_handle = MEM32(save_game_screen + 0x178u);
 	MEM32(save_game_screen + 0x128u) = row;
 	MenuListScreenSetSelectedUnchecked(object_handle, row, &ignored, &ignored_4, &ignored_5);
@@ -22046,8 +21735,7 @@ void SaveGameScreenDraw(uint32_t screen, uint32_t screen_handle, uint32_t time)
    MenuConfirmSoundAsked, MenuCursorSoundAsked and MenuCancelSoundAsked. */
 void SaveGameScreenReadPad(uint32_t screen, uint32_t screen_handle)
 {
-	bool L_0BE96E = false, L_0BE974 = false, L_0BEB2C = false, L_0BEB32 = false;
-	uint32_t zero = 0;
+	bool L_0BE974 = false, L_0BEB32 = false;
 	uint32_t answer = 0, confirmed = 0, frame = 0, game_count = 0, game_count_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, list = 0, list_2 = 0, name_buffer = 0, new_save_entry = 0, pad_offset = 0, port = 0, save_game_screen = 0, save_game_screen_handle = 0, saved = 0, saved_game_slot = 0, slot = 0, slot_3 = 0, status = 0, stick_x_moved = 0, string_table = 0, text = 0, text_buffer = 0;
 	uint32_t device = 0, string_table_2 = 0, stack = 0;
 
@@ -22067,7 +21755,7 @@ void SaveGameScreenReadPad(uint32_t screen, uint32_t screen_handle)
 		pad_offset = Screen_port(save_game_screen);
 		if ((int32_t)pad_offset < 0)
 		{
-			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
+			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 			{
 				MenuCancelSoundAsked = 1u;
 				list_2 = SaveGameScreen_list(save_game_screen);
@@ -22077,12 +21765,11 @@ void SaveGameScreenReadPad(uint32_t screen, uint32_t screen_handle)
 				g_esp = g_esp + 0x100u;
 				return;
 			}
-			zero = vcPad_pressed_back(vcPads(3)) == 0u;
 		}
 		else
 		{
 			pad_offset = pad_offset * 0x210u;
-			if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
+			if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 			{
 				MenuCancelSoundAsked = 1u;
 				list_2 = SaveGameScreen_list(save_game_screen);
@@ -22092,17 +21779,6 @@ void SaveGameScreenReadPad(uint32_t screen, uint32_t screen_handle)
 				g_esp = g_esp + 0x100u;
 				return;
 			}
-			zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-		}
-		if (zero == 0u)
-		{
-			MenuCancelSoundAsked = 1u;
-			list_2 = SaveGameScreen_list(save_game_screen);
-			SaveGameScreen_entering(save_game_screen) = 0u;
-			MenuListScreenClearChosen(list_2);
-			SaveGameScreenDevice = SaveGameScreen_device(save_game_screen);
-			g_esp = g_esp + 0x100u;
-			return;
 		}
 		if (SaveGameScreen_saved(save_game_screen) != 0u)
 		{
@@ -22136,54 +21812,46 @@ void SaveGameScreenReadPad(uint32_t screen, uint32_t screen_handle)
 	if (list != 0u)
 		GameObjectSendMessage(0x32CBu, save_game_screen_handle, list, 0u, 0u, 0u, &ignored, &ignored_2, &ignored_3);
 	pad_offset = Screen_port(save_game_screen);
-	if ((int32_t)pad_offset >= 0)
+	do
 	{
-		pad_offset = pad_offset * 0x210u;
-		L_0BE974 = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u;
-		if (!L_0BE974)
+		if (L_0BE974 || (int32_t)pad_offset < 0)
 		{
-			zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-			L_0BE96E = true;
-		}
-	}
-	if (!L_0BE974)
-	{
-		L_0BE974 = !L_0BE96E && (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u);
-		if (!L_0BE974)
-		{
-			if (!L_0BE96E)
-				zero = vcPad_pressed_start(vcPads(3)) == 0u;
-			L_0BE974 = zero == 0u;
-		}
-	}
-	if (L_0BE974)
-	{
-		if ((int32_t)game_count_2 <= 0)
-		{
-			MenuConfirmSoundAsked = 1u;
-			MenuListScreenClearChosen(SaveGameScreen_list(save_game_screen));
-			status = SavedGamesGetDeviceStatus(SaveGameScreen_device(save_game_screen));
-			if (status == 1u)
+			if (L_0BE974 || vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 			{
-				GameFrameSetAfterPresentCallback(SaveGameScreenNoMemoryUnitMessageAfterPresent_VA);
-				stack = Screen_port(save_game_screen);
-				text = LocalizedTextCopy(frame, 0x100u);
-				ScreenCreateTextObject(save_game_screen_handle, text, 0u, 0u, 0u, stack, &ignored, &ignored_3);
-				g_esp = g_esp + 0x100u;
-				return;
-			}
-			status = SavedGamesGetDeviceStatus(SaveGameScreen_device(save_game_screen));
-			if (status == 3u)
-			{
-				GameFrameSetAfterPresentCallback(SaveGameScreenNoRoomMessageAfterPresent_VA);
-				stack = Screen_port(save_game_screen);
-				text = LocalizedTextCopyBuffer(frame, 0x100u);
-				ScreenCreateTextObject(save_game_screen_handle, text, 0u, 0u, 0u, stack, &ignored, &ignored_3);
-				g_esp = g_esp + 0x100u;
-				return;
+				L_0BE974 = false;
+				if ((int32_t)game_count_2 <= 0)
+				{
+					MenuConfirmSoundAsked = 1u;
+					MenuListScreenClearChosen(SaveGameScreen_list(save_game_screen));
+					status = SavedGamesGetDeviceStatus(SaveGameScreen_device(save_game_screen));
+					if (status == 1u)
+					{
+						GameFrameSetAfterPresentCallback(SaveGameScreenNoMemoryUnitMessageAfterPresent_VA);
+						stack = Screen_port(save_game_screen);
+						text = LocalizedTextCopy(frame, 0x100u);
+						ScreenCreateTextObject(save_game_screen_handle, text, 0u, 0u, 0u, stack, &ignored, &ignored_3);
+						g_esp = g_esp + 0x100u;
+						return;
+					}
+					status = SavedGamesGetDeviceStatus(SaveGameScreen_device(save_game_screen));
+					if (status == 3u)
+					{
+						GameFrameSetAfterPresentCallback(SaveGameScreenNoRoomMessageAfterPresent_VA);
+						stack = Screen_port(save_game_screen);
+						text = LocalizedTextCopyBuffer(frame, 0x100u);
+						ScreenCreateTextObject(save_game_screen_handle, text, 0u, 0u, 0u, stack, &ignored, &ignored_3);
+						g_esp = g_esp + 0x100u;
+						return;
+					}
+				}
 			}
 		}
-	}
+		else
+		{
+			pad_offset = pad_offset * 0x210u;
+			L_0BE974 = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u;
+		}
+	} while (L_0BE974);
 	status = SavedGamesGetDeviceStatus(SaveGameScreen_device(save_game_screen));
 	if (status != 1u)
 	{
@@ -22236,103 +21904,91 @@ void SaveGameScreenReadPad(uint32_t screen, uint32_t screen_handle)
 			}
 		}
 		pad_offset = Screen_port(save_game_screen);
-		if ((int32_t)pad_offset >= 0)
+		do
 		{
-			pad_offset = pad_offset * 0x210u;
-			L_0BEB32 = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u;
-			if (!L_0BEB32)
+			if (L_0BEB32 || (int32_t)pad_offset < 0)
 			{
-				zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-				L_0BEB2C = true;
-			}
-		}
-		if (!L_0BEB32)
-		{
-			L_0BEB32 = !L_0BEB2C && (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u);
-			if (!L_0BEB32)
-			{
-				if (!L_0BEB2C)
-					zero = vcPad_pressed_start(vcPads(3)) == 0u;
-				L_0BEB32 = zero == 0u;
-			}
-		}
-		if (L_0BEB32)
-		{
-			MenuConfirmSoundAsked = 1u;
-			MenuListScreenGetChosen(SaveGameScreen_list(save_game_screen), &slot, &ignored_2);
-			SaveGameScreen_slot(save_game_screen) = slot;
-			MenuListScreenClearChosen(SaveGameScreen_list(save_game_screen));
-			slot = SaveGameScreen_slot(save_game_screen);
-			if ((int32_t)slot >= 0 && slot != (uint32_t)SaveGameScreen_new_save_entry(save_game_screen))
-			{
-				saved_game_slot = SavedGameGetEntry(SaveGameScreen_device(save_game_screen), slot);
-				if ((uint32_t)SavedGame_last_level(SavedGameSlot_record_VA(saved_game_slot)) == 0xFFFFFFFFu)
+				if (L_0BEB32 || vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 				{
-					GameFrameSetAfterPresentCallback(SavedGamesCheckDeviceAndContinue_VA);
-					stack = Screen_port(save_game_screen);
-					vcStringManagerGetText(string_table_2, 0x7F0u, &text, &ignored_2, &ignored_3);
-					ScreenCreateTextObject(save_game_screen_handle, text, 0u, 0u, 0u, stack, &ignored, &ignored_3);
-					g_esp = g_esp + 0x100u;
-					return;
-				}
-				stack = Screen_port(save_game_screen);
-				vcStringManagerGetText(string_table_2, 0x383u, &text, &ignored_2, &ignored_3);
-				ScreenCreateTextObject(save_game_screen_handle, text, 6u, 0u, 0u, stack, &answer, &ignored_3);
-				if (answer == 2u)
-				{
-					g_esp = g_esp + 0x100u;
-					return;
+					L_0BEB32 = false;
+					MenuConfirmSoundAsked = 1u;
+					MenuListScreenGetChosen(SaveGameScreen_list(save_game_screen), &slot, &ignored_2);
+					SaveGameScreen_slot(save_game_screen) = slot;
+					MenuListScreenClearChosen(SaveGameScreen_list(save_game_screen));
+					slot = SaveGameScreen_slot(save_game_screen);
+					if ((int32_t)slot >= 0 && slot != (uint32_t)SaveGameScreen_new_save_entry(save_game_screen))
+					{
+						saved_game_slot = SavedGameGetEntry(SaveGameScreen_device(save_game_screen), slot);
+						if ((uint32_t)SavedGame_last_level(SavedGameSlot_record_VA(saved_game_slot)) == 0xFFFFFFFFu)
+						{
+							GameFrameSetAfterPresentCallback(SavedGamesCheckDeviceAndContinue_VA);
+							stack = Screen_port(save_game_screen);
+							vcStringManagerGetText(string_table_2, 0x7F0u, &text, &ignored_2, &ignored_3);
+							ScreenCreateTextObject(save_game_screen_handle, text, 0u, 0u, 0u, stack, &ignored, &ignored_3);
+							g_esp = g_esp + 0x100u;
+							return;
+						}
+						stack = Screen_port(save_game_screen);
+						vcStringManagerGetText(string_table_2, 0x383u, &text, &ignored_2, &ignored_3);
+						ScreenCreateTextObject(save_game_screen_handle, text, 6u, 0u, 0u, stack, &answer, &ignored_3);
+						if (answer == 2u)
+						{
+							g_esp = g_esp + 0x100u;
+							return;
+						}
+					}
+					if (SaveGameScreen_text_entry(save_game_screen) != 0u)
+					{
+						SaveGameScreen_entering(save_game_screen) = 1u;
+						name_buffer = SavedGameGetNameBuffer();
+						ScreenWidgetSetText(SaveGameScreen_text_entry(save_game_screen), name_buffer);
+						g_esp = g_esp + 0x100u;
+						return;
+					}
 				}
 			}
-			if (SaveGameScreen_text_entry(save_game_screen) != 0u)
+			else
 			{
-				SaveGameScreen_entering(save_game_screen) = 1u;
-				name_buffer = SavedGameGetNameBuffer();
-				ScreenWidgetSetText(SaveGameScreen_text_entry(save_game_screen), name_buffer);
-				g_esp = g_esp + 0x100u;
-				return;
+				pad_offset = pad_offset * 0x210u;
+				L_0BEB32 = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u;
 			}
-		}
+		} while (L_0BEB32);
 	}
 	pad_offset = Screen_port(save_game_screen);
 	if ((int32_t)pad_offset < 0)
 	{
-		if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
+		if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 		{
 			MenuCancelSoundAsked = 1u;
 			SaveGameScreen_cancelled(save_game_screen) = 1u;
 			g_esp = g_esp + 0x100u;
 			return;
 		}
-		zero = vcPad_pressed_back(vcPads(3)) == 0u;
-	}
-	else
-	{
-		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
+		if (device == (uint32_t)SaveGameScreen_device(save_game_screen))
 		{
-			MenuCancelSoundAsked = 1u;
-			SaveGameScreen_cancelled(save_game_screen) = 1u;
+			SaveGameScreenDevice = SaveGameScreen_device(save_game_screen);
 			g_esp = g_esp + 0x100u;
 			return;
 		}
-		zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
+		SaveGameScreenSetDeviceLabel(save_game_screen, 1u);
+		MenuListScreenSetSelectedUnchecked(SaveGameScreen_list(save_game_screen), 0u, &ignored, &ignored_4, &ignored_5);
+		SaveGameScreenDevice = SaveGameScreen_device(save_game_screen);
+		g_esp = g_esp + 0x100u;
+		return;
 	}
-	if (zero == 0u)
+	pad_offset = pad_offset * 0x210u;
+	if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 	{
 		MenuCancelSoundAsked = 1u;
 		SaveGameScreen_cancelled(save_game_screen) = 1u;
 		g_esp = g_esp + 0x100u;
 		return;
 	}
-	if (device == (uint32_t)SaveGameScreen_device(save_game_screen))
+	if (device != (uint32_t)SaveGameScreen_device(save_game_screen))
 	{
-		SaveGameScreenDevice = SaveGameScreen_device(save_game_screen);
-		g_esp = g_esp + 0x100u;
-		return;
+		SaveGameScreenSetDeviceLabel(save_game_screen, 1u);
+		MenuListScreenSetSelectedUnchecked(SaveGameScreen_list(save_game_screen), 0u, &ignored, &ignored_4, &ignored_5);
 	}
-	SaveGameScreenSetDeviceLabel(save_game_screen, 1u);
-	MenuListScreenSetSelectedUnchecked(SaveGameScreen_list(save_game_screen), 0u, &ignored, &ignored_4, &ignored_5);
 	SaveGameScreenDevice = SaveGameScreen_device(save_game_screen);
 	g_esp = g_esp + 0x100u;
 }
@@ -23203,7 +22859,6 @@ void MenuListScreenDraw(uint32_t list, uint32_t list_handle)
    MenuCursorSoundAsked. */
 void MenuListScreenReadPad(uint32_t screen, uint32_t screen_handle, uint32_t time)
 {
-	uint32_t zero = 0;
 	uint32_t count = 0, down = 0, ebp = 0, first_shown = 0, first_shown_2 = 0, ignored = 0, ignored_2 = 0, menu_list_screen_handle = 0, menu_list_screen_paused_ticks = 0, now = 0, pad0_left_y_pressed = 0, pad1_left_y_pressed = 0, pad2_left_y_pressed = 0, pad3_left_y_pressed = 0, pad_offset = 0, pad_offset_2 = 0, paused = 0, rows = 0, selected = 0, up = 0, vc_pad_offset = 0;
 	uint32_t selected_2 = 0, stack = 0, stack_C = 0;
 	uint32_t t1 = 0;
@@ -23296,41 +22951,21 @@ void MenuListScreenReadPad(uint32_t screen, uint32_t screen_handle, uint32_t tim
 	pad_offset_2 = Screen_port(screen);
 	if ((int32_t)pad_offset_2 < (int32_t)ebp)
 	{
-		if (vcPad_pressed_a(vcPads(0)) != ebp || vcPad_pressed_start(vcPads(0)) != ebp || vcPad_pressed_a(vcPads(1)) != ebp || vcPad_pressed_start(vcPads(1)) != ebp || vcPad_pressed_a(vcPads(2)) != ebp || vcPad_pressed_start(vcPads(2)) != ebp || vcPad_pressed_a(vcPads(3)) != ebp)
+		if (vcPad_pressed_a(vcPads(0)) != ebp || vcPad_pressed_start(vcPads(0)) != ebp || vcPad_pressed_a(vcPads(1)) != ebp || vcPad_pressed_start(vcPads(1)) != ebp || vcPad_pressed_a(vcPads(2)) != ebp || vcPad_pressed_start(vcPads(2)) != ebp || vcPad_pressed_a(vcPads(3)) != ebp || vcPad_pressed_start(vcPads(3)) != ebp)
 		{
 			if ((uint32_t)MenuListScreen_chosen(screen) == 0xFFFFFFFFu)
 				MenuListScreen_chosen(screen) = MenuListScreen_selected(screen);
 			MenuConfirmSoundAsked = 1u;
-		}
-		else
-		{
-			zero = vcPad_pressed_start(vcPads(3)) - ebp == 0u;
-			if (zero == 0u)
-			{
-				if ((uint32_t)MenuListScreen_chosen(screen) == 0xFFFFFFFFu)
-					MenuListScreen_chosen(screen) = MenuListScreen_selected(screen);
-				MenuConfirmSoundAsked = 1u;
-			}
 		}
 	}
 	else
 	{
 		pad_offset_2 = pad_offset_2 * 0x210u;
-		if (MEM32(pad_offset_2 + vcPad_pressed_a_VA(vcPads_VA)) != ebp)
+		if (MEM32(pad_offset_2 + vcPad_pressed_a_VA(vcPads_VA)) != ebp || MEM32(pad_offset_2 + vcPad_pressed_start_VA(vcPads_VA)) != ebp)
 		{
 			if ((uint32_t)MenuListScreen_chosen(screen) == 0xFFFFFFFFu)
 				MenuListScreen_chosen(screen) = MenuListScreen_selected(screen);
 			MenuConfirmSoundAsked = 1u;
-		}
-		else
-		{
-			zero = MEM32(pad_offset_2 + vcPad_pressed_start_VA(vcPads_VA)) - ebp == 0u;
-			if (zero == 0u)
-			{
-				if ((uint32_t)MenuListScreen_chosen(screen) == 0xFFFFFFFFu)
-					MenuListScreen_chosen(screen) = MenuListScreen_selected(screen);
-				MenuConfirmSoundAsked = 1u;
-			}
 		}
 	}
 	if ((int32_t)ebp < MenuListScreen_count(screen) && MenuListScreen_step_time(screen) < now)
@@ -24013,8 +23648,7 @@ void TextEntryScreenDraw(uint32_t screen_handle, uint32_t screen)
    with ScreenElementSendDeselect and ScreenElementSendSelect. */
 uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 {
-	bool L_0C1710 = false, L_0C1716 = false, L_0C1918 = false;
-	uint32_t zero = 0, carry = 0;
+	bool L_0C1716 = false, L_0C1918 = false;
 	uint8_t text_char = 0, text_char_2 = 0, text_char_3 = 0;
 	uint32_t copy_from = 0, copy_from_2 = 0, copy_to = 0, cursor_column = 0, cursor_column_2 = 0, cursor_row = 0, cursor_row_2 = 0, cursor_row_3 = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, frame_time = 0, ignored = 0, ignored_3 = 0, key = 0, left_word = 0, length = 0, length_2 = 0, length_3 = 0, length_4 = 0, now = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_y_pressed = 0, pad2_left_x_pressed = 0, pad2_left_y_pressed = 0, pad3_left_x_pressed = 0, pad3_left_y_pressed = 0, pad_offset = 0, paused = 0, port = 0, port_2 = 0, shown_length = 0, stick_x_moved = 0, string_table = 0, text = 0, text_2 = 0, text_3 = 0, text_4 = 0, text_after_first = 0, text_after_first_2 = 0, text_after_first_3 = 0, text_entry_screen_handle = 0, text_entry_screen_paused_frames = 0, text_entry_screen_paused_frames_2 = 0, text_index = 0, text_scan = 0, vc_pad_offset = 0;
 	uint32_t number = 0, label = 0, handle_2 = 0;
@@ -24288,234 +23922,223 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			MenuCursorSoundAsked = 1u;
 	}
 	pad_offset = Screen_port(screen);
-	if ((int32_t)pad_offset >= 0)
+	do
 	{
-		pad_offset = pad_offset * 0x210u;
-		L_0C1716 = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u;
-		if (!L_0C1716)
+		if (L_0C1716 || (int32_t)pad_offset < 0)
 		{
-			zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-			L_0C1710 = true;
-		}
-	}
-	if (!L_0C1716)
-	{
-		L_0C1716 = !L_0C1710 && (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u);
-		if (!L_0C1716)
-		{
-			if (!L_0C1710)
-				zero = vcPad_pressed_start(vcPads(3)) == 0u;
-			L_0C1716 = zero == 0u;
-		}
-	}
-	if (L_0C1716)
-	{
-		ebx = 1u;
-		MenuConfirmSoundAsked = 1u;
-		cursor_row_3 = TextEntryScreen_cursor_row(screen);
-		if (cursor_row_3 != 4u)
-			L_0C1918 = true;
-		else if ((uint32_t)TextEntryScreen_cursor_column(screen) != 9u)
-		{
-			L_0C1918 = cursor_row_3 != 4u;
-			if (!L_0C1918)
+			if (L_0C1716 || vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 			{
-				if ((uint32_t)TextEntryScreen_cursor_column(screen) != 8u)
+				L_0C1716 = false;
+				ebx = 1u;
+				MenuConfirmSoundAsked = 1u;
+				cursor_row_3 = TextEntryScreen_cursor_row(screen);
+				if (cursor_row_3 != 4u)
+					L_0C1918 = true;
+				else if ((uint32_t)TextEntryScreen_cursor_column(screen) != 9u)
 				{
 					L_0C1918 = cursor_row_3 != 4u;
 					if (!L_0C1918)
 					{
-						if ((uint32_t)TextEntryScreen_cursor_column(screen) != 3u)
+						if ((uint32_t)TextEntryScreen_cursor_column(screen) != 8u)
 						{
 							L_0C1918 = cursor_row_3 != 4u;
 							if (!L_0C1918)
 							{
-								if ((uint32_t)TextEntryScreen_cursor_column(screen) != cursor_row_3)
+								if ((uint32_t)TextEntryScreen_cursor_column(screen) != 3u)
 								{
-									L_0C1918 = cursor_row_3 != 4u || (uint32_t)TextEntryScreen_cursor_column(screen) != 6u;
+									L_0C1918 = cursor_row_3 != 4u;
 									if (!L_0C1918)
 									{
-										text_index = TextEntryScreen_length(screen);
-										L_0C1918 = text_index >= 0xCu;
-										if (!L_0C1918)
+										if ((uint32_t)TextEntryScreen_cursor_column(screen) != cursor_row_3)
+										{
+											L_0C1918 = cursor_row_3 != 4u || (uint32_t)TextEntryScreen_cursor_column(screen) != 6u;
+											if (!L_0C1918)
+											{
+												text_index = TextEntryScreen_length(screen);
+												L_0C1918 = text_index >= 0xCu;
+												if (!L_0C1918)
+												{
+													text_4 = screen + 0x14Cu;
+													text_scan = text_4;
+													MEM16(frame) = 0x20u;
+													text_after_first_3 = text_scan + 1u;
+													do
+													{
+														text_char_3 = MEM8(text_scan);
+														text_scan++;
+													} while (text_char_3 != 0u);
+													if (text_index != text_scan - text_after_first_3)
+													{
+														text_scan = text_4;
+														text_after_first_3 = text_scan + 1u;
+														do
+														{
+															text_char_3 = MEM8(text_scan);
+															text_scan++;
+														} while (text_char_3 != 0u);
+														if (text_index < text_scan - text_after_first_3)
+														{
+															MEM8(TextEntryScreen_text_VA(screen) + (int32_t)text_index) = 0x20u;
+															TextEntryScreen_length(screen)++;
+														}
+													}
+													else
+													{
+														copy_to = text_index + screen + 0x14Cu;
+														copy_from_2 = frame;
+														TextEntryScreen_length(screen) = text_index + 1u;
+														do
+														{
+															text_char = MEM8(copy_from_2);
+															MEM8(copy_to) = text_char;
+															copy_to++;
+															copy_from_2++;
+														} while (text_char != 0u);
+													}
+													TextLabelElementSetString(TextEntryScreen_label(screen), text_4, ebx);
+													label = TextEntryScreen_label(screen);
+													ScreenElementRefreshTextLength(label, 0u);
+												}
+											}
+										}
+										else
 										{
 											text_4 = screen + 0x14Cu;
 											text_scan = text_4;
-											MEM16(frame) = 0x20u;
 											text_after_first_3 = text_scan + 1u;
 											do
 											{
 												text_char_3 = MEM8(text_scan);
 												text_scan++;
 											} while (text_char_3 != 0u);
-											if (text_index != text_scan - text_after_first_3)
+											length_4 = TextEntryScreen_length(screen);
+											if (length_4 < text_scan - text_after_first_3)
 											{
 												text_scan = text_4;
-												text_after_first_3 = text_scan + 1u;
+												length_4++;
+												TextEntryScreen_length(screen) = length_4;
+												text_after_first = text_scan + 1u;
 												do
 												{
-													text_char_3 = MEM8(text_scan);
+													text_char_2 = MEM8(text_scan);
 													text_scan++;
-												} while (text_char_3 != 0u);
-												if (text_index < text_scan - text_after_first_3)
+												} while (text_char_2 != 0u);
+												if (text_scan - text_after_first <= length_4)
 												{
-													MEM8(TextEntryScreen_text_VA(screen) + (int32_t)text_index) = 0x20u;
-													TextEntryScreen_length(screen)++;
+													text_scan = text_4;
+													text_after_first_3 = text_scan + 1u;
+													do
+													{
+														text_char_3 = MEM8(text_scan);
+														text_scan++;
+													} while (text_char_3 != 0u);
+													TextEntryScreen_length(screen) = text_scan - text_after_first_3;
 												}
+												else
+													TextEntryScreen_length(screen) = length_4;
 											}
-											else
-											{
-												copy_to = text_index + screen + 0x14Cu;
-												copy_from_2 = frame;
-												TextEntryScreen_length(screen) = text_index + 1u;
-												do
-												{
-													text_char = MEM8(copy_from_2);
-													MEM8(copy_to) = text_char;
-													copy_to++;
-													copy_from_2++;
-												} while (text_char != 0u);
-											}
-											TextLabelElementSetString(TextEntryScreen_label(screen), text_4, ebx);
-											label = TextEntryScreen_label(screen);
-											ScreenElementRefreshTextLength(label, 0u);
 										}
 									}
 								}
 								else
 								{
-									text_4 = screen + 0x14Cu;
-									text_scan = text_4;
-									text_after_first_3 = text_scan + 1u;
-									do
+									length_2 = TextEntryScreen_length(screen);
+									if (length_2 != 0u)
 									{
-										text_char_3 = MEM8(text_scan);
-										text_scan++;
-									} while (text_char_3 != 0u);
-									length_4 = TextEntryScreen_length(screen);
-									if (length_4 < text_scan - text_after_first_3)
-									{
-										text_scan = text_4;
-										length_4++;
-										TextEntryScreen_length(screen) = length_4;
-										text_after_first = text_scan + 1u;
-										do
-										{
-											text_char_2 = MEM8(text_scan);
-											text_scan++;
-										} while (text_char_2 != 0u);
-										if (text_scan - text_after_first <= length_4)
-										{
-											text_scan = text_4;
-											text_after_first_3 = text_scan + 1u;
-											do
-											{
-												text_char_3 = MEM8(text_scan);
-												text_scan++;
-											} while (text_char_3 != 0u);
-											TextEntryScreen_length(screen) = text_scan - text_after_first_3;
-										}
-										else
-											TextEntryScreen_length(screen) = length_4;
+										length_2--;
+										TextEntryScreen_length(screen) = length_2;
+										TextEntryScreen_length(screen) = (0u - (length_2 > 0u)) & length_2;
 									}
 								}
 							}
 						}
 						else
 						{
-							length_2 = TextEntryScreen_length(screen);
-							if (length_2 != 0u)
+							length_4 = TextEntryScreen_length(screen);
+							if (length_4 != 0u)
 							{
-								length_2--;
-								carry = length_2 > 0u;
-								TextEntryScreen_length(screen) = length_2;
-								TextEntryScreen_length(screen) = (0u - carry) & length_2;
+								text_2 = screen + 0x14Cu;
+								text_scan = text_2;
+								text_after_first_2 = text_scan + 1u;
+								do
+								{
+									text_char_2 = MEM8(text_scan);
+									text_scan++;
+								} while (text_char_2 != 0u);
+								MEM8(TextEntryScreen_text_VA(screen) + (int32_t)(length_4 - 1)) = (uint8_t)((length_4 == text_scan - text_after_first_2) - 1u) & 0x20u;
+								TextLabelElementSetString(TextEntryScreen_label(screen), text_2, ebx);
+								shown_length = ScreenElementRefreshTextLength(TextEntryScreen_label(screen), 0u);
+								length = TextEntryScreen_length(screen) - 1u;
+								TextEntryScreen_length(screen) = length;
+								TextEntryScreen_length(screen) = (shown_length - shown_length - (length > 0u)) & length;
 							}
 						}
 					}
 				}
 				else
+					TextEntryScreen_confirmed(screen) = ebx;
+				if (L_0C1918)
 				{
-					length_4 = TextEntryScreen_length(screen);
-					if (length_4 != 0u)
+					L_0C1918 = false;
+					length_3 = TextEntryScreen_length(screen);
+					if (length_3 < 0xCu)
 					{
-						text_2 = screen + 0x14Cu;
-						text_scan = text_2;
-						text_after_first_2 = text_scan + 1u;
+						text = screen + 0x14Cu;
+						text_scan = text;
+						text_after_first = text_scan + 1u;
 						do
 						{
 							text_char_2 = MEM8(text_scan);
 							text_scan++;
 						} while (text_char_2 != 0u);
-						zero = length_4 - (text_scan - text_after_first_2) == 0u;
-						MEM8(TextEntryScreen_text_VA(screen) + (int32_t)(length_4 - 1)) = (uint8_t)(zero - 1u) & 0x20u;
-						TextLabelElementSetString(TextEntryScreen_label(screen), text_2, ebx);
-						shown_length = ScreenElementRefreshTextLength(TextEntryScreen_label(screen), 0u);
-						length = TextEntryScreen_length(screen) - 1u;
-						length_4 = length;
-						carry = length_4 > 0u;
-						TextEntryScreen_length(screen) = length;
-						TextEntryScreen_length(screen) = (shown_length - shown_length - carry) & length_4;
+						if (length_3 != text_scan - text_after_first)
+						{
+							text_scan = text;
+							text_after_first = text_scan + 1u;
+							do
+							{
+								text_char_2 = MEM8(text_scan);
+								text_scan++;
+							} while (text_char_2 != 0u);
+							if (length_3 < text_scan - text_after_first)
+							{
+								number = TextEntryKeyTexts(TextEntryScreen_cursor_column(screen) + cursor_row_3 * 5u * 2u);
+								string_table = StringTableGet();
+								vcStringManagerGetText(string_table, number, &text_3, &ignored, &ignored_3);
+								MEM8(TextEntryScreen_text_VA(screen) + (int32_t)((uint32_t)TextEntryScreen_length(screen))) = MEM8(text_3);
+								TextEntryScreen_length(screen)++;
+							}
+						}
+						else
+						{
+							number = TextEntryKeyTexts(TextEntryScreen_cursor_column(screen) + cursor_row_3 * 5u * 2u);
+							string_table = StringTableGet();
+							vcStringManagerGetText(string_table, number, &copy_from, &ignored, &ignored_3);
+							length_4 = TextEntryScreen_length(screen);
+							copy_to = length_4 + screen + 0x14Cu;
+							TextEntryScreen_length(screen) = length_4 + 1u;
+							do
+							{
+								text_char_3 = MEM8(copy_from);
+								MEM8(copy_to) = text_char_3;
+								copy_to++;
+								copy_from++;
+							} while (text_char_3 != 0u);
+						}
+						TextLabelElementSetString(TextEntryScreen_label(screen), text, 1u);
+						label = TextEntryScreen_label(screen);
+						ScreenElementRefreshTextLength(label, 0u);
 					}
 				}
+				TextEntryScreen_edit_time(screen) = time;
 			}
 		}
 		else
-			TextEntryScreen_confirmed(screen) = ebx;
-		if (L_0C1918)
 		{
-			length_3 = TextEntryScreen_length(screen);
-			if (length_3 < 0xCu)
-			{
-				text = screen + 0x14Cu;
-				text_scan = text;
-				text_after_first = text_scan + 1u;
-				do
-				{
-					text_char_2 = MEM8(text_scan);
-					text_scan++;
-				} while (text_char_2 != 0u);
-				if (length_3 != text_scan - text_after_first)
-				{
-					text_scan = text;
-					text_after_first = text_scan + 1u;
-					do
-					{
-						text_char_2 = MEM8(text_scan);
-						text_scan++;
-					} while (text_char_2 != 0u);
-					if (length_3 < text_scan - text_after_first)
-					{
-						number = TextEntryKeyTexts(TextEntryScreen_cursor_column(screen) + cursor_row_3 * 5u * 2u);
-						string_table = StringTableGet();
-						vcStringManagerGetText(string_table, number, &text_3, &ignored, &ignored_3);
-						MEM8(TextEntryScreen_text_VA(screen) + (int32_t)((uint32_t)TextEntryScreen_length(screen))) = MEM8(text_3);
-						TextEntryScreen_length(screen)++;
-					}
-				}
-				else
-				{
-					number = TextEntryKeyTexts(TextEntryScreen_cursor_column(screen) + cursor_row_3 * 5u * 2u);
-					string_table = StringTableGet();
-					vcStringManagerGetText(string_table, number, &copy_from, &ignored, &ignored_3);
-					length_4 = TextEntryScreen_length(screen);
-					copy_to = length_4 + screen + 0x14Cu;
-					TextEntryScreen_length(screen) = length_4 + 1u;
-					do
-					{
-						text_char_3 = MEM8(copy_from);
-						MEM8(copy_to) = text_char_3;
-						copy_to++;
-						copy_from++;
-					} while (text_char_3 != 0u);
-				}
-				TextLabelElementSetString(TextEntryScreen_label(screen), text, 1u);
-				label = TextEntryScreen_label(screen);
-				ScreenElementRefreshTextLength(label, 0u);
-			}
+			pad_offset = pad_offset * 0x210u;
+			L_0C1716 = MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u;
 		}
-		TextEntryScreen_edit_time(screen) = time;
-	}
+	} while (L_0C1716);
 	port_2 = Screen_port(screen);
 	if ((int32_t)port_2 < 0)
 	{
@@ -24533,15 +24156,12 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 					text_char_2 = MEM8(text_scan);
 					text_scan++;
 				} while (text_char_2 != 0u);
-				zero = length_4 - (text_scan - text_after_first_2) == 0u;
-				MEM8(TextEntryScreen_text_VA(screen) + (int32_t)(length_4 - 1)) = (uint8_t)(zero - 1u) & 0x20u;
+				MEM8(TextEntryScreen_text_VA(screen) + (int32_t)(length_4 - 1)) = (uint8_t)((length_4 == text_scan - text_after_first_2) - 1u) & 0x20u;
 				TextLabelElementSetString(TextEntryScreen_label(screen), text_2, 1u);
 				ScreenElementRefreshTextLength(TextEntryScreen_label(screen), 0u);
 				length = TextEntryScreen_length(screen) - 1u;
-				length_4 = length;
-				carry = length_4 > 0u;
 				TextEntryScreen_length(screen) = length;
-				TextEntryScreen_length(screen) = (0u - carry) & length_4;
+				TextEntryScreen_length(screen) = (0u - (length > 0u)) & length;
 			}
 		}
 		else
@@ -24561,15 +24181,12 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 						text_char_2 = MEM8(text_scan);
 						text_scan++;
 					} while (text_char_2 != 0u);
-					zero = length_4 - (text_scan - text_after_first_2) == 0u;
-					MEM8(TextEntryScreen_text_VA(screen) + (int32_t)(length_4 - 1)) = (uint8_t)(zero - 1u) & 0x20u;
+					MEM8(TextEntryScreen_text_VA(screen) + (int32_t)(length_4 - 1)) = (uint8_t)((length_4 == text_scan - text_after_first_2) - 1u) & 0x20u;
 					TextLabelElementSetString(TextEntryScreen_label(screen), text_2, 1u);
 					ScreenElementRefreshTextLength(TextEntryScreen_label(screen), 0u);
 					length = TextEntryScreen_length(screen) - 1u;
-					length_4 = length;
-					carry = length_4 > 0u;
 					TextEntryScreen_length(screen) = length;
-					TextEntryScreen_length(screen) = (0u - carry) & length_4;
+					TextEntryScreen_length(screen) = (0u - (length > 0u)) & length;
 				}
 			}
 		}
@@ -24591,15 +24208,12 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 					text_char_2 = MEM8(text_scan);
 					text_scan++;
 				} while (text_char_2 != 0u);
-				zero = length_4 - (text_scan - text_after_first_2) == 0u;
-				MEM8(TextEntryScreen_text_VA(screen) + (int32_t)(length_4 - 1)) = (uint8_t)(zero - 1u) & 0x20u;
+				MEM8(TextEntryScreen_text_VA(screen) + (int32_t)(length_4 - 1)) = (uint8_t)((length_4 == text_scan - text_after_first_2) - 1u) & 0x20u;
 				TextLabelElementSetString(TextEntryScreen_label(screen), text_2, 1u);
 				ScreenElementRefreshTextLength(TextEntryScreen_label(screen), 0u);
 				length = TextEntryScreen_length(screen) - 1u;
-				length_4 = length;
-				carry = length_4 > 0u;
 				TextEntryScreen_length(screen) = length;
-				TextEntryScreen_length(screen) = (0u - carry) & length_4;
+				TextEntryScreen_length(screen) = (0u - (length > 0u)) & length;
 			}
 		}
 	}
@@ -25336,10 +24950,10 @@ void LevelPictureScreenSetTitleShown(uint32_t object_handle, uint32_t visible)
    take it from their x positions to place their elements beside the picture. */
 double LevelPictureGetWidth(void)
 {
-	double f0 = 0;
+	double picture_width = 0;
 
-	f0 = (double)vcSprite_width(LevelPictureScreenGUIMissionScreens15Sprite_VA);
-	return f0;
+	picture_width = (double)vcSprite_width(LevelPictureScreenGUIMissionScreens15Sprite_VA);
+	return picture_width;
 }
 
 /* Sets the game object's indexed value 2 at +0x13C to 1 when PadCountOpenPorts reports at least two open
@@ -25637,7 +25251,6 @@ void StoryModeMenuScreenDraw(uint32_t screen, uint32_t screen_handle)
    menu's confirmed flag at 0x140 and MenuConfirmSoundAsked. */
 void ListMenuScreenReadPad(uint32_t screen_handle, uint32_t screen)
 {
-	uint32_t zero = 0;
 	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, pad_offset = 0;
 
 	DoNothing();
@@ -25645,32 +25258,18 @@ void ListMenuScreenReadPad(uint32_t screen_handle, uint32_t screen)
 	if (list != 0u)
 		GameObjectSendMessage(0x32CBu, screen_handle, list, 0u, 0u, 0u, &ignored, &ignored_2, &ignored_3);
 	pad_offset = Screen_port(screen);
-	if ((int32_t)pad_offset >= 0)
+	if ((int32_t)pad_offset < 0)
 	{
-		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
-		{
-			ListMenuScreen_accepted(screen) = 1u;
-			MenuConfirmSoundAsked = 1u;
-			return;
-		}
-		zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-		if (zero == 0u)
+		if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 		{
 			ListMenuScreen_accepted(screen) = 1u;
 			MenuConfirmSoundAsked = 1u;
 		}
-		return;
-	}
-	if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
-	{
-		ListMenuScreen_accepted(screen) = 1u;
-		MenuConfirmSoundAsked = 1u;
 	}
 	else
 	{
-		zero = vcPad_pressed_start(vcPads(3)) == 0u;
-		if (zero == 0u)
+		pad_offset = pad_offset * 0x210u;
+		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
 		{
 			ListMenuScreen_accepted(screen) = 1u;
 			MenuConfirmSoundAsked = 1u;
@@ -26648,8 +26247,7 @@ void PauseScreenMenuNavigate(uint32_t screen, uint32_t screen_handle)
    ScreenCreateTextObject, or setting a flag on the level from LevelGetCurrent/LevelGet). */
 void PauseScreenReadPad(uint32_t screen, uint32_t handle)
 {
-	bool L_0C4860 = false, L_0C4866 = false;
-	uint32_t zero = 0;
+	bool L_0C4866 = false;
 	uint32_t answer = 0, cancelled = 0, closed = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level = 0, list_chosen = 0, pad_offset = 0, pad_offset_2 = 0, page = 0, page_screen = 0, pause_screen = 0, player_handle = 0, string_table = 0, text = 0;
 
 	pause_screen = screen;
@@ -26690,41 +26288,15 @@ void PauseScreenReadPad(uint32_t screen, uint32_t handle)
 	{
 	case 1:
 		pad_offset = Screen_port(pause_screen);
-		if ((int32_t)pad_offset >= 0)
+		if ((int32_t)pad_offset < 0)
 		{
-			pad_offset = pad_offset * 0x210u;
-			if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
-			{
+			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 				MenuCancelSoundAsked = 1u;
-				closed = SettingsScreenIsClosed(PauseScreen_page_screen(pause_screen));
-				if (closed == 0u)
-				{
-					cancelled = ControlSetupScreenIsCancelled(PauseScreen_page_screen(pause_screen));
-					if (cancelled == 0u)
-						return;
-				}
-				PauseScreenSetMenu(pause_screen, handle_2, 5u);
-				return;
-			}
-			zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-			if (zero == 0u)
-				MenuCancelSoundAsked = 1u;
-			closed = SettingsScreenIsClosed(PauseScreen_page_screen(pause_screen));
-			if (closed == 0u)
-			{
-				cancelled = ControlSetupScreenIsCancelled(PauseScreen_page_screen(pause_screen));
-				if (cancelled == 0u)
-					return;
-			}
-			PauseScreenSetMenu(pause_screen, handle_2, 5u);
-			return;
 		}
-		if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
-			MenuCancelSoundAsked = 1u;
 		else
 		{
-			zero = vcPad_pressed_back(vcPads(3)) == 0u;
-			if (zero == 0u)
+			pad_offset = pad_offset * 0x210u;
+			if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 			{
 				MenuCancelSoundAsked = 1u;
 				closed = SettingsScreenIsClosed(PauseScreen_page_screen(pause_screen));
@@ -26751,31 +26323,21 @@ void PauseScreenReadPad(uint32_t screen, uint32_t handle)
 		pad_offset = Screen_port(pause_screen);
 		if ((int32_t)pad_offset < 0)
 		{
-			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
+			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 			{
 				PauseScreenSetMenu(pause_screen, handle_2, 5u);
 				MenuCancelSoundAsked = 1u;
 				return;
 			}
-			zero = vcPad_pressed_back(vcPads(3)) == 0u;
-			if (zero)
-				return;
-			PauseScreenSetMenu(pause_screen, handle_2, 5u);
-			MenuCancelSoundAsked = 1u;
 			return;
 		}
 		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
+		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 		{
 			PauseScreenSetMenu(pause_screen, handle_2, 5u);
 			MenuCancelSoundAsked = 1u;
 			return;
 		}
-		zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-		if (zero)
-			return;
-		PauseScreenSetMenu(pause_screen, handle_2, 5u);
-		MenuCancelSoundAsked = 1u;
 		return;
 	case 3:
 		MissionLogReadPad();
@@ -26787,26 +26349,17 @@ void PauseScreenReadPad(uint32_t screen, uint32_t handle)
 		pad_offset = Screen_port(pause_screen);
 		if ((int32_t)pad_offset < 0)
 		{
-			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
+			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 			{
 				MenuConfirmSoundAsked = 1u;
 				ScreenClose(handle_2, &ignored_2, &ignored_3);
 				return;
 			}
-			zero = vcPad_pressed_start(vcPads(3)) == 0u;
+			PauseScreenMenuNavigate(pause_screen, handle_2);
+			return;
 		}
-		else
-		{
-			pad_offset = pad_offset * 0x210u;
-			if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
-			{
-				MenuConfirmSoundAsked = 1u;
-				ScreenClose(handle_2, &ignored_2, &ignored_3);
-				return;
-			}
-			zero = MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-		}
-		if (zero == 0u)
+		pad_offset = pad_offset * 0x210u;
+		if (MEM32(pad_offset + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
 		{
 			MenuConfirmSoundAsked = 1u;
 			ScreenClose(handle_2, &ignored_2, &ignored_3);
@@ -26821,24 +26374,19 @@ void PauseScreenReadPad(uint32_t screen, uint32_t handle)
 		if ((int32_t)pad_offset_2 >= 0)
 		{
 			pad_offset_2 = pad_offset_2 * 0x210u;
-			L_0C4866 = MEM32(pad_offset_2 + vcPad_pressed_a_VA(vcPads_VA)) != 0u;
-			if (!L_0C4866)
+			if (MEM32(pad_offset_2 + vcPad_pressed_a_VA(vcPads_VA)) == 0u && MEM32(pad_offset_2 + vcPad_pressed_start_VA(vcPads_VA)) == 0u)
 			{
-				zero = MEM32(pad_offset_2 + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-				L_0C4860 = true;
+				PauseScreenMenuNavigate(pause_screen, handle_2);
+				return;
 			}
+			L_0C4866 = true;
 		}
 		if (!L_0C4866)
 		{
-			if (L_0C4860 || (vcPad_pressed_a(vcPads(0)) == 0u && vcPad_pressed_start(vcPads(0)) == 0u && vcPad_pressed_a(vcPads(1)) == 0u && vcPad_pressed_start(vcPads(1)) == 0u && vcPad_pressed_a(vcPads(2)) == 0u && vcPad_pressed_start(vcPads(2)) == 0u && vcPad_pressed_a(vcPads(3)) == 0u))
+			if (vcPad_pressed_a(vcPads(0)) == 0u && vcPad_pressed_start(vcPads(0)) == 0u && vcPad_pressed_a(vcPads(1)) == 0u && vcPad_pressed_start(vcPads(1)) == 0u && vcPad_pressed_a(vcPads(2)) == 0u && vcPad_pressed_start(vcPads(2)) == 0u && vcPad_pressed_a(vcPads(3)) == 0u && vcPad_pressed_start(vcPads(3)) == 0u)
 			{
-				if (!L_0C4860)
-					zero = vcPad_pressed_start(vcPads(3)) == 0u;
-				if (zero)
-				{
-					PauseScreenMenuNavigate(pause_screen, handle_2);
-					return;
-				}
+				PauseScreenMenuNavigate(pause_screen, handle_2);
+				return;
 			}
 		}
 		if (list_chosen > 3u)
@@ -27016,15 +26564,15 @@ void PauseScreen_Register(uint32_t family)
 uint32_t SniperScreenAdvanceScanLine(uint32_t eax, uint32_t screen)
 {
 	uint32_t sniper_screen = 0;
-	double f0 = 0, t1 = 0;
+	double f0 = 0, scan_line = 0, t1 = 0;
 
 	sniper_screen = screen;
-	f0 = (double)SniperScreen_scan_line(sniper_screen);
+	scan_line = (double)SniperScreen_scan_line(sniper_screen);
 	if ((uint32_t)PlayerCount == 1u)
-		f0 = x87_round(f0 + 4.0);
+		scan_line = x87_round(scan_line + 4.0);
 	else
-		f0 = x87_round(f0 + 2.0);
-	SniperScreen_scan_line(sniper_screen) = (float)f0;
+		scan_line = x87_round(scan_line + 2.0);
+	SniperScreen_scan_line(sniper_screen) = (float)scan_line;
 	f0 = (double)(int32_t)Screen_rect(sniper_screen)[3];
 	t1 = (double)SniperScreen_scan_line(sniper_screen);
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
@@ -27608,7 +27156,6 @@ void OptionsScreenDraw(uint32_t screen, uint32_t screen_handle)
    MenuCancelSoundAsked or MenuConfirmSoundAsked accordingly. */
 void OptionsScreenReadPad(uint32_t screen, uint32_t screen_handle)
 {
-	uint32_t zero = 0;
 	uint32_t back_pressed = 0, cancelled = 0, closed = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, options_screen = 0, options_screen_selection = 0, pad_offset = 0, pad_offset_2 = 0, page = 0, page_screen = 0, vc_pad_offset = 0;
 
 	options_screen = screen;
@@ -27644,23 +27191,19 @@ void OptionsScreenReadPad(uint32_t screen, uint32_t screen_handle)
 				return;
 			}
 			back_pressed = vcPad_pressed_back(vcPads(3));
-			zero = back_pressed == 0u;
-		}
-		else
-		{
-			pad_offset = pad_offset * 0x210u;
-			if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
-			{
-				OptionsScreenSetPage(options_screen, screen_handle, 5u);
-				MenuCancelSoundAsked = 1u;
+			if (back_pressed == 0u)
 				return;
-			}
-			zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-		}
-		if (zero)
+			OptionsScreenSetPage(options_screen, screen_handle, 5u);
+			MenuCancelSoundAsked = 1u;
 			return;
-		OptionsScreenSetPage(options_screen, screen_handle, 5u);
-		MenuCancelSoundAsked = 1u;
+		}
+		pad_offset = pad_offset * 0x210u;
+		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
+		{
+			OptionsScreenSetPage(options_screen, screen_handle, 5u);
+			MenuCancelSoundAsked = 1u;
+			return;
+		}
 		return;
 	case 3:
 		pad_offset = Screen_port(options_screen);
@@ -27669,8 +27212,7 @@ void OptionsScreenReadPad(uint32_t screen, uint32_t screen_handle)
 			if (vcPad_pressed_b(vcPads(0)) == 0u && vcPad_pressed_back(vcPads(0)) == 0u && vcPad_pressed_b(vcPads(1)) == 0u && vcPad_pressed_back(vcPads(1)) == 0u && vcPad_pressed_b(vcPads(2)) == 0u && vcPad_pressed_back(vcPads(2)) == 0u && vcPad_pressed_b(vcPads(3)) == 0u && vcPad_pressed_back(vcPads(3)) == 0u)
 			{
 				back_pressed = InputRepeatFlagGet();
-				zero = back_pressed == 0u;
-				if (zero)
+				if (back_pressed == 0u)
 					return;
 			}
 		}
@@ -27680,8 +27222,7 @@ void OptionsScreenReadPad(uint32_t screen, uint32_t screen_handle)
 			if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) == 0u && MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u)
 			{
 				back_pressed = InputRepeatFlagGet();
-				zero = back_pressed == 0u;
-				if (zero)
+				if (back_pressed == 0u)
 					return;
 				OptionsScreen_heading_shown(options_screen) = 1u;
 				OptionsScreenSetPage(options_screen, screen_handle, 5u);
@@ -27705,8 +27246,7 @@ void OptionsScreenReadPad(uint32_t screen, uint32_t screen_handle)
 				return;
 			}
 			back_pressed = vcPad_pressed_back(vcPads(3));
-			zero = back_pressed == 0u;
-			if (zero)
+			if (back_pressed == 0u)
 				return;
 			OptionsScreen_heading_shown(options_screen) = 1u;
 			OptionsScreenSetPage(options_screen, screen_handle, 5u);
@@ -27714,15 +27254,7 @@ void OptionsScreenReadPad(uint32_t screen, uint32_t screen_handle)
 			return;
 		}
 		pad_offset = pad_offset * 0x210u;
-		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
-		{
-			OptionsScreen_heading_shown(options_screen) = 1u;
-			OptionsScreenSetPage(options_screen, screen_handle, 5u);
-			MenuCancelSoundAsked = 1u;
-			return;
-		}
-		zero = MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-		if (zero)
+		if (MEM32(pad_offset + vcPad_pressed_b_VA(vcPads_VA)) == 0u && MEM32(pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u)
 			return;
 		OptionsScreen_heading_shown(options_screen) = 1u;
 		OptionsScreenSetPage(options_screen, screen_handle, 5u);
@@ -27730,8 +27262,7 @@ void OptionsScreenReadPad(uint32_t screen, uint32_t screen_handle)
 		return;
 	case 4:
 		back_pressed = ScreenGetOpenedFlag(OptionsScreen_page_screen(options_screen));
-		zero = back_pressed == 0u;
-		if (zero)
+		if (back_pressed == 0u)
 			return;
 		OptionsScreenSetPage(options_screen, screen_handle, 5u);
 		MenuCancelSoundAsked = 1u;
@@ -27741,49 +27272,33 @@ void OptionsScreenReadPad(uint32_t screen, uint32_t screen_handle)
 		pad_offset_2 = Screen_port(options_screen);
 		if ((int32_t)pad_offset_2 < 0)
 		{
-			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
+			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 			{
 				OptionsScreen_cancelled(options_screen) = 1u;
 				MenuCancelSoundAsked = 1u;
 				return;
 			}
-			zero = vcPad_pressed_back(vcPads(3)) == 0u;
 		}
 		else
 		{
 			vc_pad_offset = pad_offset_2 * 0x210u;
-			if (MEM32(vc_pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
+			if (MEM32(vc_pad_offset + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(vc_pad_offset + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 			{
 				OptionsScreen_cancelled(options_screen) = 1u;
 				MenuCancelSoundAsked = 1u;
 				return;
 			}
-			zero = MEM32(vc_pad_offset + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-		}
-		if (zero == 0u)
-		{
-			OptionsScreen_cancelled(options_screen) = 1u;
-			MenuCancelSoundAsked = 1u;
-			return;
 		}
 		if ((int32_t)pad_offset_2 < 0)
 		{
-			if (vcPad_pressed_a(vcPads(0)) == 0u && vcPad_pressed_start(vcPads(0)) == 0u && vcPad_pressed_a(vcPads(1)) == 0u && vcPad_pressed_start(vcPads(1)) == 0u && vcPad_pressed_a(vcPads(2)) == 0u && vcPad_pressed_start(vcPads(2)) == 0u && vcPad_pressed_a(vcPads(3)) == 0u)
-			{
-				zero = vcPad_pressed_start(vcPads(3)) == 0u;
-				if (zero)
-					return;
-			}
+			if (vcPad_pressed_a(vcPads(0)) == 0u && vcPad_pressed_start(vcPads(0)) == 0u && vcPad_pressed_a(vcPads(1)) == 0u && vcPad_pressed_start(vcPads(1)) == 0u && vcPad_pressed_a(vcPads(2)) == 0u && vcPad_pressed_start(vcPads(2)) == 0u && vcPad_pressed_a(vcPads(3)) == 0u && vcPad_pressed_start(vcPads(3)) == 0u)
+				return;
 		}
 		else
 		{
 			pad_offset_2 = pad_offset_2 * 0x210u;
-			if (MEM32(pad_offset_2 + vcPad_pressed_a_VA(vcPads_VA)) == 0u)
-			{
-				zero = MEM32(pad_offset_2 + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-				if (zero)
-					return;
-			}
+			if (MEM32(pad_offset_2 + vcPad_pressed_a_VA(vcPads_VA)) == 0u && MEM32(pad_offset_2 + vcPad_pressed_start_VA(vcPads_VA)) == 0u)
+				return;
 		}
 		edi = 1u;
 		MenuConfirmSoundAsked = 1u;
@@ -27994,10 +27509,10 @@ void ScreenMarkerDrawByDistance(uint32_t target, uint32_t screen_position, uint3
    MenuListRowSpacing). */
 double MenuArrowGetHeight(void)
 {
-	double f0 = 0;
+	double arrow_height = 0;
 
-	f0 = (double)vcSprite_height(MenuArrowDirection0Sprite_VA);
-	return f0;
+	arrow_height = (double)vcSprite_height(MenuArrowDirection0Sprite_VA);
+	return arrow_height;
 }
 
 /* The width of the menus' arrow picture, the float at 0x2244C8: the +8 of MenuArrowDirection0Sprite,
@@ -28005,10 +27520,10 @@ double MenuArrowGetHeight(void)
    The lists size their arrow rectangles with it. */
 double MenuArrowGetWidth(void)
 {
-	double f0 = 0;
+	double arrow_width = 0;
 
-	f0 = (double)vcSprite_width(MenuArrowDirection0Sprite_VA);
-	return f0;
+	arrow_width = (double)vcSprite_width(MenuArrowDirection0Sprite_VA);
+	return arrow_width;
 }
 
 /* stores arg0 into the global 0x23D2D4, calling vcClassAddRefAll or vcClassDecRefAll for class 0x1C when
@@ -28125,7 +27640,7 @@ void CreditsScreenRender(void)
 	CreditsScreenRender_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pixel_shader = 0, texture = 0, texture_3 = 0;
 	float z = 0;
-	double credits_blend_level = 0, f0 = 0;
+	double credits_blend_level = 0, credits_overlay_amount = 0;
 
 	g_esp = g_esp - 0x40u;
 	frame = g_esp;
@@ -28187,17 +27702,17 @@ void CreditsScreenRender(void)
 		vcRenderTextureStageStates(60) = ebx;
 		x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0013782Bu, 2, esi, ebx);
 	}
-	f0 = (double)CreditsBlendLevel;
-	local->at_C[3] = (float)f0;
-	local->at_C[2] = (float)f0;
-	local->at_C[1] = (float)f0;
-	local->at_C[0] = (float)f0;
+	credits_blend_level = (double)CreditsBlendLevel;
+	local->at_C[3] = (float)credits_blend_level;
+	local->at_C[2] = (float)credits_blend_level;
+	local->at_C[1] = (float)credits_blend_level;
+	local->at_C[0] = (float)credits_blend_level;
 	x86_call(D3DDevice_SetPixelShaderConstant, 0x0013784Du, 3, ebx, frame + 0xCu, esi);
-	f0 = (double)CreditsOverlayAmount;
-	local->at_C[3] = (float)f0;
-	local->at_C[2] = (float)f0;
-	local->at_C[1] = (float)f0;
-	local->at_C[0] = (float)f0;
+	credits_overlay_amount = (double)CreditsOverlayAmount;
+	local->at_C[3] = (float)credits_overlay_amount;
+	local->at_C[2] = (float)credits_overlay_amount;
+	local->at_C[1] = (float)credits_overlay_amount;
+	local->at_C[0] = (float)credits_overlay_amount;
 	x86_call(D3DDevice_SetPixelShaderConstant, 0x0013786Fu, 3, esi, frame + 0xCu, esi);
 	WorldTransformSet(ebx);
 	if (vcRenderStates(59) != esi)

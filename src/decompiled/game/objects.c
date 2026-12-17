@@ -741,7 +741,6 @@ uint32_t TimedEventAdd(uint32_t row, uint32_t sender, uint32_t object_handle, ui
 /* Takes the event in a row's slot out of the queue and frees its EventData. */
 uint32_t TimedEventRemove(uint32_t row, uint32_t slot)
 {
-	uint32_t negative = 0, overflow = 0;
 	uint32_t previous_slot = 0, row_2 = 0, slot_2 = 0, timed_event = 0, timed_event_current_entry = 0;
 
 	row_2 = row;
@@ -757,12 +756,10 @@ uint32_t TimedEventRemove(uint32_t row, uint32_t slot)
 				return 0u;
 			TimedEventFreeData(timed_event);
 			TimedEventCounts(row_2) = TimedEventCounts(row_2) - 1u;
-			overflow = 0u;
 			previous_slot = MEM32(timed_event_current_entry) - 1u;
-			negative = previous_slot >> 31;
 			MEM32(timed_event + 0x10u) = 0u;
 			MEM32(timed_event + 0x1Cu) = 0u;
-			MEM32(timed_event_current_entry) = previous_slot & ((negative ^ overflow) - 1u);
+			MEM32(timed_event_current_entry) = previous_slot & (((int32_t)previous_slot < 0) - 1u);
 			return 1u;
 		}
 	}
@@ -2451,21 +2448,21 @@ void CameraUpdateView(uint32_t view, uint32_t matrix, uint32_t position)
 		PlayerView_turn_around_angle(player_view) = (float)turn_around_angle;
 		if (turn_around_angle > 1.8e+02)
 		{
-			f0 = (double)PlayerView_turn_around_angle(player_view);
+			turn_around_angle = (double)PlayerView_turn_around_angle(player_view);
 			do
 			{
-				f0 = x87_round(f0 - 3.6e+02);
-			} while (f0 > 1.8e+02);
-			PlayerView_turn_around_angle(player_view) = (float)f0;
+				turn_around_angle = x87_round(turn_around_angle - 3.6e+02);
+			} while (turn_around_angle > 1.8e+02);
+			PlayerView_turn_around_angle(player_view) = (float)turn_around_angle;
 		}
 		if ((double)PlayerView_turn_around_angle(player_view) < -1.8e+02)
 		{
-			f0 = (double)PlayerView_turn_around_angle(player_view);
+			turn_around_angle = (double)PlayerView_turn_around_angle(player_view);
 			do
 			{
-				f0 = x87_round(f0 + 3.6e+02);
-			} while (f0 < -1.8e+02);
-			PlayerView_turn_around_angle(player_view) = (float)f0;
+				turn_around_angle = x87_round(turn_around_angle + 3.6e+02);
+			} while (turn_around_angle < -1.8e+02);
+			PlayerView_turn_around_angle(player_view) = (float)turn_around_angle;
 		}
 		Entity_pitch_flipped(entity_2) = ebx;
 	}
@@ -2541,14 +2538,14 @@ void CameraUpdateView(uint32_t view, uint32_t matrix, uint32_t position)
 	if ((double)PlayerView_turn_around_angle(player_view) != 0.0f)
 	{
 		forward_x_2 = local->at_14[0].u;
-		f0 = x87_round(fabs((double)PlayerView_turn_around_angle(player_view)) * 0.01308997f);
+		turn_around_angle = x87_round(fabs((double)PlayerView_turn_around_angle(player_view)) * 0.01308997f);
 		forward_z = local->at_14[2].u;
 		local->at_38[1] = local->at_14[1].u;
 		local->at_38[0] = forward_x_2;
 		local->forward_z = forward_z;
-		f0 = x87_round((double)PlayerView_turn_around_angle(player_view) - x87_round(x87_round(x87_sin(f0) * x87_round(x87_float(stack_14C) - 0.1f)) * 1e+01));
-		PlayerView_turn_around_angle(player_view) = (float)f0;
-		if (x87_round(x87_float(stack_14C) * f0) < 1.0)
+		turn_around_angle = x87_round((double)PlayerView_turn_around_angle(player_view) - x87_round(x87_round(x87_sin(turn_around_angle) * x87_round(x87_float(stack_14C) - 0.1f)) * 1e+01));
+		PlayerView_turn_around_angle(player_view) = (float)turn_around_angle;
+		if (x87_round(x87_float(stack_14C) * turn_around_angle) < 1.0)
 			PlayerView_turn_around_angle(player_view) = 0.0f;
 		f0 = x87_round((double)PlayerView_turn_around_angle(player_view) * 0.017453292f);
 		local->at_50[0] = 0x3F800000u;
@@ -3964,7 +3961,7 @@ void NodeGetSceneObject(uint32_t object_handle, uint32_t *p_scene_object, uint32
    CiviliansNode's. */
 uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 {
-	uint32_t zero = 0, carry = 0;
+	uint32_t carry = 0;
 	uint32_t alive = 0, carried = 0, carried_family = 0, carried_object = 0, carried_scene_object = 0, child = 0, child_handle = 0, ignored = 0, ignored_2 = 0, negated_visible = 0, negated_visible_2 = 0, negated_visible_3 = 0, node = 0, node_handle = 0, node_scene_object = 0, node_type = 0, object = 0, scene_object = 0, type_case = 0, visible_2 = 0;
 	uint32_t saved_ebp = 0, node_2 = 0;
 	uint32_t jump_target = 0;
@@ -3997,8 +3994,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 				negated_visible_2 = visible_2;
 				carry = negated_visible_2 != 0u;
 				negated_visible_2 = 0u - negated_visible_2;
-				zero = visible_2 == 0u;
-				vcSceneObjectChangeFlags(node_scene_object, ((zero == 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
+				vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
 			}
 			break;
 		case 0x0389E9u:
@@ -4017,8 +4013,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 						negated_visible_2 = visible_2;
 						carry = negated_visible_2 != 0u;
 						negated_visible_2 = 0u - negated_visible_2;
-						zero = visible_2 == 0u;
-						vcSceneObjectChangeFlags(node_scene_object, ((zero == 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
+						vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
 					}
 				}
 				else
@@ -4032,8 +4027,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 							negated_visible_2 = visible_2;
 							carry = negated_visible_2 != 0u;
 							negated_visible_2 = 0u - negated_visible_2;
-							zero = visible_2 == 0u;
-							vcSceneObjectChangeFlags(node_scene_object, ((zero == 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
+							vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
 						}
 					}
 				}
@@ -4048,8 +4042,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 						negated_visible_2 = visible_2;
 						carry = negated_visible_2 != 0u;
 						negated_visible_2 = 0u - negated_visible_2;
-						zero = visible_2 == 0u;
-						vcSceneObjectChangeFlags(node_scene_object, ((zero == 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
+						vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
 					}
 				}
 				else
@@ -4069,8 +4062,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 						negated_visible_2 = visible_2;
 						carry = negated_visible_2 != 0u;
 						negated_visible_2 = 0u - negated_visible_2;
-						zero = visible_2 == 0u;
-						vcSceneObjectChangeFlags(carried_scene_object, ((zero == 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
+						vcSceneObjectChangeFlags(carried_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
 					}
 					node_scene_object = MEM32(carried + 0xCCu);
 					if (node_scene_object != 0u)
@@ -4078,15 +4070,13 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 						negated_visible = visible_2;
 						carry = negated_visible != 0u;
 						negated_visible = 0u - negated_visible;
-						zero = visible_2 == 0u;
-						vcSceneObjectChangeFlags(node_scene_object, ((zero == 0u) - 1u) & 0x14u, (negated_visible - negated_visible - carry) & 0x14u);
+						vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible - negated_visible - carry) & 0x14u);
 						if (node_scene_object != 0u)
 						{
 							negated_visible_2 = visible_2;
 							carry = negated_visible_2 != 0u;
 							negated_visible_2 = 0u - negated_visible_2;
-							zero = visible_2 == 0u;
-							vcSceneObjectChangeFlags(node_scene_object, ((zero == 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
+							vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
 						}
 					}
 				}
@@ -4096,8 +4086,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 			negated_visible_3 = visible_2;
 			carry = negated_visible_3 != 0u;
 			negated_visible_3 = 0u - negated_visible_3;
-			zero = visible_2 == 0u;
-			SpawnGroupNodeChangeMembersFlags(node_handle, ((zero == 0u) - 1u) & 0x14u, (negated_visible_3 - negated_visible_3 - carry) & 0x14u);
+			SpawnGroupNodeChangeMembersFlags(node_handle, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_3 - negated_visible_3 - carry) & 0x14u);
 			break;
 		case 0x038B1Fu:
 			CiviliansNodeSetVisible(node_handle, visible_2);
@@ -4129,7 +4118,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
    the world. */
 void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_eax, uint32_t *p_ebp)
 {
-	uint32_t zero = 0, carry = 0;
+	uint32_t carry = 0;
 	uint32_t carried_family = 0, carried_object = 0, child = 0, child_handle = 0, collidable_2 = 0, eax = 0, ignored = 0, ignored_2 = 0, negated_collidable = 0, negated_collidable_2 = 0, node_handle = 0, node_scene_object = 0, node_type = 0;
 	uint32_t saved_ebp = 0, saved_eax = 0;
 	uint32_t jump_target = 0;
@@ -4165,8 +4154,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 				negated_collidable_2 = collidable_2;
 				carry = negated_collidable_2 != 0u;
 				negated_collidable_2 = 0u - negated_collidable_2;
-				zero = collidable_2 == 0u;
-				x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((zero == 0u) - 1u) & 0x10u, (negated_collidable_2 - negated_collidable_2 - carry) & 0x10u);
+				x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((collidable_2 != 0u) - 1u) & 0x10u, (negated_collidable_2 - negated_collidable_2 - carry) & 0x10u);
 				eax = g_eax;
 			}
 			break;
@@ -4184,8 +4172,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 					negated_collidable_2 = collidable_2;
 					carry = negated_collidable_2 != 0u;
 					negated_collidable_2 = 0u - negated_collidable_2;
-					zero = collidable_2 == 0u;
-					x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((zero == 0u) - 1u) & 0x10u, (negated_collidable_2 - negated_collidable_2 - carry) & 0x10u);
+					x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((collidable_2 != 0u) - 1u) & 0x10u, (negated_collidable_2 - negated_collidable_2 - carry) & 0x10u);
 					eax = g_eax;
 				}
 			}
@@ -4200,8 +4187,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 						negated_collidable_2 = collidable_2;
 						carry = negated_collidable_2 != 0u;
 						negated_collidable_2 = 0u - negated_collidable_2;
-						zero = collidable_2 == 0u;
-						x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((zero == 0u) - 1u) & 0x10u, (negated_collidable_2 - negated_collidable_2 - carry) & 0x10u);
+						x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((collidable_2 != 0u) - 1u) & 0x10u, (negated_collidable_2 - negated_collidable_2 - carry) & 0x10u);
 						eax = g_eax;
 					}
 				}
@@ -4211,8 +4197,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 			negated_collidable = collidable_2;
 			carry = negated_collidable != 0u;
 			negated_collidable = 0u - negated_collidable;
-			zero = collidable_2 == 0u;
-			eax = SpawnGroupNodeChangeMembersFlags(node_handle, ((zero == 0u) - 1u) & 0x10u, (negated_collidable - negated_collidable - carry) & 0x10u);
+			eax = SpawnGroupNodeChangeMembersFlags(node_handle, ((collidable_2 != 0u) - 1u) & 0x10u, (negated_collidable - negated_collidable - carry) & 0x10u);
 			break;
 		}
 		*p_ebp = saved_ebp;
@@ -6574,22 +6559,22 @@ double GameObjectHandleGetHitPoints(uint32_t object_handle)
 double GameObjectHandleGetMaxHitPoints(uint32_t object_handle)
 {
 	uint32_t alive = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0, owner = 0, type_case = 0;
-	double f0 = 0;
+	double max_hit_points = 0;
 
 	handle = object_handle;
 	ObjectHandleIsAlive(handle, &alive, &ignored, &ignored_2);
 	if (alive == 0u)
 	{
-		f0 = 0.0f;
-		return f0;
+		max_hit_points = 0.0f;
+		return max_hit_points;
 	}
 	for (;;)
 	{
 		type_case = (((int32_t)handle >> 18) & 0x1Fu) - 1u;
 		if (type_case > 5u)
 		{
-			f0 = 1.0;
-			return f0;
+			max_hit_points = 1.0;
+			return max_hit_points;
 		}
 		switch (type_case)
 		{
@@ -6599,34 +6584,34 @@ double GameObjectHandleGetMaxHitPoints(uint32_t object_handle)
 			if (handle != GameObjectLastHandle)
 			{
 				GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
-				f0 = FLOAT_AT(MEM32(MEM32(object)));
-				return f0;
+				max_hit_points = FLOAT_AT(MEM32(MEM32(object)));
+				return max_hit_points;
 			}
-			f0 = FLOAT_AT(MEM32(MEM32(GameObjectLastObject)));
-			return f0;
+			max_hit_points = FLOAT_AT(MEM32(MEM32(GameObjectLastObject)));
+			return max_hit_points;
 		case 4:
 			if (handle != GameObjectLastHandle)
 			{
 				GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
-				f0 = x87_round((double)(int32_t)MEM32(object + 0x3Cu) * FLOAT_AT(object + 0x38u));
-				return f0;
+				max_hit_points = x87_round((double)(int32_t)MEM32(object + 0x3Cu) * FLOAT_AT(object + 0x38u));
+				return max_hit_points;
 			}
 			object = GameObjectLastObject;
-			f0 = x87_round((double)(int32_t)MEM32(object + 0x3Cu) * FLOAT_AT(object + 0x38u));
-			return f0;
+			max_hit_points = x87_round((double)(int32_t)MEM32(object + 0x3Cu) * FLOAT_AT(object + 0x38u));
+			return max_hit_points;
 		case 5:
 			if (handle != GameObjectLastHandle)
 			{
 				GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
-				f0 = FLOAT_AT(MEM32(MEM32(object)));
-				return f0;
+				max_hit_points = FLOAT_AT(MEM32(MEM32(object)));
+				return max_hit_points;
 			}
-			f0 = FLOAT_AT(MEM32(MEM32(GameObjectLastObject)));
-			return f0;
+			max_hit_points = FLOAT_AT(MEM32(MEM32(GameObjectLastObject)));
+			return max_hit_points;
 		case 2:
 		case 3:
-			f0 = 1.0;
-			return f0;
+			max_hit_points = 1.0;
+			return max_hit_points;
 		}
 		if (handle != GameObjectLastHandle)
 			GameObjectFromHandle(handle, &owner, &ignored, &ignored_2);
@@ -6634,15 +6619,15 @@ double GameObjectHandleGetMaxHitPoints(uint32_t object_handle)
 			owner = GameObjectLastObject;
 		if (owner == 0u)
 		{
-			f0 = 0.0f;
-			return f0;
+			max_hit_points = 0.0f;
+			return max_hit_points;
 		}
 		handle = MEM32(owner + 0x44u);
 		ObjectHandleIsAlive(handle, &alive, &ignored, &ignored_2);
 		if (alive == 0u)
 		{
-			f0 = 0.0f;
-			return f0;
+			max_hit_points = 0.0f;
+			return max_hit_points;
 		}
 	}
 }
@@ -7242,7 +7227,6 @@ void AIUpdateTarget(uint32_t ai_data, uint32_t owner_entity)
    goal before the others. */
 void PathGraphNodeSortNeighbours(uint32_t node)
 {
-	uint32_t zero = 0;
 	uint32_t frame = 0, i = 0, i_2 = 0, neighbour = 0, neighbour_ptr = 0, node_2 = 0, open_flag = 0, out_neighbour_ptr = 0, path_node_offset = 0, sort_entry_ptr = 0, sorted_entry_ptr = 0, sorted_neighbour = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -7266,8 +7250,7 @@ void PathGraphNodeSortNeighbours(uint32_t node)
 			MEM32(sort_entry_ptr - 4u) = MEM32(path_node_offset + PathGraphNode_distance_to_goal_VA(PathNodes_VA));
 			open_flag = MEM32(path_node_offset + PathGraphNode_open_VA(PathNodes_VA));
 			MEM32(sort_entry_ptr) = neighbour;
-			zero = open_flag == 0u;
-			MEM32(sort_entry_ptr + 4u) = zero;
+			MEM32(sort_entry_ptr + 4u) = open_flag == 0u;
 		}
 		neighbour_ptr += 4u;
 		sort_entry_ptr += 0xCu;
@@ -8088,7 +8071,7 @@ double EntityComputeRollAcceleration(uint32_t entity_handle, uint32_t entity, ui
 	uint32_t stack_18 = 0, entity_handle_2 = 0;
 	float stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, stack_1FFFF0 = 0, stack_1FFFFC = 0;
 	uint32_t t1 = 0;
-	double control_boost = 0, control_roll = 0, control_roll_2 = 0, f0 = 0, f1 = 0, roll_target = 0;
+	double control_boost = 0, control_roll = 0, control_roll_2 = 0, f0 = 0, f1 = 0, roll_acceleration = 0, roll_target = 0;
 
 	entity_handle_2 = entity_handle;
 	player_handle = Players(0);
@@ -8175,25 +8158,25 @@ double EntityComputeRollAcceleration(uint32_t entity_handle, uint32_t entity, ui
 		{
 			if ((double)Entity_control_roll(entity_2) != 0.0f || (double)Entity_roll_speed(entity_2) != 0.0f || !(stack_1FFFFC < 0.0001f) || !(stack_1FFFFC > -0.0001f))
 			{
-				f0 = x87_float(stack_18);
-				return f0;
+				roll_acceleration = x87_float(stack_18);
+				return roll_acceleration;
 			}
 			if (flags_bits == edx)
 			{
-				f0 = x87_float(0u);
+				roll_acceleration = x87_float(0u);
 				Entity_roll_angle(entity_2) = Entity_roll_target(entity_2);
-				return f0;
+				return roll_acceleration;
 			}
 			roll_target = (double)Entity_roll_target(entity_2);
 			if (!((double)Entity_roll_target(entity_2) > 0.0f))
 			{
 				Entity_roll_angle(entity_2) = (float)x87_round(roll_target + 1.8e+02);
-				f0 = x87_float(0u);
-				return f0;
+				roll_acceleration = x87_float(0u);
+				return roll_acceleration;
 			}
 			Entity_roll_angle(entity_2) = (float)x87_round(roll_target - 1.8e+02);
-			f0 = x87_float(0u);
-			return f0;
+			roll_acceleration = x87_float(0u);
+			return roll_acceleration;
 		}
 	}
 	entity_spec = spec;
@@ -8237,30 +8220,30 @@ double EntityComputeRollAcceleration(uint32_t entity_handle, uint32_t entity, ui
 	stack_18 = float_to_bits((float)f0);
 	if (!(x87_round(f0 * (double)Entity_roll_speed(entity_2)) >= 0.0f))
 	{
-		f0 = -stack_1FFFF0;
-		if (x87_float(stack_18) < f0)
+		roll_acceleration = -stack_1FFFF0;
+		if (x87_float(stack_18) < roll_acceleration)
 		{
-			f0 = (float)f0;
-			return f0;
+			roll_acceleration = (float)roll_acceleration;
+			return roll_acceleration;
 		}
 		if (x87_float(stack_18) > stack_1FFFF0)
 			stack_18 = float_to_bits(stack_1FFFF0);
-		f0 = x87_float(stack_18);
-		return f0;
+		roll_acceleration = x87_float(stack_18);
+		return roll_acceleration;
 	}
-	f0 = -stack_14;
-	if (x87_float(stack_18) < f0)
+	roll_acceleration = -stack_14;
+	if (x87_float(stack_18) < roll_acceleration)
 	{
-		f0 = (float)f0;
-		return f0;
+		roll_acceleration = (float)roll_acceleration;
+		return roll_acceleration;
 	}
 	if (!(x87_float(stack_18) > stack_14))
 	{
-		f0 = x87_float(stack_18);
-		return f0;
+		roll_acceleration = x87_float(stack_18);
+		return roll_acceleration;
 	}
-	f0 = stack_14;
-	return f0;
+	roll_acceleration = stack_14;
+	return roll_acceleration;
 }
 
 /* A LightNode's start: copies the template and takes the start record's light, or makes a white vcLight
@@ -10528,8 +10511,7 @@ uint32_t MissionMenuElementStartPulse(uint32_t object_handle)
    target standing out, and the items on show. */
 void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t proximity)
 {
-	uint32_t zero = 0;
-	uint32_t entity = 0, entity_handle = 0, flags = 0, frame = 0, game_object_family = 0, handle = 0, handle_3 = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, last_handle = 0, line_color = 0, line_color_2 = 0, made_count = 0, marker_model = 0, marker_model_2 = 0, next_type = 0, object = 0, object_2 = 0, object_type = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, side = 0, type_record = 0, type_record_2 = 0, valid_target = 0;
+	uint32_t entity = 0, entity_handle = 0, flags = 0, frame = 0, game_object_family = 0, handle = 0, handle_3 = 0, highlight = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, last_handle = 0, line_color = 0, line_color_2 = 0, made_count = 0, marker_model = 0, marker_model_2 = 0, next_type = 0, object = 0, object_2 = 0, object_type = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, side = 0, type_record = 0, type_record_2 = 0, valid_target = 0;
 	uint32_t stack = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, player_2 = 0, stack_4C = 0, proximity_3 = 0, above_3 = 0, element_handle_2 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -10623,8 +10605,8 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 										line_color = 0xFFFF0000u;
 									}
 									entity_handle = ObjectGetTargetHandle(stack_4C);
-									zero = handle_3 - entity_handle == 0u;
-									GameObjectDrawRadarMarker(object_2 + 8u, element_handle_2, marker_model, (((zero == 0u) - 1u) & 0xAu) - 1u, line_color, above_3, proximity_3);
+									highlight = (((handle_3 != entity_handle) - 1u) & 0xAu) - 1u;
+									GameObjectDrawRadarMarker(object_2 + 8u, element_handle_2, marker_model, highlight, line_color, above_3, proximity_3);
 									i = stack_40;
 									type_record = stack_38;
 								}
@@ -10713,7 +10695,7 @@ void EntityComputeFlyingTurnAcceleration(uint32_t entity, uint32_t spec, uint32_
 	uint32_t limit_ptr = 0, yaw_rate = 0;
 	uint32_t stack = 0;
 	float stack_8 = 0, stack_C = 0;
-	double f0 = 0, y = 0;
+	double f0 = 0, x = 0, y = 0;
 
 	Vector3_z(vector3) = 0.0f;
 	Vector3_y(vector3) = 0.0f;
@@ -10773,34 +10755,34 @@ void EntityComputeFlyingTurnAcceleration(uint32_t entity, uint32_t spec, uint32_
 	}
 	if ((double)Entity_control_pitch(entity) == 0.0f && (double)Entity_pitch_speed(entity) == 0.0f)
 		return;
-	f0 = x87_round(FLOAT_AT(EntitySpec_pitch_rate(spec)) * (double)Entity_control_pitch(entity));
+	x = x87_round(FLOAT_AT(EntitySpec_pitch_rate(spec)) * (double)Entity_control_pitch(entity));
 	if (((Entity_flags(entity) >> 8) & 8u) != 0u)
-		f0 = x87_round(f0 * 1.25);
-	f0 = x87_round(x87_round(x87_round(f0 - (double)Entity_pitch_speed(entity)) * x87_float(mass)) * 30.30303f);
-	if (!(x87_round(f0 * (double)Entity_pitch_speed(entity)) >= 0.0f))
+		x = x87_round(x * 1.25);
+	x = x87_round(x87_round(x87_round(x - (double)Entity_pitch_speed(entity)) * x87_float(mass)) * 30.30303f);
+	if (!(x87_round(x * (double)Entity_pitch_speed(entity)) >= 0.0f))
 	{
 		limit_ptr = EntitySpec_pitch_brake(spec);
 		stack = float_to_bits((float)-FLOAT_AT(limit_ptr));
-		if (f0 < x87_float(stack))
+		if (x < x87_float(stack))
 		{
 			Vector3_x(vector3) = (float)x87_float(stack);
 			return;
 		}
-		if (f0 > FLOAT_AT(limit_ptr))
-			f0 = FLOAT_AT(limit_ptr);
-		Vector3_x(vector3) = (float)f0;
+		if (x > FLOAT_AT(limit_ptr))
+			x = FLOAT_AT(limit_ptr);
+		Vector3_x(vector3) = (float)x;
 		return;
 	}
 	limit_ptr = EntitySpec_pitch_thrust(spec);
 	stack = float_to_bits((float)-FLOAT_AT(limit_ptr));
-	if (f0 < x87_float(stack))
+	if (x < x87_float(stack))
 	{
 		Vector3_x(vector3) = (float)x87_float(stack);
 		return;
 	}
-	if (f0 > FLOAT_AT(limit_ptr))
-		f0 = FLOAT_AT(limit_ptr);
-	Vector3_x(vector3) = (float)f0;
+	if (x > FLOAT_AT(limit_ptr))
+		x = FLOAT_AT(limit_ptr);
+	Vector3_x(vector3) = (float)x;
 }
 
 /* The change of a Veritech fighter's roll, yaw and pitch speed this frame from the stick, within the
@@ -10811,7 +10793,7 @@ void VeritechComputeFighterTurnAcceleration(uint32_t spec, uint32_t entity_handl
 	uint32_t entity_spec = 0, limit_ptr = 0, mass_2 = 0, yaw_rate = 0;
 	uint32_t stack = 0, mass_3 = 0;
 	float stack_8 = 0, stack_C = 0;
-	double f0 = 0, y = 0, z = 0;
+	double f0 = 0, x = 0, y = 0, z = 0;
 
 	mass_3 = mass;
 	entity_spec = spec;
@@ -10876,34 +10858,34 @@ void VeritechComputeFighterTurnAcceleration(uint32_t spec, uint32_t entity_handl
 	}
 	if ((double)Entity_control_pitch(entity) == 0.0f && (double)Entity_pitch_speed(entity) == 0.0f)
 		return;
-	f0 = x87_round(FLOAT_AT(EntitySpec_pitch_rate(entity_spec)) * (double)Entity_control_pitch(entity));
+	x = x87_round(FLOAT_AT(EntitySpec_pitch_rate(entity_spec)) * (double)Entity_control_pitch(entity));
 	if (((Entity_flags(entity) >> 8) & 8u) != 0u)
-		f0 = x87_round(f0 * 1.25);
-	f0 = x87_round(x87_round(x87_round(f0 - (double)Entity_pitch_speed(entity)) * x87_float(mass_3)) * 30.30303f);
-	if (!(x87_round(f0 * (double)Entity_pitch_speed(entity)) >= 0.0f))
+		x = x87_round(x * 1.25);
+	x = x87_round(x87_round(x87_round(x - (double)Entity_pitch_speed(entity)) * x87_float(mass_3)) * 30.30303f);
+	if (!(x87_round(x * (double)Entity_pitch_speed(entity)) >= 0.0f))
 	{
 		limit_ptr = EntitySpec_pitch_brake(entity_spec);
 		stack = float_to_bits((float)-FLOAT_AT(limit_ptr));
-		if (f0 < x87_float(stack))
+		if (x < x87_float(stack))
 		{
 			Vector3_x(turn_change) = (float)x87_float(stack);
 			return;
 		}
-		if (f0 > FLOAT_AT(limit_ptr))
-			f0 = FLOAT_AT(limit_ptr);
-		Vector3_x(turn_change) = (float)f0;
+		if (x > FLOAT_AT(limit_ptr))
+			x = FLOAT_AT(limit_ptr);
+		Vector3_x(turn_change) = (float)x;
 		return;
 	}
 	limit_ptr = EntitySpec_pitch_thrust(entity_spec);
 	stack = float_to_bits((float)-FLOAT_AT(limit_ptr));
-	if (f0 < x87_float(stack))
+	if (x < x87_float(stack))
 	{
 		Vector3_x(turn_change) = (float)x87_float(stack);
 		return;
 	}
-	if (f0 > FLOAT_AT(limit_ptr))
-		f0 = FLOAT_AT(limit_ptr);
-	Vector3_x(turn_change) = (float)f0;
+	if (x > FLOAT_AT(limit_ptr))
+		x = FLOAT_AT(limit_ptr);
+	Vector3_x(turn_change) = (float)x;
 }
 
 /* Works out a vehicle's velocity along its own three axes and keeps none of it: it has no effect.
@@ -11973,7 +11955,7 @@ void EntityComputeShipTurnAcceleration(uint32_t turn_change, uint32_t entity, ui
 	uint32_t entity_handle_2 = 0;
 	float stack = 0;
 	float velocity_z = 0;
-	double f0 = 0, f0_2 = 0, roll_angle = 0, z = 0;
+	double f0 = 0, roll_angle = 0, x = 0, z = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -12045,31 +12027,31 @@ void EntityComputeShipTurnAcceleration(uint32_t turn_change, uint32_t entity, ui
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	f0_2 = x87_round(FLOAT_AT(EntitySpec_pitch_rate(spec)) * (double)Entity_control_pitch(entity));
+	x = x87_round(FLOAT_AT(EntitySpec_pitch_rate(spec)) * (double)Entity_control_pitch(entity));
 	if (((Entity_flags(entity) >> 8) & 8u) != 0u)
-		f0_2 = x87_round(f0_2 * 1.25);
-	f0_2 = x87_round(x87_round(x87_round(f0_2 - (double)Entity_pitch_speed(entity)) * x87_float(mass)) * 30.30303f);
-	if (!(x87_round(f0_2 * (double)Entity_pitch_speed(entity)) >= 0.0f))
+		x = x87_round(x * 1.25);
+	x = x87_round(x87_round(x87_round(x - (double)Entity_pitch_speed(entity)) * x87_float(mass)) * 30.30303f);
+	if (!(x87_round(x * (double)Entity_pitch_speed(entity)) >= 0.0f))
 	{
 		limit_ptr_2 = EntitySpec_pitch_brake(spec);
 		stack = (float)-FLOAT_AT(limit_ptr_2);
-		if (!(f0_2 < stack))
+		if (!(x < stack))
 		{
-			if (f0_2 > FLOAT_AT(limit_ptr_2))
-				f0_2 = FLOAT_AT(limit_ptr_2);
+			if (x > FLOAT_AT(limit_ptr_2))
+				x = FLOAT_AT(limit_ptr_2);
 		}
 		else
-			f0_2 = stack;
+			x = stack;
 	}
 	else
 	{
 		limit_ptr_2 = EntitySpec_pitch_thrust(spec);
 		stack = (float)-FLOAT_AT(limit_ptr_2);
-		if (!(f0_2 < stack))
+		if (!(x < stack))
 		{
-			if (f0_2 > FLOAT_AT(limit_ptr_2))
-				f0_2 = FLOAT_AT(limit_ptr_2);
-			Vector3_x(turn_change) = (float)f0_2;
+			if (x > FLOAT_AT(limit_ptr_2))
+				x = FLOAT_AT(limit_ptr_2);
+			Vector3_x(turn_change) = (float)x;
 			roll_angle = (double)Entity_roll_angle(entity);
 			Entity_flags(entity) &= ~0x800u;
 			Entity_control_roll(entity) = 0.0f;
@@ -12083,9 +12065,9 @@ void EntityComputeShipTurnAcceleration(uint32_t turn_change, uint32_t entity, ui
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		f0_2 = stack;
+		x = stack;
 	}
-	Vector3_x(turn_change) = (float)f0_2;
+	Vector3_x(turn_change) = (float)x;
 	roll_angle = (double)Entity_roll_angle(entity);
 	Entity_flags(entity) &= ~0x800u;
 	Entity_control_roll(entity) = 0.0f;
@@ -12201,7 +12183,6 @@ void BuildingCreateBlasts(uint32_t box_min, uint32_t box_max, uint32_t count)
    order (an entity first) and sets pair_kind. */
 void EntityToEntityProximityTriggerClassifyPair(uint32_t trigger)
 {
-	uint32_t zero = 0;
 	uint32_t edi = 0, first = 0, first_2 = 0, first_class_bits = 0, first_family = 0, first_object = 0, first_type_bits = 0, ignored = 0, ignored_2 = 0, pair_kind = 0, second = 0, second_2 = 0, second_family = 0, second_object = 0, type_family = 0;
 
 	first = EntityToEntityProximityTrigger_first(trigger);
@@ -12227,10 +12208,7 @@ void EntityToEntityProximityTriggerClassifyPair(uint32_t trigger)
 		if (first_family != 1u)
 		{
 			if (first_family != 2u)
-			{
-				zero = first_family - 5u == 0u;
-				EntityToEntityProximityTrigger_first(trigger) = ((zero == 0u) - 1u) & first;
-			}
+				EntityToEntityProximityTrigger_first(trigger) = ((first_family != 5u) - 1u) & first;
 			else
 				EntityToEntityProximityTrigger_first(trigger) = first;
 		}
@@ -12254,10 +12232,7 @@ void EntityToEntityProximityTriggerClassifyPair(uint32_t trigger)
 		if (second_family != 1u)
 		{
 			if (second_family != 2u)
-			{
-				zero = second_family - 5u == 0u;
-				EntityToEntityProximityTrigger_second(trigger) = ((zero == 0u) - 1u) & second;
-			}
+				EntityToEntityProximityTrigger_second(trigger) = ((second_family != 5u) - 1u) & second;
 			else
 				EntityToEntityProximityTrigger_second(trigger) = second;
 		}

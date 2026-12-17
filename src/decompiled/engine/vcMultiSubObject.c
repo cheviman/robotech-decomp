@@ -4166,7 +4166,6 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 {
 	ObjectDrawFade_Locals *local = NULL;
 	bool L_12151C = false;
-	uint32_t zero = 0;
 	uint32_t camera_2 = 0, corner = 0, cull_code = 0, direction = 0, draw_record = 0, eax = 0, edx = 0, fade_end = 0, fade_time = 0, fading = 0, first_range = 0, forward = 0, frame = 0, group = 0, group_count = 0, group_offset = 0, group_offset_2 = 0, groups = 0, i = 0, ignored = 0, ignored_2 = 0, j = 0, lod_count = 0, lod_distance_ptr = 0, material_alpha_ptr = 0, now = 0, object_flags = 0, part = 0, vc_material = 0, vc_mesh = 0, vc_mesh_2 = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0, view_direction = 0;
 	uint32_t list_index = 0, camera_5 = 0, point_2 = 0, skip_cull_2 = 0, camera_4 = 0, handle_2 = 0;
 	uint32_t t3 = 0;
@@ -4207,8 +4206,7 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 			g_esp = g_esp + 0x8Cu;
 			return eax;
 		}
-		zero = eax - 2u == 0u;
-		local->at_C = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+		local->at_C = (((eax != 2u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	local->at_0.u = frame + 0x2Cu;
 	BoxGetCornersByDirection(vc_multi_sub_object_2 + 0x60u, frame + 0x2Cu, frame + 0x14u, frame + 0x20u, &ignored, &ignored_2);

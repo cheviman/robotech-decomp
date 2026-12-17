@@ -536,7 +536,7 @@ typedef volatile struct
 void SpeechStreamRefill(uint32_t *p_eax, uint32_t *p_edx)
 {
 	SpeechStreamRefill_Locals *local = NULL;
-	uint32_t zero = 0, carry = 0;
+	uint32_t carry = 0;
 	uint32_t chunk_ptr = 0, ecx = 0, frame = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -624,10 +624,9 @@ void SpeechStreamRefill(uint32_t *p_eax, uint32_t *p_edx)
 		x86_call(xapi_ReadFile, 0x0010CE9Eu, 5, SpeechStreamFile, chunk_ptr, 0x9000u, 0u, SpeechStreamOverlapped_VA);
 		SpeechStreamFileOffset = SpeechStreamFileOffset + 0x9000u;
 		*p_edx = SpeechStreamRefillToggle;
-		zero = *p_edx == 0u;
 		*p_eax = SpeechStreamBytesLeft - 0x9000u;
 		SpeechStreamBytesLeft = *p_eax;
-		SpeechStreamRefillToggle = zero;
+		SpeechStreamRefillToggle = *p_edx == 0u;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
@@ -638,10 +637,9 @@ void SpeechStreamRefill(uint32_t *p_eax, uint32_t *p_edx)
 	if (*p_eax != 0u)
 	{
 		*p_edx = SpeechStreamRefillToggle;
-		zero = *p_edx == 0u;
 		*p_eax = SpeechStreamBytesLeft - 0x9000u;
 		SpeechStreamBytesLeft = *p_eax;
-		SpeechStreamRefillToggle = zero;
+		SpeechStreamRefillToggle = *p_edx == 0u;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
@@ -649,10 +647,9 @@ void SpeechStreamRefill(uint32_t *p_eax, uint32_t *p_edx)
 	x86_call(IDirectSoundBuffer_SetPlayRegion, 0x0010CE70u, 3, SpeechStreamBuffer, 0u, SpeechStreamEndOffset);
 	SpeechStreamEndOffset = 0xFFFFFFFFu;
 	*p_edx = SpeechStreamRefillToggle;
-	zero = *p_edx == 0u;
 	*p_eax = SpeechStreamBytesLeft - 0x9000u;
 	SpeechStreamBytesLeft = *p_eax;
-	SpeechStreamRefillToggle = zero;
+	SpeechStreamRefillToggle = *p_edx == 0u;
 	g_esp = g_esp + 0xCu;
 }
 

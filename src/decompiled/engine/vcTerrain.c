@@ -3970,7 +3970,6 @@ typedef volatile struct
 uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 {
 	TerrainDrawCellObjects_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t cached_data = 0, cached_handle = 0, camera_2 = 0, distance_ptr = 0, draw_record = 0, eax = 0, entries = 0, entry_ptr = 0, forward_ptr = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, level_count = 0, lod_data = 0, lod_data_2 = 0, lod_data_3 = 0, lod_entry = 0, lod_handle = 0, material_ptr = 0, mesh_data = 0, mesh_handle = 0, object = 0, object_type = 0, offset_ptr = 0, part_index = 0, placement_count = 0, placement_ptr = 0, placement_ptr_2 = 0, point_ptr = 0, position_ptr = 0, stack_top = 0, texture_factor = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_terrain = 0;
 	uint32_t stack = 0, texture_factor_3 = 0, stack_60 = 0, stack_64 = 0, part_index_2 = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, vc_terrain_2 = 0, stack_84 = 0, lod_data_4 = 0, item_2 = 0, camera_4 = 0;
 	float stack_5C = 0, stack_78 = 0, stack_7C = 0;
@@ -4160,18 +4159,21 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 				if (!(x87_float(stack_84) > 0.0f) || !(stack_7C > x87_float(stack_84)))
 				{
 					texture_factor = 0xFFFFFFFFu;
-					zero = vcRenderStates(148) + 1u == 0u;
+					if (vcRenderStates(148) != 0xFFFFFFFFu)
+					{
+						vcRenderStates(148) = texture_factor;
+						x86_call(D3DDevice_SetRenderState_TextureFactor, 0x00135E0Eu, 1, texture_factor);
+					}
 				}
 				else
 				{
 					texture_factor = (x87_ftol(x87_round(x87_round(x87_round(1.0 - x87_round(x87_round(stack_7C - x87_float(stack_84)) / x87_round(stack_78 - x87_float(stack_84)))) * FLOAT_AT(stack_6C + 0x30u)) * 255.0)) << 24) | (texture_factor_3 & 0xFFFFFFu);
 					texture_factor_3 = texture_factor;
-					zero = texture_factor - vcRenderStates(148) == 0u;
-				}
-				if (zero == 0u)
-				{
-					vcRenderStates(148) = texture_factor;
-					x86_call(D3DDevice_SetRenderState_TextureFactor, 0x00135E0Eu, 1, texture_factor);
+					if (texture_factor != vcRenderStates(148))
+					{
+						vcRenderStates(148) = texture_factor;
+						x86_call(D3DDevice_SetRenderState_TextureFactor, 0x00135E0Eu, 1, texture_factor);
+					}
 				}
 				VertexBufferSetStream(MEM32(mesh_data + 0x13Cu));
 				local->at_10[12] = MEM32(placement_ptr);

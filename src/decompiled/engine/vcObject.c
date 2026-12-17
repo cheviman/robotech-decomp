@@ -1189,7 +1189,6 @@ typedef volatile struct
 uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull, uint32_t sphere)
 {
 	vcObjectQueueDraw_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint8_t flags = 0;
 	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, model_record = 0, record = 0, sort_handle = 0, sphere_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t list_index = 0, camera_5 = 0, sphere_3 = 0, skip_cull_2 = 0, camera_4 = 0, handle_3 = 0;
@@ -1282,8 +1281,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 			g_esp = g_esp + 0x90u;
 			return eax;
 		}
-		zero = eax - 2u == 0u;
-		local->at_C[2] = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+		local->at_C[2] = (((eax != 2u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	local->at_0[0].u = frame + 0x30u;
 	BoxGetCornersByDirection(record + 0x60u, frame + 0x30u, frame + 0x18u, frame + 0x24u, &ignored, &ignored_2);

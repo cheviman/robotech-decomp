@@ -1419,7 +1419,6 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 {
 	SavedGamesListRefresh_Locals *local = NULL;
 	uint32_t load_screen = *p_load_screen;
-	uint32_t zero = 0;
 	uint8_t character = 0, kind = 0;
 	uint32_t confirm_label = 0, copy_offset = 0, ebx = 0, ecx = 0, entry_index = 0, frame = 0, game_count = 0, game_count_2 = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, load_game_screen_level_picture_index = 0, load_label = 0, name = 0, name_buffer = 0, name_source = 0, picture_level = 0, saved_game_slot = 0, saved_game_slot_2 = 0, selection = 0, status = 0, status_2 = 0, string_index = 0, string_table = 0;
 	uint32_t string_table_2 = 0, game_count_3 = 0, saved_ebx = 0, text_number = 0, name_label = 0;
@@ -1500,8 +1499,7 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 		LoadGameScreen_selection(load_screen) = selection;
 		MenuListScreenGetText(list, selection, frame, &ignored, &load_screen);
 		TextLabelElementSetText(MEM32(load_screen + 0x138u), local->at_0[0], 0x10u, &ignored, &ignored_3);
-		zero = local->at_0[1] - MEM32(load_screen + 0x128u) == 0u;
-		ScreenElementRefreshTextLength(MEM32(load_screen + 0x138u), zero == 0u);
+		ScreenElementRefreshTextLength(MEM32(load_screen + 0x138u), local->at_0[1] != MEM32(load_screen + 0x128u));
 		kind = 2u;
 		MenuListScreenSetTexts(MEM32(load_screen + 0x168u), frame + 0x84u, game_count_2, kind, p_ebx, &game_count_2);
 		MenuListScreenSetIcons(MEM32(load_screen + 0x168u), frame + 0x104u, game_count_2);
@@ -1576,7 +1574,6 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
    deletes it with SavedGameDelete, waits for the job, and selects the one before in the refreshed list. */
 void SavedGamesScreenDeleteSelected(uint32_t parent, uint32_t screen)
 {
-	uint32_t negative = 0, overflow = 0;
 	uint32_t answer = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, load_game_screen = 0, load_game_screen_handle = 0, message_buffer = 0, message_number = 0, new_selection = 0, object_handle = 0, selected = 0, string_table = 0, string_table_2 = 0, text = 0;
 	uint32_t text_3 = 0, parent_2 = 0;
 	uint64_t stack = 0, stack_11C = 0;
@@ -1640,10 +1637,8 @@ void SavedGamesScreenDeleteSelected(uint32_t parent, uint32_t screen)
 	} while (message_number != 0u && confirm_dialog_screen_handle_3 != 0u);
 	LevelMusicResume();
 	MenuListScreenClearChosen(MEM32(load_game_screen + 0x168u));
-	overflow = 0u;
 	new_selection = MEM32(load_game_screen + 0x128u) - 1u;
-	negative = new_selection >> 31;
-	new_selection &= (negative ^ overflow) - 1u;
+	new_selection &= ((int32_t)new_selection < 0) - 1u;
 	object_handle = MEM32(load_game_screen + 0x168u);
 	MEM32(load_game_screen + 0x128u) = new_selection;
 	MenuListScreenSetSelectedUnchecked(object_handle, new_selection, &ignored, &ignored_4, &ignored_5);

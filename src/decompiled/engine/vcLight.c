@@ -402,7 +402,6 @@ void SceneObjectListAdd(uint32_t vc_light, uint32_t query, uint32_t light_handle
    CollisionTransformSegmentToLocalSpace and SphereIntersectsBox to test nodes for inclusion. */
 void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, uint32_t flagged_only)
 {
-	uint32_t zero = 0;
 	uint8_t list_flags = 0;
 	uint32_t child = 0, current_node = 0, entry = 0, first_entry = 0, flagged_only_2 = 0, frame = 0, intersects = 0, light = 0, light_handle = 0, light_query = 0, node_inside = 0, object = 0, overlaps = 0, vc_light = 0, vc_object_cache_data = 0;
 	uint32_t first_entry_2 = 0, inside_2 = 0, node_2 = 0;
@@ -448,39 +447,7 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 			list_flags = (uint8_t)MEM32(light + 0x2Cu);
 			if ((list_flags & 1u) == 0u)
 			{
-				if (flagged_only == 0u || (list_flags & 2u) != 0u)
-				{
-					zero = (uint32_t)LightQuery_count(light_query) - LightQuery_capacity(light_query) == 0u;
-					if (zero == 0u)
-					{
-						if (inside_2 != 0u)
-						{
-							vc_light = light;
-							light_handle = vcQuadtreeEntry_object(entry);
-							SceneObjectListAdd(vc_light, light_query, light_handle);
-						}
-						else
-						{
-							overlaps = SphereOverlapTest(LightQuery_sphere(light_query), entry);
-							if (overlaps != 0u)
-							{
-								CollisionTransformSegmentToLocalSpace(light_query + 4u, frame, entry, light_query + 0x28u);
-								intersects = SphereIntersectsBox(frame, LightQuery_box(light_query));
-								if (intersects != 0u)
-								{
-									vc_light = light;
-									light_handle = vcQuadtreeEntry_object(entry);
-									SceneObjectListAdd(vc_light, light_query, light_handle);
-								}
-							}
-						}
-					}
-				}
-			}
-			else
-			{
-				zero = (uint32_t)LightQuery_second_count(light_query) - LightQuery_second_capacity(light_query) == 0u;
-				if (zero == 0u)
+				if ((flagged_only == 0u || (list_flags & 2u) != 0u) && (uint32_t)LightQuery_count(light_query) != (uint32_t)LightQuery_capacity(light_query))
 				{
 					if (inside_2 != 0u)
 					{
@@ -501,6 +468,30 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 								light_handle = vcQuadtreeEntry_object(entry);
 								SceneObjectListAdd(vc_light, light_query, light_handle);
 							}
+						}
+					}
+				}
+			}
+			else if ((uint32_t)LightQuery_second_count(light_query) != (uint32_t)LightQuery_second_capacity(light_query))
+			{
+				if (inside_2 != 0u)
+				{
+					vc_light = light;
+					light_handle = vcQuadtreeEntry_object(entry);
+					SceneObjectListAdd(vc_light, light_query, light_handle);
+				}
+				else
+				{
+					overlaps = SphereOverlapTest(LightQuery_sphere(light_query), entry);
+					if (overlaps != 0u)
+					{
+						CollisionTransformSegmentToLocalSpace(light_query + 4u, frame, entry, light_query + 0x28u);
+						intersects = SphereIntersectsBox(frame, LightQuery_box(light_query));
+						if (intersects != 0u)
+						{
+							vc_light = light;
+							light_handle = vcQuadtreeEntry_object(entry);
+							SceneObjectListAdd(vc_light, light_query, light_handle);
 						}
 					}
 				}

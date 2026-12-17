@@ -16,7 +16,6 @@
    D3DDevice_SetTextureState_BumpEnv. */
 void TextureStageStateSet(uint32_t stage, uint32_t state)
 {
-	uint32_t carry = 0;
 	uint32_t dirty_bit = 0, dirty_bits = 0, dirty_flags = 0, dirty_flags_2 = 0, stage_2 = 0, stage_offset = 0, state_2 = 0, state_offset = 0, value = 0;
 
 	stage_2 = stage;
@@ -35,9 +34,8 @@ void TextureStageStateSet(uint32_t stage, uint32_t state)
 	if (state_2 == 0xCu)
 	{
 		dirty_flags = D3D__DirtyFlags;
-		carry = value < 0x19u;
 		MEM32(stage_offset * 4u + (D3D__TextureState_VA + 0x30u)) = value;
-		D3D__DirtyFlags = dirty_flags | (((state_offset - state_offset - carry) & ~0x400Eu) + 0x480Fu);
+		D3D__DirtyFlags = dirty_flags | (((state_offset - state_offset - (value < 0x19u)) & ~0x400Eu) + 0x480Fu);
 		return;
 	}
 	if ((int32_t)state_2 < 0x16)

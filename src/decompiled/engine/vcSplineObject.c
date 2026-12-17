@@ -112,7 +112,6 @@ uint32_t vcSplineObject_Copy(uint32_t handle, uint32_t source)
    its handle and MeshDrawBezierSurface as the draw function. */
 uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
-	uint32_t zero = 0;
 	uint32_t camera = 0, clip_flags = 0, draw_record = 0, ebx = 0, frame = 0, ignored = 0, spline_object = 0, vc_class = 0, vc_spline_object_handle = 0;
 	uint32_t view_2 = 0;
 
@@ -146,8 +145,7 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
 			g_esp = g_esp + 0x60u;
 			return draw_record;
 		}
-		zero = draw_record - 2u == 0u;
-		clip_flags = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+		clip_flags = (((draw_record != 2u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	camera = view_2;
 	draw_record = ArrayAppendSlot(camera, camera, ebx);

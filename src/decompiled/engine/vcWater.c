@@ -114,7 +114,6 @@ typedef volatile struct
 uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	WaterQueueDraw_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t camera_2 = 0, draw_record = 0, draw_record_2 = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, material_object = 0, vc_class = 0, vc_class_2 = 0, vc_water = 0, vc_water_handle = 0;
 	uint32_t stack_7C = 0, list_index = 0;
 	double dot_product = 0;
@@ -148,8 +147,7 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 			g_esp = g_esp + 0x78u;
 			return eax;
 		}
-		zero = eax - 2u == 0u;
-		stack_7C = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+		stack_7C = (((eax != 2u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	BoxGetCornersByDirection(vc_water + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &vc_class);
 	eax = vcWater_material(vc_water);
@@ -764,7 +762,6 @@ void WaterSlopeKeyFindOrAdd(uint32_t grid, uint32_t positions, uint32_t left_col
    and gives every other inner vertex a height of 1 or -1 in turn: the ones the wave moves. */
 void WaterBuildGridVertices(uint32_t texture_coords, uint32_t vc_water, uint32_t positions)
 {
-	uint32_t zero = 0;
 	uint32_t column_count = 0, columns = 0, coords_ptr = 0, height_ptr = 0, i = 0, i_2 = 0, j = 0, j_2 = 0, position_ptr = 0, raised = 0, row_start = 0, rows = 0;
 	uint32_t stack = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, t1 = 0, t2 = 0;
@@ -834,16 +831,14 @@ void WaterBuildGridVertices(uint32_t texture_coords, uint32_t vc_water, uint32_t
 						MEM32(height_ptr) = 0xBF800000u;
 					else
 						MEM32(height_ptr) = 0x3F800000u;
-					zero = raised == 0u;
-					raised = zero;
+					raised = raised == 0u;
 				}
 				height_ptr += 0xCu;
 				j_2++;
 			} while (j_2 < (uint32_t)vcWater_columns(vc_water));
 		}
-		zero = stack == 0u;
 		i_2++;
-		stack = zero;
+		stack = stack == 0u;
 	} while (i_2 < (uint32_t)vcWater_rows(vc_water));
 }
 

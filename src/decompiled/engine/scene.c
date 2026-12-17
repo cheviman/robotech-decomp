@@ -201,9 +201,9 @@ uint32_t vcSceneObjectSetCollisionGroups(uint32_t handle, uint32_t groups)
    classification passes. */
 uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t bounds, uint32_t plane_mask)
 {
-	uint32_t zero = 0;
 	uint32_t camera = 0, child = 0, current_node = 0, eax = 0, entry = 0, entry_mask = 0, first_entry = 0, plane = 0, planes_mask = 0, scene_object = 0;
 	uint32_t first_entry_2 = 0, object_2 = 0, current_node_2 = 0;
+	uint32_t t1 = 0;
 
 	current_node_2 = node;
 	object_2 = object;
@@ -233,9 +233,9 @@ uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t 
 				if (entry_mask != 0u)
 				{
 					scene_object = MEM32(entry + 0x10u);
-					zero = entry_mask - 0x7Fu == 0u;
+					t1 = entry_mask;
 					camera = object_2;
-					x86_icall(MEM32(MEM16(scene_object + 0x9Eu) * 5u * 8u + vcSceneObjectType_draw_VA(vcSceneObjectTypes_VA)), 0x00119579u, 0x00119580u, 4, MEM32(scene_object + 0x9Cu), camera, zero, entry);
+					x86_icall(MEM32(MEM16(scene_object + 0x9Eu) * 5u * 8u + vcSceneObjectType_draw_VA(vcSceneObjectTypes_VA)), 0x00119579u, 0x00119580u, 4, MEM32(scene_object + 0x9Cu), camera, t1 == 0x7Fu, entry);
 				}
 				entry = MEM32(entry + 0x14u);
 			} while (entry != first_entry_2);
@@ -276,9 +276,9 @@ uint32_t SceneBoundsTreeQueueDraws(uint32_t object)
    SceneBoundsTreeGiveLight calls it for the object it inserts. */
 uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t handle, uint32_t inside)
 {
-	uint32_t zero = 0;
 	uint32_t child = 0, current_node = 0, eax = 0, entry = 0, first_entry = 0, intersection = 0, light_handle = 0, node_inside = 0, object = 0, sphere_2 = 0, take_light = 0, take_light_2 = 0, vc_scene_object_type = 0;
 	uint32_t first_entry_2 = 0, stack_1FFFF4 = 0, handle_2 = 0, current_node_2 = 0;
+	uint32_t t1 = 0;
 
 	current_node_2 = node;
 	handle_2 = handle;
@@ -324,8 +324,8 @@ uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t h
 							take_light_2 = MEM32(vc_scene_object_type + 0x10u);
 							if (take_light_2 != 0u)
 							{
-								zero = intersection - 2u == 0u;
-								x86_icall(take_light_2, 0x001196D6u, 0x001196D8u, 4, MEM32(object + 0x9Cu), zero, sphere_2, handle_2);
+								t1 = intersection;
+								x86_icall(take_light_2, 0x001196D6u, 0x001196D8u, 4, MEM32(object + 0x9Cu), t1 == 2u, sphere_2, handle_2);
 							}
 						}
 					}

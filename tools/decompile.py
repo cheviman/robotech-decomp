@@ -504,6 +504,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
     dataflow.configure()
     dataflow.HANDLER_SLOTS = (None,)    # no object loop calls handlers through a field of its objects
     signatures.CONTEXT = (stack.MEMORY_SP,)      # the guest's SP, g_esp, where a stack stays in memory
+    conditions.FLAG_READS = True    # an sbb's or a setcc's flag read as the compare its block made (flag_joins.py)
     sym = symbols.load()
     names = sym["func"]
     program = disassembler.Program(names)
@@ -1139,7 +1140,8 @@ def analysis_key(for_build, refused):
     tools = os.path.dirname(os.path.abspath(__file__))
     writing = {os.path.join(tools, "console", "x86", "emit.py"), os.path.join(tools, "core", "decompiler", "emit.py"),
                os.path.join(tools, "core", "decompiler", "cprint.py"),
-               os.path.join(tools, "console", "x86", "worked_out.py")}
+               os.path.join(tools, "console", "x86", "worked_out.py"),
+               os.path.join(tools, "console", "x86", "x87_names.py")}
     # of this file, what the analysis is made of: all of it down to where the writing of the C starts
     own = open(os.path.abspath(__file__), encoding="utf-8").read()
     digest.update(own[:own.index("\ndef pointer_fields(")].encode())

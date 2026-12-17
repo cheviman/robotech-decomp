@@ -844,7 +844,6 @@ typedef volatile struct
 uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	vcBeamParticleSystemQueueDraw_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t box_corner = 0, camera_2 = 0, draw_record = 0, draw_record_2 = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, layer = 0, object_record = 0, vc_beam_particle_system = 0, vc_beam_particle_system_handle = 0, vc_class = 0, vc_instance = 0, view_direction = 0;
 	uint32_t stack = 0, skip_cull_2 = 0;
 	double depth = 0;
@@ -887,8 +886,7 @@ uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_
 			g_esp = g_esp + 0x78u;
 			return vc_instance;
 		}
-		zero = vc_instance - 2u == 0u;
-		stack = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+		stack = (((vc_instance != 2u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	BoxGetCornersByDirection(vc_beam_particle_system + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &layer);
 	draw_record = ArrayAppendSlot(layer, camera_2, 1u);

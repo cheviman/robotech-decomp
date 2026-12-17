@@ -1425,7 +1425,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 	float stack = 0, stack_34 = 0, stack_3C = 0, stack_40 = 0;
 	uint32_t t1 = 0, t9 = 0, jump_target = 0;
 	float orientation = 0;
-	double f0 = 0, f1 = 0, random_unit = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
+	double amount = 0, f0 = 0, f1 = 0, random_unit = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
@@ -1464,22 +1464,22 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 				eax = t1 - ebp;
 				if (t1 == ebp)
 				{
-					f0 = x87_round((double)DamageData_amount(damage_data_2) * 0.7f);
-					DamageData_amount(damage_data_2) = (float)f0;
+					amount = x87_round((double)DamageData_amount(damage_data_2) * 0.7f);
+					DamageData_amount(damage_data_2) = (float)amount;
 				}
 				else if (eax == 2u)
 				{
-					f0 = x87_round((double)DamageData_amount(damage_data_2) * 1.1f);
-					DamageData_amount(damage_data_2) = (float)f0;
+					amount = x87_round((double)DamageData_amount(damage_data_2) * 1.1f);
+					DamageData_amount(damage_data_2) = (float)amount;
 				}
 			}
 		}
 	}
 	else
 	{
-		f0 = (double)DamageData_amount(damage_data_2);
-		f0 = x87_round(f0 + f0);
-		DamageData_amount(damage_data_2) = (float)f0;
+		amount = (double)DamageData_amount(damage_data_2);
+		amount = x87_round(amount + amount);
+		DamageData_amount(damage_data_2) = (float)amount;
 	}
 	attacker = DamageData_attacker(damage_data_2);
 	if (attacker == ebp)
@@ -2239,7 +2239,6 @@ typedef volatile struct
 void EntityHitSceneObject(uint32_t object_handle, uint32_t position_x, uint32_t position_y, uint32_t position_z, uint32_t radius, uint32_t movement_x, uint32_t movement_y, uint32_t movement_z, uint32_t ignored_object, uint32_t groups_mask, uint32_t skip_face, uint32_t skip_object, uint32_t hit_object, uint32_t direction_x, uint32_t direction_y, uint32_t direction_z, uint32_t movement_length, uint32_t hit_distance, uint32_t hit_point_x, uint32_t hit_point_y, uint32_t hit_point_z, uint32_t started_inside, uint32_t overlap_depth, uint32_t push_x, uint32_t push_y, uint32_t push_z, uint32_t hit_face, uint32_t velocity)
 {
 	EntityHitSceneObject_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint8_t mask = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, hit_hostile = 0, hit_point_y_2 = 0, hostile = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, impact_strength_bits = 0, knock_back = 0, knock_back_2 = 0, knock_back_limit = 0, player = 0, player_handle = 0, player_handle_3 = 0, scene_object = 0, scene_object_2 = 0, scene_object_user = 0, spec = 0, user = 0, user_handle = 0, user_object = 0, velocity_2 = 0;
 	uint32_t user_handle_2 = 0, stack_6C = 0, stack_74 = 0, index = 0;
@@ -2386,9 +2385,8 @@ void EntityHitSceneObject(uint32_t object_handle, uint32_t position_x, uint32_t 
 		}
 		else
 			entity_handle = Player_entity_handle(GameObjectLastObject);
-		zero = local->at_44 - entity_handle == 0u;
 		f0 = x87_cos(x87_round(7e+01 * 0.017453292f));
-		player_handle_3 = Players(zero == 0u);
+		player_handle_3 = Players(local->at_44 != entity_handle);
 		if (!(x87_cos(x87_round(8e+01 * 0.017453292f)) < stack_70))
 		{
 			if (stack_70 > f0)
@@ -2536,7 +2534,6 @@ typedef volatile struct
 uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 {
 	EntityUpdateDustAndSplash_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, effect_handle = 0, effect_kind = 0, entity_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, moving_fast = 0, moving_vertically = 0, random_number = 0, spec = 0, splash_count = 0, terrain = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, velocity = 0, velocity_2 = 0, water_object = 0;
 	uint32_t kind_2 = 0;
 	float stack_BC = 0, stack_C0 = 0;
@@ -2740,9 +2737,8 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 	local->at_28 = (float)x87_round(x87_round(random_spread * 5.0) + (double)local->at_28);
 	random_spread = vcRandomSpread();
 	eax = local->at_38[0].u;
-	zero = effect_kind - 2u == 0u;
 	local->at_30 = (float)x87_round(x87_round(random_spread * 5.0) + (double)local->at_30);
-	EffectCreateInstance((((zero == 0u) - 1u) & 7u) + 0x3Au, 0u, 0xFFFFFFFFu, eax, frame + 0x10u, frame + 0x70u, 0u, &effect_handle, &ignored_2);
+	EffectCreateInstance((((effect_kind != 2u) - 1u) & 7u) + 0x3Au, 0u, 0xFFFFFFFFu, eax, frame + 0x10u, frame + 0x70u, 0u, &effect_handle, &ignored_2);
 	g_esp = g_esp + 0xB8u;
 	return effect_handle;
 }
@@ -3218,8 +3214,7 @@ void PlayerViewUpdateIntoSniper(uint32_t player_view, uint32_t matrix, uint32_t 
    above 0); a level's number that it is finished. Every one under WHERESMAX's cheat (Cheats' 4). */
 uint32_t VeritechRequirementMet(uint32_t requirement)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t cheat_on = 0, rank = 0, requirement_2 = 0;
+	uint32_t cheat_on = 0, eax = 0, requirement_2 = 0;
 	uint32_t award_2 = 0;
 
 	requirement_2 = requirement;
@@ -3229,39 +3224,30 @@ uint32_t VeritechRequirementMet(uint32_t requirement)
 	if (cheat_on != 0u)
 		return 1u;
 	if (requirement_2 == 0xFFFFFFFEu)
-	{
-		zero = Level_chapter(Levels((uint32_t)LevelCurrent)) - 5u == 0u;
-		return zero == 0u;
-	}
+		return Level_chapter(Levels((uint32_t)LevelCurrent)) != 5u;
 	if (requirement_2 == 0xFFFFFFFDu)
 	{
 		award_2 = 5u;
-		rank = AwardRank(award_2);
-		overflow = 0u;
-		zero = (uint16_t)rank == 0u;
-		negative = (uint16_t)rank >> 15;
-		return ((negative ^ overflow) | zero) == 0u;
+		eax = AwardRank(award_2);
+		eax = (int16_t)eax > 0;
+		return eax;
 	}
-	if (requirement_2 != 0xFFFFFFFBu)
+	if (requirement_2 == 0xFFFFFFFBu)
 	{
-		if (requirement_2 != 0xFFFFFFFCu)
-		{
-			if ((int32_t)requirement_2 >= 0)
-				return Level_flags(Levels(requirement_2)) & 1u;
-			return 0u;
-		}
-		award_2 = 9u;
-		rank = AwardRank(award_2);
-		overflow = 0u;
-		zero = (uint16_t)rank == 0u;
-		negative = (uint16_t)rank >> 15;
-		return ((negative ^ overflow) | zero) == 0u;
+		eax = AwardRank(0xFu);
+		eax = (int16_t)eax > 0;
+		return eax;
 	}
-	rank = AwardRank(0xFu);
-	overflow = 0u;
-	zero = (uint16_t)rank == 0u;
-	negative = (uint16_t)rank >> 15;
-	return ((negative ^ overflow) | zero) == 0u;
+	if (requirement_2 != 0xFFFFFFFCu)
+	{
+		if ((int32_t)requirement_2 >= 0)
+			return Level_flags(Levels(requirement_2)) & 1u;
+		return 0u;
+	}
+	award_2 = 9u;
+	eax = AwardRank(award_2);
+	eax = (int16_t)eax > 0;
+	return eax;
 }
 
 /* Plays TargetAcquiredM.wav: EntityAcquireTarget and EntityRemoveInvalidTargets, when a lock is taken. */
@@ -4084,7 +4070,6 @@ typedef volatile struct
 uint32_t AimTargetSelectNearest(uint32_t player, uint32_t entity_record, uint32_t stick_left, uint32_t stick_right, uint32_t stick_up, uint32_t stick_down, uint32_t play_sound)
 {
 	AimTargetSelectNearest_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t alive = 0, best_distance = 0, best_handle = 0, best_object = 0, camera = 0, camera_2 = 0, candidate = 0, candidate_handle = 0, candidate_handle_2 = 0, candidate_handle_3 = 0, candidate_x = 0, candidate_y = 0, cinema_playing = 0, demo_active = 0, distance = 0, distance_2 = 0, eax = 0, ebp = 0, ebx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, frame = 0, height_squared = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, in_view = 0, level_on = 0, list_count = 0, list_count_2 = 0, list_count_3 = 0, object = 0, screen_x = 0, screen_y = 0, target_handle = 0, target_list = 0, viewport_height = 0, viewport_width = 0, viewport_width_2 = 0, visible = 0, width_squared = 0;
 	float stack = 0, stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0;
@@ -4401,8 +4386,7 @@ uint32_t AimTargetSelectNearest(uint32_t player, uint32_t entity_record, uint32_
 			}
 		}
 		best_object = Entity_lock_targets(entity)[0];
-		zero = best_object - ebp == 0u;
-		Entity_lock_count(entity) = zero == 0u;
+		Entity_lock_count(entity) = best_object != ebp;
 		g_esp = g_esp + 0x30u;
 		return best_object;
 	}
@@ -4518,24 +4502,19 @@ uint32_t EntitySetTargetOrRemoveInvalidTargets(uint32_t entity_handle, uint32_t 
    to a player use it. */
 uint32_t SidesAreHostile(uint32_t side, uint32_t other_side)
 {
-	uint32_t zero = 0;
 	uint32_t other_side_2 = 0, side_2 = 0;
 
 	side_2 = side;
 	other_side_2 = other_side;
 	if (side_2 == other_side_2)
 		return 0u;
-	if (side_2 == 0u)
+	if (side_2 != 0u)
 	{
-		zero = other_side_2 - 1u == 0u;
-		if (zero)
-			return 0u;
-		return 1u;
+		if (side_2 != 1u || other_side_2 != 0u)
+			return 1u;
+		return 0u;
 	}
-	if (side_2 != 1u)
-		return 1u;
-	zero = other_side_2 == 0u;
-	if (zero)
+	if (other_side_2 == 1u)
 		return 0u;
 	return 1u;
 }
@@ -4961,7 +4940,6 @@ uint32_t EntityRequestMode(uint32_t entity, uint32_t mode)
    turns lead from or to. */
 uint32_t VeritechIsInMode(uint32_t entity, uint32_t mode)
 {
-	uint32_t zero = 0;
 	uint16_t state = 0;
 	uint32_t ecx = 0, entity_2 = 0, family_list = 0, object_record = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
@@ -4977,10 +4955,7 @@ uint32_t VeritechIsInMode(uint32_t entity, uint32_t mode)
 	if (t2 == 0u)
 	{
 		state = MEM16(object_record + 0xCu);
-		if (state == 0u || state == 7u)
-			return 1u;
-		zero = (uint16_t)(state - 9u) == 0u;
-		if (zero)
+		if (state == 0u || state == 7u || state == 9u)
 			return 1u;
 		return 0u;
 	}
@@ -4989,20 +4964,14 @@ uint32_t VeritechIsInMode(uint32_t entity, uint32_t mode)
 	if (t3 == 1u)
 	{
 		state = MEM16(object_record + 0xCu);
-		if (state == 1u || state == 6u)
-			return 1u;
-		zero = (uint16_t)(state - 0xAu) == 0u;
-		if (zero)
+		if (state == 1u || state == 6u || state == 0xAu)
 			return 1u;
 		return 0u;
 	}
 	if (ecx != 1u)
 		return 0u;
 	state = MEM16(object_record + 0xCu);
-	if (state == 2u || state == 5u)
-		return 1u;
-	zero = (uint16_t)(state - 8u) == 0u;
-	if (zero)
+	if (state == 2u || state == 5u || state == 8u)
 		return 1u;
 	return 0u;
 }
@@ -5057,7 +5026,7 @@ double EntityScaleBySkill(uint32_t entity_handle, uint32_t amount, uint32_t fact
 {
 	uint32_t entity = 0, entity_2 = 0, entity_ai = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 	uint32_t amount_2 = 0;
-	double f0 = 0;
+	double scaled_amount = 0;
 
 	amount_2 = amount;
 	entity_handle_2 = entity_handle;
@@ -5071,11 +5040,11 @@ double EntityScaleBySkill(uint32_t entity_handle, uint32_t amount, uint32_t fact
 	entity_ai = EntityGetAI(entity_2);
 	if (entity_2 == 0u || entity_ai == 0u)
 	{
-		f0 = x87_float(amount_2);
-		return f0;
+		scaled_amount = x87_float(amount_2);
+		return scaled_amount;
 	}
-	f0 = x87_round(x87_round(x87_round(x87_round((double)(int32_t)EntityAI_skill(entity_ai) * 0.2f) * x87_float(factor)) + x87_round(1.0 - x87_float(factor))) * x87_float(amount_2));
-	return f0;
+	scaled_amount = x87_round(x87_round(x87_round(x87_round((double)(int32_t)EntityAI_skill(entity_ai) * 0.2f) * x87_float(factor)) + x87_round(1.0 - x87_float(factor))) * x87_float(amount_2));
+	return scaled_amount;
 }
 
 typedef volatile struct
@@ -5306,7 +5275,6 @@ typedef volatile struct
 uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 {
 	VeritechGuardianCanPutDown_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, embedded_child_index = 0, frame = 0, hit = 0, ignored = 0, ignored_2 = 0, level_flags = 0, model = 0, scene_object = 0, water_handle = 0;
 	float velocity = 0, veritech_put_down_ray_length = 0;
 	double f1 = 0, t1 = 0;
@@ -5359,8 +5327,7 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 		}
 		scene_object = vcSceneObjectGet(local->at_34[3]);
 		eax = MEM32(scene_object + 0x94u) & 0x4002u;
-		carry = eax > 0u;
-		eax = 0u - (eax - eax - carry);
+		eax = 0u - (eax - eax - (eax > 0u));
 		g_esp = g_esp + 0x84u;
 		return eax;
 	}
@@ -5385,8 +5352,7 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 	}
 	scene_object = vcSceneObjectGet(local->at_34[3]);
 	eax = MEM32(scene_object + 0x94u) & 0x4002u;
-	carry = eax > 0u;
-	eax = 0u - (eax - eax - carry);
+	eax = 0u - (eax - eax - (eax > 0u));
 	g_esp = g_esp + 0x84u;
 	return eax;
 }
@@ -12203,16 +12169,12 @@ uint32_t VeritechChoiceIsAvailable(uint32_t index)
    every one under MISSMACROSS's cheat (Cheats' 0x80), or one earned. */
 uint32_t PaintDesignIsOpen(uint32_t design)
 {
-	uint32_t zero = 0;
 	uint32_t cheat_on = 0, earned = 0, level = 0;
 
 	level = LevelGetCurrent();
 	level = LevelGet(level);
 	if (Level_chapter(level) == 5u)
-	{
-		zero = design == 0u;
-		return zero;
-	}
+		return design == 0u;
 	cheat_on = CheatIsOn(0x80u);
 	if (cheat_on == 0u)
 	{
@@ -12374,8 +12336,7 @@ typedef volatile struct
 void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_t screen_handle, uint32_t choice_screen, uint32_t arg3, uint32_t arg4, uint32_t sender)
 {
 	VeritechPaintSelectUpdate_Locals *local = NULL;
-	bool L_04B0C4 = false, L_04B2E1 = false, L_04B3B1 = false, L_04B4D2 = false, L_04B4D4 = false, L_04B9C5 = false, L_04BA93 = false, L_04BC4A = false, L_04BDE0 = false, L_04BDE8 = false, L_04BE08 = false, L_04C094 = false, L_04C09A = false;
-	uint32_t zero = 0;
+	bool L_04B0C4 = false, L_04B2E1 = false, L_04B3B1 = false, L_04B4D2 = false, L_04B4D4 = false, L_04B9C5 = false, L_04BA93 = false, L_04BC4A = false, L_04BDE0 = false, L_04BDE8 = false, L_04BE08 = false, L_04C09A = false;
 	uint32_t available = 0, carried_object = 0, cheat_on = 0, choice = 0, choice_2 = 0, choice_3 = 0, choice_4 = 0, choice_group = 0, choice_group_2 = 0, choice_label = 0, choice_label_2 = 0, eax = 0, ebx = 0, ecx_2 = 0, edi = 0, element = 0, entity_type = 0, esi = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level = 0, level_2 = 0, level_3 = 0, open = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_y_pressed = 0, pad2_left_x_pressed = 0, pad2_left_y_pressed = 0, pad3_left_x_pressed = 0, pad3_left_y_pressed = 0, paint = 0, paint_2 = 0, paint_3 = 0, port = 0, pressed = 0, screen_handle_2 = 0, vc_pad_index = 0, vc_pad_offset = 0, vc_pad_offset_2 = 0, veritech_choice_index = 0, veritech_choice_offset = 0, veritech_choice_screen = 0, x_pressed = 0;
 	uint32_t skin_number = 0, text_number = 0;
 	uint32_t t1 = 0, t2 = 0, jump_target = 0, t3 = 0, t4 = 0, t5 = 0, jump_target_2 = 0, t6 = 0, t7 = 0, t8 = 0;
@@ -12419,7 +12380,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 	eax = Screen_port(veritech_choice_screen);
 	if ((int32_t)eax < (int32_t)ebx)
 	{
-		if (vcPad_pressed_b(vcPads(0)) != ebx || vcPad_pressed_back(vcPads(0)) != ebx || vcPad_pressed_b(vcPads(1)) != ebx || vcPad_pressed_back(vcPads(1)) != ebx || vcPad_pressed_b(vcPads(2)) != ebx || vcPad_pressed_back(vcPads(2)) != ebx || vcPad_pressed_b(vcPads(3)) != ebx)
+		if (vcPad_pressed_b(vcPads(0)) != ebx || vcPad_pressed_back(vcPads(0)) != ebx || vcPad_pressed_b(vcPads(1)) != ebx || vcPad_pressed_back(vcPads(1)) != ebx || vcPad_pressed_b(vcPads(2)) != ebx || vcPad_pressed_back(vcPads(2)) != ebx || vcPad_pressed_b(vcPads(3)) != ebx || vcPad_pressed_back(vcPads(3)) != ebx)
 		{
 			level = LevelGet(level_2);
 			if (Level_chapter(level) != 5u)
@@ -12433,12 +12394,11 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 			g_esp = g_esp + 0x20u;
 			return;
 		}
-		zero = vcPad_pressed_back(vcPads(3)) - ebx == 0u;
 	}
 	else
 	{
 		vc_pad_offset_2 = eax * 0x210u;
-		if (MEM32(vc_pad_offset_2 + vcPad_pressed_b_VA(vcPads_VA)) != ebx)
+		if (MEM32(vc_pad_offset_2 + vcPad_pressed_b_VA(vcPads_VA)) != ebx || MEM32(vc_pad_offset_2 + vcPad_pressed_back_VA(vcPads_VA)) != ebx)
 		{
 			level = LevelGet(level_2);
 			if (Level_chapter(level) != 5u)
@@ -12452,83 +12412,60 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 			g_esp = g_esp + 0x20u;
 			return;
 		}
-		zero = MEM32(vc_pad_offset_2 + vcPad_pressed_back_VA(vcPads_VA)) - ebx == 0u;
-	}
-	if (zero == 0u)
-	{
-		level = LevelGet(level_2);
-		if (Level_chapter(level) != 5u)
-		{
-			PlayerVeritechPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
-			PlayerVeritechChoices((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_choice(veritech_choice_screen);
-			MenuPlayer2PadWatched = ebx;
-		}
-		VeritechChoiceScreen_cancelled(veritech_choice_screen) = 1u;
-		MenuCancelSoundAsked = 1u;
-		g_esp = g_esp + 0x20u;
-		return;
 	}
 	t1 = VeritechChoiceScreen_row(veritech_choice_screen);
 	ecx_2 = t1 - ebx;
 	if (t1 == ebx)
 	{
-		if ((int32_t)ebx <= (int32_t)eax)
+		do
 		{
-			vc_pad_offset_2 = eax * 0x210u;
-			L_04C09A = MEM32(vc_pad_offset_2 + vcPad_pressed_a_VA(vcPads_VA)) != ebx;
-			if (!L_04C09A)
+			if (L_04C09A || (int32_t)eax < (int32_t)ebx)
 			{
-				zero = MEM32(vc_pad_offset_2 + vcPad_pressed_start_VA(vcPads_VA)) - ebx == 0u;
-				L_04C094 = true;
+				if (L_04C09A || vcPad_pressed_a(vcPads(0)) != ebx || vcPad_pressed_start(vcPads(0)) != ebx || vcPad_pressed_a(vcPads(1)) != ebx || vcPad_pressed_start(vcPads(1)) != ebx || vcPad_pressed_a(vcPads(2)) != ebx || vcPad_pressed_start(vcPads(2)) != ebx || vcPad_pressed_a(vcPads(3)) != ebx || vcPad_pressed_start(vcPads(3)) != ebx)
+				{
+					L_04C09A = false;
+					esi = 1u;
+					MenuConfirmSoundAsked = 1u;
+					choice_2 = VeritechChoiceScreen_choice(veritech_choice_screen);
+					local->at_10[0] = eax;
+					available = VeritechChoiceIsAvailable(choice_2);
+					if (available != 0u)
+					{
+						pressed = AnyPadStartOrAPressed(frame + 0x10u);
+						if (pressed != 0u && (uint32_t)VeritechChoiceScreen_player(veritech_choice_screen) == esi)
+						{
+							PlayerPorts(1) = local->at_10[0];
+							MenuPlayer2PadWatched = esi;
+						}
+						level_3 = local->at_0;
+						VeritechChoiceScreen_accepted(veritech_choice_screen) = esi;
+						level = LevelGet(level_3);
+						if (Level_chapter(level) != 5u)
+						{
+							PlayerChosenPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
+							PlayerVeritechPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
+							PlayerChosenEntityTypes((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceEntityTypes((uint32_t)VeritechChoiceScreen_choice(veritech_choice_screen));
+							PlayerVeritechChoices((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_choice(veritech_choice_screen);
+						}
+						choice = VeritechChoiceScreen_choice(veritech_choice_screen);
+						if ((int32_t)choice >= 5)
+						{
+							if ((int32_t)choice >= 0xA)
+								PlayerChosenPacks((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = esi;
+							else
+								PlayerChosenPacks((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = 2u;
+						}
+						else
+							PlayerChosenPacks((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = ebx;
+					}
+				}
 			}
-		}
-		if (!L_04C09A)
-		{
-			L_04C09A = !L_04C094 && (vcPad_pressed_a(vcPads(0)) != ebx || vcPad_pressed_start(vcPads(0)) != ebx || vcPad_pressed_a(vcPads(1)) != ebx || vcPad_pressed_start(vcPads(1)) != ebx || vcPad_pressed_a(vcPads(2)) != ebx || vcPad_pressed_start(vcPads(2)) != ebx || vcPad_pressed_a(vcPads(3)) != ebx);
-			if (!L_04C09A)
+			else
 			{
-				if (!L_04C094)
-					zero = vcPad_pressed_start(vcPads(3)) - ebx == 0u;
-				L_04C09A = zero == 0u;
+				vc_pad_offset_2 = eax * 0x210u;
+				L_04C09A = MEM32(vc_pad_offset_2 + vcPad_pressed_a_VA(vcPads_VA)) != ebx || MEM32(vc_pad_offset_2 + vcPad_pressed_start_VA(vcPads_VA)) != ebx;
 			}
-		}
-		if (L_04C09A)
-		{
-			esi = 1u;
-			MenuConfirmSoundAsked = 1u;
-			choice_2 = VeritechChoiceScreen_choice(veritech_choice_screen);
-			local->at_10[0] = eax;
-			available = VeritechChoiceIsAvailable(choice_2);
-			if (available != 0u)
-			{
-				pressed = AnyPadStartOrAPressed(frame + 0x10u);
-				if (pressed != 0u && (uint32_t)VeritechChoiceScreen_player(veritech_choice_screen) == esi)
-				{
-					PlayerPorts(1) = local->at_10[0];
-					MenuPlayer2PadWatched = esi;
-				}
-				level_3 = local->at_0;
-				VeritechChoiceScreen_accepted(veritech_choice_screen) = esi;
-				level = LevelGet(level_3);
-				if (Level_chapter(level) != 5u)
-				{
-					PlayerChosenPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
-					PlayerVeritechPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
-					PlayerChosenEntityTypes((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceEntityTypes((uint32_t)VeritechChoiceScreen_choice(veritech_choice_screen));
-					PlayerVeritechChoices((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_choice(veritech_choice_screen);
-				}
-				choice = VeritechChoiceScreen_choice(veritech_choice_screen);
-				if ((int32_t)choice >= 5)
-				{
-					if ((int32_t)choice >= 0xA)
-						PlayerChosenPacks((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = esi;
-					else
-						PlayerChosenPacks((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = 2u;
-				}
-				else
-					PlayerChosenPacks((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = ebx;
-			}
-		}
+		} while (L_04C09A);
 		level = LevelGet(local->at_0);
 		if (Level_chapter(level) == 5u)
 		{
@@ -12620,7 +12557,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 	{
 		if ((int32_t)eax < (int32_t)ebx)
 		{
-			if (vcPad_pressed_a(vcPads(0)) != ebx || vcPad_pressed_start(vcPads(0)) != ebx || vcPad_pressed_a(vcPads(1)) != ebx || vcPad_pressed_start(vcPads(1)) != ebx || vcPad_pressed_a(vcPads(2)) != ebx || vcPad_pressed_start(vcPads(2)) != ebx || vcPad_pressed_a(vcPads(3)) != ebx)
+			if (vcPad_pressed_a(vcPads(0)) != ebx || vcPad_pressed_start(vcPads(0)) != ebx || vcPad_pressed_a(vcPads(1)) != ebx || vcPad_pressed_start(vcPads(1)) != ebx || vcPad_pressed_a(vcPads(2)) != ebx || vcPad_pressed_start(vcPads(2)) != ebx || vcPad_pressed_a(vcPads(3)) != ebx || vcPad_pressed_start(vcPads(3)) != ebx)
 			{
 				entity_type = VeritechChoiceEntityTypes(choice_4);
 				screen_handle_2 = local->screen_handle;
@@ -12631,28 +12568,12 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 				VeritechChoiceScreen_row(veritech_choice_screen) = ebx;
 				ScreenElementSendDeselect(screen_handle_2, element);
 				MenuConfirmSoundAsked = 1u;
-			}
-			else
-			{
-				zero = vcPad_pressed_start(vcPads(3)) - ebx == 0u;
-				if (zero == 0u)
-				{
-					entity_type = VeritechChoiceEntityTypes(choice_4);
-					screen_handle_2 = local->screen_handle;
-					PlayerChosenEntityTypes((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = entity_type;
-					PlayerVeritechChoices((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_choice(veritech_choice_screen);
-					ScreenElementSendSelect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[1], &ignored, &ignored_3);
-					element = VeritechChoiceScreen_widgets(veritech_choice_screen)[7];
-					VeritechChoiceScreen_row(veritech_choice_screen) = ebx;
-					ScreenElementSendDeselect(screen_handle_2, element);
-					MenuConfirmSoundAsked = 1u;
-				}
 			}
 		}
 		else
 		{
 			eax = eax * 0x210u;
-			if (MEM32(eax + vcPad_pressed_a_VA(vcPads_VA)) != ebx)
+			if (MEM32(eax + vcPad_pressed_a_VA(vcPads_VA)) != ebx || MEM32(eax + vcPad_pressed_start_VA(vcPads_VA)) != ebx)
 			{
 				entity_type = VeritechChoiceEntityTypes(choice_4);
 				screen_handle_2 = local->screen_handle;
@@ -12663,22 +12584,6 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 				VeritechChoiceScreen_row(veritech_choice_screen) = ebx;
 				ScreenElementSendDeselect(screen_handle_2, element);
 				MenuConfirmSoundAsked = 1u;
-			}
-			else
-			{
-				zero = MEM32(eax + vcPad_pressed_start_VA(vcPads_VA)) - ebx == 0u;
-				if (zero == 0u)
-				{
-					entity_type = VeritechChoiceEntityTypes(choice_4);
-					screen_handle_2 = local->screen_handle;
-					PlayerChosenEntityTypes((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = entity_type;
-					PlayerVeritechChoices((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_choice(veritech_choice_screen);
-					ScreenElementSendSelect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[1], &ignored, &ignored_3);
-					element = VeritechChoiceScreen_widgets(veritech_choice_screen)[7];
-					VeritechChoiceScreen_row(veritech_choice_screen) = ebx;
-					ScreenElementSendDeselect(screen_handle_2, element);
-					MenuConfirmSoundAsked = 1u;
-				}
 			}
 		}
 		ecx_2 = Screen_port(veritech_choice_screen);
@@ -12827,8 +12732,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 			TextLabelElementSetText(choice_label, text_number, 2u, &ignored, &ignored_3);
 			veritech_choice_offset = (uint32_t)VeritechChoiceScreen_choice(veritech_choice_screen) << 4;
 			SlotSelectCurrent(MEM32(veritech_choice_offset + VeritechChoice_model_VA(VeritechChoices_VA)), MEM32(veritech_choice_offset + VeritechChoice_requires_also_VA(VeritechChoices_VA)), &ignored, &veritech_choice_screen);
-			zero = MEM32(veritech_choice_screen + 0x124u) - esi == 0u;
-			if (zero == 0u)
+			if (MEM32(veritech_choice_screen + 0x124u) != esi)
 			{
 				skin_number = MEM32(veritech_choice_screen + 0x128u);
 				carried_object = SlotGetCurrentEntry();
@@ -12898,14 +12802,15 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 						TextLabelElementSetText(choice_label_2, text_number, 2u, &ignored, &ignored_3);
 						veritech_choice_offset = (uint32_t)VeritechChoiceScreen_choice(veritech_choice_screen) << 4;
 						SlotSelectCurrent(MEM32(veritech_choice_offset + VeritechChoice_model_VA(VeritechChoices_VA)), MEM32(veritech_choice_offset + VeritechChoice_requires_also_VA(VeritechChoices_VA)), &ignored, &veritech_choice_screen);
-						zero = MEM32(veritech_choice_screen + 0x124u) - edi == 0u;
-						if (zero == 0u)
+						if (MEM32(veritech_choice_screen + 0x124u) == edi)
+							MenuCursorSoundAsked = 1u;
+						else
 						{
 							skin_number = MEM32(veritech_choice_screen + 0x128u);
 							carried_object = SlotGetCurrentEntry();
 							SkinTextApplyToHandleIfTypeAllowed(carried_object, skin_number);
+							MenuCursorSoundAsked = 1u;
 						}
-						MenuCursorSoundAsked = 1u;
 					}
 				}
 				else
@@ -13071,7 +12976,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 	}
 	if ((int32_t)eax < (int32_t)ebx)
 	{
-		if (vcPad_pressed_a(vcPads(0)) != ebx || vcPad_pressed_start(vcPads(0)) != ebx || vcPad_pressed_a(vcPads(1)) != ebx || vcPad_pressed_start(vcPads(1)) != ebx || vcPad_pressed_a(vcPads(2)) != ebx || vcPad_pressed_start(vcPads(2)) != ebx || vcPad_pressed_a(vcPads(3)) != ebx)
+		if (vcPad_pressed_a(vcPads(0)) != ebx || vcPad_pressed_start(vcPads(0)) != ebx || vcPad_pressed_a(vcPads(1)) != ebx || vcPad_pressed_start(vcPads(1)) != ebx || vcPad_pressed_a(vcPads(2)) != ebx || vcPad_pressed_start(vcPads(2)) != ebx || vcPad_pressed_a(vcPads(3)) != ebx || vcPad_pressed_start(vcPads(3)) != ebx)
 		{
 			screen_handle_2 = local->screen_handle;
 			PlayerChosenPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
@@ -13080,26 +12985,12 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 			ScreenElementSendDeselect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[11]);
 			VeritechChoiceScreen_row(veritech_choice_screen) = ebx;
 			MenuConfirmSoundAsked = 1u;
-		}
-		else
-		{
-			zero = vcPad_pressed_start(vcPads(3)) - ebx == 0u;
-			if (zero == 0u)
-			{
-				screen_handle_2 = local->screen_handle;
-				PlayerChosenPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
-				PlayerVeritechPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
-				ScreenElementSendSelect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[1], &ignored, &ignored_3);
-				ScreenElementSendDeselect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[11]);
-				VeritechChoiceScreen_row(veritech_choice_screen) = ebx;
-				MenuConfirmSoundAsked = 1u;
-			}
 		}
 	}
 	else
 	{
 		eax = eax * 0x210u;
-		if (MEM32(eax + vcPad_pressed_a_VA(vcPads_VA)) != ebx)
+		if (MEM32(eax + vcPad_pressed_a_VA(vcPads_VA)) != ebx || MEM32(eax + vcPad_pressed_start_VA(vcPads_VA)) != ebx)
 		{
 			screen_handle_2 = local->screen_handle;
 			PlayerChosenPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
@@ -13108,20 +12999,6 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 			ScreenElementSendDeselect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[11]);
 			VeritechChoiceScreen_row(veritech_choice_screen) = ebx;
 			MenuConfirmSoundAsked = 1u;
-		}
-		else
-		{
-			zero = MEM32(eax + vcPad_pressed_start_VA(vcPads_VA)) - ebx == 0u;
-			if (zero == 0u)
-			{
-				screen_handle_2 = local->screen_handle;
-				PlayerChosenPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
-				PlayerVeritechPaints((uint32_t)VeritechChoiceScreen_player(veritech_choice_screen)) = VeritechChoiceScreen_paint(veritech_choice_screen);
-				ScreenElementSendSelect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[1], &ignored, &ignored_3);
-				ScreenElementSendDeselect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[11]);
-				VeritechChoiceScreen_row(veritech_choice_screen) = ebx;
-				MenuConfirmSoundAsked = 1u;
-			}
 		}
 	}
 	port = Screen_port(veritech_choice_screen);
@@ -13223,8 +13100,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 					break;
 				continue;
 			}
-			zero = paint_2 == 0u;
-			eax = zero;
+			eax = paint_2 == 0u;
 			if (eax != 0u)
 				break;
 		}
@@ -14072,35 +13948,33 @@ uint32_t EntityMoveHover(uint32_t handle)
    -1 for any other. */
 uint32_t MechMotionsFootstepIndex(uint32_t motions, uint32_t handle)
 {
-	uint32_t zero = 0;
-	uint32_t handle_2 = 0, index = 0, mech_motions = 0;
+	uint32_t index = 0, mech_motions = 0;
 
-	handle_2 = handle;
-	if (handle_2 == 0u)
+	index = handle;
+	if (index == 0u)
 	{
 		index = 0xFFFFFFFFu;
 		return index;
 	}
 	mech_motions = motions;
-	if (handle_2 == MechMotions_walk(mech_motions))
+	if (index == MechMotions_walk(mech_motions))
 	{
 		index = 0u;
 		return index;
 	}
-	if (handle_2 == MechMotions_run_back(mech_motions))
+	if (index == MechMotions_run_back(mech_motions))
 	{
 		index = 1u;
 		return index;
 	}
-	if (handle_2 == MechMotions_run(mech_motions))
+	if (index == MechMotions_run(mech_motions))
 	{
 		index = 2u;
 		return index;
 	}
-	if (handle_2 != MechMotions_strafe_left(mech_motions))
+	if (index != MechMotions_strafe_left(mech_motions))
 	{
-		zero = handle_2 - MechMotions_strafe_right(mech_motions) == 0u;
-		index = (((zero == 0u) - 1u) & 5u) - 1u;
+		index = (((index != MechMotions_strafe_right(mech_motions)) - 1u) & 5u) - 1u;
 		return index;
 	}
 	index = 3u;
@@ -21927,13 +21801,7 @@ void MissileReleaseSceneObjects(uint32_t missile)
 /* Tells whether that many more missiles in flight would still fit under MissileLimit. */
 uint32_t MissileBudgetHasRoom(uint32_t size)
 {
-	uint32_t carry = 0;
-	uint32_t eax = 0;
-
-	eax = size;
-	carry = (uint32_t)MissileLimit < MissilesAlive + eax;
-	eax = eax - eax - carry + 1u;
-	return eax;
+	return size - size - ((uint32_t)MissileLimit < MissilesAlive + size) + 1u;
 }
 
 /* Counts that many missiles as in flight if they fit under MissileLimit, and tells whether they did. */
@@ -42723,11 +42591,9 @@ typedef volatile struct
 uint32_t ZenReEntryPodDeathBurst(uint32_t entity, uint32_t entry, uint32_t entity_handle)
 {
 	ZenReEntryPodDeathBurst_Locals *local = NULL;
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint8_t random_bits = 0;
 	uint32_t burst_count = 0, frame = 0, ignored = 0, ignored_2 = 0, random_number = 0, result = 0;
 	uint32_t entity_handle_3 = 0, entry_2 = 0;
-	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -42761,21 +42627,17 @@ uint32_t ZenReEntryPodDeathBurst(uint32_t entity, uint32_t entry, uint32_t entit
 		EffectCreateInstance(2u, 0u, 0xFFFFFFFFu, 0u, frame, frame + 0xCu, 0u, &ignored_2, &ignored);
 	}
 	burst_count = ZenReEntryPod_burst_count(entity);
-	if ((int32_t)burst_count > 2)
+	if ((int32_t)burst_count <= 2)
 	{
-		EntityBlowUp(entity_handle_3, entity, &result, &ignored);
+		burst_count++;
+		ZenReEntryPod_burst_count(entity) = burst_count;
+		MEM32(entry_2 + 0x18u) = ((((int32_t)burst_count <= 2) - 1u) & ~0xC7u) + 0x28Au;
 		g_esp = g_esp + 0x30u;
-		return result;
+		return burst_count;
 	}
-	burst_count++;
-	t1 = burst_count - 2u;
-	overflow = x86_overflow_sub32(burst_count, 2u, 0u);
-	zero = t1 == 0u;
-	negative = t1 >> 31;
-	ZenReEntryPod_burst_count(entity) = burst_count;
-	MEM32(entry_2 + 0x18u) = ((((negative ^ overflow) | zero) - 1u) & ~0xC7u) + 0x28Au;
+	EntityBlowUp(entity_handle_3, entity, &result, &ignored);
 	g_esp = g_esp + 0x30u;
-	return burst_count;
+	return result;
 }
 
 typedef volatile struct
@@ -45893,7 +45755,6 @@ typedef volatile struct
 uint32_t MacIIUpdateFiring(uint32_t entry, uint32_t entity)
 {
 	MacIIUpdateFiring_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t cannon_index = 0, entity_handle = 0, exhaust_index = 0, exhaust_node = 0, exhaust_position = 0, fire_mode = 0, fire_wait = 0, fired = 0, forward = 0, forward_y = 0, forward_y_2 = 0, forward_z = 0, forward_z_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mac_ii = 0, own_handle = 0, particle_position = 0, particles_left = 0, spec = 0, update_result = 0;
 	uint32_t stack = 0, velocity = 0, stack_A4 = 0;
 	uint32_t t1 = 0, t5 = 0, t6 = 0;
@@ -45932,10 +45793,7 @@ uint32_t MacIIUpdateFiring(uint32_t entry, uint32_t entity)
 		if (fire_mode != 4u)
 		{
 			if (fire_mode != 3u)
-			{
-				zero = fire_mode - 2u == 0u;
-				cannon_index = (zero == 0u) + 2u;
-			}
+				cannon_index = (fire_mode != 2u) + 2u;
 			else
 				cannon_index = 1u;
 		}
@@ -45944,10 +45802,7 @@ uint32_t MacIIUpdateFiring(uint32_t entry, uint32_t entity)
 		if (fire_mode != 4u)
 		{
 			if (fire_mode != 3u)
-			{
-				zero = fire_mode - 2u == 0u;
-				exhaust_index = (zero == 0u) + 4u;
-			}
+				exhaust_index = (fire_mode != 2u) + 4u;
 			else
 				exhaust_index = fire_mode;
 		}
@@ -45957,10 +45812,7 @@ uint32_t MacIIUpdateFiring(uint32_t entry, uint32_t entity)
 		if (fire_mode != 4u)
 		{
 			if (fire_mode != 3u)
-			{
-				zero = fire_mode - 2u == 0u;
-				exhaust_index = (zero == 0u) + 8u;
-			}
+				exhaust_index = (fire_mode != 2u) + 8u;
 			else
 				exhaust_index = 7u;
 		}
@@ -45968,10 +45820,7 @@ uint32_t MacIIUpdateFiring(uint32_t entry, uint32_t entity)
 			exhaust_index = 6u;
 		local->at_C[2] = MEM32(exhaust_index * 4u + MacIIExhaust02Node_VA);
 		if (fire_mode != 4u)
-		{
-			zero = fire_mode - 3u == 0u;
-			exhaust_index = zero;
-		}
+			exhaust_index = fire_mode == 3u;
 		else
 			exhaust_index = 1u;
 		exhaust_node = MEM32(exhaust_index * 4u + MacIIExhaust02Node_VA);
@@ -48155,10 +48004,10 @@ uint32_t Flare_Shutdown(void)
 /* Returns the constant 2000.0 that MissileComputeSteering uses. */
 double MissileSeekRange(void)
 {
-	double f0 = 0;
+	double seek_range = 0;
 
-	f0 = 2e+03;
-	return f0;
+	seek_range = 2e+03;
+	return seek_range;
 }
 
 /* Gives the side of the flare with this handle (Flare.side), 0 when it is gone; a missile's seeker
@@ -65317,7 +65166,6 @@ uint32_t EntitySetOriginFromPathPoint(uint32_t entity, uint32_t data)
    (landed, moving along paths), leaves a path whose activity ended and sets activity 0. */
 uint32_t AIOnSteeringFinished(uint32_t result, uint32_t entity, uint32_t data)
 {
-	uint32_t zero = 0;
 	uint8_t arrival_flags = 0;
 	uint32_t activity = 0, entity_2 = 0, entity_ai = 0, flag = 0, state_flags = 0, steering_finished_message = 0;
 
@@ -65381,15 +65229,9 @@ uint32_t AIOnSteeringFinished(uint32_t result, uint32_t entity, uint32_t data)
 	}
 	flag = arrival_flags & 8u;
 	if ((arrival_flags & 2u) != 0u)
-	{
-		zero = flag == 0u;
-		FlagsSetMask(entity_ai, 0x40u, zero);
-	}
+		FlagsSetMask(entity_ai, 0x40u, flag == 0u);
 	if ((MEM8(entity_ai + 0x14u) & 4u) != 0u)
-	{
-		zero = flag == 0u;
-		FlagsSetMask(entity_ai, 8u, zero);
-	}
+		FlagsSetMask(entity_ai, 8u, flag == 0u);
 	SteeringDestroy(MEM32(entity_ai + 0x44u), 1u, 0u);
 	if (MEM32(entity_ai + 0xC8u) != 0u)
 	{
@@ -65549,19 +65391,12 @@ void EntityNoticeDamageDealer(uint32_t entity_handle, uint32_t message)
 /* Whether AIUpdate has an AI group to run: the group has a mode, this AI leads it and it has members. */
 uint32_t EntityListHasEntries(uint32_t group)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t ai_group = 0, count = 0;
-	uint32_t t1 = 0;
+	uint32_t ai_group = 0;
 
 	ai_group = group;
 	if (ai_group == 0u || (uint32_t)AIGroup_mode(ai_group) == 0u || (uint32_t)AIGroup_leads(ai_group) == 0u)
 		return 0u;
-	count = AIGroup_count(ai_group);
-	t1 = count - 1u;
-	overflow = count == 0x80000000u;
-	zero = t1 == 0u;
-	negative = t1 >> 31;
-	return ((negative ^ overflow) | zero) == 0u;
+	return AIGroup_count(ai_group) > 1;
 }
 
 /* Takes an entity out of the AI groups that hold more than one member. EntityTakeDamage calls it. */
@@ -65719,10 +65554,8 @@ double EntityAverageChildHealth(uint32_t entity_handle)
    it off spawned. EntityTakeDamage calls it. */
 void SpawnGroupForgetMember(uint32_t child_handle)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t ebx = 0, group = 0, group_count = 0, group_handle = 0, group_type = 0, i = 0, ignored = 0, ignored_2 = 0, j = 0, member_slot = 0, members_left = 0;
 	uint32_t group_count_2 = 0, i_2 = 0, child_handle_2 = 0;
-	uint32_t t1 = 0;
 
 	child_handle_2 = child_handle;
 	group_type = GameObjectFamily_types(GameObjectFamilies(11))[15];
@@ -65757,11 +65590,7 @@ void SpawnGroupForgetMember(uint32_t child_handle)
 							MEM32(member_slot) = ebx;
 							MEM32(member_slot + 0x194u) = ebx;
 							members_left = MEM32(group + 0x40Cu) - 1u;
-							t1 = members_left - ebx;
-							overflow = x86_overflow_sub32(members_left, ebx, 0u);
-							zero = t1 == 0u;
-							negative = t1 >> 31;
-							MEM32(group + 0x40Cu) = members_left & (((negative ^ overflow) | zero) - 1u);
+							MEM32(group + 0x40Cu) = members_left & (((int32_t)members_left <= (int32_t)ebx) - 1u);
 						}
 						member_slot += 4u;
 						j++;
@@ -65890,7 +65719,6 @@ void OnWeaponHitTriggerCountHit(uint32_t trigger_handle, uint32_t damage_type)
    turning, under a limit its skill sets (58 to 100, 50 without one). */
 uint32_t AIRollMissileChance(uint32_t ai)
 {
-	uint32_t negative = 0, overflow = 0;
 	uint32_t entity = 0, entity_2 = 0, entity_ai = 0, ignored = 0, ignored_2 = 0, owner = 0, random_number = 0, roll = 0, roll_2 = 0, skill_index = 0;
 
 	entity_ai = ai;
@@ -65911,33 +65739,19 @@ uint32_t AIRollMissileChance(uint32_t ai)
 		roll_2 += 0x14u;
 	skill_index = EntityAI_skill(entity_ai) - 1u;
 	if (skill_index > 4u)
-	{
-		overflow = x86_overflow_sub32(roll_2, 0x32u, 0u);
-		negative = (roll_2 - 0x32u) >> 31;
-		return negative ^ overflow;
-	}
+		return (int32_t)roll_2 < 0x32;
 	switch (skill_index)
 	{
 	case 0:
-		overflow = x86_overflow_sub32(roll_2, 0x3Au, 0u);
-		negative = (roll_2 - 0x3Au) >> 31;
-		return negative ^ overflow;
+		return (int32_t)roll_2 < 0x3A;
 	case 1:
-		overflow = x86_overflow_sub32(roll_2, 0x44u, 0u);
-		negative = (roll_2 - 0x44u) >> 31;
-		return negative ^ overflow;
+		return (int32_t)roll_2 < 0x44;
 	case 2:
-		overflow = x86_overflow_sub32(roll_2, 0x4Eu, 0u);
-		negative = (roll_2 - 0x4Eu) >> 31;
-		return negative ^ overflow;
+		return (int32_t)roll_2 < 0x4E;
 	case 3:
-		overflow = x86_overflow_sub32(roll_2, 0x58u, 0u);
-		negative = (roll_2 - 0x58u) >> 31;
-		return negative ^ overflow;
+		return (int32_t)roll_2 < 0x58;
 	case 4:
-		overflow = x86_overflow_sub32(roll_2, 0x64u, 0u);
-		negative = (roll_2 - 0x64u) >> 31;
-		return negative ^ overflow;
+		return (int32_t)roll_2 < 0x64;
 	}
 	unreachable();
 }

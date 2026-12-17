@@ -626,17 +626,11 @@ void MissionEndTimerReset(void)
    (check_failure). */
 uint32_t MissionEndTimerStart(uint32_t check_failure, uint32_t delay_ms)
 {
-	uint32_t negative = 0, overflow = 0;
-	uint32_t check_failure_2 = 0, end_delay = 0, mission_end_time = 0, player_count = 0;
+	uint32_t check_failure_2 = 0, end_delay = 0, mission_end_time = 0;
 
 	end_delay = delay_ms;
 	if ((int32_t)end_delay < 0)
-	{
-		player_count = PlayerCount;
-		overflow = x86_overflow_sub32(player_count, 2u, 0u);
-		negative = (player_count - 2u) >> 31;
-		end_delay = ((((negative ^ overflow) == 0u) - 1u) & ~0x6D5u) + 0x128Eu;
-	}
+		end_delay = (((PlayerCount >= 2) - 1u) & ~0x6D5u) + 0x128Eu;
 	mission_end_time = vcGameTime + end_delay;
 	check_failure_2 = check_failure;
 	MissionEnding = 1u;
@@ -1542,7 +1536,6 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 {
 	MissionSelectMenuUpdate_Locals *local = NULL;
 	bool L_0A2A9D = false, L_0A2B94 = false, L_0A2C25 = false;
-	uint32_t zero = 0;
 	uint32_t cell_first_level = 0, chapter_switch = 0, eax = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_select_screen_2 = 0, move_left = 0, move_right = 0, move_up = 0, object_handle = 0, open = 0, opened = 0, own_handle_2 = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_y_pressed = 0, pad2_left_x_pressed = 0, pad2_left_y_pressed = 0, pad3_left_x_pressed = 0, pad3_left_y_pressed = 0, pad_port = 0, port = 0, port_2 = 0, pressed = 0, selected = 0, start_port = 0, time_2 = 0, vc_pad_offset = 0, x_pressed = 0, y_pressed = 0;
 	uint32_t port_3 = 0, stack_C = 0, stack = 0, stack_24 = 0, select_prompt = 0, time_3 = 0, own_handle_4 = 0;
 	double f0 = 0;
@@ -1589,37 +1582,19 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 						if (pressed == 0u)
 						{
 							eax = Screen_port(level_select_screen_2);
-							if ((int32_t)eax >= 0)
+							if ((int32_t)eax < 0)
 							{
-								eax = eax * 0x210u;
-								if (MEM32(eax + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
-								{
-									LevelSelectScreen_cancelled(level_select_screen_2) = edi;
-									MenuCancelSoundAsked = edi;
-									MenuPlayer1PadWatched = 0u;
-									g_esp = g_esp + 4u;
-									return;
-								}
-								zero = MEM32(eax + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
-								if (zero == 0u)
+								if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_back(vcPads(3)) != 0u)
 								{
 									LevelSelectScreen_cancelled(level_select_screen_2) = edi;
 									MenuCancelSoundAsked = edi;
 									MenuPlayer1PadWatched = 0u;
 								}
-								g_esp = g_esp + 4u;
-								return;
-							}
-							if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
-							{
-								LevelSelectScreen_cancelled(level_select_screen_2) = edi;
-								MenuCancelSoundAsked = edi;
-								MenuPlayer1PadWatched = 0u;
 							}
 							else
 							{
-								zero = vcPad_pressed_back(vcPads(3)) == 0u;
-								if (zero == 0u)
+								eax = eax * 0x210u;
+								if (MEM32(eax + vcPad_pressed_b_VA(vcPads_VA)) != 0u || MEM32(eax + vcPad_pressed_back_VA(vcPads_VA)) != 0u)
 								{
 									LevelSelectScreen_cancelled(level_select_screen_2) = edi;
 									MenuCancelSoundAsked = edi;
@@ -2772,8 +2747,7 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
    MissionMenuItemUpdateScrollOffsets. */
 uint32_t MissionMenuItemToggleSelected(uint32_t element_handle)
 {
-	uint32_t zero = 0;
-	uint32_t ignored = 0, ignored_2 = 0, mission_menu_element = 0, mission_menu_element_handle = 0;
+	uint32_t ignored = 0, ignored_2 = 0, mission_menu_element = 0, mission_menu_element_handle = 0, selected = 0;
 
 	mission_menu_element_handle = element_handle;
 	if (mission_menu_element_handle != GameObjectLastHandle)
@@ -2782,9 +2756,9 @@ uint32_t MissionMenuItemToggleSelected(uint32_t element_handle)
 		mission_menu_element = GameObjectLastObject;
 	if (MissionMenuElement_second_shown(mission_menu_element) != 0u)
 	{
-		zero = MissionMenuElement_selected(mission_menu_element) == 0u;
+		selected = MissionMenuElement_selected(mission_menu_element) == 0u;
 		MissionMenuElement_toggled(mission_menu_element) = 1u;
-		MissionMenuElement_selected(mission_menu_element) = zero;
+		MissionMenuElement_selected(mission_menu_element) = selected;
 	}
 	MissionMenuItemUpdateScrollOffsets(mission_menu_element);
 	return mission_menu_element;
@@ -2817,18 +2791,15 @@ void MissionMenuItemReset(uint32_t element_handle)
 /* Resolves the handle or GameObjectLastObject for the sentinel and returns whether +0x34 is nonzero. */
 uint32_t MissionMenuItemIsSelected(uint32_t element_handle)
 {
-	uint32_t zero = 0;
 	uint32_t ignored = 0, ignored_2 = 0, mission_menu_element = 0, mission_menu_element_handle = 0;
 
 	mission_menu_element_handle = element_handle;
 	if (mission_menu_element_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(mission_menu_element_handle, &mission_menu_element, &ignored, &ignored_2);
-		zero = MissionMenuElement_selected(mission_menu_element) == 0u;
-		return zero == 0u;
+		return MissionMenuElement_selected(mission_menu_element) != 0u;
 	}
-	zero = MissionMenuElement_selected(GameObjectLastObject) == 0u;
-	return zero == 0u;
+	return MissionMenuElement_selected(GameObjectLastObject) != 0u;
 }
 
 /* Sets the colour a mission item draws one of its two tiles in: with a nonzero second argument the first

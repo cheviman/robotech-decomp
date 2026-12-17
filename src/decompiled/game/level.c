@@ -1162,7 +1162,6 @@ void LevelSelectDestroy(uint32_t level_select_screen, uint32_t edx, uint32_t scr
    calling LevelSelectScreenShowLevel for the newly selected level. */
 uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t backward, uint32_t opened)
 {
-	uint32_t negative = 0, overflow = 0;
 	uint32_t chapter = 0, chapter_2 = 0, chapter_3 = 0, eax = 0, ebx = 0, first_entry = 0, ignored = 0, last_entry = 0, level_index = 0, level_select_chapter_range_index = 0, level_select_screen = 0, open = 0;
 	uint32_t screen_handle_2 = 0;
 
@@ -1174,9 +1173,7 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
 	chapter_3 = 7u;
 	if (first_entry != 0xFFFFFFFFu)
 	{
-		overflow = 0u;
-		negative = first_entry >> 31;
-		ebx = negative ^ overflow;
+		ebx = (int32_t)first_entry < 0;
 		ebx = (ebx - 1u) & first_entry;
 	}
 	last_entry = LevelSelectLastEntry;
@@ -1297,10 +1294,10 @@ void LevelGravitySet(uint32_t gravity)
    functions read. */
 double LevelGravityGet(void)
 {
-	double f0 = 0;
+	double gravity = 0;
 
-	f0 = (double)LevelGravity;
-	return f0;
+	gravity = (double)LevelGravity;
+	return gravity;
 }
 
 typedef volatile struct

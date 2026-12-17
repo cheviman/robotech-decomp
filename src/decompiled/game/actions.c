@@ -337,8 +337,8 @@ typedef volatile struct
 void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32_t handle)
 {
 	CyclopsDoorsActionStateCheckAndNotify_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t carried_object = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, target = 0;
+	uint32_t t1 = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
@@ -352,8 +352,8 @@ void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32
 			PlayerStandInEntityNodeGetObject(target, &carried_object, &ignored);
 			if ((carried_object & 0x7C0000u) == 0x80000u && (carried_object & 0x3F800u) == 0xC800u)
 			{
-				zero = CyclopsDoorsAction_open(action) == 0u;
-				local->at_0 = zero == 0u;
+				t1 = CyclopsDoorsAction_open(action);
+				local->at_0 = t1 != 0u;
 				GameObjectSendMessage(0x3ECu, handle, carried_object, frame, 4u, 0u, &ignored_2, &ignored, &ignored_3);
 			}
 			Action_done(action) = 1u;
@@ -447,10 +447,7 @@ void CyclopsDoorsAction_Register(uint32_t family)
    triggers, a, left_x, left_y), then marks the action done at esi+0x40. */
 void ControllerItemsDisableFromMask(uint32_t object)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t a_off = 0, b_off = 0, dpad_left_off = 0, dpad_right_off = 0, dpad_up_down_off = 0, items = 0, left_x_off = 0, left_y_off = 0, right_stick_off = 0, triggers_off = 0, white_black_right_thumb_off = 0, y_off = 0;
-	uint8_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
-	uint32_t t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
 	if (Action_done(object) != 0u)
 		return;
@@ -461,77 +458,29 @@ void ControllerItemsDisableFromMask(uint32_t object)
 		Action_done(object) = 1u;
 		return;
 	}
-	t1 = items & 1u;
-	overflow = 0u;
-	zero = t1 == 0u;
-	negative = t1 >> 7;
 	b_off = ControllerItems_b(ControllerItemsDisabled_VA);
-	ControllerItems_x(ControllerItemsDisabled_VA) = ControllerItems_x(ControllerItemsDisabled_VA) | (((negative ^ overflow) | zero) == 0u);
-	t2 = MEM8(DisableControllerItemsAction_items_VA(object)) & 2u;
-	overflow = 0u;
-	zero = t2 == 0u;
-	negative = t2 >> 7;
+	ControllerItems_x(ControllerItemsDisabled_VA) = ControllerItems_x(ControllerItemsDisabled_VA) | ((int8_t)(items & 1u) > 0);
 	y_off = ControllerItems_y(ControllerItemsDisabled_VA);
-	ControllerItems_b(ControllerItemsDisabled_VA) = b_off | (((negative ^ overflow) | zero) == 0u);
-	t3 = MEM8(DisableControllerItemsAction_items_VA(object)) & 4u;
-	overflow = 0u;
-	zero = t3 == 0u;
-	negative = t3 >> 7;
+	ControllerItems_b(ControllerItemsDisabled_VA) = b_off | ((int8_t)(MEM8(DisableControllerItemsAction_items_VA(object)) & 2u) > 0);
 	white_black_right_thumb_off = ControllerItems_white_black_right_thumb(ControllerItemsDisabled_VA);
-	ControllerItems_y(ControllerItemsDisabled_VA) = y_off | (((negative ^ overflow) | zero) == 0u);
-	t4 = MEM8(DisableControllerItemsAction_items_VA(object)) & 8u;
-	overflow = 0u;
-	zero = t4 == 0u;
-	negative = t4 >> 7;
+	ControllerItems_y(ControllerItemsDisabled_VA) = y_off | ((int8_t)(MEM8(DisableControllerItemsAction_items_VA(object)) & 4u) > 0);
 	right_stick_off = ControllerItems_right_stick(ControllerItemsDisabled_VA);
-	ControllerItems_white_black_right_thumb(ControllerItemsDisabled_VA) = white_black_right_thumb_off | (((negative ^ overflow) | zero) == 0u);
-	t5 = MEM8(DisableControllerItemsAction_items_VA(object)) & 0x10u;
-	overflow = 0u;
-	zero = t5 == 0u;
-	negative = t5 >> 7;
+	ControllerItems_white_black_right_thumb(ControllerItemsDisabled_VA) = white_black_right_thumb_off | ((int8_t)(MEM8(DisableControllerItemsAction_items_VA(object)) & 8u) > 0);
 	dpad_left_off = ControllerItems_dpad_left(ControllerItemsDisabled_VA);
-	ControllerItems_right_stick(ControllerItemsDisabled_VA) = right_stick_off | (((negative ^ overflow) | zero) == 0u);
-	t6 = MEM8(DisableControllerItemsAction_items_VA(object)) & 0x20u;
-	overflow = 0u;
-	zero = t6 == 0u;
-	negative = t6 >> 7;
+	ControllerItems_right_stick(ControllerItemsDisabled_VA) = right_stick_off | ((int8_t)(MEM8(DisableControllerItemsAction_items_VA(object)) & 0x10u) > 0);
 	dpad_up_down_off = ControllerItems_dpad_up_down(ControllerItemsDisabled_VA);
-	ControllerItems_dpad_left(ControllerItemsDisabled_VA) = dpad_left_off | (((negative ^ overflow) | zero) == 0u);
-	t7 = MEM8(DisableControllerItemsAction_items_VA(object)) & 0x40u;
-	overflow = 0u;
-	zero = t7 == 0u;
-	negative = t7 >> 7;
+	ControllerItems_dpad_left(ControllerItemsDisabled_VA) = dpad_left_off | ((int8_t)(MEM8(DisableControllerItemsAction_items_VA(object)) & 0x20u) > 0);
 	dpad_right_off = ControllerItems_dpad_right(ControllerItemsDisabled_VA);
-	ControllerItems_dpad_up_down(ControllerItemsDisabled_VA) = dpad_up_down_off | (((negative ^ overflow) | zero) == 0u);
-	t8 = DisableControllerItemsAction_items(object) & 0x80u;
-	overflow = 0u;
-	zero = t8 == 0u;
-	negative = t8 >> 31;
+	ControllerItems_dpad_up_down(ControllerItemsDisabled_VA) = dpad_up_down_off | ((int8_t)(MEM8(DisableControllerItemsAction_items_VA(object)) & 0x40u) > 0);
 	triggers_off = ControllerItems_triggers(ControllerItemsDisabled_VA);
-	ControllerItems_dpad_right(ControllerItemsDisabled_VA) = dpad_right_off | (((negative ^ overflow) | zero) == 0u);
-	t9 = DisableControllerItemsAction_items(object) & 0x100u;
-	overflow = 0u;
-	zero = t9 == 0u;
-	negative = t9 >> 31;
+	ControllerItems_dpad_right(ControllerItemsDisabled_VA) = dpad_right_off | ((int32_t)(DisableControllerItemsAction_items(object) & 0x80u) > 0);
 	a_off = ControllerItems_a(ControllerItemsDisabled_VA);
-	ControllerItems_triggers(ControllerItemsDisabled_VA) = triggers_off | (((negative ^ overflow) | zero) == 0u);
-	t10 = DisableControllerItemsAction_items(object) & 0x200u;
-	overflow = 0u;
-	zero = t10 == 0u;
-	negative = t10 >> 31;
+	ControllerItems_triggers(ControllerItemsDisabled_VA) = triggers_off | ((int32_t)(DisableControllerItemsAction_items(object) & 0x100u) > 0);
 	left_x_off = ControllerItems_left_x(ControllerItemsDisabled_VA);
-	ControllerItems_a(ControllerItemsDisabled_VA) = a_off | (((negative ^ overflow) | zero) == 0u);
-	t11 = DisableControllerItemsAction_items(object) & 0x400u;
-	overflow = 0u;
-	zero = t11 == 0u;
-	negative = t11 >> 31;
+	ControllerItems_a(ControllerItemsDisabled_VA) = a_off | ((int32_t)(DisableControllerItemsAction_items(object) & 0x200u) > 0);
 	left_y_off = ControllerItems_left_y(ControllerItemsDisabled_VA);
-	ControllerItems_left_x(ControllerItemsDisabled_VA) = left_x_off | (((negative ^ overflow) | zero) == 0u);
-	t12 = DisableControllerItemsAction_items(object) & 0x800u;
-	overflow = 0u;
-	zero = t12 == 0u;
-	negative = t12 >> 31;
-	ControllerItems_left_y(ControllerItemsDisabled_VA) = left_y_off | (((negative ^ overflow) | zero) == 0u);
+	ControllerItems_left_x(ControllerItemsDisabled_VA) = left_x_off | ((int32_t)(DisableControllerItemsAction_items(object) & 0x400u) > 0);
+	ControllerItems_left_y(ControllerItemsDisabled_VA) = left_y_off | ((int32_t)(DisableControllerItemsAction_items(object) & 0x800u) > 0);
 	Action_done(object) = 1u;
 }
 
@@ -1277,8 +1226,7 @@ void AISetHUDVisibleAction_Init(uint32_t action, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AISetHUDVisibleAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
-	uint32_t zero = 0;
-	uint32_t ai_set_hud_visible_action = 0, id = 0;
+	uint32_t ai_set_hud_visible_action = 0, hud_visible = 0, id = 0;
 
 	if (state != 0x7FFFu)
 		return 0u;
@@ -1310,8 +1258,8 @@ uint32_t AISetHUDVisibleAction_StateMachine(uint32_t entry, uint32_t object, uin
 	ai_set_hud_visible_action = object;
 	if (Action_done(ai_set_hud_visible_action) == 0u)
 		return 1u;
-	zero = AISetHUDVisibleAction_visible(ai_set_hud_visible_action) == 0u;
-	HUDVisible = zero;
+	hud_visible = AISetHUDVisibleAction_visible(ai_set_hud_visible_action) == 0u;
+	HUDVisible = hud_visible;
 	return 1u;
 }
 
@@ -2129,7 +2077,6 @@ void SetCollisionAction_Init(uint32_t action, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t SetCollisionAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t zero = 0;
 	uint32_t game_object_entry = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, set_collision_action = 0, target = 0;
 
 	game_object_entry = entry;
@@ -2177,8 +2124,7 @@ uint32_t SetCollisionAction_StateMachine(uint32_t entry, uint32_t object, uint32
 	target = Action_target(set_collision_action);
 	if (target == 0u)
 		return 1u;
-	zero = SetCollisionAction_collides(set_collision_action) == 0u;
-	NodeSetCollidable(target, zero, &ignored, &ignored_2);
+	NodeSetCollidable(target, SetCollisionAction_collides(set_collision_action) == 0u, &ignored, &ignored_2);
 	Action_done(set_collision_action) = 0u;
 	return 1u;
 }
@@ -2222,7 +2168,6 @@ void SetVisibilityAction_Init(uint32_t action, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t SetVisibilityAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t zero = 0;
 	uint32_t game_object_entry = 0, handle = 0, id = 0, set_visibility_action = 0, target = 0;
 
 	game_object_entry = entry;
@@ -2270,8 +2215,7 @@ uint32_t SetVisibilityAction_StateMachine(uint32_t entry, uint32_t object, uint3
 	target = Action_target(set_visibility_action);
 	if (target == 0u)
 		return 1u;
-	zero = SetVisibilityAction_visible(set_visibility_action) == 0u;
-	NodeSetVisible(0u, target, zero);
+	NodeSetVisible(0u, target, SetVisibilityAction_visible(set_visibility_action) == 0u);
 	Action_done(set_visibility_action) = 0u;
 	return 1u;
 }
@@ -4182,7 +4126,6 @@ void CompleteObjectiveActionInit(uint32_t action, uint32_t entry)
    LevelSetFinished and SavedGameSetLevelFinished. */
 void CompleteObjectiveActionFinishObjective(uint32_t action)
 {
-	uint32_t zero = 0;
 	uint32_t ecx = 0, finish = 0, ignored = 0, level = 0, message_urgency = 0, result_stored = 0;
 
 	if (Action_done(action) != 0u)
@@ -4203,10 +4146,7 @@ void CompleteObjectiveActionFinishObjective(uint32_t action)
 		SoundSlotPlayObject(ecx, &ignored, &ecx);
 	}
 	if (CompleteObjectiveAction_pause_game(action) != 0u)
-	{
-		zero = CompleteObjectiveAction_succeeded(action) == 0u;
-		MissionEndStart(zero, 0xFFFFFFFFu, &ignored, &ecx);
-	}
+		MissionEndStart(CompleteObjectiveAction_succeeded(action) == 0u, 0xFFFFFFFFu, &ignored, &ecx);
 	finish = CompleteObjectiveAction_finish(action);
 	if (finish == 0u)
 	{

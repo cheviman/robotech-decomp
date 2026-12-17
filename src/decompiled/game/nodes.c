@@ -4256,19 +4256,14 @@ uint32_t EmitterGetAttachedEntity(uint32_t emitter)
 /* Whether a spawn group has made all it will: members_made has reached member_limit. */
 uint32_t SpawnGroupNodeHasSpawnedAll(uint32_t node_handle)
 {
-	uint32_t negative = 0, overflow = 0;
-	uint32_t ignored = 0, ignored_2 = 0, member_limit = 0, members_made = 0, spawn_group_node = 0, spawn_group_node_handle = 0;
+	uint32_t ignored = 0, ignored_2 = 0, spawn_group_node = 0, spawn_group_node_handle = 0;
 
 	spawn_group_node_handle = node_handle;
 	if (spawn_group_node_handle != GameObjectLastHandle)
 		GameObjectFromHandle(spawn_group_node_handle, &spawn_group_node, &ignored, &ignored_2);
 	else
 		spawn_group_node = GameObjectLastObject;
-	members_made = SpawnGroupNode_members_made(spawn_group_node);
-	member_limit = SpawnGroupNode_member_limit(spawn_group_node);
-	overflow = x86_overflow_sub32(members_made, member_limit, 0u);
-	negative = (members_made - member_limit) >> 31;
-	return (negative ^ overflow) == 0u;
+	return SpawnGroupNode_member_limit(spawn_group_node) <= SpawnGroupNode_members_made(spawn_group_node);
 }
 
 /* Whether none of the entities a spawn group has made is alive (alive). */
@@ -4608,10 +4603,9 @@ uint32_t SpawnGroupNode_Load(uint32_t spawn_file, uint32_t type, uint32_t versio
    in members; a group riding an entity stops when that entity is gone. */
 uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 {
-	bool L_09FC6F = false, L_09FCFE = false, L_09FD13 = false;
-	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t alive = 0, alive_count = 0, attached_entity = 0, battle_range = 0, carried = 0, carried_2 = 0, carried_object = 0, direction = 0, eax = 0, ebx = 0, edx = 0, embedded_child_index = 0, entity = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle = 0, family_count = 0, frame = 0, groups_result = 0, heading = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, launching = 0, launching_object = 0, member = 0, member_type = 0, members_made = 0, members_made_2 = 0, next_point = 0, number = 0, number_high = 0, object = 0, on_carrier = 0, other_group = 0, owner = 0, path = 0, path_2 = 0, path_options = 0, pitch = 0, player = 0, player_handle = 0, point_count = 0, point_index = 0, point_offset = 0, point_short = 0, points = 0, position = 0, quota_jitter = 0, random_number = 0, ray_clear = 0, result = 0, result_2 = 0, result_3 = 0, side = 0, spawn_group_family = 0, spawn_group_node = 0, spawn_group_node_2 = 0, spawn_group_node_handle = 0, spawn_y = 0, spawned_all = 0, state = 0, target_flags_ptr = 0, theme = 0, type_index = 0, type_ptr = 0, type_ptr_2 = 0, type_spawned = 0;
-	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
+	bool L_09FC6F = false, L_09FD00 = false, L_09FD13 = false;
+	uint32_t alive = 0, alive_count = 0, attached_entity = 0, battle_range = 0, carried = 0, carried_2 = 0, carried_object = 0, direction = 0, eax = 0, ebx = 0, edx = 0, embedded_child_index = 0, entity = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle = 0, family_count = 0, frame = 0, groups_result = 0, heading = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, launching = 0, launching_object = 0, member = 0, member_type = 0, members_made = 0, members_made_2 = 0, next_point = 0, number = 0, number_high = 0, object = 0, on_carrier = 0, other_group = 0, owner = 0, path = 0, path_2 = 0, path_options = 0, pitch = 0, player = 0, player_handle = 0, point_count = 0, point_index = 0, point_offset = 0, point_short = 0, points = 0, position = 0, random_number = 0, ray_clear = 0, result = 0, result_2 = 0, result_3 = 0, side = 0, spawn_group_family = 0, spawn_group_node = 0, spawn_group_node_2 = 0, spawn_group_node_handle = 0, spawn_y = 0, spawned_all = 0, state = 0, target_flags_ptr = 0, theme = 0, type_index = 0, type_ptr = 0, type_ptr_2 = 0, type_spawned = 0;
+	uint32_t t1 = 0, t2 = 0, t3 = 0;
 	double distance = 0, dot = 0, f0 = 0, f1 = 0, height = 0;
 
 	g_esp = g_esp - 0xA8u;
@@ -4703,11 +4697,11 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 		{
 			do
 			{
-				if (L_09FCFE || result != 2u)
+				if (L_09FD00 || result != 2u)
 				{
-					if (L_09FCFE || result != 4u)
+					if (L_09FD00 || result != 4u)
 					{
-						if (!L_09FCFE)
+						if (!L_09FD00)
 						{
 							if (result != 6u)
 							{
@@ -4738,15 +4732,11 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 								return result;
 							}
 							SpawnGroupNode_quota(spawn_group_node_2) = x87_ftol((double)SpawnGroupNode_quota_base(spawn_group_node_2));
-							quota_jitter = SpawnGroupNode_quota_jitter(spawn_group_node_2);
-							overflow = 0u;
-							zero = quota_jitter == 0u;
-							negative = quota_jitter >> 31;
+							L_09FD13 = SpawnGroupNode_quota_jitter(spawn_group_node_2) <= 0;
 						}
-						L_09FCFE = false;
-						L_09FD13 = (negative ^ overflow) | zero;
 						if (!L_09FD13)
 						{
+							L_09FD00 = false;
 							random_number = vcRandom();
 							SpawnGroupNode_quota(spawn_group_node_2) += x86_urem64(0u, random_number, (uint32_t)SpawnGroupNode_quota_jitter(spawn_group_node_2));
 							L_09FD13 = true;
@@ -4796,33 +4786,35 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 				{
 					L_09FC6F = false;
 					SpawnGroupNode_quota(spawn_group_node_2) = x87_ftol((double)SpawnGroupNode_quota_base(spawn_group_node_2));
-					t1 = SpawnGroupNode_quota_jitter(spawn_group_node_2);
-					t2 = t1 - ebx;
-					overflow = x86_overflow_sub32(t1, ebx, 0u);
-					zero = t2 == 0u;
-					negative = t2 >> 31;
-					L_09FCFE = true;
+					L_09FD13 = SpawnGroupNode_quota_jitter(spawn_group_node_2) <= (int32_t)ebx;
+					if (!L_09FD13)
+						L_09FD00 = true;
 				}
-			} while (L_09FCFE);
+				if (L_09FD13)
+					break;
+			} while (L_09FD00);
 		}
 		if (!L_09FD13)
 		{
 			if (!L_09FD13)
 			{
-				result = vcGameTime;
-				if (result < SpawnGroupNode_next_time(spawn_group_node_2))
-				{
-					g_esp = g_esp + 0xA8u;
-					return result;
-				}
-				f0 = (double)(int32_t)SpawnGroupNode_interval_jitter(spawn_group_node_2);
-				SpawnGroupNode_next_time(spawn_group_node_2) = SpawnGroupNode_interval(spawn_group_node_2) * 0x3E8u + result;
-				L_09FD13 = !(f0 > 0.0f);
 				if (!L_09FD13)
 				{
-					random_number = vcRandom();
-					SpawnGroupNode_next_time(spawn_group_node_2) += x86_urem64(0u, random_number, SpawnGroupNode_interval_jitter(spawn_group_node_2) * 0x3E8u);
-					L_09FD13 = true;
+					result = vcGameTime;
+					if (result < SpawnGroupNode_next_time(spawn_group_node_2))
+					{
+						g_esp = g_esp + 0xA8u;
+						return result;
+					}
+					f0 = (double)(int32_t)SpawnGroupNode_interval_jitter(spawn_group_node_2);
+					SpawnGroupNode_next_time(spawn_group_node_2) = SpawnGroupNode_interval(spawn_group_node_2) * 0x3E8u + result;
+					L_09FD13 = !(f0 > 0.0f);
+					if (!L_09FD13)
+					{
+						random_number = vcRandom();
+						SpawnGroupNode_next_time(spawn_group_node_2) += x86_urem64(0u, random_number, SpawnGroupNode_interval_jitter(spawn_group_node_2) * 0x3E8u);
+						L_09FD13 = true;
+					}
 				}
 			}
 		}
@@ -4929,10 +4921,10 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 				break;
 			if (MEM32(spawn_group_node_2 + 0x410u) == 1u)
 			{
-				t3 = MEM32(spawn_group_node_2 + 0x414u) + 1u;
-				next_point = t3;
+				t1 = MEM32(spawn_group_node_2 + 0x414u) + 1u;
+				next_point = t1;
 				MEM32(spawn_group_node_2 + 0x414u) = next_point;
-				if ((int32_t)t3 < 0 || (int32_t)MEM32(spawn_group_node_2 + 0xD0u) <= (int32_t)next_point)
+				if ((int32_t)t1 < 0 || (int32_t)MEM32(spawn_group_node_2 + 0xD0u) <= (int32_t)next_point)
 					MEM32(spawn_group_node_2 + 0x414u) = edx;
 			}
 			MEMF(frame + 8u) = (float)FLOAT_AT(((MEM32(spawn_group_node_2 + 0x414u) * 3u) << 4) + MEM32(spawn_group_node_2 + 0xD8u));
@@ -4946,16 +4938,16 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 			MEM32(frame + 0x48u) = 0u;
 			MEM32(frame + 0x34u) = MEM32(frame + 8u);
 			MEM32(frame + 0x3Cu) = MEM32(frame + 0x10u);
-			t4 = MEM32(spawn_group_node_2 + 0x410u);
+			t2 = MEM32(spawn_group_node_2 + 0x410u);
 			MEM32(frame + 0x70u) = edx;
 			MEM32(frame + 0x74u) = edx;
 			MEM32(frame + 0x38u) = spawn_y;
-			if (t4 == edx)
+			if (t2 == edx)
 			{
 				number = type_spawned;
 				number_high = (int32_t)number >> 31;
-				t5 = x86_srem64(number_high, number, 3u);
-				MEM32(frame) = (MEM32(frame + 0x90u + t5 * 4u) * 5u) << 2;
+				t3 = x86_srem64(number_high, number, 3u);
+				MEM32(frame) = (MEM32(frame + 0x90u + t3 * 4u) * 5u) << 2;
 				f0 = (double)(int32_t)MEM32(frame);
 				MEM32(frame) = (x86_sdiv64(number_high, number, 3u) * 5u) << 3;
 				MEMF(frame + 0x34u) = (float)x87_round(f0 + FLOAT_AT(frame + 8u));
@@ -6177,10 +6169,8 @@ double PathGraphNodeDistance(uint32_t node_index, uint32_t position)
 /* Writes in every node of the path graph its distance from the route's first node and to its last. */
 void PathGraphComputeDistances(uint32_t first_index, uint32_t second_index)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t first_index_2 = 0, i = 0, last_index = 0, node_count = 0, path_graph_node_position_ptr = 0, position = 0, second_index_2 = 0;
 	float stack = 0;
-	uint32_t t1 = 0, t2 = 0;
 	double f0 = 0;
 
 	first_index_2 = first_index;
@@ -6188,56 +6178,45 @@ void PathGraphComputeDistances(uint32_t first_index, uint32_t second_index)
 	{
 		node_count = PathNodeCount;
 		last_index = node_count - 1u;
-		t1 = first_index_2 - last_index;
-		overflow = x86_overflow_sub32(first_index_2, last_index, 0u);
-		zero = t1 == 0u;
-		negative = t1 >> 31;
-		if (((negative ^ overflow) | zero) != 0u)
+		if ((int32_t)first_index_2 <= (int32_t)last_index != 0u)
 		{
 			second_index_2 = second_index;
-			if ((int32_t)second_index_2 >= 0)
+			if ((int32_t)second_index_2 >= 0 && (int32_t)second_index_2 <= (int32_t)last_index != 0u)
 			{
-				t2 = second_index_2 - last_index;
-				overflow = x86_overflow_sub32(second_index_2, last_index, 0u);
-				zero = t2 == 0u;
-				negative = t2 >> 31;
-				if (((negative ^ overflow) | zero) != 0u)
+				i = 0u;
+				if ((int32_t)node_count <= 0)
+					return;
+				path_graph_node_position_ptr = PathGraphNode_position_VA(PathNodes_VA);
+				do
 				{
-					i = 0u;
-					if ((int32_t)node_count <= 0)
-						return;
-					path_graph_node_position_ptr = PathGraphNode_position_VA(PathNodes_VA);
-					do
+					if ((int32_t)path_graph_node_position_ptr >= 0x26E268)
+						break;
+					position = PathGraphNode_position_VA(PathNodes(first_index_2));
+					if ((int32_t)i < (int32_t)node_count)
 					{
-						if ((int32_t)path_graph_node_position_ptr >= 0x26E268)
-							break;
-						position = PathGraphNode_position_VA(PathNodes(first_index_2));
-						if ((int32_t)i < (int32_t)node_count)
-						{
-							f0 = fabs(x87_round(FLOAT_AT(position) - FLOAT_AT(path_graph_node_position_ptr)));
-							stack = (float)fabs(x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(path_graph_node_position_ptr + 8u)));
-							if (!(f0 > stack))
-								f0 = stack;
-						}
-						else
-							f0 = -1.0;
-						MEMF(path_graph_node_position_ptr + 0x48u) = (float)f0;
-						position = PathGraphNode_position_VA(PathNodes(second_index_2));
-						if ((int32_t)i < PathNodeCount)
-						{
-							f0 = fabs(x87_round(FLOAT_AT(position) - FLOAT_AT(path_graph_node_position_ptr)));
-							stack = (float)fabs(x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(path_graph_node_position_ptr + 8u)));
-							if (!(f0 > stack))
-								f0 = stack;
-						}
-						else
-							f0 = -1.0;
-						MEMF(path_graph_node_position_ptr + 0x44u) = (float)f0;
-						node_count = PathNodeCount;
-						path_graph_node_position_ptr += 0x54u;
-						i++;
-					} while ((int32_t)i < (int32_t)node_count);
-				}
+						f0 = fabs(x87_round(FLOAT_AT(position) - FLOAT_AT(path_graph_node_position_ptr)));
+						stack = (float)fabs(x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(path_graph_node_position_ptr + 8u)));
+						if (!(f0 > stack))
+							f0 = stack;
+					}
+					else
+						f0 = -1.0;
+					MEMF(path_graph_node_position_ptr + 0x48u) = (float)f0;
+					position = PathGraphNode_position_VA(PathNodes(second_index_2));
+					if ((int32_t)i < PathNodeCount)
+					{
+						f0 = fabs(x87_round(FLOAT_AT(position) - FLOAT_AT(path_graph_node_position_ptr)));
+						stack = (float)fabs(x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(path_graph_node_position_ptr + 8u)));
+						if (!(f0 > stack))
+							f0 = stack;
+					}
+					else
+						f0 = -1.0;
+					MEMF(path_graph_node_position_ptr + 0x44u) = (float)f0;
+					node_count = PathNodeCount;
+					path_graph_node_position_ptr += 0x54u;
+					i++;
+				} while ((int32_t)i < (int32_t)node_count);
 			}
 		}
 	}
@@ -6405,11 +6384,9 @@ void PathNodeReset(void)
    farthest, if it is nearer. */
 void PathGraphNodeAddNeighbour(uint32_t node_index, uint32_t neighbor_index)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t farthest = 0, i = 0, last_index = 0, neighbor_index_2 = 0, neighbour_count = 0, neighbour_position = 0, neighbour_ptr = 0, node_index_2 = 0, own_position = 0, path_graph_node = 0, position = 0, replaced = 0;
 	uint32_t position_2 = 0, farthest_2 = 0, stack_14 = 0;
 	float stack = 0, stack_200000 = 0;
-	uint32_t t1 = 0, t2 = 0;
 	double distance = 0, f0 = 0, f1 = 0, f2 = 0;
 
 	node_index_2 = node_index;
@@ -6419,63 +6396,52 @@ void PathGraphNodeAddNeighbour(uint32_t node_index, uint32_t neighbor_index)
 	if ((int32_t)node_index_2 >= 0)
 	{
 		last_index = PathNodeCount - 1u;
-		t1 = node_index_2 - last_index;
-		overflow = x86_overflow_sub32(node_index_2, last_index, 0u);
-		zero = t1 == 0u;
-		negative = t1 >> 31;
-		if (((negative ^ overflow) | zero) != 0u)
+		if ((int32_t)node_index_2 <= (int32_t)last_index != 0u)
 		{
 			neighbor_index_2 = neighbor_index;
-			if ((int32_t)neighbor_index_2 >= 0)
+			if ((int32_t)neighbor_index_2 < 0 || (int32_t)neighbor_index_2 <= (int32_t)last_index == 0u)
+				return;
+			path_graph_node = PathNodes(node_index_2);
+			neighbour_count = MEM32(path_graph_node + 0x40u);
+			if ((int32_t)neighbour_count < 0xA)
 			{
-				t2 = neighbor_index_2 - last_index;
-				overflow = x86_overflow_sub32(neighbor_index_2, last_index, 0u);
-				zero = t2 == 0u;
-				negative = t2 >> 31;
-				if (((negative ^ overflow) | zero) == 0u)
+				MEM32(path_graph_node + neighbour_count * 4u + 0x18u) = neighbor_index_2;
+				if (replaced != 0u)
 					return;
-				path_graph_node = PathNodes(node_index_2);
-				neighbour_count = MEM32(path_graph_node + 0x40u);
-				if ((int32_t)neighbour_count < 0xA)
+				MEM32(path_graph_node + 0x40u) = MEM32(path_graph_node + 0x40u) + 1u;
+				return;
+			}
+			position = path_graph_node + 8u;
+			distance = VectorDistance(position, PathGraphNode_position_VA(PathNodes(neighbor_index_2)));
+			position_2 = position;
+			stack = (float)distance;
+			i = 0u;
+			neighbour_ptr = path_graph_node + 0x18u;
+			do
+			{
+				own_position = position_2;
+				neighbour_position = PathGraphNode_position_VA(PathNodes(MEM32(neighbour_ptr)));
+				f0 = x87_round(FLOAT_AT(own_position) - FLOAT_AT(neighbour_position));
+				f1 = x87_round(FLOAT_AT(own_position + 4u) - FLOAT_AT(neighbour_position + 4u));
+				f2 = x87_round(FLOAT_AT(own_position + 8u) - FLOAT_AT(neighbour_position + 8u));
+				stack_200000 = (float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
+				if (stack_200000 > x87_float(stack_14))
 				{
-					MEM32(path_graph_node + neighbour_count * 4u + 0x18u) = neighbor_index_2;
-					if (replaced != 0u)
-						return;
+					stack_14 = float_to_bits(stack_200000);
+					farthest_2 = i;
+				}
+				neighbour_ptr += 4u;
+				i++;
+			} while ((int32_t)i < 0xA);
+			farthest = farthest_2;
+			if ((int32_t)farthest >= 0 && x87_float(stack_14) > stack)
+			{
+				neighbour_count = farthest;
+				replaced = 1u;
+				MEM32(path_graph_node + neighbour_count * 4u + 0x18u) = neighbor_index_2;
+				if (replaced == 0u)
 					MEM32(path_graph_node + 0x40u) = MEM32(path_graph_node + 0x40u) + 1u;
-					return;
-				}
-				position = path_graph_node + 8u;
-				distance = VectorDistance(position, PathGraphNode_position_VA(PathNodes(neighbor_index_2)));
-				position_2 = position;
-				stack = (float)distance;
-				i = 0u;
-				neighbour_ptr = path_graph_node + 0x18u;
-				do
-				{
-					own_position = position_2;
-					neighbour_position = PathGraphNode_position_VA(PathNodes(MEM32(neighbour_ptr)));
-					f0 = x87_round(FLOAT_AT(own_position) - FLOAT_AT(neighbour_position));
-					f1 = x87_round(FLOAT_AT(own_position + 4u) - FLOAT_AT(neighbour_position + 4u));
-					f2 = x87_round(FLOAT_AT(own_position + 8u) - FLOAT_AT(neighbour_position + 8u));
-					stack_200000 = (float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
-					if (stack_200000 > x87_float(stack_14))
-					{
-						stack_14 = float_to_bits(stack_200000);
-						farthest_2 = i;
-					}
-					neighbour_ptr += 4u;
-					i++;
-				} while ((int32_t)i < 0xA);
-				farthest = farthest_2;
-				if ((int32_t)farthest >= 0 && x87_float(stack_14) > stack)
-				{
-					neighbour_count = farthest;
-					replaced = 1u;
-					MEM32(path_graph_node + neighbour_count * 4u + 0x18u) = neighbor_index_2;
-					if (replaced == 0u)
-						MEM32(path_graph_node + 0x40u) = MEM32(path_graph_node + 0x40u) + 1u;
-					return;
-				}
+				return;
 			}
 		}
 	}
@@ -6498,10 +6464,8 @@ typedef volatile struct
 void PathNodeGraphBuild(void)
 {
 	PathNodeGraphBuild_Locals *local = NULL;
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t family_count = 0, frame = 0, from = 0, i = 0, i_2 = 0, is_clear = 0, j = 0, j_2 = 0, link_range = 0, own_part = 0, own_part_2 = 0, path_family = 0, path_handle = 0, path_node_index = 0, point = 0, point_count = 0, point_offset = 0, point_y = 0, point_z = 0, position_a = 0, position_b = 0, to = 0;
 	uint32_t family_count_2 = 0, stack = 0;
-	uint32_t t1 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	g_esp = g_esp - 0x54u;
@@ -6559,18 +6523,11 @@ void PathNodeGraphBuild(void)
 							local->j = j;
 							local->point_z = point_z;
 							local->link_range = link_range;
-							if ((int32_t)path_node_index >= 0)
+							if ((int32_t)path_node_index >= 0 && (int32_t)path_node_index <= 0x3E7 != 0u)
 							{
-								t1 = path_node_index - 0x3E7u;
-								overflow = x86_overflow_sub32(path_node_index, 0x3E7u, 0u);
-								zero = t1 == 0u;
-								negative = t1 >> 31;
-								if (((negative ^ overflow) | zero) != 0u)
-								{
-									PathNodeCopy(PathNodes(path_node_index), frame);
-									path_node_index = PathNodeCount + 1u;
-									PathNodeCount = path_node_index;
-								}
+								PathNodeCopy(PathNodes(path_node_index), frame);
+								path_node_index = PathNodeCount + 1u;
+								PathNodeCount = path_node_index;
 							}
 							j++;
 							point_offset += 0x20u;
@@ -6702,10 +6659,8 @@ void PathRouteShorten(uint32_t route)
 uint32_t PathFindNodeRoute(uint32_t route_list, uint32_t start_node, uint32_t goal_node)
 {
 	bool L_0AA2B2 = false;
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t added = 0, count = 0, dead_end = 0, ebx = 0, goal_node_2 = 0, i = 0, last_index = 0, neighbour_count = 0, node_count = 0, path_graph_node_open_ptr = 0, path_node_index = 0, path_node_index_2 = 0, path_route = 0, path_route_4 = 0;
 	uint32_t route_list_2 = 0;
-	uint32_t t1 = 0, t2 = 0;
 
 	route_list_2 = route_list;
 	last_index = PathNodeCount;
@@ -6716,95 +6671,84 @@ uint32_t PathFindNodeRoute(uint32_t route_list, uint32_t start_node, uint32_t go
 	if ((int32_t)ebx <= (int32_t)path_node_index_2)
 	{
 		last_index--;
-		t1 = path_node_index_2 - last_index;
-		overflow = x86_overflow_sub32(path_node_index_2, last_index, 0u);
-		zero = t1 == 0u;
-		negative = t1 >> 31;
-		if (((negative ^ overflow) | zero) != ebx)
+		if ((int32_t)path_node_index_2 <= (int32_t)last_index != ebx)
 		{
 			goal_node_2 = goal_node;
-			if ((int32_t)ebx <= (int32_t)goal_node_2)
+			if ((int32_t)goal_node_2 < (int32_t)ebx || (int32_t)goal_node_2 <= (int32_t)last_index == ebx)
+				return 0u;
+			if (path_node_index_2 == goal_node_2)
 			{
-				t2 = goal_node_2 - last_index;
-				overflow = x86_overflow_sub32(goal_node_2, last_index, 0u);
-				zero = t2 == 0u;
-				negative = t2 >> 31;
-				if (((negative ^ overflow) | zero) == ebx)
-					return 0u;
-				if (path_node_index_2 == goal_node_2)
+				path_route = route_list;
+				if (PathRoute_found(path_route) == ebx)
+					PathRouteAddBestNeighbour(PathNodes(path_node_index_2), path_route);
+				return 1u;
+			}
+			PathNodeSearchReset();
+			PathGraphComputeDistances(path_node_index_2, goal_node_2);
+			path_route_4 = route_list_2;
+			path_node_index_2 = PathNodes(path_node_index_2);
+			for (;;)
+			{
+				do
 				{
-					path_route = route_list;
-					if (PathRoute_found(path_route) == ebx)
-						PathRouteAddBestNeighbour(PathNodes(path_node_index_2), path_route);
+					node_count = PathNodeCount;
+					do
+					{
+						i = 0u;
+						if ((int32_t)node_count <= (int32_t)ebx)
+							return 0u;
+						path_graph_node_open_ptr = PathGraphNode_open_VA(PathNodes_VA);
+						for (;;)
+						{
+							if ((int32_t)path_graph_node_open_ptr >= 0x26E2A4)
+								return 0u;
+							if (MEM32(path_graph_node_open_ptr) != ebx)
+								break;
+							path_graph_node_open_ptr += 0x54u;
+							i++;
+							if ((int32_t)i < (int32_t)node_count)
+								continue;
+							return 0u;
+						}
+						neighbour_count = MEM32(path_node_index_2 + 0x40u);
+						MEM32(path_node_index_2 + 0x44u) = ebx;
+						if ((int32_t)neighbour_count <= (int32_t)ebx)
+							return 0u;
+						if ((int32_t)neighbour_count > 1)
+							PathGraphNodeSortNeighbours(path_node_index_2);
+						path_node_index = MEM32(path_node_index_2 + 0x18u);
+						if (PathGraphNode_open(PathNodes(path_node_index)) == ebx)
+							return 0u;
+						added = PathRouteAddNode(path_route_4, path_node_index);
+						if (added == ebx)
+							return 0u;
+						count = PathRoute_count(path_route_4);
+						L_0AA2B2 = (int32_t)count <= (int32_t)ebx;
+						if (L_0AA2B2)
+							break;
+						node_count = PathNodeCount;
+					} while ((int32_t)node_count < (int32_t)count);
+				} while (L_0AA2B2);
+				if ((uint32_t)PathRoute_nodes(path_route_4)[(int32_t)(count - 1)] == goal_node_2)
+				{
+					PathRouteShorten(path_route_4);
 					return 1u;
 				}
-				PathNodeSearchReset();
-				PathGraphComputeDistances(path_node_index_2, goal_node_2);
-				path_route_4 = route_list_2;
-				path_node_index_2 = PathNodes(path_node_index_2);
-				for (;;)
+				do
 				{
-					do
+					path_node_index_2 = PathNodes((uint32_t)PathRoute_nodes(path_route_4)[(int32_t)(count - 1)]);
+					dead_end = PathGraphNodeIsDeadEnd(path_node_index_2);
+					MEM32(path_node_index_2 + 0x48u) = dead_end;
+					if (dead_end != ebx)
 					{
-						node_count = PathNodeCount;
-						do
-						{
-							i = 0u;
-							if ((int32_t)node_count <= (int32_t)ebx)
-								return 0u;
-							path_graph_node_open_ptr = PathGraphNode_open_VA(PathNodes_VA);
-							for (;;)
-							{
-								if ((int32_t)path_graph_node_open_ptr >= 0x26E2A4)
-									return 0u;
-								if (MEM32(path_graph_node_open_ptr) != ebx)
-									break;
-								path_graph_node_open_ptr += 0x54u;
-								i++;
-								if ((int32_t)i < (int32_t)node_count)
-									continue;
-								return 0u;
-							}
-							neighbour_count = MEM32(path_node_index_2 + 0x40u);
-							MEM32(path_node_index_2 + 0x44u) = ebx;
-							if ((int32_t)neighbour_count <= (int32_t)ebx)
-								return 0u;
-							if ((int32_t)neighbour_count > 1)
-								PathGraphNodeSortNeighbours(path_node_index_2);
-							path_node_index = MEM32(path_node_index_2 + 0x18u);
-							if (PathGraphNode_open(PathNodes(path_node_index)) == ebx)
-								return 0u;
-							added = PathRouteAddNode(path_route_4, path_node_index);
-							if (added == ebx)
-								return 0u;
-							count = PathRoute_count(path_route_4);
-							L_0AA2B2 = (int32_t)count <= (int32_t)ebx;
-							if (L_0AA2B2)
-								break;
-							node_count = PathNodeCount;
-						} while ((int32_t)node_count < (int32_t)count);
-					} while (L_0AA2B2);
-					if ((uint32_t)PathRoute_nodes(path_route_4)[(int32_t)(count - 1)] == goal_node_2)
-					{
-						PathRouteShorten(path_route_4);
-						return 1u;
+						MEM32(path_node_index_2 + 0x44u) = ebx;
+						PathRoute_nodes(path_route_4)[(int32_t)(((uint32_t)PathRoute_count(path_route_4)) - 1)] = ebx;
+						PathRoute_count(path_route_4)--;
 					}
-					do
-					{
-						path_node_index_2 = PathNodes((uint32_t)PathRoute_nodes(path_route_4)[(int32_t)(count - 1)]);
-						dead_end = PathGraphNodeIsDeadEnd(path_node_index_2);
-						MEM32(path_node_index_2 + 0x48u) = dead_end;
-						if (dead_end != ebx)
-						{
-							MEM32(path_node_index_2 + 0x44u) = ebx;
-							PathRoute_nodes(path_route_4)[(int32_t)(((uint32_t)PathRoute_count(path_route_4)) - 1)] = ebx;
-							PathRoute_count(path_route_4)--;
-						}
-						if (MEM32(path_node_index_2 + 0x48u) == ebx)
-							break;
-						count = PathRoute_count(path_route_4);
-					} while ((int32_t)(count - 1u) >= 0);
-				}
+					if (MEM32(path_node_index_2 + 0x48u) == ebx)
+						break;
+					count = PathRoute_count(path_route_4);
+				} while ((int32_t)(count - 1u) >= 0);
 			}
 		}
 	}
@@ -8076,7 +8020,6 @@ uint32_t KeyValCountersNodeUpdate(uint32_t entry, uint32_t object)
    update installed outside the editor. */
 void KeyValCountersNodeInitialize(uint32_t data, uint32_t handle, uint32_t node, uint32_t entry)
 {
-	uint32_t zero = 0;
 	uint32_t baseline_ptr = 0, i = 0;
 	uint32_t entry_2 = 0;
 
@@ -8095,8 +8038,7 @@ void KeyValCountersNodeInitialize(uint32_t data, uint32_t handle, uint32_t node,
 		i++;
 	} while ((int32_t)i < 5);
 	KeyValCountersNode_started(node) = 0u;
-	zero = EditorModeOn == 0u;
-	MEM32(entry_2 + 8u) = ((zero == 0u) - 1u) & 0xD8AE0u;
+	MEM32(entry_2 + 8u) = ((EditorModeOn != 0u) - 1u) & 0xD8AE0u;
 }
 
 /* The KeyValCountersNode type's state machine: how its objects answer each message in each state
@@ -8417,7 +8359,7 @@ uint32_t CiviliansNode_Shutdown(void)
 /* Shows or hides a CiviliansNode's scene_object, which draws its civilians. */
 void CiviliansNodeSetVisible(uint32_t node_handle, uint32_t visible)
 {
-	uint32_t zero = 0, carry = 0;
+	uint32_t carry = 0;
 	uint32_t civilians_node = 0, civilians_node_handle = 0, ignored = 0, ignored_2 = 0, negated = 0, visible_2 = 0;
 
 	civilians_node_handle = node_handle;
@@ -8431,8 +8373,7 @@ void CiviliansNodeSetVisible(uint32_t node_handle, uint32_t visible)
 		negated = visible_2;
 		carry = negated != 0u;
 		negated = 0u - negated;
-		zero = visible_2 == 0u;
-		vcSceneObjectChangeFlags(CiviliansNode_scene_object(civilians_node), ((zero == 0u) - 1u) & 4u, (negated - negated - carry) & 4u);
+		vcSceneObjectChangeFlags(CiviliansNode_scene_object(civilians_node), ((visible_2 != 0u) - 1u) & 4u, (negated - negated - carry) & 4u);
 	}
 }
 
@@ -11667,7 +11608,6 @@ typedef volatile struct
 uint32_t PlayerStandInMSONode_Load(uint32_t file, uint32_t type, uint32_t version)
 {
 	PlayerStandInMSONode_Load_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint8_t letter = 0;
 	uint32_t animation_object = 0, child = 0, child_handle = 0, child_index = 0, file_2 = 0, found_name = 0, frame = 0, handle_3 = 0, ignored = 0, ignored_2 = 0, model = 0, mso_node = 0, name_end = 0, name_start = 0, node_handle = 0, object = 0, object_handle = 0, object_ptr = 0, own_scene_object = 0, prefix = 0, prefix_end = 0, prefix_length = 0, remaining = 0, scene_object = 0, version_2 = 0;
 	uint32_t handle_4 = 0;
@@ -11699,8 +11639,7 @@ uint32_t PlayerStandInMSONode_Load(uint32_t file, uint32_t type, uint32_t versio
 	MEM32(mso_node + 0xD0u) = object_handle;
 	if ((int32_t)version_2 >= 1)
 	{
-		zero = version_2 - 1u == 0u;
-		remaining = (zero == 0u) * 2u + 7u;
+		remaining = (version_2 != 1u) * 2u + 7u;
 		GameObjectLoad(file_2, &object_handle, &ignored_2);
 		MEM32(mso_node + 0xD8u) = object_handle;
 		if ((int32_t)version_2 < 3 && (int32_t)remaining > 0)

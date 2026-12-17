@@ -229,7 +229,6 @@ void ScreenElementSendSelect(uint32_t screen, uint32_t element, uint32_t *p_eax,
    ScreenElementDeselect clears): VersusSetupScreenReadPad reads the menu's options with it. */
 uint32_t ScreenElementIsSelected(uint32_t element)
 {
-	uint32_t carry = 0;
 	uint32_t ignored = 0, ignored_2 = 0, screen_element = 0, screen_element_handle = 0, selected = 0;
 
 	screen_element_handle = element;
@@ -237,15 +236,13 @@ uint32_t ScreenElementIsSelected(uint32_t element)
 	{
 		selected = ScreenElement_flags(GameObjectLastObject);
 		selected = selected & ~0xFEu;
-		carry = (uint8_t)selected > 0u;
-		selected = 0u - (selected - selected - carry);
+		selected = 0u - (selected - selected - ((uint8_t)selected > 0u));
 		return selected;
 	}
 	GameObjectFromHandle(screen_element_handle, &screen_element, &ignored, &ignored_2);
 	selected = ScreenElement_flags(screen_element);
 	selected = selected & ~0xFEu;
-	carry = (uint8_t)selected > 0u;
-	selected = 0u - (selected - selected - carry);
+	selected = 0u - (selected - selected - ((uint8_t)selected > 0u));
 	return selected;
 }
 
@@ -2327,9 +2324,7 @@ uint32_t TimerElementSetVisible(uint32_t element_handle, uint32_t visible)
 uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 {
 	bool L_0D1D0E = false;
-	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t corner_slide_x = 0, corner_slide_y = 0, corner_x = 0, corner_x_2 = 0, eax = 0, ecx_2 = 0, edi = 0, flash_count = 0, message_portrait_element = 0, stream_ready = 0, texture = 0, time_2 = 0, top_slide = 0;
-	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	uint32_t corner_slide_x = 0, corner_slide_y = 0, corner_x = 0, eax = 0, ecx_2 = 0, edi = 0, flash_count = 0, message_portrait_element = 0, stream_ready = 0, texture = 0, time_2 = 0, top_slide = 0;
 
 	message_portrait_element = object;
 	edi = 0u;
@@ -2381,38 +2376,21 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 			else
 			{
 				eax -= 0x14u;
-				t1 = eax - edi;
-				overflow = x86_overflow_sub32(eax, edi, 0u);
-				zero = t1 == 0u;
-				negative = t1 >> 31;
 				MessagePortraitElement_picture_width(message_portrait_element) = eax;
-				eax &= ((negative ^ overflow) | zero) - 1u;
+				eax &= ((int32_t)eax <= (int32_t)edi) - 1u;
 				MessagePortraitElement_picture_width(message_portrait_element) = eax;
 				if (eax == edi)
 					MessagePortraitElement_opening(message_portrait_element) = edi;
 				top_slide = MessagePortraitElement_top_slide(message_portrait_element) - 0x14u;
-				t2 = top_slide - edi;
-				overflow = x86_overflow_sub32(top_slide, edi, 0u);
-				zero = t2 == 0u;
-				negative = t2 >> 31;
 				MessagePortraitElement_top_slide(message_portrait_element) = top_slide;
-				corner_x_2 = MessagePortraitElement_corner_slide_x(message_portrait_element);
-				MessagePortraitElement_top_slide(message_portrait_element) = top_slide & (((negative ^ overflow) | zero) - 1u);
-				corner_x_2 -= 0x14u;
-				corner_x = corner_x_2;
-				MessagePortraitElement_corner_slide_x(message_portrait_element) = corner_x_2;
-				t3 = corner_x - edi;
-				overflow = x86_overflow_sub32(corner_x, edi, 0u);
-				zero = t3 == 0u;
-				negative = t3 >> 31;
-				MessagePortraitElement_corner_slide_x(message_portrait_element) = corner_x & (((negative ^ overflow) | zero) - 1u);
+				corner_x = MessagePortraitElement_corner_slide_x(message_portrait_element);
+				MessagePortraitElement_top_slide(message_portrait_element) = top_slide & (((int32_t)top_slide <= (int32_t)edi) - 1u);
+				corner_x -= 0x14u;
+				MessagePortraitElement_corner_slide_x(message_portrait_element) = corner_x;
+				MessagePortraitElement_corner_slide_x(message_portrait_element) = corner_x & (((int32_t)corner_x <= (int32_t)edi) - 1u);
 				eax = MessagePortraitElement_corner_slide_y(message_portrait_element) - 0x14u;
-				t4 = eax - edi;
-				overflow = x86_overflow_sub32(eax, edi, 0u);
-				zero = t4 == 0u;
-				negative = t4 >> 31;
 				MessagePortraitElement_corner_slide_y(message_portrait_element) = eax;
-				eax &= ((negative ^ overflow) | zero) - 1u;
+				eax &= ((int32_t)eax <= (int32_t)edi) - 1u;
 				MessagePortraitElement_corner_slide_y(message_portrait_element) = eax;
 			}
 		}
@@ -2464,8 +2442,7 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 	if (eax <= time_2 || eax == edi)
 	{
 		MessagePortraitElement_flash_time(message_portrait_element) = time_2 + 0xA5u;
-		zero = MessagePortraitElement_flash_on(message_portrait_element) - edi == 0u;
-		eax = zero;
+		eax = MessagePortraitElement_flash_on(message_portrait_element) == edi;
 		MessagePortraitElement_flash_on(message_portrait_element) = eax;
 		if (eax != edi)
 			MessagePortraitElement_flash_count(message_portrait_element) = flash_count + 1u;
@@ -2763,7 +2740,6 @@ void MessagePortraitElement_Register(uint32_t family)
    back down to 0 when playback is off. */
 uint32_t MessageBoxElementUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t eax = 0, first_line = 0, message_box_element = 0, text_width = 0, text_width_2 = 0, time_2 = 0;
 	uint32_t saved_ecx = 0, stack_1FFFFC = 0;
 
@@ -2790,12 +2766,9 @@ uint32_t MessageBoxElementUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 		eax = MessageBoxElement_text_width(message_box_element);
 		if ((int32_t)eax > 0)
 		{
-			overflow = 0u;
 			eax -= 0x1Eu;
-			zero = eax == 0u;
-			negative = eax >> 31;
 			MessageBoxElement_text_width(message_box_element) = eax;
-			eax &= ((negative ^ overflow) | zero) - 1u;
+			eax &= ((int32_t)eax <= 0) - 1u;
 			MessageBoxElement_text_width(message_box_element) = eax;
 		}
 		return eax;
@@ -2861,20 +2834,17 @@ uint32_t MessageBoxElement_Shutdown(void)
 /* Whether the message box has a text (+0x2C not 0). */
 void MessageBoxElementIsShowing(uint32_t element_handle, uint32_t *p_showing, uint32_t *p_ecx)
 {
-	uint32_t zero = 0;
 	uint32_t ignored = 0, ignored_2 = 0, message_box_element = 0, message_box_element_handle = 0;
 
 	message_box_element_handle = element_handle;
-	if (message_box_element_handle == GameObjectLastHandle)
+	if (message_box_element_handle != GameObjectLastHandle)
 	{
-		zero = (uint32_t)MessageBoxElement_text(GameObjectLastObject) == 0u;
-		*p_ecx = zero == 0u;
+		GameObjectFromHandle(message_box_element_handle, &message_box_element, &ignored, &ignored_2);
+		*p_ecx = (uint32_t)MessageBoxElement_text(message_box_element) != 0u;
 		*p_showing = *p_ecx;
 		return;
 	}
-	GameObjectFromHandle(message_box_element_handle, &message_box_element, &ignored, &ignored_2);
-	zero = (uint32_t)MessageBoxElement_text(message_box_element) == 0u;
-	*p_ecx = zero == 0u;
+	*p_ecx = (uint32_t)MessageBoxElement_text(GameObjectLastObject) != 0u;
 	*p_showing = *p_ecx;
 }
 
@@ -7019,7 +6989,6 @@ void PickupReticleElement_Register(uint32_t family)
    to set the element's show flag and resets its color and timer when the target is gone. */
 void IncomingMissileElement_Draw(uint32_t time, uint32_t element)
 {
-	uint32_t zero = 0;
 	uint32_t entity = 0, entity_2 = 0, flash_time = 0, flash_time_2 = 0, formatted_text = 0, ignored = 0, ignored_2 = 0, last_handle = 0, missile_slot = 0, next_alpha = 0, player = 0, player_handle = 0, text_colour = 0, time_2 = 0;
 	uint32_t formatted_text_2 = 0, text_colour_2 = 0;
 	float stack = 0, y = 0;
@@ -7073,8 +7042,7 @@ void IncomingMissileElement_Draw(uint32_t time, uint32_t element)
 	else
 		player = GameObjectLastObject;
 	missile_slot = EntityOldestIncomingMissileSlot(Player_entity_handle(player), entity_2);
-	zero = missile_slot + 1u == 0u;
-	flash_time_2 = zero == 0u;
+	flash_time_2 = missile_slot != 0xFFFFFFFFu;
 	flash_time = flash_time_2;
 	IncomingMissileElement_showing(element) = flash_time;
 	if (flash_time == 0u)
@@ -9598,7 +9566,7 @@ double RadarElementMaxProximityOfType(uint32_t element_handle, uint32_t entity_t
 	uint32_t ebx = 0, ecx = 0, entity = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, object = 0, object_count = 0, player = 0, player_handle = 0, player_handle_3 = 0, radar_element = 0, radar_element_2 = 0, type_list = 0;
 	uint32_t entity_2 = 0, stack_1FFFFC = 0, entity_type_2 = 0;
 	float stack_C = 0;
-	double f0 = 0, f1 = 0, f2 = 0;
+	double f0 = 0, f1 = 0, f2 = 0, proximity = 0;
 
 	entity_type_2 = entity_type;
 	stack_1FFFFC = start;
@@ -9632,16 +9600,16 @@ double RadarElementMaxProximityOfType(uint32_t element_handle, uint32_t entity_t
 	entity_2 = entity;
 	if (entity == 0u)
 	{
-		f0 = 0.0f;
-		return f0;
+		proximity = 0.0f;
+		return proximity;
 	}
 	type_list = MEM32(GameObjectFamilies(2) + entity_type_2 * 4u + 0x10u);
 	object_count = MEM32(type_list + 0x28u);
 	i = 0u;
 	if ((int32_t)object_count <= 0)
 	{
-		f0 = x87_float(stack_1FFFFC);
-		return f0;
+		proximity = x87_float(stack_1FFFFC);
+		return proximity;
 	}
 	do
 	{
@@ -9672,8 +9640,8 @@ double RadarElementMaxProximityOfType(uint32_t element_handle, uint32_t entity_t
 		}
 		i++;
 	} while ((int32_t)i < (int32_t)object_count);
-	f0 = x87_float(stack_1FFFFC);
-	return f0;
+	proximity = x87_float(stack_1FFFFC);
+	return proximity;
 }
 
 typedef volatile struct

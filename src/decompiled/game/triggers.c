@@ -2489,7 +2489,6 @@ void ItemHeldTriggerConstruct(uint32_t data, uint32_t handle, uint32_t trigger, 
    TriggerFlagClear to set or clear the trigger. */
 void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 {
-	uint32_t zero = 0;
 	uint32_t alive = 0, carrying = 0, ignored = 0, ignored_2 = 0, item_handle = 0, last_handle = 0, player = 0, player_2 = 0, player_entity = 0, player_handle = 0, player_handle_3 = 0;
 	uint32_t trigger_2 = 0;
 
@@ -2536,15 +2535,9 @@ void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 	}
 	item_handle = ItemHeldTrigger_item_handle(trigger);
 	if (item_handle != 0u)
-	{
-		zero = MEM32(player_entity + 0x190u) - item_handle == 0u;
-		carrying = zero;
-	}
+		carrying = MEM32(player_entity + 0x190u) == item_handle;
 	else
-	{
-		zero = MEM32(player_entity + 0x190u) == 0u;
-		carrying = (item_handle & ~0xFFu) | (zero == 0u);
-	}
+		carrying = (item_handle & ~0xFFu) | (MEM32(player_entity + 0x190u) != 0u);
 	trigger_2 = trigger;
 	if (carrying != 0u)
 	{
@@ -4130,7 +4123,6 @@ uint32_t ObjectiveStateTrigger_StateMachine(uint32_t entry, uint32_t object, uin
 /* Reads an object of the ObjectiveStateTrigger type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t ObjectiveStateTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t zero = 0;
 	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0, objective_state_trigger = 0, succeeded = 0;
 	uint32_t version_2 = 0;
 
@@ -4140,30 +4132,19 @@ uint32_t ObjectiveStateTrigger_Load(uint32_t file, uint32_t type, uint32_t versi
 	object_handle_2 = object_handle;
 	if (object_handle_2 == 0u)
 		return object_handle;
-	if (object_handle_2 == GameObjectLastHandle)
+	if (object_handle_2 != GameObjectLastHandle)
 	{
-		objective_state_trigger = GameObjectLastObject;
-		vcFileReadU32(file_2, objective_state_trigger + 0x40u);
-		succeeded = objective_state_trigger + 0x44u;
-		vcFileReadU32(file_2, succeeded);
-		if ((int32_t)version_2 < 1)
-		{
-			zero = MEM32(succeeded) == 0u;
-			MEM32(objective_state_trigger + 0x48u) = zero;
-			return object_handle_2;
-		}
-		vcFileReadU32(file_2, objective_state_trigger + 0x48u);
-		return object_handle_2;
+		GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+		objective_state_trigger = object;
 	}
-	GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
-	objective_state_trigger = object;
+	else
+		objective_state_trigger = GameObjectLastObject;
 	vcFileReadU32(file_2, objective_state_trigger + 0x40u);
 	succeeded = objective_state_trigger + 0x44u;
 	vcFileReadU32(file_2, succeeded);
 	if ((int32_t)version_2 < 1)
 	{
-		zero = MEM32(succeeded) == 0u;
-		MEM32(objective_state_trigger + 0x48u) = zero;
+		MEM32(objective_state_trigger + 0x48u) = MEM32(succeeded) == 0u;
 		return object_handle_2;
 	}
 	vcFileReadU32(file_2, objective_state_trigger + 0x48u);

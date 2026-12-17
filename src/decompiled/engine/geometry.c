@@ -83,7 +83,7 @@ double RayPlaneIntersect(uint32_t origin, uint32_t direction, uint32_t plane_poi
 {
 	uint32_t vector3 = 0, vector3_2 = 0;
 	float stack = 0, stack_8 = 0, stack_C = 0;
-	double f0 = 0, t1 = 0, t2 = 0, t3 = 0;
+	double ray_distance = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	vector3 = normal;
 	vector3_2 = plane_point;
@@ -99,11 +99,11 @@ double RayPlaneIntersect(uint32_t origin, uint32_t direction, uint32_t plane_poi
 	stack_C = (float)x87_round(t3 + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2))));
 	if (stack_C != 0.0f)
 	{
-		f0 = -x87_round(x87_round((double)-stack_8 + stack) / stack_C);
-		return f0;
+		ray_distance = -x87_round(x87_round((double)-stack_8 + stack) / stack_C);
+		return ray_distance;
 	}
-	f0 = -1.0;
-	return f0;
+	ray_distance = -1.0;
+	return ray_distance;
 }
 
 /* Hands back how far along a ray it first meets a sphere: the origin at arg0, the unit direction at arg1
@@ -114,7 +114,7 @@ double RaySphereIntersect(uint32_t origin, uint32_t direction, uint32_t sphere)
 {
 	uint32_t frame = 0, offset_ptr = 0, offset_ptr_2 = 0, sphere_2 = 0, vector3 = 0;
 	float stack = 0, stack_18 = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
+	double f1 = 0, ray_distance = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -133,17 +133,17 @@ double RaySphereIntersect(uint32_t origin, uint32_t direction, uint32_t sphere)
 	vector3 = direction;
 	t3 = x87_round(FLOAT_AT(offset_ptr + 8u) * (double)Vector3_z(vector3));
 	stack_18 = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(offset_ptr + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(offset_ptr) * (double)Vector3_x(vector3))));
-	f0 = (double)Sphere_radius(sphere);
-	f0 = x87_round(x87_round(f0 * f0) - x87_round(x87_round((double)stack * stack) - x87_round((double)stack_18 * stack_18)));
-	if (!(f0 < 0.0f))
+	ray_distance = (double)Sphere_radius(sphere);
+	ray_distance = x87_round(x87_round(ray_distance * ray_distance) - x87_round(x87_round((double)stack * stack) - x87_round((double)stack_18 * stack_18)));
+	if (!(ray_distance < 0.0f))
 	{
-		f0 = x87_round(stack_18 - x87_round(sqrt(f0)));
+		ray_distance = x87_round(stack_18 - x87_round(sqrt(ray_distance)));
 		g_esp = g_esp + 0xCu;
-		return f0;
+		return ray_distance;
 	}
-	f0 = -1.0;
+	ray_distance = -1.0;
 	g_esp = g_esp + 0xCu;
-	return f0;
+	return ray_distance;
 }
 
 typedef volatile struct
@@ -2609,7 +2609,6 @@ uint32_t BoxTestPlanes(uint32_t planes, uint32_t box, uint32_t skip_mask)
    if the box lies behind a plane, 1 if it straddles one, and 2 if it is in front of every plane. */
 void BoxClassifyAgainstPlanes(uint32_t planes, uint32_t box, uint32_t *p_classification, uint32_t *p_edx)
 {
-	uint32_t zero = 0;
 	uint32_t corner_ptr = 0, frame = 0, ignored = 0, normal_ptr = 0, plane_ptr = 0, planes_end = 0, straddles_plane = 0;
 	uint32_t stack = 0, box_2 = 0;
 
@@ -2621,8 +2620,7 @@ void BoxClassifyAgainstPlanes(uint32_t planes, uint32_t box, uint32_t *p_classif
 	straddles_plane = 0u;
 	if (plane_ptr == planes_end)
 	{
-		zero = straddles_plane == 0u;
-		*p_classification = zero + 1u;
+		*p_classification = (straddles_plane == 0u) + 1u;
 		g_esp = g_esp + 0x18u;
 		return;
 	}
@@ -2643,8 +2641,7 @@ void BoxClassifyAgainstPlanes(uint32_t planes, uint32_t box, uint32_t *p_classif
 		plane_ptr += 0x10u;
 		if (plane_ptr == planes_end)
 		{
-			zero = straddles_plane == 0u;
-			*p_classification = zero + 1u;
+			*p_classification = (straddles_plane == 0u) + 1u;
 			g_esp = g_esp + 0x18u;
 			return;
 		}

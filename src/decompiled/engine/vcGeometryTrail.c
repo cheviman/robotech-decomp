@@ -220,7 +220,6 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
    appends a draw slot of 0x5C bytes with its handle and the trail's draw function (0x1465B0). */
 uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
-	uint32_t zero = 0;
 	uint32_t camera_2 = 0, clip_flags = 0, draw_record = 0, frame = 0, vc_class = 0, vc_geometry_trail = 0, vc_geometry_trail_handle = 0;
 
 	g_esp = g_esp - 0x60u;
@@ -269,8 +268,7 @@ uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera
 		g_esp = g_esp + 0x60u;
 		return draw_record;
 	}
-	zero = draw_record - 2u == 0u;
-	clip_flags = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+	clip_flags = (((draw_record != 2u) - 1u) & 0x1Fu) + 0x60u;
 	draw_record = ArrayAppendSlot(edx, camera_2, 1u);
 	DrawRecord_draw(draw_record) = vcGeometryTrailDraw_VA;
 	DrawRecord_object(draw_record) = vc_geometry_trail_handle;

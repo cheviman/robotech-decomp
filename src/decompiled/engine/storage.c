@@ -731,16 +731,14 @@ typedef volatile struct
 uint32_t MemoryUnitAnyDeviceChanged(void)
 {
 	MemoryUnitAnyDeviceChanged_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t frame = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (MemoryUnitAnyDeviceChanged_Locals *)XBOX_PTR(frame);
 	x86_call(XGetDeviceChanges, 0x0012E257u, 3, 0x1871E8u, frame, frame + 4u);
-	zero = local->at_0 == 0u;
 	g_esp = g_esp + 8u;
-	return zero == 0u;
+	return local->at_0 != 0u;
 }
 
 typedef volatile struct
@@ -990,7 +988,6 @@ typedef volatile struct
 void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, uint32_t data, uint32_t size)
 {
 	StorageDeviceWriteSaveGame_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint16_t time_part = 0;
 	uint32_t data_ptr = 0, data_size = 0, device_2 = 0, edx = 0, esi = 0, file_handle = 0, frame = 0, i = 0, name_2 = 0, result = 0, result_2 = 0;
 	uint32_t stack = 0, stack_44C = 0, stack_450 = 0, size_3 = 0, data_3 = 0;
@@ -1009,10 +1006,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		result = x86_call(xapi_GetLastError, 0x0012E8A6u, 0);
 		vcStorageEventResult = 0u;
 		if (result != 0u)
-		{
-			zero = result - 0x48Fu == 0u;
-			vcStorageEvent = (((zero == 0u) - 1u) & 0xCu) + 1u;
-		}
+			vcStorageEvent = (((result != 0x48Fu) - 1u) & 0xCu) + 1u;
 		if (file_handle != 0u)
 			x86_call(xapi_CloseHandle, 0x0012E8D3u, 1, file_handle);
 		g_esp = g_esp + 0x434u;
@@ -1094,10 +1088,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		result = x86_call(xapi_GetLastError, 0x0012E8A6u, 0);
 		vcStorageEventResult = 0u;
 		if (result != 0u)
-		{
-			zero = result - 0x48Fu == 0u;
-			vcStorageEvent = (((zero == 0u) - 1u) & 0xCu) + 1u;
-		}
+			vcStorageEvent = (((result != 0x48Fu) - 1u) & 0xCu) + 1u;
 		if (file_handle != 0u)
 			x86_call(xapi_CloseHandle, 0x0012E8D3u, 1, file_handle);
 		g_esp = g_esp + 0x434u;
@@ -1125,10 +1116,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		result = x86_call(xapi_GetLastError, 0x0012E8A6u, 0);
 		vcStorageEventResult = 0u;
 		if (result != 0u)
-		{
-			zero = result - 0x48Fu == 0u;
-			vcStorageEvent = (((zero == 0u) - 1u) & 0xCu) + 1u;
-		}
+			vcStorageEvent = (((result != 0x48Fu) - 1u) & 0xCu) + 1u;
 		if (file_handle != 0u)
 			x86_call(xapi_CloseHandle, 0x0012E8D3u, 1, file_handle);
 		g_esp = g_esp + 0x434u;
@@ -1140,10 +1128,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		result = x86_call(xapi_GetLastError, 0x0012E8A6u, 0);
 		vcStorageEventResult = 0u;
 		if (result != 0u)
-		{
-			zero = result - 0x48Fu == 0u;
-			vcStorageEvent = (((zero == 0u) - 1u) & 0xCu) + 1u;
-		}
+			vcStorageEvent = (((result != 0x48Fu) - 1u) & 0xCu) + 1u;
 		if (file_handle != 0u)
 			x86_call(xapi_CloseHandle, 0x0012E8D3u, 1, file_handle);
 		g_esp = g_esp + 0x434u;
@@ -1155,10 +1140,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		result = x86_call(xapi_GetLastError, 0x0012E8A6u, 0);
 		vcStorageEventResult = 0u;
 		if (result != 0u)
-		{
-			zero = result - 0x48Fu == 0u;
-			vcStorageEvent = (((zero == 0u) - 1u) & 0xCu) + 1u;
-		}
+			vcStorageEvent = (((result != 0x48Fu) - 1u) & 0xCu) + 1u;
 		if (file_handle != 0u)
 			x86_call(xapi_CloseHandle, 0x0012E8D3u, 1, file_handle);
 		g_esp = g_esp + 0x434u;

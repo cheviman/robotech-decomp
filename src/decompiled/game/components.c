@@ -518,7 +518,6 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
    when set, writes 0xFA to entry+0x18 and sends 0x2AFA along the object's +0xBC handle chain. */
 void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t entry, uint32_t component_handle)
 {
-	uint32_t zero = 0;
 	uint32_t command = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, node_2 = 0, node_handle = 0, node_handle_2 = 0, object_group_component = 0, object_group_component_handle = 0;
 	uint32_t entry_2 = 0;
 
@@ -535,15 +534,9 @@ void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t 
 		node_2 = GameObjectLastObject;
 	command = MEM32(data);
 	if (command != 0u)
-	{
-		zero = command - 1u == 0u;
-		ObjectGroupComponent_enabled(object_group_component) = zero;
-	}
+		ObjectGroupComponent_enabled(object_group_component) = command == 1u;
 	else
-	{
-		zero = ObjectGroupComponent_enabled(object_group_component) == 0u;
-		ObjectGroupComponent_enabled(object_group_component) = zero;
-	}
+		ObjectGroupComponent_enabled(object_group_component) = ObjectGroupComponent_enabled(object_group_component) == 0u;
 	if (ObjectGroupComponent_enabled(object_group_component) != 0u)
 		MEM32(entry_2 + 0x18u) = 0xFAu;
 	if (node_2 != 0u)

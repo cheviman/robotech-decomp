@@ -1301,7 +1301,6 @@ void RenderMaterialSetTextureFactor(uint32_t *p_material, uint32_t *p_material_i
    when the texture coordinate index changes. */
 void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint32_t camera, uint32_t *p_ecx, uint32_t *p_ebp)
 {
-	uint32_t carry = 0;
 	uint8_t flags = 0;
 	uint16_t material_flags = 0;
 	uint32_t blend_index = 0, camera_2 = 0, d3_d_dirty_flags = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, frame_cursor = 0, frame_data = 0, i = 0, i_2 = 0, material_instance = 0, material_record = 0, motion_cursor = 0, stage = 0, stage_offset = 0, state_offset = 0, state_value = 0, texcoord_index = 0, texture = 0, texture_data = 0, texture_data_2 = 0, texture_flags = 0, texture_flags_2 = 0;
@@ -1535,8 +1534,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 			state_value = MEM32(frame + 0x1Cu + stage * 4u);
 			if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)))
 			{
-				carry = state_value < 0x19u;
-				ecx = ((ecx - ecx - carry) & ~0x400Eu) + 0x480Fu;
+				ecx = ((ecx - ecx - (state_value < 0x19u)) & ~0x400Eu) + 0x480Fu;
 				d3_d_dirty_flags = D3D__DirtyFlags | ecx;
 				MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)) = state_value;
 				D3D__DirtyFlags = d3_d_dirty_flags;
@@ -1621,8 +1619,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 		state_value = MEM32(frame + 0x1Cu + stage * 4u);
 		if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)))
 		{
-			carry = state_value < 0x19u;
-			ecx = ((ecx - ecx - carry) & ~0x400Eu) + 0x480Fu;
+			ecx = ((ecx - ecx - (state_value < 0x19u)) & ~0x400Eu) + 0x480Fu;
 			edx = D3D__DirtyFlags | ecx;
 			MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)) = state_value;
 			D3D__DirtyFlags = edx;
