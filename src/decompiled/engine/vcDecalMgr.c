@@ -33,22 +33,22 @@ uint32_t vcDecalMgr_Create(uint32_t edx)
 	allocated_groups = g_eax;
 	edx = g_edx;
 	MEM32(vc_decal_mgr + 4u) = allocated_groups;
-	MEM32(vc_decal_mgr + 8u) = 0x9C4u;
+	MEM32(vc_decal_mgr + 8u) = LIMIT_DECAL_TRIANGLES;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x0012FF6Fu, 2, 0x9C4u, 0x3Cu);
+	x86_call(crt_calloc, 0x0012FF6Fu, 2, LIMIT_DECAL_TRIANGLES, 0x3Cu);
 	allocated_triangles = g_eax;
 	edx = g_edx;
 	MEM32(vc_decal_mgr + 0xCu) = allocated_triangles;
 	MEM32(vc_decal_mgr + 0x1Cu) = 0u;
-	MEM32(vc_decal_mgr + 0x18u) = 0x10u;
+	MEM32(vc_decal_mgr + 0x18u) = LIMIT_DECAL_REQUESTS;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x0012FF85u, 2, 0x10u, 0x14u);
+	x86_call(crt_calloc, 0x0012FF85u, 2, LIMIT_DECAL_REQUESTS, 0x14u);
 	allocated_requests = g_eax;
 	edx = g_edx;
 	MEM32(vc_decal_mgr + 0x20u) = allocated_requests;
-	MEM32(vc_decal_mgr + 0x24u) = 0x30u;
+	MEM32(vc_decal_mgr + 0x24u) = LIMIT_DECAL_SPOTS;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x0012FF98u, 2, 0x30u, 0x14u);
+	x86_call(crt_calloc, 0x0012FF98u, 2, LIMIT_DECAL_SPOTS, 0x14u);
 	allocated_recent = g_eax;
 	recent = allocated_recent;
 	recent_words = (MEM32(vc_decal_mgr + 0x24u) * 5u) << 2;
@@ -74,17 +74,17 @@ uint32_t vcDecalMgr_Create(uint32_t edx)
 	{
 		do
 		{
-			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x28u) = 0x64u;
+			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x28u) = LIMIT_DECALS;
 			g_edx = groups;
-			x86_call(crt_calloc, 0x00130014u, 2, 0x64u, 2u);
+			x86_call(crt_calloc, 0x00130014u, 2, LIMIT_DECALS, 2u);
 			allocated_visible = g_eax;
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x30u) = allocated_visible;
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x18u) = 0u;
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x1Cu) = 0u;
 			groups = MEM32(vc_decal_mgr + 4u);
-			MEM32(groups + group_offset + 0x20u) = 0x64u;
+			MEM32(groups + group_offset + 0x20u) = LIMIT_DECALS;
 			g_edx = groups;
-			x86_call(crt_calloc, 0x0013003Au, 2, 0x64u, 0x10u);
+			x86_call(crt_calloc, 0x0013003Au, 2, LIMIT_DECALS, 0x10u);
 			allocated_decals = g_eax;
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x24u) = allocated_decals;
 			groups = MEM32(vc_decal_mgr + 4u);
@@ -275,7 +275,7 @@ uint32_t DecalMgrReset(uint32_t decal_mgr, uint32_t terrain)
 	recent_words = (vcDecalMgr_recent_capacity(vc_decal_mgr_2) * 5u) << 2;
 	recent_words_2 = (uint8_t)recent_words;
 	recent_words = recent_words >> 2;
-	vcDecalMgr_request_capacity(vc_decal_mgr_2) = 0x10;
+	vcDecalMgr_request_capacity(vc_decal_mgr_2) = (int32_t)LIMIT_DECAL_REQUESTS;
 	vcDecalMgr_triangle_head(vc_decal_mgr_2) = ebp;
 	vcDecalMgr_triangle_count(vc_decal_mgr_2) = ebp;
 	vcDecalMgr_request_count(vc_decal_mgr_2) = ebp;
@@ -300,10 +300,10 @@ uint32_t DecalMgrReset(uint32_t decal_mgr, uint32_t terrain)
 	group_offset = 0u;
 	for (;;)
 	{
-		MEM32(vcDecalMgr_groups(vc_decal_mgr_2) + group_offset + 0x28u) = 0x64u;
+		MEM32(vcDecalMgr_groups(vc_decal_mgr_2) + group_offset + 0x28u) = LIMIT_DECALS;
 		MEM32(vcDecalMgr_groups(vc_decal_mgr_2) + group_offset + 0x18u) = ebp;
 		MEM32(vcDecalMgr_groups(vc_decal_mgr_2) + group_offset + 0x1Cu) = ebp;
-		MEM32(vcDecalMgr_groups(vc_decal_mgr_2) + group_offset + 0x20u) = 0x64u;
+		MEM32(vcDecalMgr_groups(vc_decal_mgr_2) + group_offset + 0x20u) = LIMIT_DECALS;
 		groups = vcDecalMgr_groups(vc_decal_mgr_2);
 		decals = MEM32(groups + group_offset + 0x24u);
 		decal_words_2 = MEM32(groups + group_offset + 0x20u) << 4;

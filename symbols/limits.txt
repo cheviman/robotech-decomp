@@ -1,0 +1,89 @@
+# Robotech: Battlecry - the engine's and the game's fixed limits a setting can raise
+#
+# ROBOTECH_LIMIT_<NAME>=<count> sets one (src/port_limits.c); unset, the count is the original's and the game
+# runs as the original does. tools/limits.py reads this file: tools/symbols.py header writes the counts and
+# the homes into symbols.h, and tools/decompile.py writes each use into the decompiled C as it writes it.
+# The census of every fixed limit, the ones raised and the ones that are not, and why, is in
+# build/tanda-1216/m-limits/report.md.
+#
+#   limit  NAME  COUNT  [MOST]                  # what it counts
+#            the original's COUNT, and the MOST the game can hold whatever the setting (a count kept in a
+#            byte, a buffer drawn through); the C reads LIMIT_NAME
+#   home   VAR  NAME  [PER  [TAIL]]             # why the variable moves with it
+#            VAR (a var of symbols.txt with NAME's COUNT x PER records) moves, when NAME is raised, to a
+#            home of the new count x PER records, and TAIL bytes after them that go with the records (a
+#            pool's cursor and count) are copied to after the new records; VAR_VA reads the home
+#   use    FUNCTION  NAME  "TEXT"  "C"  [TIMES]  # what the number is there
+#            in FUNCTION's decompiled C, TEXT (TIMES of it, 1 by default) is written as C, which says
+#            LIMIT_NAME where the original has the count (or a number made from it)
+#
+# A use's TEXT is the decompiled C as tools/decompile.py writes it; when the C changes, the build stops at
+# the use (tools/limits.py), which is then looked at again. `py -3 tools/limits.py` lists them and checks
+# src/decompiled/ against them.
+
+# ── Missiles ───────────────────────────────────────────────────────────────────────────────────────────
+limit  MISSILES  130                            # missiles in flight at once (MissileLimit, MissilesAlive)
+use    Missile_InitSettings  MISSILES  "MissileLimit = 0x82u;"  "MissileLimit = LIMIT_MISSILES;"
+
+# ── Decals (vcDecalMgr: the marks shots and blasts leave on the ground) ───────────────────────────────────
+# The manager keeps every count in its record and its groups' and reads them from there; only its create
+# and DecalMgrReset write the numbers. A group's decals and the shared triangles are rings: past the count
+# the oldest is taken again (a decal goes before its time, or an older decal points at triangles reused).
+# The triangles are drawn through one of the renderer's dynamic vertex buffers of 16384 vertices, which a
+# draw of more than one buffer overruns (VertexBufferLockSpace does not check it): 5461 triangles at most.
+limit  DECALS           100     5000            # decals in each of the 8 groups (+0x20, +0x28)
+limit  DECAL_TRIANGLES  2500    5461            # the ground triangles all decals share (+8)
+limit  DECAL_REQUESTS   16      1000            # decals asked for in one frame (+0x18); the rest are dropped
+limit  DECAL_SPOTS      48      1000            # recent spots a new decal is checked against (+0x24); full, it is dropped
+use    vcDecalMgr_Create  DECALS  "MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x28u) = 0x64u;"  "MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x28u) = LIMIT_DECALS;"
+use    vcDecalMgr_Create  DECALS  "x86_call(crt_calloc, 0x00130014u, 2, 0x64u, 2u);"  "x86_call(crt_calloc, 0x00130014u, 2, LIMIT_DECALS, 2u);"
+use    vcDecalMgr_Create  DECALS  "MEM32(groups + group_offset + 0x20u) = 0x64u;"  "MEM32(groups + group_offset + 0x20u) = LIMIT_DECALS;"
+use    vcDecalMgr_Create  DECALS  "x86_call(crt_calloc, 0x0013003Au, 2, 0x64u, 0x10u);"  "x86_call(crt_calloc, 0x0013003Au, 2, LIMIT_DECALS, 0x10u);"
+use    vcDecalMgr_Create  DECAL_TRIANGLES  "MEM32(vc_decal_mgr + 8u) = 0x9C4u;"  "MEM32(vc_decal_mgr + 8u) = LIMIT_DECAL_TRIANGLES;"
+use    vcDecalMgr_Create  DECAL_TRIANGLES  "x86_call(crt_calloc, 0x0012FF6Fu, 2, 0x9C4u, 0x3Cu);"  "x86_call(crt_calloc, 0x0012FF6Fu, 2, LIMIT_DECAL_TRIANGLES, 0x3Cu);"
+use    vcDecalMgr_Create  DECAL_REQUESTS  "MEM32(vc_decal_mgr + 0x18u) = 0x10u;"  "MEM32(vc_decal_mgr + 0x18u) = LIMIT_DECAL_REQUESTS;"
+use    vcDecalMgr_Create  DECAL_REQUESTS  "x86_call(crt_calloc, 0x0012FF85u, 2, 0x10u, 0x14u);"  "x86_call(crt_calloc, 0x0012FF85u, 2, LIMIT_DECAL_REQUESTS, 0x14u);"
+use    vcDecalMgr_Create  DECAL_SPOTS  "MEM32(vc_decal_mgr + 0x24u) = 0x30u;"  "MEM32(vc_decal_mgr + 0x24u) = LIMIT_DECAL_SPOTS;"
+use    vcDecalMgr_Create  DECAL_SPOTS  "x86_call(crt_calloc, 0x0012FF98u, 2, 0x30u, 0x14u);"  "x86_call(crt_calloc, 0x0012FF98u, 2, LIMIT_DECAL_SPOTS, 0x14u);"
+use    DecalMgrReset  DECALS  "group_offset + 0x28u) = 0x64u;"  "group_offset + 0x28u) = LIMIT_DECALS;"
+use    DecalMgrReset  DECALS  "group_offset + 0x20u) = 0x64u;"  "group_offset + 0x20u) = LIMIT_DECALS;"
+use    DecalMgrReset  DECAL_REQUESTS  "vcDecalMgr_request_capacity(vc_decal_mgr_2) = 0x10;"  "vcDecalMgr_request_capacity(vc_decal_mgr_2) = (int32_t)LIMIT_DECAL_REQUESTS;"
+
+# ── Sound voices (vcSound: the DirectSound buffers the game plays its sounds in) ──────────────────────────
+# 64 voices: 0-7 for stereo sounds, 8-15 for mono ones not placed in the world, 16-63 for the positional
+# ones; a raised count adds positional voices. SoundSystemInit makes a buffer for each. With none idle in
+# its range a sound takes the oldest that does not loop and is not paused (it is cut), else it is not
+# played. A voice's handle keeps its number in 8 bits (play count << 8 | number): 256 at most.
+limit  SOUND_VOICES  64  256                    # DirectSound voices: the positional ones are all but 16
+home   SoundVoices  SOUND_VOICES                # the voices' records, 0x28 bytes each
+use    DirectSoundReleaseBuffers  SOUND_VOICES  "(int32_t)sound_voice_buffer_ptr < 0x23A154"  "(int32_t)sound_voice_buffer_ptr < (int32_t)SoundVoice_buffer_VA(SoundVoices(LIMIT_SOUND_VOICES))"
+use    SoundVoicesDuck  SOUND_VOICES  "(int32_t)sound_voice_buffer_ptr < 0x23A154"  "(int32_t)sound_voice_buffer_ptr < (int32_t)SoundVoice_buffer_VA(SoundVoices(LIMIT_SOUND_VOICES))"
+use    SoundFadeAndReleaseBuffers  SOUND_VOICES  "voice_offset < 0xA00u"  "voice_offset < LIMIT_SOUND_VOICES * SoundVoice_SIZE"
+use    SoundFadeAndReleaseBuffers  SOUND_VOICES  "edi = 0x40u;"  "edi = LIMIT_SOUND_VOICES;"
+use    SoundVoiceFindOldest  SOUND_VOICES  "last_voice = 0x3Fu;"  "last_voice = LIMIT_SOUND_VOICES - 1u;"
+use    SoundVoiceFindIdle  SOUND_VOICES  "*p_ecx = 0x3Fu;"  "*p_ecx = LIMIT_SOUND_VOICES - 1u;"
+use    SoundStopAllVoices  SOUND_VOICES  "edi = 0x40u;"  "edi = LIMIT_SOUND_VOICES;"
+use    SoundStopAllVoices  SOUND_VOICES  "(int32_t)sound_voice_buffer_ptr < 0x23A154"  "(int32_t)sound_voice_buffer_ptr < (int32_t)SoundVoice_buffer_VA(SoundVoices(LIMIT_SOUND_VOICES))"
+use    SoundSystemRestartBuffers  SOUND_VOICES  "voices_left = 0x40u;"  "voices_left = LIMIT_SOUND_VOICES;"
+use    SoundSystemApplyMasterVolume  SOUND_VOICES  "(int32_t)sound_voice_buffer_ptr < 0x23A154"  "(int32_t)sound_voice_buffer_ptr < (int32_t)SoundVoice_buffer_VA(SoundVoices(LIMIT_SOUND_VOICES))"
+use    SoundSystemUpdate  SOUND_VOICES  "ecx = 0x3Fu;"  "ecx = LIMIT_SOUND_VOICES - 1u;"
+use    SoundSystemUpdate  SOUND_VOICES  "esi = 0x3Fu;"  "esi = LIMIT_SOUND_VOICES - 1u;"
+use    SoundSystemReleaseAllBuffers  SOUND_VOICES  "(int32_t)sound_voice_buffer_ptr < 0x23A154"  "(int32_t)sound_voice_buffer_ptr < (int32_t)SoundVoice_buffer_VA(SoundVoices(LIMIT_SOUND_VOICES))"
+# (the original stops before the last voice's start time, so voice 63 is never looked at: kept)
+use    SoundPlayPositional  SOUND_VOICES  "(int32_t)sound_voice_start_time_ptr < 0x23A13C"  "(int32_t)sound_voice_start_time_ptr < (int32_t)SoundVoice_start_time_VA(SoundVoices(LIMIT_SOUND_VOICES - 1u))"
+use    SoundSystemInit  SOUND_VOICES  "(int32_t)sound_voice_idle_ptr <= 0x23985C"  "(int32_t)sound_voice_idle_ptr <= (int32_t)SoundVoice_idle_VA(SoundVoices(7))"
+use    SoundSystemInit  SOUND_VOICES  "(int32_t)sound_voice_idle_ptr <= 0x23999C"  "(int32_t)sound_voice_idle_ptr <= (int32_t)SoundVoice_idle_VA(SoundVoices(15))"
+use    SoundSystemInit  SOUND_VOICES  "(int32_t)sound_voice_idle_ptr <= 0x23A11C"  "(int32_t)sound_voice_idle_ptr <= (int32_t)SoundVoice_idle_VA(SoundVoices(LIMIT_SOUND_VOICES - 1u))"
+
+# ── Target lists (TargetListBuild: who the AIs may target and the players may lock on, per side) ──────
+# Each side's list holds 30 handles; past that nothing more of that side is listed, so AIs never target
+# it, players cannot lock on it and TeamCountWithinRadius counts short. One side can have 38 AIs (the AI
+# pool) and its vehicles and players besides, so the 30 is reached today. Every reader walks the list by
+# its address (TargetList*_VA) and its count, so moving both lists is enough.
+limit  TARGETS  30  4096                       # handles in each side's target list
+home   TargetListPositive  TARGETS             # side 1's handles
+home   TargetListNegative  TARGETS             # side -1's handles
+use    TargetListBuild  TARGETS  "x86_rep_stos32(TargetListNegative_VA, 0u, 0x1Eu);"  "x86_rep_stos32(TargetListNegative_VA, 0u, LIMIT_TARGETS);"
+use    TargetListBuild  TARGETS  "x86_rep_stos32(TargetListPositive_VA, 0u, 0x1Eu);"  "x86_rep_stos32(TargetListPositive_VA, 0u, LIMIT_TARGETS);"
+use    TargetListBuild  TARGETS  "(int32_t)target_list_positive_index < 0x1E &&"  "(int32_t)target_list_positive_index < (int32_t)LIMIT_TARGETS &&"  2
+use    TargetListBuild  TARGETS  "(int32_t)target_list_negative_index < 0x1E &&"  "(int32_t)target_list_negative_index < (int32_t)LIMIT_TARGETS &&"  2

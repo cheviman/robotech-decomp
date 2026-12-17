@@ -34,6 +34,7 @@
 #include "d3d11_bridge.h"
 #include "d3d_resources.h"
 #include "sound_mixer.h"
+#include "port_limits.h"
 #include "state_record.h"
 #include "vertex_program_hlsl.h"
 #include "video/video.h"
@@ -502,6 +503,7 @@ static void bridge_present(uint32_t flags)
         return;
     bridge_dump();
     record_State(s_frame);
+    limits_Report(s_frame);     /* ROBOTECH_LIMITS_REPORT: what the limits hold (port_limits.c) */
     if (fps < 0.0) {
         const char *e = getenv("ROBOTECH_FPS");
         fps = e ? atof(e) : 60.0;

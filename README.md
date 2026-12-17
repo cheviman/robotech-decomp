@@ -226,6 +226,15 @@ hand.
   in `src/recomp_manual.c`. The scenarios run with the fixes
   off, as the original, but for the one of each fix (its `fixes on` line), which has to fail with
   `tools/scenario.py --fixes off`.
+- **A fixed limit of the game's** (missiles in flight, decals, sound voices, the target lists) is raised
+  with `ROBOTECH_LIMIT_<NAME>=<count>`; unset, it is the original's count, and the game runs as the original.
+  `symbols/limits.txt` lists them: the count, the tables that move to a larger home when it is raised (the
+  runtime's mapped memory grows by as much, so the game's 64 MB keep their room), and each place of the
+  decompiled C that has the number, which `tools/decompile.py` writes as `LIMIT_<NAME>` (a use whose text
+  the C no longer has stops the build). `py -3 tools/limits.py` checks the C against it.
+  `ROBOTECH_LIMITS_REPORT=<pictures>` prints, every so many pictures and at the end, how full each limit
+  is and how much of the guest's memory is free. The state a run records (`ROBOTECH_RECORD`) is read at the
+  original's places: record with the limits unset.
 - **Checking that nothing changed**, after every change:
 
   ```bash
@@ -341,6 +350,7 @@ src/crt_bridge.c        the rest of what is called of the C runtime: the heap, s
                         helpers, the date
 src/clock_bridge.c      the clock tied to the frames, for runs compared frame for frame
 src/port_fixes.c        the port's fixes of the game's own bugs, each behind a setting that is on by default
+src/port_limits.c       the game's fixed limits raised by ROBOTECH_LIMIT_<NAME>, their tables moved, and the report
 tests/scenarios/        the scripted scenarios and their references (tools/scenario.py): the dumped frames and,
                         for the ones that record, every picture, the state and the sound
 tests/scenarios/levels/ a short scenario for each other level, with its dumped frames, and two that lose a
@@ -361,8 +371,10 @@ symbols/registries.json the game's object types and their functions, by family
 symbols/icall_targets.json  the functions the game's runs reached through pointers (addresses)
 symbols/icall_sites.json  what each call through a pointer reached in those runs (addresses)
 symbols/symbols.txt     the one place of the names, descriptions and files of the C
+symbols/limits.txt      the fixed limits a setting raises: their counts, the tables that move, the C that has them
 tools/pipeline.py       xboxrecomp's pipeline, with every output inside this repository
 tools/symbols.py        writes the tools' names and the file lines into symbols/symbols.txt
+tools/limits.py         reads symbols/limits.txt for symbols.py and decompile.py, and checks the C against it
 tools/string_table.py   lists the game's texts by their number, from main.pak's string table (into analysis/)
 tools/apply_names.py    writes the names of symbols.txt into the disassembly before recompiling
 tools/apply_files.py    tells the recompiler each function's file, from symbols.txt

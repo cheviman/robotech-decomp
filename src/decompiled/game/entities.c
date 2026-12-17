@@ -23742,7 +23742,7 @@ void Missile_InitSettings(void)
 {
 	MissileSettingsUnread(1) = 0xFAu;
 	MissileSettingsUnread(0) = 0x78u;
-	MissileLimit = 0x82u;
+	MissileLimit = LIMIT_MISSILES;
 	MissilesAlive = 0u;
 }
 

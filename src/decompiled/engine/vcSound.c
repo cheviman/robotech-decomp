@@ -209,7 +209,7 @@ uint32_t DirectSoundReleaseBuffers(uint32_t edx)
 		eax = 0u;
 		sound_voice_buffer_ptr += 0x28u;
 		x86_rep_stos32(voice_ptr, 0u, 0xAu);
-	} while ((int32_t)sound_voice_buffer_ptr < 0x23A154);
+	} while ((int32_t)sound_voice_buffer_ptr < (int32_t)SoundVoice_buffer_VA(SoundVoices(LIMIT_SOUND_VOICES)));
 	g_edx = edx;
 	x86_call(IDirectSoundBuffer_SetBufferData, 0x0010C934u, 3, SpeechStreamBuffer, eax, eax);
 	speech_buffer = SpeechStreamBuffer;
@@ -238,7 +238,7 @@ uint32_t SoundVoicesDuck(void)
 		x86_call(IDirectSoundBuffer_SetVolume, 0x0010C999u, 2, MEM32(sound_voice_buffer_ptr), volume);
 		edx = g_edx;
 		sound_voice_buffer_ptr += 0x28u;
-	} while ((int32_t)sound_voice_buffer_ptr < 0x23A154);
+	} while ((int32_t)sound_voice_buffer_ptr < (int32_t)SoundVoice_buffer_VA(SoundVoices(LIMIT_SOUND_VOICES)));
 	SoundFadeStepsLeft = 0xFFFFFFFFu;
 	return edx;
 }
@@ -267,11 +267,11 @@ void SoundFadeAndReleaseBuffers(uint32_t *p_eax, uint32_t *p_ecx)
 			x86_call(IDirectSoundBuffer_SetVolume, 0x0010CA2Du, 2, MEM32(voice_offset + SoundVoice_buffer_VA(SoundVoices_VA)), edi);
 			eax = g_eax;
 			voice_offset += 0x28u;
-		} while (voice_offset < 0xA00u);
+		} while (voice_offset < LIMIT_SOUND_VOICES * SoundVoice_SIZE);
 		SoundFadeStepsLeft = SoundFadeStepsLeft - 1u;
 	}
 	sound_voice_buffer_ptr = SoundVoice_buffer_VA(SoundVoices_VA);
-	edi = 0x40u;
+	edi = LIMIT_SOUND_VOICES;
 	do
 	{
 		if (MEM32(sound_voice_buffer_ptr - 0x10u) == ebx && MEM32(sound_voice_buffer_ptr - 0xCu) == ebx)
@@ -328,7 +328,7 @@ void SoundVoiceFindOldest(uint32_t positional, uint32_t *p_eax, uint32_t *p_snd,
 	else
 	{
 		snd = 0x10u;
-		last_voice = 0x3Fu;
+		last_voice = LIMIT_SOUND_VOICES - 1u;
 	}
 	voice_time_ptr = snd * 5u * 8u + SoundVoices_VA;
 	if (last_voice < snd)
@@ -372,7 +372,7 @@ void SoundVoiceFindIdle(uint32_t positional, uint32_t *p_snd, uint32_t *p_ecx, u
 	else
 	{
 		snd = 0x10u;
-		*p_ecx = 0x3Fu;
+		*p_ecx = LIMIT_SOUND_VOICES - 1u;
 	}
 	*p_edx = snd * 5u * 8u + SoundVoices_VA;
 	if (*p_ecx < snd)
@@ -668,7 +668,7 @@ void SoundStopAllVoices(uint32_t *p_eax, uint32_t *p_edx)
 	ebx = 1u;
 	SoundsSuspended = 1u;
 	sound_voice_buffer_ptr = SoundVoice_buffer_VA(SoundVoices_VA);
-	edi = 0x40u;
+	edi = LIMIT_SOUND_VOICES;
 	do
 	{
 		if (MEM32(sound_voice_buffer_ptr - 0x10u) == 0u)
@@ -699,7 +699,7 @@ void SoundStopAllVoices(uint32_t *p_eax, uint32_t *p_edx)
 		*p_eax = g_eax;
 		voice_buffer = g_edx;
 		sound_voice_buffer_ptr += 0x28u;
-	} while ((int32_t)sound_voice_buffer_ptr < 0x23A154);
+	} while ((int32_t)sound_voice_buffer_ptr < (int32_t)SoundVoice_buffer_VA(SoundVoices(LIMIT_SOUND_VOICES)));
 	SoundFadeStepsLeft = 0xFFFFFFFFu;
 	*p_edx = voice_buffer;
 }
@@ -717,7 +717,7 @@ void SoundSystemRestartBuffers(uint32_t release, uint32_t *p_eax, uint32_t *p_ed
 	edi = 0u;
 	SoundsSuspended = 0u;
 	sound_voice_sound_ptr = SoundVoice_sound_VA(SoundVoices_VA);
-	voices_left = 0x40u;
+	voices_left = LIMIT_SOUND_VOICES;
 	do
 	{
 		if (MEM32(sound_voice_sound_ptr - 4u) != edi)
@@ -838,7 +838,7 @@ void SoundSystemApplyMasterVolume(uint32_t volume, uint32_t *p_eax, uint32_t *p_
 	{
 		x86_call(IDirectSoundBuffer_SetVolume, 0x0010D1B9u, 2, MEM32(sound_voice_buffer_ptr), edi);
 		sound_voice_buffer_ptr += 0x28u;
-	} while ((int32_t)sound_voice_buffer_ptr < 0x23A154);
+	} while ((int32_t)sound_voice_buffer_ptr < (int32_t)SoundVoice_buffer_VA(SoundVoices(LIMIT_SOUND_VOICES)));
 	f0 = x87_round(1.0 - x87_float(volume_3));
 	edx = 0xFFFFD8F0u - x87_ftol(x87_round(x87_round(1.0 - x87_round(x87_round(f0 * f0) * f0)) * -1e+04));
 	g_edx = edx;
@@ -1162,7 +1162,7 @@ void SoundSystemUpdate(uint32_t listener, uint32_t ended_count, uint32_t ended_h
 			else
 			{
 				i = 0x10u;
-				ecx = 0x3Fu;
+				ecx = LIMIT_SOUND_VOICES - 1u;
 			}
 			edx = i * 5u * 8u + SoundVoices_VA;
 			if (i <= ecx)
@@ -1202,7 +1202,7 @@ void SoundSystemUpdate(uint32_t listener, uint32_t ended_count, uint32_t ended_h
 				else
 				{
 					i = 0x10u;
-					esi = 0x3Fu;
+					esi = LIMIT_SOUND_VOICES - 1u;
 				}
 				ecx = i * 5u * 8u + SoundVoices_VA;
 				if (i <= esi)
@@ -1363,7 +1363,7 @@ void SoundSystemReleaseAllBuffers(uint32_t edx)
 			}
 		}
 		sound_voice_buffer_ptr += 0x28u;
-	} while ((int32_t)sound_voice_buffer_ptr < 0x23A154);
+	} while ((int32_t)sound_voice_buffer_ptr < (int32_t)SoundVoice_buffer_VA(SoundVoices(LIMIT_SOUND_VOICES)));
 }
 
 /* Plays a positional sound for the object arg1: it looks up a free voice with SoundVoiceChoose, gives
@@ -1426,7 +1426,7 @@ void SoundPlayPositional(uint32_t sound_handle, uint32_t position)
 		if (MEM32(sound_voice_start_time_ptr - 0x18u) == edx && game_time - MEM32(sound_voice_start_time_ptr) < 0x32u && esi == 0u)
 			return;
 		sound_voice_start_time_ptr += 0x28u;
-	} while ((int32_t)sound_voice_start_time_ptr < 0x23A13C);
+	} while ((int32_t)sound_voice_start_time_ptr < (int32_t)SoundVoice_start_time_VA(SoundVoices(LIMIT_SOUND_VOICES - 1u)));
 	time = game_time;
 	sound = vc_sound;
 	SoundVoiceChoose(1u, time, &voice, &sound, &edx);
@@ -1677,7 +1677,7 @@ void SoundSystemInit(void)
 		if (eax != ebx)
 			MEM32(sound_voice_idle_ptr + 0x10u) = eax;
 		sound_voice_idle_ptr += 0x28u;
-	} while ((int32_t)sound_voice_idle_ptr <= 0x23985C);
+	} while ((int32_t)sound_voice_idle_ptr <= (int32_t)SoundVoice_idle_VA(SoundVoices(7)));
 	sound_voice_idle_ptr = SoundVoice_idle_VA(SoundVoices(8));
 	do
 	{
@@ -1711,7 +1711,7 @@ void SoundSystemInit(void)
 		if (eax != ebx)
 			MEM32(sound_voice_idle_ptr + 0x10u) = eax;
 		sound_voice_idle_ptr += 0x28u;
-	} while ((int32_t)sound_voice_idle_ptr <= 0x23999C);
+	} while ((int32_t)sound_voice_idle_ptr <= (int32_t)SoundVoice_idle_VA(SoundVoices(15)));
 	sound_voice_idle_ptr = SoundVoice_idle_VA(SoundVoices(16));
 	do
 	{
@@ -1722,7 +1722,7 @@ void SoundSystemInit(void)
 		if (eax != ebx)
 			MEM32(sound_voice_idle_ptr + 0x10u) = eax;
 		sound_voice_idle_ptr += 0x28u;
-	} while ((int32_t)sound_voice_idle_ptr <= 0x23A11C);
+	} while ((int32_t)sound_voice_idle_ptr <= (int32_t)SoundVoice_idle_VA(SoundVoices(LIMIT_SOUND_VOICES - 1u)));
 	SpeechStreamCreateBuffer();
 	SpeechOverlapped_internal(SpeechStreamOverlapped_VA) = 0u;
 	SpeechOverlapped_internal_high(SpeechStreamOverlapped_VA) = 0u;

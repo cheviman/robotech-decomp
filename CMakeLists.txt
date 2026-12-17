@@ -117,6 +117,8 @@ set(GAME_SOURCES
     src/crt_bridge.c
     # the port's fixes of the game's own bugs, each behind a setting
     src/port_fixes.c
+    # the engine's fixed limits a setting can raise (symbols/limits.txt)
+    src/port_limits.c
     # what two runs are compared by: each picture's hash, and the game's state with it
     src/state_record.c
     src/xapi_bridge.c
