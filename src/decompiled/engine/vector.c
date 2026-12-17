@@ -505,11 +505,12 @@ void FloatFractionalPart(uint32_t value, uint32_t *p_ecx, uint32_t *p_edx, doubl
 
 typedef volatile struct
 {
-	float at_0;
-	union { uint32_t u; float f; } at_4;
-	float at_8;
-	uint8_t gap_C[4];
-	uint32_t at_10;
+	float dot_b_x;
+	union { uint32_t u; float f; } dot_b_y;
+	float dot_b_z;
+	float vector3_x;
+	uint32_t vector3_y;
+	float vector3_z;
 } VectorAngleLessThan_Locals;
 
 /* Subtracts two 3D vectors, calls VectorNormalize on each to normalize them, takes the acos of their dot
@@ -526,10 +527,10 @@ uint32_t VectorAngleLessThan(uint32_t entity, uint32_t point, uint32_t angle)
 	local = (VectorAngleLessThan_Locals *)XBOX_PTR(frame);
 	entity_2 = entity;
 	orientation = Entity_orientation(entity_2)[5];
-	local->at_0 = Entity_orientation(entity_2)[2];
+	local->dot_b_x = Entity_orientation(entity_2)[2];
 	orientation_2 = Entity_orientation(entity_2)[8];
-	local->at_4.f = orientation;
-	local->at_8 = orientation_2;
+	local->dot_b_y.f = orientation;
+	local->dot_b_z = orientation_2;
 	vector3 = point;
 	position = entity_2 + 8u;
 	difference_ptr = frame + 0xCu;
@@ -538,13 +539,13 @@ uint32_t VectorAngleLessThan(uint32_t entity, uint32_t point, uint32_t angle)
 	MEMF(difference_ptr) = (float)x87_round((double)Vector3_x(vector3) - FLOAT_AT(position));
 	MEMF(difference_ptr + 4u) = (float)f1;
 	MEMF(difference_ptr + 8u) = (float)t1;
-	local->at_4.u = 0u;
-	local->at_10 = 0u;
+	local->dot_b_y.u = 0u;
+	local->vector3_y = 0u;
 	VectorNormalize(frame, &ignored, &ignored64);
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
 	dot_a_ptr = frame + 0xCu;
 	dot_b_ptr = frame;
-	if (!(x87_round(57.29578f * x87_CIacos(0x1BF88u, (float)x87_round(x87_round(FLOAT_AT(dot_a_ptr + 8u) * FLOAT_AT(dot_b_ptr + 8u)) + x87_round(x87_round(FLOAT_AT(dot_a_ptr + 4u) * FLOAT_AT(dot_b_ptr + 4u)) + x87_round(FLOAT_AT(dot_a_ptr) * FLOAT_AT(dot_b_ptr)))))) < x87_float(angle)))
+	if (!(x87_round(57.29578f * x87_CIacos(0x1BF88u, (float)x87_round(x87_round((double)local->vector3_z * (double)local->dot_b_z) + x87_round(x87_round(x87_float(local->vector3_y) * x87_float(local->dot_b_y.u)) + x87_round((double)local->vector3_x * (double)local->dot_b_x))))) < x87_float(angle)))
 	{
 		difference_ptr = 0u;
 		g_esp = g_esp + 0x18u;
@@ -624,10 +625,16 @@ uint32_t VectorSquaredLengthLessThanSquaredValue(uint32_t vector, uint32_t limit
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	float at_C[3];
-	float at_18[3];
-	float at_24[3];
+	uint32_t cross_a[3];
+	float vector3_x;
+	float vector3_y;
+	float vector3_z;
+	float cross_out_x;
+	float cross_out_y;
+	float cross_out_z;
+	float vector3_x_2;
+	float vector3_y_2;
+	float vector3_z_2;
 } MatrixBuildOrthonormalBasis_Locals;
 
 /* Builds a 3x3 orthonormal basis matrix in the output pointer by taking the difference of two vectors,
@@ -645,9 +652,9 @@ void MatrixBuildOrthonormalBasis(uint32_t out, uint32_t eye, uint32_t target)
 	frame = g_esp;
 	local = (MatrixBuildOrthonormalBasis_Locals *)XBOX_PTR(frame);
 	out_2 = out;
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0x3F800000u;
-	local->at_0[2] = 0u;
+	local->cross_a[0] = 0u;
+	local->cross_a[1] = 0x3F800000u;
+	local->cross_a[2] = 0u;
 	vector3 = eye;
 	vector3_2 = target;
 	cross_out_ptr = frame + 0x24u;
@@ -676,21 +683,21 @@ void MatrixBuildOrthonormalBasis(uint32_t out, uint32_t eye, uint32_t target)
 	MEMF(cross_out_ptr) = (float)f0;
 	VectorNormalize(frame + 0x18u, &ignored, &ignored64);
 	matrix3x3 = out_2;
-	xy = local->at_18[0];
-	Matrix3x3_xx(matrix3x3) = (float)(double)local->at_C[0];
-	xz = local->at_24[0];
+	xy = local->cross_out_x;
+	Matrix3x3_xx(matrix3x3) = (float)(double)local->vector3_x;
+	xz = local->vector3_x_2;
 	Matrix3x3_xy(matrix3x3) = xy;
-	yx = local->at_C[1];
+	yx = local->vector3_y;
 	Matrix3x3_xz(matrix3x3) = xz;
-	yy = local->at_18[1];
+	yy = local->cross_out_y;
 	Matrix3x3_yx(matrix3x3) = yx;
-	yz = local->at_24[1];
+	yz = local->vector3_y_2;
 	Matrix3x3_yy(matrix3x3) = yy;
-	zx = local->at_C[2];
+	zx = local->vector3_z;
 	Matrix3x3_yz(matrix3x3) = yz;
-	zy = local->at_18[2];
+	zy = local->cross_out_z;
 	Matrix3x3_zx(matrix3x3) = zx;
-	zz = local->at_24[2];
+	zz = local->vector3_z_2;
 	Matrix3x3_zy(matrix3x3) = zy;
 	Matrix3x3_zz(matrix3x3) = zz;
 	g_esp = g_esp + 0x30u;
@@ -1347,7 +1354,7 @@ uint32_t Matrix4x4ExtractSubmatrix(uint32_t ecx, uint32_t matrix, uint32_t out, 
 
 typedef volatile struct
 {
-	float at_0[9];
+	float out[9];
 } Matrix4x4Determinant_Locals;
 
 /* Computes the determinant of a 4x4 matrix by cofactor expansion, calling Matrix4x4ExtractSubmatrix for
@@ -1369,7 +1376,7 @@ double Matrix4x4Determinant(uint32_t ecx, uint32_t matrix)
 	{
 		ecx = Matrix4x4ExtractSubmatrix(ecx, matrix4x4, frame, 0u, i);
 		i++;
-		f0 = x87_round(f0 + x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(x87_round((double)local->at_0[8] * (double)local->at_0[4]) - x87_round((double)local->at_0[7] * (double)local->at_0[5])) * (double)local->at_0[0]) - x87_round(x87_round(x87_round((double)local->at_0[3] * (double)local->at_0[8]) - x87_round((double)local->at_0[6] * (double)local->at_0[5])) * (double)local->at_0[1])) + x87_round(x87_round(x87_round((double)local->at_0[3] * (double)local->at_0[7]) - x87_round((double)local->at_0[6] * (double)local->at_0[4])) * (double)local->at_0[2])) * FLOAT_AT(matrix4x4 + i * 4u - 4u)) * f1));
+		f0 = x87_round(f0 + x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(x87_round((double)local->out[8] * (double)local->out[4]) - x87_round((double)local->out[7] * (double)local->out[5])) * (double)local->out[0]) - x87_round(x87_round(x87_round((double)local->out[3] * (double)local->out[8]) - x87_round((double)local->out[6] * (double)local->out[5])) * (double)local->out[1])) + x87_round(x87_round(x87_round((double)local->out[3] * (double)local->out[7]) - x87_round((double)local->out[6] * (double)local->out[4])) * (double)local->out[2])) * FLOAT_AT(matrix4x4 + i * 4u - 4u)) * f1));
 		f1 = x87_round(f1 * -1.0);
 	} while ((int32_t)i < 4);
 	g_esp = g_esp + 0x24u;
@@ -1920,51 +1927,65 @@ double Vector3NormalizeReturnLength(uint32_t result, uint32_t vector)
 	return f0;
 }
 
+typedef volatile struct
+{
+	float at_0[3];
+} Vector3Distance_Locals;
+
 /* Returns the length of the difference between the two 3D vectors passed in registers; called by nobody
    in the decompiled C. */
 void Vector3Distance(uint32_t point_a, uint32_t point_b, uint32_t *p_eax, uint32_t *p_ecx, double *p_f0)
 {
+	Vector3Distance_Locals *local = NULL;
 	uint32_t difference_ptr = 0, dot_a_ptr = 0, dot_b_ptr = 0, frame = 0, vector3 = 0, vector3_2 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
+	local = (Vector3Distance_Locals *)XBOX_PTR(frame);
 	vector3 = point_a;
 	vector3_2 = point_b;
 	difference_ptr = frame;
 	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
 	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
-	MEMF(difference_ptr) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
-	MEMF(difference_ptr + 4u) = (float)f1;
-	MEMF(difference_ptr + 8u) = (float)t1;
+	local->at_0[0] = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
+	local->at_0[1] = (float)f1;
+	local->at_0[2] = (float)t1;
 	dot_a_ptr = frame;
 	dot_b_ptr = frame;
-	*p_f0 = x87_round(sqrt((float)x87_round(x87_round(FLOAT_AT(dot_a_ptr + 8u) * FLOAT_AT(dot_b_ptr + 8u)) + x87_round(x87_round(FLOAT_AT(dot_a_ptr + 4u) * FLOAT_AT(dot_b_ptr + 4u)) + x87_round(FLOAT_AT(dot_a_ptr) * FLOAT_AT(dot_b_ptr))))));
+	*p_f0 = x87_round(sqrt((float)x87_round(x87_round((double)local->at_0[2] * (double)local->at_0[2]) + x87_round(x87_round((double)local->at_0[1] * (double)local->at_0[1]) + x87_round((double)local->at_0[0] * (double)local->at_0[0])))));
 	g_esp = g_esp + 0xCu;
 	*p_eax = difference_ptr;
 	*p_ecx = dot_b_ptr;
 }
 
+typedef volatile struct
+{
+	float at_0[3];
+} Vector3DistanceSquared_Locals;
+
 /* Computes the squared distance between the two 3-float vectors it is given by subtracting them and
    dot-producting the difference, storing it through p_f0. */
 double Vector3DistanceSquared(uint32_t point_a, uint32_t point_b)
 {
+	Vector3DistanceSquared_Locals *local = NULL;
 	uint32_t difference_ptr = 0, dot_a_ptr = 0, dot_b_ptr = 0, frame = 0, vector3 = 0, vector3_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
+	local = (Vector3DistanceSquared_Locals *)XBOX_PTR(frame);
 	vector3 = point_a;
 	vector3_2 = point_b;
 	difference_ptr = frame;
 	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
 	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
-	MEMF(difference_ptr) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
-	MEMF(difference_ptr + 4u) = (float)f1;
-	MEMF(difference_ptr + 8u) = (float)t1;
+	local->at_0[0] = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
+	local->at_0[1] = (float)f1;
+	local->at_0[2] = (float)t1;
 	dot_a_ptr = frame;
 	dot_b_ptr = frame;
-	f0 = (float)x87_round(x87_round(FLOAT_AT(dot_a_ptr + 8u) * FLOAT_AT(dot_b_ptr + 8u)) + x87_round(x87_round(FLOAT_AT(dot_a_ptr + 4u) * FLOAT_AT(dot_b_ptr + 4u)) + x87_round(FLOAT_AT(dot_a_ptr) * FLOAT_AT(dot_b_ptr))));
+	f0 = (float)x87_round(x87_round((double)local->at_0[2] * (double)local->at_0[2]) + x87_round(x87_round((double)local->at_0[1] * (double)local->at_0[1]) + x87_round((double)local->at_0[0] * (double)local->at_0[0])));
 	g_esp = g_esp + 0xCu;
 	return f0;
 }
@@ -2044,9 +2065,12 @@ void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[3];
-	float at_C[2];
-	uint32_t at_14;
+	union { uint32_t u; float f; } vector3_x;
+	union { uint32_t u; float f; } vector3_y;
+	union { uint32_t u; float f; } vector3_z;
+	float vector3_x_2;
+	float vector3_y_2;
+	uint32_t vector3_z_2;
 } OrthonormalBasisBuildFromDirection_Locals;
 
 /* Builds a rotation matrix from a direction vector (its +0/+4/+8 floats), choosing a reference axis from
@@ -2069,53 +2093,53 @@ void OrthonormalBasisBuildFromDirection(uint32_t matrix, uint32_t direction, uin
 	{
 		if (!(-1.0001f < (double)Vector3_y(vector3)) || !((double)Vector3_y(vector3) < -0.9999f))
 		{
-			local->at_0[1].u = 0x3F800000u;
-			local->at_0[2].u = 0u;
+			local->vector3_y.u = 0x3F800000u;
+			local->vector3_z.u = 0u;
 		}
 		else
 		{
-			local->at_0[1].u = 0u;
-			local->at_0[2].u = 0x3F800000u;
+			local->vector3_y.u = 0u;
+			local->vector3_z.u = 0x3F800000u;
 		}
 	}
 	else
 	{
-		local->at_0[1].u = 0u;
-		local->at_0[2].u = 0xBF800000u;
+		local->vector3_y.u = 0u;
+		local->vector3_z.u = 0xBF800000u;
 	}
-	local->at_0[0].u = 0u;
+	local->vector3_x.u = 0u;
 	cross_a_ptr = frame;
 	vector3_3 = direction;
 	cross_out_ptr = frame + 0xCu;
-	f0 = x87_round(x87_round(FLOAT_AT(cross_a_ptr + 4u) * (double)Vector3_z(vector3_3)) - x87_round(FLOAT_AT(cross_a_ptr + 8u) * (double)Vector3_y(vector3_3)));
-	f1 = x87_round(x87_round(FLOAT_AT(cross_a_ptr + 8u) * (double)Vector3_x(vector3_3)) - x87_round(FLOAT_AT(cross_a_ptr) * (double)Vector3_z(vector3_3)));
-	MEMF(cross_out_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(cross_a_ptr) * (double)Vector3_y(vector3_3)) - x87_round(FLOAT_AT(cross_a_ptr + 4u) * (double)Vector3_x(vector3_3)));
+	f0 = x87_round(x87_round(x87_float(local->vector3_y.u) * (double)Vector3_z(vector3_3)) - x87_round(x87_float(local->vector3_z.u) * (double)Vector3_y(vector3_3)));
+	f1 = x87_round(x87_round(x87_float(local->vector3_z.u) * (double)Vector3_x(vector3_3)) - x87_round(x87_float(local->vector3_x.u) * (double)Vector3_z(vector3_3)));
+	MEMF(cross_out_ptr + 8u) = (float)x87_round(x87_round(x87_float(local->vector3_x.u) * (double)Vector3_y(vector3_3)) - x87_round(x87_float(local->vector3_y.u) * (double)Vector3_x(vector3_3)));
 	MEMF(cross_out_ptr + 4u) = (float)f1;
 	MEMF(cross_out_ptr) = (float)f0;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
 	vector3_2 = direction;
 	cross_b_ptr = frame + 0xCu;
 	cross_out_ptr = frame;
-	f0 = x87_round(x87_round((double)Vector3_y(vector3_2) * FLOAT_AT(cross_b_ptr + 8u)) - x87_round((double)Vector3_z(vector3_2) * FLOAT_AT(cross_b_ptr + 4u)));
-	f1 = x87_round(x87_round((double)Vector3_z(vector3_2) * FLOAT_AT(cross_b_ptr)) - x87_round((double)Vector3_x(vector3_2) * FLOAT_AT(cross_b_ptr + 8u)));
-	MEMF(cross_out_ptr + 8u) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * FLOAT_AT(cross_b_ptr + 4u)) - x87_round((double)Vector3_y(vector3_2) * FLOAT_AT(cross_b_ptr)));
+	f0 = x87_round(x87_round((double)Vector3_y(vector3_2) * x87_float(local->vector3_z_2)) - x87_round((double)Vector3_z(vector3_2) * (double)local->vector3_y_2));
+	f1 = x87_round(x87_round((double)Vector3_z(vector3_2) * (double)local->vector3_x_2) - x87_round((double)Vector3_x(vector3_2) * x87_float(local->vector3_z_2)));
+	MEMF(cross_out_ptr + 8u) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)local->vector3_y_2) - x87_round((double)Vector3_y(vector3_2) * (double)local->vector3_x_2));
 	MEMF(cross_out_ptr + 4u) = (float)f1;
 	MEMF(cross_out_ptr) = (float)f0;
 	VectorNormalize(frame, &ignored, &ignored64);
 	matrix3x3 = matrix_2;
 	Matrix3x3_xz(matrix3x3) = Vector3_x(vector3);
 	Matrix3x3_yz(matrix3x3) = Vector3_y(vector3);
-	xy = local->at_0[0].f;
+	xy = local->vector3_x.f;
 	Matrix3x3_zz(matrix3x3) = Vector3_z(vector3);
-	yy = local->at_0[1].f;
+	yy = local->vector3_y.f;
 	Matrix3x3_xy(matrix3x3) = xy;
-	zy = local->at_0[2].f;
+	zy = local->vector3_z.f;
 	Matrix3x3_yy(matrix3x3) = yy;
-	xx = local->at_C[0];
+	xx = local->vector3_x_2;
 	Matrix3x3_zy(matrix3x3) = zy;
-	yx = local->at_C[1];
+	yx = local->vector3_y_2;
 	Matrix3x3_xx(matrix3x3) = xx;
-	*p_ecx = local->at_14;
+	*p_ecx = local->vector3_z_2;
 	Matrix3x3_yx(matrix3x3) = yx;
 	Matrix3x3_zx_BITS(matrix3x3) = *p_ecx;
 	g_esp = g_esp + 0x18u;
@@ -2245,9 +2269,9 @@ void DirectionBuildRandomSpread(uint32_t ecx, uint32_t direction, uint32_t matri
 	vector3 = direction;
 	matrix3x3 = matrix;
 	ecx_2 = frame;
-	y = x87_round(x87_round((double)Matrix3x3_yz(matrix3x3) * FLOAT_AT(ecx_2 + 8u)) + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * FLOAT_AT(ecx_2 + 4u)) + x87_round((double)Matrix3x3_yx(matrix3x3) * FLOAT_AT(ecx_2))));
-	t1 = x87_round(x87_round((double)Matrix3x3_zz(matrix3x3) * FLOAT_AT(ecx_2 + 8u)) + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * FLOAT_AT(ecx_2 + 4u)) + x87_round((double)Matrix3x3_zx(matrix3x3) * FLOAT_AT(ecx_2))));
-	Vector3_x(vector3) = (float)x87_round(x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(ecx_2 + 8u)) + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(ecx_2 + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(ecx_2))));
+	y = x87_round(x87_round((double)Matrix3x3_yz(matrix3x3) * (double)local->at_0[2]) + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * (double)local->at_0[1]) + x87_round((double)Matrix3x3_yx(matrix3x3) * (double)local->at_0[0])));
+	t1 = x87_round(x87_round((double)Matrix3x3_zz(matrix3x3) * (double)local->at_0[2]) + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * (double)local->at_0[1]) + x87_round((double)Matrix3x3_zx(matrix3x3) * (double)local->at_0[0])));
+	Vector3_x(vector3) = (float)x87_round(x87_round((double)Matrix3x3_xz(matrix3x3) * (double)local->at_0[2]) + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * (double)local->at_0[1]) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)local->at_0[0])));
 	Vector3_y(vector3) = (float)y;
 	Vector3_z(vector3) = (float)t1;
 	VectorNormalize(direction, &ignored, &ignored64);
@@ -2308,29 +2332,36 @@ uint32_t VectorClampToBounds(uint32_t axis, uint32_t out, uint32_t minimum, uint
 	return bound_bits;
 }
 
+typedef volatile struct
+{
+	float at_0[3];
+} VectorClosestPointOnSegment_Locals;
+
 /* Computes the point on the segment from arg1 to arg2 (direction arg3, length arg4) closest to point
    arg0 by projecting arg0-arg1 onto arg3, clamping the projection to arg1 when it is negative and to
    arg2 when it exceeds arg4, and stores it in the output arg5. */
 void VectorClosestPointOnSegment(uint32_t point, uint32_t start, uint32_t end, uint32_t direction, uint32_t length, uint32_t closest)
 {
+	VectorClosestPointOnSegment_Locals *local = NULL;
 	uint32_t difference_ptr = 0, dot_ptr = 0, frame = 0, projection_bits = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	float stack = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
+	local = (VectorClosestPointOnSegment_Locals *)XBOX_PTR(frame);
 	vector3 = point;
 	vector3_2 = start;
 	difference_ptr = frame;
 	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
 	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
-	MEMF(difference_ptr) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
-	MEMF(difference_ptr + 4u) = (float)f1;
-	MEMF(difference_ptr + 8u) = (float)t1;
+	local->at_0[0] = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
+	local->at_0[1] = (float)f1;
+	local->at_0[2] = (float)t1;
 	vector3 = direction;
 	dot_ptr = frame;
-	t2 = x87_round((double)Vector3_z(vector3) * FLOAT_AT(dot_ptr + 8u));
-	stack = (float)x87_round(t2 + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(dot_ptr + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(dot_ptr))));
+	t2 = x87_round((double)Vector3_z(vector3) * (double)local->at_0[2]);
+	stack = (float)x87_round(t2 + x87_round(x87_round((double)Vector3_y(vector3) * (double)local->at_0[1]) + x87_round((double)Vector3_x(vector3) * (double)local->at_0[0])));
 	projection_bits = float_to_bits(stack);
 	if (!(stack < 0.0f))
 	{
@@ -2377,16 +2408,24 @@ uint32_t Matrix3x3IdentityAndZeroVector(uint32_t matrix, uint32_t vector)
 	return vector3;
 }
 
+typedef volatile struct
+{
+	float at_0[3];
+	float at_C[3];
+} VectorComputeCrossAndDot_Locals;
+
 /* Computes two vector differences, their cross product, calls VectorNormalize, and stores the dot
    product at offset 0xC of the object passed in esi_2. */
 void VectorComputeCrossAndDot(uint32_t plane, uint32_t point_a, uint32_t point_b, uint32_t point_c)
 {
+	VectorComputeCrossAndDot_Locals *local = NULL;
 	uint32_t cross_a_ptr = 0, cross_b_ptr = 0, difference_ptr = 0, frame = 0, ignored = 0, plane_2 = 0, plane_3 = 0, plane_4 = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t plane_5 = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (VectorComputeCrossAndDot_Locals *)XBOX_PTR(frame);
 	plane_5 = plane;
 	plane_2 = plane;
 	vector3 = point_b;
@@ -2408,9 +2447,9 @@ void VectorComputeCrossAndDot(uint32_t plane, uint32_t point_a, uint32_t point_b
 	cross_a_ptr = frame + 0xCu;
 	cross_b_ptr = frame;
 	plane_4 = plane;
-	f0 = x87_round(x87_round(FLOAT_AT(cross_a_ptr + 4u) * FLOAT_AT(cross_b_ptr + 8u)) - x87_round(FLOAT_AT(cross_a_ptr + 8u) * FLOAT_AT(cross_b_ptr + 4u)));
-	f1 = x87_round(x87_round(FLOAT_AT(cross_a_ptr + 8u) * FLOAT_AT(cross_b_ptr)) - x87_round(FLOAT_AT(cross_a_ptr) * FLOAT_AT(cross_b_ptr + 8u)));
-	Plane_normal(plane_4)[2] = (float)x87_round(x87_round(FLOAT_AT(cross_a_ptr) * FLOAT_AT(cross_b_ptr + 4u)) - x87_round(FLOAT_AT(cross_a_ptr + 4u) * FLOAT_AT(cross_b_ptr)));
+	f0 = x87_round(x87_round((double)local->at_C[1] * (double)local->at_0[2]) - x87_round((double)local->at_C[2] * (double)local->at_0[1]));
+	f1 = x87_round(x87_round((double)local->at_C[2] * (double)local->at_0[0]) - x87_round((double)local->at_C[0] * (double)local->at_0[2]));
+	Plane_normal(plane_4)[2] = (float)x87_round(x87_round((double)local->at_C[0] * (double)local->at_0[1]) - x87_round((double)local->at_C[1] * (double)local->at_0[0]));
 	Plane_normal(plane_4)[1] = (float)f1;
 	Plane_normal(plane_4)[0] = (float)f0;
 	VectorNormalize(plane_2, &ignored, &ignored64);

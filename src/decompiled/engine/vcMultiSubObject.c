@@ -166,8 +166,8 @@ uint32_t vcMultiSubObject_Reload(uint32_t file, uint32_t version, uint32_t multi
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4;
+	uint32_t second_count;
+	uint32_t count;
 } SceneGraphCollectValidObjects_Locals;
 
 /* When bit 2 of the byte at esi+0x90 is clear, filters the valid objects of the arrays at esi+0xD8 and
@@ -185,8 +185,8 @@ uint32_t SceneGraphCollectValidObjects(uint32_t vc_scene_object, uint32_t query_
 	query_box_2 = query_box;
 	query_sphere_2 = query_sphere;
 	result = 0u;
-	local->at_0 = 0u;
-	local->at_4 = 0u;
+	local->second_count = 0u;
+	local->count = 0u;
 	if ((MEM8(vcSceneObject_flags_VA(vc_scene_object)) & 2u) == 0u)
 	{
 		sphere = query_sphere;
@@ -454,14 +454,20 @@ uint32_t vcMultiSubObjectTakeLight(uint32_t handle, uint32_t reference_handle)
 typedef volatile struct
 {
 	uint32_t at_0;
-	float at_4[3];
-	uint32_t at_10;
-	float at_14[3];
-	uint32_t at_20;
-	float at_24[3];
-	uint32_t at_30;
+	float matrix4x4_xx;
+	float matrix4x4_xy;
+	float matrix4x4_xz;
+	uint32_t matrix4x4_xw;
+	float matrix4x4_yx;
+	float matrix4x4_yy;
+	float matrix4x4_yz;
+	uint32_t matrix4x4_yw;
+	float matrix4x4_zx;
+	float matrix4x4_zy;
+	float matrix4x4_zz;
+	uint32_t matrix4x4_zw;
 	float position[3];
-	uint32_t at_40;
+	uint32_t matrix4x4_translation_w;
 } ObjectUpdateHitMatrices_Locals;
 
 /* Resolves the object handle at esi+0xBC through vcObjectCacheHandle/vcClassByType and, when the dirty
@@ -502,33 +508,33 @@ uint32_t ObjectUpdateHitMatrices(uint32_t object)
 	}
 	rotation = vcSceneObject_rotation(object)[3];
 	rotation_2 = vcSceneObject_rotation(object)[6];
-	local->at_4[0] = vcSceneObject_rotation(object)[0];
+	local->matrix4x4_xx = vcSceneObject_rotation(object)[0];
 	rotation_3 = vcSceneObject_rotation(object)[1];
-	local->at_4[1] = rotation;
+	local->matrix4x4_xy = rotation;
 	rotation = vcSceneObject_rotation(object)[4];
-	local->at_4[2] = rotation_2;
+	local->matrix4x4_xz = rotation_2;
 	rotation_2 = vcSceneObject_rotation(object)[7];
-	local->at_14[0] = rotation_3;
+	local->matrix4x4_yx = rotation_3;
 	rotation_3 = vcSceneObject_rotation(object)[2];
-	local->at_14[1] = rotation;
+	local->matrix4x4_yy = rotation;
 	rotation = vcSceneObject_rotation(object)[5];
-	local->at_14[2] = rotation_2;
+	local->matrix4x4_yz = rotation_2;
 	rotation_2 = vcSceneObject_rotation(object)[8];
 	hit_matrix = vcMultiSubObject_hit_matrices(object);
-	local->at_24[0] = rotation_3;
+	local->matrix4x4_zx = rotation_3;
 	position = vcSceneObject_position(object)[0];
-	local->at_24[1] = rotation;
+	local->matrix4x4_zy = rotation;
 	position_2 = vcSceneObject_position(object)[1];
-	local->at_24[2] = rotation_2;
+	local->matrix4x4_zz = rotation_2;
 	position_3 = vcSceneObject_position(object)[2];
 	hit_node = local->at_0;
-	local->at_10 = 0u;
-	local->at_20 = 0u;
-	local->at_30 = 0u;
+	local->matrix4x4_xw = 0u;
+	local->matrix4x4_yw = 0u;
+	local->matrix4x4_zw = 0u;
 	local->position[0] = position;
 	local->position[1] = position_2;
 	local->position[2] = position_3;
-	local->at_40 = 0x3F800000u;
+	local->matrix4x4_translation_w = 0x3F800000u;
 	if ((int32_t)MEM32(hit_node + 0xCu) <= (int32_t)i)
 	{
 		eax = vcMultiSubObject_object_flags(object) & ~4u;
@@ -559,8 +565,18 @@ uint32_t ObjectUpdateHitMatrices(uint32_t object)
 
 typedef volatile struct
 {
-	float at_0[3];
-	float at_C[9];
+	float position_x;
+	float position_y;
+	float position_z;
+	float rotation_xx;
+	float rotation_xy;
+	float rotation_xz;
+	float rotation_yx;
+	float rotation_yy;
+	float rotation_yz;
+	float rotation_zx;
+	float rotation_zy;
+	float rotation_zz;
 } vcMultiSubObjectRayHit_Locals;
 
 /* Resolves the object through vcObjectCacheHandle, gets its sub-object list with
@@ -627,18 +643,18 @@ uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uin
 	hit_node = object_data + 0x1840u;
 	do
 	{
-		local->at_C[0] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object));
-		local->at_C[1] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x10u);
-		local->at_C[2] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x20u);
-		local->at_C[3] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 4u);
-		local->at_C[4] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x14u);
-		local->at_C[5] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x24u);
-		local->at_C[6] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 8u);
-		local->at_C[7] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x18u);
-		local->at_C[8] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x28u);
-		local->at_0[0] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x30u);
-		local->at_0[1] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x34u);
-		local->at_0[2] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x38u);
+		local->rotation_xx = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object));
+		local->rotation_xy = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x10u);
+		local->rotation_xz = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x20u);
+		local->rotation_yx = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 4u);
+		local->rotation_yy = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x14u);
+		local->rotation_yz = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x24u);
+		local->rotation_zx = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 8u);
+		local->rotation_zy = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x18u);
+		local->rotation_zz = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x28u);
+		local->position_x = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x30u);
+		local->position_y = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x34u);
+		local->position_z = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x38u);
 		eax = RayIntersectTransformedBox(hit_node, frame + 0xCu, frame, handle_2, ray_3, hit_2);
 		if (eax != 0u && (saved_arg2 & 1u) != 0u)
 			break;
@@ -653,10 +669,20 @@ uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uin
 
 typedef volatile struct
 {
-	float at_0[3];
-	float at_C[3];
+	float position_x;
+	float position_y;
+	float position_z;
+	float sphere_centre[3];
 	float hit_radius;
-	float at_1C[9];
+	float transform_xx;
+	float transform_xy;
+	float transform_xz;
+	float transform_yx;
+	float transform_yy;
+	float transform_yz;
+	float transform_zx;
+	float transform_zy;
+	float transform_zz;
 } vcMultiSubObjectSweepHit_Locals;
 
 /* Resolves the object through vcObjectCacheHandle, gets its sub-object list with
@@ -732,18 +758,18 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 		hit_node += 0x1840u;
 		do
 		{
-			local->at_1C[0] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2));
-			local->at_1C[1] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x10u);
-			local->at_1C[2] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x20u);
-			local->at_1C[3] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 4u);
-			local->at_1C[4] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x14u);
-			local->at_1C[5] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x24u);
-			local->at_1C[6] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 8u);
-			local->at_1C[7] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x18u);
-			local->at_1C[8] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x28u);
-			local->at_0[0] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x30u);
-			local->at_0[1] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x34u);
-			local->at_0[2] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x38u);
+			local->transform_xx = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2));
+			local->transform_xy = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x10u);
+			local->transform_xz = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x20u);
+			local->transform_yx = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 4u);
+			local->transform_yy = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x14u);
+			local->transform_yz = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x24u);
+			local->transform_zx = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 8u);
+			local->transform_zy = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x18u);
+			local->transform_zz = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x28u);
+			local->position_x = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x30u);
+			local->position_y = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x34u);
+			local->position_z = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x38u);
 			SphereSweepAgainstBox(hit_node, frame + 0x1Cu, frame, handle_2, scene_sweep_4, scene_sweep_4);
 			eax = stack + 1u;
 			matrix_offset += 0x40u;
@@ -756,10 +782,10 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 	position = vcSceneObject_position(vc_multi_sub_object_2)[0];
 	position_3 = vcSceneObject_position(vc_multi_sub_object_2)[1];
 	local->hit_radius = vcMultiSubObject_hit_radius(vc_multi_sub_object_2);
-	local->at_C[2] = vcSceneObject_position(vc_multi_sub_object_2)[2];
+	local->sphere_centre[2] = vcSceneObject_position(vc_multi_sub_object_2)[2];
 	scene_sweep = trace_2;
-	local->at_C[0] = position;
-	local->at_C[1] = position_3;
+	local->sphere_centre[0] = position;
+	local->sphere_centre[1] = position_3;
 	hit_result = SphereSweepAgainstSphere(frame + 0xCu, vc_multi_sub_object_handle, scene_sweep, scene_sweep);
 	g_esp = g_esp + 0x40u;
 	return hit_result;
@@ -1026,9 +1052,19 @@ void MultiSubObjectSetElement(uint32_t handle, uint32_t group, uint32_t index, u
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[3];
+	union { uint32_t u; float f; } position_x;
+	union { uint32_t u; float f; } position_y;
+	union { uint32_t u; float f; } position_z;
 	uint8_t gap_C[24];
-	float at_24[9];
+	float rotation_xx;
+	float rotation_xy;
+	float rotation_xz;
+	float rotation_yx;
+	float rotation_yy;
+	float rotation_yz;
+	float rotation_zx;
+	float rotation_zy;
+	float rotation_zz;
 } MultiSubObjectUpdateBounds_Locals;
 
 /* Recomputes the object's axis-aligned bounding box at offset 0x78 from each sub-object's transform
@@ -1123,18 +1159,18 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 				if ((MEM8(mesh_data) & 1u) == 0u)
 				{
 					matrix_offset = MEM32(group + 4u) << 6;
-					local->at_24[0] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2));
-					local->at_24[1] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x10u);
-					local->at_24[2] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x20u);
-					local->at_24[3] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 4u);
-					local->at_24[4] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x14u);
-					local->at_24[5] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x24u);
-					local->at_24[6] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 8u);
-					local->at_24[7] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x18u);
-					local->at_24[8] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x28u);
-					local->at_0[0].f = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x30u);
-					local->at_0[1].f = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x34u);
-					local->at_0[2].f = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x38u);
+					local->rotation_xx = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2));
+					local->rotation_xy = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x10u);
+					local->rotation_xz = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x20u);
+					local->rotation_yx = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 4u);
+					local->rotation_yy = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x14u);
+					local->rotation_yz = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x24u);
+					local->rotation_zx = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 8u);
+					local->rotation_zy = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x18u);
+					local->rotation_zz = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x28u);
+					local->position_x.f = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x30u);
+					local->position_y.f = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x34u);
+					local->position_z.f = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x38u);
 					BoundingBoxTransformByMatrix(frame + 0xCu, mesh_data + 0x28u, frame + 0x24u, frame);
 					BoundingBoxUnion(matrix_offset, frame + 0xCu, bounds_min);
 					vc_mesh = vcObjectCacheData;
@@ -1151,30 +1187,30 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 		matrix_offset_2 = 0u;
 		do
 		{
-			local->at_24[0] = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2));
-			local->at_24[1] = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x10u);
-			local->at_24[2] = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x20u);
-			local->at_24[3] = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 4u);
-			local->at_24[4] = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x14u);
-			local->at_24[5] = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x24u);
-			local->at_24[6] = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 8u);
-			local->at_24[7] = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x18u);
-			local->at_24[8] = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x28u);
-			local->at_0[0].f = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x30u);
-			local->at_0[1].f = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x34u);
-			local->at_0[2].f = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x38u);
-			if (x87_float(local->at_0[0].u) < FLOAT_AT(bounds_min))
-				MEM32(bounds_min) = local->at_0[0].u;
-			if (x87_float(local->at_0[1].u) < FLOAT_AT(bounds_min + 4u))
-				MEM32(bounds_min + 4u) = local->at_0[1].u;
-			if (x87_float(local->at_0[2].u) < FLOAT_AT(bounds_min + 8u))
-				MEM32(bounds_min + 8u) = local->at_0[2].u;
-			if (x87_float(local->at_0[0].u) > FLOAT_AT(bounds_min + 0xCu))
-				MEM32(bounds_min + 0xCu) = local->at_0[0].u;
-			if (x87_float(local->at_0[1].u) > FLOAT_AT(bounds_min + 0x10u))
-				MEM32(bounds_min + 0x10u) = local->at_0[1].u;
-			if (x87_float(local->at_0[2].u) > FLOAT_AT(bounds_min + 0x14u))
-				MEM32(bounds_min + 0x14u) = local->at_0[2].u;
+			local->rotation_xx = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2));
+			local->rotation_xy = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x10u);
+			local->rotation_xz = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x20u);
+			local->rotation_yx = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 4u);
+			local->rotation_yy = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x14u);
+			local->rotation_yz = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x24u);
+			local->rotation_zx = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 8u);
+			local->rotation_zy = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x18u);
+			local->rotation_zz = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x28u);
+			local->position_x.f = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x30u);
+			local->position_y.f = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x34u);
+			local->position_z.f = (float)FLOAT_AT(matrix_offset_2 + vcMultiSubObject_bone_matrices(vc_multi_sub_object_2) + 0x38u);
+			if (x87_float(local->position_x.u) < FLOAT_AT(bounds_min))
+				MEM32(bounds_min) = local->position_x.u;
+			if (x87_float(local->position_y.u) < FLOAT_AT(bounds_min + 4u))
+				MEM32(bounds_min + 4u) = local->position_y.u;
+			if (x87_float(local->position_z.u) < FLOAT_AT(bounds_min + 8u))
+				MEM32(bounds_min + 8u) = local->position_z.u;
+			if (x87_float(local->position_x.u) > FLOAT_AT(bounds_min + 0xCu))
+				MEM32(bounds_min + 0xCu) = local->position_x.u;
+			if (x87_float(local->position_y.u) > FLOAT_AT(bounds_min + 0x10u))
+				MEM32(bounds_min + 0x10u) = local->position_y.u;
+			if (x87_float(local->position_z.u) > FLOAT_AT(bounds_min + 0x14u))
+				MEM32(bounds_min + 0x14u) = local->position_z.u;
 			eax = stack;
 			matrix_offset_2 += 0x40u;
 			i++;
@@ -1291,7 +1327,15 @@ uint32_t ObjectSetNodePosition(uint32_t handle, uint32_t node, uint32_t position
 
 typedef volatile struct
 {
-	uint32_t at_0[9];
+	uint32_t matrix_xx;
+	uint32_t matrix_xy;
+	uint32_t matrix_xz;
+	uint32_t matrix_yx;
+	uint32_t matrix_yy;
+	uint32_t matrix_yz;
+	uint32_t matrix_zx;
+	uint32_t matrix_zy;
+	uint32_t matrix_zz;
 } ObjectSetNodeEnabled_Locals;
 
 /* Enables or disables the part slot at index arg1 of the object resolved from arg0, setting the enabled
@@ -1346,15 +1390,15 @@ uint32_t ObjectSetNodeEnabled(uint32_t handle, uint32_t part, uint32_t enabled)
 		eax = eax << 6;
 		matrix_element = MEM32(eax + bone_matrices);
 		eax += bone_matrices;
-		local->at_0[0] = matrix_element;
-		local->at_0[1] = MEM32(eax + 0x10u);
-		local->at_0[2] = MEM32(eax + 0x20u);
-		local->at_0[3] = MEM32(eax + 4u);
-		local->at_0[4] = MEM32(eax + 0x14u);
-		local->at_0[5] = MEM32(eax + 0x24u);
-		local->at_0[6] = MEM32(eax + 8u);
-		local->at_0[7] = MEM32(eax + 0x18u);
-		local->at_0[8] = MEM32(eax + 0x28u);
+		local->matrix_xx = matrix_element;
+		local->matrix_xy = MEM32(eax + 0x10u);
+		local->matrix_xz = MEM32(eax + 0x20u);
+		local->matrix_yx = MEM32(eax + 4u);
+		local->matrix_yy = MEM32(eax + 0x14u);
+		local->matrix_yz = MEM32(eax + 0x24u);
+		local->matrix_zx = MEM32(eax + 8u);
+		local->matrix_zy = MEM32(eax + 0x18u);
+		local->matrix_zz = MEM32(eax + 0x28u);
 		eax = MatrixGetHeadingPitch(frame, aim_node + 0x30u, aim_node + 0x34u);
 	}
 	MEM32(aim_node + 4u) = (MEM32(aim_node + 4u) & ~8u) | 1u;
@@ -1678,21 +1722,35 @@ uint32_t ObjectFindGroupByBoneName(uint32_t handle, uint32_t name)
 
 typedef volatile struct
 {
-	float at_0[3];
-	uint32_t at_C;
-	float at_10[3];
-	uint32_t at_1C;
-	float at_20[3];
-	uint32_t at_2C;
+	float matrix4x4_xx;
+	float matrix4x4_xy;
+	float matrix4x4_xz;
+	uint32_t matrix4x4_xw;
+	float matrix4x4_yx;
+	float matrix4x4_yy;
+	float matrix4x4_yz;
+	uint32_t matrix4x4_yw;
+	float matrix4x4_zx;
+	float matrix4x4_zy;
+	float matrix4x4_zz;
+	uint32_t matrix4x4_zw;
 	float position[3];
-	uint32_t at_3C;
-	float at_40[3];
+	uint32_t matrix4x4_translation_w;
+	float matrix4x4_xx_2;
+	float matrix4x4_xy_2;
+	float matrix4x4_xz_2;
 	uint8_t gap_4C[4];
-	float at_50[3];
+	float matrix4x4_yx_2;
+	float matrix4x4_yy_2;
+	float matrix4x4_yz_2;
 	uint8_t gap_5C[4];
-	float at_60[3];
+	float matrix4x4_zx_2;
+	float matrix4x4_zy_2;
+	float matrix4x4_zz_2;
 	uint8_t gap_6C[4];
-	float at_70[3];
+	float matrix4x4_translation_x;
+	float matrix4x4_translation_y;
+	float matrix4x4_translation_z;
 } ObjectGetBoneWorldTransform_Locals;
 
 /* Builds a 4x4 matrix from the object's fields, multiplies it by the node matrix at object+0xD0 via
@@ -1723,46 +1781,46 @@ uint32_t ObjectGetBoneWorldTransform(uint32_t handle, uint32_t node, uint32_t ma
 	}
 	else
 		vc_multi_sub_object = vcObjectCacheData;
-	local->at_0[0] = vcSceneObject_rotation(vc_multi_sub_object)[0];
-	local->at_0[1] = vcSceneObject_rotation(vc_multi_sub_object)[3];
-	local->at_0[2] = vcSceneObject_rotation(vc_multi_sub_object)[6];
-	local->at_C = 0u;
-	local->at_10[0] = vcSceneObject_rotation(vc_multi_sub_object)[1];
-	local->at_10[1] = vcSceneObject_rotation(vc_multi_sub_object)[4];
-	local->at_10[2] = vcSceneObject_rotation(vc_multi_sub_object)[7];
-	local->at_1C = 0u;
-	local->at_20[0] = vcSceneObject_rotation(vc_multi_sub_object)[2];
-	local->at_20[1] = vcSceneObject_rotation(vc_multi_sub_object)[5];
-	local->at_20[2] = vcSceneObject_rotation(vc_multi_sub_object)[8];
-	local->at_2C = 0u;
+	local->matrix4x4_xx = vcSceneObject_rotation(vc_multi_sub_object)[0];
+	local->matrix4x4_xy = vcSceneObject_rotation(vc_multi_sub_object)[3];
+	local->matrix4x4_xz = vcSceneObject_rotation(vc_multi_sub_object)[6];
+	local->matrix4x4_xw = 0u;
+	local->matrix4x4_yx = vcSceneObject_rotation(vc_multi_sub_object)[1];
+	local->matrix4x4_yy = vcSceneObject_rotation(vc_multi_sub_object)[4];
+	local->matrix4x4_yz = vcSceneObject_rotation(vc_multi_sub_object)[7];
+	local->matrix4x4_yw = 0u;
+	local->matrix4x4_zx = vcSceneObject_rotation(vc_multi_sub_object)[2];
+	local->matrix4x4_zy = vcSceneObject_rotation(vc_multi_sub_object)[5];
+	local->matrix4x4_zz = vcSceneObject_rotation(vc_multi_sub_object)[8];
+	local->matrix4x4_zw = 0u;
 	local->position[0] = vcSceneObject_position(vc_multi_sub_object)[0];
 	local->position[1] = vcSceneObject_position(vc_multi_sub_object)[1];
 	local->position[2] = vcSceneObject_position(vc_multi_sub_object)[2];
-	local->at_3C = 0x3F800000u;
+	local->matrix4x4_translation_w = 0x3F800000u;
 	node = (node << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object);
 	MatrixMultiply4x4(frame + 0x40u, node, frame);
 	matrix3x3 = matrix_2;
-	xy = local->at_50[0];
-	Matrix3x3_xx(matrix3x3) = (float)(double)local->at_40[0];
-	xz = local->at_60[0];
-	x = (double)local->at_70[0];
+	xy = local->matrix4x4_yx_2;
+	Matrix3x3_xx(matrix3x3) = (float)(double)local->matrix4x4_xx_2;
+	xz = local->matrix4x4_zx_2;
+	x = (double)local->matrix4x4_translation_x;
 	Matrix3x3_xy(matrix3x3) = xy;
-	yx = local->at_40[1];
+	yx = local->matrix4x4_xy_2;
 	Matrix3x3_xz(matrix3x3) = xz;
-	yy = local->at_50[1];
+	yy = local->matrix4x4_yy_2;
 	Matrix3x3_yx(matrix3x3) = yx;
-	yz = local->at_60[1];
+	yz = local->matrix4x4_zy_2;
 	Matrix3x3_yy(matrix3x3) = yy;
-	zx = local->at_40[2];
+	zx = local->matrix4x4_xz_2;
 	Matrix3x3_yz(matrix3x3) = yz;
-	zy = local->at_50[2];
+	zy = local->matrix4x4_yz_2;
 	Matrix3x3_zx(matrix3x3) = zx;
-	zz = local->at_60[2];
+	zz = local->matrix4x4_zz_2;
 	Matrix3x3_zy(matrix3x3) = zy;
-	y = local->at_70[1];
+	y = local->matrix4x4_translation_y;
 	Matrix3x3_zz(matrix3x3) = zz;
 	vector3 = position;
-	z = local->at_70[2];
+	z = local->matrix4x4_translation_z;
 	Vector3_x(vector3) = (float)x;
 	Vector3_y(vector3) = y;
 	Vector3_z(vector3) = z;
@@ -2507,7 +2565,7 @@ typedef volatile struct
 	uint32_t at_228;
 	uint32_t motion_flags_ptr;
 	uint32_t at_230;
-	uint32_t at_234;
+	uint32_t matrix_xx;
 	uint32_t parent_element;
 	uint32_t parent_element_2;
 	uint32_t parent_element_3;
@@ -2516,7 +2574,7 @@ typedef volatile struct
 	uint32_t parent_element_6;
 	uint32_t parent_element_7;
 	uint32_t parent_element_8;
-	uint32_t at_258;
+	uint32_t matrix_xx_2;
 	uint32_t matrix_element;
 	uint32_t matrix_element_2;
 	uint32_t matrix_element_3;
@@ -2525,25 +2583,39 @@ typedef volatile struct
 	uint32_t matrix_element_6;
 	uint32_t matrix_element_7;
 	uint32_t matrix_element_8;
-	uint32_t at_27C;
+	uint32_t pitch;
 	uint32_t bone_matrices;    /* Matrix4x4 * */
 	uint32_t raw_count;
 	uint32_t at_288;
-	uint32_t at_28C[9];
+	uint32_t matrix_xx_3;
+	uint32_t matrix_xy;
+	uint32_t matrix_xz;
+	uint32_t matrix_yx;
+	uint32_t matrix_yy;
+	uint32_t matrix_yz;
+	uint32_t matrix_zx;
+	uint32_t matrix_zy;
+	uint32_t matrix_zz;
 	uint8_t gap_2B0[36];
 	uint32_t parent_ptr;
 	uint32_t matrix_cursor;
 	uint32_t at_2DC;
 	uint32_t matrix_element_9;
 	uint32_t matrix_element_10;
-	uint32_t at_2E8[4];
-	uint32_t at_2F8[2];
+	uint32_t quaternion_x;
+	uint32_t quaternion_y;
+	uint32_t quaternion_z;
+	uint32_t quaternion_w;
+	uint32_t heading;
+	uint32_t at_2FC;
 	uint32_t at_300;
 	uint32_t quaternion_element;
 	uint32_t quaternion_element_2;
 	uint32_t quaternion_element_3;
-	uint32_t at_310[3];
-	uint32_t at_31C;
+	uint32_t position_x;
+	uint32_t position_y;
+	uint32_t position_z;
+	uint32_t position_x_2;
 	uint32_t position_element;
 	uint32_t position_element_2;
 	uint32_t at_328[2];
@@ -2551,8 +2623,10 @@ typedef volatile struct
 	union { uint32_t u; float f; } at_334;
 	uint32_t at_338[2];
 	uint32_t sampler_offset;
-	union { uint32_t u; float f; } at_344[2];
-	union { uint32_t u; float f; } at_34C[2];
+	union { uint32_t u; float f; } pitch_2;
+	union { uint32_t u; float f; } at_348;
+	union { uint32_t u; float f; } heading_2;
+	union { uint32_t u; float f; } at_350;
 } MeshUpdateSkinning_Locals;
 
 /* Iterates the object's bone array (0xF4 entries at offset 0x130) and per-vertex influence array (count
@@ -2594,7 +2668,7 @@ void MeshUpdateSkinning(uint32_t model)
 	local->raw_count = vcMultiSub_raw_count(vc_multi_sub);
 	local->bone_matrices = vcMultiSubObject_bone_matrices(vc_multi_sub_object);
 	motion_count = vcMultiSubObject_motion_count(vc_multi_sub_object);
-	local->at_2F8[0] = raw_entries;
+	local->heading = raw_entries;
 	aim_node_count = vcMultiSubObject_aim_node_count(vc_multi_sub_object);
 	local->at_328[1] = vc_multi_sub_object + 0x294u;
 	local->at_288 = aim_node_count;
@@ -2731,7 +2805,7 @@ void MeshUpdateSkinning(uint32_t model)
 		return;
 	}
 	matrix_cursor = local->bone_matrices + 8u;
-	parent_ptr = local->at_2F8[0] + 0x3Cu;
+	parent_ptr = local->heading + 0x3Cu;
 	local->at_230 = last_motion << 5;
 	local->at_228 = last_motion - first_weighted_2 + 1u;
 	local->matrix_cursor = matrix_cursor;
@@ -2744,13 +2818,13 @@ void MeshUpdateSkinning(uint32_t model)
 		local->at_334.u = 1u;
 		local->motion_flags_ptr_2 = motion_flags_ptr;
 		local->sampler_offset = sampler_offset;
-		local->at_2F8[1] = blend_count;
+		local->at_2FC = blend_count;
 		do
 		{
 			if (local->at_334.u == 0u)
 			{
 				f0 = x87_round(FLOAT_AT(motion_flags_ptr + 8u) * FLOAT_AT(motion_flags_ptr + 4u));
-				local->at_344[1].f = (float)f0;
+				local->at_348.f = (float)f0;
 				if (f0 != 0.0f)
 				{
 					motion_flags = (uint8_t)MEM32(motion_flags_ptr);
@@ -2773,19 +2847,19 @@ void MeshUpdateSkinning(uint32_t model)
 					}
 					if (L_11FD1D)
 					{
-						if (x87_float(local->at_344[1].u) != 1.0)
+						if (x87_float(local->at_348.u) != 1.0)
 						{
-							QuaternionSlerp(frame + 0x300u, frame + 0x300u, frame + 0x2E8u, local->at_344[1].u);
+							QuaternionSlerp(frame + 0x300u, frame + 0x300u, frame + 0x2E8u, local->at_348.u);
 							local->at_338[0] = frame + 0x310u;
-							local->at_34C[1].u = frame + 0x31Cu;
+							local->at_350.u = frame + 0x31Cu;
 							local->at_338[1] = frame + 0x31Cu;
-							position = local->at_34C[1].u;
+							position = local->at_350.u;
 							blend_position = local->at_338[0];
 							blended_position = local->at_338[1];
 							t1 = x87_round(FLOAT_AT(blend_position + 8u) - FLOAT_AT(position + 8u));
-							t2 = x87_round(x87_round(FLOAT_AT(blend_position) - FLOAT_AT(position)) * x87_float(local->at_344[1].u));
-							t3 = x87_round(x87_round(FLOAT_AT(blend_position + 4u) - FLOAT_AT(position + 4u)) * x87_float(local->at_344[1].u));
-							t4 = x87_round(t1 * x87_float(local->at_344[1].u));
+							t2 = x87_round(x87_round(FLOAT_AT(blend_position) - FLOAT_AT(position)) * x87_float(local->at_348.u));
+							t3 = x87_round(x87_round(FLOAT_AT(blend_position + 4u) - FLOAT_AT(position + 4u)) * x87_float(local->at_348.u));
+							t4 = x87_round(t1 * x87_float(local->at_348.u));
 							t5 = x87_round(t2 + FLOAT_AT(position));
 							t6 = x87_round(t3 + FLOAT_AT(position + 4u));
 							t7 = x87_round(t4 + FLOAT_AT(position + 8u));
@@ -2796,17 +2870,17 @@ void MeshUpdateSkinning(uint32_t model)
 						}
 						else
 						{
-							quaternion_element = local->at_2E8[1];
-							quaternion_element_3 = local->at_2E8[2];
-							local->at_300 = local->at_2E8[0];
-							quaternion_element_2 = local->at_2E8[3];
+							quaternion_element = local->quaternion_y;
+							quaternion_element_3 = local->quaternion_z;
+							local->at_300 = local->quaternion_x;
+							quaternion_element_2 = local->quaternion_w;
 							local->quaternion_element = quaternion_element;
-							position_element = local->at_310[0];
+							position_element = local->position_x;
 							local->quaternion_element_2 = quaternion_element_3;
-							position_element_3 = local->at_310[1];
+							position_element_3 = local->position_y;
 							local->quaternion_element_3 = quaternion_element_2;
-							position_element_2 = local->at_310[2];
-							local->at_31C = position_element;
+							position_element_2 = local->position_z;
+							local->position_x_2 = position_element;
 							local->position_element = position_element_3;
 							local->position_element_2 = position_element_2;
 						}
@@ -2842,11 +2916,11 @@ void MeshUpdateSkinning(uint32_t model)
 				}
 			}
 			sampler_offset_3 = local->sampler_offset - 0x20u;
-			t8 = local->at_2F8[1];
+			t8 = local->at_2FC;
 			motion_flags_ptr -= 0x44u;
 			local->motion_flags_ptr_2 = motion_flags_ptr;
 			local->sampler_offset = sampler_offset_3;
-			local->at_2F8[1] = t8 - 1u;
+			local->at_2FC = t8 - 1u;
 		} while (t8 != 1u);
 		parent = MEM32(local->parent_ptr);
 		quaternion = frame + 0x300u;
@@ -2872,7 +2946,7 @@ void MeshUpdateSkinning(uint32_t model)
 				matrix_element_2 = MEM32(bone_matrix);
 				local->at_338[1] = model_2;
 				matrix_element_3 = MEM32(matrix_cursor + 8u);
-				local->at_258 = matrix_element_2;
+				local->matrix_xx_2 = matrix_element_2;
 				matrix_element_2 = MEM32(matrix_cursor + 0x18u);
 				local->matrix_element = matrix_element_3;
 				matrix_element_3 = MEM32(matrix_cursor - 4u);
@@ -2896,7 +2970,7 @@ void MeshUpdateSkinning(uint32_t model)
 				parent_element = MEM32(parent);
 				local->matrix_element_10 = matrix_element_3;
 				parent_element_2 = MEM32(parent + 0x10u);
-				local->at_234 = parent_element;
+				local->matrix_xx = parent_element;
 				parent_element = MEM32(parent + 0x20u);
 				local->parent_element = parent_element_2;
 				parent_element_2 = MEM32(parent + 4u);
@@ -2917,19 +2991,19 @@ void MeshUpdateSkinning(uint32_t model)
 					MatrixGetHeadingPitch(frame + 0x234u, frame + 0x2F8u, frame + 0x27Cu);
 					aim_flags = (uint8_t)MEM32(local->at_328[1] + 4u);
 					if ((aim_flags & 2u) != 0u)
-						local->at_2F8[0] = 0u;
+						local->heading = 0u;
 					if ((aim_flags & 4u) != 0u)
-						local->at_27C = 0u;
-					MatrixSetHeadingPitch(frame + 0x234u, local->at_2F8[0], local->at_27C, &ignored, &ignored_2);
+						local->pitch = 0u;
+					MatrixSetHeadingPitch(frame + 0x234u, local->heading, local->pitch, &ignored, &ignored_2);
 				}
 				Matrix3x3Multiply(frame + 0x204u, model_2, frame + 0x234u);
-				local->at_34C[1].u = model_2 + 0x24u;
+				local->at_350.u = model_2 + 0x24u;
 				local->at_338[0] = frame + 0x2DCu;
-				local->at_2F8[1] = frame + 0x2B0u;
-				world_position = local->at_2F8[1];
+				local->at_2FC = frame + 0x2B0u;
+				world_position = local->at_2FC;
 				vc_multi_sub_object_2 = local->at_338[1];
 				bone_position = local->at_338[0];
-				object_position = local->at_34C[1].u;
+				object_position = local->at_350.u;
 				f1 = x87_round(x87_round(x87_round((double)vcSceneObject_rotation(vc_multi_sub_object_2)[3] * FLOAT_AT(bone_position)) + x87_round(x87_round((double)vcSceneObject_rotation(vc_multi_sub_object_2)[4] * FLOAT_AT(bone_position + 4u)) + x87_round((double)vcSceneObject_rotation(vc_multi_sub_object_2)[5] * FLOAT_AT(bone_position + 8u)))) + FLOAT_AT(object_position + 4u));
 				t9 = x87_round(x87_round(x87_round((double)vcSceneObject_rotation(vc_multi_sub_object_2)[6] * FLOAT_AT(bone_position)) + x87_round(x87_round((double)vcSceneObject_rotation(vc_multi_sub_object_2)[7] * FLOAT_AT(bone_position + 4u)) + x87_round((double)vcSceneObject_rotation(vc_multi_sub_object_2)[8] * FLOAT_AT(bone_position + 8u)))) + FLOAT_AT(object_position + 8u));
 				MEMF(world_position) = (float)x87_round(x87_round(x87_round((double)vcSceneObject_rotation(vc_multi_sub_object_2)[0] * FLOAT_AT(bone_position)) + x87_round(x87_round((double)vcSceneObject_rotation(vc_multi_sub_object_2)[1] * FLOAT_AT(bone_position + 4u)) + x87_round((double)vcSceneObject_rotation(vc_multi_sub_object_2)[2] * FLOAT_AT(bone_position + 8u)))) + FLOAT_AT(object_position));
@@ -2938,17 +3012,17 @@ void MeshUpdateSkinning(uint32_t model)
 				aim_node_2 = local->at_328[1];
 				local->at_338[0] = frame + 0x2B0u;
 				local->at_338[1] = aim_node_2 + 8u;
-				local->at_34C[1].u = frame + 0x2C8u;
+				local->at_350.u = frame + 0x2C8u;
 				target = local->at_338[1];
 				world_position_2 = local->at_338[0];
-				to_target = local->at_34C[1].u;
+				to_target = local->at_350.u;
 				f1 = x87_round(FLOAT_AT(target + 4u) - FLOAT_AT(world_position_2 + 4u));
 				t10 = x87_round(FLOAT_AT(target + 8u) - FLOAT_AT(world_position_2 + 8u));
 				MEMF(to_target) = (float)x87_round(FLOAT_AT(target) - FLOAT_AT(world_position_2));
 				MEMF(to_target + 4u) = (float)f1;
 				MEMF(to_target + 8u) = (float)t10;
-				local->at_34C[1].u = frame + 0x2C8u;
-				to_target_2 = local->at_34C[1].u;
+				local->at_350.u = frame + 0x2C8u;
+				to_target_2 = local->at_350.u;
 				t11 = x87_round(FLOAT_AT(to_target_2 + 8u) * FLOAT_AT(to_target_2 + 8u));
 				f0 = x87_round(t11 + x87_round(x87_round(FLOAT_AT(to_target_2 + 4u) * FLOAT_AT(to_target_2 + 4u)) + x87_round(FLOAT_AT(to_target_2) * FLOAT_AT(to_target_2))));
 				if (!(0.0f >= f0))
@@ -2962,16 +3036,16 @@ void MeshUpdateSkinning(uint32_t model)
 					MEMF(to_target_2 + 8u) = (float)t12;
 					MEMF(to_target_2 + 4u) = (float)t13;
 					MEMF(to_target_2) = (float)t14;
-					local->at_344[1].f = (float)f0;
+					local->at_348.f = (float)f0;
 				}
 				else
-					local->at_344[1].f = (float)f0;
-				local->at_34C[1].u = frame + 0x2C8u;
+					local->at_348.f = (float)f0;
+				local->at_350.u = frame + 0x2C8u;
 				local->at_338[0] = frame + 0x204u;
 				local->at_338[1] = frame + 0x2BCu;
 				local_direction = local->at_338[1];
 				parent_rotation = local->at_338[0];
-				to_target_3 = local->at_34C[1].u;
+				to_target_3 = local->at_350.u;
 				t15 = x87_round(FLOAT_AT(parent_rotation + 0x18u) * FLOAT_AT(to_target_3 + 8u));
 				t16 = x87_round(FLOAT_AT(parent_rotation + 0x1Cu) * FLOAT_AT(to_target_3 + 8u));
 				f1 = x87_round(t16 + x87_round(x87_round(FLOAT_AT(parent_rotation + 0x10u) * FLOAT_AT(to_target_3 + 4u)) + x87_round(FLOAT_AT(parent_rotation + 4u) * FLOAT_AT(to_target_3))));
@@ -2981,16 +3055,16 @@ void MeshUpdateSkinning(uint32_t model)
 				MEMF(local_direction + 4u) = (float)f1;
 				MEMF(local_direction + 8u) = (float)t18;
 				MatrixGetPitchHeading(frame + 0x2BCu, frame + 0x34Cu, frame + 0x344u);
-				local->at_344[1].f = (float)x87_round(x87_float(local->at_34C[0].u) - FLOAT_AT(aim_node_2 + 0x30u));
-				local->at_334.f = (float)x87_round(x87_float(local->at_344[0].u) - FLOAT_AT(aim_node_2 + 0x34u));
+				local->at_348.f = (float)x87_round(x87_float(local->heading_2.u) - FLOAT_AT(aim_node_2 + 0x30u));
+				local->at_334.f = (float)x87_round(x87_float(local->pitch_2.u) - FLOAT_AT(aim_node_2 + 0x34u));
 				f0 = x87_round(FLOAT_AT(aim_node_2 + 0x24u) * -0.033f);
-				if (!(x87_float(local->at_344[1].u) < f0))
+				if (!(x87_float(local->at_348.u) < f0))
 				{
 					f0 = x87_round(FLOAT_AT(aim_node_2 + 0x24u) * 0.033f);
-					if (!(x87_float(local->at_344[1].u) > f0))
-						f0 = x87_float(local->at_344[1].u);
+					if (!(x87_float(local->at_348.u) > f0))
+						f0 = x87_float(local->at_348.u);
 				}
-				local->at_34C[0].f = (float)x87_round(f0 + FLOAT_AT(aim_node_2 + 0x30u));
+				local->heading_2.f = (float)x87_round(f0 + FLOAT_AT(aim_node_2 + 0x30u));
 				f0 = x87_round(FLOAT_AT(aim_node_2 + 0x28u) * -0.033f);
 				if (!(x87_float(local->at_334.u) < f0))
 				{
@@ -2998,26 +3072,26 @@ void MeshUpdateSkinning(uint32_t model)
 					if (!(x87_float(local->at_334.u) > f0))
 						f0 = x87_float(local->at_334.u);
 				}
-				local->at_344[0].f = (float)x87_round(f0 + FLOAT_AT(aim_node_2 + 0x34u));
-				if (!(x87_float(local->at_34C[0].u) < FLOAT_AT(aim_node_2 + 0x14u)))
+				local->pitch_2.f = (float)x87_round(f0 + FLOAT_AT(aim_node_2 + 0x34u));
+				if (!(x87_float(local->heading_2.u) < FLOAT_AT(aim_node_2 + 0x14u)))
 				{
-					if (x87_float(local->at_34C[0].u) > FLOAT_AT(aim_node_2 + 0x1Cu))
-						local->at_34C[0].u = MEM32(aim_node_2 + 0x1Cu);
+					if (x87_float(local->heading_2.u) > FLOAT_AT(aim_node_2 + 0x1Cu))
+						local->heading_2.u = MEM32(aim_node_2 + 0x1Cu);
 				}
 				else
-					local->at_34C[0].u = MEM32(aim_node_2 + 0x14u);
-				f0 = x87_float(local->at_344[0].u);
+					local->heading_2.u = MEM32(aim_node_2 + 0x14u);
+				f0 = x87_float(local->pitch_2.u);
 				t19 = FLOAT_AT(aim_node_2 + 0x18u);
-				MEM32(aim_node_2 + 0x30u) = local->at_34C[0].u;
+				MEM32(aim_node_2 + 0x30u) = local->heading_2.u;
 				if (!(f0 < t19))
 				{
-					if (x87_float(local->at_344[0].u) > FLOAT_AT(aim_node_2 + 0x20u))
-						local->at_344[0].u = MEM32(aim_node_2 + 0x20u);
+					if (x87_float(local->pitch_2.u) > FLOAT_AT(aim_node_2 + 0x20u))
+						local->pitch_2.u = MEM32(aim_node_2 + 0x20u);
 				}
 				else
-					local->at_344[0].u = MEM32(aim_node_2 + 0x18u);
-				pitch = local->at_344[0].u;
-				heading = local->at_34C[0].u;
+					local->pitch_2.u = MEM32(aim_node_2 + 0x18u);
+				pitch = local->pitch_2.u;
+				heading = local->heading_2.u;
 				MEM32(aim_node_2 + 0x34u) = pitch;
 				MatrixSetHeadingPitch(frame + 0x180u, heading, pitch, &ignored, &ignored_2);
 				Matrix3x3Multiply(frame + 0x28Cu, frame + 0x234u, frame + 0x180u);
@@ -3025,62 +3099,62 @@ void MeshUpdateSkinning(uint32_t model)
 				if ((aim_flags_2 & 8u) != 0u)
 				{
 					elapsed_ms = vcGameTime - MEM32(aim_node_2 + 0x38u);
-					local->at_34C[1].u = elapsed_ms;
-					f0 = (double)(int32_t)local->at_34C[1].u;
+					local->at_350.u = elapsed_ms;
+					f0 = (double)(int32_t)local->at_350.u;
 					if ((int32_t)elapsed_ms < 0)
 						f0 = x87_round(f0 + 4.2949673e+09f);
 					f1 = (double)(int32_t)MEM32(aim_node_2 + 0x2Cu);
 					if ((int32_t)MEM32(aim_node_2 + 0x2Cu) < 0)
 						f1 = x87_round(f1 + 4.2949673e+09f);
 					f0 = x87_round(f0 / f1);
-					local->at_34C[1].f = (float)f0;
+					local->at_350.f = (float)f0;
 					if (!(f0 < 1.0) || (aim_flags_2 & 0x10u) != 0u)
 					{
 						matrix_element = local->matrix_element;
-						local->at_28C[0] = local->at_258;
+						local->matrix_xx_3 = local->matrix_xx_2;
 						matrix_element_2 = local->matrix_element_2;
-						local->at_28C[1] = matrix_element;
+						local->matrix_xy = matrix_element;
 						matrix_element = local->matrix_element_3;
-						local->at_28C[2] = matrix_element_2;
+						local->matrix_xz = matrix_element_2;
 						matrix_element_2 = local->matrix_element_4;
-						local->at_28C[3] = matrix_element;
+						local->matrix_yx = matrix_element;
 						matrix_element = local->matrix_element_5;
-						local->at_28C[4] = matrix_element_2;
+						local->matrix_yy = matrix_element_2;
 						matrix_element_2 = local->matrix_element_6;
-						local->at_28C[5] = matrix_element;
+						local->matrix_yz = matrix_element;
 						matrix_element = local->matrix_element_7;
-						local->at_28C[6] = matrix_element_2;
+						local->matrix_zx = matrix_element_2;
 						matrix_element_2 = local->matrix_element_8;
-						local->at_28C[7] = matrix_element;
-						local->at_28C[8] = matrix_element_2;
+						local->matrix_zy = matrix_element;
+						local->matrix_zz = matrix_element_2;
 						MEM32(aim_node_2 + 4u) = aim_flags_2 & ~0x18u;
 					}
 					else
 					{
 						MatrixToQuaternion(frame + 0x1A4u, frame + 0x28Cu);
 						MatrixToQuaternion(frame + 0x1B4u, frame + 0x258u);
-						QuaternionSlerp(frame + 0x2E8u, frame + 0x1A4u, frame + 0x1B4u, local->at_34C[1].u);
+						QuaternionSlerp(frame + 0x2E8u, frame + 0x1A4u, frame + 0x1B4u, local->at_350.u);
 						QuaternionToMatrix3x3(frame + 0x28Cu, frame + 0x2E8u);
 					}
 				}
-				matrix_element_2 = local->at_28C[6];
-				matrix_element_3 = local->at_28C[3];
-				MEM32(bone_matrix) = local->at_28C[0];
+				matrix_element_2 = local->matrix_zx;
+				matrix_element_3 = local->matrix_yx;
+				MEM32(bone_matrix) = local->matrix_xx_3;
 				matrix_out = local->matrix_cursor;
 				MEM32(matrix_out) = matrix_element_2;
-				MEM32(matrix_out + 8u) = local->at_28C[1];
-				MEM32(matrix_out + 0xCu) = local->at_28C[4];
-				MEM32(matrix_out + 0x10u) = local->at_28C[7];
-				matrix_element_2 = local->at_28C[2];
+				MEM32(matrix_out + 8u) = local->matrix_xy;
+				MEM32(matrix_out + 0xCu) = local->matrix_yy;
+				MEM32(matrix_out + 0x10u) = local->matrix_zy;
+				matrix_element_2 = local->matrix_xz;
 				MEM32(matrix_out - 4u) = matrix_element_3;
 				MEM32(matrix_out + 0x18u) = matrix_element_2;
-				matrix_element_2 = local->at_28C[5];
+				matrix_element_2 = local->matrix_yz;
 				MEM32(matrix_out + 4u) = 0u;
 				MEM32(matrix_out + 0x14u) = 0u;
 				MEM32(matrix_out + 0x24u) = 0u;
 				position_element_3 = local->at_2DC;
 				MEM32(matrix_out + 0x1Cu) = matrix_element_2;
-				matrix_element_2 = local->at_28C[8];
+				matrix_element_2 = local->matrix_zz;
 				MEM32(matrix_out + 0x28u) = position_element_3;
 				position_element_3 = local->matrix_element_10;
 				MEM32(matrix_out + 0x20u) = matrix_element_2;

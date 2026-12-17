@@ -156,18 +156,10 @@ uint32_t PlayerCreateFromFile(uint32_t file, uint32_t object_type)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t unit_type;
 	float height;
-	uint32_t at_8;
-	float at_C[4];
-	uint32_t at_1C[5];
-	uint8_t gap_30[16];
-	uint32_t at_40;
-	uint8_t gap_44[4];
-	uint32_t player_handle;    /* the handle of a Player */
-	uint32_t at_4C[2];
-	uint32_t chosen_pack;
-	uint32_t at_58;
+	uint32_t mode;
+	union { uint32_t u; float f; } start_data[20];
 } PlayerSetupUnit_Locals;
 
 /* Makes a player's unit at their stand-in node (the craft chosen in the menus or the level's, with its
@@ -206,7 +198,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	PlayerGetStartingUnit(carried_object, frame, frame + 8u);
 	chosen_type = PlayerChosenEntityTypes(player_index_2);
 	if (chosen_type != 0xFFFFFFFFu)
-		local->at_0 = chosen_type;
+		local->unit_type = chosen_type;
 	if (player_stand_in_entity_node_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(player_stand_in_entity_node_handle, &player_stand_in_entity_node, &ignored_2, &ignored_3);
@@ -215,48 +207,48 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	else
 		player_stand_in_entity_node_2 = GameObjectLastObject;
 	x86_rep_stos32(frame + 0xCu, 0u, 0x17u);
-	local->at_40 = 0u;
-	local->player_handle = Players(player_index_2);
+	local->start_data[13].u = 0u;
+	local->start_data[15].u = Players(player_index_2);
 	chosen_pack = PlayerChosenPacks(player_index_2);
 	unit_object_2 = ebp;
-	local->chosen_pack = chosen_pack;
+	local->start_data[18].u = chosen_pack;
 	if (chosen_pack == 2u)
-		local->at_8 = ebp;
+		local->mode = ebp;
 	roll_ptr = player_stand_in_entity_node_2 + 0xB4u;
 	pitch_ptr = player_stand_in_entity_node_2 + 0xB0u;
 	MatrixGetHeadingPitchRoll(player_stand_in_entity_node_2 + 0x88u, player_stand_in_entity_node_2 + 0xACu, pitch_ptr, roll_ptr);
-	local->at_C[3] = Node_rotation_angles(player_stand_in_entity_node_2)[0];
-	local->at_1C[0] = MEM32(pitch_ptr);
-	local->at_1C[1] = MEM32(roll_ptr);
-	local->at_C[0] = Node_position(player_stand_in_entity_node_2)[0];
-	local->at_C[1] = Node_position(player_stand_in_entity_node_2)[1];
-	local->at_C[2] = Node_position(player_stand_in_entity_node_2)[2];
-	local->at_1C[2] = 0u;
-	local->at_1C[3] = 0u;
-	local->at_1C[4] = 0u;
-	local->at_4C[0] = 0u;
+	local->start_data[3].f = Node_rotation_angles(player_stand_in_entity_node_2)[0];
+	local->start_data[4].u = MEM32(pitch_ptr);
+	local->start_data[5].u = MEM32(roll_ptr);
+	local->start_data[0].f = Node_position(player_stand_in_entity_node_2)[0];
+	local->start_data[1].f = Node_position(player_stand_in_entity_node_2)[1];
+	local->start_data[2].f = Node_position(player_stand_in_entity_node_2)[2];
+	local->start_data[6].u = 0u;
+	local->start_data[7].u = 0u;
+	local->start_data[8].u = 0u;
+	local->start_data[16].u = 0u;
 	if (two_players_2 != 0u)
 	{
-		unit_type = local->at_0;
+		unit_type = local->unit_type;
 		if (unit_type <= 0x1Du)
 		{
 			jump_target = MEM32(MEM8(unit_type + 0x17E9Cu) * 4u + 0x17E84u);
 			switch (jump_target)
 			{
 			case 0x017C32u:
-				local->at_0 = 0x3Bu;
+				local->unit_type = 0x3Bu;
 				break;
 			case 0x017C3Cu:
-				local->at_0 = 0x3Cu;
+				local->unit_type = 0x3Cu;
 				break;
 			case 0x017C46u:
-				local->at_0 = 0x3Du;
+				local->unit_type = 0x3Du;
 				break;
 			case 0x017C50u:
-				local->at_0 = 0x3Eu;
+				local->unit_type = 0x3Eu;
 				break;
 			case 0x017C5Au:
-				local->at_0 = 0x3Fu;
+				local->unit_type = 0x3Fu;
 				break;
 			case 0x017C62u:
 				break;
@@ -266,7 +258,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	eax = vcDefault_ReturnOne();
 	if (eax != 0u)
 	{
-		unit_type = local->at_0;
+		unit_type = local->unit_type;
 		if (unit_type <= 0x3Fu)
 		{
 			jump_target_2 = MEM32(MEM8(unit_type + 0x17EECu) * 4u + 0x17EBCu);
@@ -333,9 +325,9 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 		}
 	}
 	zero = player_index_2 == 0u;
-	type = local->at_0;
-	local->at_58 = 1u;
-	local->at_4C[1] = zero * 2u - 1u;
+	type = local->unit_type;
+	local->start_data[19].u = 1u;
+	local->start_data[17].u = zero * 2u - 1u;
 	GameObjectCreate(2u, type, frame + 0xCu, 0x5Cu, &object_handle, &ignored_2, &ignored_3);
 	unit_handle = object_handle;
 	if (unit_handle != GameObjectLastHandle)
@@ -373,7 +365,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 		player_handle_4 = Players(player_index_2);
 	}
 	PlayerSetUnitHandle(player_handle_4, unit_handle_2, stack_7C);
-	requested_mode = local->at_8;
+	requested_mode = local->mode;
 	if ((int32_t)requested_mode > 0)
 		EntityRequestMode(unit_handle, requested_mode);
 	chosen_paint = PlayerChosenPaints(player_index_2);
@@ -880,7 +872,7 @@ void CameraUpdateHistoryAndSmoothing(uint32_t view, uint32_t position)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t rect_copy;
 	union { uint32_t u; float f; } at_4[2];
 	uint32_t at_C;
 	uint8_t gap_10[28];
@@ -966,7 +958,7 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 				edx = MEM32(viewport_ptr + 0xCu);
 				MEM32(rect_copy + 8u) = ecx;
 				MEM32(rect_copy + 0xCu) = edx;
-				HUDScreenPlaceElements(MEM32(player_view + 0x34Cu), local->at_0, local->at_4[0].u, local->at_4[1].u, local->at_C);
+				HUDScreenPlaceElements(MEM32(player_view + 0x34Cu), local->rect_copy, local->at_4[0].u, local->at_4[1].u, local->at_C);
 			}
 		}
 		if (L_0229C2)
@@ -987,7 +979,7 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 					edx = MEM32(viewport_ptr + 0xCu);
 					MEM32(rect_copy + 8u) = ecx;
 					MEM32(rect_copy + 0xCu) = edx;
-					HUDScreenPlaceElements(MEM32(player_view + 0x34Cu), local->at_0, local->at_4[0].u, local->at_4[1].u, local->at_C);
+					HUDScreenPlaceElements(MEM32(player_view + 0x34Cu), local->rect_copy, local->at_4[0].u, local->at_4[1].u, local->at_C);
 				}
 			}
 		}
@@ -1007,8 +999,8 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 	local->at_C = 0x42820000u;
 	local->at_4[1].f = level_far_plane;
 	local->at_4[0].f = level_near_plane;
-	local->at_0 = camera;
-	CameraSetProjection(local->at_0, local->at_4[0].u, local->at_4[1].u, local->at_C);
+	local->rect_copy = camera;
+	CameraSetProjection(local->rect_copy, local->at_4[0].u, local->at_4[1].u, local->at_C);
 	CameraUpdateView(player_view, frame + 0x38u, frame + 0x1Cu);
 	CameraBuildViewProjectionMatrices(PlayerView_camera(player_view), frame + 0x38u, frame + 0x1Cu);
 	vcSoundSetListener(frame + 0x38u, frame + 0x1Cu, ebx, &eax, &ignored_2);
@@ -1020,7 +1012,15 @@ typedef volatile struct
 {
 	uint8_t gap_0[12];
 	uint32_t at_C[9];
-	uint32_t at_30[9];
+	uint32_t matrix3x3_xx;
+	uint32_t matrix3x3_xy;
+	uint32_t matrix3x3_xz;
+	uint32_t matrix3x3_yx;
+	uint32_t matrix3x3_yy;
+	uint32_t matrix3x3_yz;
+	uint32_t matrix3x3_zx;
+	uint32_t matrix3x3_zy;
+	uint32_t matrix3x3_zz;
 	uint8_t gap_54[4];
 	uint32_t at_58;
 	uint8_t gap_5C[4];
@@ -1147,21 +1147,21 @@ uint32_t PlayerCameraUpdate(uint32_t view)
 		{
 			ecx = local->at_C[1];
 			edx = local->at_C[2];
-			local->at_30[0] = local->at_C[0];
+			local->matrix3x3_xx = local->at_C[0];
 			eax = local->at_C[3];
-			local->at_30[1] = ecx;
+			local->matrix3x3_xy = ecx;
 			ecx = local->at_C[4];
-			local->at_30[3] = eax;
+			local->matrix3x3_yx = eax;
 			eax = local->at_C[6];
-			local->at_30[4] = ecx;
+			local->matrix3x3_yy = ecx;
 			ecx = local->at_C[7];
-			local->at_30[6] = eax;
+			local->matrix3x3_zx = eax;
 			gun_tilt = PlayerView_gun_tilt_BITS(player_view);
-			local->at_30[2] = edx;
+			local->matrix3x3_xz = edx;
 			edx = local->at_C[5];
-			local->at_30[7] = ecx;
-			local->at_30[5] = edx;
-			local->at_30[8] = local->at_C[8];
+			local->matrix3x3_zy = ecx;
+			local->matrix3x3_yz = edx;
+			local->matrix3x3_zz = local->at_C[8];
 			MatrixSetEulerAngles(frame + 0x64u, 0u, gun_tilt, 0u);
 			Matrix3x3Multiply(frame + 0xCu, frame + 0x30u, frame + 0x64u);
 		}
@@ -1185,7 +1185,10 @@ uint32_t PlayerCameraUpdate(uint32_t view)
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t screen_rect_left;
+	uint32_t screen_rect_top;
+	uint32_t screen_rect_right;
+	uint32_t screen_rect_bottom;
 	uint8_t gap_10[16];
 	uint32_t at_20;
 	uint8_t gap_24[4];
@@ -1280,14 +1283,14 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 			{
 				if (player_handle_4 == player_handle_5)
 				{
-					screen_bottom = local->at_0[3];
-					local->at_0[1] = local->at_0[1] + ((int32_t)(screen_bottom - ((int32_t)screen_bottom >> 31)) >> 1);
+					screen_bottom = local->screen_rect_bottom;
+					local->screen_rect_top = local->screen_rect_top + ((int32_t)(screen_bottom - ((int32_t)screen_bottom >> 31)) >> 1);
 				}
 			}
 			else
 			{
-				screen_bottom = local->at_0[3];
-				local->at_0[3] = (int32_t)(screen_bottom - ((int32_t)screen_bottom >> 31)) >> 1;
+				screen_bottom = local->screen_rect_bottom;
+				local->screen_rect_bottom = (int32_t)(screen_bottom - ((int32_t)screen_bottom >> 31)) >> 1;
 			}
 		}
 	}
@@ -1310,7 +1313,7 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 	x86_rep_stos32(frame + 0x10u, 0u, 7u);
 	vcScreenGetRect(frame);
 	vcRectSet(frame + 0x10u, 0u, 0u, 0x12Cu, 0xE6u);
-	vcRectOffset(frame + 0x10u, local->at_0[2] - local->at_0[0] - 0x12Cu, 0u);
+	vcRectOffset(frame + 0x10u, local->screen_rect_right - local->screen_rect_left - 0x12Cu, 0u);
 	local->player_handle = player_handle_3;
 	local->at_20 = 0xFu;
 	GameObjectCreate(0xCu, 0u, frame + 0x10u, 0x1Cu, &object_handle, &ignored, &ignored_3);
@@ -1569,8 +1572,8 @@ void PlayerTimerSetVisible(uint32_t player, uint32_t visible)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4;
+	uint32_t screen_x;
+	uint32_t screen_y;
 	union { uint32_t u; float f; } dot;
 	uint32_t at_C;
 } PlayerUpdateLockOnTarget_Locals;
@@ -1674,8 +1677,8 @@ uint32_t PlayerUpdateLockOnTarget(uint32_t player, uint32_t entity)
 					level_on = GameplayLevelIsOn();
 					if (level_on != 0u)
 					{
-						local->at_0 = 0xFFFFFFFFu;
-						local->at_4 = 0xFFFFFFFFu;
+						local->screen_x = 0xFFFFFFFFu;
+						local->screen_y = 0xFFFFFFFFu;
 						MEM32(target + 0x1D8u) = 0u;
 					}
 					else
@@ -1683,20 +1686,20 @@ uint32_t PlayerUpdateLockOnTarget(uint32_t player, uint32_t entity)
 						demo_active = DemoPlaybackIsActive();
 						if (demo_active != 0u)
 						{
-							local->at_0 = 0xFFFFFFFFu;
-							local->at_4 = 0xFFFFFFFFu;
+							local->screen_x = 0xFFFFFFFFu;
+							local->screen_y = 0xFFFFFFFFu;
 							MEM32(target + 0x1D8u) = 0u;
 						}
 						else
 						{
 							target_position = target + 8u;
 							CameraProjectToScreen(camera_3, target_position, frame, frame + 4u);
-							screen_x = local->at_0;
+							screen_x = local->screen_x;
 							if ((int32_t)screen_x < 0)
 								MEM32(target + 0x1D8u) = 0u;
 							else
 							{
-								screen_y = local->at_4;
+								screen_y = local->screen_y;
 								if ((int32_t)screen_y < 0)
 									MEM32(target + 0x1D8u) = 0u;
 								else
@@ -1834,7 +1837,7 @@ uint32_t PlayerPadCheck(void)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } PlayerRequestModeChange_Locals;
 
 /* Sends the entity the player controls the message that asks for another mode: 0 battloid, 1 guardian, 2
@@ -1850,20 +1853,20 @@ uint32_t PlayerRequestModeChange(uint32_t ecx, uint32_t player_handle, uint32_t 
 	frame = g_esp;
 	local = (PlayerRequestModeChange_Locals *)XBOX_PTR(frame);
 	mode_2 = mode;
-	local->at_0 = ecx;
+	local->data = ecx;
 	if (player_handle != GameObjectLastHandle)
 		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
-	local->at_0 = mode_2;
-	GameObjectSendMessage(0x3EDu, player_handle, Player_entity_handle(player), frame, 4u, local->at_0, &answered, &ignored, &ignored_2);
+	local->data = mode_2;
+	GameObjectSendMessage(0x3EDu, player_handle, Player_entity_handle(player), frame, 4u, local->data, &answered, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	return answered;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t pitch;
 } PlayerSniperEnter_Locals;
 
 /* Sets a player's view up for sniper mode (PlayerSetControls): the zoom at 0.3, the pitch from the
@@ -1894,19 +1897,19 @@ void PlayerSniperEnter(uint32_t player)
 	}
 	SceneObjectGetAttachedTransform(Entity_model(entity_2), PlayerView_gun_text_slot(Player_view_VA(player)), frame + 0x14u, frame + 8u, &ignored_3, &ignored);
 	MatrixGetHeadingPitch(frame + 0x14u, frame + 4u, frame);
-	if (!(x87_float(local->at_0) < -6e+01))
+	if (!(x87_float(local->pitch) < -6e+01))
 	{
-		if (x87_float(local->at_0) > 6e+01)
-			local->at_0 = 0x42700000u;
+		if (x87_float(local->pitch) > 6e+01)
+			local->pitch = 0x42700000u;
 	}
 	else
-		local->at_0 = 0xC2700000u;
+		local->pitch = 0xC2700000u;
 	sound_handle = PlayerCameraSound;
-	Player_sniper_pitch(player) = (float)x87_round(x87_float(local->at_0) * 0.016666668f);
+	Player_sniper_pitch(player) = (float)x87_round(x87_float(local->pitch) * 0.016666668f);
 	SoundSlotPlayBuffer(sound_handle);
 	view = player + 0x50u;
 	PlayerViewSetFieldOfView(view, float_to_bits((float)x87_round(65.0 - x87_round((double)Player_sniper_zoom(player) * 63.0))));
-	PlayerViewSetGunTilt(view, local->at_0);
+	PlayerViewSetGunTilt(view, local->pitch);
 	Player_sniper_zoom_speed(player) = 0.0f;
 	Player_sniper_pitch_speed(player) = 0.0f;
 	Player_sniper_yaw_speed(player) = 0.0f;
@@ -5412,9 +5415,7 @@ uint32_t PlayerSumoBattloidNoTerrainControls(uint32_t player_handle)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t entity_handle;    /* the handle of an Entity */
-	uint32_t at_8;
+	uint32_t data[3];
 } Player_Update_Locals;
 
 /* A Player's update, every frame (its GameObjectEntry's update, set by PlayerStateMachineInit): while
@@ -5524,9 +5525,9 @@ uint32_t Player_Update(uint32_t entry, uint32_t player, uint32_t time)
 	}
 	x86_rep_stos32(frame, 0u, 0xAu);
 	entity_handle = Player_entity_handle(player_2);
-	local->at_0 = 1u;
-	local->entity_handle = entity_handle;
-	local->at_8 = 0x47C35000u;
+	local->data[0] = 1u;
+	local->data[1] = entity_handle;
+	local->data[2] = 0x47C35000u;
 	GameObjectSendMessage(0xF001u, 0u, cheat_target, frame, 0x28u, 0u, &answered, &ignored, &ignored_2);
 	g_esp = g_esp + 0x28u;
 	return answered;

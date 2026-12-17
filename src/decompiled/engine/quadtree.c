@@ -83,16 +83,23 @@ void vcQuadtreeRemove(uint32_t tree, uint32_t entry, uint32_t *p_eax, uint32_t *
 	vcQuadtree_free_entries(*p_eax) = vc_quadtree_entry;
 }
 
+typedef volatile struct
+{
+	float delta[3];
+} SpatialNodeFindLeafAtPoint_Locals;
+
 /* Recursively descends the spatial node tree, returning the first leaf whose sphere (center at +0x1C,
    radius at +0x28) contains arg1 with margin arg2, or 0. */
 void SpatialNodeFindLeafAtPoint(uint32_t node, uint32_t point, uint32_t margin, uint32_t *p_leaf, uint32_t *p_edx)
 {
+	SpatialNodeFindLeafAtPoint_Locals *local = NULL;
 	uint32_t delta = 0, delta_2 = 0, frame = 0, margin_2 = 0, node_centre = 0, vc_quadtree_node = 0, vector3 = 0, vector3_2 = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
+	local = (SpatialNodeFindLeafAtPoint_Locals *)XBOX_PTR(frame);
 	if (x87_float(margin) < 0.0001f)
 	{
 		*p_leaf = 0u;
@@ -111,7 +118,7 @@ void SpatialNodeFindLeafAtPoint(uint32_t node, uint32_t point, uint32_t margin, 
 	*p_edx = frame;
 	delta = frame;
 	delta_2 = *p_edx;
-	stack = (float)x87_round(x87_round(FLOAT_AT(delta + 8u) * FLOAT_AT(delta_2 + 8u)) + x87_round(x87_round(FLOAT_AT(delta + 4u) * FLOAT_AT(delta_2 + 4u)) + x87_round(FLOAT_AT(delta) * FLOAT_AT(delta_2))));
+	stack = (float)x87_round(x87_round((double)local->delta[2] * FLOAT_AT(delta_2 + 8u)) + x87_round(x87_round((double)local->delta[1] * FLOAT_AT(delta_2 + 4u)) + x87_round((double)local->delta[0] * FLOAT_AT(delta_2))));
 	f0 = x87_round((double)vcQuadtreeNode_radius(vc_quadtree_node) - x87_float(margin));
 	if (f0 < 0.0f || stack > x87_round(f0 * f0))
 	{
@@ -159,7 +166,8 @@ void SpatialNodeFindLeafAtPoint(uint32_t node, uint32_t point, uint32_t margin, 
 
 typedef volatile struct
 {
-	float at_0[4];
+	float sphere_centre[3];
+	float sphere_radius;
 } SpatialNodeSubdivide_Locals;
 
 /* Copies the center and radius from ebx_2 into edi_2, allocates four child nodes from the pool at ebp_2,
@@ -201,23 +209,23 @@ uint32_t SpatialNodeSubdivide(uint32_t pool, uint32_t depth, uint32_t sphere, ui
 		MEM32(next_index_2) = MEM32(next_index_2) + 1u;
 		f0 = x87_round((double)Sphere_radius(sphere_2) * 0.5);
 		node = vcQuadtreeNode_children(vc_quadtree_node)[0];
-		local->at_0[1] = Sphere_centre(sphere_2)[1];
-		local->at_0[3] = (float)f0;
+		local->sphere_centre[1] = Sphere_centre(sphere_2)[1];
+		local->sphere_radius = (float)f0;
 		child_level++;
 		stack_1FFFF0 = (float)x87_round(f0 * 0.70710677f);
 		child_level_2 = child_level;
-		local->at_0[2] = (float)x87_round(stack_1FFFF0 + (double)Sphere_centre(sphere_2)[2]);
-		local->at_0[0] = (float)x87_round((double)Sphere_centre(sphere_2)[0] - stack_1FFFF0);
+		local->sphere_centre[2] = (float)x87_round(stack_1FFFF0 + (double)Sphere_centre(sphere_2)[2]);
+		local->sphere_centre[0] = (float)x87_round((double)Sphere_centre(sphere_2)[0] - stack_1FFFF0);
 		SpatialNodeSubdivide(vc_quadtree, child_level, frame, vc_quadtree_node, node, next_index_2);
 		node = vcQuadtreeNode_children(vc_quadtree_node)[1];
-		local->at_0[0] = (float)x87_round(stack_1FFFF0 + (double)Sphere_centre(sphere_2)[0]);
+		local->sphere_centre[0] = (float)x87_round(stack_1FFFF0 + (double)Sphere_centre(sphere_2)[0]);
 		SpatialNodeSubdivide(vc_quadtree, child_level_2, frame, vc_quadtree_node, node, next_index_2);
 		child_node = vcQuadtreeNode_children(vc_quadtree_node)[2];
-		local->at_0[2] = (float)x87_round((double)Sphere_centre(sphere_2)[2] - stack_1FFFF0);
-		local->at_0[0] = (float)x87_round((double)Sphere_centre(sphere_2)[0] - stack_1FFFF0);
+		local->sphere_centre[2] = (float)x87_round((double)Sphere_centre(sphere_2)[2] - stack_1FFFF0);
+		local->sphere_centre[0] = (float)x87_round((double)Sphere_centre(sphere_2)[0] - stack_1FFFF0);
 		SpatialNodeSubdivide(vc_quadtree, child_level_2, frame, vc_quadtree_node, child_node, next_index_2);
 		child_node = vcQuadtreeNode_children(vc_quadtree_node)[3];
-		local->at_0[0] = (float)x87_round(stack_1FFFF0 + (double)Sphere_centre(sphere_2)[0]);
+		local->sphere_centre[0] = (float)x87_round(stack_1FFFF0 + (double)Sphere_centre(sphere_2)[0]);
 		last_level = SpatialNodeSubdivide(vc_quadtree, child_level_2, frame, vc_quadtree_node, child_node, next_index_2);
 	}
 	g_esp = g_esp + 0x10u;
@@ -226,7 +234,7 @@ uint32_t SpatialNodeSubdivide(uint32_t pool, uint32_t depth, uint32_t sphere, ui
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t next_index;
 } vcQuadtreeCreate_Locals;
 
 /* Makes a quadtree of the given levels over a square (three words of its centre and one of its size),
@@ -245,7 +253,7 @@ void vcQuadtreeCreate(uint32_t unused_word, uint32_t levels, uint32_t sphere, ui
 	levels_2 = levels;
 	sphere_3 = sphere;
 	entry_count_2 = entry_count;
-	local->at_0 = unused_word;
+	local->next_index = unused_word;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x0013CA2Cu, 2, 1u, 0x14u);
 	new_quadtree = g_eax;
@@ -253,13 +261,13 @@ void vcQuadtreeCreate(uint32_t unused_word, uint32_t levels, uint32_t sphere, ui
 	quadtree_record = new_quadtree;
 	node_count = ((uint64_t)(int64_t)(int32_t)0x55555556u * (uint64_t)(int64_t)(int32_t)shl32(1u, (int)((level_count * 2u) & 0x1Fu))) >> 32;
 	node_count += node_count >> 31;
-	local->at_0 = node_count;
+	local->next_index = node_count;
 	g_edx = node_count;
 	x86_call(crt_calloc, 0x0013CA56u, 2, node_count, 0x2Cu);
 	new_nodes = g_eax;
 	MEM32(quadtree_record + 4u) = new_nodes;
 	MEM32(quadtree_record) = level_count;
-	local->at_0 = 1u;
+	local->next_index = 1u;
 	last_level = SpatialNodeSubdivide(quadtree_record, 0u, sphere_3, 0u, MEM32(quadtree_record + 4u), frame);
 	entry_total = entry_count_2;
 	MEM32(quadtree_record + 0x10u) = entry_total;
@@ -350,9 +358,15 @@ void vcQuadtreeInsert(uint32_t tree, uint32_t centre, uint32_t radius, uint32_t 
 	*p_edx = first_entry;
 }
 
+typedef volatile struct
+{
+	float delta[3];
+} vcQuadtreeMove_Locals;
+
 /* Moves a quadtree's entry to a new sphere. */
 void vcQuadtreeMove(uint32_t tree, uint32_t entry, uint32_t centre, uint32_t radius, uint32_t *p_eax, uint32_t *p_edx)
 {
+	vcQuadtreeMove_Locals *local = NULL;
 	bool L_13CC2C = false;
 	uint32_t delta = 0, delta_2 = 0, ebx = 0, edx = 0, entry_node = 0, frame = 0, free_entries = 0, leaf = 0, next = 0, node = 0, radius_2 = 0, radius_3 = 0, vc_quadtree = 0, vc_quadtree_entry = 0, vc_quadtree_entry_2 = 0, vc_quadtree_node = 0, vc_quadtree_node_2 = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t tree_2 = 0;
@@ -360,20 +374,21 @@ void vcQuadtreeMove(uint32_t tree, uint32_t entry, uint32_t centre, uint32_t rad
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
+	local = (vcQuadtreeMove_Locals *)XBOX_PTR(frame);
 	tree_2 = tree;
 	vc_quadtree_entry = entry;
 	vector3 = centre;
 	delta_2 = frame;
 	f1 = x87_round((double)Vector3_y(vcQuadtreeEntry_centre_VA(vc_quadtree_entry)) - (double)Vector3_y(vector3));
 	t1 = x87_round((double)Vector3_z(vcQuadtreeEntry_centre_VA(vc_quadtree_entry)) - (double)Vector3_z(vector3));
-	MEMF(delta_2) = (float)x87_round((double)Vector3_x(vcQuadtreeEntry_centre_VA(vc_quadtree_entry)) - (double)Vector3_x(vector3));
-	MEMF(delta_2 + 4u) = (float)f1;
-	MEMF(delta_2 + 8u) = (float)t1;
+	local->delta[0] = (float)x87_round((double)Vector3_x(vcQuadtreeEntry_centre_VA(vc_quadtree_entry)) - (double)Vector3_x(vector3));
+	local->delta[1] = (float)f1;
+	local->delta[2] = (float)t1;
 	edx = frame;
 	ebx = edx;
 	delta = frame;
 	vc_quadtree_entry_2 = entry;
-	L_13CC2C = !((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(delta + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(delta + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(delta)))) <= 0.0001f);
+	L_13CC2C = !((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)local->delta[2]) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)local->delta[1]) + x87_round(FLOAT_AT(ebx) * (double)local->delta[0]))) <= 0.0001f);
 	if (!L_13CC2C)
 	{
 		radius_4 = (double)vcQuadtreeEntry_radius(vc_quadtree_entry_2);

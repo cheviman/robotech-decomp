@@ -997,7 +997,7 @@ uint32_t RenderStatesSetForDrawing(void)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t start_out;
 } DrawLineVertices_Locals;
 
 /* Writes two colored vertices into the buffer returned by VertexBufferLockSpace (setting each vertex's
@@ -1015,7 +1015,7 @@ void DrawLineVertices(uint32_t start, uint32_t end, uint32_t color, uint32_t *p_
 	start_2 = start;
 	end_2 = end;
 	color_2 = color;
-	local->at_0 = *p_ecx;
+	local->start_out = *p_ecx;
 	TextureStageBind(0u, 0u, 0u);
 	x86_call(D3DDevice_SetIndices, 0x00117D57u, 2, 0u, 0u);
 	vertices = VertexBufferLockSpace(2u, 2u, frame);
@@ -1033,15 +1033,15 @@ void DrawLineVertices(uint32_t start, uint32_t end, uint32_t color, uint32_t *p_
 	DoNothing();
 	VertexBufferSetStream(2u);
 	RenderMaterialBind(0u, 0u, &ignored, &ignored_3);
-	x86_call(D3DDevice_DrawVertices, 0x00117DC2u, 3, 2u, local->at_0, 2u);
+	x86_call(D3DDevice_DrawVertices, 0x00117DC2u, 3, 2u, local->start_out, 2u);
 	*p_eax = g_eax;
-	*p_ecx = local->at_0;
+	*p_ecx = local->start_out;
 	g_esp = g_esp + 4u;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t start_out;
 } DrawLineList_Locals;
 
 /* Draws a line list by setting indices with D3DDevice_SetIndices, building vertices with Vector3Copy and
@@ -1058,7 +1058,7 @@ void DrawLineList(uint32_t ecx, uint32_t segment, uint32_t color, uint32_t end_c
 	segment_2 = segment;
 	color_2 = color;
 	end_color_2 = end_color;
-	local->at_0 = ecx;
+	local->start_out = ecx;
 	TextureStageBind(0u, 0u, 0u);
 	x86_call(D3DDevice_SetIndices, 0x00117DE7u, 2, 0u, 0u);
 	vertices = VertexBufferLockSpace(2u, 2u, frame);
@@ -1076,13 +1076,13 @@ void DrawLineList(uint32_t ecx, uint32_t segment, uint32_t color, uint32_t end_c
 	DoNothing();
 	VertexBufferSetStream(2u);
 	RenderMaterialBind(0u, 0u, &ignored, &ignored_3);
-	x86_call(D3DDevice_DrawVertices, 0x00117E60u, 3, 2u, local->at_0, 2u);
+	x86_call(D3DDevice_DrawVertices, 0x00117E60u, 3, 2u, local->start_out, 2u);
 	g_esp = g_esp + 4u;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t start_out;
 } DrawIndexedLineList_Locals;
 
 /* Draws an indexed line list by reading indices from the static array at 0x1B9DB8, building vertices
@@ -1116,7 +1116,7 @@ void DrawIndexedLineList(uint32_t box, uint32_t color, uint32_t *p_eax, uint32_t
 	DoNothing();
 	VertexBufferSetStream(2u);
 	RenderMaterialBind(0u, 0u, &ignored, &ignored_3);
-	x86_call(D3DDevice_DrawVertices, 0x00117F1Du, 3, 2u, local->at_0, 0x18u);
+	x86_call(D3DDevice_DrawVertices, 0x00117F1Du, 3, 2u, local->start_out, 0x18u);
 	*p_eax = g_eax;
 	*p_ecx = g_ecx;
 	g_esp = g_esp + 0x64u;
@@ -2897,7 +2897,7 @@ uint32_t VertexBufferReleaseAll(uint32_t edx)
 typedef volatile struct
 {
 	uint32_t at_0[5];
-	uint32_t at_14;
+	uint32_t start_out;
 } VertexBufferFillPositionColorUv_Locals;
 
 /* Fills vertex buffer set 2 with vertices of 0x18 bytes from up to three arrays: the positions (arg1,
@@ -2919,7 +2919,7 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 	positions_2 = positions;
 	uv_cursor_3 = uvs;
 	remaining_count = vertex_count;
-	local->at_14 = 0xFFFFFFFFu;
+	local->start_out = 0xFFFFFFFFu;
 	vertices = VertexBufferLockSpace(2u, remaining_count, frame + 0x14u);
 	colour_cursor = colours;
 	local->at_0[0] = vertices;
@@ -3096,7 +3096,7 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 		x86_call(D3DDevice_SetStreamSource, 0x0013DDA2u, 3, 0u, vertex_stream_current, VertexBufferSet_stride(VertexBufferSets(2)));
 		VertexStreamCurrent = vertex_stream_current;
 	}
-	first_vertex = local->at_14;
+	first_vertex = local->start_out;
 	g_esp = g_esp + 0x181Cu;
 	return first_vertex;
 }
@@ -3104,7 +3104,8 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 typedef volatile struct
 {
 	uint32_t at_0[3];
-	uint32_t at_C[3];
+	uint32_t start_out;
+	uint32_t at_10[2];
 } VertexBufferFillPositionNormalUv_Locals;
 
 /* Fills vertex buffer set 1 with the vertices of three arrays: the position, the normal and, when arg3
@@ -3125,7 +3126,7 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 	normals_2 = normals;
 	uv_cursor_2 = uvs;
 	vertex_count = count;
-	local->at_C[0] = 0xFFFFFFFFu;
+	local->start_out = 0xFFFFFFFFu;
 	vertices = VertexBufferLockSpace(1u, vertex_count, frame + 0xCu);
 	uv_cursor = uvs;
 	local->at_0[0] = vertices;
@@ -3134,7 +3135,7 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 		if (vertex_count != 0u)
 		{
 			normal_cursor = normals_2;
-			local->at_C[1] = frame + 0x18u;
+			local->at_10[0] = frame + 0x18u;
 			position_cursor = positions_2;
 			for (;;)
 			{
@@ -3144,7 +3145,7 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 				batch_size = batch_count << 5;
 				batch_end = frame + 0x18u + batch_size;
 				local->at_0[1] = batch_count;
-				local->at_C[2] = batch_size;
+				local->at_10[1] = batch_size;
 				if (frame + 0x18u != batch_end)
 				{
 					vertex_cursor = frame + 0x20u;
@@ -3164,8 +3165,8 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 				}
 				stack = stack - batch_count;
 				local->at_0[2] = batch_size;
-				x86_rep_movs32(local->at_0[0], local->at_C[1], local->at_0[2] >> 2);
-				local->at_0[0] = local->at_0[0] + local->at_C[2];
+				x86_rep_movs32(local->at_0[0], local->at_10[0], local->at_0[2] >> 2);
+				local->at_0[0] = local->at_0[0] + local->at_10[1];
 				if (stack == 0u)
 					break;
 				vertex_count = stack;
@@ -3175,7 +3176,7 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 	else if (vertex_count != 0u)
 	{
 		normal_cursor = normals_2;
-		local->at_C[1] = frame + 0x18u;
+		local->at_10[0] = frame + 0x18u;
 		position_cursor = positions_2;
 		for (;;)
 		{
@@ -3184,7 +3185,7 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 			local->at_0[1] = vertex_count;
 			vertex_count = vertex_count << 5;
 			eax = frame + 0x18u + vertex_count;
-			local->at_C[2] = vertex_count;
+			local->at_10[1] = vertex_count;
 			local->at_0[2] = eax;
 			if (frame + 0x18u != eax)
 			{
@@ -3208,8 +3209,8 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 			}
 			stack = stack - local->at_0[1];
 			local->at_0[2] = vertex_count;
-			x86_rep_movs32(local->at_0[0], local->at_C[1], local->at_0[2] >> 2);
-			local->at_0[0] = local->at_0[0] + local->at_C[2];
+			x86_rep_movs32(local->at_0[0], local->at_10[0], local->at_0[2] >> 2);
+			local->at_0[0] = local->at_0[0] + local->at_10[1];
 			if (stack == 0u)
 				break;
 			uv_cursor = uv_cursor_2;
@@ -3224,7 +3225,7 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 		x86_call(D3DDevice_SetStreamSource, 0x0013DFC1u, 3, 0u, vertex_stream_current, VertexBufferSet_stride(VertexBufferSets(1)));
 		VertexStreamCurrent = vertex_stream_current;
 	}
-	first_vertex = local->at_C[0];
+	first_vertex = local->start_out;
 	g_esp = g_esp + 0x201Cu;
 	return first_vertex;
 }
@@ -3232,7 +3233,8 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 typedef volatile struct
 {
 	uint8_t gap_0[16];
-	uint32_t at_10[2];
+	uint32_t material;
+	uint32_t material_flags;
 } RenderToTexture_Locals;
 
 /* Sets the render target to the surface of the texture at 0x248DBC, clears it, sets the viewport via
@@ -3284,8 +3286,8 @@ void RenderToTexture(uint32_t camera, uint32_t object_handle, uint32_t world_tra
 	vcScreenSetViewport(frame);
 	camera_3 = camera_4;
 	fill_material = ShadowFillMaterial;
-	local->at_10[1] = 0u;
-	local->at_10[0] = fill_material;
+	local->material_flags = 0u;
+	local->material = fill_material;
 	RenderMaterialBind(frame + 0x10u, camera_3, &ignored, &ignored_3);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	ViewTransformSet(view_transform_2);
@@ -3311,10 +3313,31 @@ void RenderToTexture(uint32_t camera, uint32_t object_handle, uint32_t world_tra
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
-	uint32_t at_14[5];
+	uint32_t vector3_x;
+	uint32_t vector3_y;
+	uint32_t vector3_z;
+	uint32_t at_C[2];
+	uint32_t color_red;
+	uint32_t color_green;
+	uint32_t color_blue;
+	uint32_t at_20[2];
 	uint32_t at_28[4];
-	uint32_t at_38[16];
+	uint32_t matrix4x4_xx;
+	uint32_t matrix4x4_xy;
+	uint32_t matrix4x4_xz;
+	uint32_t matrix4x4_xw;
+	uint32_t matrix4x4_yx;
+	uint32_t matrix4x4_yy;
+	uint32_t matrix4x4_yz;
+	uint32_t matrix4x4_yw;
+	uint32_t matrix4x4_zx;
+	uint32_t matrix4x4_zy;
+	uint32_t matrix4x4_zz;
+	uint32_t matrix4x4_zw;
+	uint32_t matrix4x4_translation_x;
+	uint32_t matrix4x4_translation_y;
+	uint32_t matrix4x4_translation_z;
+	uint32_t matrix4x4_translation_w;
 	uint8_t gap_78[12];
 	uint32_t at_84;
 } RenderCachedObjectGeometry_Locals;
@@ -3382,7 +3405,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 		g_esp = g_esp + 0x148u;
 		return model;
 	}
-	local->at_0[4] = DrawRecord_sort_handle(draw_record);
+	local->at_C[1] = DrawRecord_sort_handle(draw_record);
 	camera_3 = camera;
 	RenderMaterialBind(model_2 + DrawRecord_part(draw_record) * 9u * 4u + 0x47Cu, camera_3, &ignored, &ignored_2);
 	LightEnableFromObjectLists(ebx, ebx, ebx);
@@ -3395,22 +3418,22 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__RenderState(93) = ebx;
 	}
-	local->at_38[0] = MEM32(model_2);
-	local->at_38[1] = MEM32(model_2 + 0xCu);
-	local->at_38[2] = MEM32(model_2 + 0x18u);
-	local->at_38[3] = 0u;
-	local->at_38[4] = MEM32(model_2 + 4u);
-	local->at_38[5] = MEM32(model_2 + 0x10u);
-	local->at_38[6] = MEM32(model_2 + 0x1Cu);
-	local->at_38[7] = 0u;
-	local->at_38[8] = MEM32(model_2 + 8u);
-	local->at_38[9] = MEM32(model_2 + 0x14u);
-	local->at_38[10] = MEM32(model_2 + 0x20u);
-	local->at_38[11] = 0u;
-	local->at_38[12] = MEM32(model_2 + 0x24u);
-	local->at_38[13] = MEM32(model_2 + 0x28u);
-	local->at_38[14] = MEM32(model_2 + 0x2Cu);
-	local->at_38[15] = 0x3F800000u;
+	local->matrix4x4_xx = MEM32(model_2);
+	local->matrix4x4_xy = MEM32(model_2 + 0xCu);
+	local->matrix4x4_xz = MEM32(model_2 + 0x18u);
+	local->matrix4x4_xw = 0u;
+	local->matrix4x4_yx = MEM32(model_2 + 4u);
+	local->matrix4x4_yy = MEM32(model_2 + 0x10u);
+	local->matrix4x4_yz = MEM32(model_2 + 0x1Cu);
+	local->matrix4x4_yw = 0u;
+	local->matrix4x4_zx = MEM32(model_2 + 8u);
+	local->matrix4x4_zy = MEM32(model_2 + 0x14u);
+	local->matrix4x4_zz = MEM32(model_2 + 0x20u);
+	local->matrix4x4_zw = 0u;
+	local->matrix4x4_translation_x = MEM32(model_2 + 0x24u);
+	local->matrix4x4_translation_y = MEM32(model_2 + 0x28u);
+	local->matrix4x4_translation_z = MEM32(model_2 + 0x2Cu);
+	local->matrix4x4_translation_w = 0x3F800000u;
 	group = MEM32(model_2 + 0xCCu);
 	group_2 = group;
 	stack = ebx;
@@ -3471,7 +3494,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 			if ((int32_t)lod_first_part < (int32_t)MEM32(mesh + 0xCu))
 			{
 				element_count = MEM32(group + 8u);
-				local->at_14[4] = MEM32(group + 4u);
+				local->at_20[1] = MEM32(group + 4u);
 				stack_14C = 0u;
 				if ((int32_t)element_count > 0)
 				{
@@ -3480,7 +3503,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 					stack_158 = group + 0x10u;
 					do
 					{
-						if (local->at_0[4] == MEM32(stack_158))
+						if (local->at_C[1] == MEM32(stack_158))
 						{
 							mesh_part = MEM32(mesh + 0x7Cu) + lod_first_part;
 							if ((MEM8(mesh) & 1u) == 0u)
@@ -3510,7 +3533,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 								}
 							}
 							if ((MEM8(mesh) & 1u) == 0u)
-								MatrixMultiply4x4(frame + 0x88u, (local->at_14[4] << 6) + MEM32(stack_168 + 0xD0u), frame + 0x38u);
+								MatrixMultiply4x4(frame + 0x88u, (local->at_20[1] << 6) + MEM32(stack_168 + 0xD0u), frame + 0x38u);
 							else
 							{
 								x86_rep_movs32(frame + 0x88u, frame + 0x38u, 0x10u);
@@ -3533,16 +3556,16 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 							g_ecx = 0x66u;
 							g_edx = frame + 0x28u;
 							x86_call(D3DDevice_SetVertexShaderConstant1, 0x00140BC8u, 0);
-							local->at_0[0] = 0xBF800000u;
-							local->at_0[1] = 0xBF800000u;
-							local->at_0[2] = 0x3F800000u;
+							local->vector3_x = 0xBF800000u;
+							local->vector3_y = 0xBF800000u;
+							local->vector3_z = 0x3F800000u;
 							local->at_84 = 0u;
 							Vector3Normalize(frame);
 							Matrix4x4TransformVector(frame + 0x78u, frame, frame + 0x88u);
 							ColorGetObjectColor(frame + 0x14u);
 							colour_arg2 = vcRenderTextureStageStates(15);
 							eax = 0u;
-							local->at_14[3] = MEM32(stack_15C + 0x30u);
+							local->at_20[0] = MEM32(stack_15C + 0x30u);
 							if (colour_arg2 != 0u)
 							{
 								d3_d_dirty_flags_3 = D3D__DirtyFlags | 0x800u;
@@ -3569,14 +3592,14 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 							x86_call(D3DDevice_DrawIndexedVertices, 0x00140CB5u, 3, 5u, MEM32(mesh_part + 0x10u), MEM32(mesh_part + 0x14u));
 							if ((MEM8(stack_15C + 0x38u) & 2u) == 0u && x87_round(FLOAT_AT(camera_4 + 0x2B4u) * FLOAT_AT(item_2 + 0x50u)) < 3e+02)
 							{
-								local->at_14[0] = 0u;
-								local->at_14[1] = 0u;
-								local->at_14[2] = 0u;
-								local->at_14[3] = 0x3F800000u;
-								local->at_0[0] = 0x3D75C28Fu;
-								local->at_0[1] = 0u;
-								local->at_0[2] = 0u;
-								local->at_0[3] = 0u;
+								local->color_red = 0u;
+								local->color_green = 0u;
+								local->color_blue = 0u;
+								local->at_20[0] = 0x3F800000u;
+								local->vector3_x = 0x3D75C28Fu;
+								local->vector3_y = 0u;
+								local->vector3_z = 0u;
+								local->at_C[0] = 0u;
 								g_ecx = 0x64u;
 								g_edx = frame + 0x14u;
 								x86_call(D3DDevice_SetVertexShaderConstant1, 0x00140D39u, 0);
@@ -3789,7 +3812,7 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t start_out;
 	union { uint32_t u; float f; } at_4;
 	uint32_t at_8[4];
 	union { uint32_t u; float f; } at_18[2];
@@ -4481,7 +4504,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		vcRenderStates(147) = ebx;
 		x86_call(D3DDevice_SetRenderState_CullMode, 0x00144F8Du, 1, ebx);
 	}
-	x86_call(D3DDevice_DrawVertices, 0x00144FA1u, 3, 8u, local->at_0, local->at_88[2]);
+	x86_call(D3DDevice_DrawVertices, 0x00144FA1u, 3, 8u, local->start_out, local->at_88[2]);
 	eax = 0x901u;
 	if (vcRenderStates(147) != 0x901u)
 	{

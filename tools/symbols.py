@@ -61,6 +61,10 @@ the names of the decompiled C's parameters and locals (tools/decompile.py), as S
     local   FUNCTION  WHERE  REG  NAME      the local variable that holds what the instructions at
                                             WHERE (addresses, separated by commas) write in REG;
                                             "entry" what REG holds when the function starts
+    frame   FUNCTION  OFFSET  NAME  [TYPE]  the member OFFSET (hexadecimal) bytes into the guest frame
+                                            of FUNCTION (local->NAME in its C, x86/frame_records.py):
+                                            TYPE a value or N of them (u32, f32[3]), or a STRUCT whose
+                                            fields its words are (local->NAME_field)
 
 and the game's object types by name, which name their functions:
 
@@ -294,6 +298,12 @@ def entries(lines):
             register, struct, handle, value = handed(f[2:])
             out.append({"kind": "ret", "function": f[1], "register": register, "struct": struct or handle,
                         "handle": handle is not None, "name": value, "note": note})
+        elif len(f) in (4, 5) and f[0] == "frame" and re.match(r"^(?:0x)?[0-9A-Fa-f]+$", f[2]) and IDENT.match(f[3]) \
+                and (len(f) == 4 or TYPE_RE.match(f[4]) or STRUCT_TYPE_RE.match(f[4]) and "[" not in f[4]):
+            # a member of a function's guest frame named by hand (x86/frame_records.py): FUNCTION OFFSET NAME,
+            # and its type, a value or an array of N (u32, f32[3]) or a STRUCT whose fields its words are
+            out.append({"kind": "frame", "function": f[1], "offset": int(f[2], 16), "name": f[3],
+                        "type": f[4] if len(f) == 5 else None, "note": note})
         elif len(f) == 5 and f[0] == "local" and REGISTER_RE.match(f[3]) and \
                 all(where == "entry" or re.match(r"^[0-9A-Fa-f]{8}$", where) for where in f[2].split(",")):
             out.append({"kind": "local", "function": f[1], "where": f[2].split(","), "register": f[3],
@@ -335,10 +345,11 @@ def load(path=SYMBOLS):
     "param_handles": {(function, register): the structure the handle it is resolves to},
     "results": {(function, register): (the structure its result points at, True for a handle of one)},
     "result_names": {(function, register): what the value it hands back there is called},
-    "locals": {(function, where, register): name} (where an address or "entry")}."""
+    "locals": {(function, where, register): name} (where an address or "entry"),
+    "frames": {(function, offset): (name, type or None)}: a guest frame's members named by hand}."""
     out = {"func": {}, "data": {}, "files": [], "comments": {}, "hand": set(), "structs": {}, "vars": {},
            "hand_comments": set(), "types": {}, "params": {}, "param_structs": {}, "param_handles": {},
-           "results": {}, "result_names": {}, "locals": {}, "hand_files": {}}
+           "results": {}, "result_names": {}, "locals": {}, "hand_files": {}, "frames": {}}
     for title, lines in parse(path):
         for e in entries(lines):
             if e["kind"] == "param":
@@ -355,6 +366,8 @@ def load(path=SYMBOLS):
                     out["results"][(e["function"], e["register"])] = (e["struct"], e["handle"])
                 if e["name"]:
                     out["result_names"][(e["function"], e["register"])] = e["name"]
+            elif e["kind"] == "frame":
+                out["frames"][(e["function"], e["offset"])] = (e["name"], e["type"])
             elif e["kind"] == "local":
                 for where in e["where"]:
                     out["locals"][(e["function"], where if where == "entry" else int(where, 16), e["register"])] = e["name"]

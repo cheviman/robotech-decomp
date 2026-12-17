@@ -783,7 +783,7 @@ void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_edx)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } MissionEndStart_Locals;
 
 /* Begins the end of a mission once: resets the players' views, sends each player's object message 1000,
@@ -801,12 +801,12 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	local = (MissionEndStart_Locals *)XBOX_PTR(frame);
 	check_failure_2 = check_failure;
 	delay_ms_2 = delay_ms;
-	local->at_0 = *p_ecx;
+	local->data = *p_ecx;
 	*p_eax = MissionEnding;
 	if (*p_eax != 0u)
 	{
 		MissionEndUnused = 0u;
-		*p_ecx = local->at_0;
+		*p_ecx = local->data;
 		g_esp = g_esp + 4u;
 		return;
 	}
@@ -817,7 +817,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 		player = GameObjectLastObject;
 	PlayerViewResetFromSniper(player, &ignored_3, &ignored_2);
 	player_handle_2 = Players(0);
-	local->at_0 = 0u;
+	local->data = 0u;
 	if (player_handle_2 == 0u)
 		entity_handle = 0u;
 	else if (player_handle_2 != GameObjectLastHandle)
@@ -836,7 +836,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 		MissionEndTimerStart(check_failure_2, delay_ms_2);
 		GameObjectPauseFamily(7u, 1u, p_eax, &ignored_2);
 		MissionEndUnused = 0u;
-		*p_ecx = local->at_0;
+		*p_ecx = local->data;
 		g_esp = g_esp + 4u;
 		return;
 	}
@@ -861,7 +861,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	MissionEndTimerStart(check_failure_2, delay_ms_2);
 	GameObjectPauseFamily(7u, 1u, p_eax, &ignored_2);
 	MissionEndUnused = 0u;
-	*p_ecx = local->at_0;
+	*p_ecx = local->data;
 	g_esp = g_esp + 4u;
 }
 
@@ -1532,7 +1532,7 @@ uint32_t MissionMenuCursorMove(uint32_t own_handle, uint32_t level_select, uint3
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t found_port;
 } MissionSelectMenuUpdate_Locals;
 
 /* Handles mission-select input: confirms with vcPad_pressed_a/vcPad_pressed_start through LevelIsOpen
@@ -1555,7 +1555,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 	own_handle_2 = own_handle;
 	level_select_screen_2 = level_select_screen;
 	time_2 = time;
-	local->at_0 = Screen_port(level_select_screen_2);
+	local->found_port = Screen_port(level_select_screen_2);
 	DoNothing();
 	if ((uint32_t)LevelSelectScreen_chapter(level_select_screen_2) == 7u)
 		PadCountOpenPorts();
@@ -1631,7 +1631,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 							g_esp = g_esp + 4u;
 							return;
 						}
-						start_port = local->at_0;
+						start_port = local->found_port;
 						LevelSelectScreen_confirmed(level_select_screen_2) = edi;
 						Screen_start_port(level_select_screen_2) = start_port;
 						MenuPlayer1PadWatched = edi;
@@ -2133,7 +2133,8 @@ void MissionLogReadPad(void)
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t start_data;
+	uint32_t at_4[4];
 	uint32_t screen_handle;
 	uint32_t at_18;
 } MissionMenuScrollBarCreate_Locals;
@@ -2163,17 +2164,17 @@ void MissionMenuScrollBarCreate(uint32_t data, uint32_t time, uint32_t chapter_s
 	ChapterSwitchScreen_left_arrow(chapter_switch_screen) = 1u;
 	ChapterSwitchScreen_right_arrow(chapter_switch_screen) = 1u;
 	local->at_18 = 1u;
-	local->at_0[4] = 0u;
+	local->at_4[3] = 0u;
 	local->screen_handle = screen_handle_2;
 	vcRectCopy(bar_x_ptr, chapter_switch_screen);
 	vcRectCopy(frame, bar_x_ptr);
-	rect_top = local->at_0[1];
-	rect_right = local->at_0[2];
-	rect_bottom = local->at_0[3];
-	local->at_0[0] = local->at_0[0] + 0x3Bu;
-	local->at_0[1] = rect_top + 2u;
-	local->at_0[2] = rect_right - 0x83u;
-	local->at_0[3] = rect_bottom + 0x10u;
+	rect_top = local->at_4[0];
+	rect_right = local->at_4[1];
+	rect_bottom = local->at_4[2];
+	local->start_data = local->start_data + 0x3Bu;
+	local->at_4[0] = rect_top + 2u;
+	local->at_4[1] = rect_right - 0x83u;
+	local->at_4[2] = rect_bottom + 0x10u;
 	GameObjectCreate(0xCu, 1u, frame, 0x1Cu, &scroll_label, &ignored_3, &ignored_2);
 	ChapterSwitchScreen_scroll_label(chapter_switch_screen) = scroll_label;
 	if (scroll_label != 0u)

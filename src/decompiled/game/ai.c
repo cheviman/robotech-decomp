@@ -265,15 +265,15 @@ uint32_t AIRuleConditionsHold(uint32_t ai, uint32_t entity, uint32_t ai_rule)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	float at_4;
+	uint32_t pool_entry_kind;
+	float position_x;
 	float event_y;
-	float at_C;
-	uint32_t at_10;
+	float position_z;
+	uint32_t pool_entry_unused_word;
 	uint32_t state_number;
 	uint32_t rule_index;
 	uint8_t gap_1C[12];
-	uint32_t at_28;
+	uint32_t pool_entry_distance_squared;
 } AIScheduleRule_Locals;
 
 /* Queues the AI's rule rule_index of state state_number as an event of kind 6, due delay_ms from now and
@@ -301,15 +301,15 @@ uint32_t AIScheduleRule(uint32_t result, uint32_t ai, uint32_t entity, uint32_t 
 		EventDataClear(frame);
 		event_x = Entity_position(entity_2)[0];
 		event_y = Entity_position(entity_2)[1];
-		local->at_C = Entity_position(entity_2)[2];
+		local->position_z = Entity_position(entity_2)[2];
 		detail = EntityAI_detail(entity_ai);
-		local->at_4 = event_x;
+		local->position_x = event_x;
 		state_number_2 = state_number;
 		local->event_y = event_y;
 		rule_index_2 = rule_index;
-		local->at_10 = 4u;
+		local->pool_entry_unused_word = 4u;
 		local->state_number = state_number_2;
-		local->at_0 = 6u;
+		local->pool_entry_kind = 6u;
 		local->rule_index = rule_index_2;
 		if (detail <= 4u)
 		{
@@ -327,7 +327,7 @@ uint32_t AIScheduleRule(uint32_t result, uint32_t ai, uint32_t entity, uint32_t 
 			case 3:
 			case 4:
 				due_time = stack_1FFFF0 + TimedEventsTime;
-				event_data = EventDataCreate(6u, frame + 4u, 4u, state_number_2, rule_index_2, frame + 0x1Cu, local->at_28, EntityAI_pool_index(entity_ai));
+				event_data = EventDataCreate(6u, frame + 4u, 4u, state_number_2, rule_index_2, frame + 0x1Cu, local->pool_entry_distance_squared, EntityAI_pool_index(entity_ai));
 				owner = EntityAI_owner(entity_ai);
 				result = TimedEventQueue(entity_ai, due_time, event_data, owner, owner, due_time, EntityAI_pool_index(entity_ai));
 				g_esp = g_esp + 0x34u;
@@ -336,7 +336,7 @@ uint32_t AIScheduleRule(uint32_t result, uint32_t ai, uint32_t entity, uint32_t 
 			stack_1FFFF0 = delay;
 		}
 		due_time = stack_1FFFF0 + TimedEventsTime;
-		event_data = EventDataCreate(6u, frame + 4u, 4u, state_number_2, rule_index_2, frame + 0x1Cu, local->at_28, EntityAI_pool_index(entity_ai));
+		event_data = EventDataCreate(6u, frame + 4u, 4u, state_number_2, rule_index_2, frame + 0x1Cu, local->pool_entry_distance_squared, EntityAI_pool_index(entity_ai));
 		owner = EntityAI_owner(entity_ai);
 		result = TimedEventQueue(entity_ai, due_time, event_data, owner, owner, due_time, EntityAI_pool_index(entity_ai));
 		g_esp = g_esp + 0x34u;
@@ -348,15 +348,15 @@ uint32_t AIScheduleRule(uint32_t result, uint32_t ai, uint32_t entity, uint32_t 
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	float at_4;
+	uint32_t pool_entry_kind;
+	float position_x;
 	float event_y;
 	float event_z;
-	uint32_t at_10;
+	uint32_t pool_entry_unused_word;
 	uint32_t state;
-	uint32_t at_18;
+	uint32_t pool_entry_rule;
 	uint8_t gap_1C[12];
-	uint32_t at_28;
+	uint32_t pool_entry_distance_squared;
 } AIScheduleStateStart_Locals;
 
 /* Unless the AI's flags 0x100 stops it, replaces its queued event of kind 8, the check of its target,
@@ -387,14 +387,14 @@ uint32_t AIScheduleStateStart(uint32_t result, uint32_t ai, uint32_t entity, uin
 			EventDataClear(frame);
 			event_y = Entity_position(entity_2)[1];
 			event_z = Entity_position(entity_2)[2];
-			local->at_4 = Entity_position(entity_2)[0];
+			local->position_x = Entity_position(entity_2)[0];
 			local->event_y = event_y;
 			local->event_z = event_z;
-			local->at_10 = 4u;
+			local->pool_entry_unused_word = 4u;
 			state = AIGetState(entity_ai);
 			local->state = state;
 			detail = EntityAI_detail(entity_ai);
-			local->at_0 = 8u;
+			local->pool_entry_kind = 8u;
 			if (detail <= 4u)
 			{
 				switch (detail)
@@ -418,7 +418,7 @@ uint32_t AIScheduleStateStart(uint32_t result, uint32_t ai, uint32_t entity, uin
 			}
 			due_time = vcGameTime + stack_1FFFF8;
 			TimedEventRemoveMatching(detail, EntityAI_owner(entity_ai), EntityAI_pool_index(entity_ai), 1u, 8u);
-			event_data = EventDataCreate(local->at_0, frame + 4u, local->at_10, local->state, local->at_18, frame + 0x1Cu, local->at_28, EntityAI_pool_index(entity_ai));
+			event_data = EventDataCreate(local->pool_entry_kind, frame + 4u, local->pool_entry_unused_word, local->state, local->pool_entry_rule, frame + 0x1Cu, local->pool_entry_distance_squared, EntityAI_pool_index(entity_ai));
 			owner = EntityAI_owner(entity_ai);
 			result = TimedEventQueue(entity_ai, due_time, event_data, owner, owner, due_time, EntityAI_pool_index(entity_ai));
 		}
@@ -438,9 +438,17 @@ typedef volatile struct
 	uint32_t at_0;
 	uint32_t start_y;
 	uint32_t start_z;
-	uint8_t gap_C[12];
-	float at_18;
-	uint32_t at_1C[11];
+	float direction_x;
+	float direction_y;
+	float direction_z;
+	float ray_length;
+	uint32_t hit_ignore_a;
+	uint32_t hit_ignore_b;
+	uint32_t hit_layers;
+	uint32_t hit_object;
+	uint32_t hit_distance;
+	uint32_t hit_normal[3];
+	uint32_t hit_point[3];
 } SceneRaycastIsClear_Locals;
 
 /* Whether nothing of the level stands between two points: a ray from the first to the second hits
@@ -455,25 +463,25 @@ uint32_t SceneRaycastIsClear(uint32_t start, uint32_t end)
 	g_esp = g_esp - 0x48u;
 	frame = g_esp;
 	local = (SceneRaycastIsClear_Locals *)XBOX_PTR(frame);
-	local->at_1C[0] = 0u;
-	local->at_1C[1] = 0u;
-	local->at_1C[2] = 0u;
-	local->at_1C[3] = 0u;
-	local->at_1C[4] = 0u;
-	local->at_1C[5] = 0u;
-	local->at_1C[6] = 0u;
-	local->at_1C[7] = 0u;
-	local->at_1C[8] = 0u;
-	local->at_1C[9] = 0u;
-	local->at_1C[10] = 0u;
+	local->hit_ignore_a = 0u;
+	local->hit_ignore_b = 0u;
+	local->hit_layers = 0u;
+	local->hit_object = 0u;
+	local->hit_distance = 0u;
+	local->hit_normal[0] = 0u;
+	local->hit_normal[1] = 0u;
+	local->hit_normal[2] = 0u;
+	local->hit_point[0] = 0u;
+	local->hit_point[1] = 0u;
+	local->hit_point[2] = 0u;
 	end_2 = end;
 	start_2 = start;
 	direction = frame + 0xCu;
 	f1 = x87_round(FLOAT_AT(end_2 + 4u) - FLOAT_AT(start_2 + 4u));
 	t1 = x87_round(FLOAT_AT(end_2 + 8u) - FLOAT_AT(start_2 + 8u));
-	MEMF(direction) = (float)x87_round(FLOAT_AT(end_2) - FLOAT_AT(start_2));
-	MEMF(direction + 4u) = (float)f1;
-	MEMF(direction + 8u) = (float)t1;
+	local->direction_x = (float)x87_round(FLOAT_AT(end_2) - FLOAT_AT(start_2));
+	local->direction_y = (float)f1;
+	local->direction_z = (float)t1;
 	start_3 = start;
 	start_x = MEM32(start_3);
 	start_y = MEM32(start_3 + 4u);
@@ -482,10 +490,10 @@ uint32_t SceneRaycastIsClear(uint32_t start, uint32_t end)
 	local->start_y = start_y;
 	local->start_z = start_z;
 	direction_2 = frame + 0xCu;
-	local->at_18 = (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(direction_2 + 8u) * FLOAT_AT(direction_2 + 8u)) + x87_round(x87_round(FLOAT_AT(direction_2 + 4u) * FLOAT_AT(direction_2 + 4u)) + x87_round(FLOAT_AT(direction_2) * FLOAT_AT(direction_2))))));
+	local->ray_length = (float)x87_round(sqrt(x87_round(x87_round((double)local->direction_z * (double)local->direction_z) + x87_round(x87_round((double)local->direction_y * (double)local->direction_y) + x87_round((double)local->direction_x * (double)local->direction_x)))));
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
-	local->at_1C[0] = 0u;
-	local->at_1C[2] = 0x1CBE4u;
+	local->hit_ignore_a = 0u;
+	local->hit_layers = 0x1CBE4u;
 	SceneHitTreeRaycast(frame, 1u, frame + 0x1Cu, &hit, &ignored_2);
 	carry = hit != 0u;
 	hit = 0u - hit;
@@ -1554,15 +1562,27 @@ uint32_t AICallStrikeOnNearestSpawnGroup(uint32_t object_handle, uint32_t object
 	return result;
 }
 
+typedef volatile struct
+{
+	float direction_x;
+	float direction_y;
+	float direction_z;
+	float forward_x;
+	float forward_y;
+	float forward_z;
+} ObjectIsInFrontCone_Locals;
+
 /* Whether the target is ahead of the entity: the direction to it is within about 70 degrees of the
    entity's forward (a dot product over 0.35). */
 uint32_t ObjectIsInFrontCone(uint32_t entity, uint32_t entity_handle, uint32_t target)
 {
+	ObjectIsInFrontCone_Locals *local = NULL;
 	uint32_t alive = 0, direction = 0, direction_2 = 0, entity_2 = 0, forward = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, position = 0, target_2 = 0, target_position = 0;
 	double f1 = 0, ignored64 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (ObjectIsInFrontCone_Locals *)XBOX_PTR(frame);
 	entity_2 = entity;
 	if (entity_2 == 0u)
 	{
@@ -1586,14 +1606,14 @@ uint32_t ObjectIsInFrontCone(uint32_t entity, uint32_t entity_handle, uint32_t t
 	direction = frame;
 	f1 = x87_round(FLOAT_AT(target_position + 4u) - FLOAT_AT(position + 4u));
 	t1 = x87_round(FLOAT_AT(target_position + 8u) - FLOAT_AT(position + 8u));
-	MEMF(direction) = (float)x87_round(FLOAT_AT(target_position) - FLOAT_AT(position));
-	MEMF(direction + 4u) = (float)f1;
-	MEMF(direction + 8u) = (float)t1;
+	local->direction_x = (float)x87_round(FLOAT_AT(target_position) - FLOAT_AT(position));
+	local->direction_y = (float)f1;
+	local->direction_z = (float)t1;
 	VectorNormalize(frame, &ignored_3, &ignored64);
 	EntityGetForward(frame + 0xCu, entity_2);
 	direction_2 = frame;
 	forward = frame + 0xCu;
-	if (!((float)x87_round(x87_round(FLOAT_AT(direction_2 + 8u) * FLOAT_AT(forward + 8u)) + x87_round(x87_round(FLOAT_AT(direction_2 + 4u) * FLOAT_AT(forward + 4u)) + x87_round(FLOAT_AT(direction_2) * FLOAT_AT(forward)))) > 0.35))
+	if (!((float)x87_round(x87_round((double)local->direction_z * (double)local->forward_z) + x87_round(x87_round((double)local->direction_y * (double)local->forward_y) + x87_round((double)local->direction_x * (double)local->forward_x))) > 0.35))
 	{
 		g_esp = g_esp + 0x18u;
 		return 0u;
@@ -1607,7 +1627,9 @@ typedef volatile struct
 	uint32_t at_0;
 	uint32_t start_y;
 	uint32_t start_z;
-	uint8_t gap_C[12];
+	float direction_x;
+	float direction_y;
+	float direction_z;
 	float length;
 } ObjectPairLineOfSightClear_Locals;
 
@@ -1656,9 +1678,9 @@ uint32_t ObjectPairLineOfSightClear(uint32_t object_a, uint32_t handle_b, uint32
 	direction = frame + 0xCu;
 	f1 = x87_round(FLOAT_AT(position_b + 4u) - FLOAT_AT(position_a_2 + 4u));
 	t1 = x87_round(FLOAT_AT(position_b + 8u) - FLOAT_AT(position_a_2 + 8u));
-	MEMF(direction) = (float)x87_round(FLOAT_AT(position_b) - FLOAT_AT(position_a_2));
-	MEMF(direction + 4u) = (float)f1;
-	MEMF(direction + 8u) = (float)t1;
+	local->direction_x = (float)x87_round(FLOAT_AT(position_b) - FLOAT_AT(position_a_2));
+	local->direction_y = (float)f1;
+	local->direction_z = (float)t1;
 	start_y = MEM32(object_a_2 + 0xBCu);
 	local->at_0 = MEM32(position_a);
 	start_z = MEM32(object_a_2 + 0xC0u);
@@ -1737,7 +1759,7 @@ uint32_t AIStartMaintainDist(uint32_t result, uint32_t entity_handle, uint32_t e
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t distance_out;
 } ObjectPairMeasure_Locals;
 
 /* Measures a pair of entities for the table: their distance and whether the line between them is clear
@@ -1751,12 +1773,12 @@ uint32_t ObjectPairMeasure(uint32_t other_index, uint32_t distance_initial, uint
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (ObjectPairMeasure_Locals *)XBOX_PTR(frame);
-	local->at_0 = distance_initial;
+	local->distance_out = distance_initial;
 	other_index_2 = other_index;
 	ObjectPairMeasureCount = ObjectPairMeasureCount + 1u;
 	ObjectPairCache(larger_index * 0x3Au + other_index_2) = vcGameTime + 0x12Cu;
 	line_clear = ObjectPairLineOfSightClear(object_a, handle_b, object_b, frame);
-	f0 = x87_float(local->at_0);
+	f0 = x87_float(local->distance_out);
 	if (line_clear == 0u)
 	{
 		ObjectPairCache(other_index_2 * 0x3Au + larger_index) = x87_ftol(f0) & 0x7FFFFFFFu;
@@ -2003,7 +2025,7 @@ typedef volatile struct
 {
 	uint32_t at_0;
 	uint32_t at_4[2];
-	uint16_t at_C;
+	uint16_t name;
 } gcAIDataReadBehaviours_Locals;
 
 /* The third part of aidata.spt: clears the 100 AIBehaviours and reads each behaviour between 0x193 and
@@ -2022,7 +2044,7 @@ void gcAIDataReadBehaviours(uint32_t file)
 	local = (gcAIDataReadBehaviours_Locals *)XBOX_PTR(frame);
 	file_2 = file;
 	ebx = 0u;
-	local->at_C = 0u;
+	local->name = 0u;
 	x86_rep_stos32(frame + 0xEu, 0u, 0xCu);
 	local->at_4[0] = 0u;
 	local->at_4[1] = 0u;
@@ -2604,7 +2626,9 @@ void gcAIDataReadRules(uint32_t file)
 typedef volatile struct
 {
 	uint32_t at_0;
-	uint16_t at_4;
+	uint16_t name;
+	uint8_t gap_6[96];
+	uint16_t at_66;
 } gcAIDataReadStates_Locals;
 
 /* The second part of aidata.spt: clears the 30 AIStates and reads each state between 0x12E and 0x12F:
@@ -2620,10 +2644,10 @@ void gcAIDataReadStates(uint32_t file)
 	frame = g_esp;
 	local = (gcAIDataReadStates_Locals *)XBOX_PTR(frame);
 	state_read = 0u;
-	local->at_4 = 0u;
+	local->name = 0u;
 	name_buffer = frame + 6u;
 	x86_rep_stos32(name_buffer, 0u, 0x18u);
-	MEM16(name_buffer + 0x60u) = 0u;
+	local->at_66 = 0u;
 	local->at_0 = 0u;
 	ai_state_rules_ptr = AIState_rules_VA(AIStates_VA);
 	states_left = 0x1Eu;
@@ -7497,9 +7521,7 @@ uint32_t AIConditionNearDestination(uint32_t ebx, uint32_t ai, uint32_t entity, 
 
 typedef volatile struct
 {
-	float at_0;
-	float position_y;
-	float at_8;
+	float entity_position[3];
 } AIConditionTargetInAttentionRadius_Locals;
 
 /* Condition 0x11 (GoAlerted, GoAttacking_TargetInAttentionRadius; GoPursue false): whether the target is
@@ -7539,7 +7561,7 @@ uint32_t AIConditionTargetInAttentionRadius(uint32_t ai, uint32_t entity)
 			entity_3 = GameObjectLastObject;
 		position_x = Entity_position(entity_3)[0];
 		owner = EntityAI_owner(entity_ai);
-		local->at_0 = position_x;
+		local->entity_position[0] = position_x;
 		if (owner != GameObjectLastHandle)
 			GameObjectFromHandle(owner, &entity_3, &ignored, &ignored_2);
 		else
@@ -7547,12 +7569,12 @@ uint32_t AIConditionTargetInAttentionRadius(uint32_t ai, uint32_t entity)
 		position_y = Entity_position(entity_3)[1];
 		owner = EntityAI_owner(entity_ai);
 		t1 = GameObjectLastHandle;
-		local->position_y = position_y;
+		local->entity_position[1] = position_y;
 		if (owner != t1)
 			GameObjectFromHandle(owner, &entity_3, &ignored, &ignored_2);
 		else
 			entity_3 = GameObjectLastObject;
-		local->at_8 = Entity_position(entity_3)[2];
+		local->entity_position[2] = Entity_position(entity_3)[2];
 		ObjectHandleGetPosition(entity_handle_2, frame + 0xCu);
 		entity_position = frame;
 		target_position = frame + 0xCu;
@@ -7660,17 +7682,27 @@ uint32_t AIConditionsAdd(uint32_t condition)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t turn_to_target_steering_start_entity_handle;
+	uint32_t turn_to_target_steering_start_redirect;
 	uint32_t turn_flags;
-	uint32_t at_C[8];
-	uint32_t at_2C[4];
+	uint32_t at_C;
+	uint32_t turn_to_target_steering_start_target;
+	uint32_t turn_to_target_steering_start_point[3];
+	uint32_t turn_to_target_steering_start_direction[3];
+	uint32_t follow_path_steering_start_entity_handle;
+	uint32_t follow_path_steering_start_redirect;
+	uint32_t at_34;
+	uint32_t follow_path_steering_start_avoidance_weight;
 	uint8_t gap_3C[8];
 	uint32_t move_flags;
-	uint32_t at_48[4];
-	float at_58;
+	uint32_t follow_path_steering_start_path;
+	uint32_t follow_path_steering_start_segment;
+	uint32_t follow_path_steering_start_steps;
+	uint32_t follow_path_steering_start_direction;
+	float follow_path_steering_start_speed;
 	uint32_t at_5C;
 	uint8_t gap_60[4];
-	uint32_t at_64;
+	uint32_t follow_path_steering_start_linked_object;
 } AIStartFollowPath_Locals;
 
 /* Starts an AI on a path (AIActionFollowPath): activity 6, a follow-path steering and a turn-to-target
@@ -7721,51 +7753,51 @@ uint32_t AIStartFollowPath(uint32_t ai_data, uint32_t owner_entity)
 			if ((state_flags_2 & 0x1000000u) != 0u)
 				EntityAI_move_flags(entity_ai) |= 0x400u;
 			x86_rep_stos32(frame + 0x2Cu, 0u, 0xFu);
-			local->at_2C[0] = EntityAI_owner(entity_ai);
+			local->follow_path_steering_start_entity_handle = EntityAI_owner(entity_ai);
 			move_flags = EntityAI_move_flags(entity_ai);
-			local->at_2C[1] = 0u;
+			local->follow_path_steering_start_redirect = 0u;
 			local->move_flags = move_flags;
-			local->at_64 = 0u;
-			local->at_48[0] = result_2;
-			local->at_48[1] = 0xFFFFFFFFu;
-			local->at_48[2] = 0xFFFFFFFFu;
-			local->at_48[3] = stack_6C;
+			local->follow_path_steering_start_linked_object = 0u;
+			local->follow_path_steering_start_path = result_2;
+			local->follow_path_steering_start_segment = 0xFFFFFFFFu;
+			local->follow_path_steering_start_steps = 0xFFFFFFFFu;
+			local->follow_path_steering_start_direction = stack_6C;
 			local->at_5C = 0x3F800000u;
-			local->at_2C[2] = 0x3F800000u;
+			local->at_34 = 0x3F800000u;
 			if ((state_flags_2 & 0x800000u) == 0u)
 			{
 				f0 = FLOAT_AT(EntitySpec_radius(Entity_spec(entity_2)));
-				local->at_2C[3] = 0x41200000u;
+				local->follow_path_steering_start_avoidance_weight = 0x41200000u;
 				f0 = x87_round(f0 * 4.0);
 			}
 			else
 			{
 				f0 = FLOAT_AT(EntitySpec_radius(Entity_spec(entity_2)));
-				local->at_2C[3] = 0u;
+				local->follow_path_steering_start_avoidance_weight = 0u;
 				f0 = x87_round(f0 * 2.5);
 			}
 			move_steering = Entity_move_steering(entity_2);
-			local->at_58 = (float)f0;
+			local->follow_path_steering_start_speed = (float)f0;
 			move_steering = FollowPathSteeringReplace(move_steering, frame + 0x2Cu);
 			Entity_move_steering(entity_2) = move_steering;
 			x86_rep_stos32(frame, 0u, 0xBu);
 			turn_flags_2 = EntityAI_turn_flags(entity_ai);
 			edi = 0u;
-			local->at_0[0] = EntityAI_owner(entity_ai);
-			local->at_0[1] = 0u;
+			local->turn_to_target_steering_start_entity_handle = EntityAI_owner(entity_ai);
+			local->turn_to_target_steering_start_redirect = 0u;
 			local->turn_flags = turn_flags_2;
 			entity_handle = ObjectGetTargetHandle(entity_2);
-			local->at_C[1] = entity_handle;
+			local->turn_to_target_steering_start_target = entity_handle;
 			if ((EntityAI_state_flags(entity_ai) & 0x20000u) != 0u)
-				local->at_C[1] = edi;
+				local->turn_to_target_steering_start_target = edi;
 			turn_steering_2 = Entity_turn_steering(entity_2);
-			local->at_C[2] = 0u;
-			local->at_C[3] = 0u;
-			local->at_C[4] = 0u;
-			local->at_C[5] = 0u;
-			local->at_C[6] = 0u;
-			local->at_C[7] = 0u;
-			local->at_C[0] = edi;
+			local->turn_to_target_steering_start_point[0] = 0u;
+			local->turn_to_target_steering_start_point[1] = 0u;
+			local->turn_to_target_steering_start_point[2] = 0u;
+			local->turn_to_target_steering_start_direction[0] = 0u;
+			local->turn_to_target_steering_start_direction[1] = 0u;
+			local->turn_to_target_steering_start_direction[2] = 0u;
+			local->at_C = edi;
 			turn_steering = TurnToTargetSteeringReplace(turn_steering_2, frame);
 			Entity_turn_steering(entity_2) = turn_steering;
 			state_flags_2 = EntityAI_state_flags(entity_ai) & ~0x12u;
@@ -7784,7 +7816,9 @@ uint32_t AIStartFollowPath(uint32_t ai_data, uint32_t owner_entity)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t position_x;
+	uint32_t position_y;
+	uint32_t position_z;
 	uint8_t gap_C[64];
 	uint32_t at_4C;
 	uint8_t gap_50[12];
@@ -7823,46 +7857,46 @@ void MovementPatternFiguresCreate(void)
 		if (movement_pattern_figure1_node != esi)
 		{
 			last_point = frame;
-			local->at_0[0] = 0x44AF0000u;
-			local->at_0[1] = 0xC0800000u;
-			local->at_0[2] = 0xC44D0000u;
+			local->position_x = 0x44AF0000u;
+			local->position_y = 0xC0800000u;
+			local->position_z = 0xC44D0000u;
 			last_point = PathNodeAddPoint(last_point, movement_pattern_figure1_node, last_point);
 			node_handle = MovementPatternFigure1Node;
-			local->at_0[0] = 0x42A00000u;
-			local->at_0[1] = 0x40000000u;
-			local->at_0[2] = 0x42F00000u;
+			local->position_x = 0x42A00000u;
+			local->position_y = 0x40000000u;
+			local->position_z = 0x42F00000u;
 			PathNodeAddPoint(last_point, node_handle, frame);
 			last_point = frame;
 			node_handle = MovementPatternFigure1Node;
-			local->at_0[0] = 0xC4BB8000u;
-			local->at_0[1] = 0x40800000u;
-			local->at_0[2] = 0x43E10000u;
+			local->position_x = 0xC4BB8000u;
+			local->position_y = 0x40800000u;
+			local->position_z = 0x43E10000u;
 			PathNodeAddPoint(last_point, node_handle, last_point);
 			last_point = MovementPatternFigure1Node;
-			local->at_0[0] = 0xC1A00000u;
-			local->at_0[1] = 0xC0800000u;
-			local->at_0[2] = 0xC2C80000u;
+			local->position_x = 0xC1A00000u;
+			local->position_y = 0xC0800000u;
+			local->position_z = 0xC2C80000u;
 			last_point = PathNodeAddPoint(last_point, last_point, frame);
 			node_handle = MovementPatternFigure1Node;
-			local->at_0[0] = 0x44A28000u;
-			local->at_0[1] = 0xC0000000u;
-			local->at_0[2] = 0x44228000u;
+			local->position_x = 0x44A28000u;
+			local->position_y = 0xC0000000u;
+			local->position_z = 0x44228000u;
 			PathNodeAddPoint(last_point, node_handle, frame);
 			last_point = frame;
 			node_handle = MovementPatternFigure1Node;
-			local->at_0[0] = 0xC3C80000u;
-			local->at_0[1] = 0x40800000u;
-			local->at_0[2] = 0xC4960000u;
+			local->position_x = 0xC3C80000u;
+			local->position_y = 0x40800000u;
+			local->position_z = 0xC4960000u;
 			PathNodeAddPoint(last_point, node_handle, last_point);
 			last_point = MovementPatternFigure1Node;
-			local->at_0[0] = 0x43480000u;
-			local->at_0[1] = esi;
-			local->at_0[2] = 0x44A28000u;
+			local->position_x = 0x43480000u;
+			local->position_y = esi;
+			local->position_z = 0x44A28000u;
 			last_point = PathNodeAddPoint(last_point, last_point, frame);
 			node_handle = MovementPatternFigure1Node;
-			local->at_0[0] = 0xC2C80000u;
-			local->at_0[1] = 0xC0000000u;
-			local->at_0[2] = esi;
+			local->position_x = 0xC2C80000u;
+			local->position_y = 0xC0000000u;
+			local->position_z = esi;
 			PathNodeAddPoint(last_point, node_handle, frame);
 			MovementPatternFigure1NodeUnused(0) = esi;
 			MovementPatternFigure1NodeUnused(1) = esi;
@@ -7890,47 +7924,47 @@ void MovementPatternFiguresCreate(void)
 		MovementPatternFigure3Node = movement_pattern_figure3_node;
 		if (movement_pattern_figure3_node != esi)
 		{
-			local->at_0[0] = 0xC4160000u;
-			local->at_0[1] = 0xC0800000u;
-			local->at_0[2] = 0x43C80000u;
+			local->position_x = 0xC4160000u;
+			local->position_y = 0xC0800000u;
+			local->position_z = 0x43C80000u;
 			PathNodeAddPoint(last_point, movement_pattern_figure3_node, frame);
 			last_point = frame;
 			node_handle = MovementPatternFigure3Node;
-			local->at_0[0] = 0xC2C80000u;
-			local->at_0[1] = 0x40000000u;
-			local->at_0[2] = 0xC2C80000u;
+			local->position_x = 0xC2C80000u;
+			local->position_y = 0x40000000u;
+			local->position_z = 0xC2C80000u;
 			PathNodeAddPoint(last_point, node_handle, last_point);
 			last_point = MovementPatternFigure3Node;
-			local->at_0[0] = 0x44480000u;
-			local->at_0[1] = 0x40800000u;
-			local->at_0[2] = 0x43F00000u;
+			local->position_x = 0x44480000u;
+			local->position_y = 0x40800000u;
+			local->position_z = 0x43F00000u;
 			last_point = PathNodeAddPoint(last_point, last_point, frame);
 			node_handle = MovementPatternFigure3Node;
-			local->at_0[0] = 0xC3070000u;
-			local->at_0[1] = 0xC0800000u;
-			local->at_0[2] = 0x42A40000u;
+			local->position_x = 0xC3070000u;
+			local->position_y = 0xC0800000u;
+			local->position_z = 0x42A40000u;
 			PathNodeAddPoint(last_point, node_handle, frame);
 			last_point = frame;
 			node_handle = MovementPatternFigure3Node;
-			local->at_0[0] = 0xC40B4000u;
-			local->at_0[1] = 0xC0000000u;
-			local->at_0[2] = 0xC43B8000u;
+			local->position_x = 0xC40B4000u;
+			local->position_y = 0xC0000000u;
+			local->position_z = 0xC43B8000u;
 			PathNodeAddPoint(last_point, node_handle, last_point);
 			last_point = MovementPatternFigure3Node;
-			local->at_0[0] = 0xC3260000u;
-			local->at_0[1] = 0x40800000u;
-			local->at_0[2] = 0xC2B80000u;
+			local->position_x = 0xC3260000u;
+			local->position_y = 0x40800000u;
+			local->position_z = 0xC2B80000u;
 			last_point = PathNodeAddPoint(last_point, last_point, frame);
 			node_handle = MovementPatternFigure3Node;
-			local->at_0[0] = 0x44140000u;
-			local->at_0[1] = 0u;
-			local->at_0[2] = 0xC4228000u;
+			local->position_x = 0x44140000u;
+			local->position_y = 0u;
+			local->position_z = 0xC4228000u;
 			PathNodeAddPoint(last_point, node_handle, frame);
 			last_point = frame;
 			node_handle = MovementPatternFigure3Node;
-			local->at_0[0] = 0x42540000u;
-			local->at_0[1] = 0xC0000000u;
-			local->at_0[2] = 0x43200000u;
+			local->position_x = 0x42540000u;
+			local->position_y = 0xC0000000u;
+			local->position_z = 0x43200000u;
 			PathNodeAddPoint(last_point, node_handle, last_point);
 			MovementPatternFigure3NodeUnused(0) = 0u;
 			MovementPatternFigure3NodeUnused(1) = 0u;
@@ -7958,47 +7992,47 @@ void MovementPatternFiguresCreate(void)
 		MovementPatternFigure4Node = movement_pattern_figure4_node;
 		if (movement_pattern_figure4_node != esi)
 		{
-			local->at_0[0] = 0x44794000u;
-			local->at_0[1] = 0xC0800000u;
-			local->at_0[2] = 0xC3FF0000u;
+			local->position_x = 0x44794000u;
+			local->position_y = 0xC0800000u;
+			local->position_z = 0xC3FF0000u;
 			PathNodeAddPoint(last_point, movement_pattern_figure4_node, frame);
 			last_point = frame;
 			node_handle = MovementPatternFigure4Node;
-			local->at_0[0] = 0xC3480000u;
-			local->at_0[1] = 0x40800000u;
-			local->at_0[2] = 0u;
+			local->position_x = 0xC3480000u;
+			local->position_y = 0x40800000u;
+			local->position_z = 0u;
 			PathNodeAddPoint(last_point, node_handle, last_point);
 			last_point = MovementPatternFigure4Node;
-			local->at_0[0] = 0x448D4000u;
-			local->at_0[1] = 0x40000000u;
-			local->at_0[2] = 0x44354000u;
+			local->position_x = 0x448D4000u;
+			local->position_y = 0x40000000u;
+			local->position_z = 0x44354000u;
 			last_point = PathNodeAddPoint(last_point, last_point, frame);
 			node_handle = MovementPatternFigure4Node;
-			local->at_0[0] = 0xC2C80000u;
-			local->at_0[1] = 0xC0000000u;
-			local->at_0[2] = 0xC3480000u;
+			local->position_x = 0xC2C80000u;
+			local->position_y = 0xC0000000u;
+			local->position_z = 0xC3480000u;
 			PathNodeAddPoint(last_point, node_handle, frame);
 			last_point = frame;
 			node_handle = MovementPatternFigure4Node;
-			local->at_0[0] = 0xC3F40000u;
-			local->at_0[1] = 0xC0800000u;
-			local->at_0[2] = 0x44740000u;
+			local->position_x = 0xC3F40000u;
+			local->position_y = 0xC0800000u;
+			local->position_z = 0x44740000u;
 			PathNodeAddPoint(last_point, node_handle, last_point);
 			last_point = MovementPatternFigure4Node;
-			local->at_0[0] = 0x43480000u;
-			local->at_0[1] = 0xC0000000u;
-			local->at_0[2] = 0xC46E0000u;
+			local->position_x = 0x43480000u;
+			local->position_y = 0xC0000000u;
+			local->position_z = 0xC46E0000u;
 			last_point = PathNodeAddPoint(last_point, last_point, frame);
 			node_handle = MovementPatternFigure4Node;
-			local->at_0[0] = 0x42CE0000u;
-			local->at_0[1] = 0u;
-			local->at_0[2] = 0x42F00000u;
+			local->position_x = 0x42CE0000u;
+			local->position_y = 0u;
+			local->position_z = 0x42F00000u;
 			PathNodeAddPoint(last_point, node_handle, frame);
 			last_point = frame;
 			node_handle = MovementPatternFigure4Node;
-			local->at_0[0] = 0xC475C000u;
-			local->at_0[1] = 0xC0000000u;
-			local->at_0[2] = 0x42C80000u;
+			local->position_x = 0xC475C000u;
+			local->position_y = 0xC0000000u;
+			local->position_z = 0x42C80000u;
 			PathNodeAddPoint(last_point, node_handle, last_point);
 			MovementPatternFigure4NodeUnused(3) = 0u;
 			MovementPatternFigure4NodeUnused(4) = 0u;
@@ -8266,9 +8300,12 @@ void AIPathActionSetTargetSignFromFlags(uint32_t sign_out, uint16_t flags)
 
 typedef volatile struct
 {
-	float at_0[3];
-	uint32_t at_C;
-	float at_10[2];
+	float vector3_x;
+	float vector3_y;
+	float vector3_z;
+	uint32_t vector3_x_2;
+	float vector3_y_2;
+	float vector3_z_2;
 	uint8_t gap_18[4];
 	float at_1C;
 } AIFollowAtRandomOffset_Locals;
@@ -8315,9 +8352,9 @@ uint32_t AIFollowAtRandomOffset(uint32_t result, uint32_t ai_data, uint32_t foll
 		MEMF(direction + 8u) = (float)t1;
 		VectorNormalize(frame, &ignored, &ignored64);
 		f0 = (double)(int32_t)offset_distance;
-		local->at_0[0] = (float)x87_round((double)local->at_0[0] * f0);
-		local->at_0[2] = (float)x87_round(f0 * (double)local->at_0[2]);
-		local->at_0[1] = (float)x87_round((double)local->at_0[1] * 5.0);
+		local->vector3_x = (float)x87_round((double)local->vector3_x * f0);
+		local->vector3_z = (float)x87_round(f0 * (double)local->vector3_z);
+		local->vector3_y = (float)x87_round((double)local->vector3_y * 5.0);
 		target_position_2 = frame + 0xCu;
 		offset = frame;
 		destination_point = frame + 0xCu;
@@ -8326,11 +8363,11 @@ uint32_t AIFollowAtRandomOffset(uint32_t result, uint32_t ai_data, uint32_t foll
 		MEMF(destination_point) = (float)x87_round(FLOAT_AT(target_position_2) + FLOAT_AT(offset));
 		MEMF(destination_point + 4u) = (float)f1;
 		MEMF(destination_point + 8u) = (float)t2;
-		destination_x = local->at_C;
+		destination_x = local->vector3_x_2;
 		result = entity_ai + 0x58u;
-		EntityAI_destination(entity_ai)[1] = local->at_10[0];
+		EntityAI_destination(entity_ai)[1] = local->vector3_y_2;
 		MEM32(result) = destination_x;
-		EntityAI_destination(entity_ai)[2] = local->at_10[1];
+		EntityAI_destination(entity_ai)[2] = local->vector3_z_2;
 		result = EntityStartFollowAtOffset(result, entity_ai, followed_handle_3, target_handle_2, result);
 	}
 	g_esp = g_esp + 0x24u;
@@ -8339,7 +8376,7 @@ uint32_t AIFollowAtRandomOffset(uint32_t result, uint32_t ai_data, uint32_t foll
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t offset[3];
 } AIFollowTargetAtOffset_Locals;
 
 /* Follows the AI's target, 150 ahead of it. */
@@ -8365,9 +8402,9 @@ uint32_t AIFollowTargetAtOffset(uint32_t object)
 	ObjectHandleIsAlive(entity_handle_3, &alive, &ignored, &ignored_2);
 	if (alive != 0u)
 	{
-		local->at_0[0] = 0u;
-		local->at_0[1] = 0u;
-		local->at_0[2] = 0x43160000u;
+		local->offset[0] = 0u;
+		local->offset[1] = 0u;
+		local->offset[2] = 0x43160000u;
 		if (entity_handle_3 != 0u)
 			alive = EntityStartFollowAtOffset(alive, entity_ai, entity_2, entity_handle_3, frame);
 	}
@@ -8403,7 +8440,7 @@ uint32_t AIFollowTargetAtRandomOffset(uint32_t object)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t offset[3];
 } AIFollowAssignedTargetAtOffset_Locals;
 
 /* Follows the assigned_target, 150 ahead of it. */
@@ -8428,9 +8465,9 @@ uint32_t AIFollowAssignedTargetAtOffset(uint32_t object)
 	if (result != 0u)
 	{
 		result = EntityAI_assigned_target(entity_ai);
-		local->at_0[0] = 0u;
-		local->at_0[1] = 0u;
-		local->at_0[2] = 0x43160000u;
+		local->offset[0] = 0u;
+		local->offset[1] = 0u;
+		local->offset[2] = 0x43160000u;
 		if (result != 0u)
 			result = EntityStartFollowAtOffset(result, entity_ai, entity_2, result, frame);
 	}
@@ -9014,8 +9051,9 @@ uint32_t ObjectApplyMovementPatternFigureWorldPoint(uint32_t result, uint32_t ob
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	float at_4[2];
+	uint32_t vector3_x;
+	float vector3_y;
+	float vector3_z;
 } AIMoveTowardTarget_Locals;
 
 /* Moves an AI that is not landed toward a target, to a point short of it by standoff less four radii, by
@@ -9083,9 +9121,9 @@ void AIMoveTowardTarget(uint32_t ai_data, uint32_t target_handle, uint32_t limit
 		distance = VectorDistance(frame, destination);
 		if (!(x87_round(FLOAT_AT(EntitySpec_radius(Entity_spec(entity_2))) * 4.0) > distance))
 		{
-			point_y = local->at_4[0];
-			point_z = local->at_4[1];
-			MEM32(destination) = local->at_0;
+			point_y = local->vector3_y;
+			point_z = local->vector3_z;
+			MEM32(destination) = local->vector3_x;
 			EntityAI_destination(entity_ai)[1] = point_y;
 			EntityAI_destination(entity_ai)[2] = point_z;
 			EntityMoveAndTurnToPoint(point, entity_ai, entity_2, destination, 0x3F4CCCCDu, 0u);
@@ -9154,8 +9192,8 @@ uint32_t AIMoveTowardTargetIfBeyond(uint32_t object, uint32_t limit, uint32_t ta
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4;
+	uint32_t heading;
+	uint32_t pitch;
 } AIStartLanding_Locals;
 
 /* For the level's "AI Land" action: unless the AI has landed already, takes it off its path, sends it to
@@ -9193,7 +9231,7 @@ void AIStartLanding(uint32_t object, uint32_t owner_entity, uint32_t point)
 		}
 	}
 	MatrixGetHeadingPitchRoll(landing_point + 0xCu, frame, frame + 4u, frame + 8u);
-	VectorSetFromHeadingPitch(frame + 0xCu, local->at_0, local->at_4);
+	VectorSetFromHeadingPitch(frame + 0xCu, local->heading, local->pitch);
 	EntityReplaceTurnToTargetSteering(ignored, EntityAI_owner(entity_ai), entity, frame + 0xCu, 0u);
 	if (Entity_move_steering(entity) == 0u)
 	{
@@ -9212,8 +9250,8 @@ void AIStartLanding(uint32_t object, uint32_t owner_entity, uint32_t point)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4;
+	uint32_t heading;
+	uint32_t pitch;
 } AIStartTakeOff_Locals;
 
 /* For the level's "AI TakeOff" action: takes the AI off its path, clears its landed flag, sends it to
@@ -9248,7 +9286,7 @@ void AIStartTakeOff(uint32_t object, uint32_t owner_entity, uint32_t point)
 		}
 	}
 	MatrixGetHeadingPitchRoll(take_off_point + 0xCu, frame, frame + 4u, frame + 8u);
-	VectorSetFromHeadingPitch(frame + 0xCu, local->at_0, local->at_4);
+	VectorSetFromHeadingPitch(frame + 0xCu, local->heading, local->pitch);
 	EntityReplaceTurnToTargetSteering(ignored, EntityAI_owner(entity_ai), entity, frame + 0xCu, 0u);
 	if (Entity_move_steering(entity) == 0u)
 	{
@@ -9567,10 +9605,7 @@ uint32_t AIActionStop(uint32_t result, uint32_t ai)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t entity;    /* Entity * */
-	uint32_t parameter;
-	uint32_t at_C;
+	uint32_t data[4];
 } AIActionAlertCallStrike_Locals;
 
 /* The AI script's action 0x22 (rule AlertCallStrike): while the AI has strikes left by its skill
@@ -9584,18 +9619,18 @@ uint32_t AIActionAlertCallStrike(uint32_t result, uint32_t ai, uint32_t entity, 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
 	local = (AIActionAlertCallStrike_Locals *)XBOX_PTR(frame);
-	local->at_0 = ai;
-	local->entity = entity;
-	local->parameter = parameter;
-	local->at_C = arg3;
-	entity_ai = local->at_0;
+	local->data[0] = ai;
+	local->data[1] = entity;
+	local->data[2] = parameter;
+	local->data[3] = arg3;
+	entity_ai = local->data[0];
 	if (entity_ai != 0u)
 	{
 		result = AIGetStrikeLimitBySkill(entity_ai);
 		if (EntityAI_strikes_called(entity_ai) < (int32_t)result && (MEM8(EntityAI_state_flags_VA(entity_ai)) & 8u) == 0u)
 		{
 			owner = EntityAI_owner(entity_ai);
-			local->at_0 = 1u;
+			local->data[0] = 1u;
 			GameObjectSendMessage(0x3ECu, owner, owner, frame, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 			result = EntityAI_state_flags(entity_ai) | 8u;
 			EntityAI_state_flags(entity_ai) = result;
@@ -9607,7 +9642,7 @@ uint32_t AIActionAlertCallStrike(uint32_t result, uint32_t ai, uint32_t entity, 
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 	uint32_t entity;    /* Entity * */
 	uint32_t parameter;
 	uint32_t at_C[2];
@@ -9624,12 +9659,12 @@ uint32_t AIActionCallStrike(uint32_t result, uint32_t ai, uint32_t entity, uint3
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
 	local = (AIActionCallStrike_Locals *)XBOX_PTR(frame);
-	local->at_0 = ai;
+	local->data = ai;
 	local->entity = entity;
 	local->parameter = parameter;
 	local->at_C[0] = arg3;
 	local->at_C[1] = arg4;
-	entity_ai = local->at_0;
+	entity_ai = local->data;
 	if (entity_ai != 0u)
 	{
 		strikes_called = EntityAI_strikes_called(entity_ai);
@@ -9642,7 +9677,7 @@ uint32_t AIActionCallStrike(uint32_t result, uint32_t ai, uint32_t entity, uint3
 				EntityAI_state_flags(entity_ai) = result & ~8u;
 				owner = EntityAI_owner(entity_ai);
 				EntityAI_strikes_called(entity_ai) = strikes_called + 1u;
-				local->at_0 = 0u;
+				local->data = 0u;
 				GameObjectSendMessage(0x3ECu, owner, owner, frame, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 				result = AICallStrikeOnNearestSpawnGroup(EntityAI_owner(entity_ai), local->entity);
 				EntityAI_engage_wait(entity_ai) = 0;
@@ -9951,9 +9986,9 @@ uint32_t AIActionTurnTowardsSound(uint32_t result, uint32_t ai, uint32_t entity)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	union { uint32_t u; float f; } at_4;
-	uint32_t at_8;
+	uint32_t start_x;
+	union { uint32_t u; float f; } start_y;
+	uint32_t start_z;
 } AIActionFindNearestTarget_Locals;
 
 /* Action 0x2E, in no rule of aidata.spt: finds, of the level's paths, the one whose node is nearest the
@@ -10000,15 +10035,15 @@ uint32_t AIActionFindNearestTarget(uint32_t ai, uint32_t entity)
 						own_part = NodeGetOwnPart(node_handle);
 						if (own_part != 0u)
 						{
-							local->at_0 = MEM32(own_part);
-							local->at_4.u = MEM32(own_part + 4u);
-							local->at_8 = MEM32(own_part + 8u);
+							local->start_x = MEM32(own_part);
+							local->start_y.u = MEM32(own_part + 4u);
+							local->start_z = MEM32(own_part + 8u);
 							spec = Entity_spec(entity_3);
 							if (spec != 0u)
 							{
 								radius = EntitySpec_radius(spec);
 								if (radius != 0u)
-									local->at_4.f = (float)x87_round(x87_float(local->at_4.u) + FLOAT_AT(radius));
+									local->start_y.f = (float)x87_round(x87_float(local->start_y.u) + FLOAT_AT(radius));
 							}
 							ray_clear = SceneRaycastIsClear(frame, frame + 0xCu);
 							if (ray_clear != 0u)
@@ -10726,13 +10761,13 @@ void FormationTemplateGet(uint32_t ai_group, uint32_t template, uint32_t formati
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t heading;
 	uint8_t gap_4[4];
 	uint32_t push;    /* into EntityAI, at 0x88 */
 	uint32_t at_C;
 	uint32_t push_2;    /* into EntityAI, at 0x88 */
 	uint8_t gap_14[52];
-	uint32_t at_48;
+	uint32_t pitch;
 	uint32_t member_index;
 } AIGroupMemberAlignWithLeader_Locals;
 
@@ -10746,9 +10781,9 @@ void AIGroupMemberAlignWithLeader(uint32_t group, uint32_t member_index)
 	g_esp = g_esp - 0x50u;
 	frame = g_esp;
 	local = (AIGroupMemberAlignWithLeader_Locals *)XBOX_PTR(frame);
-	local->at_48 = group;
+	local->pitch = group;
 	local->member_index = member_index;
-	ai_group = local->at_48;
+	ai_group = local->pitch;
 	if (ai_group != 0u)
 	{
 		entity_ai_2 = AIGroupGetMember(ai_group, local->member_index);
@@ -10770,7 +10805,7 @@ void AIGroupMemberAlignWithLeader(uint32_t group, uint32_t member_index)
 				entity = GameObjectLastObject;
 			EntityCopyOrientation(entity, frame + 0x20u);
 			MatrixGetHeadingPitchRoll(frame + 0x20u, frame, frame + 0x48u, frame + 4u);
-			VectorSetFromHeadingPitch(frame + 0x14u, local->at_0, local->at_48);
+			VectorSetFromHeadingPitch(frame + 0x14u, local->heading, local->pitch);
 			VectorNormalize(frame + 0x14u, &ignored_3, &ignored64);
 			local->at_C = frame + 0x14u;
 			push = entity_ai_3 + 0x88u;
@@ -10789,10 +10824,21 @@ void AIGroupMemberAlignWithLeader(uint32_t group, uint32_t member_index)
 	g_esp = g_esp + 0x50u;
 }
 
+typedef volatile struct
+{
+	float vector3_x;
+	float vector3_y;
+	float vector3_z;
+	float member_position_x;
+	float member_position_y;
+	float member_position_z;
+} AIGroupMemberKeepSpacing_Locals;
+
 /* The flocking's spacing rule: adds to the member's push a unit vector toward point when distance is
    over 1, away from it when under. */
 void AIGroupMemberKeepSpacing(uint32_t ai_group, uint32_t member_index, uint32_t distance, uint32_t point)
 {
+	AIGroupMemberKeepSpacing_Locals *local = NULL;
 	uint32_t ai_group_2 = 0, direction = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, member = 0, member_object = 0, member_position = 0, offset = 0, offset_2 = 0, offset_in = 0, offset_out = 0, owner_handle = 0, point_2 = 0, push = 0, push_in = 0;
 	uint32_t distance_3 = 0, distance_2 = 0;
 	float stack = 0;
@@ -10800,6 +10846,7 @@ void AIGroupMemberKeepSpacing(uint32_t ai_group, uint32_t member_index, uint32_t
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (AIGroupMemberKeepSpacing_Locals *)XBOX_PTR(frame);
 	distance_2 = distance;
 	ai_group_2 = ai_group;
 	if (ai_group_2 == 0u)
@@ -10818,11 +10865,11 @@ void AIGroupMemberKeepSpacing(uint32_t ai_group, uint32_t member_index, uint32_t
 	point_2 = point;
 	member_position = frame + 0xCu;
 	offset = frame;
-	f1 = x87_round(FLOAT_AT(point_2 + 4u) - FLOAT_AT(member_position + 4u));
-	t1 = x87_round(FLOAT_AT(point_2 + 8u) - FLOAT_AT(member_position + 8u));
-	MEMF(offset) = (float)x87_round(FLOAT_AT(point_2) - FLOAT_AT(member_position));
-	MEMF(offset + 4u) = (float)f1;
-	MEMF(offset + 8u) = (float)t1;
+	f1 = x87_round(FLOAT_AT(point_2 + 4u) - (double)local->member_position_y);
+	t1 = x87_round(FLOAT_AT(point_2 + 8u) - (double)local->member_position_z);
+	local->vector3_x = (float)x87_round(FLOAT_AT(point_2) - (double)local->member_position_x);
+	local->vector3_y = (float)f1;
+	local->vector3_z = (float)t1;
 	f0 = x87_float(distance_2);
 	if (!(x87_float(distance_2) < 1.0))
 	{
@@ -10863,19 +10910,30 @@ void AIGroupMemberKeepSpacing(uint32_t ai_group, uint32_t member_index, uint32_t
 	push = member + 0x88u;
 	push_in = push;
 	direction = frame;
-	f1 = x87_round(FLOAT_AT(push_in + 4u) + FLOAT_AT(direction + 4u));
-	t5 = x87_round(FLOAT_AT(push_in + 8u) + FLOAT_AT(direction + 8u));
-	MEMF(push) = (float)x87_round(FLOAT_AT(push_in) + FLOAT_AT(direction));
+	f1 = x87_round(FLOAT_AT(push_in + 4u) + (double)local->vector3_y);
+	t5 = x87_round(FLOAT_AT(push_in + 8u) + (double)local->vector3_z);
+	MEMF(push) = (float)x87_round(FLOAT_AT(push_in) + (double)local->vector3_x);
 	MEMF(push + 4u) = (float)f1;
 	MEMF(push + 8u) = (float)t5;
 	g_esp = g_esp + 0x18u;
 }
+
+typedef volatile struct
+{
+	float direction_x;
+	float direction_y;
+	float direction_z;
+	float member_position_x;
+	float member_position_y;
+	float member_position_z;
+} AIGroupMemberSteerToCentre_Locals;
 
 /* The flocking's cohesion rule: divides the sum of the members' positions by their number and adds to
    the member's push the way there. The sum passed in is divided again at each call, so later followers
    aim nearer the origin. */
 void AIGroupMemberSteerToCentre(uint32_t ai_group, uint32_t member_index, uint32_t centre)
 {
+	AIGroupMemberSteerToCentre_Locals *local = NULL;
 	uint32_t ai_group_2 = 0, centre_2 = 0, centre_3 = 0, centre_point = 0, direction = 0, direction_2 = 0, entity = 0, entity_ai = 0, entity_ai_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, member_position = 0, owner = 0, push = 0, push_in = 0;
 	uint32_t centre_4 = 0;
 	float stack = 0;
@@ -10883,6 +10941,7 @@ void AIGroupMemberSteerToCentre(uint32_t ai_group, uint32_t member_index, uint32
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (AIGroupMemberSteerToCentre_Locals *)XBOX_PTR(frame);
 	centre_4 = centre;
 	ai_group_2 = ai_group;
 	if (ai_group_2 == 0u)
@@ -10909,18 +10968,18 @@ void AIGroupMemberSteerToCentre(uint32_t ai_group, uint32_t member_index, uint32
 	centre_point = centre_4;
 	member_position = frame + 0xCu;
 	direction = frame;
-	f1 = x87_round(FLOAT_AT(centre_point + 4u) - FLOAT_AT(member_position + 4u));
-	t2 = x87_round(FLOAT_AT(centre_point + 8u) - FLOAT_AT(member_position + 8u));
-	MEMF(direction) = (float)x87_round(FLOAT_AT(centre_point) - FLOAT_AT(member_position));
-	MEMF(direction + 4u) = (float)f1;
-	MEMF(direction + 8u) = (float)t2;
+	f1 = x87_round(FLOAT_AT(centre_point + 4u) - (double)local->member_position_y);
+	t2 = x87_round(FLOAT_AT(centre_point + 8u) - (double)local->member_position_z);
+	local->direction_x = (float)x87_round(FLOAT_AT(centre_point) - (double)local->member_position_x);
+	local->direction_y = (float)f1;
+	local->direction_z = (float)t2;
 	VectorNormalize(frame, &ignored_3, &ignored64);
 	push = entity_ai_2 + 0x88u;
 	push_in = push;
 	direction_2 = frame;
-	f1 = x87_round(FLOAT_AT(push_in + 4u) + FLOAT_AT(direction_2 + 4u));
-	t3 = x87_round(FLOAT_AT(push_in + 8u) + FLOAT_AT(direction_2 + 8u));
-	MEMF(push) = (float)x87_round(FLOAT_AT(push_in) + FLOAT_AT(direction_2));
+	f1 = x87_round(FLOAT_AT(push_in + 4u) + (double)local->direction_y);
+	t3 = x87_round(FLOAT_AT(push_in + 8u) + (double)local->direction_z);
+	MEMF(push) = (float)x87_round(FLOAT_AT(push_in) + (double)local->direction_x);
 	MEMF(push + 4u) = (float)f1;
 	MEMF(push + 8u) = (float)t3;
 	g_esp = g_esp + 0x18u;
@@ -10928,8 +10987,8 @@ void AIGroupMemberSteerToCentre(uint32_t ai_group, uint32_t member_index, uint32
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4;
+	uint32_t heading;
+	uint32_t pitch;
 	uint8_t gap_8[4];
 	uint32_t at_C;
 	float at_10[3];
@@ -10981,7 +11040,7 @@ uint32_t AIGroupPlaceInFormation(uint32_t result, uint32_t ai_group, uint32_t me
 				entity_3 = GameObjectLastObject;
 			FormationTemplateGet(ai_group_2, frame + 0x30u, formation);
 			MatrixGetHeadingPitchRoll(entity_2 + 0x30u, frame, frame + 4u, frame + 8u);
-			VectorSetFromHeadingPitch(frame + 0x24u, local->at_0, local->at_4);
+			VectorSetFromHeadingPitch(frame + 0x24u, local->heading, local->pitch);
 			VectorNormalize(frame + 0x24u, &ignored_3, &ignored64);
 			local->at_1C = 0xBF800000u;
 			local->at_20.u = frame + 0x24u;
@@ -11085,9 +11144,11 @@ uint32_t AIGroupPlaceInvertedWedge(uint32_t ai_group, uint32_t member_index, uin
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C[3];
-	uint32_t at_18;
+	uint32_t centre[3];
+	uint32_t vector3_x;
+	uint32_t vector3_y;
+	uint32_t vector3_z;
+	uint32_t point_x;
 	uint32_t position_y;
 	uint32_t position_z;
 	union { uint32_t u; float f; } at_24;
@@ -11121,9 +11182,9 @@ void AIGroupSpreadMembers(uint32_t group)
 	ai_group = AIGroupSortNearestFirst(ai_group, ai_group);
 	entity_ai = AIGroupGetFirstMember(ai_group);
 	local->entity_ai = entity_ai;
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
+	local->centre[0] = 0u;
+	local->centre[1] = 0u;
+	local->centre[2] = 0u;
 	i = 0u;
 	do
 	{
@@ -11174,11 +11235,11 @@ void AIGroupSpreadMembers(uint32_t group)
 			nearest_index = AIGroupFindNearestMember(ai_group, i_2);
 			if ((int32_t)nearest_index < 0 || (int32_t)nearest_index >= 0x26)
 			{
-				position_x = local->at_C[0];
-				position_y = local->at_C[1];
-				position_z = local->at_C[2];
+				position_x = local->vector3_x;
+				position_y = local->vector3_y;
+				position_z = local->vector3_z;
 				local->at_34[2] = 0x3F800000u;
-				local->at_18 = position_x;
+				local->point_x = position_x;
 				local->position_y = position_y;
 				local->position_z = position_z;
 			}

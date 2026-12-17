@@ -716,11 +716,21 @@ void SurfaceComputeAverageNormal(uint32_t normal, uint32_t handle, uint32_t firs
 
 typedef volatile struct
 {
-	uint8_t gap_0[24];
+	float diagonal[3];
+	float other_diagonal[3];
 	uint32_t at_18;
-	uint32_t at_1C[3];
-	uint32_t at_28[6];
-	uint32_t at_40[9];
+	uint32_t x_axis[3];
+	uint32_t y_axis;
+	uint32_t at_2C[5];
+	uint32_t matrix_xx;
+	uint32_t matrix_xy;
+	uint32_t matrix_xz;
+	uint32_t matrix_yx;
+	uint32_t matrix_yy;
+	uint32_t matrix_yz;
+	uint32_t matrix_zx;
+	uint32_t matrix_zy;
+	uint32_t matrix_zz;
 	float at_64[3];
 	float at_70[3];
 	float at_7C[3];
@@ -743,55 +753,55 @@ void DecalBuildClipPlanes(uint32_t planes, uint32_t start, uint32_t direction, u
 	planes_2 = planes;
 	start_2 = start;
 	OrthonormalBasisBuildFromDirection(frame + 0x40u, direction, &ignored, &ignored_2);
-	eax = local->at_40[3];
-	ecx = local->at_40[6];
-	local->at_1C[0] = local->at_40[0];
-	edx = local->at_40[1];
-	local->at_1C[1] = eax;
-	eax = local->at_40[4];
-	local->at_1C[2] = ecx;
-	ecx = local->at_40[7];
-	local->at_28[0] = edx;
-	edx = local->at_40[2];
-	local->at_28[1] = eax;
-	eax = local->at_40[5];
-	local->at_28[2] = ecx;
-	ecx = local->at_40[8];
-	local->at_28[3] = edx;
-	local->at_28[4] = eax;
-	local->at_28[5] = ecx;
+	eax = local->matrix_yx;
+	ecx = local->matrix_zx;
+	local->x_axis[0] = local->matrix_xx;
+	edx = local->matrix_xy;
+	local->x_axis[1] = eax;
+	eax = local->matrix_yy;
+	local->x_axis[2] = ecx;
+	ecx = local->matrix_zy;
+	local->y_axis = edx;
+	edx = local->matrix_xz;
+	local->at_2C[0] = eax;
+	eax = local->matrix_yz;
+	local->at_2C[1] = ecx;
+	ecx = local->matrix_zz;
+	local->at_2C[2] = edx;
+	local->at_2C[3] = eax;
+	local->at_2C[4] = ecx;
 	local->at_18 = frame;
 	x_axis = frame + 0x1Cu;
 	y_axis = frame + 0x28u;
 	diagonal = local->at_18;
-	f1 = x87_round(FLOAT_AT(x_axis + 4u) + FLOAT_AT(y_axis + 4u));
-	t1 = x87_round(FLOAT_AT(x_axis + 8u) + FLOAT_AT(y_axis + 8u));
-	MEMF(diagonal) = (float)x87_round(FLOAT_AT(x_axis) + FLOAT_AT(y_axis));
+	f1 = x87_round(FLOAT_AT(x_axis + 4u) + x87_float(local->at_2C[0]));
+	t1 = x87_round(FLOAT_AT(x_axis + 8u) + x87_float(local->at_2C[1]));
+	MEMF(diagonal) = (float)x87_round(FLOAT_AT(x_axis) + x87_float(local->y_axis));
 	MEMF(diagonal + 4u) = (float)f1;
 	MEMF(diagonal + 8u) = (float)t1;
 	local->at_18 = frame + 0x1Cu;
 	x_axis = local->at_18;
 	y_axis = frame + 0x28u;
 	other_diagonal = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(x_axis + 4u) - FLOAT_AT(y_axis + 4u));
-	t2 = x87_round(FLOAT_AT(x_axis + 8u) - FLOAT_AT(y_axis + 8u));
-	MEMF(other_diagonal) = (float)x87_round(FLOAT_AT(x_axis) - FLOAT_AT(y_axis));
-	MEMF(other_diagonal + 4u) = (float)f1;
-	MEMF(other_diagonal + 8u) = (float)t2;
+	f1 = x87_round(FLOAT_AT(x_axis + 4u) - x87_float(local->at_2C[0]));
+	t2 = x87_round(FLOAT_AT(x_axis + 8u) - x87_float(local->at_2C[1]));
+	local->other_diagonal[0] = (float)x87_round(FLOAT_AT(x_axis) - x87_float(local->y_axis));
+	local->other_diagonal[1] = (float)f1;
+	local->other_diagonal[2] = (float)t2;
 	diagonal_2 = frame;
 	first_corner = frame + 0x64u;
-	f1 = x87_round(FLOAT_AT(diagonal_2 + 4u) * x87_float(size));
-	t3 = x87_round(FLOAT_AT(diagonal_2 + 8u) * x87_float(size));
-	MEMF(first_corner) = (float)x87_round(FLOAT_AT(diagonal_2) * x87_float(size));
-	MEMF(first_corner + 4u) = (float)f1;
-	MEMF(first_corner + 8u) = (float)t3;
+	f1 = x87_round((double)local->diagonal[1] * x87_float(size));
+	t3 = x87_round((double)local->diagonal[2] * x87_float(size));
+	local->at_64[0] = (float)x87_round((double)local->diagonal[0] * x87_float(size));
+	local->at_64[1] = (float)f1;
+	local->at_64[2] = (float)t3;
 	other_diagonal_2 = frame + 0xCu;
 	second_corner = frame + 0x70u;
-	f1 = x87_round(FLOAT_AT(other_diagonal_2 + 4u) * x87_float(size));
-	t4 = x87_round(FLOAT_AT(other_diagonal_2 + 8u) * x87_float(size));
-	MEMF(second_corner) = (float)x87_round(FLOAT_AT(other_diagonal_2) * x87_float(size));
-	MEMF(second_corner + 4u) = (float)f1;
-	MEMF(second_corner + 8u) = (float)t4;
+	f1 = x87_round((double)local->other_diagonal[1] * x87_float(size));
+	t4 = x87_round((double)local->other_diagonal[2] * x87_float(size));
+	local->at_70[0] = (float)x87_round((double)local->other_diagonal[0] * x87_float(size));
+	local->at_70[1] = (float)f1;
+	local->at_70[2] = (float)t4;
 	corner_2 = frame + 0x64u;
 	local->at_7C[0] = (float)-(double)local->at_64[0];
 	planes_left = 4u;
@@ -837,7 +847,9 @@ typedef volatile struct
 	uint32_t at_8;
 	union { uint32_t u; float f; } at_C;
 	uint32_t at_10[5];
-	uint32_t at_24[3];
+	uint32_t intersection_x;
+	uint32_t intersection_y;
+	uint32_t intersection_z;
 	float at_30;
 	uint32_t end_vertex;
 	float at_38;
@@ -933,9 +945,9 @@ uint32_t PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t clipped
 						if (intersects != 0u)
 						{
 							eax = local->at_8;
-							ecx = local->at_24[1];
-							MEM32(out_vertex) = local->at_24[0];
-							edx = local->at_24[2];
+							ecx = local->intersection_y;
+							MEM32(out_vertex) = local->intersection_x;
+							edx = local->intersection_z;
 							MEM32(eax) = ecx;
 							ecx = local->at_10[0];
 							MEM32(ecx) = edx;
@@ -977,16 +989,65 @@ uint32_t PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t clipped
 
 typedef volatile struct
 {
-	uint32_t at_0[9];
-	uint32_t at_24[9];
-	uint32_t at_48[4];
+	uint32_t matrix_xx;
+	uint32_t matrix_xy;
+	uint32_t matrix_xz;
+	uint32_t matrix_yx;
+	uint32_t matrix_yy;
+	uint32_t matrix_yz;
+	uint32_t matrix_zx;
+	uint32_t matrix_zy;
+	uint32_t matrix_zz;
+	uint32_t matrix3x3_xx;
+	uint32_t matrix3x3_xy;
+	uint32_t matrix3x3_xz;
+	uint32_t matrix3x3_yx;
+	uint32_t matrix3x3_yy;
+	uint32_t matrix3x3_yz;
+	uint32_t matrix3x3_zx;
+	uint32_t matrix3x3_zy;
+	uint32_t matrix3x3_zz;
+	uint32_t matrix3x3_xx_2;
+	uint32_t matrix3x3_xy_2;
+	uint32_t matrix3x3_xz_2;
+	uint32_t matrix3x3_yx_2;
 	uint32_t inverse_size;
-	uint32_t at_5C[3];
+	uint32_t matrix3x3_yz_2;
+	uint32_t matrix3x3_zx_2;
+	uint32_t matrix3x3_zy_2;
 	uint32_t inverse_size_2;
-	uint32_t at_6C[12];
-	float at_9C[3];
-	uint32_t at_A8;
-	uint32_t at_AC[16];
+	uint32_t matrix4x4_xx;
+	uint32_t matrix4x4_xy;
+	uint32_t matrix4x4_xz;
+	uint32_t matrix4x4_xw;
+	uint32_t matrix4x4_yx;
+	uint32_t matrix4x4_yy;
+	uint32_t matrix4x4_yz;
+	uint32_t matrix4x4_yw;
+	uint32_t matrix4x4_zx;
+	uint32_t matrix4x4_zy;
+	uint32_t matrix4x4_zz;
+	uint32_t matrix4x4_zw;
+	float matrix4x4_translation_x;
+	float matrix4x4_translation_y;
+	float matrix4x4_translation_z;
+	uint32_t matrix4x4_translation_w;
+	uint32_t matrix4x4_xx_2;
+	uint32_t matrix4x4_xy_2;
+	uint32_t matrix4x4_xz_2;
+	uint32_t matrix4x4_xw_2;
+	uint32_t matrix4x4_yx_2;
+	uint32_t matrix4x4_yy_2;
+	uint32_t matrix4x4_yz_2;
+	uint32_t matrix4x4_yw_2;
+	uint32_t matrix4x4_zx_2;
+	uint32_t matrix4x4_zy_2;
+	uint32_t matrix4x4_zz_2;
+	uint32_t matrix4x4_zw_2;
+	uint32_t matrix4x4_translation_x_2;
+	uint32_t matrix4x4_translation_y_2;
+	uint32_t matrix4x4_translation_z_2;
+	uint32_t matrix4x4_translation_w_2;
 } DecalBuildTextureMatrix_Locals;
 
 /* Makes the matrix that takes a point of the ground to a decal's texture: relative to the decal's place,
@@ -1003,15 +1064,15 @@ void DecalBuildTextureMatrix(uint32_t result, uint32_t position, uint32_t direct
 	local = (DecalBuildTextureMatrix_Locals *)XBOX_PTR(frame);
 	result_2 = result;
 	vector3 = position;
-	local->at_0[0] = 0x3F800000u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
-	local->at_0[3] = 0u;
-	local->at_0[4] = 0x3F800000u;
-	local->at_0[5] = 0u;
-	local->at_0[6] = 0u;
-	local->at_0[7] = 0u;
-	local->at_0[8] = 0x3F800000u;
+	local->matrix_xx = 0x3F800000u;
+	local->matrix_xy = 0u;
+	local->matrix_xz = 0u;
+	local->matrix_yx = 0u;
+	local->matrix_yy = 0x3F800000u;
+	local->matrix_yz = 0u;
+	local->matrix_zx = 0u;
+	local->matrix_zy = 0u;
+	local->matrix_zz = 0x3F800000u;
 	stack_164 = (float)-(double)Vector3_x(vector3);
 	stack = (float)-(double)Vector3_y(vector3);
 	stack_15C = (float)-(double)Vector3_z(vector3);
@@ -1020,56 +1081,56 @@ void DecalBuildTextureMatrix(uint32_t result, uint32_t position, uint32_t direct
 	Matrix3x3Multiply(frame + 0xECu, frame + 0x110u, frame);
 	Matrix3x3Invert(frame + 0x134u, frame + 0xECu);
 	inverse_size = float_to_bits((float)x87_round(1.0 / x87_float(size)));
-	local->at_48[0] = inverse_size;
+	local->matrix3x3_xx_2 = inverse_size;
 	local->inverse_size = inverse_size;
 	local->inverse_size_2 = inverse_size;
-	local->at_48[1] = 0u;
-	local->at_48[2] = 0u;
-	local->at_48[3] = 0u;
-	local->at_5C[0] = 0u;
-	local->at_5C[1] = 0u;
-	local->at_5C[2] = 0u;
+	local->matrix3x3_xy_2 = 0u;
+	local->matrix3x3_xz_2 = 0u;
+	local->matrix3x3_yx_2 = 0u;
+	local->matrix3x3_yz_2 = 0u;
+	local->matrix3x3_zx_2 = 0u;
+	local->matrix3x3_zy_2 = 0u;
 	Matrix3x3Multiply(frame + 0x24u, frame + 0x134u, frame + 0x48u);
-	local->at_6C[0] = 0x3F800000u;
-	local->at_6C[1] = 0u;
-	local->at_6C[2] = 0u;
-	local->at_6C[3] = 0u;
-	local->at_6C[4] = 0u;
-	local->at_6C[5] = 0x3F800000u;
-	local->at_6C[6] = 0u;
-	local->at_6C[7] = 0u;
-	local->at_6C[8] = 0u;
-	local->at_6C[9] = 0u;
-	local->at_6C[10] = 0x3F800000u;
-	local->at_6C[11] = 0u;
-	local->at_9C[0] = stack_164;
-	local->at_9C[1] = stack;
-	local->at_9C[2] = stack_15C;
-	local->at_A8 = 0x3F800000u;
-	eax = local->at_24[3];
-	ecx = local->at_24[6];
-	local->at_AC[0] = local->at_24[0];
-	edx = local->at_24[1];
-	local->at_AC[1] = eax;
-	eax = local->at_24[4];
-	local->at_AC[2] = ecx;
-	ecx = local->at_24[7];
-	local->at_AC[4] = edx;
-	edx = local->at_24[2];
-	local->at_AC[5] = eax;
-	eax = local->at_24[5];
-	local->at_AC[6] = ecx;
-	ecx = local->at_24[8];
-	local->at_AC[8] = edx;
-	local->at_AC[9] = eax;
-	local->at_AC[10] = ecx;
-	local->at_AC[3] = 0u;
-	local->at_AC[7] = 0u;
-	local->at_AC[11] = 0u;
-	local->at_AC[12] = 0u;
-	local->at_AC[13] = 0u;
-	local->at_AC[14] = 0u;
-	local->at_AC[15] = 0x3F800000u;
+	local->matrix4x4_xx = 0x3F800000u;
+	local->matrix4x4_xy = 0u;
+	local->matrix4x4_xz = 0u;
+	local->matrix4x4_xw = 0u;
+	local->matrix4x4_yx = 0u;
+	local->matrix4x4_yy = 0x3F800000u;
+	local->matrix4x4_yz = 0u;
+	local->matrix4x4_yw = 0u;
+	local->matrix4x4_zx = 0u;
+	local->matrix4x4_zy = 0u;
+	local->matrix4x4_zz = 0x3F800000u;
+	local->matrix4x4_zw = 0u;
+	local->matrix4x4_translation_x = stack_164;
+	local->matrix4x4_translation_y = stack;
+	local->matrix4x4_translation_z = stack_15C;
+	local->matrix4x4_translation_w = 0x3F800000u;
+	eax = local->matrix3x3_yx;
+	ecx = local->matrix3x3_zx;
+	local->matrix4x4_xx_2 = local->matrix3x3_xx;
+	edx = local->matrix3x3_xy;
+	local->matrix4x4_xy_2 = eax;
+	eax = local->matrix3x3_yy;
+	local->matrix4x4_xz_2 = ecx;
+	ecx = local->matrix3x3_zy;
+	local->matrix4x4_yx_2 = edx;
+	edx = local->matrix3x3_xz;
+	local->matrix4x4_yy_2 = eax;
+	eax = local->matrix3x3_yz;
+	local->matrix4x4_yz_2 = ecx;
+	ecx = local->matrix3x3_zz;
+	local->matrix4x4_zx_2 = edx;
+	local->matrix4x4_zy_2 = eax;
+	local->matrix4x4_zz_2 = ecx;
+	local->matrix4x4_xw_2 = 0u;
+	local->matrix4x4_yw_2 = 0u;
+	local->matrix4x4_zw_2 = 0u;
+	local->matrix4x4_translation_x_2 = 0u;
+	local->matrix4x4_translation_y_2 = 0u;
+	local->matrix4x4_translation_z_2 = 0u;
+	local->matrix4x4_translation_w_2 = 0x3F800000u;
 	Matrix4x4Multiply(result_2, frame + 0x6Cu, frame + 0xACu);
 	g_esp = g_esp + 0x158u;
 }
@@ -1079,9 +1140,9 @@ typedef volatile struct
 	uint32_t at_0[6];
 	uint32_t triangles_left;
 	uint32_t at_1C[3];
-	float at_28;
+	float vector3_x;
 	uint8_t gap_2C[4];
-	float at_30;
+	float vector3_z;
 } DecalMgrAddTriangles_Locals;
 
 /* Adds a clipped polygon to the manager's ring of triangles as a fan, each corner raised 1 above the
@@ -1168,8 +1229,8 @@ uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, ui
 			uv_offset += 8u;
 			t4 = points_left;
 			points_left = t4 - 1u;
-			MEMF(vcDecalMgr_triangles(vc_decal_mgr) + uv_offset + 0x1Cu) = (float)x87_round(x87_round((double)local->at_28 * 0.5) + 0.5);
-			MEMF(vcDecalMgr_triangles(vc_decal_mgr) + uv_offset + 0x20u) = (float)x87_round(x87_round((double)local->at_30 * 0.5) + 0.5);
+			MEMF(vcDecalMgr_triangles(vc_decal_mgr) + uv_offset + 0x1Cu) = (float)x87_round(x87_round((double)local->vector3_x * 0.5) + 0.5);
+			MEMF(vcDecalMgr_triangles(vc_decal_mgr) + uv_offset + 0x20u) = (float)x87_round(x87_round((double)local->vector3_z * 0.5) + 0.5);
 		} while (t4 != 1u);
 		t5 = local->at_0[0];
 		stack_1FFFFC = stack_1FFFFC + 0xCu;
@@ -1619,7 +1680,8 @@ uint32_t DecalMgrBuildVisibleList(uint32_t handle)
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t start_out;
+	uint32_t at_4[4];
 	uint32_t at_14[18];
 } vcDecalMgrDraw_Locals;
 
@@ -1636,7 +1698,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 	frame = g_esp;
 	local = (vcDecalMgrDraw_Locals *)XBOX_PTR(frame);
 	cached_handle = vcObjectCacheHandle;
-	local->at_0[2] = vcGameTime;
+	local->at_4[1] = vcGameTime;
 	vc_decal_mgr_handle = handle;
 	ebp = 0u;
 	if (vc_decal_mgr_handle != cached_handle)
@@ -1709,7 +1771,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 	}
 	t2 = MEM32(vc_decal_mgr_2);
 	decal_group = MEM32(vc_decal_mgr_2 + 4u);
-	local->at_0[1] = ebp;
+	local->at_4[0] = ebp;
 	if ((int32_t)t2 <= (int32_t)ebp)
 	{
 		g_esp = g_esp + 0x5Cu;
@@ -1733,7 +1795,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 					decal = (uint32_t)MEM16(MEM32(decal_group + 0x30u) + stack_64 * 2u) << 4;
 					made_at = MEM32(decal + decals);
 					decal += decals;
-					edx = local->at_0[2] - made_at;
+					edx = local->at_4[1] - made_at;
 					fade = MEM32(decal_group + 4u);
 					decal_2 = decal;
 					if ((int32_t)(fade - fade_ms) <= (int32_t)edx)
@@ -1757,8 +1819,8 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 					stack_6C = 0u;
 					if ((int32_t)MEM32(decal + 0xCu) > 0)
 					{
-						local->at_0[4] = 0x48u;
-						local->at_0[3] = frame + 0x14u;
+						local->at_4[3] = 0x48u;
+						local->at_4[2] = frame + 0x14u;
 						do
 						{
 							ring_position = MEM32(decal + 8u) + stack_6C;
@@ -1784,7 +1846,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 							local->at_14[16] = MEM32(edx + 0x34u);
 							local->at_14[17] = MEM32(edx + 0x38u);
 							local->at_14[15] = MEM32(decal_group + 0x10u) | alpha;
-							x86_rep_movs32(stack_70, local->at_0[3], local->at_0[4] >> 2);
+							x86_rep_movs32(stack_70, local->at_4[2], local->at_4[3] >> 2);
 							decal = decal_2;
 							next_triangle = stack_6C + 1u;
 							stack_70 = stack_70 + 0x48u;
@@ -1816,12 +1878,12 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 			TextureStageBind(edx, record, ebp);
 			DoNothing();
 			VertexBufferSetStream(2u);
-			x86_call(D3DDevice_DrawVertices, 0x00142EEEu, 3, 5u, local->at_0[0], triangles_drawn * 3u);
+			x86_call(D3DDevice_DrawVertices, 0x00142EEEu, 3, 5u, local->start_out, triangles_drawn * 3u);
 		}
 		group_count = MEM32(vc_decal_mgr_2);
 		decal_group += 0x34u;
-		next_group = local->at_0[1] + 1u;
-		local->at_0[1] = next_group;
+		next_group = local->at_4[0] + 1u;
+		local->at_4[0] = next_group;
 	} while ((int32_t)next_group < (int32_t)group_count);
 	g_esp = g_esp + 0x5Cu;
 }

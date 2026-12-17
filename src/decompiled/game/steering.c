@@ -89,8 +89,7 @@ uint32_t SteeringDestroy(uint32_t entity_handle, uint32_t destroy_turn, uint32_t
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t reached;
+	uint32_t data[2];
 } SteeringFinish_Locals;
 
 /* Reports that a steering is done: sends message 0xF005 (kind: 0 a move, 1 a turn; and 1 when it got
@@ -110,8 +109,8 @@ uint32_t SteeringFinish(uint32_t steering_handle, uint32_t object, uint32_t kind
 	if (redirect == 0u)
 		receiver = Steering_entity_handle(steering);
 	steering_handle_2 = steering_handle;
-	local->reached = reached;
-	local->at_0 = kind;
+	local->data[1] = reached;
+	local->data[0] = kind;
 	if (destroy != 0u)
 		GameObjectDestroy(steering_handle_2, &ignored, &ignored_2, &ignored_3);
 	GameObjectSendMessage(0xF005u, steering_handle_2, receiver, frame, 8u, 0u, &answered, &ignored_2, &ignored_3);
@@ -143,14 +142,23 @@ void SteeringClearEntitySlot(uint32_t object, uint32_t slot)
 typedef volatile struct
 {
 	union { uint32_t u; float f; } at_0[3];
-	union { uint32_t u; float f; } at_C[3];
+	union { uint32_t u; float f; } from_centre;
+	union { uint32_t u; float f; } at_10[2];
 	float at_18;
 	float position_y;
 	float position_z;
-	uint8_t gap_24[40];
+	float bounds_centre[3];
+	float bounds_out_min_x;
+	float bounds_out_min_y;
+	float bounds_out_min_z;
+	float bounds_max;
+	float bounds_out_max_y;
+	float bounds_out_max_z;
+	uint8_t gap_48[4];
 	uint32_t at_4C;
-	uint32_t at_50;
-	uint32_t at_54[3];
+	uint32_t bounds_inset_a;
+	uint32_t bounds_inset_b;
+	uint32_t at_58[2];
 } ObjectPointAtOffset_Locals;
 
 /* The point at an offset from an object: in its own axes when the first argument is set
@@ -168,15 +176,15 @@ void ObjectPointAtOffset(uint32_t own_frame, uint32_t keep_in_level, uint32_t en
 	frame = g_esp;
 	local = (ObjectPointAtOffset_Locals *)XBOX_PTR(frame);
 	local->at_4C = own_frame;
-	local->at_50 = keep_in_level;
-	local->at_54[0] = entity;
-	local->at_54[1] = offset;
-	local->at_54[2] = point_out;
-	entity_2 = local->at_54[0];
+	local->bounds_inset_a = keep_in_level;
+	local->bounds_inset_b = entity;
+	local->at_58[0] = offset;
+	local->at_58[1] = point_out;
+	entity_2 = local->bounds_inset_b;
 	position_y = Entity_position(entity_2)[1];
 	position_z = Entity_position(entity_2)[2];
 	local->at_18 = Entity_position(entity_2)[0];
-	in_level = local->at_50;
+	in_level = local->bounds_inset_a;
 	local->position_y = position_y;
 	local->position_z = position_z;
 	if (in_level == 0u)
@@ -186,8 +194,8 @@ void ObjectPointAtOffset(uint32_t own_frame, uint32_t keep_in_level, uint32_t en
 		{
 			local->at_4C = base_point;
 			base_point_2 = local->at_4C;
-			vector3 = local->at_54[1];
-			vector3_2 = local->at_54[2];
+			vector3 = local->at_58[0];
+			vector3_2 = local->at_58[1];
 			y = x87_round(FLOAT_AT(base_point_2 + 4u) + (double)Vector3_y(vector3));
 			t1 = x87_round(FLOAT_AT(base_point_2 + 8u) + (double)Vector3_z(vector3));
 			Vector3_x(vector3_2) = (float)x87_round(FLOAT_AT(base_point_2) + (double)Vector3_x(vector3));
@@ -196,7 +204,7 @@ void ObjectPointAtOffset(uint32_t own_frame, uint32_t keep_in_level, uint32_t en
 			g_esp = g_esp + 0x60u;
 			return;
 		}
-		vcTransformPoint(local->at_54[2], entity_2 + 0x30u, local->at_54[1], base_point);
+		vcTransformPoint(local->at_58[1], entity_2 + 0x30u, local->at_58[0], base_point);
 		g_esp = g_esp + 0x60u;
 		return;
 	}
@@ -205,77 +213,77 @@ void ObjectPointAtOffset(uint32_t own_frame, uint32_t keep_in_level, uint32_t en
 	bounds_max = frame + 0x3Cu;
 	bounds_min = frame + 0x30u;
 	size = frame;
-	f1 = x87_round(FLOAT_AT(bounds_max + 4u) - FLOAT_AT(bounds_min + 4u));
-	t2 = x87_round(FLOAT_AT(bounds_max + 8u) - FLOAT_AT(bounds_min + 8u));
-	MEMF(size) = (float)x87_round(FLOAT_AT(bounds_max) - FLOAT_AT(bounds_min));
-	MEMF(size + 4u) = (float)f1;
-	MEMF(size + 8u) = (float)t2;
+	f1 = x87_round((double)local->bounds_out_max_y - (double)local->bounds_out_min_y);
+	t2 = x87_round((double)local->bounds_out_max_z - (double)local->bounds_out_min_z);
+	local->at_0[0].f = (float)x87_round((double)local->bounds_max - (double)local->bounds_out_min_x);
+	local->at_0[1].f = (float)f1;
+	local->at_0[2].f = (float)t2;
 	size_2 = frame;
 	half_size = frame;
-	f1 = x87_round(FLOAT_AT(size_2 + 4u) * x87_float(0x3F000000u));
-	t3 = x87_round(FLOAT_AT(size_2 + 8u) * x87_float(0x3F000000u));
-	MEMF(half_size) = (float)x87_round(FLOAT_AT(size_2) * x87_float(0x3F000000u));
-	MEMF(half_size + 4u) = (float)f1;
-	MEMF(half_size + 8u) = (float)t3;
+	f1 = x87_round(x87_float(local->at_0[1].u) * x87_float(0x3F000000u));
+	t3 = x87_round(x87_float(local->at_0[2].u) * x87_float(0x3F000000u));
+	local->at_0[0].f = (float)x87_round(x87_float(local->at_0[0].u) * x87_float(0x3F000000u));
+	local->at_0[1].f = (float)f1;
+	local->at_0[2].f = (float)t3;
 	bounds_min_2 = frame + 0x30u;
 	half_size_2 = frame;
 	bounds_centre = frame + 0x24u;
-	f1 = x87_round(FLOAT_AT(bounds_min_2 + 4u) + FLOAT_AT(half_size_2 + 4u));
-	t4 = x87_round(FLOAT_AT(bounds_min_2 + 8u) + FLOAT_AT(half_size_2 + 8u));
-	MEMF(bounds_centre) = (float)x87_round(FLOAT_AT(bounds_min_2) + FLOAT_AT(half_size_2));
-	MEMF(bounds_centre + 4u) = (float)f1;
-	MEMF(bounds_centre + 8u) = (float)t4;
-	f0 = x87_round(x87_float(local->at_50) + x87_float(local->at_54[0]));
+	f1 = x87_round((double)local->bounds_out_min_y + x87_float(local->at_0[1].u));
+	t4 = x87_round((double)local->bounds_out_min_z + x87_float(local->at_0[2].u));
+	local->bounds_centre[0] = (float)x87_round((double)local->bounds_out_min_x + x87_float(local->at_0[0].u));
+	local->bounds_centre[1] = (float)f1;
+	local->bounds_centre[2] = (float)t4;
+	f0 = x87_round(x87_float(local->bounds_inset_a) + x87_float(local->bounds_inset_b));
 	local->at_0[0].f = (float)x87_round(x87_float(local->at_0[0].u) - f0);
 	local->at_0[1].f = (float)x87_round(x87_float(local->at_0[1].u) - f0);
 	local->at_0[2].f = (float)x87_round(x87_float(local->at_0[2].u) - f0);
 	position_2 = frame + 0x18u;
 	bounds_centre_2 = frame + 0x24u;
 	from_centre = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(position_2 + 4u) - FLOAT_AT(bounds_centre_2 + 4u));
-	t5 = x87_round(FLOAT_AT(position_2 + 8u) - FLOAT_AT(bounds_centre_2 + 8u));
-	MEMF(from_centre) = (float)x87_round(FLOAT_AT(position_2) - FLOAT_AT(bounds_centre_2));
-	MEMF(from_centre + 4u) = (float)f1;
-	MEMF(from_centre + 8u) = (float)t5;
+	f1 = x87_round((double)local->position_y - (double)local->bounds_centre[1]);
+	t5 = x87_round((double)local->position_z - (double)local->bounds_centre[2]);
+	local->from_centre.f = (float)x87_round((double)local->at_18 - (double)local->bounds_centre[0]);
+	local->at_10[0].f = (float)f1;
+	local->at_10[1].f = (float)t5;
 	f0 = -x87_float(local->at_0[0].u);
-	if (!(x87_float(local->at_C[0].u) < f0))
+	if (!(x87_float(local->from_centre.u) < f0))
 	{
-		if (x87_float(local->at_C[0].u) > x87_float(local->at_0[0].u))
-			local->at_C[0].u = local->at_0[0].u;
+		if (x87_float(local->from_centre.u) > x87_float(local->at_0[0].u))
+			local->from_centre.u = local->at_0[0].u;
 	}
 	else
-		local->at_C[0].f = (float)f0;
+		local->from_centre.f = (float)f0;
 	f0 = -x87_float(local->at_0[1].u);
-	if (!(x87_float(local->at_C[1].u) < f0))
+	if (!(x87_float(local->at_10[0].u) < f0))
 	{
-		if (x87_float(local->at_C[1].u) > x87_float(local->at_0[1].u))
-			local->at_C[1].u = local->at_0[1].u;
+		if (x87_float(local->at_10[0].u) > x87_float(local->at_0[1].u))
+			local->at_10[0].u = local->at_0[1].u;
 	}
 	else
-		local->at_C[1].f = (float)f0;
+		local->at_10[0].f = (float)f0;
 	f0 = -x87_float(local->at_0[2].u);
-	if (!(x87_float(local->at_C[2].u) < f0))
+	if (!(x87_float(local->at_10[1].u) < f0))
 	{
-		if (x87_float(local->at_C[2].u) > x87_float(local->at_0[2].u))
-			local->at_C[2].u = local->at_0[2].u;
+		if (x87_float(local->at_10[1].u) > x87_float(local->at_0[2].u))
+			local->at_10[1].u = local->at_0[2].u;
 	}
 	else
-		local->at_C[2].f = (float)f0;
+		local->at_10[1].f = (float)f0;
 	bounds_centre_3 = frame + 0x24u;
 	from_centre_2 = frame + 0xCu;
 	clamped = frame + 0x18u;
-	f1 = x87_round(FLOAT_AT(bounds_centre_3 + 4u) + FLOAT_AT(from_centre_2 + 4u));
-	t6 = x87_round(FLOAT_AT(bounds_centre_3 + 8u) + FLOAT_AT(from_centre_2 + 8u));
-	MEMF(clamped) = (float)x87_round(FLOAT_AT(bounds_centre_3) + FLOAT_AT(from_centre_2));
-	MEMF(clamped + 4u) = (float)f1;
-	MEMF(clamped + 8u) = (float)t6;
+	f1 = x87_round((double)local->bounds_centre[1] + x87_float(local->at_10[0].u));
+	t6 = x87_round((double)local->bounds_centre[2] + x87_float(local->at_10[1].u));
+	local->at_18 = (float)x87_round((double)local->bounds_centre[0] + x87_float(local->from_centre.u));
+	local->position_y = (float)f1;
+	local->position_z = (float)t6;
 	base_point = frame + 0x18u;
 	if (local->at_4C == 0u)
 	{
 		local->at_4C = base_point;
 		base_point_2 = local->at_4C;
-		vector3 = local->at_54[1];
-		vector3_2 = local->at_54[2];
+		vector3 = local->at_58[0];
+		vector3_2 = local->at_58[1];
 		y = x87_round(FLOAT_AT(base_point_2 + 4u) + (double)Vector3_y(vector3));
 		t1 = x87_round(FLOAT_AT(base_point_2 + 8u) + (double)Vector3_z(vector3));
 		Vector3_x(vector3_2) = (float)x87_round(FLOAT_AT(base_point_2) + (double)Vector3_x(vector3));
@@ -284,7 +292,7 @@ void ObjectPointAtOffset(uint32_t own_frame, uint32_t keep_in_level, uint32_t en
 		g_esp = g_esp + 0x60u;
 		return;
 	}
-	vcTransformPoint(local->at_54[2], entity_2 + 0x30u, local->at_54[1], base_point);
+	vcTransformPoint(local->at_58[1], entity_2 + 0x30u, local->at_58[0], base_point);
 	g_esp = g_esp + 0x60u;
 }
 
@@ -387,13 +395,13 @@ void MoveToPointSteeringSetFlags(uint32_t steering_handle, uint32_t flags)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t up;
 	uint32_t up_y;
 	uint32_t up_z;
 	uint32_t at_C;
 	uint32_t right_y;
 	uint32_t right_z;
-	uint32_t at_18;
+	uint32_t forward;
 	uint32_t forward_y;
 	uint32_t forward_z;
 } MoveToPointSteeringSetControls_Locals;
@@ -436,7 +444,7 @@ void MoveToPointSteeringSetControls(uint32_t handle, uint32_t orientation, uint3
 		return;
 	}
 	forward_y = MEM32(orientation_2 + 0x14u);
-	local->at_18 = MEM32(orientation_2 + 8u);
+	local->forward = MEM32(orientation_2 + 8u);
 	forward_z = MEM32(orientation_2 + 0x20u);
 	local->forward_y = forward_y;
 	right_x = MEM32(orientation_2);
@@ -448,29 +456,29 @@ void MoveToPointSteeringSetControls(uint32_t handle, uint32_t orientation, uint3
 	up_x = MEM32(orientation_2 + 4u);
 	local->right_z = right_z;
 	up_y = MEM32(orientation_2 + 0x10u);
-	local->at_0 = up_x;
+	local->up = up_x;
 	up_z = MEM32(orientation_2 + 0x1Cu);
 	local->up_y = up_y;
 	local->up_z = up_z;
 	velocity = entity_2 + 0x14u;
 	forward = frame + 0x18u;
 	velocity_2 = velocity;
-	stack_38 = float_to_bits((float)x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(velocity_2 + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(velocity_2)))));
+	stack_38 = float_to_bits((float)x87_round(x87_round(x87_float(local->forward_z) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round(x87_float(local->forward_y) * FLOAT_AT(velocity_2 + 4u)) + x87_round(x87_float(local->forward) * FLOAT_AT(velocity_2)))));
 	right = frame + 0xCu;
 	velocity_2 = velocity;
-	stack_2C = (float)x87_round(x87_round(FLOAT_AT(right + 8u) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(right + 4u) * FLOAT_AT(velocity_2 + 4u)) + x87_round(FLOAT_AT(right) * FLOAT_AT(velocity_2))));
+	stack_2C = (float)x87_round(x87_round(x87_float(local->right_z) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round(x87_float(local->right_y) * FLOAT_AT(velocity_2 + 4u)) + x87_round(x87_float(local->at_C) * FLOAT_AT(velocity_2))));
 	up = frame;
 	velocity_2 = velocity;
-	stack = (float)x87_round(x87_round(FLOAT_AT(up + 8u) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(up + 4u) * FLOAT_AT(velocity_2 + 4u)) + x87_round(FLOAT_AT(up) * FLOAT_AT(velocity_2))));
+	stack = (float)x87_round(x87_round(x87_float(local->up_z) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round(x87_float(local->up_y) * FLOAT_AT(velocity_2 + 4u)) + x87_round(x87_float(local->up) * FLOAT_AT(velocity_2))));
 	forward_2 = frame + 0x18u;
 	force_3 = force_2;
-	stack_30 = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(forward_2 + 8u) * FLOAT_AT(force_3 + 8u)) + x87_round(x87_round(FLOAT_AT(forward_2 + 4u) * FLOAT_AT(force_3 + 4u)) + x87_round(FLOAT_AT(forward_2) * FLOAT_AT(force_3)))) + x87_float(stack_38));
+	stack_30 = (float)x87_round((float)x87_round(x87_round(x87_float(local->forward_z) * FLOAT_AT(force_3 + 8u)) + x87_round(x87_round(x87_float(local->forward_y) * FLOAT_AT(force_3 + 4u)) + x87_round(x87_float(local->forward) * FLOAT_AT(force_3)))) + x87_float(stack_38));
 	right_2 = frame + 0xCu;
 	force_4 = force_2;
-	stack_38 = float_to_bits((float)x87_round((double)(float)x87_round(x87_round(FLOAT_AT(right_2 + 8u) * FLOAT_AT(force_4 + 8u)) + x87_round(x87_round(FLOAT_AT(right_2 + 4u) * FLOAT_AT(force_4 + 4u)) + x87_round(FLOAT_AT(right_2) * FLOAT_AT(force_4)))) + stack_2C));
+	stack_38 = float_to_bits((float)x87_round((double)(float)x87_round(x87_round(x87_float(local->right_z) * FLOAT_AT(force_4 + 8u)) + x87_round(x87_round(x87_float(local->right_y) * FLOAT_AT(force_4 + 4u)) + x87_round(x87_float(local->at_C) * FLOAT_AT(force_4)))) + stack_2C));
 	up_2 = frame;
 	force_5 = force_2;
-	stack_34 = float_to_bits((float)x87_round(x87_round(FLOAT_AT(up_2 + 8u) * FLOAT_AT(force_5 + 8u)) + x87_round(x87_round(FLOAT_AT(up_2 + 4u) * FLOAT_AT(force_5 + 4u)) + x87_round(FLOAT_AT(up_2) * FLOAT_AT(force_5)))));
+	stack_34 = float_to_bits((float)x87_round(x87_round(x87_float(local->up_z) * FLOAT_AT(force_5 + 8u)) + x87_round(x87_round(x87_float(local->up_y) * FLOAT_AT(force_5 + 4u)) + x87_round(x87_float(local->up) * FLOAT_AT(force_5)))));
 	spec = Entity_spec(entity_2);
 	stack_34 = float_to_bits((float)x87_round(x87_float(stack_34) + stack));
 	if (!(stack_30 >= 0.0f))
@@ -527,8 +535,9 @@ void MoveToPointSteeringSetControls(uint32_t handle, uint32_t orientation, uint3
 
 typedef volatile struct
 {
-	uint8_t gap_0[4];
-	uint32_t at_4;
+	float to_destination_x;
+	union { uint32_t u; float f; } to_destination_y;
+	float to_destination_z;
 } MoveToPointSteeringCheckArrived_Locals;
 
 /* Whether a MoveToPointSteering has arrived, reporting it once (SteeringFinish): within its arrival
@@ -553,11 +562,11 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 	to_destination = frame;
 	f1 = x87_round(FLOAT_AT(destination + 4u) - FLOAT_AT(position_3 + 4u));
 	t1 = x87_round(FLOAT_AT(destination + 8u) - FLOAT_AT(position_3 + 8u));
-	MEMF(to_destination) = (float)x87_round(FLOAT_AT(destination) - FLOAT_AT(position_3));
-	MEMF(to_destination + 4u) = (float)f1;
-	MEMF(to_destination + 8u) = (float)t1;
+	local->to_destination_x = (float)x87_round(FLOAT_AT(destination) - FLOAT_AT(position_3));
+	local->to_destination_y.f = (float)f1;
+	local->to_destination_z = (float)t1;
 	if (MEM32(EntitySpec_walks(Entity_spec(entity))) != 0u)
-		local->at_4 = 0u;
+		local->to_destination_y.u = 0u;
 	VectorNormalize(frame, &ignored, &length);
 	stack = (float)length;
 	flags = (uint8_t)MoveToPointSteering_flags(steering);
@@ -639,9 +648,13 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t position_x;
+	uint32_t position_y;
+	uint32_t position_z;
 	uint8_t gap_C[12];
-	float at_18[3];
+	float forward_x;
+	float forward_y;
+	float forward_z;
 } MoveToPointSteeringUpdate_Locals;
 
 /* The MoveToPointSteering's update: until it has arrived, sets the entity's controls from its forces,
@@ -673,9 +686,9 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 	}
 	else
 		entity = GameObjectLastObject;
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
+	local->position_x = 0u;
+	local->position_y = 0u;
+	local->position_z = 0u;
 	if (entity == 0u)
 	{
 		g_esp = g_esp + 0x30u;
@@ -755,10 +768,10 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 	Entity_control_boost(entity) = 0.0f;
 	if ((MEM8(MoveToPointSteering_flags_VA(move_to_point_steering)) & 0x40u) != 0u && (double)Entity_control_forward(entity) > 0.0f)
 	{
-		local->at_18[0] = Entity_orientation(entity)[2];
-		local->at_18[1] = Entity_orientation(entity)[5];
+		local->forward_x = Entity_orientation(entity)[2];
+		local->forward_y = Entity_orientation(entity)[5];
 		destination_2 = move_to_point_steering + 0x7Cu;
-		local->at_18[2] = Entity_orientation(entity)[8];
+		local->forward_z = Entity_orientation(entity)[8];
 		destination = destination_2;
 		position = entity + 8u;
 		to_destination = frame + 0x24u;
@@ -1558,11 +1571,7 @@ void StrafeAttackSteering_Register(uint32_t family)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t redirect;
-	uint32_t target_handle;    /* the handle of an Entity */
-	uint32_t turn_input;
-	uint32_t kind;
+	uint32_t start_data[5];
 } StrafeAttackSteeringCreateOrUpdate_Locals;
 
 /* Starts or restarts a StrafeAttackSteering on an entity (target, turn_input, kind): restarts the move
@@ -1587,17 +1596,17 @@ uint32_t StrafeAttackSteeringCreateOrUpdate(uint32_t steering_handle, uint32_t e
 		g_esp = g_esp + 0x14u;
 		return entity;
 	}
-	local->at_0 = 0u;
-	local->redirect = 0u;
-	local->target_handle = 0u;
-	local->turn_input = 0u;
-	local->at_0 = entity_handle_2;
+	local->start_data[0] = 0u;
+	local->start_data[1] = 0u;
+	local->start_data[2] = 0u;
+	local->start_data[3] = 0u;
+	local->start_data[0] = entity_handle_2;
 	strafe_attack_steering_handle = steering_handle_2;
-	local->turn_input = turn_input;
-	local->kind = 0u;
-	local->redirect = redirect;
-	local->target_handle = target_handle;
-	local->kind = kind;
+	local->start_data[3] = turn_input;
+	local->start_data[4] = 0u;
+	local->start_data[1] = redirect;
+	local->start_data[2] = target_handle;
+	local->start_data[4] = kind;
 	if ((strafe_attack_steering_handle & 0x3F800u) != 0x2800u)
 	{
 		GameObjectDestroy(strafe_attack_steering_handle, &ignored_3, &ignored, &ignored_2);
@@ -1937,8 +1946,11 @@ typedef volatile struct
 	float at_C;
 	float right_y;
 	float right_z;
-	uint32_t at_18;
-	uint32_t at_1C[4];
+	uint32_t ray_length;
+	uint32_t hit_ignore_a;
+	uint32_t hit_ignore_b;
+	uint32_t hit_layers;
+	uint32_t hit_object;
 	uint32_t blocked_sides;
 	uint32_t blocked_sides_2;
 	uint32_t blocked_sides_3;
@@ -1981,12 +1993,12 @@ uint32_t LookAroundSteeringCheckSides(uint32_t entity, uint32_t distance)
 	local->position_z = position_z;
 	local->right_y = right_y;
 	position_y = Entity_position(entity_2)[1];
-	local->at_18 = distance;
+	local->ray_length = distance;
 	local->position_y = position_y;
 	model = Entity_model(entity_2);
 	ebx = 0x9BF0u;
-	local->at_1C[1] = edi;
-	local->at_1C[3] = edi;
+	local->hit_ignore_b = edi;
+	local->hit_object = edi;
 	local->blocked_sides = blocked_sides;
 	local->blocked_sides_2 = blocked_sides;
 	local->blocked_sides_3 = blocked_sides;
@@ -1994,14 +2006,14 @@ uint32_t LookAroundSteeringCheckSides(uint32_t entity, uint32_t distance)
 	local->blocked_sides_5 = blocked_sides;
 	local->blocked_sides_6 = blocked_sides;
 	local->blocked_sides_7 = blocked_sides;
-	local->at_1C[0] = model;
-	local->at_1C[2] = 0x9BF0u;
+	local->hit_ignore_a = model;
+	local->hit_layers = 0x9BF0u;
 	SceneHitTreeRaycast(frame, 1u, frame + 0x1Cu, &hit, &ignored);
 	if (hit != 0u)
 		blocked_sides = 2u;
 	model = Entity_model(entity_2);
-	local->at_1C[1] = edi;
-	local->at_1C[3] = edi;
+	local->hit_ignore_b = edi;
+	local->hit_object = edi;
 	local->blocked_sides = 0u;
 	local->blocked_sides_2 = 0u;
 	local->blocked_sides_3 = 0u;
@@ -2009,16 +2021,16 @@ uint32_t LookAroundSteeringCheckSides(uint32_t entity, uint32_t distance)
 	local->blocked_sides_5 = 0u;
 	local->blocked_sides_6 = 0u;
 	local->blocked_sides_7 = 0u;
-	local->at_1C[0] = model;
-	local->at_1C[2] = ebx;
+	local->hit_ignore_a = model;
+	local->hit_layers = ebx;
 	direction_in = frame + 0xCu;
 	direction_out = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(direction_in + 4u) * x87_float(0xBF800000u));
-	t1 = x87_round(FLOAT_AT(direction_in + 8u) * x87_float(0xBF800000u));
-	MEMF(direction_out) = (float)x87_round(FLOAT_AT(direction_in) * x87_float(0xBF800000u));
-	MEMF(direction_out + 4u) = (float)f1;
-	MEMF(direction_out + 8u) = (float)t1;
-	local->at_18 = distance_2;
+	f1 = x87_round((double)local->right_y * x87_float(0xBF800000u));
+	t1 = x87_round((double)local->right_z * x87_float(0xBF800000u));
+	local->at_C = (float)x87_round((double)local->at_C * x87_float(0xBF800000u));
+	local->right_y = (float)f1;
+	local->right_z = (float)t1;
+	local->ray_length = distance_2;
 	SceneHitTreeRaycast(frame, 1u, frame + 0x1Cu, &hit, &ignored);
 	if (hit == 0u)
 	{
@@ -2403,15 +2415,15 @@ uint32_t TurnToTargetSteeringSetAimTarget(uint32_t steering_handle, uint32_t tar
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4[4];
-	union { uint32_t u; float f; } at_14[3];
-	float at_20[3];
+	uint32_t pitch;
+	uint32_t pitch_2;
+	uint32_t at_8[3];
+	union { uint32_t u; float f; } matrix;
+	union { uint32_t u; float f; } at_18[2];
+	float direction[3];
 	uint8_t gap_2C[4];
-	uint32_t at_30;
-	uint32_t at_34;
-	uint32_t time;
-	uint32_t at_3C[2];
+	uint32_t heading;
+	uint32_t heading_2[4];
 } TurnToTargetSteeringUpdate_Locals;
 
 /* The update of a TurnToTargetSteering with no timeout: works out the direction to face (flags) and
@@ -2429,13 +2441,13 @@ uint32_t TurnToTargetSteeringUpdate(uint32_t entry, uint32_t object, uint32_t ti
 	g_esp = g_esp - 0x44u;
 	frame = g_esp;
 	local = (TurnToTargetSteeringUpdate_Locals *)XBOX_PTR(frame);
-	local->at_30 = entry;
-	local->at_34 = object;
-	local->time = time;
-	local->at_3C[0] = arg3;
-	local->at_3C[1] = arg4;
-	steering_handle = MEM32(local->at_30);
-	turn_to_target_steering = local->at_34;
+	local->heading = entry;
+	local->heading_2[0] = object;
+	local->heading_2[1] = time;
+	local->heading_2[2] = arg3;
+	local->heading_2[3] = arg4;
+	steering_handle = MEM32(local->heading);
+	turn_to_target_steering = local->heading_2[0];
 	result = Steering_entity_handle(turn_to_target_steering);
 	if (result != GameObjectLastHandle)
 	{
@@ -2444,9 +2456,9 @@ uint32_t TurnToTargetSteeringUpdate(uint32_t entry, uint32_t object, uint32_t ti
 	}
 	else
 		entity_2 = GameObjectLastObject;
-	local->at_14[0].u = 0u;
-	local->at_14[1].u = 0u;
-	local->at_14[2].u = 0u;
+	local->matrix.u = 0u;
+	local->at_18[0].u = 0u;
+	local->at_18[1].u = 0u;
 	if (entity_2 == 0u)
 	{
 		g_esp = g_esp + 0x44u;
@@ -2470,9 +2482,9 @@ uint32_t TurnToTargetSteeringUpdate(uint32_t entry, uint32_t object, uint32_t ti
 				{
 					direction_y = TurnToTargetSteering_direction(turn_to_target_steering)[1];
 					direction_z = TurnToTargetSteering_direction(turn_to_target_steering)[2];
-					local->at_14[0].f = TurnToTargetSteering_direction(turn_to_target_steering)[0];
-					local->at_14[1].f = direction_y;
-					local->at_14[2].f = direction_z;
+					local->matrix.f = TurnToTargetSteering_direction(turn_to_target_steering)[0];
+					local->at_18[0].f = direction_y;
+					local->at_18[1].f = direction_z;
 				}
 			}
 			else
@@ -2491,9 +2503,9 @@ uint32_t TurnToTargetSteeringUpdate(uint32_t entry, uint32_t object, uint32_t ti
 				}
 				else
 				{
-					local->at_14[0].u = MEM32(target_object + 0x38u);
-					local->at_14[1].u = MEM32(target_object + 0x44u);
-					local->at_14[2].u = MEM32(target_object + 0x50u);
+					local->matrix.u = MEM32(target_object + 0x38u);
+					local->at_18[0].u = MEM32(target_object + 0x44u);
+					local->at_18[1].u = MEM32(target_object + 0x50u);
 				}
 			}
 		}
@@ -2502,26 +2514,26 @@ uint32_t TurnToTargetSteeringUpdate(uint32_t entry, uint32_t object, uint32_t ti
 	}
 	else
 	{
-		local->at_14[0].f = Entity_wanted_direction(entity_2)[0];
-		local->at_14[1].f = Entity_wanted_direction(entity_2)[1];
-		local->at_14[2].f = Entity_wanted_direction(entity_2)[2];
+		local->matrix.f = Entity_wanted_direction(entity_2)[0];
+		local->at_18[0].f = Entity_wanted_direction(entity_2)[1];
+		local->at_18[1].f = Entity_wanted_direction(entity_2)[2];
 	}
 	if ((MEM8(TurnToTargetSteering_flags_VA(turn_to_target_steering)) & 8u) != 0u)
 	{
-		local->at_4[1] = 0xBF800000u;
-		local->at_4[3] = frame + 0x14u;
-		local->at_4[2] = frame + 0x14u;
-		aim_in = local->at_4[3];
-		aim_out = local->at_4[2];
-		f1 = x87_round(FLOAT_AT(aim_in + 4u) * x87_float(local->at_4[1]));
-		t1 = x87_round(FLOAT_AT(aim_in + 8u) * x87_float(local->at_4[1]));
-		MEMF(aim_out) = (float)x87_round(FLOAT_AT(aim_in) * x87_float(local->at_4[1]));
+		local->at_8[0] = 0xBF800000u;
+		local->at_8[2] = frame + 0x14u;
+		local->at_8[1] = frame + 0x14u;
+		aim_in = local->at_8[2];
+		aim_out = local->at_8[1];
+		f1 = x87_round(FLOAT_AT(aim_in + 4u) * x87_float(local->at_8[0]));
+		t1 = x87_round(FLOAT_AT(aim_in + 8u) * x87_float(local->at_8[0]));
+		MEMF(aim_out) = (float)x87_round(FLOAT_AT(aim_in) * x87_float(local->at_8[0]));
 		MEMF(aim_out + 4u) = (float)f1;
 		MEMF(aim_out + 8u) = (float)t1;
 	}
 	VectorNormalize(frame + 0x14u, &ignored_3, &ignored64);
 	ObjectHandleGetForward(Steering_entity_handle(turn_to_target_steering), frame + 0x20u);
-	if (fabs(x87_round((double)local->at_20[0] - x87_float(local->at_14[0].u))) > 0.03f || fabs(x87_round((double)local->at_20[1] - x87_float(local->at_14[1].u))) > 0.03f || fabs(x87_round((double)local->at_20[2] - x87_float(local->at_14[2].u))) > 0.03f)
+	if (fabs(x87_round((double)local->direction[0] - x87_float(local->matrix.u))) > 0.03f || fabs(x87_round((double)local->direction[1] - x87_float(local->at_18[0].u))) > 0.03f || fabs(x87_round((double)local->direction[2] - x87_float(local->at_18[1].u))) > 0.03f)
 		off_aim = 1u;
 	else
 		off_aim = 0u;
@@ -2552,7 +2564,7 @@ uint32_t TurnToTargetSteeringUpdate(uint32_t entry, uint32_t object, uint32_t ti
 	MatrixGetPitchHeading(frame + 0x14u, frame + 0x30u, frame);
 	if (MEM32(EntitySpec_walks(Entity_spec(entity_2))) != 0u || (Steering_entity_handle(turn_to_target_steering) & 0x3F800u) == 0x10000u)
 	{
-		result = EntityComputeYawTurn(entity_2, local->at_34, local->at_30);
+		result = EntityComputeYawTurn(entity_2, local->heading_2[0], local->heading);
 		aligned = result;
 		if (aligned == 0u)
 		{
@@ -2567,9 +2579,9 @@ uint32_t TurnToTargetSteeringUpdate(uint32_t entry, uint32_t object, uint32_t ti
 		g_esp = g_esp + 0x44u;
 		return finished;
 	}
-	on_yaw = EntityComputeYawTurn(entity_2, local->at_34, local->at_30);
+	on_yaw = EntityComputeYawTurn(entity_2, local->heading_2[0], local->heading);
 	on_yaw_2 = on_yaw;
-	result = EntityComputePitchTurn(entity_2, local->at_4[0], local->at_0);
+	result = EntityComputePitchTurn(entity_2, local->pitch_2, local->pitch);
 	if (on_yaw_2 == 0u || result == 0u)
 	{
 		MEM32(turn_to_target_steering + 0x10u) = 0u;
@@ -2693,17 +2705,27 @@ uint32_t FollowAtOffsetSteeringReplace(uint32_t steering_handle, uint32_t data)
 	return object_handle;
 }
 
+typedef volatile struct
+{
+	float vector3_x;
+	float vector3_y;
+	float vector3_z;
+	float at_C[3];
+} FollowAtOffsetSteeringUpdate_Locals;
+
 /* The FollowAtOffsetSteering's update, installed by FollowAtOffsetSteeringInit: destroys the steering
    when the object it follows or the one it moves is gone; otherwise puts the moved object at the offset
    from the followed one and, with flag 0x10, gives it a velocity toward that point. */
 uint32_t FollowAtOffsetSteeringUpdate(uint32_t entry, uint32_t steering)
 {
+	FollowAtOffsetSteeringUpdate_Locals *local = NULL;
 	uint32_t entity = 0, entity_2 = 0, entity_handle = 0, follow_at_offset_steering = 0, frame = 0, goal_point = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, other = 0, other_object = 0, pass_direction = 0, position = 0, result = 0, steering_handle = 0, to_goal = 0, to_goal_2 = 0;
 	float stack = 0;
 	double arrival_radius = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (FollowAtOffsetSteeringUpdate_Locals *)XBOX_PTR(frame);
 	steering_handle = MEM32(entry);
 	follow_at_offset_steering = steering;
 	entity_handle = Steering_entity_handle(follow_at_offset_steering);
@@ -2736,21 +2758,21 @@ uint32_t FollowAtOffsetSteeringUpdate(uint32_t entry, uint32_t steering)
 	goal_point = frame + 0xCu;
 	position = entity_2 + 8u;
 	to_goal = frame;
-	f1 = x87_round(FLOAT_AT(goal_point + 4u) - FLOAT_AT(position + 4u));
-	t1 = x87_round(FLOAT_AT(goal_point + 8u) - FLOAT_AT(position + 8u));
-	MEMF(to_goal) = (float)x87_round(FLOAT_AT(goal_point) - FLOAT_AT(position));
-	MEMF(to_goal + 4u) = (float)f1;
-	MEMF(to_goal + 8u) = (float)t1;
+	f1 = x87_round((double)local->at_C[1] - FLOAT_AT(position + 4u));
+	t1 = x87_round((double)local->at_C[2] - FLOAT_AT(position + 8u));
+	local->vector3_x = (float)x87_round((double)local->at_C[0] - FLOAT_AT(position));
+	local->vector3_y = (float)f1;
+	local->vector3_z = (float)t1;
 	VectorNormalize(frame, &ignored_3, &ignored64);
 	arrival_radius = MoveToPointSteeringGetArrivalRadius(FollowAtOffsetSteering_move(follow_at_offset_steering));
 	stack = (float)x87_round(arrival_radius * 1e+01);
 	to_goal_2 = frame;
 	pass_direction = frame;
-	f1 = x87_round(FLOAT_AT(to_goal_2 + 4u) * stack);
-	t2 = x87_round(FLOAT_AT(to_goal_2 + 8u) * stack);
-	MEMF(pass_direction) = (float)x87_round(FLOAT_AT(to_goal_2) * stack);
-	MEMF(pass_direction + 4u) = (float)f1;
-	MEMF(pass_direction + 8u) = (float)t2;
+	f1 = x87_round((double)local->vector3_y * stack);
+	t2 = x87_round((double)local->vector3_z * stack);
+	local->vector3_x = (float)x87_round((double)local->vector3_x * stack);
+	local->vector3_y = (float)f1;
+	local->vector3_z = (float)t2;
 	result = MoveToPointSteeringSetPassDirection(FollowAtOffsetSteering_move(follow_at_offset_steering), frame);
 	g_esp = g_esp + 0x18u;
 	return result;
@@ -2758,9 +2780,14 @@ uint32_t FollowAtOffsetSteeringUpdate(uint32_t entry, uint32_t steering)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C[3];
-	uint32_t at_18[2];
+	uint32_t vector3_x;
+	uint32_t vector3_y;
+	uint32_t vector3_z;
+	uint32_t point_out_x;
+	uint32_t point_out_y;
+	uint32_t point_out_z;
+	uint32_t move_to_point_steering_start_entity_handle;
+	uint32_t move_to_point_steering_start_redirect;
 	uint32_t seek_weight;
 	uint32_t avoidance_weight;
 	uint32_t at_28[2];
@@ -2808,9 +2835,9 @@ void FollowAtOffsetSteeringInit(uint32_t data, uint32_t entry, uint32_t steering
 		GameObjectFromHandle(other, &entity, &ignored, &ignored_2);
 	else
 		entity = GameObjectLastObject;
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
+	local->vector3_x = 0u;
+	local->vector3_y = 0u;
+	local->vector3_z = 0u;
 	if (entity_2 == 0u || entity == 0u)
 	{
 		steering_handle_3 = steering_handle;
@@ -2852,20 +2879,20 @@ void FollowAtOffsetSteeringInit(uint32_t data, uint32_t entry, uint32_t steering
 	}
 	flags_2 = FollowAtOffsetSteering_flags(follow_at_offset_steering);
 	x86_rep_stos32(frame + 0x18u, 0u, 0x11u);
-	local->at_18[0] = Steering_entity_handle(data);
-	goal_x = local->at_C[0];
+	local->move_to_point_steering_start_entity_handle = Steering_entity_handle(data);
+	goal_x = local->point_out_x;
 	local->flags = flags_2;
-	goal_z = local->at_C[2];
+	goal_z = local->point_out_z;
 	local->goal_x = goal_x;
-	velocity_x = local->at_0[0];
-	local->at_18[1] = steering_handle_4;
-	goal_y = local->at_C[1];
+	velocity_x = local->vector3_x;
+	local->move_to_point_steering_start_redirect = steering_handle_4;
+	goal_y = local->point_out_y;
 	local->goal_z = goal_z;
-	velocity_z = local->at_0[2];
+	velocity_z = local->vector3_z;
 	local->velocity_x = velocity_x;
 	forward_limit = MEM32(data + 0x30u);
 	local->goal_y = goal_y;
-	velocity_y = local->at_0[1];
+	velocity_y = local->vector3_y;
 	local->velocity_z = velocity_z;
 	average_decay = MEM32(data + 0x38u);
 	local->forward_limit = forward_limit;
@@ -2974,10 +3001,7 @@ void MaintainDistSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t redirect;
-	uint32_t turn_speed;
-	uint32_t target_handle;    /* the handle of an Entity */
+	uint32_t start_data[4];
 } MaintainDistSteeringSet_Locals;
 
 /* Starts or restarts a MaintainDistSteering on an entity, which backs it away from the other object:
@@ -3003,15 +3027,15 @@ uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handl
 		g_esp = g_esp + 0x10u;
 		return entity;
 	}
-	local->at_0 = 0u;
-	local->redirect = 0u;
-	local->at_0 = entity_handle_2;
+	local->start_data[0] = 0u;
+	local->start_data[1] = 0u;
+	local->start_data[0] = entity_handle_2;
 	maintain_dist_steering_handle = steering_handle_2;
-	local->turn_speed = 0u;
-	local->redirect = redirect;
-	local->target_handle = 0u;
-	local->turn_speed = turn_speed;
-	local->target_handle = target_handle;
+	local->start_data[2] = 0u;
+	local->start_data[1] = redirect;
+	local->start_data[3] = 0u;
+	local->start_data[2] = turn_speed;
+	local->start_data[3] = target_handle;
 	if ((maintain_dist_steering_handle & 0x3F800u) != 0x4800u)
 	{
 		GameObjectDestroy(maintain_dist_steering_handle, &ignored_3, &ignored, &ignored_2);
@@ -3060,9 +3084,10 @@ uint32_t MaintainDistSteeringCheckArrived(uint32_t entity, uint32_t steering_han
 
 typedef volatile struct
 {
-	float at_0[3];
-	uint8_t gap_C[4];
-	uint32_t at_10;
+	float forward[3];
+	float to_point_x;
+	union { uint32_t u; float f; } to_point_y;
+	float to_point_z;
 } MaintainDistSteeringUpdate_Locals;
 
 /* The MaintainDistSteering's update: keeps the entity facing the other object (SteeringFaceTarget) and
@@ -3097,10 +3122,10 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 	to_point = frame + 0xCu;
 	f1 = x87_round(FLOAT_AT(point + 4u) - FLOAT_AT(position + 4u));
 	t1 = x87_round(FLOAT_AT(point + 8u) - FLOAT_AT(position + 8u));
-	MEMF(to_point) = (float)x87_round(FLOAT_AT(point) - FLOAT_AT(position));
-	MEMF(to_point + 4u) = (float)f1;
-	MEMF(to_point + 8u) = (float)t1;
-	local->at_10 = 0u;
+	local->to_point_x = (float)x87_round(FLOAT_AT(point) - FLOAT_AT(position));
+	local->to_point_y.f = (float)f1;
+	local->to_point_z = (float)t1;
+	local->to_point_y.u = 0u;
 	VectorNormalize(frame + 0xCu, &ignored_3, &length);
 	stack = (float)length;
 	arrived = MaintainDistSteeringCheckArrived(entity_3, steering_handle, maintain_dist_steering, float_to_bits(stack));
@@ -3109,9 +3134,9 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 		turn_side = MaintainDistSteering_turn_side(maintain_dist_steering);
 		if (turn_side == 0u)
 		{
-			local->at_0[0] = Entity_orientation(entity_3)[2];
-			local->at_0[1] = Entity_orientation(entity_3)[5];
-			local->at_0[2] = Entity_orientation(entity_3)[8];
+			local->forward[0] = Entity_orientation(entity_3)[2];
+			local->forward[1] = Entity_orientation(entity_3)[5];
+			local->forward[2] = Entity_orientation(entity_3)[8];
 			forward = frame;
 			velocity = entity_3 + 0x14u;
 			angular_velocity = (float)x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(velocity))));
@@ -3556,8 +3581,9 @@ uint32_t LandingSteeringReplace(uint32_t steering_handle, uint32_t data)
 
 typedef volatile struct
 {
-	uint8_t gap_0[4];
-	uint32_t at_4;
+	float to_target_x;
+	union { uint32_t u; float f; } to_target_y;
+	float to_target_z;
 } LandingSteeringCheckTargetReached_Locals;
 
 /* Whether a LandingSteering has arrived (on its point and all but stopped): stops the entity, reports it
@@ -3578,12 +3604,12 @@ uint32_t LandingSteeringCheckTargetReached(uint32_t entity, uint32_t object, uin
 	to_target = frame;
 	f1 = x87_round(FLOAT_AT(point + 4u) - FLOAT_AT(position + 4u));
 	t1 = x87_round(FLOAT_AT(point + 8u) - FLOAT_AT(position + 8u));
-	MEMF(to_target) = (float)x87_round(FLOAT_AT(point) - FLOAT_AT(position));
-	MEMF(to_target + 4u) = (float)f1;
-	MEMF(to_target + 8u) = (float)t1;
+	local->to_target_x = (float)x87_round(FLOAT_AT(point) - FLOAT_AT(position));
+	local->to_target_y.f = (float)f1;
+	local->to_target_z = (float)t1;
 	ebp = 0u;
 	if (MEM32(EntitySpec_walks(Entity_spec(entity))) != 0u)
-		local->at_4 = ebp;
+		local->to_target_y.u = ebp;
 	VectorNormalize(frame, &ignored, &length);
 	if (length < 0.05f || LandingSteering_arrive_now(object) != ebp)
 	{
@@ -3616,12 +3642,13 @@ uint32_t LandingSteeringCheckTargetReached(uint32_t entity, uint32_t object, uin
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	float at_4[2];
+	uint32_t wanted_velocity_x;
+	float wanted_velocity_y;
+	float wanted_velocity_z;
 	uint8_t gap_C[12];
 	float at_18[3];
-	float at_24[3];
-	float at_30[3];
+	float up[3];
+	float forward[3];
 } LandingSteeringUpdate_Locals;
 
 /* The LandingSteering's update: until it arrives, eases the entity's velocity toward the point, at speed
@@ -3683,21 +3710,21 @@ uint32_t LandingSteeringUpdate(uint32_t entry, uint32_t object)
 		stack_44 = (float)x87_round(sqrt(x87_round(t3 + x87_round(x87_round(FLOAT_AT(velocity_3 + 4u) * FLOAT_AT(velocity_3 + 4u)) + x87_round(FLOAT_AT(velocity_3) * FLOAT_AT(velocity_3))))));
 		if (stack_200000 < 4e+01 || fabs(x87_round(stack_44 - x87_round(FLOAT_AT(EntitySpec_speed_vertical(Entity_spec(entity))) * (double)LandingSteering_speed(landing_steering)))) < 0.02f)
 		{
-			MEM32(velocity) = local->at_0;
-			Entity_velocity(entity)[1] = local->at_4[0];
-			Entity_velocity(entity)[2] = local->at_4[1];
+			MEM32(velocity) = local->wanted_velocity_x;
+			Entity_velocity(entity)[1] = local->wanted_velocity_y;
+			Entity_velocity(entity)[2] = local->wanted_velocity_z;
 		}
 		else
 			VectorLerp(velocity, velocity, frame, 0x3D99999Au);
 		local->at_18[0] = Entity_orientation(entity)[0];
 		local->at_18[1] = Entity_orientation(entity)[3];
 		local->at_18[2] = Entity_orientation(entity)[6];
-		local->at_24[0] = Entity_orientation(entity)[1];
-		local->at_24[1] = Entity_orientation(entity)[4];
-		local->at_24[2] = Entity_orientation(entity)[7];
-		local->at_30[0] = Entity_orientation(entity)[2];
-		local->at_30[1] = Entity_orientation(entity)[5];
-		local->at_30[2] = Entity_orientation(entity)[8];
+		local->up[0] = Entity_orientation(entity)[1];
+		local->up[1] = Entity_orientation(entity)[4];
+		local->up[2] = Entity_orientation(entity)[7];
+		local->forward[0] = Entity_orientation(entity)[2];
+		local->forward[1] = Entity_orientation(entity)[5];
+		local->forward[2] = Entity_orientation(entity)[8];
 		forward = frame + 0x30u;
 		velocity_2 = velocity;
 		t4 = x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(velocity_2 + 8u));
@@ -3817,15 +3844,26 @@ void LandingSteering_Register(uint32_t family)
 	GameObjectFamily_types(family)[16] = LandingSteeringType_VA;
 }
 
+typedef volatile struct
+{
+	float goal_point[3];
+	float to_goal[3];
+	float world_offset_x;
+	float world_offset_y;
+	float world_offset_z;
+} AttachToObjectSteeringUpdate_Locals;
+
 /* Each tick sets the entity's velocity to the one that takes it to the point at its offset from the
    other object in one frame (30.30303 a second), or ends itself with a message when either is gone. */
 uint32_t AttachToObjectSteeringUpdate(uint32_t entry, uint32_t steering)
 {
+	AttachToObjectSteeringUpdate_Locals *local = NULL;
 	uint32_t answered = 0, attach_to_object_steering = 0, entity = 0, entity_2 = 0, entity_handle = 0, frame = 0, goal_point = 0, goal_point_2 = 0, ignored = 0, ignored_2 = 0, object = 0, other = 0, other_object = 0, other_position = 0, position = 0, steering_handle = 0, to_goal = 0, to_goal_2 = 0, velocity = 0, world_offset = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
+	local = (AttachToObjectSteeringUpdate_Locals *)XBOX_PTR(frame);
 	attach_to_object_steering = steering;
 	steering_handle = MEM32(entry);
 	entity_handle = Steering_entity_handle(attach_to_object_steering);
@@ -3854,24 +3892,24 @@ uint32_t AttachToObjectSteeringUpdate(uint32_t entry, uint32_t steering)
 	other_position = other_object + 8u;
 	world_offset = frame + 0x18u;
 	goal_point = frame;
-	f1 = x87_round(FLOAT_AT(other_position + 4u) + FLOAT_AT(world_offset + 4u));
-	t1 = x87_round(FLOAT_AT(other_position + 8u) + FLOAT_AT(world_offset + 8u));
-	MEMF(goal_point) = (float)x87_round(FLOAT_AT(other_position) + FLOAT_AT(world_offset));
-	MEMF(goal_point + 4u) = (float)f1;
-	MEMF(goal_point + 8u) = (float)t1;
+	f1 = x87_round(FLOAT_AT(other_position + 4u) + (double)local->world_offset_y);
+	t1 = x87_round(FLOAT_AT(other_position + 8u) + (double)local->world_offset_z);
+	local->goal_point[0] = (float)x87_round(FLOAT_AT(other_position) + (double)local->world_offset_x);
+	local->goal_point[1] = (float)f1;
+	local->goal_point[2] = (float)t1;
 	goal_point_2 = frame;
 	position = entity_2 + 8u;
 	to_goal = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(goal_point_2 + 4u) - FLOAT_AT(position + 4u));
-	t2 = x87_round(FLOAT_AT(goal_point_2 + 8u) - FLOAT_AT(position + 8u));
-	MEMF(to_goal) = (float)x87_round(FLOAT_AT(goal_point_2) - FLOAT_AT(position));
-	MEMF(to_goal + 4u) = (float)f1;
-	MEMF(to_goal + 8u) = (float)t2;
+	f1 = x87_round((double)local->goal_point[1] - FLOAT_AT(position + 4u));
+	t2 = x87_round((double)local->goal_point[2] - FLOAT_AT(position + 8u));
+	local->to_goal[0] = (float)x87_round((double)local->goal_point[0] - FLOAT_AT(position));
+	local->to_goal[1] = (float)f1;
+	local->to_goal[2] = (float)t2;
 	to_goal_2 = frame + 0xCu;
 	velocity = entity_2 + 0x14u;
-	f1 = x87_round(FLOAT_AT(to_goal_2 + 4u) * x87_float(0x41F26C9Bu));
-	t3 = x87_round(FLOAT_AT(to_goal_2 + 8u) * x87_float(0x41F26C9Bu));
-	MEMF(velocity) = (float)x87_round(FLOAT_AT(to_goal_2) * x87_float(0x41F26C9Bu));
+	f1 = x87_round((double)local->to_goal[1] * x87_float(0x41F26C9Bu));
+	t3 = x87_round((double)local->to_goal[2] * x87_float(0x41F26C9Bu));
+	MEMF(velocity) = (float)x87_round((double)local->to_goal[0] * x87_float(0x41F26C9Bu));
 	MEMF(velocity + 4u) = (float)f1;
 	MEMF(velocity + 8u) = (float)t3;
 	g_esp = g_esp + 0x24u;
@@ -3880,9 +3918,12 @@ uint32_t AttachToObjectSteeringUpdate(uint32_t entry, uint32_t steering)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C;
-	float at_10[2];
+	uint32_t vector3_x;
+	uint32_t vector3_y;
+	uint32_t vector3_z;
+	union { uint32_t u; float f; } vector3_x_2;
+	float vector3_y_2;
+	float vector3_z_2;
 } AttachToObjectSteeringInit_Locals;
 
 /* Puts the entity at the offset from the other object (the offset turned by its matrix, plus its point)
@@ -3915,9 +3956,9 @@ void AttachToObjectSteeringInit(uint32_t data, uint32_t object, uint32_t entry, 
 	}
 	else
 		other_object = GameObjectLastObject;
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
+	local->vector3_x = 0u;
+	local->vector3_y = 0u;
+	local->vector3_z = 0u;
 	if (entity_2 == 0u || other_object == 0u)
 	{
 		steering_handle_3 = steering_handle;
@@ -3937,15 +3978,15 @@ void AttachToObjectSteeringInit(uint32_t data, uint32_t object, uint32_t entry, 
 	world_offset = frame + 0xCu;
 	goal_point = frame + 0xCu;
 	other_object += 8u;
-	f1 = x87_round(FLOAT_AT(other_object + 4u) + FLOAT_AT(world_offset + 4u));
-	t1 = x87_round(FLOAT_AT(other_object + 8u) + FLOAT_AT(world_offset + 8u));
-	MEMF(goal_point) = (float)x87_round(FLOAT_AT(other_object) + FLOAT_AT(world_offset));
-	MEMF(goal_point + 4u) = (float)f1;
-	MEMF(goal_point + 8u) = (float)t1;
+	f1 = x87_round(FLOAT_AT(other_object + 4u) + (double)local->vector3_y_2);
+	t1 = x87_round(FLOAT_AT(other_object + 8u) + (double)local->vector3_z_2);
+	local->vector3_x_2.f = (float)x87_round(FLOAT_AT(other_object) + x87_float(local->vector3_x_2.u));
+	local->vector3_y_2 = (float)f1;
+	local->vector3_z_2 = (float)t1;
 	position = entity_2 + 8u;
-	MEM32(position) = local->at_C;
-	Entity_position(entity_2)[1] = local->at_10[0];
-	Entity_position(entity_2)[2] = local->at_10[1];
+	MEM32(position) = local->vector3_x_2.u;
+	Entity_position(entity_2)[1] = local->vector3_y_2;
+	Entity_position(entity_2)[2] = local->vector3_z_2;
 	if ((MEM8(AttachToObjectSteering_flags_VA(object)) & 0x10u) != 0u)
 	{
 		goal_point_2 = frame + 0xCu;
@@ -4240,8 +4281,9 @@ void StayAtOffsetSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	float at_4[2];
+	uint32_t point_x;
+	float point_y;
+	float point_z;
 } StayAtOffsetSteeringUpdate_Locals;
 
 /* Every 500 ms: ends itself with the other object gone, else takes the point at the offset from it (in
@@ -4309,10 +4351,10 @@ void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steeri
 		if (x87_round((double)stack * stack) < (float)x87_round(x87_round(FLOAT_AT(goal_moved_2 + 8u) * FLOAT_AT(goal_moved_3 + 8u)) + x87_round(x87_round(FLOAT_AT(goal_moved_2 + 4u) * FLOAT_AT(goal_moved_3 + 4u)) + x87_round(FLOAT_AT(goal_moved_2) * FLOAT_AT(goal_moved_3)))))
 		{
 			move = LevelBoundsSteeringSet(StayAtOffsetSteering_move(object), Steering_entity_handle(object), steering_handle_4, frame, 0x3F800000u, 0u);
-			goal_x = local->at_0;
-			goal_y = local->at_4[0];
+			goal_x = local->point_x;
+			goal_y = local->point_y;
 			StayAtOffsetSteering_move(object) = move;
-			goal_z = local->at_4[1];
+			goal_z = local->point_z;
 			MEM32(last_point_2) = goal_x;
 			StayAtOffsetSteering_last_point(object)[1] = goal_y;
 			StayAtOffsetSteering_last_point(object)[2] = goal_z;
@@ -4826,15 +4868,15 @@ void TurnToPointSteeringInit(uint32_t game_object_entry, uint32_t data, uint32_t
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4;
-	uint32_t at_8;
+	uint32_t heading;
+	uint32_t pitch;
+	uint32_t pitch_2;
 	union { uint32_t u; float f; } at_C;
 	uint32_t at_10[2];    /* into Entity, at 0x8 */
 	uint32_t steering_handle;
 	uint8_t gap_1C[16];
 	uint32_t entry;    /* GameObjectEntry * */
-	uint32_t at_30;
+	uint32_t heading_2;
 	uint32_t time;
 	uint32_t at_38[3];
 } TurnToPointSteeringUpdateTurn_Locals;
@@ -4852,12 +4894,12 @@ uint32_t TurnToPointSteeringUpdateTurn(uint32_t entry, uint32_t object, uint32_t
 	frame = g_esp;
 	local = (TurnToPointSteeringUpdateTurn_Locals *)XBOX_PTR(frame);
 	local->entry = entry;
-	local->at_30 = object;
+	local->heading_2 = object;
 	local->time = time;
 	local->at_38[0] = arg3;
 	local->at_38[1] = arg4;
 	local->at_38[2] = arg5;
-	turn_to_point_steering = local->at_30;
+	turn_to_point_steering = local->heading_2;
 	result = Steering_entity_handle(turn_to_point_steering);
 	local->steering_handle = MEM32(local->entry);
 	if (result != GameObjectLastHandle)
@@ -4903,9 +4945,9 @@ uint32_t TurnToPointSteeringUpdateTurn(uint32_t entry, uint32_t object, uint32_t
 	}
 	MatrixGetHeadingPitch(entity_3 + 0x30u, frame, frame + 8u);
 	MatrixGetPitchHeading(frame + 0x1Cu, frame + 0x30u, frame + 4u);
-	on_yaw = EntityComputeYawTurn(entity_3, local->at_0, local->at_30);
+	on_yaw = EntityComputeYawTurn(entity_3, local->heading, local->heading_2);
 	on_yaw_2 = on_yaw;
-	on_pitch = EntityComputePitchTurn(entity_3, local->at_8, local->at_4);
+	on_pitch = EntityComputePitchTurn(entity_3, local->pitch_2, local->pitch);
 	if (on_yaw_2 == 0u || on_pitch == 0u)
 	{
 		Entity_control_forward(entity_3) = (float)x87_round(FLOAT_AT(EntitySpec_speed_minimum(spec)) / FLOAT_AT(EntitySpec_speed_forward(spec)));
@@ -5043,14 +5085,14 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4;
+	uint32_t pitch;
+	uint32_t pitch_2;
 	union { uint32_t u; float f; } at_8;
 	uint32_t at_C[2];    /* into Entity, at 0x8 */
 	uint32_t steering_handle;
 	uint8_t gap_18[16];
-	uint32_t at_28;
-	uint32_t at_2C;
+	uint32_t heading;
+	uint32_t heading_2;
 	uint32_t time;
 	uint32_t at_34[3];
 } TurnToPointSteeringUpdateHold_Locals;
@@ -5067,15 +5109,15 @@ uint32_t TurnToPointSteeringUpdateHold(uint32_t entry, uint32_t object, uint32_t
 	g_esp = g_esp - 0x40u;
 	frame = g_esp;
 	local = (TurnToPointSteeringUpdateHold_Locals *)XBOX_PTR(frame);
-	local->at_28 = entry;
-	local->at_2C = object;
+	local->heading = entry;
+	local->heading_2 = object;
 	local->time = time;
 	local->at_34[0] = arg3;
 	local->at_34[1] = arg4;
 	local->at_34[2] = arg5;
-	turn_to_point_steering = local->at_2C;
+	turn_to_point_steering = local->heading_2;
 	result = Steering_entity_handle(turn_to_point_steering);
-	local->steering_handle = MEM32(local->at_28);
+	local->steering_handle = MEM32(local->heading);
 	if (result != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(result, &result, &ignored, &ignored_2);
@@ -5113,9 +5155,9 @@ uint32_t TurnToPointSteeringUpdateHold(uint32_t entry, uint32_t object, uint32_t
 			}
 			MatrixGetHeadingPitch(entity_3 + 0x30u, frame + 0x2Cu, frame + 4u);
 			MatrixGetPitchHeading(frame + 0x18u, frame + 0x28u, frame);
-			on_yaw = EntityComputeYawTurn(entity_3, local->at_2C, local->at_28);
+			on_yaw = EntityComputeYawTurn(entity_3, local->heading_2, local->heading);
 			on_yaw_2 = on_yaw;
-			on_pitch = EntityComputePitchTurn(entity_3, local->at_4, local->at_0);
+			on_pitch = EntityComputePitchTurn(entity_3, local->pitch_2, local->pitch);
 			if (on_yaw_2 == 0u || on_pitch == 0u)
 				Entity_control_forward(entity_3) = (float)x87_round(FLOAT_AT(EntitySpec_speed_minimum(spec)) / FLOAT_AT(EntitySpec_speed_forward(spec)));
 			else
@@ -5147,7 +5189,7 @@ uint32_t TurnToPointSteeringUpdateHold(uint32_t entry, uint32_t object, uint32_t
 
 typedef volatile struct
 {
-	float at_0[3];
+	float forward[3];
 } TurnToPointSteeringActivate_Locals;
 
 /* On a TurnToPointSteering's first tick: stores the message's number as its timer and the entity's speed
@@ -5186,12 +5228,12 @@ void TurnToPointSteeringActivate(uint32_t object, uint32_t entry)
 	else
 		f1 = FLOAT_AT(yaw_rate);
 	MEM32(entry_2 + 0x18u) = x87_ftol(x87_round(x87_round(x87_round(45.0 / f1) + x87_round(f0 + f0)) * 1e+03));
-	local->at_0[0] = Entity_orientation(entity_2)[2];
-	local->at_0[1] = Entity_orientation(entity_2)[5];
-	local->at_0[2] = Entity_orientation(entity_2)[8];
+	local->forward[0] = Entity_orientation(entity_2)[2];
+	local->forward[1] = Entity_orientation(entity_2)[5];
+	local->forward[2] = Entity_orientation(entity_2)[8];
 	forward = frame;
 	velocity = entity_2 + 0x14u;
-	MEMF(object + 8u) = (float)x87_round(fabs(x87_round((float)x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(velocity)))) / FLOAT_AT(EntitySpec_speed_forward(Entity_spec(entity_2))))) * (double)TurnToPointSteering_turn_input(object));
+	MEMF(object + 8u) = (float)x87_round(fabs(x87_round((float)x87_round(x87_round((double)local->forward[2] * FLOAT_AT(velocity + 8u)) + x87_round(x87_round((double)local->forward[1] * FLOAT_AT(velocity + 4u)) + x87_round((double)local->forward[0] * FLOAT_AT(velocity)))) / FLOAT_AT(EntitySpec_speed_forward(Entity_spec(entity_2))))) * (double)TurnToPointSteering_turn_input(object));
 	g_esp = g_esp + 0xCu;
 }
 
@@ -5592,7 +5634,7 @@ uint32_t LevelBoundsSteeringUpdateTurnInPlace(uint32_t entry, uint32_t object)
 
 typedef volatile struct
 {
-	float at_0[3];
+	float forward[3];
 	uint8_t gap_C[4];
 	uint32_t at_10;
 } LevelBoundsSteeringUpdateDrive_Locals;
@@ -5647,9 +5689,9 @@ uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_
 				g_esp = g_esp + 0x18u;
 				return result;
 			}
-			local->at_0[0] = Entity_orientation(entity_3)[2];
-			local->at_0[1] = Entity_orientation(entity_3)[5];
-			local->at_0[2] = Entity_orientation(entity_3)[8];
+			local->forward[0] = Entity_orientation(entity_3)[2];
+			local->forward[1] = Entity_orientation(entity_3)[5];
+			local->forward[2] = Entity_orientation(entity_3)[8];
 			forward = frame;
 			velocity = entity_3 + 0x14u;
 			stack = float_to_bits((float)x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(velocity)))));
@@ -5703,7 +5745,7 @@ uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_
 
 typedef volatile struct
 {
-	float at_0[3];
+	float forward[3];
 } LevelBoundsSteeringActivate_Locals;
 
 /* As state 0 starts: gives the entry the time the entity takes to turn half round as its wait, and keeps
@@ -5734,12 +5776,12 @@ void LevelBoundsSteeringActivate(uint32_t object, uint32_t entry)
 		return;
 	}
 	MEM32(entry_2 + 0x18u) = x87_ftol(x87_round(x87_round(1.8e+02 / FLOAT_AT(EntitySpec_yaw_rate(Entity_spec(entity_2)))) * 1e+03));
-	local->at_0[0] = Entity_orientation(entity_2)[2];
-	local->at_0[1] = Entity_orientation(entity_2)[5];
-	local->at_0[2] = Entity_orientation(entity_2)[8];
+	local->forward[0] = Entity_orientation(entity_2)[2];
+	local->forward[1] = Entity_orientation(entity_2)[5];
+	local->forward[2] = Entity_orientation(entity_2)[8];
 	forward = frame;
 	velocity = entity_2 + 0x14u;
-	f0 = fabs(x87_round((float)x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(velocity)))) / FLOAT_AT(EntitySpec_speed_forward(Entity_spec(entity_2)))));
+	f0 = fabs(x87_round((float)x87_round(x87_round((double)local->forward[2] * FLOAT_AT(velocity + 8u)) + x87_round(x87_round((double)local->forward[1] * FLOAT_AT(velocity + 4u)) + x87_round((double)local->forward[0] * FLOAT_AT(velocity)))) / FLOAT_AT(EntitySpec_speed_forward(Entity_spec(entity_2)))));
 	LevelBoundsSteering_speed(object) = (float)f0;
 	if (1.0 < f0)
 		f0 = 1.0;
@@ -5988,9 +6030,8 @@ uint32_t LevelBoundsSteering_Register(uint32_t family)
 
 typedef volatile struct
 {
-	uint8_t gap_0[12];
-	uint32_t at_C;
-	uint32_t redirect;
+	float to_goal[3];
+	uint32_t start_data[2];
 	uint8_t gap_14[12];
 	uint32_t input_scale;
 	uint32_t at_24;
@@ -6030,8 +6071,8 @@ uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle
 		return object_handle;
 	}
 	x86_rep_stos32(frame + 0xCu, object_handle, 0xAu);
-	local->redirect = redirect;
-	local->at_C = entity_handle_2;
+	local->start_data[1] = redirect;
+	local->start_data[0] = entity_handle_2;
 	local->input_scale = input_scale;
 	if (!(2.0 > x87_float(range_scale)))
 		local->at_24 = range_scale;
@@ -6071,12 +6112,12 @@ uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle
 	to_goal = frame;
 	f1 = x87_round(FLOAT_AT(point_2 + 4u) - (double)Vector3_y(vector3));
 	t1 = x87_round(FLOAT_AT(point_2 + 8u) - (double)Vector3_z(vector3));
-	MEMF(to_goal) = (float)x87_round(FLOAT_AT(point_2) - (double)Vector3_x(vector3));
-	MEMF(to_goal + 4u) = (float)f1;
-	MEMF(to_goal + 8u) = (float)t1;
+	local->to_goal[0] = (float)x87_round(FLOAT_AT(point_2) - (double)Vector3_x(vector3));
+	local->to_goal[1] = (float)f1;
+	local->to_goal[2] = (float)t1;
 	to_goal_2 = frame;
 	to_goal_3 = frame;
-	if (x87_round((double)stack_1FFFFC * stack_1FFFFC) < (float)x87_round(x87_round(FLOAT_AT(to_goal_2 + 8u) * FLOAT_AT(to_goal_3 + 8u)) + x87_round(x87_round(FLOAT_AT(to_goal_2 + 4u) * FLOAT_AT(to_goal_3 + 4u)) + x87_round(FLOAT_AT(to_goal_2) * FLOAT_AT(to_goal_3)))))
+	if (x87_round((double)stack_1FFFFC * stack_1FFFFC) < (float)x87_round(x87_round((double)local->to_goal[2] * (double)local->to_goal[2]) + x87_round(x87_round((double)local->to_goal[1] * (double)local->to_goal[1]) + x87_round((double)local->to_goal[0] * (double)local->to_goal[0]))))
 		GameObjectSendMessage(0xFFF9u, 0u, level_bounds_steering_handle, frame + 0xCu, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 	g_esp = g_esp + 0x34u;
 	return level_bounds_steering_handle;
@@ -6293,7 +6334,8 @@ void WeightedAverageComputeFloat(uint32_t average)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t sum;
+	uint32_t at_4[2];
 } WeightedAverageComputeVector_Locals;
 
 /* Works out a vector average's mean: the samples from the newest back, each weighing decay times the one
@@ -6321,9 +6363,9 @@ void WeightedAverageComputeVector(uint32_t weighted_average)
 	stack = (float)decay;
 	newest = WeightedAverage_newest(weighted_average_2);
 	newest_ptr = WeightedAverage_vector_samples(weighted_average_2) + newest * 3u * 4u;
-	local->at_0[0] = MEM32(newest_ptr);
-	local->at_0[1] = MEM32(newest_ptr + 4u);
-	local->at_0[2] = MEM32(newest_ptr + 8u);
+	local->sum = MEM32(newest_ptr);
+	local->at_4[0] = MEM32(newest_ptr + 4u);
+	local->at_4[1] = MEM32(newest_ptr + 8u);
 	sample_index = newest - 1u;
 	if ((int32_t)sample_count > 1)
 	{
@@ -6353,9 +6395,9 @@ void WeightedAverageComputeVector(uint32_t weighted_average)
 	stack = (float)x87_round(1.0 / x87_float(stack_20));
 	sum_ptr = frame;
 	mean_vector = weighted_average_2 + 0x20u;
-	f1 = x87_round(FLOAT_AT(sum_ptr + 4u) * stack);
-	t5 = x87_round(FLOAT_AT(sum_ptr + 8u) * stack);
-	MEMF(mean_vector) = (float)x87_round(FLOAT_AT(sum_ptr) * stack);
+	f1 = x87_round(x87_float(local->at_4[0]) * stack);
+	t5 = x87_round(x87_float(local->at_4[1]) * stack);
+	MEMF(mean_vector) = (float)x87_round(x87_float(local->sum) * stack);
 	MEMF(mean_vector + 4u) = (float)f1;
 	MEMF(mean_vector + 8u) = (float)t5;
 	g_esp = g_esp + 0xCu;

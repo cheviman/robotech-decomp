@@ -193,11 +193,17 @@ typedef volatile struct
 	float at_0;
 	float y;
 	float z;
-	float at_C;
+	float vector3_x;
 	float y_2;
 	float z_2;
-	uint32_t at_18;
-	uint32_t at_1C[11];
+	uint32_t ray_length;
+	uint32_t hit_ignore_a;
+	uint32_t hit_ignore_b;
+	uint32_t hit_layers;
+	uint32_t hit_object;
+	uint32_t hit_distance;
+	uint32_t hit_normal[3];
+	uint32_t hit_point[3];
 } SceneRaycastSegment_Locals;
 
 /* Says whether anything in the scene stands on the 50000 unit ray from a point along a direction,
@@ -217,7 +223,7 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	frame = g_esp;
 	local = (SceneRaycastSegment_Locals *)XBOX_PTR(frame);
 	layers_2 = layers;
-	local->at_C = Vector3_x(direction);
+	local->vector3_x = Vector3_x(direction);
 	y = Vector3_y(direction);
 	z_2 = Vector3_z(direction);
 	local->y_2 = y;
@@ -226,23 +232,23 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	y_2 = Vector3_y(origin);
 	local->at_0 = x;
 	z = Vector3_z(origin);
-	local->at_1C[0] = 0u;
-	local->at_1C[1] = 0u;
-	local->at_1C[2] = 0u;
-	local->at_1C[3] = 0u;
-	local->at_1C[4] = 0u;
-	local->at_1C[5] = 0u;
-	local->at_1C[6] = 0u;
-	local->at_1C[7] = 0u;
-	local->at_1C[8] = 0u;
-	local->at_1C[9] = 0u;
-	local->at_1C[10] = 0u;
+	local->hit_ignore_a = 0u;
+	local->hit_ignore_b = 0u;
+	local->hit_layers = 0u;
+	local->hit_object = 0u;
+	local->hit_distance = 0u;
+	local->hit_normal[0] = 0u;
+	local->hit_normal[1] = 0u;
+	local->hit_normal[2] = 0u;
+	local->hit_point[0] = 0u;
+	local->hit_point[1] = 0u;
+	local->hit_point[2] = 0u;
 	local->y = y_2;
 	local->z = z;
-	local->at_18 = 0x47435000u;
+	local->ray_length = 0x47435000u;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
-	local->at_1C[0] = 0u;
-	local->at_1C[2] = layers_2;
+	local->hit_ignore_a = 0u;
+	local->hit_layers = layers_2;
 	SceneHitTreeRaycast(frame, 1u, frame + 0x1Cu, &hit, &ecx);
 	carry = hit != 0u;
 	hit = 0u - hit;
@@ -263,8 +269,9 @@ typedef volatile struct
 	union { uint32_t u; float f; } at_20;
 	uint32_t at_24[3];
 	float at_30;
-	float at_34[2];
-	uint32_t at_3C;
+	float vector3_x;
+	float vector3_y;
+	uint32_t vector3_z;
 	float at_40;
 	float forward_y;
 	float forward_z;
@@ -272,7 +279,7 @@ typedef volatile struct
 	uint32_t at_54;
 	float at_58[2];
 	uint8_t gap_60[20];
-	uint32_t at_74;
+	uint32_t screen_x;
 	union { uint32_t u; float f; } at_78;
 } LensFlareDraw_Locals;
 
@@ -291,9 +298,9 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
 	local = (LensFlareDraw_Locals *)XBOX_PTR(frame);
-	local->at_74 = handle;
+	local->screen_x = handle;
 	local->at_78.u = view;
-	vc_lens_flare_handle = local->at_74;
+	vc_lens_flare_handle = local->screen_x;
 	if (vc_lens_flare_handle != vcObjectCacheHandle)
 	{
 		if (vc_lens_flare_handle == 0u || (vc_lens_flare_handle & ~0xFFFFFFu) != 0u)
@@ -353,7 +360,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	local->at_0.u = frame + 0x14u;
 	local->at_30 = (float)x87_round(f0 / f0);
 	CameraProjectToScreen(camera, flare, frame + 0x74u, local->at_0.u);
-	eax = local->at_74;
+	eax = local->screen_x;
 	ecx = Camera_viewport(camera)[0];
 	if ((int32_t)eax <= (int32_t)ecx || Camera_viewport(camera)[2] <= (int32_t)eax)
 	{
@@ -385,7 +392,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 		return;
 	}
 	ecx = Camera_viewport(camera)[2];
-	f0 = (double)(int32_t)local->at_74;
+	f0 = (double)(int32_t)local->screen_x;
 	viewport_bottom = Camera_viewport(camera)[3];
 	local->at_54 = eax;
 	viewport_left = Camera_viewport(camera)[0];
@@ -394,18 +401,18 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	viewport_top = Camera_viewport(camera)[1];
 	local->at_4C[1] = (float)(double)(int32_t)local->at_14;
 	local->at_78.u = ecx;
-	local->at_34[0] = (float)(double)(int32_t)local->at_78.u;
+	local->vector3_x = (float)(double)(int32_t)local->at_78.u;
 	local->at_78.u = ((int32_t)(viewport_bottom - viewport_top) >> 1) + viewport_top;
 	f0 = (double)(int32_t)local->at_78.u;
 	local->at_0.u = frame + 0x4Cu;
-	local->at_34[1] = (float)f0;
-	local->at_3C = 0u;
+	local->vector3_y = (float)f0;
+	local->vector3_z = 0u;
 	VectorSubtract(frame + 0x40u, frame + 0x34u, local->at_0.u);
 	length = VectorLength(frame + 0x40u);
 	local->at_1C = (float)length;
 	VectorNormalize(frame + 0x40u, &ignored, &ignored64);
-	f0 = (double)local->at_34[1];
-	local->at_74 = x87_ftol((double)local->at_34[0]);
+	f0 = (double)local->vector3_y;
+	local->screen_x = x87_ftol((double)local->vector3_x);
 	viewport_top_2 = Camera_viewport(camera)[1];
 	viewport_left_2 = Camera_viewport(camera)[0];
 	local->at_14 = x87_ftol(f0);
@@ -456,7 +463,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t4;
 			f0 = (double)local->at_58[1];
-			local->at_74 = x87_ftol((double)local->at_58[0]);
+			local->screen_x = x87_ftol((double)local->at_58[0]);
 			local->at_14 = x87_ftol(f0);
 		}
 		MEMF(MEM32(screen_quad_list_entry) * 0x3Cu + flare + 0x38u) = (float)x87_round((double)local->at_30 * FLOAT_AT(screen_quad_list_entry + 8u));
@@ -485,14 +492,14 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 					{
 						local->at_78.u = (int32_t)((uint32_t)Camera_viewport(camera)[2] - Camera_viewport(camera)[0]) >> 1;
 						f0 = (double)(int32_t)local->at_78.u;
-						f1 = (double)(int32_t)local->at_74;
+						f1 = (double)(int32_t)local->screen_x;
 						if (!(f1 <= f0))
 							MEMF(MEM32(screen_quad_list_entry) * 0x3Cu + vc_lens_flare_2 + 0x38u) = (float)x87_round(x87_round(x87_round(1.0 - x87_round(x87_round(f1 - f0) / f0)) * 0.8f) + 0.7f);
 						else
 							MEMF(MEM32(screen_quad_list_entry) * 0x3Cu + vc_lens_flare_2 + 0x38u) = (float)x87_round(x87_round(x87_round(f1 / f0) * 0.8f) + 0.7f);
 						element_offset_2 = MEM32(screen_quad_list_entry) * 0x3Cu;
 						local->at_0.f = (float)(double)(int32_t)local->at_14;
-						stack = (float)(double)(int32_t)local->at_74;
+						stack = (float)(double)(int32_t)local->screen_x;
 						element_4 = element_offset_2 + vc_lens_flare_2 + 0x20u;
 						QuadDrawClipped(element_4, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
 					}
@@ -500,7 +507,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 				else
 				{
 					viewport_width = (uint32_t)Camera_viewport(camera)[2] - Camera_viewport(camera)[0];
-					local->at_78.f = (float)(double)(int32_t)local->at_74;
+					local->at_78.f = (float)(double)(int32_t)local->screen_x;
 					local->at_24[2] = viewport_width;
 					ecx = local->at_78.u;
 					element = MEM32(screen_quad_list_entry) * 0x3Cu + vc_lens_flare_2 + 0x20u;
@@ -511,7 +518,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 			else
 			{
 				viewport_width_2 = (uint32_t)Camera_viewport(camera)[2] - Camera_viewport(camera)[0];
-				local->at_78.f = (float)(double)(int32_t)local->at_74;
+				local->at_78.f = (float)(double)(int32_t)local->screen_x;
 				local->at_24[2] = viewport_width_2;
 				eax = local->at_78.u;
 				element_3 = MEM32(screen_quad_list_entry) * 0x3Cu + vc_lens_flare_2 + 0x20u;
@@ -522,7 +529,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 		else if (screen_quad_list_entry == ScreenQuadList_VA)
 		{
 			viewport_width_2 = (uint32_t)Camera_viewport(camera)[2] - Camera_viewport(camera)[0];
-			local->at_78.f = (float)(double)(int32_t)local->at_74;
+			local->at_78.f = (float)(double)(int32_t)local->screen_x;
 			local->at_24[2] = viewport_width_2;
 			eax = local->at_78.u;
 			element_3 = MEM32(screen_quad_list_entry) * 0x3Cu + vc_lens_flare_2 + 0x20u;
@@ -533,7 +540,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 		{
 			element_offset = MEM32(screen_quad_list_entry) * 0x3Cu;
 			local->at_0.f = (float)(double)(int32_t)local->at_14;
-			stack = (float)(double)(int32_t)local->at_74;
+			stack = (float)(double)(int32_t)local->screen_x;
 			element_4 = element_offset + vc_lens_flare_2 + 0x20u;
 			QuadDrawClipped(element_4, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
 		}

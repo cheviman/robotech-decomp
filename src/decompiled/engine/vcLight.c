@@ -95,7 +95,9 @@ uint32_t vcLight_Copy(uint32_t handle, uint32_t source)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t centre_x;
+	uint32_t centre_y;
+	uint32_t centre_z;
 } QuadtreeObjectInsert_Locals;
 
 /* Sets the object's position from the given vector and its radius at offset 0x18 to 500000.0, inserts it
@@ -125,9 +127,9 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 	}
 	else
 		vc_light = vcObjectCacheData;
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
+	local->centre_x = 0u;
+	local->centre_y = 0u;
+	local->centre_z = 0u;
 	if ((MEM8(vcLight_list_flags_VA(vc_light)) & 1u) != 0u)
 	{
 		g_esp = g_esp + 0xCu;
@@ -207,7 +209,7 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[3];
+	union { uint32_t u; float f; } centre[3];
 } QuadtreeObjectSetEnabled_Locals;
 
 /* Removes the object from the quadtree with vcQuadtreeRemove and clears its node when the flag argument
@@ -241,17 +243,17 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 	if ((MEM8(vcLight_flags_VA(light)) & 4u) == 0u)
 	{
 		radius = 0x48F42400u;
-		local->at_0[0].u = 0u;
-		local->at_0[1].u = 0u;
-		local->at_0[2].u = 0u;
+		local->centre[0].u = 0u;
+		local->centre[1].u = 0u;
+		local->centre[2].u = 0u;
 	}
 	else
 	{
 		light_radius = vcLight_radius_BITS(light);
-		local->at_0[0].f = vcLight_position(light)[0];
+		local->centre[0].f = vcLight_position(light)[0];
 		radius = light_radius;
-		local->at_0[1].f = vcLight_position(light)[1];
-		local->at_0[2].f = vcLight_position(light)[2];
+		local->centre[1].f = vcLight_position(light)[1];
+		local->centre[2].f = vcLight_position(light)[2];
 	}
 	enabled_2 = enabled;
 	if (enabled_2 == 0u)
@@ -538,7 +540,7 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t query_sphere;
 	float element;
 	float element_2;
 	float element_3;
@@ -552,10 +554,10 @@ typedef volatile struct
 	float position_y;
 	float position_z;
 	uint32_t box;
-	uint32_t at_38;
+	uint32_t query_count;
 	uint32_t capacity;
 	uint32_t handles;
-	uint32_t at_44;
+	uint32_t query_second_count;
 	uint32_t second_capacity;
 	uint32_t second_handles;
 	uint32_t present_count;
@@ -612,17 +614,17 @@ uint32_t SceneGraphCollectObjectsWithTransform(uint32_t matrix, uint32_t positio
 	sphere_2 = sphere;
 	local->position_z = position_z;
 	local->box = box;
-	local->at_0 = sphere_2;
+	local->query_sphere = sphere_2;
 	vc_quadtree = vcLightQuadtree;
-	local->at_38 = 0u;
-	local->at_44 = 0u;
+	local->query_count = 0u;
+	local->query_second_count = 0u;
 	SceneGraphCollectObjects(vcQuadtree_nodes(vc_quadtree), frame, 0u, flagged_only);
 	count_2 = count;
 	if (count_2 != 0u)
-		MEM32(count_2) = local->at_38;
+		MEM32(count_2) = local->query_count;
 	second_count_2 = second_count;
 	if (second_count_2 != 0u)
-		MEM32(second_count_2) = local->at_44;
+		MEM32(second_count_2) = local->query_second_count;
 	g_esp = g_esp + 0x60u;
 	return second_count_2;
 }
@@ -630,7 +632,8 @@ uint32_t SceneGraphCollectObjectsWithTransform(uint32_t matrix, uint32_t positio
 typedef volatile struct
 {
 	uint8_t gap_0[12];
-	uint32_t at_C[4];
+	uint32_t colour_sum;
+	uint32_t at_10[3];
 	union { uint32_t u; float f; } at_1C;
 	float at_20[2];
 	uint32_t at_28;
@@ -654,16 +657,16 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 	stack_1FFFEC = lights;
 	lights_end_2 = lights_end;
 	light_cursor = lights;
-	local->at_C[0] = 0u;
-	local->at_C[1] = 0u;
-	local->at_C[2] = 0u;
+	local->colour_sum = 0u;
+	local->at_10[0] = 0u;
+	local->at_10[1] = 0u;
 	if (light_cursor != lights_end_2)
 	{
 		do
 		{
 			vc_light = MEM32(light_cursor);
 			light_flags = (uint8_t)MEM32(vc_light + 0x24u);
-			local->at_C[3] = vc_light;
+			local->at_10[2] = vc_light;
 			if ((light_flags & 4u) == 0u)
 			{
 				if ((light_flags & 8u) != 0u)
@@ -677,7 +680,7 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 				if (x87_float(stack_1FFFEC) > 0.0f)
 				{
 					local->at_28 = frame + 0xCu;
-					light_colour = local->at_C[3];
+					light_colour = local->at_10[2];
 					colour_sum_2 = local->at_28;
 					colour_sum_3 = frame + 0xCu;
 					t1 = x87_round(x87_round(FLOAT_AT(light_colour) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2));
@@ -724,7 +727,7 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 					if (x87_float(stack_1FFFEC) > 0.0f)
 					{
 						local->at_28 = frame + 0xCu;
-						light_colour = local->at_C[3];
+						light_colour = local->at_10[2];
 						colour_sum_2 = local->at_28;
 						colour_sum_3 = frame + 0xCu;
 						t1 = x87_round(x87_round(FLOAT_AT(light_colour) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2));
@@ -737,69 +740,70 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 			}
 			light_cursor += 4u;
 		} while (light_cursor != lights_end_2);
-		if (!(x87_float(local->at_C[0]) < 0.0f))
+		if (!(x87_float(local->colour_sum) < 0.0f))
 		{
-			if (x87_float(local->at_C[0]) > 1.0)
-				local->at_C[0] = 0x3F800000u;
+			if (x87_float(local->colour_sum) > 1.0)
+				local->colour_sum = 0x3F800000u;
 		}
 		else
-			local->at_C[0] = 0u;
-		if (!(x87_float(local->at_C[1]) < 0.0f))
+			local->colour_sum = 0u;
+		if (!(x87_float(local->at_10[0]) < 0.0f))
 		{
-			if (x87_float(local->at_C[1]) > 1.0)
-				local->at_C[1] = 0x3F800000u;
+			if (x87_float(local->at_10[0]) > 1.0)
+				local->at_10[0] = 0x3F800000u;
 		}
 		else
-			local->at_C[1] = 0u;
-		if (!(x87_float(local->at_C[2]) < 0.0f))
+			local->at_10[0] = 0u;
+		if (!(x87_float(local->at_10[1]) < 0.0f))
 		{
-			if (x87_float(local->at_C[2]) > 1.0)
-				local->at_C[2] = 0x3F800000u;
+			if (x87_float(local->at_10[1]) > 1.0)
+				local->at_10[1] = 0x3F800000u;
 		}
 		else
-			local->at_C[2] = 0u;
+			local->at_10[1] = 0u;
 	}
 	colour_sum = frame + 0xCu;
 	scale_2 = scale;
 	ambient_2 = ambient;
 	colour_sum_3 = frame + 0xCu;
-	t6 = x87_round(x87_round(FLOAT_AT(colour_sum + 4u) * FLOAT_AT(scale_2 + 4u)) + FLOAT_AT(ambient_2 + 4u));
-	t7 = x87_round(x87_round(FLOAT_AT(colour_sum + 8u) * FLOAT_AT(scale_2 + 8u)) + FLOAT_AT(ambient_2 + 8u));
-	MEMF(colour_sum_3) = (float)x87_round(x87_round(FLOAT_AT(colour_sum) * FLOAT_AT(scale_2)) + FLOAT_AT(ambient_2));
+	t6 = x87_round(x87_round(x87_float(local->at_10[0]) * FLOAT_AT(scale_2 + 4u)) + FLOAT_AT(ambient_2 + 4u));
+	t7 = x87_round(x87_round(x87_float(local->at_10[1]) * FLOAT_AT(scale_2 + 8u)) + FLOAT_AT(ambient_2 + 8u));
+	MEMF(colour_sum_3) = (float)x87_round(x87_round(x87_float(local->colour_sum) * FLOAT_AT(scale_2)) + FLOAT_AT(ambient_2));
 	MEMF(colour_sum_3 + 8u) = (float)t7;
 	MEMF(colour_sum_3 + 4u) = (float)t6;
-	if (!(x87_float(local->at_C[0]) < 0.0f))
+	if (!(x87_float(local->colour_sum) < 0.0f))
 	{
-		if (x87_float(local->at_C[0]) > 1.0)
-			local->at_C[0] = 0x3F800000u;
+		if (x87_float(local->colour_sum) > 1.0)
+			local->colour_sum = 0x3F800000u;
 	}
 	else
-		local->at_C[0] = 0u;
-	if (!(x87_float(local->at_C[1]) < 0.0f))
+		local->colour_sum = 0u;
+	if (!(x87_float(local->at_10[0]) < 0.0f))
 	{
-		if (x87_float(local->at_C[1]) > 1.0)
-			local->at_C[1] = 0x3F800000u;
+		if (x87_float(local->at_10[0]) > 1.0)
+			local->at_10[0] = 0x3F800000u;
 	}
 	else
-		local->at_C[1] = 0u;
-	if (!(x87_float(local->at_C[2]) < 0.0f))
+		local->at_10[0] = 0u;
+	if (!(x87_float(local->at_10[1]) < 0.0f))
 	{
-		if (x87_float(local->at_C[2]) > 1.0)
-			local->at_C[2] = 0x3F800000u;
+		if (x87_float(local->at_10[1]) > 1.0)
+			local->at_10[1] = 0x3F800000u;
 	}
 	else
-		local->at_C[2] = 0u;
-	stack_1FFFF0 = x87_fist((float)x87_round(x87_float(local->at_C[0]) * 255.0), 0x20u);
-	local->at_C[3] = x87_fist((float)x87_round(x87_float(local->at_C[1]) * 255.0), 0x20u);
-	local->at_1C.u = x87_fist((float)x87_round(x87_float(local->at_C[2]) * 255.0), 0x20u);
-	packed_colour = (((((x87_fist((float)x87_round(x87_float(alpha) * 255.0), 0x20u) << 8) + stack_1FFFF0) << 8) + local->at_C[3]) << 8) + local->at_1C.u;
+		local->at_10[1] = 0u;
+	stack_1FFFF0 = x87_fist((float)x87_round(x87_float(local->colour_sum) * 255.0), 0x20u);
+	local->at_10[2] = x87_fist((float)x87_round(x87_float(local->at_10[0]) * 255.0), 0x20u);
+	local->at_1C.u = x87_fist((float)x87_round(x87_float(local->at_10[1]) * 255.0), 0x20u);
+	packed_colour = (((((x87_fist((float)x87_round(x87_float(alpha) * 255.0), 0x20u) << 8) + stack_1FFFF0) << 8) + local->at_10[2]) << 8) + local->at_1C.u;
 	g_esp = g_esp + 0x30u;
 	return packed_colour;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t sphere_a_centre[3];
+	uint32_t sphere_a_radius;
 } ObjectArrayFilterValidObjects_Locals;
 
 /* For each object handle in the array, resolves it through vcClassByType, drops the entry with
@@ -840,10 +844,10 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 				light = vcObjectCacheData;
 			if (MEM32(light + 0x28u) != 0u)
 			{
-				local->at_0[3] = MEM32(light + 0x18u);
-				local->at_0[0] = MEM32(light + 0xCu);
-				local->at_0[1] = MEM32(light + 0x10u);
-				local->at_0[2] = MEM32(light + 0x14u);
+				local->sphere_a_radius = MEM32(light + 0x18u);
+				local->sphere_a_centre[0] = MEM32(light + 0xCu);
+				local->sphere_a_centre[1] = MEM32(light + 0x10u);
+				local->sphere_a_centre[2] = MEM32(light + 0x14u);
 				intersection = SphereIntersectClassify(frame, sphere);
 				if (intersection == 0u)
 				{
@@ -873,7 +877,7 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 typedef volatile struct
 {
 	uint8_t gap_0[4];
-	float at_4[3];
+	float buffer[3];
 } vcLight_Load_Locals;
 
 /* The load callback of vcLight: reads its record by the version (two triples, its words and its flags at
@@ -901,9 +905,9 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	{
 		FileReadQuads(file_2, frame + 4u, 1u);
 		light = object;
-		colour_green = local->at_4[1];
-		vcLight_colour(light)[0] = (float)(double)local->at_4[0];
-		colour_blue = local->at_4[2];
+		colour_green = local->buffer[1];
+		vcLight_colour(light)[0] = (float)(double)local->buffer[0];
+		colour_blue = local->buffer[2];
 		vcLight_colour(light)[1] = colour_green;
 		vcLight_colour(light)[2] = colour_blue;
 	}
@@ -939,18 +943,8 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
-	uint32_t at_10;
-	uint32_t name_head;
-	uint32_t at_18;
-	uint8_t gap_1C[28];
-	uint32_t at_38;
-	uint8_t gap_3C[4];
-	uint32_t at_40[5];
-	uint8_t gap_54[8];
-	uint32_t at_5C;
-	uint8_t gap_60[4];
-	uint32_t at_64;
+	uint32_t bounds[4];
+	uint32_t desc[22];
 } vcLight_Register_Locals;
 
 /* Registers the vcLight class (class 3, version 3) with its callbacks and makes the quadtree the lights
@@ -966,23 +960,23 @@ void vcLight_Register(void)
 	edx = MEM32(VcLightText_VA + 0x4u);
 	x86_rep_stos32(frame + 0x10u, 0u, 0x17u);
 	name_head = MEM32(VcLightText_VA);
-	local->at_40[0] = 0u;
-	local->at_10 = 3u;
-	local->at_38 = 3u;
-	local->at_40[3] = vcDefault_ReturnArg3_VA;
-	local->at_64 = vcLight_GetSize_VA;
-	local->at_40[1] = vcLight_Create_VA;
-	local->at_5C = vcLight_Copy_VA;
-	local->at_40[2] = vcLight_Destroy_VA;
-	local->at_40[4] = vcLight_Load_VA;
-	local->name_head = name_head;
-	local->at_18 = edx;
+	local->desc[12] = 0u;
+	local->desc[0] = 3u;
+	local->desc[10] = 3u;
+	local->desc[15] = vcDefault_ReturnArg3_VA;
+	local->desc[21] = vcLight_GetSize_VA;
+	local->desc[13] = vcLight_Create_VA;
+	local->desc[19] = vcLight_Copy_VA;
+	local->desc[14] = vcLight_Destroy_VA;
+	local->desc[16] = vcLight_Load_VA;
+	local->desc[1] = name_head;
+	local->desc[2] = edx;
 	vcRegisterClass(frame + 0x10u, 0x10u);
 	bounds = frame;
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
-	local->at_0[3] = 0x48F42400u;
+	local->bounds[0] = 0u;
+	local->bounds[1] = 0u;
+	local->bounds[2] = 0u;
+	local->bounds[3] = 0x48F42400u;
 	vcQuadtreeCreate(bounds, 5u, bounds, 0x10u, &vc_light_quadtree, &edx);
 	vcLightQuadtree = vc_light_quadtree;
 	g_esp = g_esp + 0x6Cu;

@@ -44937,3 +44937,10 @@ local DirectFireWeaponCreate 00101B7A eax type_index  # (type_code >> 11) & 0x7F
 local DirectFireWeaponCreate 00101CE1 eax color  # GunSpec.color, three floats read as red, green and blue
 local DirectFireWeaponCreate 00101C2E esi vc_beam_particle_system  # the shot object's resolved record (class 0x1E): flags 0x93, life, colors, max_length written
 param LogTextActionUseXboxText ebx text_ptr  # reads MEM32(ebx) as the text number and writes the Xbox text number back to it; the only caller, LogTextActionApply, passes object + 0x50 (LogTextAction.text) as text_ptr
+
+# ======== the guest frame's members named by hand (t-frame, 17-12-2026: frame FUNCTION OFFSET NAME [TYPE], OFFSET from the frame's base as the C's frame + OFFSET) ========
+frame  vcFileReadCheckedBlock  4   first_word   u32         # vcFileReadU32 reads the file's first word into it: it must be 1
+frame  vcFileReadCheckedBlock  0   length       u32         # vcFileReadU32 reads the second, the block's length, checked against the buffer's size
+frame  CameraBuildLookAt       24  orientation  Matrix3x3   # right, up and forward by columns, handed to CameraBuildViewProjectionMatrices
+frame  gcLevel_Register        0   class_desc   vcClassDesc # zeroed (rep stos), filled and handed to vcRegisterClass
+frame  LogTextActionUseXboxText  0   text_rows    u32[52]     # 13 rows of four words built here, 0x531 first: the text, its Xbox version at +8 (row_index << 4); -1 ends it

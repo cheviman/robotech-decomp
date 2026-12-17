@@ -208,22 +208,7 @@ void EffectFamilyShutdown(void)
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0;
-	union { uint32_t u; float f; } y;
-	union { uint32_t u; float f; } z;
-	union { uint32_t u; float f; } at_C;
-	union { uint32_t u; float f; } xy;
-	union { uint32_t u; float f; } xz;
-	union { uint32_t u; float f; } yx;
-	union { uint32_t u; float f; } at_1C;
-	union { uint32_t u; float f; } yz;
-	union { uint32_t u; float f; } zx;
-	union { uint32_t u; float f; } zy;
-	union { uint32_t u; float f; } at_2C;
-	uint32_t scale;
-	union { uint32_t u; float f; } at_34[6];
-	uint32_t parent;    /* the handle of a vcSceneObject */
-	uint32_t node;
+	union { uint32_t u; float f; } start_data[21];
 } EffectCreateInstance_Locals;
 
 /* Makes an effect of an Effect type: fills an EffectStart (position, matrix, scale, box, the parent
@@ -239,81 +224,81 @@ void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_
 	frame = g_esp;
 	local = (EffectCreateInstance_Locals *)XBOX_PTR(frame);
 	x86_rep_stos32(frame, 0u, 0x15u);
-	local->parent = parent;
+	local->start_data[19].u = parent;
 	vector3 = position;
-	local->node = node;
-	local->scale = scale;
+	local->start_data[20].u = node;
+	local->start_data[12].u = scale;
 	if (vector3 == 0u)
 	{
-		local->at_0.u = 0u;
-		local->y.u = 0u;
-		local->z.u = 0u;
+		local->start_data[0].u = 0u;
+		local->start_data[1].u = 0u;
+		local->start_data[2].u = 0u;
 	}
 	else
 	{
 		x = Vector3_x(vector3);
 		y = Vector3_y(vector3);
 		z = Vector3_z(vector3);
-		local->at_0.f = x;
-		local->y.f = y;
-		local->z.f = z;
+		local->start_data[0].f = x;
+		local->start_data[1].f = y;
+		local->start_data[2].f = z;
 	}
 	matrix3x3 = matrix;
 	if (matrix3x3 == 0u)
 	{
-		local->at_C.u = 0x3F800000u;
-		local->xy.u = 0u;
-		local->xz.u = 0u;
-		local->yx.u = 0u;
-		local->at_1C.u = 0x3F800000u;
-		local->yz.u = 0u;
-		local->zx.u = 0u;
-		local->zy.u = 0u;
-		local->at_2C.u = 0x3F800000u;
+		local->start_data[3].u = 0x3F800000u;
+		local->start_data[4].u = 0u;
+		local->start_data[5].u = 0u;
+		local->start_data[6].u = 0u;
+		local->start_data[7].u = 0x3F800000u;
+		local->start_data[8].u = 0u;
+		local->start_data[9].u = 0u;
+		local->start_data[10].u = 0u;
+		local->start_data[11].u = 0x3F800000u;
 	}
 	else
 	{
 		xy = Matrix3x3_xy(matrix3x3);
-		local->at_C.f = Matrix3x3_xx(matrix3x3);
+		local->start_data[3].f = Matrix3x3_xx(matrix3x3);
 		xz = Matrix3x3_xz(matrix3x3);
-		local->xy.f = xy;
+		local->start_data[4].f = xy;
 		yx = Matrix3x3_yx(matrix3x3);
-		local->xz.f = xz;
+		local->start_data[5].f = xz;
 		yy = Matrix3x3_yy(matrix3x3);
-		local->yx.f = yx;
+		local->start_data[6].f = yx;
 		yz = Matrix3x3_yz(matrix3x3);
-		local->at_1C.f = yy;
+		local->start_data[7].f = yy;
 		zx = Matrix3x3_zx(matrix3x3);
-		local->yz.f = yz;
+		local->start_data[8].f = yz;
 		zy = Matrix3x3_zy(matrix3x3);
 		zz = Matrix3x3_zz(matrix3x3);
-		local->zx.f = zx;
-		local->zy.f = zy;
-		local->at_2C.f = zz;
+		local->start_data[9].f = zx;
+		local->start_data[10].f = zy;
+		local->start_data[11].f = zz;
 	}
 	level_box = box;
 	if (level_box == 0u)
 	{
-		local->at_34[0].u = 0x7F7FFFFFu;
-		local->at_34[1].u = 0x7F7FFFFFu;
-		local->at_34[2].u = 0x7F7FFFFFu;
-		local->at_34[3].u = 0xFF7FFFFFu;
-		local->at_34[4].u = 0xFF7FFFFFu;
-		local->at_34[5].u = 0xFF7FFFFFu;
+		local->start_data[13].u = 0x7F7FFFFFu;
+		local->start_data[14].u = 0x7F7FFFFFu;
+		local->start_data[15].u = 0x7F7FFFFFu;
+		local->start_data[16].u = 0xFF7FFFFFu;
+		local->start_data[17].u = 0xFF7FFFFFu;
+		local->start_data[18].u = 0xFF7FFFFFu;
 	}
 	else
 	{
 		min_y = LevelBox_min_y(level_box);
-		local->at_34[0].f = LevelBox_min_x(level_box);
+		local->start_data[13].f = LevelBox_min_x(level_box);
 		min_z = LevelBox_min_z(level_box);
-		local->at_34[1].f = min_y;
+		local->start_data[14].f = min_y;
 		max_x = LevelBox_max_x(level_box);
-		local->at_34[2].f = min_z;
+		local->start_data[15].f = min_z;
 		max_y = LevelBox_max_y(level_box);
-		local->at_34[3].f = max_x;
+		local->start_data[16].f = max_x;
 		max_z = LevelBox_max_z(level_box);
-		local->at_34[4].f = max_y;
-		local->at_34[5].f = max_z;
+		local->start_data[17].f = max_y;
+		local->start_data[18].f = max_z;
 	}
 	type_2 = type;
 	GameObjectCreate(4u, type_2, frame, 0x54u, p_eax, p_ecx, &ignored);
@@ -702,11 +687,11 @@ void SmokeLight02EffectCloneParticles(uint32_t effect)
 
 typedef volatile struct
 {
-	float at_0;
+	float direction;
 	float direction_y;
 	float direction_z;
 	uint32_t at_C[3];
-	uint32_t at_18[3];
+	uint32_t velocity[3];
 } SmokeLight02EffectUpdate_Locals;
 
 /* A smoke puff's timer, every 50 ms: while its particle system still emits, leaves one particle of a
@@ -745,9 +730,9 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 	local->at_C[0] = 0u;
 	local->at_C[1] = 0xC0F00000u;
 	local->at_C[2] = 0u;
-	local->at_18[0] = 0u;
-	local->at_18[1] = 0u;
-	local->at_18[2] = 0u;
+	local->velocity[0] = 0u;
+	local->velocity[1] = 0u;
+	local->velocity[2] = 0u;
 	edx = MEM32(object_data + 0x100u);
 	if (edx <= elapsed)
 	{
@@ -764,18 +749,18 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 	}
 	direction_y = Effect_matrix(effect)[5];
 	direction_z = Effect_matrix(effect)[8];
-	local->at_0 = Effect_matrix(effect)[2];
+	local->direction = Effect_matrix(effect)[2];
 	scale = Effect_scale_BITS(effect);
 	local->direction_y = direction_y;
 	local->direction_z = direction_z;
 	stack_40 = scale;
 	direction_2 = frame;
 	direction = frame;
-	f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(stack_40));
-	t1 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(stack_40));
-	MEMF(direction) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(stack_40));
-	MEMF(direction + 4u) = (float)f1;
-	MEMF(direction + 8u) = (float)t1;
+	f1 = x87_round((double)local->direction_y * x87_float(stack_40));
+	t1 = x87_round((double)local->direction_z * x87_float(stack_40));
+	local->direction = (float)x87_round((double)local->direction * x87_float(stack_40));
+	local->direction_y = (float)f1;
+	local->direction_z = (float)t1;
 	edi -= Effect_time(effect);
 	f0 = (double)(int32_t)edi;
 	if ((int32_t)edi < 0)
@@ -784,9 +769,9 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 	direction_2 = frame;
 	smoke_light02_effect = effect;
 	position = frame + 0x24u;
-	t2 = x87_round(x87_round(FLOAT_AT(direction_2) * x87_float(stack_40)) + (double)Effect_position(smoke_light02_effect)[0]);
-	t3 = x87_round(x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(stack_40)) + (double)Effect_position(smoke_light02_effect)[1]);
-	MEMF(position + 8u) = (float)x87_round(x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(stack_40)) + (double)Effect_position(smoke_light02_effect)[2]);
+	t2 = x87_round(x87_round((double)local->direction * x87_float(stack_40)) + (double)Effect_position(smoke_light02_effect)[0]);
+	t3 = x87_round(x87_round((double)local->direction_y * x87_float(stack_40)) + (double)Effect_position(smoke_light02_effect)[1]);
+	MEMF(position + 8u) = (float)x87_round(x87_round((double)local->direction_z * x87_float(stack_40)) + (double)Effect_position(smoke_light02_effect)[2]);
 	MEMF(position) = (float)t2;
 	MEMF(position + 4u) = (float)t3;
 	gravity = LevelGravityGet();
@@ -868,13 +853,12 @@ void SmokeLight02Effect_Register(uint32_t family)
 
 typedef volatile struct
 {
-	float at_0;
-	float y;
-	float z;
+	float start_data[3];
 	uint8_t gap_C[36];
 	float at_30;
 	uint8_t gap_34[32];
-	float at_54[2];
+	float direction_x;
+	float direction_y;
 	float random_spread;
 	float at_60;
 } SmokeLight02EffectCreateBurst_Locals;
@@ -907,13 +891,13 @@ void SmokeLight02EffectCreateBurst(uint32_t count, uint32_t position)
 		x = Vector3_x(vector3);
 		y = Vector3_y(vector3);
 		z = Vector3_z(vector3);
-		local->at_0 = x;
-		local->y = y;
-		local->z = z;
+		local->start_data[0] = x;
+		local->start_data[1] = y;
+		local->start_data[2] = z;
 		random_spread = vcRandomSpread();
-		local->at_54[0] = (float)random_spread;
+		local->direction_x = (float)random_spread;
 		random_unit = vcRandomUnit();
-		local->at_54[1] = (float)x87_round(random_unit + random_unit);
+		local->direction_y = (float)x87_round(random_unit + random_unit);
 		random_spread = vcRandomSpread();
 		local->random_spread = (float)random_spread;
 		ebx = stack;
@@ -992,7 +976,7 @@ uint32_t ThrownObjectEffect_Shutdown(void)
 
 typedef volatile struct
 {
-	float at_0;
+	float direction;
 	float direction_y;
 	float direction_z;
 } ThrownObjectEffectMove_Locals;
@@ -1021,7 +1005,7 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 		return;
 	}
 	direction_y = ThrownObjectEffect_direction(thrown_object_effect_2)[1];
-	local->at_0 = ThrownObjectEffect_direction(thrown_object_effect_2)[0];
+	local->direction = ThrownObjectEffect_direction(thrown_object_effect_2)[0];
 	direction_z = ThrownObjectEffect_direction(thrown_object_effect_2)[2];
 	local->direction_y = direction_y;
 	scale = Effect_scale_BITS(thrown_object_effect_2);
@@ -1029,11 +1013,11 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 	stack_1FFFF8 = scale;
 	direction_2 = frame;
 	direction = frame;
-	f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(stack_1FFFF8));
-	t1 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(stack_1FFFF8));
-	MEMF(direction) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(stack_1FFFF8));
-	MEMF(direction + 4u) = (float)f1;
-	MEMF(direction + 8u) = (float)t1;
+	f1 = x87_round((double)local->direction_y * x87_float(stack_1FFFF8));
+	t1 = x87_round((double)local->direction_z * x87_float(stack_1FFFF8));
+	local->direction = (float)x87_round((double)local->direction * x87_float(stack_1FFFF8));
+	local->direction_y = (float)f1;
+	local->direction_z = (float)t1;
 	ecx -= Effect_time(thrown_object_effect_2);
 	f0 = (double)(int32_t)ecx;
 	if ((int32_t)ecx < 0)
@@ -1042,9 +1026,9 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 	direction_2 = frame;
 	thrown_object_effect = thrown_object_effect_2;
 	position_2 = frame + 0xCu;
-	t2 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(stack_1FFFF8));
-	t3 = x87_round(x87_round(FLOAT_AT(direction_2) * x87_float(stack_1FFFF8)) + (double)Effect_position(thrown_object_effect)[0]);
-	t4 = x87_round(x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(stack_1FFFF8)) + (double)Effect_position(thrown_object_effect)[1]);
+	t2 = x87_round((double)local->direction_z * x87_float(stack_1FFFF8));
+	t3 = x87_round(x87_round((double)local->direction * x87_float(stack_1FFFF8)) + (double)Effect_position(thrown_object_effect)[0]);
+	t4 = x87_round(x87_round((double)local->direction_y * x87_float(stack_1FFFF8)) + (double)Effect_position(thrown_object_effect)[1]);
 	MEMF(position_2 + 8u) = (float)x87_round(t2 + (double)Effect_position(thrown_object_effect)[2]);
 	MEMF(position_2) = (float)t3;
 	MEMF(position_2 + 4u) = (float)t4;
@@ -7868,9 +7852,9 @@ void Explosion01BlastEffect_Register(uint32_t family)
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4;
-	float at_8;
+	float position_x;
+	uint32_t position_y;
+	float position_z;
 } SceneObjectSyncCachedTransform_Locals;
 
 /* The update of a held sound effect on a parent: when its volume has moved from last_position, moves the
@@ -7888,17 +7872,17 @@ uint32_t SceneObjectSyncCachedTransform(uint32_t object)
 	scene_attachment_effect = object;
 	x86_call(vcSceneObjectGetTransform_entry, 0x0010A55Bu, 3, SceneAttachmentEffect_attachment(scene_attachment_effect), frame + 0xCu, frame);
 	eax = g_eax;
-	if ((double)SceneAttachmentEffect_last_position(scene_attachment_effect)[0] == (double)local->at_0 && (double)SceneAttachmentEffect_last_position(scene_attachment_effect)[1] == x87_float(local->at_4))
+	if ((double)SceneAttachmentEffect_last_position(scene_attachment_effect)[0] == (double)local->position_x && (double)SceneAttachmentEffect_last_position(scene_attachment_effect)[1] == x87_float(local->position_y))
 	{
 		f0 = (double)SceneAttachmentEffect_last_position(scene_attachment_effect)[2];
-		t1 = (double)local->at_8;
+		t1 = (double)local->position_z;
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 		if (f0 != t1)
 		{
 			ObjectSetPosition(SceneAttachmentEffect_quadtree_object(scene_attachment_effect), frame);
-			eax = local->at_4;
-			position_z = local->at_8;
-			SceneAttachmentEffect_last_position(scene_attachment_effect)[0] = local->at_0;
+			eax = local->position_y;
+			position_z = local->position_z;
+			SceneAttachmentEffect_last_position(scene_attachment_effect)[0] = local->position_x;
 			SceneAttachmentEffect_last_position_BITS(scene_attachment_effect)[1] = eax;
 			SceneAttachmentEffect_last_position(scene_attachment_effect)[2] = position_z;
 		}
@@ -7906,9 +7890,9 @@ uint32_t SceneObjectSyncCachedTransform(uint32_t object)
 		return eax;
 	}
 	ObjectSetPosition(SceneAttachmentEffect_quadtree_object(scene_attachment_effect), frame);
-	eax = local->at_4;
-	position_z = local->at_8;
-	SceneAttachmentEffect_last_position(scene_attachment_effect)[0] = local->at_0;
+	eax = local->position_y;
+	position_z = local->position_z;
+	SceneAttachmentEffect_last_position(scene_attachment_effect)[0] = local->position_x;
 	SceneAttachmentEffect_last_position_BITS(scene_attachment_effect)[1] = eax;
 	SceneAttachmentEffect_last_position(scene_attachment_effect)[2] = position_z;
 	g_esp = g_esp + 0x30u;
@@ -7917,7 +7901,9 @@ uint32_t SceneObjectSyncCachedTransform(uint32_t object)
 
 typedef volatile struct
 {
-	float at_0[3];
+	float position_x;
+	float position_y;
+	float position_z;
 } SceneObjectAttachToSceneObject_Locals;
 
 /* Starts a sound effect: puts its volume on the parent's node and plays the next of its type's sounds
@@ -7948,9 +7934,9 @@ void SceneObjectAttachToSceneObject(uint32_t scene_attachment_effect, uint32_t d
 	{
 		position_y_2 = EffectStart_position(data)[1];
 		position_z_2 = EffectStart_position(data)[2];
-		local->at_0[0] = EffectStart_position(data)[0];
-		local->at_0[1] = position_y_2;
-		local->at_0[2] = position_z_2;
+		local->position_x = EffectStart_position(data)[0];
+		local->position_y = position_y_2;
+		local->position_z = position_z_2;
 		if (ebp == 0u)
 		{
 			vcSoundPlayAtPoint(object_handle_2, frame);
@@ -7977,9 +7963,9 @@ void SceneObjectAttachToSceneObject(uint32_t scene_attachment_effect, uint32_t d
 		attach_bone = ObjectGetAttachPointBone(EffectStart_parent(data), EffectStart_node(data));
 		vcSceneObjectAttach(SceneAttachmentEffect_attachment(scene_attachment_effect), EffectStart_parent(data), attach_bone);
 	}
-	position_y = local->at_0[1];
-	position_z = local->at_0[2];
-	SceneAttachmentEffect_last_position(scene_attachment_effect)[0] = local->at_0[0];
+	position_y = local->position_y;
+	position_z = local->position_z;
+	SceneAttachmentEffect_last_position(scene_attachment_effect)[0] = local->position_x;
 	SceneAttachmentEffect_last_position(scene_attachment_effect)[1] = position_y;
 	SceneAttachmentEffect_last_position(scene_attachment_effect)[2] = position_z;
 	if (ebp == 0u)
@@ -8004,7 +7990,12 @@ void SceneObjectAttachToSceneObject(uint32_t scene_attachment_effect, uint32_t d
 
 typedef volatile struct
 {
-	uint32_t at_0[6];
+	uint32_t bounds_min_x;
+	uint32_t bounds_min_y;
+	uint32_t bounds_min_z;
+	uint32_t bounds_max_x;
+	uint32_t bounds_max_y;
+	uint32_t bounds_max_z;
 } SceneAttachmentCreate_Locals;
 
 /* Sets up a new sound effect: takes its type's list of sounds and makes the vcVolumeObject (box -1 to 1,
@@ -8042,12 +8033,12 @@ void SceneAttachmentCreate(uint32_t object, uint32_t handle)
 	}
 	attachment = vcObjectCreate(0x1Au);
 	SceneAttachmentEffect_attachment(object) = attachment;
-	local->at_0[0] = 0xBF800000u;
-	local->at_0[1] = 0xBF800000u;
-	local->at_0[2] = 0xBF800000u;
-	local->at_0[3] = 0x3F800000u;
-	local->at_0[4] = 0x3F800000u;
-	local->at_0[5] = 0x3F800000u;
+	local->bounds_min_x = 0xBF800000u;
+	local->bounds_min_y = 0xBF800000u;
+	local->bounds_min_z = 0xBF800000u;
+	local->bounds_max_x = 0x3F800000u;
+	local->bounds_max_y = 0x3F800000u;
+	local->bounds_max_z = 0x3F800000u;
 	vcVolumeObjectSetHitBounds(attachment, frame);
 	vcSceneObjectChangeFlags(SceneAttachmentEffect_attachment(object), 0x1F016u, 0u);
 	vcSceneObjectSetCollisionGroups(SceneAttachmentEffect_attachment(object), 8u);
@@ -8658,10 +8649,12 @@ void ChunksEffectChildrenInit(uint32_t handle, uint32_t object)
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[3];
+	union { uint32_t u; float f; } position_x;
+	union { uint32_t u; float f; } position_y;
+	union { uint32_t u; float f; } position_z;
 	float at_C[3];
 	uint32_t at_18;
-	float at_1C[3];
+	float centre[3];
 	uint8_t gap_28[12];
 	uint32_t at_34[8];
 } ChunksEffectPiecesSpawn_Locals;
@@ -8734,11 +8727,11 @@ void ChunksEffectPiecesSpawn(uint32_t effect, uint32_t entry, uint32_t time)
 					MEMF(eax + 8u) = (float)t3;
 					vcBoxCenter(box_2, frame + 0x1Cu);
 					random_unit = vcRandomUnit();
-					local->at_0[0].f = (float)x87_round(x87_round(random_unit * (double)local->at_C[0]) + (double)local->at_1C[0]);
+					local->position_x.f = (float)x87_round(x87_round(random_unit * (double)local->at_C[0]) + (double)local->centre[0]);
 					random_unit = vcRandomUnit();
-					local->at_0[1].f = (float)x87_round(x87_round(random_unit * (double)local->at_C[1]) + (double)local->at_1C[1]);
+					local->position_y.f = (float)x87_round(x87_round(random_unit * (double)local->at_C[1]) + (double)local->centre[1]);
 					random_unit = vcRandomUnit();
-					local->at_0[2].f = (float)x87_round(x87_round(random_unit * (double)local->at_C[2]) + (double)local->at_1C[2]);
+					local->position_z.f = (float)x87_round(x87_round(random_unit * (double)local->at_C[2]) + (double)local->centre[2]);
 				}
 				else
 					SceneObjectGetAttachedTransform(parent, Effect_node(effect), frame + 0x78u, frame, &ignored, &ignored_2);
@@ -8762,10 +8755,10 @@ void ChunksEffectPiecesSpawn(uint32_t effect, uint32_t entry, uint32_t time)
 				piece = i * 0x68u + effect + 0x58u;
 				if (MEM32(piece) != 0u)
 				{
-					MEM32(piece + 4u) = local->at_0[0].u;
+					MEM32(piece + 4u) = local->position_x.u;
 					piece_position = piece + 4u;
-					MEM32(piece + 8u) = local->at_0[1].u;
-					MEM32(piece + 0xCu) = local->at_0[2].u;
+					MEM32(piece + 8u) = local->position_y.u;
+					MEM32(piece + 0xCu) = local->position_z.u;
 					OrthonormalBasisBuildFromDirection(frame + 0x54u, effect + 0x18u, &ignored, &ignored_2);
 					throw_angle = ChunksSpec_throw_angle(ChunksEffect_spec(effect));
 					DirectionBuildRandomSpread(throw_angle, frame + 0x28u, frame + 0x54u, float_to_bits((float)FLOAT_AT(throw_angle)));

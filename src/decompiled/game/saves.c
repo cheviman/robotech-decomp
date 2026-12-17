@@ -1254,6 +1254,8 @@ typedef volatile struct
 	uint16_t at_0;
 	uint8_t gap_2[9];
 	uint8_t character;
+	uint8_t gap_C[242];
+	uint16_t at_FE;
 } SavedGamesScreenUpdateDeviceLabel_Locals;
 
 /* Writes the name of the screen's storage device (its drive letter's name, or the text of its number) in
@@ -1284,7 +1286,7 @@ void SavedGamesScreenUpdateDeviceLabel(uint32_t screen, uint32_t force)
 	clear_ptr = frame + 2u;
 	x86_rep_stos32(clear_ptr, 0u, 0x3Fu);
 	device_2 = LoadGameScreen_device(load_game_screen);
-	MEM16(clear_ptr + 0xFCu) = 0u;
+	local->at_FE = 0u;
 	StorageDeviceGetDriveLetterName(device_2, frame);
 	drive_name = frame;
 	t1 = x86_repe_cmps8(drive_name, 0x1A3700u, 1u);
@@ -1409,7 +1411,8 @@ void SavedGamesScreenUpdateDeviceLabel(uint32_t screen, uint32_t force)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t out;
+	uint32_t at_4;
 } SavedGamesListRefresh_Locals;
 
 /* Refreshes the saved games list UI by calling SavedGamesGetDeviceStatus and
@@ -1427,8 +1430,8 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 	g_esp = g_esp - 0x204u;
 	frame = g_esp;
 	local = (SavedGamesListRefresh_Locals *)XBOX_PTR(frame);
-	local->at_0[1] = LoadGameScreen_selection(load_screen);
-	local->at_0[0] = 0u;
+	local->at_4 = LoadGameScreen_selection(load_screen);
+	local->out = 0u;
 	string_table = StringTableGet();
 	string_table_2 = string_table;
 	game_count = SavedGamesGetDeviceGameCount(LoadGameScreen_device(load_screen));
@@ -1499,8 +1502,8 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 		list = LoadGameScreen_list(load_screen);
 		LoadGameScreen_selection(load_screen) = selection;
 		MenuListScreenGetText(list, selection, frame, &ignored, &load_screen);
-		TextLabelElementSetText(MEM32(load_screen + 0x138u), local->at_0[0], 0x10u, &ignored, &ignored_3);
-		zero = local->at_0[1] - MEM32(load_screen + 0x128u) == 0u;
+		TextLabelElementSetText(MEM32(load_screen + 0x138u), local->out, 0x10u, &ignored, &ignored_3);
+		zero = local->at_4 - MEM32(load_screen + 0x128u) == 0u;
 		ScreenElementRefreshTextLength(MEM32(load_screen + 0x138u), zero == 0u);
 		kind = 2u;
 		MenuListScreenSetTexts(MEM32(load_screen + 0x168u), frame + 0x84u, game_count_2, kind, p_ebx, &game_count_2);

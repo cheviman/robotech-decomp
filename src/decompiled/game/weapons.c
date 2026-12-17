@@ -10,10 +10,17 @@
  */
 #include "decompiled.h"
 
+typedef volatile struct
+{
+	float relative_velocity[3];
+	float relative_position[3];
+} EntityComputeLeadPoint_Locals;
+
 /* The point to shoot at to hit a moving entity: its target_point moved by (its velocity - the shooter's)
    times the shot's time of flight, from a quadratic; its target_point when there is no solution. */
 uint32_t EntityComputeLeadPoint(uint32_t shooter_position, uint32_t shooter_velocity, uint32_t target, uint32_t speed, uint32_t aim_point)
 {
+	EntityComputeLeadPoint_Locals *local = NULL;
 	uint16_t compare_status = 0;
 	uint32_t entity = 0, frame = 0, relative_position = 0, relative_position_2 = 0, relative_position_3 = 0, relative_velocity = 0, relative_velocity_2 = 0, relative_velocity_3 = 0, target_point = 0, target_point_2 = 0, target_point_3 = 0, vector3 = 0, vector3_2 = 0, velocity = 0;
 	float stack_1C = 0, stack = 0, stack_1FFFF4 = 0, stack_1FFFF8 = 0;
@@ -21,34 +28,35 @@ uint32_t EntityComputeLeadPoint(uint32_t shooter_position, uint32_t shooter_velo
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (EntityComputeLeadPoint_Locals *)XBOX_PTR(frame);
 	entity = target;
 	velocity = entity + 0x14u;
 	vector3 = shooter_velocity;
 	relative_velocity_3 = frame;
 	f1 = x87_round(FLOAT_AT(velocity + 4u) - (double)Vector3_y(vector3));
 	t1 = x87_round(FLOAT_AT(velocity + 8u) - (double)Vector3_z(vector3));
-	MEMF(relative_velocity_3) = (float)x87_round(FLOAT_AT(velocity) - (double)Vector3_x(vector3));
-	MEMF(relative_velocity_3 + 4u) = (float)f1;
-	MEMF(relative_velocity_3 + 8u) = (float)t1;
+	local->relative_velocity[0] = (float)x87_round(FLOAT_AT(velocity) - (double)Vector3_x(vector3));
+	local->relative_velocity[1] = (float)f1;
+	local->relative_velocity[2] = (float)t1;
 	target_point_3 = entity + 0xB8u;
 	target_point = target_point_3;
 	vector3 = shooter_position;
 	relative_position_3 = frame + 0xCu;
 	f1 = x87_round(FLOAT_AT(target_point + 4u) - (double)Vector3_y(vector3));
 	t2 = x87_round(FLOAT_AT(target_point + 8u) - (double)Vector3_z(vector3));
-	MEMF(relative_position_3) = (float)x87_round(FLOAT_AT(target_point) - (double)Vector3_x(vector3));
-	MEMF(relative_position_3 + 4u) = (float)f1;
-	MEMF(relative_position_3 + 8u) = (float)t2;
+	local->relative_position[0] = (float)x87_round(FLOAT_AT(target_point) - (double)Vector3_x(vector3));
+	local->relative_position[1] = (float)f1;
+	local->relative_position[2] = (float)t2;
 	relative_velocity = frame;
 	relative_velocity_2 = frame;
-	stack_1FFFF8 = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(relative_velocity + 8u) * FLOAT_AT(relative_velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(relative_velocity + 4u) * FLOAT_AT(relative_velocity_2 + 4u)) + x87_round(FLOAT_AT(relative_velocity) * FLOAT_AT(relative_velocity_2)))) - x87_round(x87_float(speed) * x87_float(speed)));
+	stack_1FFFF8 = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(relative_velocity + 8u) * (double)local->relative_velocity[2]) + x87_round(x87_round(FLOAT_AT(relative_velocity + 4u) * (double)local->relative_velocity[1]) + x87_round(FLOAT_AT(relative_velocity) * (double)local->relative_velocity[0]))) - x87_round(x87_float(speed) * x87_float(speed)));
 	relative_position = frame + 0xCu;
 	relative_velocity_2 = frame;
-	f0 = (float)x87_round(x87_round(FLOAT_AT(relative_position + 8u) * FLOAT_AT(relative_velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(relative_position + 4u) * FLOAT_AT(relative_velocity_2 + 4u)) + x87_round(FLOAT_AT(relative_position) * FLOAT_AT(relative_velocity_2))));
+	f0 = (float)x87_round(x87_round((double)local->relative_position[2] * (double)local->relative_velocity[2]) + x87_round(x87_round((double)local->relative_position[1] * (double)local->relative_velocity[1]) + x87_round((double)local->relative_position[0] * (double)local->relative_velocity[0])));
 	stack_1FFFF4 = (float)x87_round(f0 + f0);
 	relative_position = frame + 0xCu;
 	relative_position_2 = frame + 0xCu;
-	stack = (float)x87_round(x87_round(FLOAT_AT(relative_position + 8u) * FLOAT_AT(relative_position_2 + 8u)) + x87_round(x87_round(FLOAT_AT(relative_position + 4u) * FLOAT_AT(relative_position_2 + 4u)) + x87_round(FLOAT_AT(relative_position) * FLOAT_AT(relative_position_2))));
+	stack = (float)x87_round(x87_round((double)local->relative_position[2] * (double)local->relative_position[2]) + x87_round(x87_round((double)local->relative_position[1] * (double)local->relative_position[1]) + x87_round((double)local->relative_position[0] * (double)local->relative_position[0])));
 	if (!(fabs(stack_1FFFF8) < 0.0001f))
 	{
 		f0 = x87_round(x87_round((double)stack_1FFFF4 * stack_1FFFF4) - x87_round(x87_round((double)stack * stack_1FFFF8) * 4.0));
@@ -179,7 +187,13 @@ uint32_t EntityComputeLeadPoint(uint32_t shooter_position, uint32_t shooter_velo
 
 typedef volatile struct
 {
-	float at_0[3];
+	float base_x;
+	float base_y;
+	float base_z;
+	float relative_velocity_x;
+	float relative_velocity_y;
+	float relative_velocity_z;
+	float aim_offset[3];
 } WeaponComputeInterceptAimPoint_Locals;
 
 /* Resolves the entity handle at owner+0x198 through EntityAIPoolGet(0x2AEB60, ...) and, unless the
@@ -278,29 +292,29 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 	scattered_point = frame;
 	position = entity + 8u;
 	aim_offset = frame + 0x18u;
-	f1 = x87_round(FLOAT_AT(scattered_point + 4u) - FLOAT_AT(position + 4u));
-	t1 = x87_round(FLOAT_AT(scattered_point + 8u) - FLOAT_AT(position + 8u));
-	MEMF(aim_offset) = (float)x87_round(FLOAT_AT(scattered_point) - FLOAT_AT(position));
-	MEMF(aim_offset + 4u) = (float)f1;
-	MEMF(aim_offset + 8u) = (float)t1;
+	f1 = x87_round((double)local->base_y - FLOAT_AT(position + 4u));
+	t1 = x87_round((double)local->base_z - FLOAT_AT(position + 8u));
+	local->aim_offset[0] = (float)x87_round((double)local->base_x - FLOAT_AT(position));
+	local->aim_offset[1] = (float)f1;
+	local->aim_offset[2] = (float)t1;
 	velocity_2 = entity_3 + 0x14u;
 	velocity = entity + 0x14u;
 	relative_velocity = frame + 0xCu;
 	f1 = x87_round(FLOAT_AT(velocity_2 + 4u) - FLOAT_AT(velocity + 4u));
 	t2 = x87_round(FLOAT_AT(velocity_2 + 8u) - FLOAT_AT(velocity + 8u));
-	MEMF(relative_velocity) = (float)x87_round(FLOAT_AT(velocity_2) - FLOAT_AT(velocity));
-	MEMF(relative_velocity + 4u) = (float)f1;
-	MEMF(relative_velocity + 8u) = (float)t2;
+	local->relative_velocity_x = (float)x87_round(FLOAT_AT(velocity_2) - FLOAT_AT(velocity));
+	local->relative_velocity_y = (float)f1;
+	local->relative_velocity_z = (float)t2;
 	relative_velocity_3 = frame + 0xCu;
 	relative_velocity_2 = frame + 0xCu;
-	stack_40 = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(relative_velocity_3 + 8u) * FLOAT_AT(relative_velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(relative_velocity_3 + 4u) * FLOAT_AT(relative_velocity_2 + 4u)) + x87_round(FLOAT_AT(relative_velocity_3) * FLOAT_AT(relative_velocity_2)))) - x87_round(x87_float(speed_3) * x87_float(speed_3)));
+	stack_40 = (float)x87_round((float)x87_round(x87_round((double)local->relative_velocity_z * (double)local->relative_velocity_z) + x87_round(x87_round((double)local->relative_velocity_y * (double)local->relative_velocity_y) + x87_round((double)local->relative_velocity_x * (double)local->relative_velocity_x))) - x87_round(x87_float(speed_3) * x87_float(speed_3)));
 	aim_offset_3 = frame + 0x18u;
 	relative_velocity_2 = frame + 0xCu;
-	f0 = (float)x87_round(x87_round(FLOAT_AT(aim_offset_3 + 8u) * FLOAT_AT(relative_velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(aim_offset_3 + 4u) * FLOAT_AT(relative_velocity_2 + 4u)) + x87_round(FLOAT_AT(aim_offset_3) * FLOAT_AT(relative_velocity_2))));
+	f0 = (float)x87_round(x87_round((double)local->aim_offset[2] * (double)local->relative_velocity_z) + x87_round(x87_round((double)local->aim_offset[1] * (double)local->relative_velocity_y) + x87_round((double)local->aim_offset[0] * (double)local->relative_velocity_x)));
 	stack_200000 = (float)x87_round(f0 + f0);
 	aim_offset_3 = frame + 0x18u;
 	aim_offset_2 = frame + 0x18u;
-	stack_3C = (float)x87_round(x87_round(FLOAT_AT(aim_offset_3 + 8u) * FLOAT_AT(aim_offset_2 + 8u)) + x87_round(x87_round(FLOAT_AT(aim_offset_3 + 4u) * FLOAT_AT(aim_offset_2 + 4u)) + x87_round(FLOAT_AT(aim_offset_3) * FLOAT_AT(aim_offset_2))));
+	stack_3C = (float)x87_round(x87_round((double)local->aim_offset[2] * (double)local->aim_offset[2]) + x87_round(x87_round((double)local->aim_offset[1] * (double)local->aim_offset[1]) + x87_round((double)local->aim_offset[0] * (double)local->aim_offset[0])));
 	if (!(fabs(stack_40) < 0.0001f))
 	{
 		f0 = x87_round(x87_round((double)stack_200000 * stack_200000) - x87_round(x87_round((double)stack_3C * stack_40) * 4.0));
@@ -308,9 +322,9 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 		if (!(f0 >= 0.0f))
 		{
 			vector3 = aim_point_2;
-			y = local->at_0[1];
-			Vector3_x(vector3) = (float)(double)local->at_0[0];
-			z = local->at_0[2];
+			y = local->base_y;
+			Vector3_x(vector3) = (float)(double)local->base_x;
+			z = local->base_z;
 			Vector3_y(vector3) = y;
 			Vector3_z(vector3) = z;
 			g_esp = g_esp + 0x30u;
@@ -327,9 +341,9 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 			if (((compare_status >> 8) & 1u) != 0u)
 			{
 				vector3 = aim_point_2;
-				y = local->at_0[1];
-				Vector3_x(vector3) = (float)(double)local->at_0[0];
-				z = local->at_0[2];
+				y = local->base_y;
+				Vector3_x(vector3) = (float)(double)local->base_x;
+				z = local->base_z;
 				Vector3_y(vector3) = y;
 				Vector3_z(vector3) = z;
 				g_esp = g_esp + 0x30u;
@@ -339,9 +353,9 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 			if (f0 <= 0.0001f)
 			{
 				vector3 = aim_point_2;
-				y = local->at_0[1];
-				Vector3_x(vector3) = (float)(double)local->at_0[0];
-				z = local->at_0[2];
+				y = local->base_y;
+				Vector3_x(vector3) = (float)(double)local->base_x;
+				z = local->base_z;
 				Vector3_y(vector3) = y;
 				Vector3_z(vector3) = z;
 				g_esp = g_esp + 0x30u;
@@ -358,9 +372,9 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 			if (f0 <= 0.0001f)
 			{
 				vector3 = aim_point_2;
-				y = local->at_0[1];
-				Vector3_x(vector3) = (float)(double)local->at_0[0];
-				z = local->at_0[2];
+				y = local->base_y;
+				Vector3_x(vector3) = (float)(double)local->base_x;
+				z = local->base_z;
 				Vector3_y(vector3) = y;
 				Vector3_z(vector3) = z;
 				g_esp = g_esp + 0x30u;
@@ -374,9 +388,9 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 		if (f0 <= 0.0001f)
 		{
 			vector3 = aim_point_2;
-			y = local->at_0[1];
-			Vector3_x(vector3) = (float)(double)local->at_0[0];
-			z = local->at_0[2];
+			y = local->base_y;
+			Vector3_x(vector3) = (float)(double)local->base_x;
+			z = local->base_z;
 			Vector3_y(vector3) = y;
 			Vector3_z(vector3) = z;
 			g_esp = g_esp + 0x30u;
@@ -389,9 +403,9 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 	if (!(fabs(stack_200000) > 0.0001f))
 	{
 		vector3 = aim_point_2;
-		y = local->at_0[1];
-		Vector3_x(vector3) = (float)(double)local->at_0[0];
-		z = local->at_0[2];
+		y = local->base_y;
+		Vector3_x(vector3) = (float)(double)local->base_x;
+		z = local->base_z;
 		Vector3_y(vector3) = y;
 		Vector3_z(vector3) = z;
 		g_esp = g_esp + 0x30u;
@@ -402,9 +416,9 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 	if (f0 <= 0.0001f)
 	{
 		vector3 = aim_point_2;
-		y = local->at_0[1];
-		Vector3_x(vector3) = (float)(double)local->at_0[0];
-		z = local->at_0[2];
+		y = local->base_y;
+		Vector3_x(vector3) = (float)(double)local->base_x;
+		z = local->base_z;
 		Vector3_y(vector3) = y;
 		Vector3_z(vector3) = z;
 		g_esp = g_esp + 0x30u;
@@ -545,11 +559,7 @@ void WeaponTypesShutdown(void)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t model;
-	uint32_t node;
-	uint32_t shell_node;
-	uint32_t ammo;
+	uint32_t start_data[5];
 } WeaponCreate_Locals;
 
 /* Creates a weapon of a type (GameObjectCreate, the Weapon family) with five words of start data from
@@ -563,17 +573,17 @@ uint32_t WeaponCreate(uint32_t type, uint32_t owner, uint32_t model, uint32_t no
 	frame = g_esp;
 	local = (WeaponCreate_Locals *)XBOX_PTR(frame);
 	model_2 = model;
-	local->at_0 = 0u;
-	local->model = 0u;
-	local->node = 0u;
-	local->shell_node = 0u;
-	local->ammo = 0u;
-	local->at_0 = owner;
-	local->node = node;
-	local->shell_node = shell_node;
-	local->model = model_2;
+	local->start_data[0] = 0u;
+	local->start_data[1] = 0u;
+	local->start_data[2] = 0u;
+	local->start_data[3] = 0u;
+	local->start_data[4] = 0u;
+	local->start_data[0] = owner;
+	local->start_data[2] = node;
+	local->start_data[3] = shell_node;
+	local->start_data[1] = model_2;
 	type_2 = type;
-	local->ammo = ammo;
+	local->start_data[4] = ammo;
 	GameObjectCreate(3u, type_2, frame, 0x14u, &object_handle, &ignored, &ignored_2);
 	g_esp = g_esp + 0x14u;
 	return object_handle;
@@ -581,7 +591,7 @@ uint32_t WeaponCreate(uint32_t type, uint32_t owner, uint32_t model, uint32_t no
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 	uint32_t missiles;
 	uint32_t at_8[2];
 	uint8_t gap_10[32];
@@ -638,7 +648,7 @@ void WeaponFireMissiles(uint32_t weapon_handle, uint32_t missiles, uint32_t arg2
 		stack_1FFFE8 = 1u;
 	stack_4C = *p_edi;
 	x86_rep_stos32(frame, 0u, 0xFu);
-	local->at_0 = arg3;
+	local->data = arg3;
 	local->at_30 = arg5;
 	local->cost_scale = cost_scale;
 	local->at_8[1] = target_count_2;
@@ -716,7 +726,7 @@ uint32_t WeaponFireCheck(uint32_t weapon, uint32_t time, uint32_t ammo, uint32_t
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t particle_velocity[3];
 } WaterBulletHitPlaySound_Locals;
 
 /* A shot or warhead hitting water: makes a splash and a ripple there (WaterEmitSplash, WaterEmitRipple)
@@ -731,9 +741,9 @@ uint32_t WaterBulletHitPlaySound(uint32_t object_handle, uint32_t position)
 	local = (WaterBulletHitPlaySound_Locals *)XBOX_PTR(frame);
 	position_2 = position;
 	object_handle_2 = object_handle;
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
+	local->particle_velocity[0] = 0u;
+	local->particle_velocity[1] = 0u;
+	local->particle_velocity[2] = 0u;
 	WaterEmitSplash(object_handle_2, position_2, frame);
 	WaterEmitRipple(object_handle_2, position_2, frame);
 	eax = WaterPlayBulletHitSound(position_2);
@@ -743,16 +753,11 @@ uint32_t WaterBulletHitPlaySound(uint32_t object_handle, uint32_t position)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t shots;
+	union { uint32_t u; float f; } data[6];
+	uint8_t gap_18[32];
 	float x;
 	float y;
 	float z;
-	uint32_t at_14;
-	uint8_t gap_18[32];
-	float x_2;
-	float y_2;
-	float z_2;
 	uint32_t accuracy;
 	uint32_t damage_scale;
 	uint32_t cost_scale;
@@ -784,29 +789,29 @@ uint32_t WeaponFire(uint32_t weapon_handle, uint32_t shots, uint32_t player_trig
 	x86_rep_stos32(frame, 0u, 0x15u);
 	local->damage_scale = damage_scale;
 	target_count_2 = target_count;
-	local->at_0 = player_trigger;
+	local->data[0].u = player_trigger;
 	local->cost_scale = cost_scale;
-	local->at_14 = target_count_2;
+	local->data[5].u = target_count_2;
 	if ((int32_t)target_count_2 >= 8)
-		local->at_14 = 8u;
+		local->data[5].u = 8u;
 	vector3 = velocity;
 	y = Vector3_y(vector3);
 	x86_rep_movs32(frame + 0x18u, targets, target_count_2);
 	x = Vector3_x(vector3);
 	shots_2 = shots;
-	local->z = Vector3_z(vector3);
+	local->data[4].f = Vector3_z(vector3);
 	vector3 = direction;
-	local->shots = shots_2;
-	local->x = x;
-	local->y = y;
+	local->data[1].u = shots_2;
+	local->data[2].f = x;
+	local->data[3].f = y;
 	if (vector3 != 0u)
 	{
 		x = Vector3_x(vector3);
 		y = Vector3_y(vector3);
 		z = Vector3_z(vector3);
-		local->x_2 = x;
-		local->y_2 = y;
-		local->z_2 = z;
+		local->x = x;
+		local->y = y;
+		local->z = z;
 	}
 	local->accuracy = accuracy;
 	local->at_50 = 0u;
@@ -853,7 +858,15 @@ uint32_t WeaponFire(uint32_t weapon_handle, uint32_t shots, uint32_t player_trig
 
 typedef volatile struct
 {
-	float at_0[3];
+	float point_x;
+	float point_y;
+	float point_z;
+	float aim_point_x;
+	float aim_point_y;
+	float aim_point_z;
+	float aim_offset_x;
+	float aim_offset_y;
+	float aim_offset_z;
 } WeaponComputeShotDirection_Locals;
 
 /* Works out the direction a weapon's shot leaves in: from the origin it is given toward the target
@@ -914,18 +927,18 @@ uint32_t WeaponComputeShotDirection(uint32_t weapon, uint32_t target_handle, uin
 	aim_point = frame + 0xCu;
 	vector3_3 = muzzle_position_2;
 	aim_offset = frame + 0x18u;
-	f1 = x87_round(FLOAT_AT(aim_point + 4u) - (double)Vector3_y(vector3_3));
-	t1 = x87_round(FLOAT_AT(aim_point + 8u) - (double)Vector3_z(vector3_3));
-	MEMF(aim_offset) = (float)x87_round(FLOAT_AT(aim_point) - (double)Vector3_x(vector3_3));
-	MEMF(aim_offset + 4u) = (float)f1;
-	MEMF(aim_offset + 8u) = (float)t1;
+	f1 = x87_round((double)local->aim_point_y - (double)Vector3_y(vector3_3));
+	t1 = x87_round((double)local->aim_point_z - (double)Vector3_z(vector3_3));
+	local->aim_offset_x = (float)x87_round((double)local->aim_point_x - (double)Vector3_x(vector3_3));
+	local->aim_offset_y = (float)f1;
+	local->aim_offset_z = (float)t1;
 	Matrix3x3MultiplyVectorTransposed(frame, matrix3x3, frame + 0x18u, &ignored_3, &ignored);
-	if ((double)local->at_0[2] < 0.0001f)
+	if ((double)local->point_z < 0.0001f)
 	{
 		g_esp = g_esp + 0x24u;
 		return 0u;
 	}
-	stack_1FFFFC = (float)x87_round(x87_tan(x87_round(x87_float(aim_angle_2) * 0.017453292f)) * (double)local->at_0[2]);
+	stack_1FFFFC = (float)x87_round(x87_tan(x87_round(x87_float(aim_angle_2) * 0.017453292f)) * (double)local->point_z);
 	if (x87_float(accuracy) < 1.0)
 	{
 		random_unit = vcRandomUnit();
@@ -933,34 +946,34 @@ uint32_t WeaponComputeShotDirection(uint32_t weapon, uint32_t target_handle, uin
 		{
 			stack = (float)x87_round(x87_round(1.0 - x87_float(accuracy)) * 0.5);
 			random_spread = vcRandomSpread();
-			local->at_0[0] = (float)x87_round(x87_round(x87_round(random_spread * stack) * stack_1FFFFC) + (double)local->at_0[0]);
+			local->point_x = (float)x87_round(x87_round(x87_round(random_spread * stack) * stack_1FFFFC) + (double)local->point_x);
 			random_spread = vcRandomSpread();
-			local->at_0[1] = (float)x87_round(x87_round(x87_round(random_spread * stack) * stack_1FFFFC) + (double)local->at_0[1]);
+			local->point_y = (float)x87_round(x87_round(x87_round(random_spread * stack) * stack_1FFFFC) + (double)local->point_y);
 		}
 	}
-	if (!((double)local->at_0[0] > stack_1FFFFC))
+	if (!((double)local->point_x > stack_1FFFFC))
 	{
 		f0 = -stack_1FFFFC;
-		if ((double)local->at_0[0] < f0)
-			local->at_0[0] = (float)f0;
+		if ((double)local->point_x < f0)
+			local->point_x = (float)f0;
 	}
 	else
-		local->at_0[0] = stack_1FFFFC;
-	if (!((double)local->at_0[1] > stack_1FFFFC))
+		local->point_x = stack_1FFFFC;
+	if (!((double)local->point_y > stack_1FFFFC))
 	{
 		f0 = -stack_1FFFFC;
-		if ((double)local->at_0[1] < f0)
-			local->at_0[1] = (float)f0;
+		if ((double)local->point_y < f0)
+			local->point_y = (float)f0;
 	}
 	else
-		local->at_0[1] = stack_1FFFFC;
+		local->point_y = stack_1FFFFC;
 	vcTransformPoint(frame + 0xCu, matrix3x3, frame, muzzle_position_2);
 	scattered_point = frame + 0xCu;
 	vector3_3 = muzzle_position_2;
 	vector3 = direction;
-	y = x87_round(FLOAT_AT(scattered_point + 4u) - (double)Vector3_y(vector3_3));
-	t2 = x87_round(FLOAT_AT(scattered_point + 8u) - (double)Vector3_z(vector3_3));
-	Vector3_x(vector3) = (float)x87_round(FLOAT_AT(scattered_point) - (double)Vector3_x(vector3_3));
+	y = x87_round((double)local->aim_point_y - (double)Vector3_y(vector3_3));
+	t2 = x87_round((double)local->aim_point_z - (double)Vector3_z(vector3_3));
+	Vector3_x(vector3) = (float)x87_round((double)local->aim_point_x - (double)Vector3_x(vector3_3));
 	Vector3_y(vector3) = (float)y;
 	Vector3_z(vector3) = (float)t2;
 	vector3_4 = direction;
@@ -3364,10 +3377,22 @@ void ArmourPackWeaponSetPiecesUsed(uint32_t object_handle, uint32_t used, uint32
 typedef volatile struct
 {
 	uint32_t at_0[2];
-	uint32_t at_8[3];
-	uint32_t at_14[3];
+	uint32_t vector3_x;
+	uint32_t vector3_y;
+	uint32_t vector3_z;
+	uint32_t vector3_x_2;
+	uint32_t vector3_y_2;
+	uint32_t vector3_z_2;
 	uint8_t gap_20[24];
-	float at_38[9];
+	float matrix_xx;
+	float matrix_xy;
+	float matrix_xz;
+	float matrix_yx;
+	float matrix_yy;
+	float matrix_yz;
+	float matrix_zx;
+	float matrix_zy;
+	float matrix_zz;
 } SuperVeritechPackWeaponFireGuardian_Locals;
 
 /* Fires the guardian's pack volley: six missiles at each of up to five targets, its two launchers taking
@@ -3400,12 +3425,12 @@ uint32_t SuperVeritechPackWeaponFireGuardian(uint32_t pack_handle, uint32_t targ
 	}
 	else
 		entity_2 = GameObjectLastObject;
-	local->at_8[0] = 0xC1400000u;
-	local->at_8[1] = 0x40A00000u;
-	local->at_8[2] = 0u;
-	local->at_14[0] = 0x41400000u;
-	local->at_14[1] = 0x40A00000u;
-	local->at_14[2] = 0u;
+	local->vector3_x = 0xC1400000u;
+	local->vector3_y = 0x40A00000u;
+	local->vector3_z = 0u;
+	local->vector3_x_2 = 0x41400000u;
+	local->vector3_y_2 = 0x40A00000u;
+	local->vector3_z_2 = 0u;
 	local->at_0[0] = 0u;
 	local->at_0[1] = 1u;
 	if (entity_2 == 0u || (armour_pack_weapon_handle & 0x3F800u) != 0x6000u)
@@ -3414,15 +3439,15 @@ uint32_t SuperVeritechPackWeaponFireGuardian(uint32_t pack_handle, uint32_t targ
 		return 0u;
 	}
 	EntityScaleBySkill(Weapon_owner(armour_pack_weapon_2), float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(entity_2)))), 0x3E99999Au);
-	local->at_38[0] = Entity_orientation(entity_2)[0];
-	local->at_38[1] = Entity_orientation(entity_2)[1];
-	local->at_38[2] = Entity_orientation(entity_2)[2];
-	local->at_38[3] = Entity_orientation(entity_2)[3];
-	local->at_38[4] = Entity_orientation(entity_2)[4];
-	local->at_38[5] = Entity_orientation(entity_2)[5];
-	local->at_38[6] = Entity_orientation(entity_2)[6];
-	local->at_38[7] = Entity_orientation(entity_2)[7];
-	local->at_38[8] = Entity_orientation(entity_2)[8];
+	local->matrix_xx = Entity_orientation(entity_2)[0];
+	local->matrix_xy = Entity_orientation(entity_2)[1];
+	local->matrix_xz = Entity_orientation(entity_2)[2];
+	local->matrix_yx = Entity_orientation(entity_2)[3];
+	local->matrix_yy = Entity_orientation(entity_2)[4];
+	local->matrix_yz = Entity_orientation(entity_2)[5];
+	local->matrix_zx = Entity_orientation(entity_2)[6];
+	local->matrix_zy = Entity_orientation(entity_2)[7];
+	local->matrix_zz = Entity_orientation(entity_2)[8];
 	MatrixRotateZ(frame + 0x38u, float_to_bits((float)x87_round((double)Entity_roll_angle(entity_2) * 0.017453292f)));
 	Matrix3x3MultiplyVector(frame + 0x20u, frame + 0x38u, frame + 8u);
 	Matrix3x3MultiplyVector(frame + 0x2Cu, frame + 0x38u, frame + 0x14u);
@@ -3519,10 +3544,22 @@ uint32_t SuperVeritechPackWeaponFireGuardian(uint32_t pack_handle, uint32_t targ
 typedef volatile struct
 {
 	uint32_t at_0[2];
-	uint32_t at_8[3];
-	uint32_t at_14[3];
+	uint32_t vector3_x;
+	uint32_t vector3_y;
+	uint32_t vector3_z;
+	uint32_t vector3_x_2;
+	uint32_t vector3_y_2;
+	uint32_t vector3_z_2;
 	uint8_t gap_20[24];
-	float at_38[9];
+	float matrix_xx;
+	float matrix_xy;
+	float matrix_xz;
+	float matrix_yx;
+	float matrix_yy;
+	float matrix_yz;
+	float matrix_zx;
+	float matrix_zy;
+	float matrix_zz;
 } SuperVeritechPackWeaponFireFighter_Locals;
 
 /* Fires the fighter's pack volley: six missiles at each of up to five targets, its two launchers taking
@@ -3555,12 +3592,12 @@ uint32_t SuperVeritechPackWeaponFireFighter(uint32_t owner_handle, uint32_t targ
 	}
 	else
 		entity_2 = GameObjectLastObject;
-	local->at_8[0] = 0xC1200000u;
-	local->at_8[1] = 0x40400000u;
-	local->at_8[2] = 0xC0000000u;
-	local->at_14[0] = 0x41200000u;
-	local->at_14[1] = 0x40400000u;
-	local->at_14[2] = 0xC0000000u;
+	local->vector3_x = 0xC1200000u;
+	local->vector3_y = 0x40400000u;
+	local->vector3_z = 0xC0000000u;
+	local->vector3_x_2 = 0x41200000u;
+	local->vector3_y_2 = 0x40400000u;
+	local->vector3_z_2 = 0xC0000000u;
 	local->at_0[0] = 2u;
 	local->at_0[1] = 3u;
 	if (entity_2 == 0u || (armour_pack_weapon_handle & 0x3F800u) != 0x6000u)
@@ -3569,15 +3606,15 @@ uint32_t SuperVeritechPackWeaponFireFighter(uint32_t owner_handle, uint32_t targ
 		return 0u;
 	}
 	EntityScaleBySkill(Weapon_owner(armour_pack_weapon_2), float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(entity_2)))), 0x3E99999Au);
-	local->at_38[0] = Entity_orientation(entity_2)[0];
-	local->at_38[1] = Entity_orientation(entity_2)[1];
-	local->at_38[2] = Entity_orientation(entity_2)[2];
-	local->at_38[3] = Entity_orientation(entity_2)[3];
-	local->at_38[4] = Entity_orientation(entity_2)[4];
-	local->at_38[5] = Entity_orientation(entity_2)[5];
-	local->at_38[6] = Entity_orientation(entity_2)[6];
-	local->at_38[7] = Entity_orientation(entity_2)[7];
-	local->at_38[8] = Entity_orientation(entity_2)[8];
+	local->matrix_xx = Entity_orientation(entity_2)[0];
+	local->matrix_xy = Entity_orientation(entity_2)[1];
+	local->matrix_xz = Entity_orientation(entity_2)[2];
+	local->matrix_yx = Entity_orientation(entity_2)[3];
+	local->matrix_yy = Entity_orientation(entity_2)[4];
+	local->matrix_yz = Entity_orientation(entity_2)[5];
+	local->matrix_zx = Entity_orientation(entity_2)[6];
+	local->matrix_zy = Entity_orientation(entity_2)[7];
+	local->matrix_zz = Entity_orientation(entity_2)[8];
 	MatrixRotateZ(frame + 0x38u, float_to_bits((float)x87_round((double)Entity_roll_angle(entity_2) * 0.017453292f)));
 	Matrix3x3MultiplyVector(frame + 0x20u, frame + 0x38u, frame + 8u);
 	Matrix3x3MultiplyVector(frame + 0x2Cu, frame + 0x38u, frame + 0x14u);
@@ -5703,9 +5740,10 @@ void RDFLightMissileLauncherWeapon_Register(uint32_t family)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C[2];
+	uint32_t position_x;
+	uint32_t position_y;
 	uint32_t position_z;
+	uint32_t start_data[3];
 	uint8_t gap_18[12];
 	float velocity_x;
 	float at_28;
@@ -5745,13 +5783,13 @@ void FlareWeaponFire(uint32_t shot, uint32_t weapon, uint32_t time)
 		Weapon_last_shot(weapon) = time_2;
 		SceneObjectGetAttachedTransform(model, node, frame + 0x68u, frame, &ignored, &ignored_2);
 		MatrixGetHeadingPitchRoll(frame + 0x68u, frame + 0x18u, frame + 0x1Cu, frame + 0x20u);
-		position_x = local->at_0[0];
-		position_z = local->at_0[2];
-		local->at_C[1] = local->at_0[1];
+		position_x = local->position_x;
+		position_z = local->position_z;
+		local->start_data[1] = local->position_y;
 		local->at_28 = WeaponShot_velocity(shot)[1];
-		local->at_C[0] = position_x;
+		local->start_data[0] = position_x;
 		velocity_x = WeaponShot_velocity(shot)[0];
-		local->position_z = position_z;
+		local->start_data[2] = position_z;
 		velocity_z = WeaponShot_velocity(shot)[2];
 		local->velocity_x = velocity_x;
 		owner = Weapon_owner(weapon);
@@ -6582,14 +6620,7 @@ void GU11GunPodWeapon_Register(uint32_t family)
 typedef volatile struct
 {
 	uint8_t gap_0[36];
-	uint32_t at_24;
-	uint32_t owner;    /* the handle of an Entity */
-	union { uint32_t u; float f; } at_2C;
-	uint32_t hit_object;
-	float x;
-	float y;
-	float z;
-	float at_40[3];
+	union { uint32_t u; float f; } data[10];
 } GunHit_Locals;
 
 /* What a shot of a gun (Weapon 0, 1, 23, 24 and 34: GunPodWeaponCreate sets it on the shot's scene
@@ -6640,26 +6671,26 @@ uint32_t GunHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uin
 		weapon_spec = Weapon_weapon_spec(weapon_2);
 		x86_rep_stos32(frame + 0x24u, 0u, 0xAu);
 		owner_2 = Weapon_owner(weapon_2);
-		local->at_24 = local->at_24 | 4u;
+		local->data[0].u = local->data[0].u | 4u;
 		damage = WeaponSpec_damage(weapon_spec);
 		hit_object = SceneHitQuery_hit_object(scene_hit_query);
 		f0 = FLOAT_AT(damage);
 		vector3 = hit_position;
-		local->owner = owner_2;
+		local->data[1].u = owner_2;
 		x = Vector3_x(vector3);
-		local->hit_object = hit_object;
+		local->data[3].u = hit_object;
 		y = Vector3_y(vector3);
-		local->z = Vector3_z(vector3);
+		local->data[6].f = Vector3_z(vector3);
 		vector3 = hit_direction;
-		local->x = x;
-		local->at_2C.f = (float)f0;
-		local->y = y;
-		local->at_40[0] = (float)-(double)Vector3_x(vector3);
-		local->at_40[1] = (float)-(double)Vector3_y(vector3);
-		local->at_40[2] = (float)-(double)Vector3_z(vector3);
+		local->data[4].f = x;
+		local->data[2].f = (float)f0;
+		local->data[5].f = y;
+		local->data[7].f = (float)-(double)Vector3_x(vector3);
+		local->data[8].f = (float)-(double)Vector3_y(vector3);
+		local->data[9].f = (float)-(double)Vector3_z(vector3);
 		cheat_on = CheatIsOn(0x400u);
 		if (cheat_on != 0u && (MEM32(entity_2 + 0x18Cu) & 0x7C0000u) == 0x40000u)
-			local->at_2C.u = 0x47C35000u;
+			local->data[2].u = 0x47C35000u;
 		GameObjectSendMessage(0xF001u, 0u, user_2, frame + 0x24u, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 	}
 	edi = weapon_handle_4;
@@ -6798,14 +6829,7 @@ uint32_t GunPodWeaponFire(uint32_t weapon_handle, uint32_t time_ms, uint32_t sho
 typedef volatile struct
 {
 	uint8_t gap_0[36];
-	uint32_t at_24;
-	uint32_t owner;    /* the handle of an Entity */
-	union { uint32_t u; float f; } at_2C;
-	uint32_t hit_object;
-	float x;
-	float y;
-	float z;
-	float at_40[3];
+	union { uint32_t u; float f; } data[10];
 } SniperHit_Locals;
 
 /* What a shot of Weapon 2 does to what it hits, the one SNIPER's cheat is read for (its text: one shot
@@ -6874,27 +6898,27 @@ uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, 
 		}
 		hit_object = SceneHitQuery_hit_object(scene_hit_query);
 		x86_rep_stos32(frame + 0x24u, 0u, 0xAu);
-		local->at_2C.f = (float)f0;
+		local->data[2].f = (float)f0;
 		owner_2 = Weapon_owner(gun_pod_weapon_2);
-		local->at_24 = local->at_24 | 1u;
+		local->data[0].u = local->data[0].u | 1u;
 		vector3 = hit_position;
-		local->owner = owner_2;
+		local->data[1].u = owner_2;
 		x = Vector3_x(vector3);
-		local->hit_object = hit_object;
+		local->data[3].u = hit_object;
 		y = Vector3_y(vector3);
-		local->z = Vector3_z(vector3);
+		local->data[6].f = Vector3_z(vector3);
 		vector3 = hit_direction;
-		local->x = x;
+		local->data[4].f = x;
 		x_2 = (double)Vector3_x(vector3);
-		local->y = y;
-		local->at_40[0] = (float)-x_2;
-		local->at_40[1] = (float)-(double)Vector3_y(vector3);
-		local->at_40[2] = (float)-(double)Vector3_z(vector3);
+		local->data[5].f = y;
+		local->data[7].f = (float)-x_2;
+		local->data[8].f = (float)-(double)Vector3_y(vector3);
+		local->data[9].f = (float)-(double)Vector3_z(vector3);
 		cheat_on = CheatIsOn(0x400u);
 		if (cheat_on != 0u)
 		{
 			if ((MEM32(entity_2 + 0x18Cu) & 0x7C0000u) == 0x40000u)
-				local->at_2C.u = 0x47C35000u;
+				local->data[2].u = 0x47C35000u;
 		}
 		else
 		{
@@ -6902,7 +6926,7 @@ uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, 
 			if (cheat_on != 0u)
 			{
 				if ((MEM32(entity_2 + 0x18Cu) & 0x7C0000u) == 0x40000u)
-					local->at_2C.u = 0x47C35000u;
+					local->data[2].u = 0x47C35000u;
 			}
 		}
 		GameObjectSendMessage(0xF001u, 0u, user_2, frame + 0x24u, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
@@ -6935,7 +6959,9 @@ uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, 
 
 typedef volatile struct
 {
-	float at_0[3];
+	float position_x;
+	float position_y;
+	float position_z;
 } SniperGunPodWeaponFire_Locals;
 
 /* Scales the scene object's float by arg2's +0x4C float and +0x4 count, calls WeaponFireCheck and, when
@@ -6997,9 +7023,9 @@ uint32_t SniperGunPodWeaponFire(uint32_t weapon_handle, uint32_t time_ms, uint32
 			camera = PlayerView_camera(Player_view_VA(player));
 			if (camera != 0u)
 			{
-				local->at_0[0] = Camera_position(camera)[0];
-				local->at_0[1] = Camera_position(PlayerView_camera(Player_view_VA(player)))[1];
-				local->at_0[2] = Camera_position(PlayerView_camera(Player_view_VA(player)))[2];
+				local->position_x = Camera_position(camera)[0];
+				local->position_y = Camera_position(PlayerView_camera(Player_view_VA(player)))[1];
+				local->position_z = Camera_position(PlayerView_camera(Player_view_VA(player)))[2];
 			}
 		}
 		velocity_3 = weapon_shot + 8u;
@@ -7630,14 +7656,7 @@ uint32_t MissileLauncherResetState(uint32_t object_handle)
 typedef volatile struct
 {
 	uint8_t gap_0[36];
-	uint32_t at_24;
-	uint32_t owner;    /* the handle of an Entity */
-	float at_2C;
-	uint32_t hit_object;
-	float x;
-	float y;
-	float z;
-	float at_40[3];
+	union { uint32_t u; float f; } data[10];
 } TurretCannonWeaponShotHit_Locals;
 
 /* The turret cannon shot's hit: sends the damage (0xF001) to what was hit and makes the effects for its
@@ -7673,24 +7692,24 @@ uint32_t TurretCannonWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t
 	{
 		x86_rep_stos32(frame + 0x24u, 0u, 0xAu);
 		weapon_spec = Weapon_weapon_spec(turret_cannon_weapon_2);
-		damage_flags = local->at_24;
+		damage_flags = local->data[0].u;
 		f0 = FLOAT_AT(WeaponSpec_damage(weapon_spec));
 		f1 = FLOAT_AT(TurretCannonSpec_length(TurretCannonWeaponRecord_turret_cannon_spec_VA(TurretCannonWeapon_type_record(turret_cannon_weapon_2))));
 		f2 = x87_round(FLOAT_AT(WeaponSpec_speed(weapon_spec)) * 0.033f);
 		owner = Weapon_owner(turret_cannon_weapon_2);
-		local->hit_object = SceneHitQuery_hit_object(scene_hit_query);
+		local->data[3].u = SceneHitQuery_hit_object(scene_hit_query);
 		vector3 = hit_position;
-		local->owner = owner;
-		local->x = Vector3_x(vector3);
+		local->data[1].u = owner;
+		local->data[4].f = Vector3_x(vector3);
 		y = Vector3_y(vector3);
-		local->z = Vector3_z(vector3);
+		local->data[6].f = Vector3_z(vector3);
 		vector3 = hit_direction;
-		local->y = y;
-		local->at_24 = damage_flags | 0x10u;
-		local->at_2C = (float)x87_round(f0 / x87_round(f1 / f2));
-		local->at_40[0] = (float)-(double)Vector3_x(vector3);
-		local->at_40[1] = (float)-(double)Vector3_y(vector3);
-		local->at_40[2] = (float)-(double)Vector3_z(vector3);
+		local->data[5].f = y;
+		local->data[0].u = damage_flags | 0x10u;
+		local->data[2].f = (float)x87_round(f0 / x87_round(f1 / f2));
+		local->data[7].f = (float)-(double)Vector3_x(vector3);
+		local->data[8].f = (float)-(double)Vector3_y(vector3);
+		local->data[9].f = (float)-(double)Vector3_z(vector3);
 		GameObjectSendMessage(0xF001u, 0u, user_2, frame + 0x24u, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 	}
 	hit_point = scene_hit_query + 0x20u;
@@ -8034,24 +8053,31 @@ void HeavyShotWeaponFire(uint32_t entry, uint32_t heavy_shot_weapon, uint32_t sh
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
-	uint32_t at_14[3];
-	uint32_t at_20[3];
-	uint32_t at_2C[3];
-	uint32_t at_38[6];
-	uint32_t at_50;
-	uint32_t position_y;
-	uint32_t position_z;
-	uint32_t at_5C;
+	uint32_t hit_ignore_a;
+	uint32_t hit_ignore_b;
+	uint32_t hit_layers;
+	uint32_t hit_object;
+	uint32_t hit_distance;
+	uint32_t direction_x;
 	uint32_t direction_y;
 	uint32_t direction_z;
-	union { uint32_t u; float f; } at_68;
+	uint32_t position_x;
+	uint32_t position_y;
+	uint32_t position_z;
+	uint32_t at_2C[3];
+	uint32_t direction_x_2;
+	uint32_t direction_y_2;
+	uint32_t direction_z_2;
+	uint32_t at_44[3];
+	uint32_t at_50;
+	uint32_t position_y_2;
+	uint32_t position_z_2;
+	uint32_t at_5C;
+	uint32_t direction_y_3;
+	uint32_t direction_z_3;
+	union { uint32_t u; float f; } ray_length;
 	uint8_t gap_6C[12];
-	uint32_t at_78;
-	uint32_t owner;    /* the handle of an Entity */
-	float at_80;
-	uint32_t at_84[3];
-	uint32_t hit_point_z;
+	union { uint32_t u; float f; } data[7];
 } HeavyShotWeaponShoot_Locals;
 
 /* A heavy cannon's shot arriving: casts the ray, sends the damage (0xF001) to what it hits, and makes
@@ -8095,40 +8121,40 @@ uint32_t HeavyShotWeaponShoot(uint32_t entry, uint32_t weapon)
 	position_y = local->at_2C[1];
 	position_z = local->at_2C[2];
 	local->at_50 = local->at_2C[0];
-	local->at_5C = local->at_38[0];
+	local->at_5C = local->direction_x_2;
 	weapon_spec = Weapon_weapon_spec(weapon_2);
-	local->position_y = position_y;
-	direction_y = local->at_38[1];
-	local->position_z = position_z;
-	direction_z = local->at_38[2];
-	local->at_0[0] = ebp;
-	local->at_0[2] = ebp;
-	local->direction_y = direction_y;
-	local->direction_z = direction_z;
-	local->at_0[1] = ebp;
-	local->at_0[3] = ebp;
-	local->at_0[4] = 0u;
-	local->at_14[0] = 0u;
-	local->at_14[1] = 0u;
-	local->at_14[2] = 0u;
-	local->at_20[0] = 0u;
-	local->at_20[1] = 0u;
-	local->at_20[2] = 0u;
-	local->at_68.f = (float)FLOAT_AT(WeaponSpec_range(weapon_spec));
-	local->at_0[0] = Entity_model(entity);
-	local->at_0[2] = 0xCF01u;
+	local->position_y_2 = position_y;
+	direction_y = local->direction_y_2;
+	local->position_z_2 = position_z;
+	direction_z = local->direction_z_2;
+	local->hit_ignore_a = ebp;
+	local->hit_layers = ebp;
+	local->direction_y_3 = direction_y;
+	local->direction_z_3 = direction_z;
+	local->hit_ignore_b = ebp;
+	local->hit_object = ebp;
+	local->hit_distance = 0u;
+	local->direction_x = 0u;
+	local->direction_y = 0u;
+	local->direction_z = 0u;
+	local->position_x = 0u;
+	local->position_y = 0u;
+	local->position_z = 0u;
+	local->ray_length.f = (float)FLOAT_AT(WeaponSpec_range(weapon_spec));
+	local->hit_ignore_a = Entity_model(entity);
+	local->hit_layers = 0xCF01u;
 	zero = Entity_side(entity) + 1u == 0u;
-	local->at_0[2] = (((zero == 0u) - 1u) & 0x40u) + 0xCF41u;
+	local->hit_layers = (((zero == 0u) - 1u) & 0x40u) + 0xCF41u;
 	SceneHitTreeRaycast(frame + 0x50u, ebp, frame, &hit_found, &ignored);
 	if (hit_found == 0u)
 	{
-		stack_EC = local->at_68.u;
-		local->at_38[4] = frame + 0x5Cu;
-		local->at_38[3] = frame + 0x50u;
-		local->at_38[5] = frame + 0x6Cu;
-		ray_direction = local->at_38[4];
-		ray_origin = local->at_38[3];
-		ray_end = local->at_38[5];
+		stack_EC = local->ray_length.u;
+		local->at_44[1] = frame + 0x5Cu;
+		local->at_44[0] = frame + 0x50u;
+		local->at_44[2] = frame + 0x6Cu;
+		ray_direction = local->at_44[1];
+		ray_origin = local->at_44[0];
+		ray_end = local->at_44[2];
 		t1 = x87_round(x87_round(FLOAT_AT(ray_direction) * x87_float(stack_EC)) + FLOAT_AT(ray_origin));
 		t2 = x87_round(x87_round(FLOAT_AT(ray_direction + 4u) * x87_float(stack_EC)) + FLOAT_AT(ray_origin + 4u));
 		MEMF(ray_end + 8u) = (float)x87_round(x87_round(FLOAT_AT(ray_direction + 8u) * x87_float(stack_EC)) + FLOAT_AT(ray_origin + 8u));
@@ -8140,26 +8166,26 @@ uint32_t HeavyShotWeaponShoot(uint32_t entry, uint32_t weapon)
 	}
 	else
 	{
-		user = vcSceneObjectGetUser(local->at_0[3]);
+		user = vcSceneObjectGetUser(local->hit_object);
 		user_2 = user;
 		if (user_2 != ebp)
 		{
 			x86_rep_stos32(frame + 0x78u, 0u, 0xAu);
 			owner = Weapon_owner(weapon_2);
 			f0 = FLOAT_AT(WeaponSpec_damage(Weapon_weapon_spec(weapon_2)));
-			local->at_78 = local->at_78 | 1u;
-			local->at_84[0] = local->at_0[3];
-			local->at_84[2] = local->at_20[1];
-			local->owner = owner;
-			local->at_84[1] = local->at_20[0];
-			hit_point_z = local->at_20[2];
-			local->at_80 = (float)f0;
-			local->hit_point_z = hit_point_z;
+			local->data[0].u = local->data[0].u | 1u;
+			local->data[3].u = local->hit_object;
+			local->data[5].u = local->position_y;
+			local->data[1].u = owner;
+			local->data[4].u = local->position_x;
+			hit_point_z = local->position_z;
+			local->data[2].f = (float)f0;
+			local->data[6].u = hit_point_z;
 			GameObjectSendMessage(0xF001u, ebp, user_2, frame + 0x78u, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 		}
 		AIAlertNearPoint(stack_EC, Weapon_owner(weapon_2), frame + 0x20u, float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(weapon_2)))));
 		OrthonormalBasisBuildFromDirection(frame + 0xC4u, frame + 0x14u, &ignored_3, &ignored);
-		hit_object = local->at_0[3];
+		hit_object = local->hit_object;
 		hit_class = (uint16_t)(hit_object >> 16);
 		if (hit_class != 0xEu)
 		{
@@ -8654,8 +8680,11 @@ void DirectFireWeaponShootMount(uint32_t emitter, uint32_t weapon)
 
 typedef volatile struct
 {
-	uint8_t gap_0[48];
+	uint8_t gap_0[12];
+	float at_C[3];
+	uint8_t gap_18[24];
 	uint32_t at_30;
+	float at_34[9];
 } DirectFireWeaponShootNextBarrel_Locals;
 
 /* A direct fire gun's emission in mode 2: one barrel, the mounts in turn. */
@@ -8686,11 +8715,11 @@ void DirectFireWeaponShootNextBarrel(uint32_t emitter, uint32_t weapon)
 	mount_rotation = frame + 0x34u;
 	barrel_offset = barrel_offset_2;
 	mount_position = local->at_30;
-	f1 = x87_round(x87_round(x87_round(FLOAT_AT(mount_rotation + 0xCu) * FLOAT_AT(barrel_offset)) + x87_round(x87_round(FLOAT_AT(mount_rotation + 0x10u) * FLOAT_AT(barrel_offset + 4u)) + x87_round(FLOAT_AT(mount_rotation + 0x14u) * FLOAT_AT(barrel_offset + 8u)))) + FLOAT_AT(mount_position + 4u));
-	t1 = x87_round(x87_round(x87_round(FLOAT_AT(mount_rotation + 0x18u) * FLOAT_AT(barrel_offset)) + x87_round(x87_round(FLOAT_AT(mount_rotation + 0x1Cu) * FLOAT_AT(barrel_offset + 4u)) + x87_round(FLOAT_AT(mount_rotation + 0x20u) * FLOAT_AT(barrel_offset + 8u)))) + FLOAT_AT(mount_position + 8u));
-	MEMF(muzzle_position) = (float)x87_round(x87_round(x87_round(FLOAT_AT(mount_rotation) * FLOAT_AT(barrel_offset)) + x87_round(x87_round(FLOAT_AT(mount_rotation + 4u) * FLOAT_AT(barrel_offset + 4u)) + x87_round(FLOAT_AT(mount_rotation + 8u) * FLOAT_AT(barrel_offset + 8u)))) + FLOAT_AT(mount_position));
-	MEMF(muzzle_position + 4u) = (float)f1;
-	MEMF(muzzle_position + 8u) = (float)t1;
+	f1 = x87_round(x87_round(x87_round((double)local->at_34[3] * FLOAT_AT(barrel_offset)) + x87_round(x87_round((double)local->at_34[4] * FLOAT_AT(barrel_offset + 4u)) + x87_round((double)local->at_34[5] * FLOAT_AT(barrel_offset + 8u)))) + FLOAT_AT(mount_position + 4u));
+	t1 = x87_round(x87_round(x87_round((double)local->at_34[6] * FLOAT_AT(barrel_offset)) + x87_round(x87_round((double)local->at_34[7] * FLOAT_AT(barrel_offset + 4u)) + x87_round((double)local->at_34[8] * FLOAT_AT(barrel_offset + 8u)))) + FLOAT_AT(mount_position + 8u));
+	local->at_C[0] = (float)x87_round(x87_round(x87_round((double)local->at_34[0] * FLOAT_AT(barrel_offset)) + x87_round(x87_round((double)local->at_34[1] * FLOAT_AT(barrel_offset + 4u)) + x87_round((double)local->at_34[2] * FLOAT_AT(barrel_offset + 8u)))) + FLOAT_AT(mount_position));
+	local->at_C[1] = (float)f1;
+	local->at_C[2] = (float)t1;
 	entity_3 = entity_4;
 	accuracy = DirectFireWeapon_accuracy_BITS(emitter);
 	aim_angle = (float)FLOAT_AT(GunSpec_aim_angle(DirectFireWeaponRecord_gun_spec_VA(DirectFireWeapon_type_record(emitter))));

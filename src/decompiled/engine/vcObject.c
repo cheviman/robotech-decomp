@@ -104,8 +104,8 @@ uint32_t vcObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4;
+	uint32_t second_count;
+	uint32_t count;
 } EffectSpawnInstancesFromBoxFiltered_Locals;
 
 /* Filters the valid objects of the object's arrays at +0x1E8 and +0x1F4 with
@@ -123,8 +123,8 @@ uint32_t EffectSpawnInstancesFromBoxFiltered(uint32_t vc_object, uint32_t query_
 	query_box_2 = query_box;
 	query_sphere_2 = query_sphere;
 	collected = 0u;
-	local->at_0 = 0u;
-	local->at_4 = 0u;
+	local->second_count = 0u;
+	local->count = 0u;
 	if ((MEM8(vcSceneObject_flags_VA(vc_object)) & 2u) == 0u)
 	{
 		sphere = query_sphere;
@@ -394,16 +394,49 @@ uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C[9];
-	uint32_t at_30[16];
-	uint32_t at_70[3];
+	uint32_t position_x;
+	uint32_t position_y;
+	uint32_t position_z;
+	uint32_t transform_xx;
+	uint32_t transform_xy;
+	uint32_t transform_xz;
+	uint32_t transform_yx;
+	uint32_t transform_yy;
+	uint32_t transform_yz;
+	uint32_t transform_zx;
+	uint32_t transform_zy;
+	uint32_t transform_zz;
+	uint32_t matrix4x4_xx;
+	uint32_t matrix4x4_xy;
+	uint32_t matrix4x4_xz;
+	uint32_t matrix4x4_xw;
+	uint32_t matrix4x4_yx;
+	uint32_t matrix4x4_yy;
+	uint32_t matrix4x4_yz;
+	uint32_t matrix4x4_yw;
+	uint32_t matrix4x4_zx;
+	uint32_t matrix4x4_zy;
+	uint32_t matrix4x4_zz;
+	uint32_t matrix4x4_zw;
+	uint32_t matrix4x4_translation_x;
+	uint32_t matrix4x4_translation_y;
+	uint32_t matrix4x4_translation_z;
+	uint32_t matrix4x4_translation_w;
+	uint32_t matrix4x4_xx_2;
+	uint32_t matrix4x4_xy_2;
+	uint32_t matrix4x4_xz_2;
 	uint8_t gap_7C[4];
-	uint32_t at_80[3];
+	uint32_t matrix4x4_yx_2;
+	uint32_t matrix4x4_yy_2;
+	uint32_t matrix4x4_yz_2;
 	uint8_t gap_8C[4];
-	uint32_t at_90[3];
+	uint32_t matrix4x4_zx_2;
+	uint32_t matrix4x4_zy_2;
+	uint32_t matrix4x4_zz_2;
 	uint8_t gap_9C[4];
-	uint32_t at_A0[3];
+	uint32_t matrix4x4_translation_x_2;
+	uint32_t matrix4x4_translation_y_2;
+	uint32_t matrix4x4_translation_z_2;
 } CollisionSweepObjectHierarchy_Locals;
 
 /* Resolves an object handle through vcObjectCache and walks the sub-object's child list, transforming
@@ -459,26 +492,26 @@ uint32_t CollisionSweepObjectHierarchy(uint32_t handle, uint32_t sweep_trace)
 	ecx = MEM32(cached_record + 0x14u);
 	if ((int32_t)ecx <= 0)
 	{
-		local->at_30[0] = MEM32(eax);
-		local->at_30[1] = MEM32(eax + 0xCu);
-		local->at_30[2] = MEM32(eax + 0x18u);
+		local->matrix4x4_xx = MEM32(eax);
+		local->matrix4x4_xy = MEM32(eax + 0xCu);
+		local->matrix4x4_xz = MEM32(eax + 0x18u);
 		ecx = MEM32(cached_record + 0x58u);
-		local->at_30[4] = MEM32(eax + 4u);
-		local->at_30[5] = MEM32(eax + 0x10u);
-		local->at_30[6] = MEM32(eax + 0x1Cu);
-		local->at_30[8] = MEM32(eax + 8u);
-		local->at_30[9] = MEM32(eax + 0x14u);
-		local->at_30[10] = MEM32(eax + 0x20u);
-		local->at_30[12] = MEM32(eax + 0x24u);
+		local->matrix4x4_yx = MEM32(eax + 4u);
+		local->matrix4x4_yy = MEM32(eax + 0x10u);
+		local->matrix4x4_yz = MEM32(eax + 0x1Cu);
+		local->matrix4x4_zx = MEM32(eax + 8u);
+		local->matrix4x4_zy = MEM32(eax + 0x14u);
+		local->matrix4x4_zz = MEM32(eax + 0x20u);
+		local->matrix4x4_translation_x = MEM32(eax + 0x24u);
 		edx = MEM32(eax + 0x28u);
-		local->at_30[14] = MEM32(eax + 0x2Cu);
+		local->matrix4x4_translation_z = MEM32(eax + 0x2Cu);
 		eax = MEM32(cached_record + 0x10u);
 		i = 0u;
-		local->at_30[3] = 0u;
-		local->at_30[7] = 0u;
-		local->at_30[11] = 0u;
-		local->at_30[13] = edx;
-		local->at_30[15] = 0x3F800000u;
+		local->matrix4x4_xw = 0u;
+		local->matrix4x4_yw = 0u;
+		local->matrix4x4_zw = 0u;
+		local->matrix4x4_translation_y = edx;
+		local->matrix4x4_translation_w = 0x3F800000u;
 		if ((int32_t)eax <= 0)
 		{
 			g_esp = g_esp + 0xB0u;
@@ -488,29 +521,29 @@ uint32_t CollisionSweepObjectHierarchy(uint32_t handle, uint32_t sweep_trace)
 		do
 		{
 			MatrixMultiply4x4(frame + 0x70u, node_ptr + 0x18u, frame + 0x30u);
-			ecx = local->at_70[0];
-			edx = local->at_80[0];
-			local->at_C[2] = local->at_90[0];
-			local->at_C[5] = local->at_90[1];
-			eax = local->at_90[2];
-			local->at_C[0] = ecx;
-			ecx = local->at_70[1];
-			local->at_C[1] = edx;
-			edx = local->at_80[1];
-			local->at_C[8] = eax;
-			eax = local->at_A0[2];
-			local->at_C[3] = ecx;
-			ecx = local->at_70[2];
-			local->at_C[4] = edx;
-			edx = local->at_80[2];
-			local->at_0[2] = eax;
+			ecx = local->matrix4x4_xx_2;
+			edx = local->matrix4x4_yx_2;
+			local->transform_xz = local->matrix4x4_zx_2;
+			local->transform_yz = local->matrix4x4_zy_2;
+			eax = local->matrix4x4_zz_2;
+			local->transform_xx = ecx;
+			ecx = local->matrix4x4_xy_2;
+			local->transform_xy = edx;
+			edx = local->matrix4x4_yy_2;
+			local->transform_zz = eax;
+			eax = local->matrix4x4_translation_z_2;
+			local->transform_yx = ecx;
+			ecx = local->matrix4x4_xz_2;
+			local->transform_yy = edx;
+			edx = local->matrix4x4_yz_2;
+			local->position_z = eax;
 			eax = sweep_trace_3;
-			local->at_C[6] = ecx;
-			ecx = local->at_A0[0];
-			local->at_C[7] = edx;
-			edx = local->at_A0[1];
-			local->at_0[0] = ecx;
-			local->at_0[1] = edx;
+			local->transform_zx = ecx;
+			ecx = local->matrix4x4_translation_x_2;
+			local->transform_zy = edx;
+			edx = local->matrix4x4_translation_y_2;
+			local->position_x = ecx;
+			local->position_y = edx;
 			SphereSweepAgainstBox(node_ptr, frame + 0xCu, frame, handle_2, eax, eax);
 			eax = MEM32(cached_record + 0x10u);
 			i++;
@@ -638,7 +671,7 @@ uint32_t ObjectGetRefSlotArray(uint32_t handle, uint32_t slots_out)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t cross_a[3];
 	uint8_t gap_C[28];
 	uint32_t at_28;
 } EffectInstanceOrientFromPosition_Locals;
@@ -655,9 +688,9 @@ void EffectInstanceOrientFromPosition(uint32_t out, uint32_t position)
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
 	local = (EffectInstanceOrientFromPosition_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0x3F800000u;
-	local->at_0[2] = 0u;
+	local->cross_a[0] = 0u;
+	local->cross_a[1] = 0x3F800000u;
+	local->cross_a[2] = 0u;
 	cross_a_ptr = out + 0x24u;
 	position_2 = position;
 	cross_out_ptr = frame + 0x24u;
@@ -1412,7 +1445,8 @@ typedef volatile struct
 	uint8_t gap_0[8];
 	uint32_t at_8[7];
 	uint8_t gap_24[4];
-	uint32_t at_28[3];
+	uint32_t desc;
+	uint32_t at_2C[2];
 	uint8_t at_34;
 	uint8_t gap_35[27];
 	uint32_t at_50;
@@ -1437,7 +1471,7 @@ void vcObject_Register(uint32_t edx)
 	edx = (edx & ~0xFFu) | MEM8(VcObjectText_VA + 0x8u);
 	x86_rep_stos32(frame + 0x28u, 0u, 0x17u);
 	ecx = MEM32(VcObjectText_VA + 0x4u);
-	local->at_28[1] = MEM32(VcObjectText_VA);
+	local->at_2C[0] = MEM32(VcObjectText_VA);
 	local->at_58[0] = 4u;
 	local->at_58[3] = vcObject_Collect_VA;
 	local->at_7C = vcObject_GetSize_VA;
@@ -1446,8 +1480,8 @@ void vcObject_Register(uint32_t edx)
 	local->at_58[2] = vcObject_Destroy_VA;
 	local->at_58[4] = vcObject_Load_VA;
 	local->at_58[5] = vcObject_Reload_VA;
-	local->at_28[0] = 7u;
-	local->at_28[2] = ecx;
+	local->desc = 7u;
+	local->at_2C[1] = ecx;
 	local->at_34 = edx;
 	local->at_50 = 9u;
 	vcRegisterClass(frame + 0x28u, 0x400u);

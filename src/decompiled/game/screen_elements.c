@@ -263,7 +263,7 @@ uint32_t ScreenElementSendDeselect(uint32_t screen, uint32_t element)
 typedef volatile struct
 {
 	uint32_t element;
-	uint32_t at_4;
+	uint32_t data;
 } ScreenElementSendDraw_Locals;
 
 /* Sends the draw message (0x2EE2) to a screen element: the pair of ScreenElementSendSelect and
@@ -277,9 +277,9 @@ uint32_t ScreenElementSendDraw(uint32_t element, uint32_t screen)
 	frame = g_esp;
 	local = (ScreenElementSendDraw_Locals *)XBOX_PTR(frame);
 	local->element = element;
-	local->at_4 = screen;
+	local->data = screen;
 	element_2 = local->element;
-	local->at_4 = local->at_4;
+	local->data = local->data;
 	GameObjectSendMessage(0x2EE2u, 0u, element_2, frame + 4u, 4u, 0u, &answered, &ignored, &ignored_2);
 	g_esp = g_esp + 8u;
 	return answered;
@@ -765,7 +765,8 @@ uint32_t ScrolledTextElement_StateMachine(uint32_t entry, uint32_t object, uint3
 typedef volatile struct
 {
 	uint8_t gap_0[16];
-	uint32_t at_10[4];
+	uint32_t rect;
+	uint32_t at_14[3];
 } ScrolledTextElement_Startup_Locals;
 
 /* The ScrolledTextElement type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -811,8 +812,8 @@ uint32_t ScrolledTextElement_Startup(void)
 	UiElementSetBoundsFromObject(ignored, ScrolledTextShadeSprite_VA, ScrolledTextFillTexture, frame, 0u, 0u);
 	UiElementSetColor(ScrolledTextShadeSprite_VA, 0x96000000u);
 	vcScreenGetRect(frame + 0x10u);
-	height = local->at_10[3] - local->at_10[1];
-	vcSprite_width(ScrolledTextShadeSprite_VA) = (float)(double)(int32_t)(local->at_10[2] - local->at_10[0]);
+	height = local->at_14[2] - local->at_14[0];
+	vcSprite_width(ScrolledTextShadeSprite_VA) = (float)(double)(int32_t)(local->at_14[1] - local->rect);
 	vcSprite_height(ScrolledTextShadeSprite_VA) = (float)(double)(int32_t)height;
 	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
 	vcSprite_texture(ScrolledTextOverlayTopLeftSprite_VA) = texture;
@@ -1575,7 +1576,7 @@ typedef volatile struct
 	union { uint32_t u; float f; } at_1C[2];
 	uint32_t at_24[2];
 	union { uint32_t u; float f; } at_2C;
-	uint32_t at_30;
+	uint32_t rect;
 	uint8_t gap_34[4];
 	uint32_t at_38;
 } TextLabelElementDraw_Locals;
@@ -1725,7 +1726,7 @@ void TextLabelElementDraw(uint32_t element, uint32_t ebx, uint32_t ebp, uint32_t
 			vcRectCopy(local->at_0[1].u, local->at_0[2].u);
 			rect_right = local->at_38;
 			alignment = TextLabelElement_alignment(text_label_element);
-			local->at_30 = local->at_24[0];
+			local->rect = local->at_24[0];
 			local->at_38 = rect_right - 0x14u;
 			if (alignment == 0x10u)
 				draw_flags = 3u;
@@ -3948,25 +3949,34 @@ uint32_t FriendlyReticleElement_Shutdown(void)
 	return result;
 }
 
+typedef volatile struct
+{
+	float direction_x;
+	float direction_y;
+	float direction_z;
+} PositionInterpolateClamped_Locals;
+
 /* Computes the point start_position + (end_position - start_position) * min(t, max_fraction), where t
    comes from VectorNormalize, and writes it to result. */
 void PositionInterpolateClamped(uint32_t result, uint32_t start_position, uint32_t end_position, uint32_t max_fraction)
 {
+	PositionInterpolateClamped_Locals *local = NULL;
 	uint32_t direction = 0, direction_2 = 0, frame = 0, ignored = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	uint32_t stack_1FFFF4 = 0, result_2 = 0;
 	double f1 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
+	local = (PositionInterpolateClamped_Locals *)XBOX_PTR(frame);
 	result_2 = result;
 	vector3 = end_position;
 	vector3_2 = start_position;
 	direction_2 = frame;
 	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
 	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
-	MEMF(direction_2) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
-	MEMF(direction_2 + 4u) = (float)f1;
-	MEMF(direction_2 + 8u) = (float)t1;
+	local->direction_x = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
+	local->direction_y = (float)f1;
+	local->direction_z = (float)t1;
 	VectorNormalize(frame, &ignored, &length);
 	if (!(length < x87_float(max_fraction)))
 		stack_1FFFF4 = max_fraction;
@@ -3975,9 +3985,9 @@ void PositionInterpolateClamped(uint32_t result, uint32_t start_position, uint32
 	direction = frame;
 	vector3_2 = start_position;
 	vector3_3 = result_2;
-	t2 = x87_round(FLOAT_AT(direction + 8u) * x87_float(stack_1FFFF4));
-	t3 = x87_round(x87_round(FLOAT_AT(direction) * x87_float(stack_1FFFF4)) + (double)Vector3_x(vector3_2));
-	t4 = x87_round(x87_round(FLOAT_AT(direction + 4u) * x87_float(stack_1FFFF4)) + (double)Vector3_y(vector3_2));
+	t2 = x87_round((double)local->direction_z * x87_float(stack_1FFFF4));
+	t3 = x87_round(x87_round((double)local->direction_x * x87_float(stack_1FFFF4)) + (double)Vector3_x(vector3_2));
+	t4 = x87_round(x87_round((double)local->direction_y * x87_float(stack_1FFFF4)) + (double)Vector3_y(vector3_2));
 	Vector3_z(vector3_3) = (float)x87_round(t2 + (double)Vector3_z(vector3_2));
 	Vector3_x(vector3_3) = (float)t3;
 	Vector3_y(vector3_3) = (float)t4;
@@ -4087,11 +4097,12 @@ void FriendlyReticleElementDrawTargetMarker(uint32_t player_entity, uint32_t scr
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4[2];
-	union { uint32_t u; float f; } at_C;
-	uint32_t at_10;
-	union { uint32_t u; float f; } at_14;
+	uint32_t screen_x;
+	uint32_t screen_y;
+	uint32_t at_8;
+	union { uint32_t u; float f; } end_position_x;
+	uint32_t end_position_y;
+	union { uint32_t u; float f; } end_position_z;
 } FriendlyReticleElementUpdateTargetSlot_Locals;
 
 /* It updates a friendly reticle target slot by resolving the target object from its handle, projecting
@@ -4186,8 +4197,8 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t element, uint32_t slot, uin
 		MEM32(element_ptr + 0x2Cu) = (slot_flags & ~1u) | 2u;
 		MEM32(element_ptr + 0x30u) = 0x43A00000u;
 		MEM32(element_ptr + 0x34u) = edx;
-		local->at_4[1] = Camera_viewport(PlayerView_camera(Player_view_VA(player_3)))[3] + 0xAu;
-		MEMF(element_ptr + 0x38u) = (float)(double)(int32_t)local->at_4[1];
+		local->at_8 = Camera_viewport(PlayerView_camera(Player_view_VA(player_3)))[3] + 0xAu;
+		MEMF(element_ptr + 0x38u) = (float)(double)(int32_t)local->at_8;
 	}
 	ObjectHandleIsAlive(entity_handle, &alive, &ignored, &ignored_2);
 	if (alive == 0u)
@@ -4198,10 +4209,10 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t element, uint32_t slot, uin
 	EntityGetPosition(entity_handle, frame + 0x18u);
 	CameraProjectToScreen(PlayerView_camera(Player_view_VA(player_3)), frame + 0x18u, frame, frame + 4u);
 	slot_flags_2 = MEM8(element_ptr + 0x2Cu);
-	local->at_C.f = (float)(double)(int32_t)local->at_0;
-	f0 = (double)(int32_t)local->at_4[0];
-	local->at_10 = 0u;
-	local->at_14.f = (float)f0;
+	local->end_position_x.f = (float)(double)(int32_t)local->screen_x;
+	f0 = (double)(int32_t)local->screen_y;
+	local->end_position_y = 0u;
+	local->end_position_z.f = (float)f0;
 	if ((slot_flags_2 & 2u) == 0u)
 	{
 		max_hit_points = GameObjectHandleGetMaxHitPoints(entity_handle);
@@ -4211,7 +4222,7 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t element, uint32_t slot, uin
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	screen_x = local->at_0;
+	screen_x = local->screen_x;
 	L_0E5FF7 = (int32_t)screen_x < 0;
 	if (!L_0E5FF7)
 	{
@@ -4219,7 +4230,7 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t element, uint32_t slot, uin
 		L_0E5FF7 = Camera_viewport(camera)[2] < (int32_t)screen_x;
 		if (!L_0E5FF7)
 		{
-			screen_y = local->at_4[0];
+			screen_y = local->screen_y;
 			L_0E5FF7 = (int32_t)screen_y < 0 || Camera_viewport(camera)[3] < (int32_t)screen_y;
 			if (!L_0E5FF7)
 			{
@@ -4233,9 +4244,9 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t element, uint32_t slot, uin
 				if (!L_0E5FF7)
 				{
 					PositionInterpolateClamped(frame + 0xCu, slot_position, frame + 0xCu, 0x42A00000u);
-					position_y = local->at_10;
-					position_z = local->at_14.u;
-					MEM32(slot_position) = local->at_C.u;
+					position_y = local->end_position_y;
+					position_z = local->end_position_z.u;
+					MEM32(slot_position) = local->end_position_x.u;
 					player_3 = player_4;
 					MEM32(element_ptr + 0x34u) = position_y;
 					MEM32(element_ptr + 0x38u) = position_z;
@@ -4743,10 +4754,12 @@ void MissileLockElementMissLockSpriteUpdate(uint32_t player_entity, uint32_t scr
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4[2];
-	union { uint32_t u; float f; } at_C[2];
-	float at_14;
+	uint32_t screen_x;
+	uint32_t screen_y;
+	uint32_t at_8;
+	union { uint32_t u; float f; } end_position_x;
+	union { uint32_t u; float f; } end_position_y;
+	float end_position_z;
 } MissileLockElementStateTrackTarget_Locals;
 
 /* For state 0x2EE2 of MissileLockElement_StateMachine, resolves the object and its target from
@@ -4822,24 +4835,24 @@ void MissileLockElementStateTrackTarget(uint32_t element_object)
 		MissileLockElement_flags(element_object) = (MissileLockElement_flags(element_object) & ~1u) | 2u;
 		MissileLockElement_position(element_object)[0] = 3.2e+02;
 		MissileLockElement_position(element_object)[1] = 0.0f;
-		local->at_4[1] = Camera_viewport(PlayerView_camera(Player_view_VA(player_3)))[3] + 0xAu;
-		MissileLockElement_position(element_object)[2] = (float)(double)(int32_t)local->at_4[1];
+		local->at_8 = Camera_viewport(PlayerView_camera(Player_view_VA(player_3)))[3] + 0xAu;
+		MissileLockElement_position(element_object)[2] = (float)(double)(int32_t)local->at_8;
 	}
 	MissileLockElement_target(element_object) = target;
 	ObjectHandleGetPosition(target, frame + 0x18u);
 	CameraProjectToScreen(PlayerView_camera(Player_view_VA(player_3)), frame + 0x18u, frame, frame + 4u);
 	element_flags = MEM8(MissileLockElement_flags_VA(element_object));
-	local->at_C[0].f = (float)(double)(int32_t)local->at_0;
-	f0 = (double)(int32_t)local->at_4[0];
-	local->at_C[1].u = 0u;
-	local->at_14 = (float)f0;
+	local->end_position_x.f = (float)(double)(int32_t)local->screen_x;
+	f0 = (double)(int32_t)local->screen_y;
+	local->end_position_y.u = 0u;
+	local->end_position_z = (float)f0;
 	if ((element_flags & 2u) == 0u)
 	{
 		MissileLockElementMissLockSpriteUpdate(player_entity, frame + 0xCu, 0xFAF2FE28u, PlayerView_camera(Player_view_VA(player_3)), frame + 0x18u);
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	screen_x = local->at_0;
+	screen_x = local->screen_x;
 	if ((int32_t)screen_x < 0)
 	{
 		MissileLockElement_flags(element_object) &= ~2u;
@@ -4857,7 +4870,7 @@ void MissileLockElementStateTrackTarget(uint32_t element_object)
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	screen_y = local->at_4[0];
+	screen_y = local->screen_y;
 	if ((int32_t)screen_y < 0 || Camera_viewport(camera)[3] < (int32_t)screen_y)
 	{
 		MissileLockElement_flags(element_object) &= ~2u;
@@ -4877,9 +4890,9 @@ void MissileLockElementStateTrackTarget(uint32_t element_object)
 		return;
 	}
 	PositionInterpolateClamped(frame + 0xCu, position, frame + 0xCu, 0x42A00000u);
-	position_2 = local->at_C[1].f;
-	position_3 = local->at_14;
-	MEM32(position) = local->at_C[0].u;
+	position_2 = local->end_position_y.f;
+	position_3 = local->end_position_z;
+	MEM32(position) = local->end_position_x.u;
 	MissileLockElement_position(element_object)[1] = position_2;
 	MissileLockElement_position(element_object)[2] = position_3;
 	MissileLockElementMissLockSpriteUpdate(player_entity, frame + 0xCu, 0xFAF2FE28u, PlayerView_camera(Player_view_VA(player_3)), frame + 0x18u);
@@ -5248,17 +5261,12 @@ void PointHistoryAddAndAverage(uint32_t element, uint32_t point)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	float at_4;
-	uint32_t at_8;
-	float at_C;
+	uint32_t screen_y;
+	union { uint32_t u; float f; } screen_position[3];
 	uint8_t gap_10[16];
 	uint32_t entry;    /* GameObjectEntry * */
 	uint32_t own_handle;
-	uint32_t at_28;
-	uint32_t data;
-	uint32_t time;
-	uint32_t sender;
+	uint32_t screen_x[4];
 } TargetScreenMarkerDraw_Locals;
 
 /* Resolves the object at ebp+0x28 and its target via GameObjectFromHandle and ObjectGetTargetHandle,
@@ -5275,12 +5283,12 @@ void TargetScreenMarkerDraw(uint32_t entry, uint32_t own_handle, uint32_t elemen
 	local = (TargetScreenMarkerDraw_Locals *)XBOX_PTR(frame);
 	local->entry = entry;
 	local->own_handle = own_handle;
-	local->at_28 = element;
-	local->data = data;
-	local->time = time;
-	local->sender = sender;
+	local->screen_x[0] = element;
+	local->screen_x[1] = data;
+	local->screen_x[2] = time;
+	local->screen_x[3] = sender;
 	last_handle = GameObjectLastHandle;
-	marker_element = local->at_28;
+	marker_element = local->screen_x[0];
 	player_handle = TargetMarkerElement_player_handle(marker_element);
 	if (player_handle != last_handle)
 	{
@@ -5341,13 +5349,13 @@ void TargetScreenMarkerDraw(uint32_t entry, uint32_t own_handle, uint32_t elemen
 		}
 		PointHistoryAddAndAverage(marker_element, frame + 0x10u);
 		CameraProjectToScreen(PlayerView_camera(Player_view_VA(player_object)), frame + 0x10u, frame + 0x28u, frame);
-		screen_x = local->at_28;
+		screen_x = local->screen_x[0];
 		if ((int32_t)screen_x < 0)
 		{
 			camera = PlayerView_camera(Player_view_VA(player_object));
 			if (Camera_viewport(camera)[2] <= (int32_t)screen_x)
 			{
-				screen_y = local->at_0;
+				screen_y = local->screen_y;
 				if ((int32_t)screen_y < 0 && Camera_viewport(camera)[3] <= (int32_t)screen_y)
 				{
 					g_esp = g_esp + 0x38u;
@@ -5356,10 +5364,10 @@ void TargetScreenMarkerDraw(uint32_t entry, uint32_t own_handle, uint32_t elemen
 			}
 		}
 		camera_3 = PlayerView_camera(Player_view_VA(player_object));
-		local->at_4 = (float)(double)(int32_t)local->at_28;
-		f0 = (double)(int32_t)local->at_0;
-		local->at_8 = 0u;
-		local->at_C = (float)f0;
+		local->screen_position[0].f = (float)(double)(int32_t)local->screen_x[0];
+		f0 = (double)(int32_t)local->screen_y;
+		local->screen_position[1].u = 0u;
+		local->screen_position[2].f = (float)f0;
 		ScreenMarkerDrawByDistance(last_object, frame + 4u, camera_3, entity_3 + 8u);
 	}
 	g_esp = g_esp + 0x38u;
@@ -5854,8 +5862,9 @@ void TargetLockDrawBracket(uint32_t lock_index, uint32_t colour, uint32_t view, 
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4[2];
+	uint32_t screen_x;
+	uint32_t screen_y;
+	uint32_t at_8;
 	union { uint32_t u; float f; } at_C[4];
 	uint8_t gap_1C[4];
 	union { uint32_t u; float f; } at_20;
@@ -5949,15 +5958,15 @@ void TargetLockUpdate(uint32_t element)
 		TargetReticleElement_flags(element) = (flags & ~1u) | 2u;
 		TargetReticleElement_position(element)[0] = 3.2e+02;
 		TargetReticleElement_position(element)[1] = 0.0f;
-		local->at_4[1] = Camera_viewport(PlayerView_camera(Player_view_VA(player_3)))[3] + 0xAu;
-		TargetReticleElement_position(element)[2] = (float)(double)(int32_t)local->at_4[1];
+		local->at_8 = Camera_viewport(PlayerView_camera(Player_view_VA(player_3)))[3] + 0xAu;
+		TargetReticleElement_position(element)[2] = (float)(double)(int32_t)local->at_8;
 	}
 	EntityGetPosition(entity_handle_3, frame + 0x24u);
 	CameraProjectToScreen(PlayerView_camera(Player_view_VA(player_3)), frame + 0x24u, frame, frame + 4u);
-	f0 = (double)(int32_t)local->at_0;
+	f0 = (double)(int32_t)local->screen_x;
 	element_flags = MEM8(TargetReticleElement_flags_VA(element));
 	local->at_C[0].f = (float)f0;
-	f1 = (double)(int32_t)local->at_4[0];
+	f1 = (double)(int32_t)local->screen_y;
 	local->at_C[1].u = 0u;
 	local->at_C[2].f = (float)f1;
 	t1 = f1;
@@ -5965,7 +5974,7 @@ void TargetLockUpdate(uint32_t element)
 	local->at_20.f = (float)t1;
 	if ((element_flags & 2u) != 0u)
 	{
-		screen_x = local->at_0;
+		screen_x = local->screen_x;
 		if ((int32_t)screen_x < (int32_t)ebp)
 		{
 			TargetReticleElement_flags(element) &= ~2u;
@@ -5983,7 +5992,7 @@ void TargetLockUpdate(uint32_t element)
 			}
 			else
 			{
-				screen_y = local->at_4[0];
+				screen_y = local->screen_y;
 				if ((int32_t)screen_y < (int32_t)ebp || Camera_viewport(camera)[3] < (int32_t)screen_y)
 				{
 					TargetReticleElement_flags(element) &= ~2u;
@@ -6016,7 +6025,7 @@ void TargetLockUpdate(uint32_t element)
 	TargetLockDrawBracket(0u, 0xFAFF0000u, PlayerView_camera(Player_view_VA(player_3)), player_entity, frame + 0x24u, frame + 0xCu);
 	missile_count = (int16_t)MEM16(player_entity + 0x1A4u);
 	lock = TargetReticleElement_lock(element);
-	local->at_4[1] = missile_count;
+	local->at_8 = missile_count;
 	if ((int32_t)missile_count <= (int32_t)lock)
 		lock = missile_count;
 	TargetReticleElement_lock(element) = lock;
@@ -6035,10 +6044,10 @@ void TargetLockUpdate(uint32_t element)
 		{
 			EntityGetPosition(locked_handle, frame + 0x24u);
 			CameraProjectToScreen(PlayerView_camera(Player_view_VA(player_3)), frame + 0x24u, frame, frame + 4u);
-			f0 = (double)(int32_t)local->at_0;
+			f0 = (double)(int32_t)local->screen_x;
 			lock = TargetReticleElement_lock(element);
 			local->at_C[0].f = (float)f0;
-			f1 = (double)(int32_t)local->at_4[0];
+			f1 = (double)(int32_t)local->screen_y;
 			local->at_C[1].u = 0u;
 			local->at_C[2].f = (float)f1;
 			if (i != lock)
@@ -6067,7 +6076,7 @@ void TargetLockUpdate(uint32_t element)
 					}
 					else
 					{
-						screen_x = local->at_0;
+						screen_x = local->screen_x;
 						if ((int32_t)screen_x < 0)
 							TargetReticleElement_flags(element) = (TargetReticleElement_flags(element) & ~8u) | 4u;
 						else
@@ -6077,7 +6086,7 @@ void TargetLockUpdate(uint32_t element)
 								TargetReticleElement_flags(element) = (TargetReticleElement_flags(element) & ~8u) | 4u;
 							else
 							{
-								screen_y = local->at_4[0];
+								screen_y = local->screen_y;
 								if ((int32_t)screen_y < 0 || Camera_viewport(camera)[3] < (int32_t)screen_y)
 									TargetReticleElement_flags(element) = (TargetReticleElement_flags(element) & ~8u) | 4u;
 								else
@@ -6118,7 +6127,7 @@ void TargetLockUpdate(uint32_t element)
 			}
 		}
 		i++;
-	} while ((int32_t)i < (int32_t)local->at_4[1]);
+	} while ((int32_t)i < (int32_t)local->at_8);
 	g_esp = g_esp + 0x30u;
 }
 
@@ -6205,10 +6214,10 @@ uint32_t GunCrosshairElement_Shutdown(void)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4;
+	uint32_t screen_x;
+	uint32_t screen_y;
 	union { uint32_t u; float f; } text_size;
-	uint32_t at_C;
+	uint32_t world_point_x;
 	uint32_t forward_y;
 	uint32_t forward_z;
 	uint8_t gap_18[20];
@@ -6285,22 +6294,22 @@ void GunCrosshairElementDraw(uint32_t element_object)
 			SceneObjectGetAttachedTransform(MEM32(last_object + 0x194u), embedded_child_index, frame + 0x24u, frame + 0x18u, &ignored_3, &ignored);
 			forward_y = local->at_38;
 			forward_z = local->at_44;
-			local->at_C = local->at_2C;
+			local->world_point_x = local->at_2C;
 			local->forward_y = forward_y;
 			local->forward_z = forward_z;
 			VectorScale(frame + 0xCu, frame + 0xCu, 0x44BB8000u);
 			VectorAdd(frame + 0xCu, frame + 0xCu, frame + 0x18u);
 			CameraProjectToScreen(PlayerView_camera(Player_view_VA(player_2)), frame + 0xCu, frame, frame + 4u);
-			screen_x = local->at_0;
+			screen_x = local->screen_x;
 			if (screen_x != 0xFFFFFFFFu)
 			{
-				screen_y = local->at_4 - 0xDu;
-				local->at_0 = screen_x - 0x1Du;
-				local->at_4 = screen_y;
+				screen_y = local->screen_y - 0xDu;
+				local->screen_x = screen_x - 0x1Du;
+				local->screen_y = screen_y;
 				UiElementSetColor(GunCrosshairTopSprite_VA, 0xFFF2FE28u);
-				QuadDrawClipped(GunCrosshairTopSprite_VA, float_to_bits((float)(double)(int32_t)local->at_0), float_to_bits((float)(double)(int32_t)local->at_4), &ignored_3, &ignored, &ignored_2);
+				QuadDrawClipped(GunCrosshairTopSprite_VA, float_to_bits((float)(double)(int32_t)local->screen_x), float_to_bits((float)(double)(int32_t)local->screen_y), &ignored_3, &ignored, &ignored_2);
 				UiElementSetColor(GunCrosshairBottomSprite_VA, 0xFFF2FE28u);
-				QuadDrawClipped(GunCrosshairBottomSprite_VA, float_to_bits((float)x87_round((double)(int32_t)local->at_0 + 3e+01)), float_to_bits((float)x87_round((double)(int32_t)local->at_4 + 7.0)), &ignored_3, &ignored, &ignored_2);
+				QuadDrawClipped(GunCrosshairBottomSprite_VA, float_to_bits((float)x87_round((double)(int32_t)local->screen_x + 3e+01)), float_to_bits((float)x87_round((double)(int32_t)local->screen_y + 7.0)), &ignored_3, &ignored, &ignored_2);
 			}
 		}
 	}
@@ -6646,8 +6655,9 @@ void PickupReticleElement_DrawTargetReticle(uint32_t player_entity, uint32_t col
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4[2];
+	uint32_t screen_x;
+	uint32_t screen_y;
+	uint32_t at_8;
 	uint32_t entity;    /* Entity * */
 	union { uint32_t u; float f; } at_10;
 	uint32_t at_14[2];
@@ -6660,9 +6670,9 @@ typedef volatile struct
 	uint32_t at_34;
 	union { uint32_t u; float f; } at_38;
 	uint32_t position_z;
-	float at_40;
-	uint32_t at_44;
-	float at_48;
+	float screen_position_x;
+	uint32_t screen_position_y;
+	float screen_position_z;
 } PickupReticleElement_DrawVisibleReticles_Locals;
 
 /* Scans GameObjects in family 6, keeps those with clear line of sight via EntityLineOfSightClear,
@@ -6755,10 +6765,10 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 			local->at_14[0] = ebx;
 			if ((int32_t)ebx < (int32_t)t2)
 			{
-				local->at_4[1] = 0x10u;
+				local->at_8 = 0x10u;
 				for (;;)
 				{
-					type_list_2 = MEM32(local->at_4[1] + game_object_family);
+					type_list_2 = MEM32(local->at_8 + game_object_family);
 					if (type_list_2 == 0u)
 						L_0E9EA6 = true;
 					else
@@ -6769,10 +6779,10 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 						if ((int32_t)object_count_2 <= 0)
 						{
 							type_count_2 = GameObjectFamily_type_count(game_object_family);
-							type_offset = local->at_4[1] + 4u;
+							type_offset = local->at_8 + 4u;
 							type_index_2 = local->at_14[0] + 1u;
 							local->at_14[0] = type_index_2;
-							local->at_4[1] = type_offset;
+							local->at_8 = type_offset;
 							if ((int32_t)type_index_2 < (int32_t)type_count_2)
 								continue;
 							break;
@@ -6812,10 +6822,10 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 					{
 						L_0E9EA6 = false;
 						type_count_2 = GameObjectFamily_type_count(game_object_family);
-						type_offset = local->at_4[1] + 4u;
+						type_offset = local->at_8 + 4u;
 						type_index_2 = local->at_14[0] + 1u;
 						local->at_14[0] = type_index_2;
-						local->at_4[1] = type_offset;
+						local->at_8 = type_offset;
 						if ((int32_t)type_index_2 < (int32_t)type_count_2)
 							continue;
 						break;
@@ -6839,10 +6849,10 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 		g_esp = g_esp + 0x4Cu;
 		return;
 	}
-	local->at_4[1] = 0x10u;
+	local->at_8 = 0x10u;
 	do
 	{
-		type_list = MEM32(local->at_4[1] + game_object_family_2);
+		type_list = MEM32(local->at_8 + game_object_family_2);
 		if (type_list != 0u)
 		{
 			object_count = MEM32(type_list + 0x28u);
@@ -6900,20 +6910,20 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 										local->at_38.f = (float)x87_round(x87_float(local->at_38.u) + 0.5);
 										local->position_z = position_z;
 										CameraProjectToScreen(MEM32(stack + 0x50u), frame + 0x34u, frame, frame + 4u);
-										screen_x = local->at_0;
+										screen_x = local->screen_x;
 										if ((int32_t)screen_x >= 0)
 										{
 											camera = MEM32(stack + 0x50u);
 											if ((int32_t)screen_x < (int32_t)MEM32(camera + 0x2C8u))
 											{
-												screen_y = local->at_4[0];
+												screen_y = local->screen_y;
 												if ((int32_t)screen_y >= 0 && (int32_t)screen_y < (int32_t)MEM32(camera + 0x2CCu))
 												{
 													grab_reach = MEM32(MEM32(local->at_14[0] + 0x2C8u) + 0x18u);
-													local->at_40 = (float)(double)(int32_t)local->at_0;
-													f0 = (double)(int32_t)local->at_4[0];
-													local->at_44 = 0u;
-													local->at_48 = (float)f0;
+													local->screen_position_x = (float)(double)(int32_t)local->screen_x;
+													f0 = (double)(int32_t)local->screen_y;
+													local->screen_position_y = 0u;
+													local->screen_position_z = (float)f0;
 													f0 = -2.0;
 													if (grab_reach != 0u)
 														f0 = x87_round(FLOAT_AT(grab_reach) - 2.0);
@@ -6957,10 +6967,10 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 			}
 		}
 		type_count_2 = GameObjectFamily_type_count(game_object_family_2);
-		type_offset = local->at_4[1] + 4u;
+		type_offset = local->at_8 + 4u;
 		type_index = local->at_24 + 1u;
 		local->at_24 = type_index;
-		local->at_4[1] = type_offset;
+		local->at_8 = type_offset;
 	} while ((int32_t)type_index < (int32_t)type_count_2);
 	g_esp = g_esp + 0x4Cu;
 }
@@ -8861,14 +8871,20 @@ uint32_t RadarElement_Shutdown(void)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C[3];
-	uint32_t at_18;
-	float at_1C[2];
+	uint32_t up_x;
+	uint32_t up_y;
+	uint32_t up_z;
+	uint32_t target_x;
+	uint32_t target_y;
+	uint32_t target_z;
+	uint32_t eye_x;
+	float eye_y;
+	float eye_z;
 	uint8_t gap_24[36];
 	uint32_t at_48[3];
 	uint8_t gap_54[20];
-	uint32_t at_68[2];
+	uint32_t light_list;
+	uint32_t at_6C;
 	uint32_t time;
 	uint32_t sender;
 } RadarElementInit_Locals;
@@ -8885,23 +8901,23 @@ void RadarElementInit(uint32_t element_start, uint32_t element, uint32_t entry, 
 	g_esp = g_esp - 0x78u;
 	frame = g_esp;
 	local = (RadarElementInit_Locals *)XBOX_PTR(frame);
-	local->at_68[0] = entry;
-	local->at_68[1] = own_handle;
+	local->light_list = entry;
+	local->at_6C = own_handle;
 	local->time = time;
 	local->sender = sender;
-	game_object_entry = local->at_68[0];
+	game_object_entry = local->light_list;
 	screen_element_start = element_start;
 	x86_rep_stos32(frame + 0x24u, 0u, 0x10u);
 	Vector3Set(frame + 0x30u, 0u, 0xBF800000u, 0u);
 	Vector3Set(frame + 0x24u, 0u, 0xBF800000u, 0u);
-	radar_element_handle = local->at_68[1];
+	radar_element_handle = local->at_6C;
 	local->at_48[1] = 1u;
 	local->at_48[2] = 2u;
 	local->at_48[0] = 8u;
 	ScreenElementInitialize(radar_element_handle, screen_element_start, 1u);
 	RadarElement_player_handle(element) = ScreenElementStart_own(screen_element_start);
 	RadarElement_model_handle(element) = 0u;
-	local->at_68[0] = frame + 0x24u;
+	local->light_list = frame + 0x24u;
 	radar_element_scene_object_entry = RadarElementSceneObjects_VA;
 	object_slot = element + 0x2Cu;
 	do
@@ -8914,15 +8930,15 @@ void RadarElementInit(uint32_t element_start, uint32_t element, uint32_t entry, 
 	} while ((int32_t)radar_element_scene_object_entry < 0x22456C);
 	radar_camera_eye_back = RadarCameraEyeBack;
 	camera = ScreenElement_camera(element);
-	local->at_1C[0] = RadarCameraEyeHeight;
-	local->at_1C[1] = radar_camera_eye_back;
-	local->at_18 = 0u;
-	local->at_C[0] = 0u;
-	local->at_C[1] = 0u;
-	local->at_C[2] = 0u;
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0x3F800000u;
-	local->at_0[2] = 0u;
+	local->eye_y = RadarCameraEyeHeight;
+	local->eye_z = radar_camera_eye_back;
+	local->eye_x = 0u;
+	local->target_x = 0u;
+	local->target_y = 0u;
+	local->target_z = 0u;
+	local->up_x = 0u;
+	local->up_y = 0x3F800000u;
+	local->up_z = 0u;
 	CameraBuildLookAt(camera, frame + 0x18u, frame + 0xCu, frame);
 	vc_object_cache_handle = LevelInPlay;
 	if (vc_object_cache_handle == 0u)
@@ -9021,16 +9037,20 @@ void ModelDrawWithStateOverride(uint32_t element_handle, uint32_t model, uint32_
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[3];
-	uint32_t at_C;
+	union { uint32_t u; float f; } eye_x;
+	union { uint32_t u; float f; } eye_y;
+	union { uint32_t u; float f; } eye_z;
+	uint32_t eye_x_2;
 	uint32_t offset_y;
 	uint32_t offset_z;
-	float at_18[3];
-	float at_24;
+	float marker_position_x;
+	float marker_position_y;
+	float marker_position_z;
+	float matrix_xx;
 	uint8_t gap_28[12];
-	float at_34;
+	float matrix_yy;
 	uint8_t gap_38[12];
-	float at_44;
+	float matrix_zz;
 } GameObjectDrawRadarMarker_Locals;
 
 /* Draws one object's marker on the radar for RadarElementDrawBlips: its place relative to the player's
@@ -9095,19 +9115,19 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 	}
 	y = Vector3_y(vector3);
 	z = Vector3_z(vector3);
-	local->at_18[0] = Vector3_x(vector3);
-	local->at_18[1] = y;
-	local->at_18[2] = z;
+	local->marker_position_x = Vector3_x(vector3);
+	local->marker_position_y = y;
+	local->marker_position_z = z;
 	marker_position = frame + 0x18u;
 	own_position = last_object + 8u;
 	difference = frame;
-	f1 = x87_round(FLOAT_AT(marker_position + 4u) - FLOAT_AT(own_position + 4u));
-	t1 = x87_round(FLOAT_AT(marker_position + 8u) - FLOAT_AT(own_position + 8u));
-	MEMF(difference) = (float)x87_round(FLOAT_AT(marker_position) - FLOAT_AT(own_position));
-	MEMF(difference + 4u) = (float)f1;
-	MEMF(difference + 8u) = (float)t1;
-	if (!(x87_round((double)RadarRange * (double)RadarRange) < x87_round(x87_round(x87_float(local->at_0[2].u) * x87_float(local->at_0[2].u)) + x87_round(x87_float(local->at_0[0].u) * x87_float(local->at_0[0].u)))))
-		f0 = x87_float(local->at_0[1].u);
+	f1 = x87_round((double)local->marker_position_y - FLOAT_AT(own_position + 4u));
+	t1 = x87_round((double)local->marker_position_z - FLOAT_AT(own_position + 8u));
+	local->eye_x.f = (float)x87_round((double)local->marker_position_x - FLOAT_AT(own_position));
+	local->eye_y.f = (float)f1;
+	local->eye_z.f = (float)t1;
+	if (!(x87_round((double)RadarRange * (double)RadarRange) < x87_round(x87_round(x87_float(local->eye_z.u) * x87_float(local->eye_z.u)) + x87_round(x87_float(local->eye_x.u) * x87_float(local->eye_x.u)))))
+		f0 = x87_float(local->eye_y.u);
 	else
 	{
 		VectorNormalize(frame, &ignored_3, &ignored64);
@@ -9120,7 +9140,7 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 		MEMF(scaled + 4u) = (float)f1;
 		MEMF(scaled + 8u) = (float)t2;
 		f0 = 0.0f;
-		local->at_0[1].f = (float)f0;
+		local->eye_y.f = (float)f0;
 	}
 	eax = (uint16_t)x87_status(f0, 0.0f, 0u);
 	if (above == 0u)
@@ -9142,45 +9162,45 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 	if (player_handle != GameObjectLastHandle)
 		GameObjectFromHandle(player_handle, &ignored_3, &ignored, &ignored_2);
 	Matrix3x3MultiplyVectorTransposed(frame + 0x18u, frame + 0x24u, frame, &ignored_3, &ignored);
-	local->at_0[1].f = (float)x87_round(x87_round((double)local->at_18[1] / 7.5e+02) * 15.0);
+	local->eye_y.f = (float)x87_round(x87_round((double)local->marker_position_y / 7.5e+02) * 15.0);
 	f0 = x87_round(1.0 / (double)RadarRange);
-	local->at_0[0].f = (float)x87_round(x87_round((double)local->at_18[0] * f0) * 16.0);
-	local->at_0[2].f = (float)x87_round(x87_round(f0 * (double)local->at_18[2]) * 16.0);
+	local->eye_x.f = (float)x87_round(x87_round((double)local->marker_position_x * f0) * 16.0);
+	local->eye_z.f = (float)x87_round(x87_round(f0 * (double)local->marker_position_z) * 16.0);
 	MatrixBuildOrthonormalBasis(frame + 0x24u, frame, ScreenElement_camera(radar_element_2));
-	f0 = x87_float(local->at_0[1].u);
-	offset_z_3 = local->at_0[2].u;
-	local->at_C = local->at_0[0].u;
+	f0 = x87_float(local->eye_y.u);
+	offset_z_3 = local->eye_z.u;
+	local->eye_x_2 = local->eye_x.u;
 	local->offset_y = 0u;
 	local->offset_z = offset_z_3;
 	if (!(f0 > 1e+01))
 	{
-		if (x87_float(local->at_0[1].u) < -1e+01)
-			local->at_0[1].u = 0xC1200000u;
+		if (x87_float(local->eye_y.u) < -1e+01)
+			local->eye_y.u = 0xC1200000u;
 	}
 	else
-		local->at_0[1].u = 0x41200000u;
+		local->eye_y.u = 0x41200000u;
 	if (x87_float(proximity) < 0.5)
 		LineVerticesDrawTransformed(frame, frame + 0xCu, marker_color_2, 0u, 0u, &ignored_3, &ignored);
 	if ((int32_t)highlight_2 >= 0)
 	{
-		offset_x = local->at_0[0].u;
-		offset_y = local->at_0[1].u;
-		offset_z_2 = local->at_0[2].u;
-		local->at_24 = (float)x87_round((double)local->at_24 * 1.5);
-		local->at_C = offset_x;
-		f0 = (double)local->at_34;
+		offset_x = local->eye_x.u;
+		offset_y = local->eye_y.u;
+		offset_z_2 = local->eye_z.u;
+		local->matrix_xx = (float)x87_round((double)local->matrix_xx * 1.5);
+		local->eye_x_2 = offset_x;
+		f0 = (double)local->matrix_yy;
 		local->offset_y = offset_y;
 		local->offset_z = offset_z_2;
-		local->at_34 = (float)x87_round(f0 * 1.5);
-		local->at_44 = (float)x87_round((double)local->at_44 * 1.5);
+		local->matrix_yy = (float)x87_round(f0 * 1.5);
+		local->matrix_zz = (float)x87_round((double)local->matrix_zz * 1.5);
 		ModelDrawWithStateOverride(radar_element_handle, RadarElement_objects(radar_element_2)[9], frame + 0x24u, frame + 0xCu, float_to_bits((float)x87_round(1.0 - x87_float(proximity_2))));
-		local->at_24 = (float)x87_round((double)local->at_24 * 0.6666667f);
-		local->at_34 = (float)x87_round((double)local->at_34 * 0.6666667f);
-		local->at_44 = (float)x87_round((double)local->at_44 * 0.6666667f);
+		local->matrix_xx = (float)x87_round((double)local->matrix_xx * 0.6666667f);
+		local->matrix_yy = (float)x87_round((double)local->matrix_yy * 0.6666667f);
+		local->matrix_zz = (float)x87_round((double)local->matrix_zz * 0.6666667f);
 	}
 	marker_alpha = float_to_bits((float)x87_round(1.0 - x87_float(proximity_2)));
 	ModelDrawWithStateOverride(radar_element_handle, RadarElement_objects(radar_element_2)[(int32_t)model_index_2], frame + 0x24u, frame, marker_alpha);
-	eax = (uint16_t)x87_status(fabs(x87_float(local->at_0[1].u)), 1.5, 0u);
+	eax = (uint16_t)x87_status(fabs(x87_float(local->eye_y.u)), 1.5, 0u);
 	if (above_2 == 0u)
 	{
 		if (((eax >> 8) & 0x41u) != 0u)
@@ -9188,8 +9208,8 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 			g_esp = g_esp + 0x48u;
 			return;
 		}
-		offset_z_3 = local->at_0[2].u;
-		local->at_C = local->at_0[0].u;
+		offset_z_3 = local->eye_z.u;
+		local->eye_x_2 = local->eye_x.u;
 		local->offset_z = offset_z_3;
 		local->offset_y = 0u;
 		MatrixBuildOrthonormalBasis(frame + 0x24u, frame + 0xCu, ScreenElement_camera(radar_element_2));
@@ -9204,8 +9224,8 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 			g_esp = g_esp + 0x48u;
 			return;
 		}
-		offset_z = local->at_0[2].u;
-		local->at_C = local->at_0[0].u;
+		offset_z = local->eye_z.u;
+		local->eye_x_2 = local->eye_x.u;
 		local->offset_z = offset_z;
 		local->offset_y = 0u;
 		MatrixBuildOrthonormalBasis(frame + 0x24u, frame + 0xCu, ScreenElement_camera(radar_element_2));
@@ -9219,8 +9239,10 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C[3];
+	uint32_t direction_x;
+	uint32_t direction_y;
+	uint32_t direction_z;
+	uint32_t position[3];
 } RadarElementDrawContacts_Locals;
 
 /* For the GameObject given by arg0, walks the four handles at offset 0x1DC of its owner (the object
@@ -9304,9 +9326,9 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 					GameObjectFromHandle(missile_handle, &missile, &ignored, &ignored_2);
 				else
 					missile = GameObjectLastObject;
-				local->at_0[0] = MEM32(missile + 8u);
-				local->at_0[1] = MEM32(missile + 0xCu);
-				local->at_0[2] = MEM32(missile + 0x10u);
+				local->direction_x = MEM32(missile + 8u);
+				local->direction_y = MEM32(missile + 0xCu);
+				local->direction_z = MEM32(missile + 0x10u);
 				contact_position = frame;
 				own_position = last_object + 8u;
 				difference_2 = frame + 0xCu;
@@ -9336,13 +9358,13 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 				MEMF(rotated) = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(rotation + 0xCu) * FLOAT_AT(difference + 4u)) + x87_round(FLOAT_AT(rotation) * FLOAT_AT(difference))));
 				MEMF(rotated + 4u) = (float)f1;
 				MEMF(rotated + 8u) = (float)t5;
-				local->at_0[1] = 0u;
+				local->direction_y = 0u;
 				VectorNormalize(frame, &ignored_3, &ignored64);
 				OrthonormalBasisBuildFromDirection(frame + 0x18u, frame, &ignored_3, &ignored);
 				model = RadarElement_objects(radar_element_2)[2];
-				local->at_C[0] = 0u;
-				local->at_C[1] = 0u;
-				local->at_C[2] = 0u;
+				local->position[0] = 0u;
+				local->position[1] = 0u;
+				local->position[2] = 0u;
 				ModelDrawWithStateOverride(element_handle_2, model, frame + 0x18u, frame + 0xCu, float_to_bits((float)x87_round(1.0 - x87_float(proximity_2))));
 			}
 			slot_ptr += 4u;
@@ -9355,13 +9377,18 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t direction_x;
 	uint32_t position_y;
 	uint32_t position_z;
-	uint32_t at_C[3];
-	uint32_t at_18[3];
+	uint32_t vector3_x;
+	uint32_t vector3_y;
+	uint32_t vector3_z;
+	uint32_t position_x;
+	uint32_t position_y_2;
+	uint32_t position_z_2;
 	uint8_t gap_24[40];
-	uint32_t at_4C[2];
+	uint32_t target_handle;
+	uint32_t at_50;
 } RadarElementBuildTargetTransform_Locals;
 
 /* Resolves a game-object handle and its target, gets the target position with
@@ -9379,10 +9406,10 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 	g_esp = g_esp - 0x54u;
 	frame = g_esp;
 	local = (RadarElementBuildTargetTransform_Locals *)XBOX_PTR(frame);
-	local->at_4C[0] = element_handle;
-	local->at_4C[1] = proximity;
+	local->target_handle = element_handle;
+	local->at_50 = proximity;
 	last_handle = GameObjectLastHandle;
-	radar_element_handle = local->at_4C[0];
+	radar_element_handle = local->target_handle;
 	if (radar_element_handle != last_handle)
 	{
 		GameObjectFromHandle(radar_element_handle, &radar_element, &ignored, &ignored_2);
@@ -9422,9 +9449,9 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 			g_esp = g_esp + 0x54u;
 			return;
 		}
-		position_y = local->at_18[1];
-		position_z = local->at_18[2];
-		local->at_0 = local->at_18[0];
+		position_y = local->position_y_2;
+		position_z = local->position_z_2;
+		local->direction_x = local->position_x;
 		local->position_y = position_y;
 		local->position_z = position_z;
 		target_position = frame;
@@ -9447,10 +9474,10 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 		local->position_y = 0u;
 		VectorNormalize(frame, &ignored_3, &ignored64);
 		OrthonormalBasisBuildFromDirection(frame + 0x24u, frame, &ignored_3, &ignored);
-		alpha = float_to_bits((float)x87_round(1.0 - x87_float(local->at_4C[1])));
-		local->at_C[0] = 0u;
-		local->at_C[1] = 0u;
-		local->at_C[2] = 0u;
+		alpha = float_to_bits((float)x87_round(1.0 - x87_float(local->at_50)));
+		local->vector3_x = 0u;
+		local->vector3_y = 0u;
+		local->vector3_z = 0u;
 		ModelDrawWithStateOverride(radar_element_handle, RadarElement_objects(radar_element_2)[1], frame + 0x24u, frame + 0xCu, alpha);
 	}
 	g_esp = g_esp + 0x54u;
@@ -9458,10 +9485,13 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t direction_x;
 	uint32_t position_y;
-	float at_8;
-	uint32_t at_C[7];
+	float direction_z;
+	uint32_t position_x;
+	uint32_t position_y_2;
+	uint32_t position_z;
+	uint32_t at_18[4];
 	float at_28;
 	uint8_t gap_2C[72];
 	uint32_t at_74[2];
@@ -9552,19 +9582,19 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 		{
 			f0 = (double)local->at_7C;
 			position_y = local->at_74[1];
-			local->at_C[5] = local->at_74[0];
-			local->at_C[6] = position_y;
+			local->at_18[2] = local->at_74[0];
+			local->at_18[3] = position_y;
 		}
-		position_x = local->at_C[5];
-		local->at_8 = (float)f0;
-		position_y_2 = local->at_C[6];
-		local->at_0 = position_x;
+		position_x = local->at_18[2];
+		local->direction_z = (float)f0;
+		position_y_2 = local->at_18[3];
+		local->direction_x = position_x;
 		local->position_y = position_y_2;
-		local->at_C[4] = last_object + 8u;
-		local->at_C[3] = frame + 0xCu;
+		local->at_18[1] = last_object + 8u;
+		local->at_18[0] = frame + 0xCu;
 		target_position = frame;
-		own_position = local->at_C[4];
-		difference = local->at_C[3];
+		own_position = local->at_18[1];
+		difference = local->at_18[0];
 		f1 = x87_round(FLOAT_AT(target_position + 4u) - FLOAT_AT(own_position + 4u));
 		t1 = x87_round(FLOAT_AT(target_position + 8u) - FLOAT_AT(own_position + 8u));
 		MEMF(difference) = (float)x87_round(FLOAT_AT(target_position) - FLOAT_AT(own_position));
@@ -9582,9 +9612,9 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 		local->position_y = 0u;
 		VectorNormalize(frame, &ignored_3, &ignored64);
 		OrthonormalBasisBuildFromDirection(frame + 0x2Cu, frame, &ignored_3, &ignored);
-		local->at_C[0] = 0u;
-		local->at_C[1] = 0u;
-		local->at_C[2] = 0u;
+		local->position_x = 0u;
+		local->position_y_2 = 0u;
+		local->position_z = 0u;
 		ModelDrawWithStateOverride(radar_element_handle_4, RadarElement_objects(radar_element_2)[0], frame + 0x2Cu, frame + 0xCu, float_to_bits((float)x87_round(1.0 - x87_float(proximity_2))));
 	}
 	g_esp = g_esp + 0x80u;
@@ -9678,8 +9708,10 @@ double RadarElementMaxProximityOfType(uint32_t element_handle, uint32_t entity_t
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C[9];
+	uint32_t position_x;
+	uint32_t position_y;
+	uint32_t position_z;
+	uint32_t orientation[9];
 } RadarElementDrawModels_Locals;
 
 /* Resolves the radar element's object and its model caches with GameObjectFromHandle and
@@ -9729,9 +9761,9 @@ void RadarElementDrawModels(uint32_t element_handle, uint32_t proximity)
 	}
 	else
 		entity = GameObjectLastObject;
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
+	local->position_x = 0u;
+	local->position_y = 0u;
+	local->position_z = 0u;
 	if (entity == 0u || !(x87_float(proximity_2) > 0.0f))
 	{
 		g_esp = g_esp + 0x30u;
@@ -9740,15 +9772,15 @@ void RadarElementDrawModels(uint32_t element_handle, uint32_t proximity)
 	model_handle = RadarElement_model_handle(radar_element_2);
 	vcObjectCacheResolve(&model_handle, &ignored_2);
 	blink_phase = x86_urem64(0u, (uint32_t)((0x3E0F83E1ull * (uint64_t)vcGameTime) >> 32) >> 3, 6u);
-	local->at_C[0] = 0x3F800000u;
-	local->at_C[1] = 0u;
-	local->at_C[2] = 0u;
-	local->at_C[3] = 0u;
-	local->at_C[4] = 0x3F800000u;
-	local->at_C[5] = 0u;
-	local->at_C[6] = 0u;
-	local->at_C[7] = 0u;
-	local->at_C[8] = 0x3F800000u;
+	local->orientation[0] = 0x3F800000u;
+	local->orientation[1] = 0u;
+	local->orientation[2] = 0u;
+	local->orientation[3] = 0u;
+	local->orientation[4] = 0x3F800000u;
+	local->orientation[5] = 0u;
+	local->orientation[6] = 0u;
+	local->orientation[7] = 0u;
+	local->orientation[8] = 0x3F800000u;
 	if (blink_phase > 2u)
 	{
 		object_handle = RadarElement_objects(radar_element_2)[3];
@@ -9776,8 +9808,8 @@ void RadarElementDrawModels(uint32_t element_handle, uint32_t proximity)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C[9];
+	uint32_t position[3];
+	uint32_t matrix[9];
 } RadarElementDraw_Locals;
 
 /* Clears the depth buffer with vcScreenClearDepth and renders the radar element through
@@ -9808,9 +9840,9 @@ void RadarElementDraw(uint32_t element, uint32_t element_handle)
 		ScreenUpdate(ScreenElement_camera(radar_element), &ignored_3, &ignored);
 		vcScreenClearDepth(ScreenElement_camera(radar_element) + 0x2C0u, 0x3F800000u);
 		proximity_bits = float_to_bits(stack);
-		local->at_0[0] = 0u;
-		local->at_0[1] = 0u;
-		local->at_0[2] = 0u;
+		local->position[0] = 0u;
+		local->position[1] = 0u;
+		local->position[2] = 0u;
 		RadarElementDrawBlips(element_handle, 0u, proximity_bits);
 		RadarElementBuildTargetTransform(element_handle, proximity_bits);
 		RadarElementDrawTarget(element_handle, proximity_bits);
@@ -9823,18 +9855,18 @@ void RadarElementDraw(uint32_t element, uint32_t element_handle)
 			return;
 		}
 		model = RadarElement_objects(radar_element)[3];
-		local->at_0[0] = 0u;
-		local->at_0[1] = 0u;
-		local->at_0[2] = 0u;
-		local->at_C[0] = 0x3F800000u;
-		local->at_C[1] = 0u;
-		local->at_C[2] = 0u;
-		local->at_C[3] = 0u;
-		local->at_C[4] = 0x3F800000u;
-		local->at_C[5] = 0u;
-		local->at_C[6] = 0u;
-		local->at_C[7] = 0u;
-		local->at_C[8] = 0x3F800000u;
+		local->position[0] = 0u;
+		local->position[1] = 0u;
+		local->position[2] = 0u;
+		local->matrix[0] = 0x3F800000u;
+		local->matrix[1] = 0u;
+		local->matrix[2] = 0u;
+		local->matrix[3] = 0u;
+		local->matrix[4] = 0x3F800000u;
+		local->matrix[5] = 0u;
+		local->matrix[6] = 0u;
+		local->matrix[7] = 0u;
+		local->matrix[8] = 0x3F800000u;
 		ModelDrawWithStateOverride(element_handle, model, frame + 0xCu, frame, float_to_bits((float)x87_round(1.0 - stack)));
 		RadarElementDrawBlips(element_handle, 1u, proximity_bits);
 		RadarElementDrawContacts(element_handle, proximity_bits);

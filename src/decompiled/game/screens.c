@@ -280,8 +280,7 @@ void ScreenDestroyElements(uint32_t screen_handle, uint32_t *p_eax, uint32_t *p_
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t draw_word;
+	uint32_t data[2];
 } ScreenDrawElements_Locals;
 
 /* Sends the draw message (0x2EE2) to each of a screen's elements that is not hidden; then, when there is
@@ -295,14 +294,14 @@ uint32_t ScreenDrawElements(uint32_t screen, uint32_t draw_word)
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (ScreenDrawElements_Locals *)XBOX_PTR(frame);
-	local->at_0 = screen;
-	local->draw_word = draw_word;
-	screen_handle = local->at_0;
+	local->data[0] = screen;
+	local->data[1] = draw_word;
+	screen_handle = local->data[0];
 	if (screen_handle != GameObjectLastHandle)
 		GameObjectFromHandle(screen_handle, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
-	local->at_0 = screen_handle;
+	local->data[0] = screen_handle;
 	element_slot = eax + 0x24u;
 	elements_left = 0x40u;
 	do
@@ -501,9 +500,9 @@ uint32_t ScreenGetStartPort(uint32_t screen_handle)
 typedef volatile struct
 {
 	uint8_t gap_0[80];
-	uint32_t at_50;
+	uint32_t element;
 	uint8_t gap_54[56];
-	uint32_t at_8C;
+	uint32_t element_2;
 } ScreenDrawCenteredMessage_Locals;
 
 /* Sets up two screen objects' rects via vcObjectGet and vcRectSet, fetches string 0x343 with
@@ -526,14 +525,14 @@ uint32_t ScreenDrawCenteredMessage(uint32_t esi)
 	stack_CC = (float)(double)(int32_t)vcRect_left(vcScreenRect_VA);
 	stack_D8 = (float)(double)(int32_t)vcRect_top(vcScreenRect_VA);
 	object_handle = vcObjectGet(1u, GUILoadingDisksTgaText_VA);
-	local->at_50 = object_handle;
+	local->element = object_handle;
 	vcRectSet(frame, 0u, 0u, 0x4Du, 0x4Du);
-	UiElementSetBoundsFromObject(ignored, frame + 0x50u, local->at_50, frame, 0u, 0u);
+	UiElementSetBoundsFromObject(ignored, frame + 0x50u, local->element, frame, 0u, 0u);
 	QuadCenterOrigin(frame + 0x50u);
 	object_handle = vcObjectGet(1u, GUILoadingDisksTgaText_VA);
-	local->at_8C = object_handle;
+	local->element_2 = object_handle;
 	vcRectSet(frame, 0x46u, 0x46u, 0x80u, 0x80u);
-	UiElementSetBoundsFromObject(ignored, frame + 0x8Cu, local->at_8C, frame, 0u, 0u);
+	UiElementSetBoundsFromObject(ignored, frame + 0x8Cu, local->element_2, frame, 0u, 0u);
 	QuadCenterOrigin(frame + 0x8Cu);
 	stack_D4 = (float)x87_round(stack_D8 + 368.0);
 	center_y_bits = float_to_bits(stack_D4);
@@ -1601,7 +1600,8 @@ uint32_t ConfirmDialogScreenGetOpenHandle(void)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t start_data;
+	uint32_t at_4[2];
 	uint8_t gap_C[4];
 	uint32_t at_10[2];
 	uint32_t port;
@@ -1658,11 +1658,11 @@ void ScreenWidgetsReset(uint32_t screen, uint32_t parent, uint32_t mode, uint32_
 	MissionFailedScreen_menu_shown(screen) = ebp;
 	if (mode_2 == 4u)
 	{
-		center_x = x87_ftol(x87_round(x87_round((double)(int32_t)(local->at_0[2] - local->at_0[0]) * 0.5) + (double)(int32_t)local->at_0[0]));
+		center_x = x87_ftol(x87_round(x87_round((double)(int32_t)(local->at_4[1] - local->start_data) * 0.5) + (double)(int32_t)local->start_data));
 		vcRectCopy(frame, screen + 0x13Cu);
-		local->at_0[1] = local->at_0[1] - 0x14u;
-		local->at_0[0] = center_x - 0x104u;
-		local->at_0[2] = center_x + 0x104u;
+		local->at_4[0] = local->at_4[0] - 0x14u;
+		local->start_data = center_x - 0x104u;
+		local->at_4[1] = center_x + 0x104u;
 		GameObjectCreate(0xDu, 5u, frame, 0x24u, p_eax, &ignored_2, p_edx);
 		MissionFailedScreen_backdrop(screen) = *p_eax;
 		MissionFailedScreen_menu_shown(screen) = 0u;
@@ -2114,7 +2114,7 @@ void MissionFailedScreenMenuReadInput(uint32_t screen, uint32_t screen_handle)
 
 typedef volatile struct
 {
-	float at_0[3];
+	float position[3];
 } MissionFailedScreenMenuUpdate_Locals;
 
 /* Handles the Mission Failed screen's pad input (presses and left/right stick) for the players, playing
@@ -2143,7 +2143,7 @@ void MissionFailedScreenMenuUpdate(uint32_t screen, uint32_t screen_handle)
 	else
 		player = GameObjectLastObject;
 	t1 = GameObjectLastHandle;
-	local->at_0[0] = Camera_position(PlayerView_camera(Player_view_VA(player)))[0];
+	local->position[0] = Camera_position(PlayerView_camera(Player_view_VA(player)))[0];
 	if (player_handle != t1)
 	{
 		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
@@ -2152,12 +2152,12 @@ void MissionFailedScreenMenuUpdate(uint32_t screen, uint32_t screen_handle)
 	else
 		player = GameObjectLastObject;
 	t2 = GameObjectLastHandle;
-	local->at_0[1] = Camera_position(PlayerView_camera(Player_view_VA(player)))[1];
+	local->position[1] = Camera_position(PlayerView_camera(Player_view_VA(player)))[1];
 	if (player_handle != t2)
 		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
-	local->at_0[2] = Camera_position(PlayerView_camera(Player_view_VA(player)))[2];
+	local->position[2] = Camera_position(PlayerView_camera(Player_view_VA(player)))[2];
 	DoNothing();
 	pad_port = Screen_port(mission_failed_screen);
 	if ((int32_t)pad_port < 0)
@@ -2446,10 +2446,12 @@ uint32_t HUDScreenPlaceFrame(uint32_t screen, uint32_t x, uint32_t y)
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t text_rect;
+	uint32_t at_4[3];
 	uint8_t gap_10[12];
 	uint32_t at_1C;
-	uint32_t at_20[4];
+	uint32_t rect;
+	uint32_t at_24[3];
 	uint8_t gap_30[4];
 	uint32_t screen_top;
 	uint32_t screen_right;
@@ -2482,9 +2484,9 @@ void HUDScreen_CreateWidgets(uint32_t data, uint32_t time, uint32_t screen_objec
 	local = (HUDScreen_CreateWidgets_Locals *)XBOX_PTR(frame);
 	hud_screen_handle = screen_handle;
 	data_2 = data;
-	local->at_0[3] = data_2;
-	local->at_0[2] = hud_screen_handle;
-	ScreenInitialize(time, local->at_0[2], local->at_0[3]);
+	local->at_4[2] = data_2;
+	local->at_4[1] = hud_screen_handle;
+	ScreenInitialize(time, local->at_4[1], local->at_4[2]);
 	screen_left_3 = Screen_rect(screen_object)[0];
 	HUDScreen_player_handle(screen_object) = MEM32(data_2 + 0x20u);
 	screen_center_x = Screen_rect(screen_object)[2] - screen_left_3;
@@ -2495,12 +2497,12 @@ void HUDScreen_CreateWidgets(uint32_t data, uint32_t time, uint32_t screen_objec
 	stack_1FFFFC = ((int32_t)(screen_center_y - ((int32_t)screen_center_y >> 31)) >> 1) + screen_top_2;
 	x86_rep_stos32(frame + 0x5Cu, 0u, 9u);
 	port = Screen_port(screen_object);
-	local->at_0[1] = screen_object;
-	local->at_0[0] = frame + 0x5Cu;
+	local->at_4[0] = screen_object;
+	local->text_rect = frame + 0x5Cu;
 	local->at_70 = 0xFu;
 	local->hud_screen_handle_2 = hud_screen_handle;
 	local->port = port;
-	vcRectCopy(local->at_0[0], local->at_0[1]);
+	vcRectCopy(local->text_rect, local->at_4[0]);
 	GameObjectCreate(0xDu, 0x14u, frame + 0x5Cu, 0x24u, &mission_log, &ignored_3, &ignored_2);
 	HUDScreen_mission_log(screen_object) = mission_log;
 	x86_rep_stos32(frame + 0x40u, 0u, 7u);
@@ -2516,117 +2518,117 @@ void HUDScreen_CreateWidgets(uint32_t data, uint32_t time, uint32_t screen_objec
 	local->screen_right = screen_right_2;
 	vcRectSet(frame + 0x40u, 0u, 0u, 0xAu, 0x84u);
 	vcRectOffset(frame + 0x40u, screen_left + 0x2Au, screen_bottom_5 - 0x11Bu);
-	local->at_0[3] = 0x1Cu;
-	local->at_0[2] = frame + 0x40u;
-	local->at_0[1] = 4u;
-	local->at_0[0] = 0xCu;
-	GameObjectCreate(local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3], &missile_count, &ignored_3, &ignored_2);
+	local->at_4[2] = 0x1Cu;
+	local->at_4[1] = frame + 0x40u;
+	local->at_4[0] = 4u;
+	local->text_rect = 0xCu;
+	GameObjectCreate(local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2], &missile_count, &ignored_3, &ignored_2);
 	HUDScreen_missile_count(screen_object) = missile_count;
 	if (missile_count != 0u)
 	{
-		local->at_0[3] = missile_count;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = missile_count;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	hud_screen_4 = screen_object;
 	screen_left = Screen_rect(hud_screen_4)[0];
 	screen_top = Screen_rect(hud_screen_4)[1];
 	screen_right_2 = Screen_rect(hud_screen_4)[2];
 	screen_bottom_5 = Screen_rect(hud_screen_4)[3];
-	local->at_0[3] = 0x12Cu;
-	local->at_0[2] = 0x1Au;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
+	local->at_4[2] = 0x12Cu;
+	local->at_4[1] = 0x1Au;
+	local->at_4[0] = 0u;
+	local->text_rect = 0u;
 	local->screen_top = screen_top;
 	local->screen_right = screen_right_2;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, screen_left + 0x18u, screen_bottom_5 - 0x19Eu);
 	GameObjectCreate(0xCu, 5u, frame + 0x40u, 0x1Cu, &gun_ammo_gauge, &ignored_3, &ignored_2);
 	HUDScreen_gun_ammo_gauge(screen_object) = gun_ammo_gauge;
 	if (gun_ammo_gauge != 0u)
 	{
-		local->at_0[3] = gun_ammo_gauge;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = gun_ammo_gauge;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	hud_screen_4 = screen_object;
 	screen_left = Screen_rect(hud_screen_4)[0];
 	screen_top = Screen_rect(hud_screen_4)[1];
 	screen_right_2 = Screen_rect(hud_screen_4)[2];
 	screen_bottom_5 = Screen_rect(hud_screen_4)[3];
-	local->at_0[3] = 0x12Cu;
-	local->at_0[2] = 0x1Au;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
+	local->at_4[2] = 0x12Cu;
+	local->at_4[1] = 0x1Au;
+	local->at_4[0] = 0u;
+	local->text_rect = 0u;
 	local->screen_top = screen_top;
 	local->screen_right = screen_right_2;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, screen_left + 0x18u, screen_bottom_5 - 0x19Eu);
 	GameObjectCreate(0xCu, 6u, frame + 0x40u, 0x1Cu, &sniper_charge_gauge, &ignored_3, &ignored_2);
 	HUDScreen_sniper_charge_gauge(screen_object) = sniper_charge_gauge;
 	if (sniper_charge_gauge != 0u)
 	{
-		local->at_0[3] = sniper_charge_gauge;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = sniper_charge_gauge;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 		sniper_charge_gauge_2 = HUDScreen_sniper_charge_gauge(screen_object);
-		local->at_0[1] = 0u;
-		local->at_0[0] = sniper_charge_gauge_2;
-		ScreenElementSetVisible(local->at_0[0], local->at_0[1], &ignored, &ignored_2);
+		local->at_4[0] = 0u;
+		local->text_rect = sniper_charge_gauge_2;
+		ScreenElementSetVisible(local->text_rect, local->at_4[0], &ignored, &ignored_2);
 	}
 	hud_screen = screen_object;
 	screen_left = Screen_rect(hud_screen)[0];
 	screen_top_2 = Screen_rect(hud_screen)[1];
 	screen_right_3 = Screen_rect(hud_screen)[2];
 	screen_bottom_5 = Screen_rect(hud_screen)[3];
-	local->at_0[3] = 0x12Cu;
-	local->at_0[2] = 0x20u;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
+	local->at_4[2] = 0x12Cu;
+	local->at_4[1] = 0x20u;
+	local->at_4[0] = 0u;
+	local->text_rect = 0u;
 	local->screen_top = screen_top_2;
 	local->screen_right = screen_right_3;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, screen_left + 0xAu, screen_bottom_5 - 0x17Eu);
 	GameObjectCreate(0xCu, 7u, frame + 0x40u, 0x1Cu, &health_bar, &ignored_3, &ignored_2);
 	HUDScreen_health_bar(screen_object) = health_bar;
 	if (health_bar != 0u)
 	{
-		local->at_0[3] = health_bar;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = health_bar;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
-	local->at_0[3] = 0x1Cu;
-	local->at_0[2] = frame + 0x40u;
-	local->at_0[1] = 0x1Au;
-	local->at_0[0] = 0xCu;
-	GameObjectCreate(local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3], &pack_armor_bar, &ignored_3, &ignored_2);
+	local->at_4[2] = 0x1Cu;
+	local->at_4[1] = frame + 0x40u;
+	local->at_4[0] = 0x1Au;
+	local->text_rect = 0xCu;
+	GameObjectCreate(local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2], &pack_armor_bar, &ignored_3, &ignored_2);
 	HUDScreen_pack_armor_bar(screen_object) = pack_armor_bar;
 	if (pack_armor_bar != 0u)
 	{
-		local->at_0[3] = pack_armor_bar;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = pack_armor_bar;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	hud_screen_3 = screen_object;
 	screen_left = Screen_rect(hud_screen_3)[0];
 	screen_top_4 = Screen_rect(hud_screen_3)[1];
 	screen_right_3 = Screen_rect(hud_screen_3)[2];
 	screen_bottom_2 = Screen_rect(hud_screen_3)[3];
-	local->at_0[3] = 0x32u;
-	local->at_0[2] = 0x81u;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
+	local->at_4[2] = 0x32u;
+	local->at_4[1] = 0x81u;
+	local->at_4[0] = 0u;
+	local->text_rect = 0u;
 	local->screen_right = screen_right_3;
 	local->screen_bottom = screen_bottom_2;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, screen_left, screen_top_4);
 	GameObjectCreate(0xCu, 8u, frame + 0x40u, 0x1Cu, &enemy_target, &ignored_3, &ignored_2);
 	HUDScreen_enemy_target(screen_object) = enemy_target;
 	if (enemy_target != 0u)
 	{
-		local->at_0[3] = enemy_target;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = enemy_target;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	hud_screen_3 = screen_object;
 	screen_left = Screen_rect(hud_screen_3)[0];
@@ -2634,25 +2636,25 @@ void HUDScreen_CreateWidgets(uint32_t data, uint32_t time, uint32_t screen_objec
 	screen_right_3 = Screen_rect(hud_screen_3)[2];
 	screen_bottom_2 = Screen_rect(hud_screen_3)[3];
 	screen_right_2 = vcRect_right(vcScreenRect_VA);
-	local->at_0[3] = 0x28u;
-	local->at_0[2] = screen_right_2;
-	local->at_0[1] = 0u;
+	local->at_4[2] = 0x28u;
+	local->at_4[1] = screen_right_2;
+	local->at_4[0] = 0u;
 	local->screen_right = screen_right_3;
-	local->at_0[0] = 0u;
+	local->text_rect = 0u;
 	local->screen_bottom = screen_bottom_2;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, screen_left, screen_top_4);
 	GameObjectCreate(0xCu, 0xAu, frame + 0x40u, 0x1Cu, &incoming_missile, &ignored_3, &ignored_2);
 	HUDScreen_incoming_missile(screen_object) = incoming_missile;
 	if (incoming_missile != 0u)
 	{
-		local->at_0[3] = incoming_missile;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = incoming_missile;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 		incoming_missile_2 = HUDScreen_incoming_missile(screen_object);
-		local->at_0[1] = 0u;
-		local->at_0[0] = incoming_missile_2;
-		ScreenElementSetVisible(local->at_0[0], local->at_0[1], &ignored, &ignored_2);
+		local->at_4[0] = 0u;
+		local->text_rect = incoming_missile_2;
+		ScreenElementSetVisible(local->text_rect, local->at_4[0], &ignored, &ignored_2);
 	}
 	hud_screen = screen_object;
 	screen_left = Screen_rect(hud_screen)[0];
@@ -2660,223 +2662,223 @@ void HUDScreen_CreateWidgets(uint32_t data, uint32_t time, uint32_t screen_objec
 	screen_right_2 = Screen_rect(hud_screen)[2];
 	screen_bottom_4 = Screen_rect(hud_screen)[3];
 	screen_right = vcRect_right(vcScreenRect_VA);
-	local->at_0[3] = 0x28u;
-	local->at_0[2] = screen_right;
-	local->at_0[1] = 0u;
+	local->at_4[2] = 0x28u;
+	local->at_4[1] = screen_right;
+	local->at_4[0] = 0u;
 	local->screen_right = screen_right_2;
-	local->at_0[0] = 0u;
+	local->text_rect = 0u;
 	local->screen_bottom = screen_bottom_4;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, screen_left, screen_top_4);
 	GameObjectCreate(0xCu, 0x1Bu, frame + 0x40u, 0x1Cu, &mission_boundary, &ignored_3, &ignored_2);
 	HUDScreen_mission_boundary(screen_object) = mission_boundary;
 	if (mission_boundary != 0u)
 	{
-		local->at_0[3] = mission_boundary;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = mission_boundary;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 		mission_boundary_2 = HUDScreen_mission_boundary(screen_object);
-		local->at_0[1] = 1u;
-		local->at_0[0] = mission_boundary_2;
-		ScreenElementSetVisible(local->at_0[0], local->at_0[1], &ignored, &ignored_2);
+		local->at_4[0] = 1u;
+		local->text_rect = mission_boundary_2;
+		ScreenElementSetVisible(local->text_rect, local->at_4[0], &ignored, &ignored_2);
 	}
 	hud_screen_4 = screen_object;
 	screen_left_5 = Screen_rect(hud_screen_4)[0];
 	screen_top = Screen_rect(hud_screen_4)[1];
 	screen_right_2 = Screen_rect(hud_screen_4)[2];
 	screen_bottom = Screen_rect(hud_screen_4)[3];
-	local->at_0[3] = 0x83u;
-	local->at_0[2] = 0x64u;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
+	local->at_4[2] = 0x83u;
+	local->at_4[1] = 0x64u;
+	local->at_4[0] = 0u;
+	local->text_rect = 0u;
 	local->screen_top = screen_top;
 	local->screen_right = screen_right_2;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, screen_left_5 + 0x32u, screen_bottom - 0x87u);
 	local->screen_bottom_2 = screen_bottom;
 	GameObjectCreate(0xCu, 0x17u, frame + 0x40u, 0x1Cu, &message_portrait, &ignored_3, &ignored_2);
 	HUDScreen_message_portrait(screen_object) = message_portrait;
 	if (message_portrait != 0u)
 	{
-		local->at_0[3] = message_portrait;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = message_portrait;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
-	local->at_0[3] = 0x73u;
-	local->at_0[2] = 0x15Cu;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	local->at_4[2] = 0x73u;
+	local->at_4[1] = 0x15Cu;
+	local->at_4[0] = 0u;
+	local->text_rect = 0u;
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, Screen_rect(screen_object)[0] + 0x96u, Screen_rect(screen_object)[1] + 0x118u);
 	GameObjectCreate(0xCu, 0x19u, frame + 0x40u, 0x1Cu, &message_box, &ignored_3, &ignored_2);
 	HUDScreen_message_box(screen_object) = message_box;
 	if (message_box != 0u)
 	{
-		local->at_0[3] = message_box;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = message_box;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	hud_screen_4 = screen_object;
 	screen_left = Screen_rect(hud_screen_4)[0];
 	screen_top = Screen_rect(hud_screen_4)[1];
 	screen_right_2 = Screen_rect(hud_screen_4)[2];
 	screen_bottom_5 = Screen_rect(hud_screen_4)[3];
-	local->at_0[3] = 0x1Fu;
-	local->at_0[2] = 0x1Fu;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
+	local->at_4[2] = 0x1Fu;
+	local->at_4[1] = 0x1Fu;
+	local->at_4[0] = 0u;
+	local->text_rect = 0u;
 	local->screen_top = screen_top;
 	local->screen_right = screen_right_2;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, screen_left + 0x36u, screen_bottom_5 - 0x82u);
 	GameObjectCreate(0xCu, 9u, frame + 0x40u, 0x1Cu, &item_held, &ignored_3, &ignored_2);
 	HUDScreen_item_held(screen_object) = item_held;
 	if (item_held != 0u)
 	{
-		local->at_0[3] = item_held;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = item_held;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	hud_screen_4 = screen_object;
 	screen_left = Screen_rect(hud_screen_4)[0];
 	screen_top_4 = Screen_rect(hud_screen_4)[1];
 	screen_right = Screen_rect(hud_screen_4)[2];
 	screen_bottom_3 = Screen_rect(hud_screen_4)[3];
-	local->at_0[3] = 0x32u;
-	local->at_0[2] = 0x81u;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
+	local->at_4[2] = 0x32u;
+	local->at_4[1] = 0x81u;
+	local->at_4[0] = 0u;
+	local->text_rect = 0u;
 	local->screen_right = screen_right;
 	local->screen_bottom = screen_bottom_3;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, screen_left + 0x140u, screen_top_4 + 0x28u);
 	GameObjectCreate(0xCu, 0xBu, frame + 0x40u, 0x1Cu, &timer, &ignored_3, &ignored_2);
 	HUDScreen_timer(screen_object) = timer;
 	if (timer != 0u)
 	{
-		local->at_0[3] = timer;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = timer;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	hud_screen_4 = screen_object;
 	screen_left = Screen_rect(hud_screen_4)[0];
 	screen_top = Screen_rect(hud_screen_4)[1];
 	screen_right_2 = Screen_rect(hud_screen_4)[2];
 	screen_bottom_5 = Screen_rect(hud_screen_4)[3];
-	local->at_0[3] = 0x1Fu;
-	local->at_0[2] = 0x1Fu;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
+	local->at_4[2] = 0x1Fu;
+	local->at_4[1] = 0x1Fu;
+	local->at_4[0] = 0u;
+	local->text_rect = 0u;
 	local->screen_top = screen_top;
 	local->screen_right = screen_right_2;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, screen_left + 0x36u, screen_bottom_5 - 0x82u);
 	GameObjectCreate(0xCu, 0x10u, frame + 0x40u, 0x1Cu, &versus_kills, &ignored_3, &ignored_2);
 	HUDScreen_versus_kills(screen_object) = versus_kills;
 	if (versus_kills != 0u)
 	{
-		local->at_0[3] = versus_kills;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = versus_kills;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	screen_right = Screen_rect(screen_object)[2];
 	screen_top_2 = Screen_rect(screen_object)[1];
-	local->at_0[3] = Screen_rect(screen_object)[3];
+	local->at_4[2] = Screen_rect(screen_object)[3];
 	screen_left_4 = Screen_rect(screen_object)[0];
-	local->at_0[2] = screen_right;
-	local->at_0[1] = screen_top_2;
-	local->at_0[0] = screen_left_4;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	local->at_4[1] = screen_right;
+	local->at_4[0] = screen_top_2;
+	local->text_rect = screen_left_4;
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	GameObjectCreate(0xCu, 0xDu, frame + 0x40u, 0x1Cu, &pickup_reticle, &ignored_3, &ignored_2);
 	HUDScreen_pickup_reticle(screen_object) = pickup_reticle;
 	if (pickup_reticle != 0u)
 	{
-		local->at_0[3] = pickup_reticle;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = pickup_reticle;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	screen_right = Screen_rect(screen_object)[2];
 	ecx = Screen_rect(screen_object)[1];
-	local->at_0[3] = Screen_rect(screen_object)[3];
+	local->at_4[2] = Screen_rect(screen_object)[3];
 	edx = Screen_rect(screen_object)[0];
-	local->at_0[2] = screen_right;
-	local->at_0[1] = ecx;
-	local->at_0[0] = edx;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	local->at_4[1] = screen_right;
+	local->at_4[0] = ecx;
+	local->text_rect = edx;
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	GameObjectCreate(0xCu, 0xEu, frame + 0x40u, 0x1Cu, &gun_crosshair, &ignored_3, &ignored_2);
 	HUDScreen_gun_crosshair(screen_object) = gun_crosshair;
 	if (gun_crosshair != 0u)
 	{
-		local->at_0[3] = gun_crosshair;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = gun_crosshair;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	screen_right = Screen_rect(screen_object)[2];
 	screen_top_2 = Screen_rect(screen_object)[1];
-	local->at_0[3] = Screen_rect(screen_object)[3];
+	local->at_4[2] = Screen_rect(screen_object)[3];
 	screen_left_4 = Screen_rect(screen_object)[0];
-	local->at_0[2] = screen_right;
-	local->at_0[1] = screen_top_2;
-	local->at_0[0] = screen_left_4;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	local->at_4[1] = screen_right;
+	local->at_4[0] = screen_top_2;
+	local->text_rect = screen_left_4;
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	GameObjectCreate(0xCu, 0xFu, frame + 0x40u, 0x1Cu, &target_reticle, &ignored_3, &ignored_2);
 	HUDScreen_target_reticle(screen_object) = target_reticle;
 	if (target_reticle != 0u)
 	{
-		local->at_0[3] = target_reticle;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = target_reticle;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	screen_right = Screen_rect(screen_object)[2];
 	screen_top_2 = Screen_rect(screen_object)[1];
-	local->at_0[3] = Screen_rect(screen_object)[3];
+	local->at_4[2] = Screen_rect(screen_object)[3];
 	screen_left_4 = Screen_rect(screen_object)[0];
-	local->at_0[2] = screen_right;
-	local->at_0[1] = screen_top_2;
-	local->at_0[0] = screen_left_4;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	local->at_4[1] = screen_right;
+	local->at_4[0] = screen_top_2;
+	local->text_rect = screen_left_4;
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	GameObjectCreate(0xCu, 0x11u, frame + 0x40u, 0x1Cu, &target_marker, &ignored_3, &ignored_2);
 	HUDScreen_target_marker(screen_object) = target_marker;
 	if (target_marker != 0u)
 	{
-		local->at_0[3] = target_marker;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = target_marker;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 		target_marker_2 = HUDScreen_target_marker(screen_object);
-		local->at_0[1] = 0u;
-		local->at_0[0] = target_marker_2;
-		ScreenElementSetVisible(local->at_0[0], local->at_0[1], &ignored, &ignored_2);
+		local->at_4[0] = 0u;
+		local->text_rect = target_marker_2;
+		ScreenElementSetVisible(local->text_rect, local->at_4[0], &ignored, &ignored_2);
 	}
 	screen_right_2 = Screen_rect(screen_object)[2];
 	screen_top_3 = Screen_rect(screen_object)[1];
-	local->at_0[3] = Screen_rect(screen_object)[3];
+	local->at_4[2] = Screen_rect(screen_object)[3];
 	screen_left_2 = Screen_rect(screen_object)[0];
-	local->at_0[2] = screen_right_2;
-	local->at_0[1] = screen_top_3;
-	local->at_0[0] = screen_left_2;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	local->at_4[1] = screen_right_2;
+	local->at_4[0] = screen_top_3;
+	local->text_rect = screen_left_2;
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	GameObjectCreate(0xCu, 0x14u, frame + 0x40u, 0x1Cu, &friendly_reticle, &ignored_3, &ignored_2);
 	HUDScreen_friendly_reticle(screen_object) = friendly_reticle;
 	if (friendly_reticle != 0u)
 	{
-		local->at_0[3] = friendly_reticle;
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = friendly_reticle;
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
 	screen_right_2 = Screen_rect(screen_object)[2];
 	screen_top_3 = Screen_rect(screen_object)[1];
-	local->at_0[3] = Screen_rect(screen_object)[3];
+	local->at_4[2] = Screen_rect(screen_object)[3];
 	screen_left_2 = Screen_rect(screen_object)[0];
-	local->at_0[2] = screen_right_2;
-	local->at_0[1] = screen_top_3;
-	local->at_0[0] = screen_left_2;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	local->at_4[1] = screen_right_2;
+	local->at_4[0] = screen_top_3;
+	local->text_rect = screen_left_2;
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	GameObjectCreate(0xCu, 0x13u, frame + 0x40u, 0x1Cu, &missile_lock, &ignored_3, &ignored_2);
 	HUDScreen_missile_lock(screen_object) = missile_lock;
 	if (missile_lock != GameObjectLastHandle)
 	{
-		local->at_0[3] = missile_lock;
-		GameObjectFromHandle(local->at_0[3], &missile_lock_object, &ignored_3, &ignored_2);
+		local->at_4[2] = missile_lock;
+		GameObjectFromHandle(local->at_4[2], &missile_lock_object, &ignored_3, &ignored_2);
 	}
 	else
 		missile_lock_object = GameObjectLastObject;
@@ -2884,48 +2886,48 @@ void HUDScreen_CreateWidgets(uint32_t data, uint32_t time, uint32_t screen_objec
 		HUDScreen_missile_lock(screen_object) = 0u;
 	else
 	{
-		local->at_0[3] = HUDScreen_missile_lock(screen_object);
-		local->at_0[2] = hud_screen_handle;
-		ScreenAddElement(local->at_0[2], local->at_0[3], &ignored, &ignored_3);
+		local->at_4[2] = HUDScreen_missile_lock(screen_object);
+		local->at_4[1] = hud_screen_handle;
+		ScreenAddElement(local->at_4[1], local->at_4[2], &ignored, &ignored_3);
 	}
-	local->at_0[3] = 0xC8u;
-	local->at_0[2] = 0xFAu;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
-	vcRectSet(frame + 0x40u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+	local->at_4[2] = 0xC8u;
+	local->at_4[1] = 0xFAu;
+	local->at_4[0] = 0u;
+	local->text_rect = 0u;
+	vcRectSet(frame + 0x40u, local->text_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 	vcRectOffset(frame + 0x40u, local->at_1C - 0x7Du, stack_1FFFFC - 0x7Du);
 	ScrolledTextSetOpeningAnimated(0u);
 	GameObjectCreate(0xCu, 2u, frame + 0x40u, 0x1Cu, &game_over, &ignored_3, &ignored_2);
 	HUDScreen_game_over(screen_object) = game_over;
 	if (game_over != 0u)
 	{
-		local->at_0[3] = 0x36Cu;
-		local->at_0[2] = game_over;
-		ScrolledTextElementSetText(local->at_0[2], local->at_0[3]);
+		local->at_4[2] = 0x36Cu;
+		local->at_4[1] = game_over;
+		ScrolledTextElementSetText(local->at_4[1], local->at_4[2]);
 		game_over = HUDScreen_game_over(screen_object);
-		local->at_0[1] = 1u;
-		local->at_0[0] = 0x96000000u;
-		ScreenElementSetOwnPair(game_over, local->at_0[0], local->at_0[1]);
+		local->at_4[0] = 1u;
+		local->text_rect = 0x96000000u;
+		ScreenElementSetOwnPair(game_over, local->text_rect, local->at_4[0]);
 		ScreenAddElement(hud_screen_handle, HUDScreen_game_over(screen_object), &ignored, &ignored_3);
 		ScreenElementSetVisible(HUDScreen_game_over(screen_object), 0u, &ignored, &ignored_2);
 	}
-	local->at_0[3] = 1u;
-	ScrolledTextSetOpeningAnimated(local->at_0[3]);
-	local->at_0[2] = screen_object;
-	local->at_0[1] = frame + 0x20u;
-	vcRectCopy(local->at_0[1], local->at_0[2]);
-	local->at_0[0] = 0xFu;
-	vcRectPlace(frame + 0x20u, local->at_0[0]);
-	rect_top = local->at_20[1];
+	local->at_4[2] = 1u;
+	ScrolledTextSetOpeningAnimated(local->at_4[2]);
+	local->at_4[1] = screen_object;
+	local->at_4[0] = frame + 0x20u;
+	vcRectCopy(local->at_4[0], local->at_4[1]);
+	local->text_rect = 0xFu;
+	vcRectPlace(frame + 0x20u, local->text_rect);
+	rect_top = local->at_24[0];
 	text_rect = frame;
-	MEM32(text_rect) = local->at_20[0];
-	rect_right = local->at_20[2];
-	MEM32(text_rect + 4u) = rect_top;
-	rect_bottom = local->at_20[3];
-	MEM32(text_rect + 8u) = rect_right;
+	local->text_rect = local->rect;
+	rect_right = local->at_24[1];
+	local->at_4[0] = rect_top;
+	rect_bottom = local->at_24[2];
+	local->at_4[1] = rect_right;
 	screen = screen_object;
-	MEM32(text_rect + 0xCu) = rect_bottom;
-	HUDScreenPlaceFrame(screen, local->at_0[0], local->at_0[3]);
+	local->at_4[2] = rect_bottom;
+	HUDScreenPlaceFrame(screen, local->text_rect, local->at_4[2]);
 	g_esp = g_esp + 0x80u;
 }
 
@@ -3243,7 +3245,8 @@ void HUDScreen_Register(uint32_t family)
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t frame_rect;
+	uint32_t at_4[3];
 	uint8_t gap_10[16];
 	uint32_t screen_center_x;
 	uint32_t at_24[4];
@@ -3280,8 +3283,8 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 	hud_screen_handle = local->at_58;
 	if (hud_screen_handle != GameObjectLastHandle)
 	{
-		local->at_0[3] = hud_screen_handle;
-		GameObjectFromHandle(local->at_0[3], &hud_screen, &ignored, &ignored_2);
+		local->at_4[2] = hud_screen_handle;
+		GameObjectFromHandle(local->at_4[2], &hud_screen, &ignored, &ignored_2);
 		hud_screen_3 = hud_screen;
 	}
 	else
@@ -3291,22 +3294,22 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		g_esp = g_esp + 0x6Cu;
 		return;
 	}
-	local->at_0[3] = frame + 0x5Cu;
-	local->at_0[2] = hud_screen_3;
-	vcRectCopy(local->at_0[2], local->at_0[3]);
-	local->at_0[1] = frame + 0x5Cu;
-	local->at_0[0] = frame + 0x24u;
-	vcRectCopy(local->at_0[0], local->at_0[1]);
+	local->at_4[2] = frame + 0x5Cu;
+	local->at_4[1] = hud_screen_3;
+	vcRectCopy(local->at_4[1], local->at_4[2]);
+	local->at_4[0] = frame + 0x5Cu;
+	local->frame_rect = frame + 0x24u;
+	vcRectCopy(local->frame_rect, local->at_4[0]);
 	if (HUDScreen_player_handle(hud_screen_3) == Players(0))
 	{
-		local->at_0[3] = vcRect_top(vcScreenRect_VA) - 0xAu;
-		local->at_0[2] = 0u;
-		local->at_0[1] = frame + 0x24u;
-		vcRectOffset(local->at_0[1], local->at_0[2], local->at_0[3]);
+		local->at_4[2] = vcRect_top(vcScreenRect_VA) - 0xAu;
+		local->at_4[1] = 0u;
+		local->at_4[0] = frame + 0x24u;
+		vcRectOffset(local->at_4[0], local->at_4[1], local->at_4[2]);
 	}
-	local->at_0[3] = 0xFu;
-	local->at_0[2] = frame + 0x24u;
-	vcRectPlace(local->at_0[2], local->at_0[3]);
+	local->at_4[2] = 0xFu;
+	local->at_4[1] = frame + 0x24u;
+	vcRectPlace(local->at_4[1], local->at_4[2]);
 	screen_left = Screen_rect(hud_screen_3)[0];
 	screen_center_x = Screen_rect(hud_screen_3)[2] - screen_left;
 	screen_center_x = ((int32_t)(screen_center_x - ((int32_t)screen_center_x >> 31)) >> 1) + screen_left;
@@ -3319,8 +3322,8 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 	sniper_charge_gauge = HUDScreen_sniper_charge_gauge(hud_screen_3);
 	if (sniper_charge_gauge != game_object_last_handle)
 	{
-		local->at_0[3] = sniper_charge_gauge;
-		GameObjectFromHandle(local->at_0[3], &sniper_charge_gauge_element, &ignored, &ignored_2);
+		local->at_4[2] = sniper_charge_gauge;
+		GameObjectFromHandle(local->at_4[2], &sniper_charge_gauge_element, &ignored, &ignored_2);
 		sniper_charge_gauge_element_2 = sniper_charge_gauge_element;
 	}
 	else
@@ -3331,21 +3334,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_right_3 = local->at_24[2];
 		hud_left_2 = local->at_24[0];
 		hud_bottom_6 = local->at_24[3];
-		local->at_0[3] = 0x12Cu;
-		local->at_0[2] = 0x1Au;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
+		local->at_4[2] = 0x12Cu;
+		local->at_4[1] = 0x1Au;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_top = hud_top_2;
 		local->hud_right = hud_right_3;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left_2 + 0x18u, hud_bottom_6 - 0x19Eu);
 		vcRectCopy(sniper_charge_gauge_element_2 + 4u, frame + 0x34u);
 	}
 	missile_count = HUDScreen_missile_count(hud_screen_3);
 	if (missile_count != GameObjectLastHandle)
 	{
-		local->at_0[3] = missile_count;
-		GameObjectFromHandle(local->at_0[3], &missile_count_element, &ignored, &ignored_2);
+		local->at_4[2] = missile_count;
+		GameObjectFromHandle(local->at_4[2], &missile_count_element, &ignored, &ignored_2);
 		missile_count_element_2 = missile_count_element;
 	}
 	else
@@ -3356,21 +3359,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_right_2 = local->at_24[2];
 		hud_left_2 = local->at_24[0];
 		hud_bottom_6 = local->at_24[3];
-		local->at_0[3] = 0x84u;
-		local->at_0[2] = 0xAu;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
+		local->at_4[2] = 0x84u;
+		local->at_4[1] = 0xAu;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_top = hud_top;
 		local->hud_right = hud_right_2;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left_2 + 0x2Au, hud_bottom_6 - 0x11Bu);
 		vcRectCopy(missile_count_element_2 + 4u, frame + 0x34u);
 	}
 	gun_ammo_gauge = HUDScreen_gun_ammo_gauge(hud_screen_3);
 	if (gun_ammo_gauge != GameObjectLastHandle)
 	{
-		local->at_0[3] = gun_ammo_gauge;
-		GameObjectFromHandle(local->at_0[3], &gun_ammo_gauge_element, &ignored, &ignored_2);
+		local->at_4[2] = gun_ammo_gauge;
+		GameObjectFromHandle(local->at_4[2], &gun_ammo_gauge_element, &ignored, &ignored_2);
 		gun_ammo_gauge_element_2 = gun_ammo_gauge_element;
 	}
 	else
@@ -3381,21 +3384,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_right = local->at_24[2];
 		hud_left = local->at_24[0];
 		hud_bottom_5 = local->at_24[3];
-		local->at_0[3] = 0x12Cu;
-		local->at_0[2] = 0x1Au;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
+		local->at_4[2] = 0x12Cu;
+		local->at_4[1] = 0x1Au;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_top = hud_top_3;
 		local->hud_right = hud_right;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left + 0x18u, hud_bottom_5 - 0x19Eu);
 		vcRectCopy(gun_ammo_gauge_element_2 + 4u, frame + 0x34u);
 	}
 	health_bar = HUDScreen_health_bar(hud_screen_3);
 	if (health_bar != GameObjectLastHandle)
 	{
-		local->at_0[3] = health_bar;
-		GameObjectFromHandle(local->at_0[3], &health_bar_element, &ignored, &ignored_2);
+		local->at_4[2] = health_bar;
+		GameObjectFromHandle(local->at_4[2], &health_bar_element, &ignored, &ignored_2);
 		health_bar_element_2 = health_bar_element;
 	}
 	else
@@ -3406,21 +3409,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_right_3 = local->at_24[2];
 		hud_left_2 = local->at_24[0];
 		hud_bottom_6 = local->at_24[3];
-		local->at_0[3] = 0x12Cu;
-		local->at_0[2] = 0x20u;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
+		local->at_4[2] = 0x12Cu;
+		local->at_4[1] = 0x20u;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_top = hud_top_2;
 		local->hud_right = hud_right_3;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left_2 + 0xAu, hud_bottom_6 - 0x17Eu);
 		vcRectCopy(health_bar_element_2 + 4u, frame + 0x34u);
 	}
 	pack_armor_bar = HUDScreen_pack_armor_bar(hud_screen_3);
 	if (pack_armor_bar != GameObjectLastHandle)
 	{
-		local->at_0[3] = pack_armor_bar;
-		GameObjectFromHandle(local->at_0[3], &pack_armor_bar_element, &ignored, &ignored_2);
+		local->at_4[2] = pack_armor_bar;
+		GameObjectFromHandle(local->at_4[2], &pack_armor_bar_element, &ignored, &ignored_2);
 		pack_armor_bar_element_2 = pack_armor_bar_element;
 	}
 	else
@@ -3431,21 +3434,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_right_2 = local->at_24[2];
 		hud_left = local->at_24[0];
 		hud_bottom_5 = local->at_24[3];
-		local->at_0[3] = 0x12Cu;
-		local->at_0[2] = 0x20u;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
+		local->at_4[2] = 0x12Cu;
+		local->at_4[1] = 0x20u;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_top = hud_top;
 		local->hud_right = hud_right_2;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left + 0xAu, hud_bottom_5 - 0x17Eu);
 		vcRectCopy(pack_armor_bar_element_2 + 4u, frame + 0x34u);
 	}
 	enemy_target = HUDScreen_enemy_target(hud_screen_3);
 	if (enemy_target != GameObjectLastHandle)
 	{
-		local->at_0[3] = enemy_target;
-		GameObjectFromHandle(local->at_0[3], &enemy_target_element, &ignored, &ignored_2);
+		local->at_4[2] = enemy_target;
+		GameObjectFromHandle(local->at_4[2], &enemy_target_element, &ignored, &ignored_2);
 		enemy_target_element_2 = enemy_target_element;
 	}
 	else
@@ -3456,21 +3459,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_bottom = local->at_24[3];
 		hud_left_2 = local->at_24[0];
 		hud_top_5 = local->at_24[1];
-		local->at_0[3] = 0x32u;
-		local->at_0[2] = 0x81u;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
+		local->at_4[2] = 0x32u;
+		local->at_4[1] = 0x81u;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_right = hud_right_3;
 		local->hud_bottom_2 = hud_bottom;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left_2, hud_top_5);
 		vcRectCopy(enemy_target_element_2 + 4u, frame + 0x34u);
 	}
 	item_held = HUDScreen_item_held(hud_screen_3);
 	if (item_held != GameObjectLastHandle)
 	{
-		local->at_0[3] = item_held;
-		GameObjectFromHandle(local->at_0[3], &item_held_element, &ignored, &ignored_2);
+		local->at_4[2] = item_held;
+		GameObjectFromHandle(local->at_4[2], &item_held_element, &ignored, &ignored_2);
 		item_held_element_2 = item_held_element;
 	}
 	else
@@ -3481,21 +3484,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_right_3 = local->at_24[2];
 		hud_left_2 = local->at_24[0];
 		hud_bottom_6 = local->at_24[3];
-		local->at_0[3] = 0x1Fu;
-		local->at_0[2] = 0x1Fu;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
+		local->at_4[2] = 0x1Fu;
+		local->at_4[1] = 0x1Fu;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_top = hud_top_2;
 		local->hud_right = hud_right_3;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left_2 + 0x36u, hud_bottom_6 - 0x82u);
 		vcRectCopy(item_held_element_2 + 4u, frame + 0x34u);
 	}
 	incoming_missile = HUDScreen_incoming_missile(hud_screen_3);
 	if (incoming_missile != GameObjectLastHandle)
 	{
-		local->at_0[3] = incoming_missile;
-		GameObjectFromHandle(local->at_0[3], &incoming_missile_element, &ignored, &ignored_2);
+		local->at_4[2] = incoming_missile;
+		GameObjectFromHandle(local->at_4[2], &incoming_missile_element, &ignored, &ignored_2);
 		incoming_missile_element_2 = incoming_missile_element;
 	}
 	else
@@ -3507,21 +3510,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_bottom_2 = local->at_24[3];
 		hud_left_2 = local->at_24[0];
 		hud_top_5 = local->at_24[1];
-		local->at_0[3] = 0x28u;
-		local->at_0[2] = screen_right_2;
-		local->at_0[1] = 0u;
+		local->at_4[2] = 0x28u;
+		local->at_4[1] = screen_right_2;
+		local->at_4[0] = 0u;
 		local->hud_right = hud_right;
-		local->at_0[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_bottom_2 = hud_bottom_2;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left_2, hud_top_5);
 		vcRectCopy(incoming_missile_element_2 + 4u, frame + 0x34u);
 	}
 	timer = HUDScreen_timer(hud_screen_3);
 	if (timer != GameObjectLastHandle)
 	{
-		local->at_0[3] = timer;
-		GameObjectFromHandle(local->at_0[3], &timer_element, &ignored, &ignored_2);
+		local->at_4[2] = timer;
+		GameObjectFromHandle(local->at_4[2], &timer_element, &ignored, &ignored_2);
 		timer_element_2 = timer_element;
 	}
 	else
@@ -3532,21 +3535,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_bottom_2 = local->at_24[3];
 		hud_left = local->at_24[0];
 		hud_top_4 = local->at_24[1];
-		local->at_0[3] = 0x32u;
-		local->at_0[2] = 0x81u;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
+		local->at_4[2] = 0x32u;
+		local->at_4[1] = 0x81u;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_right = hud_right;
 		local->hud_bottom_2 = hud_bottom_2;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left + 0x140u, hud_top_4 + 0x28u);
 		vcRectCopy(timer_element_2 + 4u, frame + 0x34u);
 	}
 	uncreated_handle = MEM32(hud_screen_3 + 0x14Cu);
 	if (uncreated_handle != GameObjectLastHandle)
 	{
-		local->at_0[3] = uncreated_handle;
-		GameObjectFromHandle(local->at_0[3], &object, &ignored, &ignored_2);
+		local->at_4[2] = uncreated_handle;
+		GameObjectFromHandle(local->at_4[2], &object, &ignored, &ignored_2);
 		placed_element = object;
 	}
 	else
@@ -3555,19 +3558,19 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 	{
 		screen_right = Screen_rect(hud_screen_3)[2];
 		screen_top = Screen_rect(hud_screen_3)[1];
-		local->at_0[3] = Screen_rect(hud_screen_3)[3];
+		local->at_4[2] = Screen_rect(hud_screen_3)[3];
 		screen_left_2 = Screen_rect(hud_screen_3)[0];
-		local->at_0[2] = screen_right;
-		local->at_0[1] = screen_top;
-		local->at_0[0] = screen_left_2;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		local->at_4[1] = screen_right;
+		local->at_4[0] = screen_top;
+		local->frame_rect = screen_left_2;
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectCopy(placed_element + 4u, frame + 0x34u);
 	}
 	versus_kills = HUDScreen_versus_kills(hud_screen_3);
 	if (versus_kills != GameObjectLastHandle)
 	{
-		local->at_0[3] = versus_kills;
-		GameObjectFromHandle(local->at_0[3], &versus_kills_element, &ignored, &ignored_2);
+		local->at_4[2] = versus_kills;
+		GameObjectFromHandle(local->at_4[2], &versus_kills_element, &ignored, &ignored_2);
 		versus_kills_element_2 = versus_kills_element;
 	}
 	else
@@ -3578,21 +3581,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_right = local->at_24[2];
 		hud_left_2 = local->at_24[0];
 		hud_bottom_6 = local->at_24[3];
-		local->at_0[3] = 0x1Fu;
-		local->at_0[2] = 0x1Fu;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
+		local->at_4[2] = 0x1Fu;
+		local->at_4[1] = 0x1Fu;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_top = hud_top_3;
 		local->hud_right = hud_right;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left_2 + 0x36u, hud_bottom_6 - 0x82u);
 		vcRectCopy(versus_kills_element_2 + 4u, frame + 0x34u);
 	}
 	mission_boundary = HUDScreen_mission_boundary(hud_screen_3);
 	if (mission_boundary != GameObjectLastHandle)
 	{
-		local->at_0[3] = mission_boundary;
-		GameObjectFromHandle(local->at_0[3], &mission_boundary_element, &ignored, &ignored_2);
+		local->at_4[2] = mission_boundary;
+		GameObjectFromHandle(local->at_4[2], &mission_boundary_element, &ignored, &ignored_2);
 		mission_boundary_element_2 = mission_boundary_element;
 	}
 	else
@@ -3604,21 +3607,21 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_bottom_3 = local->at_24[3];
 		hud_left_2 = local->at_24[0];
 		hud_top_5 = local->at_24[1];
-		local->at_0[3] = 0x28u;
-		local->at_0[2] = screen_right;
-		local->at_0[1] = 0u;
+		local->at_4[2] = 0x28u;
+		local->at_4[1] = screen_right;
+		local->at_4[0] = 0u;
 		local->hud_right = hud_right_2;
-		local->at_0[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_bottom_2 = hud_bottom_3;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left_2, hud_top_5);
 		vcRectCopy(mission_boundary_element_2 + 4u, frame + 0x34u);
 	}
 	message_portrait = HUDScreen_message_portrait(hud_screen_3);
 	if (message_portrait != GameObjectLastHandle)
 	{
-		local->at_0[3] = message_portrait;
-		GameObjectFromHandle(local->at_0[3], &message_portrait_element, &ignored, &ignored_2);
+		local->at_4[2] = message_portrait;
+		GameObjectFromHandle(local->at_4[2], &message_portrait_element, &ignored, &ignored_2);
 		message_portrait_element_2 = message_portrait_element;
 	}
 	else
@@ -3629,13 +3632,13 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 		hud_right_3 = local->at_24[2];
 		hud_left_3 = local->at_24[0];
 		hud_bottom_4 = local->at_24[3];
-		local->at_0[3] = 0x83u;
-		local->at_0[2] = 0x64u;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
+		local->at_4[2] = 0x83u;
+		local->at_4[1] = 0x64u;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
 		local->hud_top = hud_top_2;
 		local->hud_right = hud_right_3;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, hud_left_3 + 0x32u, hud_bottom_4 - 0x87u);
 		local->hud_bottom = hud_bottom_4;
 		vcRectCopy(message_portrait_element_2 + 4u, frame + 0x34u);
@@ -3644,37 +3647,37 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 	game_over = HUDScreen_game_over(hud_screen_3);
 	if (game_over != GameObjectLastHandle)
 	{
-		local->at_0[3] = game_over;
-		GameObjectFromHandle(local->at_0[3], &scrolled_text_element, &ignored, &ignored_2);
+		local->at_4[2] = game_over;
+		GameObjectFromHandle(local->at_4[2], &scrolled_text_element, &ignored, &ignored_2);
 		scrolled_text_element_2 = scrolled_text_element;
 	}
 	else
 		scrolled_text_element_2 = GameObjectLastObject;
 	if (scrolled_text_element_2 != 0u)
 	{
-		local->at_0[3] = 0xC8u;
-		local->at_0[2] = 0xFAu;
-		local->at_0[1] = 0u;
-		local->at_0[0] = 0u;
-		vcRectSet(frame + 0x34u, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
+		local->at_4[2] = 0xC8u;
+		local->at_4[1] = 0xFAu;
+		local->at_4[0] = 0u;
+		local->frame_rect = 0u;
+		vcRectSet(frame + 0x34u, local->frame_rect, local->at_4[0], local->at_4[1], local->at_4[2]);
 		vcRectOffset(frame + 0x34u, local->screen_center_x - 0x7Du, local->at_58 - 0x7Du);
 		vcRectCopy(scrolled_text_element_2 + 4u, frame + 0x34u);
 	}
 	hud_top = local->at_24[1];
 	frame_rect = frame;
-	MEM32(frame_rect) = local->at_24[0];
+	local->frame_rect = local->at_24[0];
 	hud_right_3 = local->at_24[2];
-	MEM32(frame_rect + 4u) = hud_top;
+	local->at_4[0] = hud_top;
 	hud_bottom = local->at_24[3];
-	MEM32(frame_rect + 8u) = hud_right_3;
-	MEM32(frame_rect + 0xCu) = hud_bottom;
+	local->at_4[1] = hud_right_3;
+	local->at_4[2] = hud_bottom;
 	screen = hud_screen_3;
-	HUDScreenPlaceFrame(screen, local->at_0[0], local->at_0[3]);
+	HUDScreenPlaceFrame(screen, local->frame_rect, local->at_4[2]);
 	player_handle = HUDScreen_player_handle(hud_screen_3);
 	if (player_handle != GameObjectLastHandle)
 	{
-		local->at_0[3] = player_handle;
-		GameObjectFromHandle(local->at_0[3], &player, &ignored, &ignored_2);
+		local->at_4[2] = player_handle;
+		GameObjectFromHandle(local->at_4[2], &player, &ignored, &ignored_2);
 	}
 	else
 		player = GameObjectLastObject;
@@ -3686,18 +3689,18 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 	sniper_screen_handle = PlayerView_sniper_screen_handle(Player_view_VA(player));
 	if (sniper_screen_handle != GameObjectLastHandle)
 	{
-		local->at_0[3] = sniper_screen_handle;
-		GameObjectFromHandle(local->at_0[3], &sniper_screen, &ignored, &ignored_2);
-		local->at_0[3] = hud_screen_3;
-		local->at_0[2] = sniper_screen;
-		vcRectCopy(local->at_0[2], local->at_0[3]);
+		local->at_4[2] = sniper_screen_handle;
+		GameObjectFromHandle(local->at_4[2], &sniper_screen, &ignored, &ignored_2);
+		local->at_4[2] = hud_screen_3;
+		local->at_4[1] = sniper_screen;
+		vcRectCopy(local->at_4[1], local->at_4[2]);
 		g_esp = g_esp + 0x6Cu;
 		return;
 	}
 	sniper_screen = GameObjectLastObject;
-	local->at_0[3] = hud_screen_3;
-	local->at_0[2] = sniper_screen;
-	vcRectCopy(local->at_0[2], local->at_0[3]);
+	local->at_4[2] = hud_screen_3;
+	local->at_4[1] = sniper_screen;
+	vcRectCopy(local->at_4[1], local->at_4[2]);
 	g_esp = g_esp + 0x6Cu;
 }
 
@@ -6254,10 +6257,13 @@ uint32_t MissionCompleteScreenSetHeldTail(uint32_t arg0, uint32_t held)
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4;
-	float at_8;
-	uint32_t at_C[4];
+	float position_x;
+	uint32_t position_y;
+	float position_z;
+	uint32_t rect_left;
+	uint32_t rect_top;
+	uint32_t rect_right;
+	uint32_t rect_bottom;
 	uint8_t gap_1C[16];
 	uint32_t at_2C;
 	uint32_t handle;
@@ -6302,8 +6308,8 @@ void MissionCompleteScreenInit(uint32_t data, uint32_t sender, uint32_t handle, 
 	vcRectSet(frame + 0xCu, 0u, 0u, 0x100u, 0x100u);
 	UiElementSetBoundsFromObject(ignored, MissionCompleteScreenBackgroundSprite_VA, vcSprite_texture(MissionCompleteScreenBackgroundSprite_VA), frame + 0xCu, 0u, 0u);
 	vcScreenGetRect(frame + 0xCu);
-	box_height = local->at_C[3] - local->at_C[1];
-	vcSprite_width(MissionCompleteScreenBackgroundSprite_VA) = (float)(double)(int32_t)(local->at_C[2] - local->at_C[0]);
+	box_height = local->rect_bottom - local->rect_top;
+	vcSprite_width(MissionCompleteScreenBackgroundSprite_VA) = (float)(double)(int32_t)(local->rect_right - local->rect_left);
 	vcSprite_height(MissionCompleteScreenBackgroundSprite_VA) = (float)(double)(int32_t)box_height;
 	texture = LoadingScreenGetTitleTexture(MissionCompleteScreen_level(screen));
 	vcSprite_texture(MissionCompleteScreenTitleSprite_VA) = texture;
@@ -6369,9 +6375,9 @@ void MissionCompleteScreenInit(uint32_t data, uint32_t sender, uint32_t handle, 
 	MissionCompleteScreen_list(screen) = list;
 	if (list != ebp)
 	{
-		local->at_0 = (float)x87_round(x87_float(stack_200000) + 16.0);
-		local->at_4 = 0u;
-		local->at_8 = (float)x87_round(stack + 64.0);
+		local->position_x = (float)x87_round(x87_float(stack_200000) + 16.0);
+		local->position_y = 0u;
+		local->position_z = (float)x87_round(stack + 64.0);
 		alignment = MenuListScreenSetBounds(alignment, list, frame, 9u, 0xA0u, 0x110u, 0x10u, 2u);
 		if ((uint32_t)MissionCompleteScreen_chapter(screen) != alignment)
 		{
@@ -6514,10 +6520,7 @@ uint32_t LoadingScreenSendDrawMessage(uint32_t screen)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t y;
-	uint32_t x;
-	uint32_t at_C;
+	uint32_t rect[4];
 } TextDrawInRectAdvance_Locals;
 
 /* Draws text in a rectangle with vcTextSetSize and vcTextDrawInRect and returns the y below it: y plus
@@ -6538,11 +6541,11 @@ uint32_t TextDrawInRectAdvance(uint32_t x, uint32_t height, uint32_t y, uint32_t
 		g_esp = g_esp + 0x10u;
 		return y;
 	}
-	local->at_0 = x;
+	local->rect[0] = x;
 	x += width;
-	local->y = y;
-	local->at_C = y + height;
-	local->x = x;
+	local->rect[1] = y;
+	local->rect[3] = y + height;
+	local->rect[2] = x;
 	ignored64 = vcTextSetSize(float_to_bits((float)(double)(int32_t)size));
 	indent_bits = float_to_bits((float)(double)(int32_t)indent);
 	next_y = vcTextDrawInRect(frame, 0xFFC4CAD0u, text, 0u, indent_bits);
@@ -6988,7 +6991,10 @@ uint32_t LoadingProgressUpdate(uint32_t done, uint32_t total)
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t rect_left;
+	uint32_t rect_top;
+	uint32_t rect_right;
+	uint32_t rect_bottom;
 	uint8_t gap_10[16];
 	uint32_t at_20;
 	uint32_t screen_handle;    /* the handle of a ChapterLoadingScreen */
@@ -7045,8 +7051,8 @@ uint32_t LoadingScreenBuild(uint32_t screen_start, uint32_t screen_handle, uint3
 	vcRectSet(frame, ebp, ebp, 0x100u, 0x100u);
 	UiElementSetBoundsFromObject(ignored, LoadingScreenBackgroundSprite_VA, vcSprite_texture(LoadingScreenBackgroundSprite_VA), frame, ebp, ebp);
 	vcScreenGetRect(frame);
-	stack_34 = local->at_0[3] - local->at_0[1];
-	vcSprite_width(LoadingScreenBackgroundSprite_VA) = (float)(double)(int32_t)(local->at_0[2] - local->at_0[0]);
+	stack_34 = local->rect_bottom - local->rect_top;
+	vcSprite_width(LoadingScreenBackgroundSprite_VA) = (float)(double)(int32_t)(local->rect_right - local->rect_left);
 	x86_rep_stos32(frame + 0x10u, 0u, 7u);
 	vcSprite_height(LoadingScreenBackgroundSprite_VA) = (float)(double)(int32_t)stack_34;
 	chapter_2 = ChapterLoadingScreen_chapter(screen);
@@ -8265,9 +8271,9 @@ typedef volatile struct
 	uint32_t veritech_choice_screen_handle;
 	uint32_t at_18;
 	uint32_t at_1C[4];
-	union { uint32_t u; float f; } at_2C;
+	union { uint32_t u; float f; } position_x;
 	uint8_t gap_30[4];
-	float at_34;
+	float position_z;
 	union { uint32_t u; float f; } at_38;
 	uint8_t gap_3C[16];
 	uint32_t at_4C;
@@ -8373,15 +8379,15 @@ void VeritechChoiceScreenInit(uint32_t start, uint32_t time, uint32_t screen, ui
 	local->at_38.f = (float)x87_round((double)(int32_t)vcRect_left(vcScreenRect_VA) + 52.0);
 	f0 = x87_round(f0 + 52.0);
 	if (!(x87_float(local->at_38.u) < f0))
-		local->at_2C.f = (float)f0;
+		local->position_x.f = (float)f0;
 	else
-		local->at_2C.u = local->at_38.u;
+		local->position_x.u = local->at_38.u;
 	f0 = x87_round(stack + 29.0);
 	stack = (float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 29.0);
 	if (!(f0 > stack))
 		f0 = stack;
 	port = Screen_port(screen);
-	local->at_34 = (float)x87_round((double)vcSprite_height(VeritechChoiceScreenGUIHeadingsSprite_VA) + f0);
+	local->position_z = (float)x87_round((double)vcSprite_height(VeritechChoiceScreenGUIHeadingsSprite_VA) + f0);
 	local->at_6C = ebx;
 	local->veritech_choice_screen_handle_3 = veritech_choice_screen_handle;
 	local->port = port;
@@ -8395,9 +8401,9 @@ void VeritechChoiceScreenInit(uint32_t start, uint32_t time, uint32_t screen, ui
 		LevelPictureScreenSetLevel(VeritechChoiceScreen_widgets(screen)[0], level);
 		LevelPictureScreenSetPosition(VeritechChoiceScreen_widgets(screen)[0], frame + 0x2Cu);
 	}
-	local->at_34 = (float)x87_round((double)local->at_34 + 155.0);
+	local->position_z = (float)x87_round((double)local->position_z + 155.0);
 	vcRectSet(frame, ebx, ebx, 0xBEu, 0x73u);
-	vcRectOffset(frame, x87_ftol(x87_float(local->at_2C.u)), x87_ftol((double)local->at_34) + 0x10u);
+	vcRectOffset(frame, x87_ftol(x87_float(local->position_x.u)), x87_ftol((double)local->position_z) + 0x10u);
 	vcRectCopy(frame + 0x1Cu, frame);
 	GameObjectCreate(0xCu, 2u, frame, 0x1Cu, &object_handle_2, &ignored_3, &ignored_2);
 	object_handle = object_handle_2;
@@ -8456,7 +8462,7 @@ void VeritechChoiceScreenInit(uint32_t start, uint32_t time, uint32_t screen, ui
 	vcRectCopy(frame, frame + 0x1Cu);
 	vcRectSet(frame, ebx, ebx, 0xBEu, 0x14u);
 	ignored64 = vcTextSetSize(0x41800000u);
-	vcRectOffset(frame, x87_ftol(x87_float(local->at_2C.u)), x87_ftol((double)local->at_34) + 0x1Au);
+	vcRectOffset(frame, x87_ftol(x87_float(local->position_x.u)), x87_ftol((double)local->position_z) + 0x1Au);
 	vcRectCopy(frame + 0x1Cu, frame);
 	GameObjectCreate(0xCu, 1u, frame, 0x1Cu, &object_handle_2, &ignored_3, &ignored_2);
 	VeritechChoiceScreen_widgets(screen)[6] = object_handle_2;
@@ -8471,7 +8477,7 @@ void VeritechChoiceScreenInit(uint32_t start, uint32_t time, uint32_t screen, ui
 	text_width = vcTextWidth(0x191D64u);
 	stack = (float)x87_round(text_width + 1e+01);
 	vcRectSet(frame, ebx, ebx, x87_ftol(stack), 0x14u);
-	vcRectOffset(frame, x87_ftol(x87_float(local->at_2C.u)) - x87_ftol(x87_round(x87_round(stack * 0.5) - 95.0)), x87_ftol((double)local->at_34) + 0x2Du);
+	vcRectOffset(frame, x87_ftol(x87_float(local->position_x.u)) - x87_ftol(x87_round(x87_round(stack * 0.5) - 95.0)), x87_ftol((double)local->position_z) + 0x2Du);
 	vcRectCopy(frame + 0x1Cu, frame);
 	GameObjectCreate(0xCu, 1u, frame, 0x1Cu, &object_handle_2, &ignored_3, &ignored_2);
 	VeritechChoiceScreen_widgets(screen)[7] = object_handle_2;
@@ -8509,7 +8515,7 @@ void VeritechChoiceScreenInit(uint32_t start, uint32_t time, uint32_t screen, ui
 		}
 	}
 	vcRectSet(frame, ebx, ebx, 0xBEu, 0x14u);
-	vcRectOffset(frame, x87_ftol(x87_float(local->at_2C.u)), x87_ftol((double)local->at_34) + 0x43u);
+	vcRectOffset(frame, x87_ftol(x87_float(local->position_x.u)), x87_ftol((double)local->position_z) + 0x43u);
 	GameObjectCreate(0xCu, 1u, frame, 0x1Cu, &object_handle_2, &ignored_3, &ignored_2);
 	VeritechChoiceScreen_widgets(screen)[10] = object_handle_2;
 	if (object_handle_2 != ebx)
@@ -8573,7 +8579,7 @@ void VeritechChoiceScreenInit(uint32_t start, uint32_t time, uint32_t screen, ui
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t rect;
 	uint32_t top;
 	uint32_t at_8[2];
 } VeritechChoiceScreenDrawStatus_Locals;
@@ -8671,7 +8677,7 @@ void VeritechChoiceScreenDrawStatus(uint32_t screen_handle, uint32_t screen)
 	{
 		vcRectCopy(frame, vcScreenRect_VA);
 		top = local->at_8[1] - 0x12Cu;
-		local->at_0 = local->at_8[0] - 0xFAu;
+		local->rect = local->at_8[0] - 0xFAu;
 		local->top = top;
 		string_table = StringTableGet();
 		vcStringManagerGetText(string_table, 0x4D5u, &text, &ignored_2, &ignored_3);
@@ -8955,9 +8961,9 @@ void LevelSelectScreenShowLevel(uint32_t level_select_screen_handle, uint32_t le
 
 typedef volatile struct
 {
-	float at_0;
+	float position_x;
 	uint8_t gap_4[4];
-	union { uint32_t u; float f; } at_8;
+	union { uint32_t u; float f; } position_z;
 	uint8_t gap_C[32];
 	uint32_t at_2C;
 	uint32_t level_select_screen_handle;    /* the handle of a LevelSelectScreen */
@@ -9054,13 +9060,13 @@ void LevelSelectScreenInit(uint32_t data, uint32_t id, uint32_t screen, uint32_t
 			f0 = LevelPictureGetWidth();
 			f0 = x87_round(x87_float(stack_6C) - f0);
 		}
-		local->at_0 = (float)f0;
+		local->position_x = (float)f0;
 		f0_2 = x87_round((double)(int32_t)Screen_rect(screen)[1] + 65.0);
 		stack_6C = float_to_bits((float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 65.0));
 		if (!(f0_2 > x87_float(stack_6C)))
-			local->at_8.u = stack_6C;
+			local->position_z.u = stack_6C;
 		else
-			local->at_8.f = (float)f0_2;
+			local->position_z.f = (float)f0_2;
 		LevelPictureScreenSetPosition(LevelSelectScreen_level_picture_handle(screen), frame);
 	}
 	vcRectSet(frame + 0x1Cu, ebx, ebx, 0x162u, 0x11Eu);
@@ -9080,7 +9086,7 @@ void LevelSelectScreenInit(uint32_t data, uint32_t id, uint32_t screen, uint32_t
 		ScrolledTextElementSetBorders(object_handle_2, 1u, ebx, 1u, 1u);
 	}
 	vcRectSet(frame + 0x1Cu, ebx, ebx, 0xBAu, 0x5Au);
-	vcRectOffset(frame + 0x1Cu, x87_ftol((double)local->at_0), screen_top_2 + 0xBCu);
+	vcRectOffset(frame + 0x1Cu, x87_ftol((double)local->position_x), screen_top_2 + 0xBCu);
 	vcRectCopy(screen + 0x154u, frame + 0x1Cu);
 	GameObjectCreate(0xCu, 2u, frame + 0x1Cu, 0x1Cu, &info_box, &ignored_2, &ignored_3);
 	LevelSelectScreen_info_box(screen) = info_box;
@@ -9514,9 +9520,9 @@ uint32_t ScrolledTextSetOpeningAnimated(uint32_t animated)
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4;
-	float at_8;
+	float position_x;
+	uint32_t position_y;
+	float position_z;
 	uint8_t gap_C[20];
 	uint32_t at_20;
 	uint32_t port;
@@ -9558,10 +9564,10 @@ void MissionLogScreenStart(uint32_t start, uint32_t edx, uint32_t screen_handle,
 	MissionLogScreen_list(screen) = list;
 	if (list != 0u)
 	{
-		local->at_0 = (float)x87_round((double)(int32_t)title_x_2 - 2.6e+02);
+		local->position_x = (float)x87_round((double)(int32_t)title_x_2 - 2.6e+02);
 		f0 = (double)(int32_t)Screen_rect(screen)[1];
-		local->at_4 = 0u;
-		local->at_8 = (float)f0;
+		local->position_y = 0u;
+		local->position_z = (float)f0;
 		MenuListScreenSetBounds(edi, list, frame, 9u, 0x208u, 0x118u, 0x10u, 2u);
 		MenuListScreenSetBorders(MissionLogScreen_list(screen), 1u, 1u, 1u, 1u);
 		kind = 2u;
@@ -11304,9 +11310,9 @@ void VersusSetupScreen_Register(uint32_t family)
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4;
-	float at_8;
+	float position_x;
+	uint32_t position_y;
+	float position_z;
 	uint8_t gap_C[16];
 	uint32_t at_1C;
 	uint32_t interviews_screen_handle;    /* the handle of an InterviewsScreen */
@@ -11375,10 +11381,10 @@ uint32_t InterviewsScreenInit(uint32_t start, uint32_t edx, uint32_t screen, uin
 	if (list_3 != 0u)
 	{
 		screen_width = (uint32_t)Screen_rect(screen)[2] - Screen_rect(screen)[0];
-		local->at_0 = (float)(double)(int32_t)box_x_2;
+		local->position_x = (float)(double)(int32_t)box_x_2;
 		f0 = (double)(int32_t)Screen_rect(screen)[1];
-		local->at_4 = 0u;
-		local->at_8 = (float)f0;
+		local->position_y = 0u;
+		local->position_z = (float)f0;
 		MenuListScreenSetBounds(list_3, list_3, frame, 0xCu, x87_ftol(x87_round((double)(int32_t)screen_width * 0.5)), 0x10Eu, 0x12u, 0u);
 		kind = 2u;
 		MenuListScreenSetTexts(InterviewsScreen_list(screen), ExtraCastTexts_VA, text_count, kind, &ignored_4, &ignored_5);
@@ -11406,9 +11412,9 @@ void InterviewsScreen_Register(uint32_t family)
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4;
-	float at_8;
+	float position_x;
+	uint32_t position_y;
+	float position_z;
 	uint8_t gap_C[16];
 	uint32_t at_1C;
 	uint32_t difficulty_screen_handle;    /* the handle of a DifficultyScreen */
@@ -11475,9 +11481,9 @@ void DifficultyScreenCreate(uint32_t data, uint32_t screen, uint32_t screen_hand
 		screen_right = Screen_rect(screen)[2];
 		screen_left_3 = Screen_rect(screen)[0];
 		screen_bottom = Screen_rect(screen)[3];
-		local->at_0 = (float)(double)(int32_t)title_x_2;
-		local->at_8 = (float)(double)(int32_t)screen_top;
-		local->at_4 = 0u;
+		local->position_x = (float)(double)(int32_t)title_x_2;
+		local->position_z = (float)(double)(int32_t)screen_top;
+		local->position_y = 0u;
 		MenuListScreenSetBounds(object_handle_2, object_handle_2, frame, 0xCu, x87_ftol(x87_round((double)(int32_t)(screen_right - screen_left_3) * 0.5)), screen_bottom - screen_top, 0x12u, 0u);
 		kind = 2u;
 		MenuListScreenSetTexts(DifficultyScreen_list(screen), DifficultyMenuTexts_VA, 3u, kind, &ignored_4, &ignored_5);
@@ -15329,9 +15335,9 @@ uint32_t MedalsScreen_Shutdown(void)
 
 typedef volatile struct
 {
-	float at_0;
+	float point_x;
 	uint8_t gap_4[4];
-	float at_8;
+	float point_z;
 } MedalsScreenPlaceBoxes_Locals;
 
 /* One sentence: reads a game object with GameObjectFromHandle (or GameObjectLastObject), clamps six
@@ -15421,22 +15427,22 @@ void MedalsScreenPlaceBoxes(uint32_t screen_handle)
 	f0 = (double)(int32_t)MedalsScreenLayout_text_a_x(MedalsScreenLayoutValues_VA);
 	if (MedalsScreenLayout_text_a_x(MedalsScreenLayoutValues_VA) < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	local->at_0 = (float)f0;
+	local->point_x = (float)f0;
 	f0 = (double)(int32_t)text_a_y;
 	if ((int32_t)text_a_y < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	medals_screen_2 = medals_screen_3;
-	local->at_8 = (float)f0;
+	local->point_z = (float)f0;
 	ScreenElementSetPosition(MedalsScreen_boxes(medals_screen_2)[0], frame);
 	f0 = (double)(int32_t)MedalsScreenLayout_text_b_x(MedalsScreenLayoutValues_VA);
 	if (MedalsScreenLayout_text_b_x(MedalsScreenLayoutValues_VA) < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	text_b_y_3 = MedalsScreenLayout_text_b_y(MedalsScreenLayoutValues_VA);
-	local->at_0 = (float)f0;
+	local->point_x = (float)f0;
 	f0 = (double)(int32_t)MedalsScreenLayout_text_b_y(MedalsScreenLayoutValues_VA);
 	if ((int32_t)text_b_y_3 < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	local->at_8 = (float)f0;
+	local->point_z = (float)f0;
 	ScreenElementSetPosition(MedalsScreen_boxes(medals_screen_2)[1], frame);
 	g_esp = g_esp + 0xCu;
 }
@@ -16068,9 +16074,9 @@ void AwardsScreenBuildAwardList(uint32_t screen)
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4;
-	float at_8;
+	float position_x;
+	uint32_t position_y;
+	float position_z;
 	uint32_t at_C[2];
 	uint8_t gap_14[24];
 	uint32_t at_2C[2];
@@ -16144,9 +16150,9 @@ void AwardsScreenInit(uint32_t data, uint32_t game_object_entry, uint32_t screen
 	AwardsScreen_list(screen) = list_2;
 	if (list_2 != 0u)
 	{
-		local->at_0 = (float)(double)(int32_t)local->at_38[0];
-		local->at_8 = (float)(double)(int32_t)local->at_38[1];
-		local->at_4 = 0u;
+		local->position_x = (float)(double)(int32_t)local->at_38[0];
+		local->position_z = (float)(double)(int32_t)local->at_38[1];
+		local->position_y = 0u;
 		MenuListScreenSetBounds(clear_at, list_2, frame, 9u, 0x162u, 0x11Eu, 0x12u, 2u);
 		MenuListScreenSetBorders(AwardsScreen_list(screen), 1u, 0u, 1u, 1u);
 		kind = 1u;
@@ -17849,10 +17855,7 @@ void CreditsScreenInitElements(uint32_t screen, uint32_t edx, uint32_t game_obje
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t line_bottom;
-	uint32_t right;
-	uint32_t line_y;
+	uint32_t rect[4];
 } CreditsScreenDrawCredits_Locals;
 
 /* Draws the scrolling credits text lines for the credits screen: for each of the MEM32(0x219A04) entries
@@ -17876,8 +17879,8 @@ void CreditsScreenDrawCredits(uint32_t screen_handle, uint32_t screen)
 	credits_screen = screen;
 	right = CreditsScreen_rect(credits_screen)[2];
 	rect_bottom = CreditsScreen_rect(credits_screen)[3];
-	local->at_0 = CreditsScreen_rect(credits_screen)[0];
-	local->right = right;
+	local->rect[0] = CreditsScreen_rect(credits_screen)[0];
+	local->rect[2] = right;
 	line_y = 0u;
 	rect_bottom -= 0x30u;
 	stack_1C = 0u;
@@ -17892,9 +17895,9 @@ void CreditsScreenDrawCredits(uint32_t screen_handle, uint32_t screen)
 			top = CreditsScreen_rect(credits_screen)[1];
 			line_y -= scroll;
 			line_bottom = line_y;
-			local->line_bottom = line_bottom;
+			local->rect[1] = line_bottom;
 			line_y += 0x1Eu;
-			local->line_y = line_y;
+			local->rect[3] = line_y;
 			fade_in_end = top + 0x64u;
 			if ((int32_t)line_y < (int32_t)rect_bottom && (int32_t)top < (int32_t)line_bottom)
 			{
@@ -18009,7 +18012,8 @@ uint32_t CreditsScreen_StateMachine(uint32_t edx, uint32_t entry, uint32_t objec
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t rect;
+	uint32_t at_4[3];
 } CreditsScreen_Startup_Locals;
 
 /* The CreditsScreen type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -18031,8 +18035,8 @@ uint32_t CreditsScreen_Startup(void)
 	UiElementSetBoundsFromObject(ignored, CreditsScreenGUIMainMenuSprite_VA, vcSprite_texture(CreditsScreenGUIMainMenuSprite_VA), frame + 0x10u, 0u, 0u);
 	UiElementSetColor(CreditsScreenGUIMainMenuSprite_VA, 0x32000000u);
 	vcScreenGetRect(frame);
-	menu_height = local->at_0[3] - local->at_0[1];
-	vcSprite_width(CreditsScreenGUIMainMenuSprite_VA) = (float)(double)(int32_t)(local->at_0[2] - local->at_0[0]);
+	menu_height = local->at_4[2] - local->at_4[0];
+	vcSprite_width(CreditsScreenGUIMainMenuSprite_VA) = (float)(double)(int32_t)(local->at_4[1] - local->rect);
 	vcSprite_height(CreditsScreenGUIMainMenuSprite_VA) = (float)(double)(int32_t)menu_height;
 	credits_screen_model = vcMultiSubObjectCreateByName(RdfTpTestText_VA);
 	CreditsScreenModel = credits_screen_model;
@@ -18862,9 +18866,9 @@ void ChapterSwitchScreenSetScrollArrows(uint32_t screen_handle, uint32_t left, u
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4;
-	float at_8;
+	float position_x;
+	uint32_t position_y;
+	float position_z;
 	uint8_t gap_C[16];
 	uint32_t enabled;
 	uint32_t handle;
@@ -18978,16 +18982,16 @@ void ScreenCreateWidgets(uint32_t handle, uint32_t data, uint32_t screen, uint32
 		screen_top = Screen_rect(screen)[1];
 		screen_start_2 = screen_start_4;
 		list_height = Screen_rect(screen)[3];
-		local->at_0 = (float)(double)(int32_t)stack;
+		local->position_x = (float)(double)(int32_t)stack;
 		f0 = (double)(int32_t)(screen_top + 0x48u);
 		start_own = ScreenStart_own(screen_start_2);
 		list_height -= screen_top;
 		screen_right = Screen_rect(screen)[2];
 		stack_64 = enabled;
-		local->at_8 = (float)f0;
+		local->position_z = (float)f0;
 		t1 = start_own;
 		screen_left_2 = Screen_rect(screen)[0];
-		local->at_4 = 0u;
+		local->position_y = 0u;
 		if (t1 == 2u)
 		{
 			f0 = (double)(int32_t)(screen_right - screen_left_2 - 0x14u);
@@ -20168,12 +20172,12 @@ uint32_t LoadGameScreenRefreshList(uint32_t screen)
 
 typedef volatile struct
 {
-	float at_0;
+	float position_x;
 	uint8_t gap_4[4];
-	float at_8;
-	float at_C;
-	uint32_t at_10;
-	float at_14;
+	float position_z;
+	float position_x_2;
+	uint32_t position_y;
+	float position_z_2;
 	uint8_t gap_18[16];
 	uint32_t at_28;
 	uint32_t handle;
@@ -20244,13 +20248,13 @@ void LoadGameScreenInit(uint32_t data, uint32_t handle, uint32_t screen, uint32_
 			f0 = LevelPictureGetWidth();
 			f0 = x87_round(stack_64 - f0);
 		}
-		local->at_0 = (float)f0;
+		local->position_x = (float)f0;
 		f0_2 = x87_round((double)(int32_t)Screen_rect(screen)[1] + 65.0);
 		stack_64 = (float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 65.0);
 		if (!(f0_2 > stack_64))
-			local->at_8 = stack_64;
+			local->position_z = stack_64;
 		else
-			local->at_8 = (float)f0_2;
+			local->position_z = (float)f0_2;
 		LevelPictureScreenSetPosition(LoadGameScreen_level_picture_handle(screen), frame);
 		LoadGameScreen_picture_shown(screen) = 1u;
 	}
@@ -20270,9 +20274,9 @@ void LoadGameScreenInit(uint32_t data, uint32_t handle, uint32_t screen, uint32_
 	LoadGameScreen_list(screen) = list;
 	if (list != 0u)
 	{
-		local->at_C = (float)(double)(int32_t)local->at_34[0];
-		local->at_14 = (float)(double)(int32_t)local->at_34[1];
-		local->at_10 = 0u;
+		local->position_x_2 = (float)(double)(int32_t)local->at_34[0];
+		local->position_z_2 = (float)(double)(int32_t)local->at_34[1];
+		local->position_y = 0u;
 		MenuListScreenSetBounds(clear_at, list, frame + 0xCu, 9u, 0x162u, 0x11Eu, 0x10u, 2u);
 		kind = 2u;
 		MenuListScreenSetTexts(LoadGameScreen_list(screen), 0u, 0u, kind, &handle, &screen_top);
@@ -20298,14 +20302,14 @@ void LoadGameScreenInit(uint32_t data, uint32_t handle, uint32_t screen, uint32_
 		TextLabelElementSetSize(LoadGameScreen_device_label(screen), 0x41A00000u);
 	}
 	vcRectSet(frame + 0x18u, 0u, 0u, 0xBAu, 0xACu);
-	vcRectOffset(frame + 0x18u, x87_ftol((double)local->at_0), screen_top + 0xBCu);
+	vcRectOffset(frame + 0x18u, x87_ftol((double)local->position_x), screen_top + 0xBCu);
 	vcRectCopy(screen + 0x154u, frame + 0x18u);
 	GameObjectCreate(0xCu, 2u, frame + 0x18u, 0x1Cu, &info_box, &ignored_3, &ignored_2);
 	LoadGameScreen_info_box(screen) = info_box;
 	if (info_box != 0u)
 		ScreenAddElement(handle, info_box, &ignored, &ignored_3);
 	vcRectSet(frame + 0x18u, 0u, 0u, 0xBAu, 0x24u);
-	vcRectOffset(frame + 0x18u, x87_ftol((double)local->at_0), screen_top + 0xCCu);
+	vcRectOffset(frame + 0x18u, x87_ftol((double)local->position_x), screen_top + 0xCCu);
 	GameObjectCreate(0xCu, 1u, frame + 0x18u, 0x1Cu, &name_label, &ignored_3, &ignored_2);
 	LoadGameScreen_name_label(screen) = name_label;
 	if (name_label != 0u)
@@ -20315,7 +20319,7 @@ void LoadGameScreenInit(uint32_t data, uint32_t handle, uint32_t screen, uint32_
 		ScreenElementSendSelect(handle, LoadGameScreen_name_label(screen), &ignored, &ignored_3);
 	}
 	vcRectSet(frame + 0x18u, 0u, 0u, 0xBAu, 0x12u);
-	vcRectOffset(frame + 0x18u, x87_ftol((double)local->at_0), screen_top + 0x111u);
+	vcRectOffset(frame + 0x18u, x87_ftol((double)local->position_x), screen_top + 0x111u);
 	GameObjectCreate(0xCu, 1u, frame + 0x18u, 0x1Cu, &confirm_label, &ignored_3, &ignored_2);
 	LoadGameScreen_confirm_label(screen) = confirm_label;
 	if (confirm_label != 0u)
@@ -20326,7 +20330,7 @@ void LoadGameScreenInit(uint32_t data, uint32_t handle, uint32_t screen, uint32_
 		ScreenElementSendSelect(handle, LoadGameScreen_confirm_label(screen), &ignored, &ignored_3);
 	}
 	vcRectSet(frame + 0x18u, 0u, 0u, 0xBAu, 0x12u);
-	vcRectOffset(frame + 0x18u, x87_ftol((double)local->at_0), screen_top + 0x123u);
+	vcRectOffset(frame + 0x18u, x87_ftol((double)local->position_x), screen_top + 0x123u);
 	GameObjectCreate(0xCu, 1u, frame + 0x18u, 0x1Cu, &load_label, &ignored_3, &ignored_2);
 	LoadGameScreen_load_label(screen) = load_label;
 	if (load_label != 0u)
@@ -20848,6 +20852,8 @@ typedef volatile struct
 	uint16_t at_0;
 	uint8_t gap_2[9];
 	uint8_t text_char;
+	uint8_t gap_C[242];
+	uint16_t at_FE;
 } SaveGameScreenSetDeviceLabel_Locals;
 
 /* Writes the name of the device the SaveGameScreen shows ("MU" and its number for a memory unit, the
@@ -20878,7 +20884,7 @@ void SaveGameScreenSetDeviceLabel(uint32_t screen, uint32_t arg1)
 	fill_at = frame + 2u;
 	x86_rep_stos32(fill_at, 0u, 0x3Fu);
 	device_2 = SaveGameScreen_device(save_game_screen);
-	MEM16(fill_at + 0xFCu) = 0u;
+	local->at_FE = 0u;
 	StorageDeviceGetDriveLetterName(device_2, frame);
 	compare_at = frame;
 	t1 = x86_repe_cmps8(compare_at, 0x1A3700u, 1u);
@@ -21134,7 +21140,8 @@ void TimeFormat12HourString(uint32_t edx, uint32_t buffer, uint32_t datetime)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t out;
+	uint32_t at_4[2];
 } SaveGameScreenRebuildList_Locals;
 
 /* Rebuilds a list of names pulled through StringTableGet by interning each entry with
@@ -21153,17 +21160,17 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 	frame = g_esp;
 	local = (SaveGameScreenRebuildList_Locals *)XBOX_PTR(frame);
 	save_game_screen = screen_object;
-	local->at_0[1] = SaveGameScreen_slot(save_game_screen);
+	local->at_4[0] = SaveGameScreen_slot(save_game_screen);
 	string_table = StringTableGet();
 	i = 0u;
 	device = SaveGameScreen_device(save_game_screen);
 	string_table_2 = string_table;
-	local->at_0[0] = 0u;
+	local->out = 0u;
 	game_count = SavedGamesGetDeviceGameCount(device);
 	count = game_count;
 	status = SavedGamesGetDeviceStatus(SaveGameScreen_device(save_game_screen));
 	status_value = status;
-	local->at_0[2] = status_value;
+	local->at_4[1] = status_value;
 	if ((int32_t)count >= 0 || status_value == 2u)
 	{
 		SaveGameScreenSetDeviceLabel(save_game_screen, i);
@@ -21234,7 +21241,7 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 				i++;
 				stack = stack + 4u;
 			} while ((int32_t)i < (int32_t)count);
-			status_value = local->at_0[2];
+			status_value = local->at_4[1];
 			i = 0u;
 		}
 		saved_game_new_save_text_id = SavedGameNewSaveTextId;
@@ -21263,7 +21270,7 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 			}
 		}
 		if (SaveGameScreen_new_save_entry(save_game_screen) <= (int32_t)i)
-			local->at_0[0] = saved_game_new_save_text_id;
+			local->out = saved_game_new_save_text_id;
 		else
 		{
 			slot = MenuListScreenGetSelected(SaveGameScreen_list(save_game_screen));
@@ -21271,8 +21278,8 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 			SaveGameScreen_slot(save_game_screen) = slot;
 			MenuListScreenGetText(list, slot, frame, &ignored, &save_game_screen);
 		}
-		TextLabelElementSetText(MEM32(save_game_screen + 0x13Cu), local->at_0[0], 0x10u, &ignored, &ignored_2);
-		zero = local->at_0[1] - MEM32(save_game_screen + 0x128u) == 0u;
+		TextLabelElementSetText(MEM32(save_game_screen + 0x13Cu), local->out, 0x10u, &ignored, &ignored_2);
+		zero = local->at_4[0] - MEM32(save_game_screen + 0x128u) == 0u;
 		ScreenElementRefreshTextLength(MEM32(save_game_screen + 0x13Cu), zero == 0u);
 		kind = 2u;
 		MenuListScreenSetTexts(MEM32(save_game_screen + 0x178u), frame + 0x88u, count, kind, &count, &ignored_4);
@@ -21339,12 +21346,12 @@ uint32_t SaveGameScreenRefreshList(uint32_t screen)
 
 typedef volatile struct
 {
-	float at_0;
+	float position_x;
 	uint8_t gap_4[4];
-	float at_8;
-	float at_C;
+	float position_z;
+	float position_x_2;
 	uint32_t entering;
-	float at_14;
+	float position_z_2;
 	uint8_t gap_18[4];
 	uint32_t at_1C;
 	uint8_t gap_20[4];
@@ -21421,13 +21428,13 @@ void SaveGameScreenInit(uint32_t screen, uint32_t data, uint32_t handle, uint32_
 			f0 = LevelPictureGetWidth();
 			f0 = x87_round(stack_64 - f0);
 		}
-		local->at_0 = (float)f0;
+		local->position_x = (float)f0;
 		f0_2 = x87_round((double)(int32_t)Screen_rect(save_game_screen)[1] + 65.0);
 		stack_64 = (float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 65.0);
 		if (!(f0_2 > stack_64))
-			local->at_8 = stack_64;
+			local->position_z = stack_64;
 		else
-			local->at_8 = (float)f0_2;
+			local->position_z = (float)f0_2;
 		LevelPictureScreenSetPosition(SaveGameScreen_level_picture_handle(save_game_screen), frame);
 		SaveGameScreen_picture_shown(save_game_screen) = 1u;
 	}
@@ -21445,8 +21452,8 @@ void SaveGameScreenInit(uint32_t screen, uint32_t data, uint32_t handle, uint32_
 	SaveGameScreen_list(save_game_screen) = list;
 	if (list != 0u)
 	{
-		local->at_C = (float)(double)(int32_t)local->at_34[0];
-		local->at_14 = (float)(double)(int32_t)local->at_34[1];
+		local->position_x_2 = (float)(double)(int32_t)local->at_34[0];
+		local->position_z_2 = (float)(double)(int32_t)local->at_34[1];
 		local->entering = entering;
 		entering = MenuListScreenSetBounds(entering, list, frame + 0xCu, 9u, 0x162u, 0x11Eu, 0x10u, 2u);
 		kind = 2u;
@@ -21482,14 +21489,14 @@ void SaveGameScreenInit(uint32_t screen, uint32_t data, uint32_t handle, uint32_
 	GameObjectCreate(0xDu, 0xFu, frame + 0x34u, 0x24u, &text_entry, &ignored_3, &ignored_2);
 	SaveGameScreen_text_entry(save_game_screen) = text_entry;
 	vcRectSet(frame + 0x18u, entering, entering, 0xBAu, 0xB2u);
-	vcRectOffset(frame + 0x18u, x87_ftol((double)local->at_0), screen_top + 0xBCu);
+	vcRectOffset(frame + 0x18u, x87_ftol((double)local->position_x), screen_top + 0xBCu);
 	vcRectCopy(save_game_screen + 0x160u, frame + 0x18u);
 	GameObjectCreate(0xCu, 2u, frame + 0x18u, 0x1Cu, &info_box, &ignored_3, &ignored_2);
 	SaveGameScreen_info_box(save_game_screen) = info_box;
 	if (info_box != entering)
 		ScreenAddElement(handle, info_box, &ignored, &ignored_3);
 	vcRectSet(frame + 0x18u, entering, entering, 0xBAu, 0x24u);
-	vcRectOffset(frame + 0x18u, x87_ftol((double)local->at_0), screen_top + 0xCCu);
+	vcRectOffset(frame + 0x18u, x87_ftol((double)local->position_x), screen_top + 0xCCu);
 	GameObjectCreate(0xCu, 1u, frame + 0x18u, 0x1Cu, &name_label, &ignored_3, &ignored_2);
 	SaveGameScreen_name_label(save_game_screen) = name_label;
 	if (name_label != entering)
@@ -21499,7 +21506,7 @@ void SaveGameScreenInit(uint32_t screen, uint32_t data, uint32_t handle, uint32_
 		ScreenElementSendSelect(handle, SaveGameScreen_name_label(save_game_screen), &ignored, &ignored_3);
 	}
 	vcRectSet(frame + 0x18u, entering, entering, 0xBAu, 0x12u);
-	vcRectOffset(frame + 0x18u, x87_ftol((double)local->at_0), screen_top + 0xF7u);
+	vcRectOffset(frame + 0x18u, x87_ftol((double)local->position_x), screen_top + 0xF7u);
 	GameObjectCreate(0xCu, 1u, frame + 0x18u, 0x1Cu, &confirm_label, &ignored_3, &ignored_2);
 	SaveGameScreen_confirm_label(save_game_screen) = confirm_label;
 	if (confirm_label != entering)
@@ -21510,7 +21517,7 @@ void SaveGameScreenInit(uint32_t screen, uint32_t data, uint32_t handle, uint32_
 		ScreenElementSendSelect(handle, SaveGameScreen_confirm_label(save_game_screen), &ignored, &ignored_3);
 	}
 	vcRectSet(frame + 0x18u, entering, entering, 0xBAu, 0x12u);
-	vcRectOffset(frame + 0x18u, x87_ftol((double)local->at_0), screen_top + 0x109u);
+	vcRectOffset(frame + 0x18u, x87_ftol((double)local->position_x), screen_top + 0x109u);
 	GameObjectCreate(0xCu, 1u, frame + 0x18u, 0x1Cu, &save_label, &ignored_3, &ignored_2);
 	SaveGameScreen_save_label(save_game_screen) = save_label;
 	if (save_label != entering)
@@ -23874,7 +23881,8 @@ uint32_t TextEntryScreenDestroy(uint32_t screen_handle, uint32_t screen, uint32_
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t rect;
+	uint32_t at_4;
 } TextEntryScreenDraw_Locals;
 
 /* The TextEntryScreen's draw (message 0x32CA): while its letter grid has not been shown (+0x26C is 0)
@@ -23989,7 +23997,7 @@ void TextEntryScreenDraw(uint32_t screen_handle, uint32_t screen)
 				else
 					vcSprite_width(TextEntryScreenKeySprite_VA) = 8e+01;
 			}
-			QuadDrawClipped(TextEntryScreenKeySprite_VA, float_to_bits((float)(double)(int32_t)local->at_0[0]), float_to_bits((float)(double)(int32_t)local->at_0[1]), &ignored, &ignored_3, &ignored_2);
+			QuadDrawClipped(TextEntryScreenKeySprite_VA, float_to_bits((float)(double)(int32_t)local->rect), float_to_bits((float)(double)(int32_t)local->at_4), &ignored, &ignored_3, &ignored_2);
 			j++;
 			if ((int32_t)j >= 0xA)
 				break;
@@ -25264,7 +25272,9 @@ uint32_t LevelPictureScreenSetLevel(uint32_t screen_handle, uint32_t level_index
 
 typedef volatile struct
 {
-	float at_0[3];
+	float point_x;
+	float point_y;
+	float point_z;
 } LevelPictureScreenSetPosition_Locals;
 
 /* Stores the three values at arg1 into 0x174/0x178/0x17C, clamps them against vcScreenRect_VA, 0x2BF2F4,
@@ -25309,9 +25319,9 @@ void LevelPictureScreenSetPosition(uint32_t screen_handle, uint32_t position)
 	if (stack < f1)
 		f1 = stack;
 	LevelPictureScreen_position(level_picture_screen_2)[2] = (float)f1;
-	local->at_0[0] = (float)f0;
-	local->at_0[1] = LevelPictureScreen_position(level_picture_screen_2)[1];
-	local->at_0[2] = (float)x87_round((double)LevelPictureScreen_position(level_picture_screen_2)[2] + 17.0);
+	local->point_x = (float)f0;
+	local->point_y = LevelPictureScreen_position(level_picture_screen_2)[1];
+	local->point_z = (float)x87_round((double)LevelPictureScreen_position(level_picture_screen_2)[2] + 17.0);
 	ScreenElementSetPosition(LevelPictureScreen_box(level_picture_screen_2), frame);
 	g_esp = g_esp + 0xCu;
 }
@@ -25362,7 +25372,9 @@ uint32_t GameModeMenuScreenSetTwoPlayerEnabled(uint32_t object)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t position_x;
+	uint32_t position_y;
+	uint32_t position_z;
 	uint8_t gap_C[20];
 	uint32_t at_20;
 	uint32_t port;
@@ -25408,9 +25420,9 @@ void GameModeMenuScreenCreate(uint32_t data, uint32_t screen_handle, uint32_t sc
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	local->at_0[0] = 0x42580000u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0x42F80000u;
+	local->position_x = 0x42580000u;
+	local->position_y = 0u;
+	local->position_z = 0x42F80000u;
 	MenuListScreenSetBounds(clear_at, list, frame, 9u, 0xF0u, 0xD8u, 0x12u, 0u);
 	MenuListScreenSetBorders(GameModeMenuScreen_list(screen), 1u, 1u, 1u, 0u);
 	kind = 2u;
@@ -25550,7 +25562,9 @@ void GameModeMenuScreen_Register(uint32_t family)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t position_x;
+	uint32_t position_y;
+	uint32_t position_z;
 	uint8_t gap_C[20];
 	uint32_t at_20;
 	uint32_t port;
@@ -25589,9 +25603,9 @@ void StoryModeMenuScreenInit(uint32_t game_object_entry, uint32_t start, uint32_
 	StoryModeMenuScreen_list(screen) = list;
 	if (list != 0u)
 	{
-		local->at_0[0] = 0x42580000u;
-		local->at_0[1] = 0u;
-		local->at_0[2] = 0x42F80000u;
+		local->position_x = 0x42580000u;
+		local->position_y = 0u;
+		local->position_z = 0x42F80000u;
 		MenuListScreenSetBounds(edi, list, frame, 9u, 0xF0u, 0xC4u, 0x12u, 0u);
 		MenuListScreenSetBorders(StoryModeMenuScreen_list(screen), 1u, 1u, 1u, 0u);
 		kind = 2u;
@@ -25891,7 +25905,8 @@ void ObjectivesScreenBuildElements(uint32_t start, uint32_t edx, uint32_t screen
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t rect;
+	uint32_t at_4;
 } ScreenDrawListEntries_Locals;
 
 /* Draws the string from StringTableGet(0x34C) and up to six entries returned by ObjectiveGetEntry using
@@ -25953,7 +25968,7 @@ void ScreenDrawListEntries(uint32_t screen, uint32_t screen_handle)
 			vcTextDrawInRect(frame, line_color, text, 2u, 0u);
 			ignored64 = vcTextSetSize(0x41980000u);
 			if (Objective_has_result(objective_2) != 0u && (uint32_t)Objective_result(objective_2) != 0u)
-				vcTextDraw(float_to_bits((float)(double)(int32_t)(local->at_0[0] - 0xBu)), float_to_bits((float)x87_round((double)(int32_t)local->at_0[1] + 12.0)), 0xFFC4CAD0u, ObjectiveMarkText_VA);
+				vcTextDraw(float_to_bits((float)(double)(int32_t)(local->rect - 0xBu)), float_to_bits((float)x87_round((double)(int32_t)local->at_4 + 12.0)), 0xFFC4CAD0u, ObjectiveMarkText_VA);
 			vcRectOffset(frame, 0u, 0x30u);
 		}
 		i++;
@@ -26099,10 +26114,11 @@ void PauseScreenSetMenuVisible(uint32_t screen, uint32_t visible)
 typedef volatile struct
 {
 	uint32_t screen_left;
-	float at_4;
-	uint32_t at_8;
-	float at_C;
-	uint32_t at_10[3];
+	float position_x;
+	uint32_t position_y;
+	float position_z;
+	uint32_t start_data;
+	uint32_t at_14[2];
 	uint8_t gap_1C[4];
 	uint32_t at_20[2];
 	uint32_t port;
@@ -26184,11 +26200,11 @@ void PauseScreenSetMenu(uint32_t pause_screen, uint32_t screen_handle, uint32_t 
 			g_esp = g_esp + 0x34u;
 			return;
 		case 4:
-			center_x = x87_ftol(x87_round(x87_round((double)(int32_t)(local->at_10[2] - local->at_10[0]) * 0.5) + (double)(int32_t)local->at_10[0]));
+			center_x = x87_ftol(x87_round(x87_round((double)(int32_t)(local->at_14[1] - local->start_data) * 0.5) + (double)(int32_t)local->start_data));
 			vcRectCopy(frame + 0x10u, pause_screen + 0x140u);
-			local->at_10[1] = local->at_10[1] - 0x14u;
-			local->at_10[0] = center_x - 0x104u;
-			local->at_10[2] = center_x + 0x104u;
+			local->at_14[0] = local->at_14[0] - 0x14u;
+			local->start_data = center_x - 0x104u;
+			local->at_14[1] = center_x + 0x104u;
 			GameObjectCreate(0xDu, 5u, frame + 0x10u, 0x24u, &page_screen, &ignored_2, &ignored_3);
 			PauseScreen_frame_shown(pause_screen) = ebx;
 			PauseScreen_page_screen(pause_screen) = page_screen;
@@ -26209,9 +26225,9 @@ void PauseScreenSetMenu(uint32_t pause_screen, uint32_t screen_handle, uint32_t 
 				if (pause_menu_list_handle != ebx)
 				{
 					screen_top = Screen_rect(pause_screen)[1];
-					local->at_4 = (float)x87_round((double)(int32_t)stack - 165.0);
-					local->at_C = (float)(double)(int32_t)(screen_top + 0x4Bu);
-					local->at_8 = 0u;
+					local->position_x = (float)x87_round((double)(int32_t)stack - 165.0);
+					local->position_z = (float)(double)(int32_t)(screen_top + 0x4Bu);
+					local->position_y = 0u;
 					visible = MenuListScreenSetBounds(visible, pause_menu_list_handle, frame + 4u, 9u, 0x14Au, 0x104u, 0x12u, ebx);
 					MenuListScreenSetBorders(PauseMenuListHandle, visible, ebx, visible, visible);
 					kind = 2u;
@@ -26238,9 +26254,7 @@ void PauseScreenSetMenu(uint32_t pause_screen, uint32_t screen_handle, uint32_t 
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4;
-	float at_8;
+	union { uint32_t u; float f; } list_position[3];
 	uint8_t gap_C[16];
 	uint32_t at_1C;
 	uint32_t screen_handle;    /* the handle of a PauseScreen */
@@ -26356,9 +26370,9 @@ void PauseScreenInit(uint32_t data, uint32_t screen, uint32_t sender, uint32_t s
 	ScreenElementSendSelect(screen_handle, PauseScreen_tab_labels(pause_screen)[(int32_t)((uint32_t)PauseScreen_tab(pause_screen))], &ignored, &ignored_2);
 	PauseScreenSetMenu(pause_screen, screen_handle, 4u);
 	screen_top = Screen_rect(pause_screen)[1];
-	local->at_0 = (float)x87_round((double)(int32_t)title_x_2 - 2.6e+02);
-	local->at_4 = 0u;
-	local->at_8 = (float)x87_round((double)(int32_t)(screen_top + 0x4Bu) - 2e+01);
+	local->list_position[0].f = (float)x87_round((double)(int32_t)title_x_2 - 2.6e+02);
+	local->list_position[1].u = 0u;
+	local->list_position[2].f = (float)x87_round((double)(int32_t)(screen_top + 0x4Bu) - 2e+01);
 	MissionLogPlace(edi, frame, 9u);
 	g_esp = g_esp + 0x28u;
 	vcPadRumbleStopAll(&ignored, &ignored_3);
@@ -27401,8 +27415,9 @@ void SniperScreen_Register(uint32_t family)
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4[2];
+	float position_x;
+	uint32_t position_y;
+	uint32_t position_z;
 	uint8_t gap_C[4];
 	uint32_t at_10;
 	uint8_t gap_14[8];
@@ -27523,9 +27538,9 @@ void OptionsScreenSetPage(uint32_t screen, uint32_t screen_handle, uint32_t page
 		OptionsMenuListHandle = options_menu_list_handle;
 		if (options_menu_list_handle != ebx)
 		{
-			local->at_0 = (float)(double)(int32_t)stack_200000;
-			local->at_4[0] = 0u;
-			local->at_4[1] = 0x42D20000u;
+			local->position_x = (float)(double)(int32_t)stack_200000;
+			local->position_y = 0u;
+			local->position_z = 0x42D20000u;
 			page_shown = MenuListScreenSetBounds(page_shown, options_menu_list_handle, frame, 0xCu, 0xF0u, 0xECu, 0x12u, ebx);
 			MenuListScreenSetBorders(OptionsMenuListHandle, page_shown, page_shown, page_shown, ebx);
 			kind = 2u;
@@ -28033,7 +28048,7 @@ uint32_t MenuScreenSetCurrent(uint32_t screen)
 
 typedef volatile struct
 {
-	float at_0[3];
+	float position[3];
 } RdfTpTestTextIconSetup_Locals;
 
 /* Looks up the RdfTpTestText object with vcMultiSubObjectCreateByName and, when it exists, resolves its
@@ -28103,18 +28118,16 @@ void RdfTpTestTextIconSetup(void)
 	Matrix3x3Identity(frame + 0xCu, &ignored, &ignored_3);
 	y = Vector3_y(CreditsObjectPosition_VA);
 	z = Vector3_z(CreditsObjectPosition_VA);
-	local->at_0[0] = Vector3_x(CreditsObjectPosition_VA);
-	local->at_0[1] = y;
-	local->at_0[2] = z;
+	local->position[0] = Vector3_x(CreditsObjectPosition_VA);
+	local->position[1] = y;
+	local->position[2] = z;
 	SceneObjectSetTransform(CreditsMeshObject, frame + 0xCu, frame);
 	g_esp = g_esp + 0x30u;
 }
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4;
-	float at_8;
+	union { uint32_t u; float f; } position[3];
 	float at_C[4];
 } CreditsScreenRender_Locals;
 
@@ -28151,9 +28164,9 @@ void CreditsScreenRender(void)
 	MatrixRotateY(frame + 0x1Cu, 0x3BA3D70Au);
 	edx = Vector3_y_BITS(CreditsObjectPosition_VA);
 	z = Vector3_z(CreditsObjectPosition_VA);
-	local->at_0 = Vector3_x(CreditsObjectPosition_VA);
-	local->at_4 = edx;
-	local->at_8 = z;
+	local->position[0].f = Vector3_x(CreditsObjectPosition_VA);
+	local->position[1].u = edx;
+	local->position[2].f = z;
 	SceneObjectSetTransform(CreditsMeshObject, frame + 0x1Cu, frame);
 	pixel_shader = CreditsPixelShader;
 	g_ecx = pixel_shader;

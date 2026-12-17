@@ -103,7 +103,7 @@ void ActionTypesShutdown(void)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } AIEnabledAction_Load_Locals;
 
 /* Reads an object of the AIEnabledAction type from a file (GameObjectLoad). Hands back its handle. */
@@ -115,10 +115,10 @@ uint32_t AIEnabledAction_Load(uint32_t ecx, uint32_t load_file, uint32_t load_ty
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (AIEnabledAction_Load_Locals *)XBOX_PTR(frame);
-	local->at_0 = ecx;
+	local->data = ecx;
 	load_file_2 = load_file;
 	type = load_type;
-	local->at_0 = 0u;
+	local->data = 0u;
 	object_handle = GameObjectCreateInFile(load_file_2, 9u, type, frame, 4u);
 	object_handle_2 = object_handle;
 	if (object_handle_2 == 0u)
@@ -328,7 +328,7 @@ void CyclopsDoorsActionStateReset(uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } CyclopsDoorsActionStateCheckAndNotify_Locals;
 
 /* When the object's 0x40 flag is clear, looks up the handle at 0x48 with
@@ -343,7 +343,7 @@ void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (CyclopsDoorsActionStateCheckAndNotify_Locals *)XBOX_PTR(frame);
-	local->at_0 = ecx;
+	local->data = ecx;
 	if (Action_done(action) == 0u)
 	{
 		target = Action_target(action);
@@ -353,7 +353,7 @@ void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32
 			if ((carried_object & 0x7C0000u) == 0x80000u && (carried_object & 0x3F800u) == 0xC800u)
 			{
 				zero = CyclopsDoorsAction_open(action) == 0u;
-				local->at_0 = zero == 0u;
+				local->data = zero == 0u;
 				GameObjectSendMessage(0x3ECu, handle, carried_object, frame, 4u, 0u, &ignored_2, &ignored, &ignored_3);
 			}
 			Action_done(action) = 1u;
@@ -734,9 +734,18 @@ void RumbleAction_Register(uint32_t family)
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[2];
+	union { uint32_t u; float f; } position;
+	union { uint32_t u; float f; } at_4;
 	union { uint32_t u; float f; } point_z;
-	uint32_t at_C[9];
+	uint32_t matrix3x3_xx;
+	uint32_t matrix3x3_xy;
+	uint32_t matrix3x3_xz;
+	uint32_t matrix3x3_yx;
+	uint32_t matrix3x3_yy;
+	uint32_t matrix3x3_yz;
+	uint32_t matrix3x3_zx;
+	uint32_t matrix3x3_zy;
+	uint32_t matrix3x3_zz;
 } MovePlayerActionMovePlayerToTarget_Locals;
 
 /* Resolves the player GameObject through Players and GameObjectFromHandle, reads its transform with
@@ -818,25 +827,25 @@ void MovePlayerActionMovePlayerToTarget(uint32_t object)
 			vcSceneObjectGetTransform(MEM32(esi + 0x194u), frame + 0xCu, frame);
 			point_x = MovePlayerAction_point(object)[0];
 			point_z = MovePlayerAction_point(object)[2];
-			local->at_0[1].f = MovePlayerAction_point(object)[1];
-			local->at_0[0].f = point_x;
+			local->at_4.f = MovePlayerAction_point(object)[1];
+			local->position.f = point_x;
 			local->point_z.f = point_z;
 			heading = MovePlayerAction_heading_BITS(object);
-			local->at_0[1].f = (float)x87_round(FLOAT_AT(MEM32(MEM32(esi) + 0x30u)) + x87_float(local->at_0[1].u));
+			local->at_4.f = (float)x87_round(FLOAT_AT(MEM32(MEM32(esi) + 0x30u)) + x87_float(local->at_4.u));
 			MatrixSetHeadingPitch(frame + 0xCu, heading, ebx, &ignored_3, &ignored);
 			SceneObjectSetTransform(MEM32(esi + 0x194u), frame + 0xCu, frame);
-			MEM32(esi + 8u) = local->at_0[0].u;
-			MEM32(esi + 0xCu) = local->at_0[1].u;
+			MEM32(esi + 8u) = local->position.u;
+			MEM32(esi + 0xCu) = local->at_4.u;
 			MEM32(esi + 0x10u) = local->point_z.u;
-			MEM32(esi + 0x30u) = local->at_C[0];
-			MEM32(esi + 0x34u) = local->at_C[1];
-			MEM32(esi + 0x38u) = local->at_C[2];
-			MEM32(esi + 0x3Cu) = local->at_C[3];
-			MEM32(esi + 0x40u) = local->at_C[4];
-			MEM32(esi + 0x44u) = local->at_C[5];
-			MEM32(esi + 0x48u) = local->at_C[6];
-			MEM32(esi + 0x4Cu) = local->at_C[7];
-			MEM32(esi + 0x50u) = local->at_C[8];
+			MEM32(esi + 0x30u) = local->matrix3x3_xx;
+			MEM32(esi + 0x34u) = local->matrix3x3_xy;
+			MEM32(esi + 0x38u) = local->matrix3x3_xz;
+			MEM32(esi + 0x3Cu) = local->matrix3x3_yx;
+			MEM32(esi + 0x40u) = local->matrix3x3_yy;
+			MEM32(esi + 0x44u) = local->matrix3x3_yz;
+			MEM32(esi + 0x48u) = local->matrix3x3_zx;
+			MEM32(esi + 0x4Cu) = local->matrix3x3_zy;
+			MEM32(esi + 0x50u) = local->matrix3x3_zz;
 			MEM32(esi + 0x20u) = ebx;
 			MEM32(esi + 0x2Cu) = ebx;
 			MEM32(esi + 0x24u) = ebx;
@@ -1140,7 +1149,7 @@ void SetHealthAction_Register(uint32_t family)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } AIActivateWeaponSetAction_Apply_Locals;
 
 /* Reads the action's packed reference at +0x48 and, for the 0x2C0000/0x7800 form or the 0x800 form
@@ -1154,7 +1163,7 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (AIActivateWeaponSetAction_Apply_Locals *)XBOX_PTR(frame);
-	local->at_0 = ecx;
+	local->data = ecx;
 	if (Action_done(action) != 0u)
 	{
 		g_esp = g_esp + 4u;
@@ -1179,7 +1188,7 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
 			if (entity != 0u)
 			{
 				MEM32(entity + 4u) = MEM32(entity + 4u) & ~0x20u;
-				local->at_0 = AIActivateWeaponSetAction_weapon_set(action);
+				local->data = AIActivateWeaponSetAction_weapon_set(action);
 				GameObjectSendMessage(0x3F1u, carried_object_2, carried_object_2, frame, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 			}
 			Action_done(action) = 1u;
@@ -1187,7 +1196,7 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
 		g_esp = g_esp + 4u;
 		return;
 	}
-	local->at_0 = AIActivateWeaponSetAction_weapon_set(action);
+	local->data = AIActivateWeaponSetAction_weapon_set(action);
 	GameObjectSendMessage(0x3F1u, target, target, frame, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 	Action_done(action) = 1u;
 	g_esp = g_esp + 4u;
@@ -1944,7 +1953,7 @@ void AISetTransformAction_Init(uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } AISetTransformAction_SendTransform_Locals;
 
 /* If the action is not done, resolves the handle at offset 0x48 to a game object (and its parent at
@@ -1959,7 +1968,7 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (AISetTransformAction_SendTransform_Locals *)XBOX_PTR(frame);
-	local->at_0 = ecx;
+	local->data = ecx;
 	if (Action_done(action) != 0u)
 	{
 		g_esp = g_esp + 4u;
@@ -2014,7 +2023,7 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 				return;
 			}
 			MEM32(entity + 4u) = MEM32(entity + 4u) & ~0x20u;
-			local->at_0 = AISetTransformAction_mode(action);
+			local->data = AISetTransformAction_mode(action);
 			entity_handle = MEM32(player + 0x44u);
 			stack = frame;
 			receiver = entity_handle;
@@ -2042,14 +2051,14 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 		MEM32(entity + 4u) = MEM32(entity + 4u) & ~0x20u;
 		stack = frame;
 		receiver = carried_object;
-		local->at_0 = AISetTransformAction_mode(action);
+		local->data = AISetTransformAction_mode(action);
 		sender = carried_object;
 		GameObjectSendMessage(0x3EDu, sender, receiver, stack, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 		Action_done(action) = 1u;
 		g_esp = g_esp + 4u;
 		return;
 	}
-	local->at_0 = AISetTransformAction_mode(action);
+	local->data = AISetTransformAction_mode(action);
 	GameObjectSendMessage(0x3EDu, target, target, frame, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 	Action_done(action) = 1u;
 	g_esp = g_esp + 4u;
@@ -3182,9 +3191,9 @@ void KillAIChannelActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t damage_flags;
 	uint32_t owner_handle;
-	uint32_t at_8;
+	uint32_t damage_amount;
 } KillAIChannelActionApply_Locals;
 
 /* Scans the 0x300-byte table entries from 0x2AEBA4 whose flags and channel mask match action+0x50, tests
@@ -3214,10 +3223,10 @@ void KillAIChannelActionApply(uint32_t action)
 				x86_rep_stos32(frame, 0u, 0xAu);
 				owner_handle = MEM32(entity_ai_owner_ptr);
 				last_handle = GameObjectLastHandle;
-				damage_flags = local->at_0 | 2u;
-				local->at_8 = 0x4B189680u;
+				damage_flags = local->damage_flags | 2u;
+				local->damage_amount = 0x4B189680u;
 				local->owner_handle = owner_handle;
-				local->at_0 = damage_flags;
+				local->damage_flags = damage_flags;
 				if (owner_handle != last_handle)
 					GameObjectFromHandle(owner_handle, &entity, &ignored, &ignored_2);
 				else
@@ -4605,10 +4614,7 @@ void ApplyDamageActionInit(uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
-	float at_8;
-	uint32_t at_C;
-	float position[3];
+	union { uint32_t u; float f; } data[7];
 } ApplyDamageActionSendDamage_Locals;
 
 /* sends message 0xF001 to the object from the action's handle with the action's damage value and the
@@ -4641,14 +4647,14 @@ void ApplyDamageActionSendDamage(uint32_t action, uint32_t action_handle)
 		{
 			f0 = (double)(int32_t)ApplyDamageAction_damage(action);
 			x86_rep_stos32(frame, 0u, 0xAu);
-			local->at_8 = (float)f0;
-			local->at_0[0] = 0u;
-			local->at_0[1] = 0u;
-			local->at_C = 0u;
-			local->position[0] = Node_position(node_2)[0];
-			local->position[1] = Node_position(node_2)[1];
+			local->data[2].f = (float)f0;
+			local->data[0].u = 0u;
+			local->data[1].u = 0u;
+			local->data[3].u = 0u;
+			local->data[4].f = Node_position(node_2)[0];
+			local->data[5].f = Node_position(node_2)[1];
 			target_2 = Action_target(action);
-			local->position[2] = Node_position(node_2)[2];
+			local->data[6].f = Node_position(node_2)[2];
 			GameObjectSendMessage(0xF001u, action_handle, target_2, frame, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 		}
 		Action_done(action) = 1u;
@@ -4802,19 +4808,22 @@ uint32_t OrientSpawnAction_Load(uint32_t file, uint32_t type, uint32_t version)
 
 typedef volatile struct
 {
-	float at_0[3];
-	uint32_t at_C;
-	uint32_t direction_y;
-	uint32_t direction_z;
-	float at_18;
-	uint32_t at_1C;
-	uint32_t at_20;
-	float at_24[2];
-	union { uint32_t u; float f; } at_2C;
-	float at_30[2];
-	union { uint32_t u; float f; } at_38;
-	float at_3C[2];
-	union { uint32_t u; float f; } at_44;
+	float new_position[3];
+	union { uint32_t u; float f; } vector3_x;
+	union { uint32_t u; float f; } direction_y;
+	union { uint32_t u; float f; } direction_z;
+	float heading;
+	uint32_t pitch;
+	uint32_t roll;
+	float matrix_xx;
+	float matrix_xy;
+	union { uint32_t u; float f; } matrix_xz;
+	float matrix_yx;
+	float matrix_yy;
+	union { uint32_t u; float f; } matrix_yz;
+	float matrix_zx;
+	float matrix_zy;
+	union { uint32_t u; float f; } matrix_zz;
 } OrientSpawnActionSpawn_Locals;
 
 /* Spawns the object at edi+0x48 via OrientSpawnActionOffsetSpawnPositions at a position taken from the
@@ -4849,58 +4858,58 @@ void OrientSpawnActionSpawn(uint32_t object)
 	else
 		entity_2 = GameObjectLastObject;
 	own_part = NodeGetOwnPart(Action_target(object));
-	local->at_24[0] = Entity_orientation(entity_2)[0];
-	local->at_24[1] = Entity_orientation(entity_2)[1];
+	local->matrix_xx = Entity_orientation(entity_2)[0];
+	local->matrix_xy = Entity_orientation(entity_2)[1];
 	own_part_2 = own_part;
-	local->at_2C.f = Entity_orientation(entity_2)[2];
-	local->at_30[0] = Entity_orientation(entity_2)[3];
-	local->at_30[1] = Entity_orientation(entity_2)[4];
-	local->at_38.f = Entity_orientation(entity_2)[5];
-	local->at_3C[0] = Entity_orientation(entity_2)[6];
-	local->at_3C[1] = Entity_orientation(entity_2)[7];
-	local->at_44.f = Entity_orientation(entity_2)[8];
+	local->matrix_xz.f = Entity_orientation(entity_2)[2];
+	local->matrix_yx = Entity_orientation(entity_2)[3];
+	local->matrix_yy = Entity_orientation(entity_2)[4];
+	local->matrix_yz.f = Entity_orientation(entity_2)[5];
+	local->matrix_zx = Entity_orientation(entity_2)[6];
+	local->matrix_zy = Entity_orientation(entity_2)[7];
+	local->matrix_zz.f = Entity_orientation(entity_2)[8];
 	MatrixGetHeadingPitchRoll(frame + 0x24u, frame + 0x18u, frame + 0x1Cu, frame + 0x20u);
-	MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round((double)local->at_18 + (double)OrientSpawnAction_heading(object))), local->at_1C, local->at_20);
-	direction_y = local->at_38.u;
-	direction_z = local->at_44.u;
-	local->at_C = local->at_2C.u;
-	local->direction_y = direction_y;
-	local->direction_z = direction_z;
+	MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round((double)local->heading + (double)OrientSpawnAction_heading(object))), local->pitch, local->roll);
+	direction_y = local->matrix_yz.u;
+	direction_z = local->matrix_zz.u;
+	local->vector3_x.u = local->matrix_xz.u;
+	local->direction_y.u = direction_y;
+	local->direction_z.u = direction_z;
 	VectorNormalize(frame + 0xCu, &ignored_3, &ignored64);
 	distance = OrientSpawnAction_distance(object);
 	direction = frame + 0xCu;
 	offset = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(direction + 4u) * distance);
-	t1 = x87_round(FLOAT_AT(direction + 8u) * distance);
-	MEMF(offset) = (float)x87_round(FLOAT_AT(direction) * distance);
-	MEMF(offset + 4u) = (float)f1;
-	MEMF(offset + 8u) = (float)t1;
+	f1 = x87_round(x87_float(local->direction_y.u) * distance);
+	t1 = x87_round(x87_float(local->direction_z.u) * distance);
+	local->vector3_x.f = (float)x87_round(x87_float(local->vector3_x.u) * distance);
+	local->direction_y.f = (float)f1;
+	local->direction_z.f = (float)t1;
 	position = entity_2 + 8u;
 	offset_2 = frame + 0xCu;
 	spawn_position = frame;
-	f1 = x87_round(FLOAT_AT(position + 4u) + FLOAT_AT(offset_2 + 4u));
-	t2 = x87_round(FLOAT_AT(position + 8u) + FLOAT_AT(offset_2 + 8u));
-	MEMF(spawn_position) = (float)x87_round(FLOAT_AT(position) + FLOAT_AT(offset_2));
-	MEMF(spawn_position + 4u) = (float)f1;
-	MEMF(spawn_position + 8u) = (float)t2;
+	f1 = x87_round(FLOAT_AT(position + 4u) + x87_float(local->direction_y.u));
+	t2 = x87_round(FLOAT_AT(position + 8u) + x87_float(local->direction_z.u));
+	local->new_position[0] = (float)x87_round(FLOAT_AT(position) + x87_float(local->vector3_x.u));
+	local->new_position[1] = (float)f1;
+	local->new_position[2] = (float)t2;
 	f0 = x87_round((double)LevelBoundsMax(0) - 1e+02);
-	if (f0 < (double)local->at_0[0])
-		local->at_0[0] = (float)f0;
+	if (f0 < (double)local->new_position[0])
+		local->new_position[0] = (float)f0;
 	f0 = x87_round((double)LevelBoundsMin(0) + 1e+02);
-	if (f0 > (double)local->at_0[0])
-		local->at_0[0] = (float)f0;
+	if (f0 > (double)local->new_position[0])
+		local->new_position[0] = (float)f0;
 	f0 = x87_round((double)LevelBoundsMax(1) - 1e+02);
-	if (f0 < (double)local->at_0[1])
-		local->at_0[1] = (float)f0;
+	if (f0 < (double)local->new_position[1])
+		local->new_position[1] = (float)f0;
 	f0 = x87_round((double)LevelBoundsMin(1) + 1e+02);
-	if (f0 > (double)local->at_0[1])
-		local->at_0[1] = (float)f0;
+	if (f0 > (double)local->new_position[1])
+		local->new_position[1] = (float)f0;
 	f0 = x87_round((double)LevelBoundsMax(2) - 1e+02);
-	if (f0 < (double)local->at_0[2])
-		local->at_0[2] = (float)f0;
+	if (f0 < (double)local->new_position[2])
+		local->new_position[2] = (float)f0;
 	f0 = x87_round((double)LevelBoundsMin(2) + 1e+02);
-	if (f0 > (double)local->at_0[2])
-		local->at_0[2] = (float)f0;
+	if (f0 > (double)local->new_position[2])
+		local->new_position[2] = (float)f0;
 	OrientSpawnActionOffsetSpawnPositions(Action_target(object), own_part_2, frame);
 	ebx = 1u;
 	MEM32(own_part_2 + 0x3CCu) = 1u;
@@ -4983,8 +4992,7 @@ void LogTextActionInit(uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
-	uint32_t at_8[50];
+	uint32_t text_rows[52];
 } LogTextActionUseXboxText_Locals;
 
 /* Swaps a tutorial text for its Xbox version (0x531 "IDS_006B" for 0x7BB "IDS_006B_XBOX", from a table
@@ -5000,58 +5008,58 @@ void LogTextActionUseXboxText(uint32_t text_ptr, uint32_t voice)
 	esi = 0xFFFFFFFFu;
 	row_text = 0x531u;
 	text_number = MEM32(text_ptr);
-	local->at_0[0] = 0x531u;
-	local->at_0[1] = 0x7B9u;
-	local->at_8[0] = 0x7BBu;
-	local->at_8[1] = 0x7BAu;
-	local->at_8[2] = 0x53Du;
-	local->at_8[3] = 0x7BCu;
-	local->at_8[4] = 0x7BEu;
-	local->at_8[5] = 0x7BDu;
-	local->at_8[6] = 0x544u;
-	local->at_8[7] = 0x7BFu;
-	local->at_8[8] = 0x7C1u;
-	local->at_8[9] = 0x7C0u;
-	local->at_8[10] = 0x545u;
-	local->at_8[11] = 0x7C2u;
-	local->at_8[12] = 0x7C4u;
-	local->at_8[13] = 0x7C3u;
-	local->at_8[14] = 0x546u;
-	local->at_8[15] = 0x7C5u;
-	local->at_8[16] = 0x7C7u;
-	local->at_8[17] = 0x7C6u;
-	local->at_8[18] = 0x54Bu;
-	local->at_8[19] = 0x7C8u;
-	local->at_8[20] = 0x7CAu;
-	local->at_8[21] = 0x7C9u;
-	local->at_8[22] = 0x54Cu;
-	local->at_8[23] = 0x7CBu;
-	local->at_8[24] = 0x7CDu;
-	local->at_8[25] = 0x7CCu;
-	local->at_8[26] = 0x55Du;
-	local->at_8[27] = 0x7CEu;
-	local->at_8[28] = 0x7D0u;
-	local->at_8[29] = 0x7CFu;
-	local->at_8[30] = 0x562u;
-	local->at_8[31] = 0x7D1u;
-	local->at_8[32] = 0x7D3u;
-	local->at_8[33] = 0x7D2u;
-	local->at_8[34] = 0x563u;
-	local->at_8[35] = 0x7DAu;
-	local->at_8[36] = 0x7DCu;
-	local->at_8[37] = 0x7DBu;
-	local->at_8[38] = 0x564u;
-	local->at_8[39] = 0x7D4u;
-	local->at_8[40] = 0x7D6u;
-	local->at_8[41] = 0x7D5u;
-	local->at_8[42] = 0x567u;
-	local->at_8[43] = 0x7D7u;
-	local->at_8[44] = 0x7D9u;
-	local->at_8[45] = 0x7D8u;
-	local->at_8[46] = 0xFFFFFFFFu;
-	local->at_8[47] = 0xFFFFFFFFu;
-	local->at_8[48] = 0xFFFFFFFFu;
-	local->at_8[49] = 0xFFFFFFFFu;
+	local->text_rows[0] = 0x531u;
+	local->text_rows[1] = 0x7B9u;
+	local->text_rows[2] = 0x7BBu;
+	local->text_rows[3] = 0x7BAu;
+	local->text_rows[4] = 0x53Du;
+	local->text_rows[5] = 0x7BCu;
+	local->text_rows[6] = 0x7BEu;
+	local->text_rows[7] = 0x7BDu;
+	local->text_rows[8] = 0x544u;
+	local->text_rows[9] = 0x7BFu;
+	local->text_rows[10] = 0x7C1u;
+	local->text_rows[11] = 0x7C0u;
+	local->text_rows[12] = 0x545u;
+	local->text_rows[13] = 0x7C2u;
+	local->text_rows[14] = 0x7C4u;
+	local->text_rows[15] = 0x7C3u;
+	local->text_rows[16] = 0x546u;
+	local->text_rows[17] = 0x7C5u;
+	local->text_rows[18] = 0x7C7u;
+	local->text_rows[19] = 0x7C6u;
+	local->text_rows[20] = 0x54Bu;
+	local->text_rows[21] = 0x7C8u;
+	local->text_rows[22] = 0x7CAu;
+	local->text_rows[23] = 0x7C9u;
+	local->text_rows[24] = 0x54Cu;
+	local->text_rows[25] = 0x7CBu;
+	local->text_rows[26] = 0x7CDu;
+	local->text_rows[27] = 0x7CCu;
+	local->text_rows[28] = 0x55Du;
+	local->text_rows[29] = 0x7CEu;
+	local->text_rows[30] = 0x7D0u;
+	local->text_rows[31] = 0x7CFu;
+	local->text_rows[32] = 0x562u;
+	local->text_rows[33] = 0x7D1u;
+	local->text_rows[34] = 0x7D3u;
+	local->text_rows[35] = 0x7D2u;
+	local->text_rows[36] = 0x563u;
+	local->text_rows[37] = 0x7DAu;
+	local->text_rows[38] = 0x7DCu;
+	local->text_rows[39] = 0x7DBu;
+	local->text_rows[40] = 0x564u;
+	local->text_rows[41] = 0x7D4u;
+	local->text_rows[42] = 0x7D6u;
+	local->text_rows[43] = 0x7D5u;
+	local->text_rows[44] = 0x567u;
+	local->text_rows[45] = 0x7D7u;
+	local->text_rows[46] = 0x7D9u;
+	local->text_rows[47] = 0x7D8u;
+	local->text_rows[48] = 0xFFFFFFFFu;
+	local->text_rows[49] = 0xFFFFFFFFu;
+	local->text_rows[50] = 0xFFFFFFFFu;
+	local->text_rows[51] = 0xFFFFFFFFu;
 	row_index = 0u;
 	row_ptr = frame;
 	while (row_text != text_number)
@@ -5259,7 +5267,7 @@ void AIAssignPathAction_Init(uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t sign_out;
 } AIAssignPathActionAssignTarget_Locals;
 
 /* Picks a weighted random entry from the action's up-to-5 target table with vcRandom and assigns the
@@ -5276,7 +5284,7 @@ void AIAssignPathActionAssignTarget(uint32_t object)
 	local = (AIAssignPathActionAssignTarget_Locals *)XBOX_PTR(frame);
 	done = Action_done(object);
 	i = 0u;
-	local->at_0 = 1u;
+	local->sign_out = 1u;
 	if (done != 0u || Action_target(object) == i)
 	{
 		g_esp = g_esp + 0x18u;
@@ -5368,7 +5376,7 @@ void AIAssignPathActionAssignTarget(uint32_t object)
 					chosen = AIAssignPathAction_chosen(object);
 					chosen_path = MEM32(object + chosen * 3u * 4u + 0x50u);
 					if ((chosen_path & 0x3F800u) == 0x7000u)
-						AIAssignPath(entity_ai_2, chosen_path, local->at_0, MEM32(object + (chosen * 3u + 0x15u) * 4u));
+						AIAssignPath(entity_ai_2, chosen_path, local->sign_out, MEM32(object + (chosen * 3u + 0x15u) * 4u));
 					if (MEM32(object + AIAssignPathAction_chosen(object) * 3u * 4u + 0x50u) == 0u && EntityAI_path(entity_ai_2) != 0u)
 						AILeavePath(entity_ai_2);
 					AIStartActivity(entity_ai_2, 6u);
@@ -5403,7 +5411,7 @@ void AIAssignPathActionAssignTarget(uint32_t object)
 	chosen = AIAssignPathAction_chosen(object);
 	chosen_path = MEM32(object + chosen * 3u * 4u + 0x50u);
 	if ((chosen_path & 0x3F800u) == 0x7000u)
-		AIAssignPath(entity_ai_2, chosen_path, local->at_0, MEM32(object + (chosen * 3u + 0x15u) * 4u));
+		AIAssignPath(entity_ai_2, chosen_path, local->sign_out, MEM32(object + (chosen * 3u + 0x15u) * 4u));
 	if (MEM32(object + AIAssignPathAction_chosen(object) * 3u * 4u + 0x50u) == i && EntityAI_path(entity_ai_2) != i)
 		AILeavePath(entity_ai_2);
 	AIStartActivity(entity_ai_2, 6u);

@@ -105,15 +105,25 @@ void PlayerProximityTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry,
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t vector3_x;
+	uint32_t vector3_y;
+	uint32_t vector3_z;
 	uint8_t gap_C[24];
-	uint32_t at_24;
+	uint32_t vector3_x_2;
 	uint32_t facing_y;
 	uint32_t facing_z;
 	uint8_t gap_30[4];
 	uint32_t at_34;
 	uint8_t gap_38[4];
-	uint32_t at_3C[9];
+	uint32_t matrix_xx;
+	uint32_t matrix_xy;
+	uint32_t matrix_xz;
+	uint32_t matrix_yx;
+	uint32_t matrix_yy;
+	uint32_t matrix_yz;
+	uint32_t matrix_zx;
+	uint32_t matrix_zy;
+	uint32_t matrix_zz;
 } PlayerProximityTriggerUpdate_Locals;
 
 /* Checks whether the player is inside the trigger's radius, angle and bounds using Players(0),
@@ -182,7 +192,7 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 			VectorSubtract(frame + 0x30u, trigger + 0x40u, resolved_object + 8u);
 			facing_y = MEM32(resolved_object + 0x44u);
 			facing_z = MEM32(resolved_object + 0x50u);
-			local->at_24 = MEM32(resolved_object + 0x38u);
+			local->vector3_x_2 = MEM32(resolved_object + 0x38u);
 			local->facing_y = facing_y;
 			local->facing_z = facing_z;
 			VectorNormalize(frame + 0x30u, &ignored_3, &ignored64);
@@ -235,17 +245,17 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 	if ((double)PlayerProximityTrigger_box_pitch(trigger) > 1.0 || (double)PlayerProximityTrigger_box_pitch(trigger) < -1.0 || (double)PlayerProximityTrigger_box_heading(trigger) > 1.0 || (double)PlayerProximityTrigger_box_heading(trigger) < -1.0)
 	{
 		f0 = x87_round((double)PlayerProximityTrigger_box_pitch(trigger) * -1.0);
-		local->at_3C[0] = 0x3F800000u;
+		local->matrix_xx = 0x3F800000u;
 		pitch = float_to_bits((float)f0);
-		local->at_3C[1] = 0u;
+		local->matrix_xy = 0u;
 		box_heading = (double)PlayerProximityTrigger_box_heading(trigger);
-		local->at_3C[2] = 0u;
-		local->at_3C[3] = 0u;
-		local->at_3C[4] = 0x3F800000u;
-		local->at_3C[5] = 0u;
-		local->at_3C[6] = 0u;
-		local->at_3C[7] = 0u;
-		local->at_3C[8] = 0x3F800000u;
+		local->matrix_xz = 0u;
+		local->matrix_yx = 0u;
+		local->matrix_yy = 0x3F800000u;
+		local->matrix_yz = 0u;
+		local->matrix_zx = 0u;
+		local->matrix_zy = 0u;
+		local->matrix_zz = 0x3F800000u;
 		MatrixSetHeadingPitch(frame + 0x3Cu, float_to_bits((float)x87_round(box_heading * -1.0)), pitch, &ignored_3, &ignored);
 		box_center_2 = trigger + 0x7Cu;
 		entity_box_position = resolved_object + 8u;
@@ -268,11 +278,11 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 	}
 	else
 	{
-		local->at_0[0] = MEM32(resolved_object + 8u);
-		local->at_0[1] = MEM32(resolved_object + 0xCu);
-		local->at_0[2] = MEM32(resolved_object + 0x10u);
+		local->vector3_x = MEM32(resolved_object + 8u);
+		local->vector3_y = MEM32(resolved_object + 0xCu);
+		local->vector3_z = MEM32(resolved_object + 0x10u);
 	}
-	if (!(x87_float(local->at_0[0]) >= (double)PlayerProximityTrigger_box_min(trigger)[0]) || !(x87_float(local->at_0[1]) >= (double)PlayerProximityTrigger_box_min(trigger)[1]) || !(x87_float(local->at_0[2]) >= (double)PlayerProximityTrigger_box_min(trigger)[2]) || !(x87_float(local->at_0[0]) <= (double)PlayerProximityTrigger_box_max(trigger)[0]) || !(x87_float(local->at_0[1]) <= (double)PlayerProximityTrigger_box_max(trigger)[1]) || !(x87_float(local->at_0[2]) <= (double)PlayerProximityTrigger_box_max(trigger)[2]))
+	if (!(x87_float(local->vector3_x) >= (double)PlayerProximityTrigger_box_min(trigger)[0]) || !(x87_float(local->vector3_y) >= (double)PlayerProximityTrigger_box_min(trigger)[1]) || !(x87_float(local->vector3_z) >= (double)PlayerProximityTrigger_box_min(trigger)[2]) || !(x87_float(local->vector3_x) <= (double)PlayerProximityTrigger_box_max(trigger)[0]) || !(x87_float(local->vector3_y) <= (double)PlayerProximityTrigger_box_max(trigger)[1]) || !(x87_float(local->vector3_z) <= (double)PlayerProximityTrigger_box_max(trigger)[2]))
 	{
 		if ((MEM8(Trigger_state_VA(trigger)) & 2u) != 0u)
 			TriggerFlagClear(trigger);
@@ -449,9 +459,17 @@ void EntityProximityTrigger_Init(uint32_t data, uint32_t trigger, uint32_t entry
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	union { uint32_t u; float f; } at_0[3];
 	uint8_t gap_C[12];
-	uint32_t at_18[9];
+	uint32_t matrix_xx;
+	uint32_t matrix_xy;
+	uint32_t matrix_xz;
+	uint32_t matrix_yx;
+	uint32_t matrix_yy;
+	uint32_t matrix_yz;
+	uint32_t matrix_zx;
+	uint32_t matrix_zy;
+	uint32_t matrix_zz;
 } EntityProximityTriggerUpdate_Locals;
 
 /* Answers message 8000 for an EntityProximityTrigger: true while the watched node's object (or, with
@@ -481,17 +499,17 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 		else
 		{
 			f0 = x87_round((double)EntityProximityTrigger_box_pitch(proximity_trigger) * -1.0);
-			local->at_18[0] = 0x3F800000u;
-			local->at_18[1] = 0u;
+			local->matrix_xx = 0x3F800000u;
+			local->matrix_xy = 0u;
 			pitch = float_to_bits((float)f0);
-			local->at_18[2] = 0u;
+			local->matrix_xz = 0u;
 			box_heading = (double)EntityProximityTrigger_box_heading(proximity_trigger);
-			local->at_18[3] = 0u;
-			local->at_18[4] = 0x3F800000u;
-			local->at_18[5] = 0u;
-			local->at_18[6] = 0u;
-			local->at_18[7] = 0u;
-			local->at_18[8] = 0x3F800000u;
+			local->matrix_yx = 0u;
+			local->matrix_yy = 0x3F800000u;
+			local->matrix_yz = 0u;
+			local->matrix_zx = 0u;
+			local->matrix_zy = 0u;
+			local->matrix_zz = 0x3F800000u;
 			MatrixSetHeadingPitch(frame + 0x18u, float_to_bits((float)x87_round(box_heading * -1.0)), pitch, &ignored, &ignored_2);
 			box_max = proximity_trigger + 0x60u;
 			box_min = proximity_trigger + 0x54u;
@@ -566,10 +584,10 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 								}
 								if (!(x87_float(stack_64) > 0.0f))
 								{
-									local->at_0[0] = MEM32(ecx + 8u);
-									local->at_0[1] = MEM32(ecx + 0xCu);
-									local->at_0[2] = MEM32(ecx + 0x10u);
-									if (!(x87_float(local->at_0[0]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[0]) || !(x87_float(local->at_0[1]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[1]) || !(x87_float(local->at_0[2]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[2]) || !(x87_float(local->at_0[0]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[0]) || !(x87_float(local->at_0[1]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[1]) || !(x87_float(local->at_0[2]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[2]))
+									local->at_0[0].u = MEM32(ecx + 8u);
+									local->at_0[1].u = MEM32(ecx + 0xCu);
+									local->at_0[2].u = MEM32(ecx + 0x10u);
+									if (!(x87_float(local->at_0[0].u) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[0]) || !(x87_float(local->at_0[1].u) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[1]) || !(x87_float(local->at_0[2].u) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[2]) || !(x87_float(local->at_0[0].u) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[0]) || !(x87_float(local->at_0[1].u) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[1]) || !(x87_float(local->at_0[2].u) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[2]))
 									{
 										i++;
 										if ((int32_t)entries_made_2 <= (int32_t)i)
@@ -592,7 +610,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 								if (x87_round(x87_float(stack_64) * x87_float(stack_64)) > (float)x87_round(x87_round(FLOAT_AT(box_offset_left + 8u) * FLOAT_AT(box_offset_right + 8u)) + x87_round(x87_round(FLOAT_AT(box_offset_left + 4u) * FLOAT_AT(box_offset_right + 4u)) + x87_round(FLOAT_AT(box_offset_left) * FLOAT_AT(box_offset_right)))))
 								{
 									Matrix3x3MultiplyVector(frame, frame + 0x18u, frame + 0xCu);
-									if (x87_float(local->at_0[0]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[0] && x87_float(local->at_0[1]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[1] && x87_float(local->at_0[2]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[2] && x87_float(local->at_0[0]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[0] && x87_float(local->at_0[1]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[1] && x87_float(local->at_0[2]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[2])
+									if (x87_float(local->at_0[0].u) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[0] && x87_float(local->at_0[1].u) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[1] && x87_float(local->at_0[2].u) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[2] && x87_float(local->at_0[0].u) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[0] && x87_float(local->at_0[1].u) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[1] && x87_float(local->at_0[2].u) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[2])
 									{
 										stack_5C = 1u;
 										break;
@@ -646,17 +664,17 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 		if ((double)EntityProximityTrigger_box_pitch(proximity_trigger) > 1.0 || (double)EntityProximityTrigger_box_pitch(proximity_trigger) < -1.0 || (double)EntityProximityTrigger_box_heading(proximity_trigger) > 1.0 || (double)EntityProximityTrigger_box_heading(proximity_trigger) < -1.0)
 		{
 			f0 = x87_round((double)EntityProximityTrigger_box_pitch(proximity_trigger) * -1.0);
-			local->at_18[0] = 0x3F800000u;
-			local->at_18[1] = 0u;
+			local->matrix_xx = 0x3F800000u;
+			local->matrix_xy = 0u;
 			pitch = float_to_bits((float)f0);
-			local->at_18[2] = 0u;
+			local->matrix_xz = 0u;
 			box_heading = (double)EntityProximityTrigger_box_heading(proximity_trigger);
-			local->at_18[3] = 0u;
-			local->at_18[4] = 0x3F800000u;
-			local->at_18[5] = 0u;
-			local->at_18[6] = 0u;
-			local->at_18[7] = 0u;
-			local->at_18[8] = 0x3F800000u;
+			local->matrix_yx = 0u;
+			local->matrix_yy = 0x3F800000u;
+			local->matrix_yz = 0u;
+			local->matrix_zx = 0u;
+			local->matrix_zy = 0u;
+			local->matrix_zz = 0x3F800000u;
 			MatrixSetHeadingPitch(frame + 0x18u, float_to_bits((float)x87_round(box_heading * -1.0)), pitch, &ignored, &ignored_2);
 			box_center = proximity_trigger + 0x78u;
 			watched_box_position = frame;
@@ -668,7 +686,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 			MEMF(watched_box_offset + 8u) = (float)t3;
 			Matrix3x3MultiplyVector(frame, frame + 0x18u, frame + 0xCu);
 		}
-		if (x87_float(local->at_0[0]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[0] && x87_float(local->at_0[1]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[1] && x87_float(local->at_0[2]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[2] && x87_float(local->at_0[0]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[0] && x87_float(local->at_0[1]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[1] && x87_float(local->at_0[2]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[2])
+		if (x87_float(local->at_0[0].u) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[0] && x87_float(local->at_0[1].u) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[1] && x87_float(local->at_0[2].u) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[2] && x87_float(local->at_0[0].u) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[0] && x87_float(local->at_0[1].u) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[1] && x87_float(local->at_0[2].u) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[2])
 		{
 			state_bits = MEM8(Trigger_state_VA(proximity_trigger));
 			if ((state_bits & 2u) != 0u)
@@ -698,11 +716,11 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 	point = proximity_trigger + 0x44u;
 	watched_position = frame;
 	watched_sphere_offset = frame;
-	f1 = x87_round(FLOAT_AT(point + 4u) - FLOAT_AT(watched_position + 4u));
-	t4 = x87_round(FLOAT_AT(point + 8u) - FLOAT_AT(watched_position + 8u));
-	MEMF(watched_sphere_offset) = (float)x87_round(FLOAT_AT(point) - FLOAT_AT(watched_position));
-	MEMF(watched_sphere_offset + 4u) = (float)f1;
-	MEMF(watched_sphere_offset + 8u) = (float)t4;
+	f1 = x87_round(FLOAT_AT(point + 4u) - x87_float(local->at_0[1].u));
+	t4 = x87_round(FLOAT_AT(point + 8u) - x87_float(local->at_0[2].u));
+	local->at_0[0].f = (float)x87_round(FLOAT_AT(point) - x87_float(local->at_0[0].u));
+	local->at_0[1].f = (float)f1;
+	local->at_0[2].f = (float)t4;
 	shorter = VectorSquaredLengthLessThanSquaredValue(frame, EntityProximityTrigger_radius_BITS(proximity_trigger));
 	t5 = shorter;
 	state_bits = MEM8(Trigger_state_VA(proximity_trigger));

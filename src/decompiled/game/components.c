@@ -127,7 +127,7 @@ void ComponentRemoveTrigger(uint32_t component_handle, uint32_t trigger_handle, 
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } ObjectGroupComponent_Load_Locals;
 
 /* Reads an object of the ObjectGroupComponent type from a file (GameObjectLoad). Hands back its handle. */
@@ -146,7 +146,7 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
 	file_2 = file;
 	x86_rep_stos32(frame, 0u, 0x11u);
 	vcFileReadBytes(file_2, frame + 4u, 0x40u);
-	local->at_0 = 0u;
+	local->data = 0u;
 	object_handle = GameObjectCreateInFile(file_2, 7u, type_3, frame, 0x44u);
 	component_handle = object_handle;
 	component_handle_2 = component_handle;

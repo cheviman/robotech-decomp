@@ -1421,6 +1421,17 @@ def write_once(out_dir, for_build, refused):
     emitter.value_names.update({(called, register): name
                                 for (function, register), name in list(emitter.value_names.items())
                                 for called in called_as.get(function, ())})
+    # (x86/frame_records.py: the structure a parameter points at, by each target that calls the function, and
+    # the guest frame's members symbols.txt names by hand)
+    outside = collections.defaultdict(set)
+    for target in flow.outside:
+        if target not in flow.icalls:
+            outside[program.functions[flow.aliases.get(target, target)][1]].add(target)
+    emitter.frame_param_structs = {(entry, register_number(register)): struct
+                                   for (function, register), struct in sym["param_structs"].items()
+                                   for entry in {entries_by_name.get(function)} - {None} | outside[function]}
+    emitter.frame_hand = {(entries_by_name[function], offset): given
+                          for (function, offset), given in sym.get("frames", {}).items() if function in entries_by_name}
     # (the pointer parameter of a result takes the name too, not of a register the function also reads: it
     # holds what comes in before what goes out)
     emitter.result_names = {
