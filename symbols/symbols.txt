@@ -34329,7 +34329,6 @@ param  SceneObjectRaycastReactNearbyPlayer  arg4  velocity          Vector3
 local PodHeavyArtillery_Startup 0008A089 eax spread_entry  # walks the volley_spread vectors, 0xC each
 local PodHeavyArtillery_Startup 0008A0DC eax spread_entry  # walks the volley_spread vectors, 0xC each
 local PodHeavyArtillery_Startup 0008A1F9 eax result  # what the registration call hands back, returned
-local PodHeavyArtillery_Startup 000899BF ebx cleared  # xored once: the zero stored over the records
 local PodHeavyArtillery_Startup 0008A08E ecx tube_node  # walks MissileLauncherData.tube_nodes
 local PodHeavyArtillery_Startup 0008A0E2 ecx tube_node  # walks MissileLauncherData.tube_nodes
 local PodHeavyArtillery_Startup 00089E12 edi death_stage  # EntityDeathRecord.stages[stage_count]
@@ -34348,7 +34347,6 @@ local PodHeavyArtillery_Startup 000899D5 esi model  # PodHeavyArtilleryScene, th
 local PodHeavyArtillery_Startup 00089DF1 esi model  # PodHeavyArtilleryScene, the scene object its nodes are looked up in
 local PodHeavyArtillery_Startup 00089FC0 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
 local PodHeavyArtillery_Startup 00089FE3 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
-local PodHeavyArtillery_Startup 0008A093 esi one_float  # 1.0f, the x of each missile's volley spread
 local ZenWarriorNoArmour_Startup 0008ADAE eax result  # what the registration call hands back, returned
 local ZenWarriorNoArmour_Startup 0008ACF5 edx model  # ZenWarriorNoArmourModel, the scene object its nodes are looked up in
 local ZenWarriorNoArmour_Startup 0008A941 esi model  # ZenWarriorNoArmourModel, the scene object its nodes are looked up in
@@ -34395,7 +34393,6 @@ local ZenCruiserTurret_Startup 000912AC esi model  # ZenCruiserTurretModel, the 
 local ZenCruiserTurret_Startup 00091412 esi death_stage  # EntityDeathRecord.stages[stage_count]
 local ZenCruiserTurret_Startup 0009144A esi death_stage  # EntityDeathRecord.stages[stage_count]
 local ZenCruiserTurret_Startup 0009148D esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
-local SeaSergeant_Startup 00091F13 ebx cleared  # xored once: the zero stored over the records
 local SeaSergeant_Startup 00092240 ecx model  # SeaSergeantModel, the scene object its nodes are looked up in
 local SeaSergeant_Startup 00092284 ecx spread_entry  # walks the volley_spread vectors, 0xC each
 local SeaSergeant_Startup 000922DC ecx spread_entry  # walks the volley_spread vectors, 0xC each
@@ -34406,8 +34403,6 @@ local SeaSergeant_Startup 0009215C edi death_stage  # EntityDeathRecord.stages[s
 local SeaSergeant_Startup 00092190 edi death_stage  # EntityDeathRecord.stages[stage_count]
 local SeaSergeant_Startup 000921C0 edi death_stage  # EntityDeathRecord.stages[stage_count]
 local SeaSergeant_Startup 000921F4 edi death_stage  # EntityDeathRecord.stages[stage_count]
-local SeaSergeant_Startup 0009228E edi one_float  # 1.0f, the x of each missile's volley spread
-local SeaSergeant_Startup 000922AE edi one_float  # 1.0f, the x of each missile's volley spread
 local SeaSergeant_Startup 00092289 edx tube_node  # walks MissileLauncherData.tube_nodes
 local SeaSergeant_Startup 000922E2 edx tube_node  # walks MissileLauncherData.tube_nodes
 local SeaSergeant_Startup 000920CE esi model  # SeaSergeantModel, the scene object its nodes are looked up in
@@ -34433,7 +34428,6 @@ local ZenWarriorScavenger_Startup 00094866 esi death_stage  # EntityDeathRecord.
 local ZenWarriorScavenger_Startup 000948AB esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
 local ZenWarriorScavenger_Startup 000948CE esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
 local PodLightArtillery_Startup 0009648E eax result  # what the registration call hands back, returned
-local PodLightArtillery_Startup 00095C3F ebx cleared  # xored once: the zero stored over the records
 local PodLightArtillery_Startup 000962D7 ecx spread_entry  # walks the volley_spread vectors, 0xC each
 local PodLightArtillery_Startup 0009632C ecx spread_entry  # walks the volley_spread vectors, 0xC each
 local PodLightArtillery_Startup 0009633D ecx launcher_node  # PodLightArtilleryLauncherNodes, the first tube's node
@@ -34445,8 +34439,6 @@ local PodLightArtillery_Startup 00096168 edi death_stage  # EntityDeathRecord.st
 local PodLightArtillery_Startup 00096198 edi death_stage  # EntityDeathRecord.stages[stage_count]
 local PodLightArtillery_Startup 000961CC edi death_stage  # EntityDeathRecord.stages[stage_count]
 local PodLightArtillery_Startup 00096200 edi death_stage  # EntityDeathRecord.stages[stage_count]
-local PodLightArtillery_Startup 000962E1 edi one_float  # 1.0f, the x of each missile's volley spread
-local PodLightArtillery_Startup 000962FE edi one_float  # 1.0f, the x of each missile's volley spread
 local PodLightArtillery_Startup 000962DC edx tube_node  # walks MissileLauncherData.tube_nodes
 local PodLightArtillery_Startup 00096332 edx tube_node  # walks MissileLauncherData.tube_nodes
 local PodLightArtillery_Startup 00095C55 esi model  # PodLightArtilleryScene, the scene object its nodes are looked up in
@@ -34490,8 +34482,6 @@ local PodStandardWarrior_Startup 00099105 esi model  # PodStandardWarriorScene, 
 local PodStandardWarrior_Startup 000995F9 esi model  # PodStandardWarriorScene, the scene object its nodes are looked up in
 local PodStandardWarrior_Startup 000997C8 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
 local PodStandardWarrior_Startup 000997EB esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
-local FighterPod_Startup 0009A890 ebp three  # the 3: missiles per tube, the motion's play count and the weapon family
-local FighterPod_Startup 0009A6A3 ebx cleared  # xored once: the zero stored over the records
 local FighterPod_Startup 0009A885 ecx model  # FighterPodScene, the scene object its nodes are looked up in
 local FighterPod_Startup 0009A91C ecx model  # FighterPodScene, the scene object its nodes are looked up in
 local FighterPod_Startup 0009A93A ecx spread_entry  # walks the volley_spread vectors, 0xC each
@@ -34501,8 +34491,6 @@ local FighterPod_Startup 0009A7A5 edi death_stage  # EntityDeathRecord.stages[st
 local FighterPod_Startup 0009A7D5 edi death_stage  # EntityDeathRecord.stages[stage_count]
 local FighterPod_Startup 0009A805 edi death_stage  # EntityDeathRecord.stages[stage_count]
 local FighterPod_Startup 0009A839 edi death_stage  # EntityDeathRecord.stages[stage_count]
-local FighterPod_Startup 0009A944 edi one_float  # 1.0f, the x of each missile's volley spread
-local FighterPod_Startup 0009A95E edi one_float  # 1.0f, the x of each missile's volley spread
 local FighterPod_Startup 0009A93F edx tube_node  # walks MissileLauncherData.tube_nodes
 local FighterPod_Startup 0009A992 edx tube_node  # walks MissileLauncherData.tube_nodes
 local FighterPod_Startup 0009A99D edx launcher_node  # FighterPodMissileLNode, the first tube's node
@@ -34522,20 +34510,6 @@ local ZenCruiserTurretFire 00090B05,00090B0E,00090B57,00090B8F,00090BA3,00090BB1
 local SeaSergeantFire 000918F4,000918FD,00091926,00091955 eax result  # the return register: the fire flags, the last call's result and the reload end
 local PodArtilleryAimWeaponNodesAtTarget 000891F7,00089219,00089272 eax result  # the return register: the target looked up, then what moving the last node hands back
 local PodStandardWarriorAimNodes 00098877,00098899,0009891B eax result  # the return register: the target looked up, then what moving the last node hands back
-local PodHeavyArtilleryInit 000893CD ebx cleared  # xored once: the zero stored over the weapon's mount records and the next state
-local PodStandardWarriorSpaceInit 000932CF ebx cleared  # as PodHeavyArtilleryInit
-local PodLightArtilleryInit 0009564D ebx cleared  # as PodHeavyArtilleryInit
-local PodStandardWarriorInit 00098AF2 edi cleared  # as PodHeavyArtilleryInit
-local ZenWarriorNoArmourInit 0008B23C edi cleared  # as PodHeavyArtilleryInit
-local ZenWarriorHeavyInit 0008C43C edi cleared  # as PodHeavyArtilleryInit
-local ZenWarriorLiteInit 0008D63C edi cleared  # as PodHeavyArtilleryInit
-local ZenWarriorScavengerInit 00094D8C edi cleared  # as PodHeavyArtilleryInit
-local ZenWarriorNoArmourInit 0008B264 ebp one  # the 1 stored as mount count, barrel step and or-ed into the entry's flags
-local ZenWarriorHeavyInit 0008C464 ebp one  # the 1 stored as mount count, barrel step and or-ed into the entry's flags
-local ZenWarriorLiteInit 0008D664 ebp one  # the 1 stored as mount count, barrel step and or-ed into the entry's flags
-local ZenWarriorScavengerInit 00094DB4 ebp one  # the 1 stored as mount count, barrel step and or-ed into the entry's flags
-local FighterPodInit 0009A06F ebx cleared  # as PodHeavyArtilleryInit
-local FighterPodInit 0009A19C ebp one  # as ZenWarriorNoArmourInit
 # *StopAiming and Turret*Aiming: the entity's flags, then what the last call hands back
 local ZenWarriorNoArmourStopAiming 0008A873,0008A888 eax flags  # Entity_flags, its bit 0x100 tested and cleared
 local ZenWarriorLiteStopAiming 0008CC73,0008CC88 eax flags  # Entity_flags, its bit 0x100 tested and cleared
@@ -34564,11 +34538,7 @@ local CatsEye_StateMachine 00096BC4,00096C05,00096C2C,00096C56,00096C84,00096CA3
 local FighterPod_StateMachine 0009A394,0009A3D5,0009A3FD,0009A437,0009A456,0009A475,0009A49A,0009A4C8,0009A4F1,0009A51B,0009A538,0009A56E,0009A5A9,0009A5C3,0009A5CD,0009A5F1,0009A60E,0009A644,0009A668,0009A687 eax sender  # GameObjectMessage_sender, the controller EntitySetController takes
 local ARMDTurret_StateMachine 0008FEC5,0008FEEF,0008FF1A,0008FF49,0008FF69,0008FF89,0008FFAF,0009000C,0009004E,0009006D,0009009E,000900BB,000900DD,0009012F,0009016E,000901BC,00090211,0009026E,000902B6,000902E2,000902F9,0009031B,00090349,00090380,000903B1,000903DD,00090404,0009043C,00090461,00090481,0009048B eax result  # 1: the message was answered
 local ZenCruiserTurret_StateMachine 00090CB5,00090CDD,00090D08,00090D37,00090D57,00090D77,00090D9D,00090DFA,00090E3C,00090E5B,00090E8C,00090EA9,00090ECB,00090F1D,00090F5C,00090FAA,00090FFF,0009105C,000910A4,000910D0,000910E7,00091109,00091137,0009116E,0009119F,000911CB,000911F2,0009122A,0009124F,0009126F,00091279 eax result  # 1: the message was answered
-local ARMDTurret_StateMachine 000900E4 esi one  # the 1 the states, the flag bit and the message ids are compared and stored with
-local ZenCruiserTurret_StateMachine 00090ED2 esi one  # the 1 the states, the flag bit and the message ids are compared and stored with
 # weapon node updates: the vector arithmetic on the frame
-local ZenShuttleSteeringFinished 0008EAAA edx one  # 1: compared with the message and stored in move_finished and turn_finished
-local SeaSergeantSteeringFinished 00091EAA edx one  # 1: compared with the message and stored in move_finished and turn_finished
 # shutdowns: the death record's motion lists
 local PodHeavyArtillery_Shutdown 0008A408,0008A427,0008A439,0008A457 esi death_motion  # walks EntityDeathRecord.ground_motions and air_motions
 local PodLightArtillery_Shutdown 00096698,000966B7,000966C9,000966E7 esi death_motion  # walks EntityDeathRecord.ground_motions and air_motions
@@ -34636,7 +34606,6 @@ local VehicleControlForce 000F1CCB,000F1E22,000F1F55,000F2043 eax status  # x87 
 local VeritechMoveFighterUpdateMotions 000F16A2,000F16A4 eax boost_status  # x87 status word of control_boost, its low byte the last motion flags
 local EntityMoveFlyingUpdateMotions 000F05F9,000F05FB eax boost_status  # x87 status word of control_boost, its low byte the last motion flags
 local ShipSelectMotion 000F5140,000F5142 eax boost_status  # x87 status word of control_boost, its low byte the last motion flags
-local EntityMoveFlyingUpdateMotions 000F05E5 ebx boost_flag  # motion flag 8, or-ed into Entity.motion_flags while boosting
 local EntityMoveFlyingUpdateMotions 000F0551,000F055A edi motion  # MechMotions' first motion, or the one at +0x18 for pack 1
 local VeritechMoveFighterUpdateMotions 000F1688,000F168C ebx pad  # PlayerGetPad of the controller: the pad it rumbles
 local ShipSelectMotion 000F5059 ebp time  # vcGameTime
@@ -34688,7 +34657,6 @@ local ZenWarriorScavengerSetWeaponMotionPositions 00094CCF ecx offset
 # landing: the shuttle and the Sea Sergeant are the same code
 local ZenShuttleStartLanding 0008F15D eax offset  # frame: the spot's position less the shuttle's
 local ZenShuttleStartLanding 0008F266 eax spot  # the nearest object of the type, its position read
-local ZenShuttleStartLanding 0008F0B4,0008F1B5 ebx cleared  # xored: stored and compared as the zero
 local ZenShuttleStartLanding 0008F155 ebx spot_position  # the object's position (+8)
 local ZenShuttleStartLanding 0008F18B ebx offset  # frame, its length taken
 local ZenShuttleStartLanding 0008F0EA,0008F1D8 ecx index  # the object of the type being looked at
@@ -34700,7 +34668,6 @@ local ZenShuttleStartLanding 0008F274 edx spot_z  # the spot's position, z
 local SeaSergeantStartLanding 00092617 eax spot_count  # the type's object count (+0x28)
 local SeaSergeantStartLanding 0009268D eax offset  # as ZenShuttleStartLanding
 local SeaSergeantStartLanding 00092796 eax spot
-local SeaSergeantStartLanding 000925E4,000926E5 ebx cleared
 local SeaSergeantStartLanding 00092685 ebx spot_position
 local SeaSergeantStartLanding 000926BB ebx offset
 local SeaSergeantStartLanding 0009261A,00092708 ecx index
@@ -34719,12 +34686,10 @@ local EntityGetPosition 0009CA4F,0009CA60 ecx entity  # the object of family 2: 
 local EntityGetPosition 0009C9F1,0009CA33 esi handle  # the handle looked at, then its parent's (+0x44)
 local EntityNoticeDamageDealer 0009D295,0009D29D eax entity  # the object of the handle that was hit
 local EntityNoticeDamageDealer 0009D2A9 eax ai_index  # Entity.ai, 0 when it has none, handed to the event
-local EntityNoticeDamageDealer 0009D239 edi cleared  # xored once: the zero stored over the event's records
 local SpawnGroupForgetMember 0009EFCD eax group_count  # how many objects of the type there are
 local SpawnGroupForgetMember 0009EFF4 eax group_handle  # the type's list: a group's handle
 local SpawnGroupForgetMember 0009F005,0009F00D eax group  # the object of that handle
 local SpawnGroupForgetMember 0009EFCA ebp group_type  # type 15 of family 11: the spawn groups
-local SpawnGroupForgetMember 0009EFD1 ebx cleared  # xored once: the zero written over the member
 local SpawnGroupForgetMember 0009F04B ecx members_left  # group +0x40C less one, kept at 0
 local SpawnGroupForgetMember 0009F025,0009F063 esi member_slot  # walks group +0xE8
 local OnWeaponHitTriggerCountHit 000A0F75 ecx weapon_kind_index  # the kind less 1, the case
@@ -34744,8 +34709,6 @@ local EntityUpdateAvoidanceSteering 000D3BD0,000D3BD5 eax controller_bits  # Ent
 local EntityUpdateAvoidanceSteering 000D3C9B eax obstacle_spec  # the hit object's first word, its spec
 local EntityUpdateAvoidanceSteering 000D3D5C eax offset  # frame +0xC: position less the hit point
 local EntityUpdateAvoidanceSteering 000D3C3F,000D3C50 ebp obstacle  # the object the hit tree found
-local EntityUpdateAvoidanceSteering 000D3C9E ebp cleared  # xored: no obstacle left
-local EntityUpdateAvoidanceSteering 000D3BB3,000D3D03 ebx cleared  # xored: the zero stored
 local EntityUpdateAvoidanceSteering 000D3C69 ebx obstacle_velocity  # the obstacle +0x14
 local EntityUpdateAvoidanceSteering 000D3D54 ebx position  # frame +0x30: the entity's position copied there
 local EntityUpdateAvoidanceSteering 000D3D58 ecx hit_point  # frame +0x74
@@ -34828,20 +34791,15 @@ local AngularVelocityIntegrateOrientation 000EFF57 eax new_turn_rates  # where t
 local AngularVelocityIntegrateOrientation 000EFF4F ebx angular_acceleration
 local AngularVelocityIntegrateOrientation 000EFF53 ecx angular_speed  # entity +0x54, what the acceleration is added to
 local AngularVelocityIntegrateOrientation 000EFF06 edi turn_rates  # the vector clamped and integrated
-local AngularVelocityIntegrateOrientation 000F0010 ebx flipped_flag  # 0x800 of Entity.flags
-local AngularVelocityIntegrateOrientation 000F0056 edx one  # the 1 stored at entity +0x218
 local VeritechIntegrateOrientation 000F1206 eax angular_acceleration  # as AngularVelocityIntegrateOrientation
 local VeritechIntegrateOrientation 000F1247 eax new_turn_rates
 local VeritechIntegrateOrientation 000F123F ebx angular_acceleration
 local VeritechIntegrateOrientation 000F1243 ecx angular_speed
 local VeritechIntegrateOrientation 000F11F6 edi turn_rates
-local VeritechIntegrateOrientation 000F1300 ebx flipped_flag
-local VeritechIntegrateOrientation 000F1346 edx one
 local EntityIntegrateMotion 000F4C68 eax angular_acceleration  # as AngularVelocityIntegrateOrientation
 local EntityIntegrateMotion 000F4CA9 eax new_turn_rates
 local EntityIntegrateMotion 000F4CA1 ebx angular_acceleration
 local EntityIntegrateMotion 000F4CA5 ecx angular_speed
-local EntityIntegrateMotion 000F4CDF ecx cleared  # xored: the zero stored over the small rates
 local EntityIntegrateMotion 000F4C58 esi turn_rates
 local EntityFlyingCollideWithScene 000F0399 eax step  # frame: the velocity times the step
 local EntityFlyingCollideWithScene 000F0329,000F032F,000F0347,000F03C8 ecx sweep_flags  # the flag word the sweep is asked with
@@ -34861,9 +34819,7 @@ local SceneObjectRaycastReactNearbyPlayer 000F4FAE,000F4FE2 ecx start_position
 local SceneObjectRaycastReactNearbyPlayer 000F4FB2,000F4FE6,000F5016 eax velocity  # the vector written
 local SceneObjectRaycastReactNearbyPlayer 000F4FDB,000F500F ebx velocity
 # the last ones
-local ARMDTurret_StateMachine 0008FFB6 edx cleared  # xored: what the state is compared with
 local ARMDTurret_StateMachine 0008FFDE,0009010B edx motion  # the death motion handle read for the state entered
-local ZenCruiserTurret_StateMachine 00090DA4 edx cleared
 local ZenCruiserTurret_StateMachine 00090DCC,00090EF9 edx motion
 local ARMDTurret_Shutdown 0009073C eax ground_count  # EntityDeathRecord.ground_count, the loop bound
 local ARMDTurret_Shutdown 000907D4 eax result  # what GameObjectTypeRelease hands back, returned
