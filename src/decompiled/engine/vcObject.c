@@ -1391,7 +1391,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 		DrawRecord_part(draw_record) = ecx + i;
 		DrawRecord_sort_order(draw_record) = MEM32(edi + 0x40u);
 		sort_handle = MEM32(ebx - 0x20u);
-		MEM32(draw_record + 0x54u) = local->at_C[2];
+		DrawRecord_clip_flags(draw_record) = local->at_C[2];
 		DrawRecord_sort_handle(draw_record) = sort_handle;
 		Matrix4x4FromRotationAndTranslation(draw_record, record, record + 0x24u);
 		ecx = local->at_0[2].u;

@@ -159,7 +159,7 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 	Matrix4x4_translation_w(DrawRecord_transform_VA(draw_record)) = 1.0;
 	DrawRecord_sort_order(draw_record) = 0;
 	DrawRecord_sort_handle(draw_record) = ShadowDrawMaterial;
-	MEM32(draw_record + 0x54u) = plane_mask;
+	DrawRecord_clip_flags(draw_record) = plane_mask;
 	g_esp = g_esp + 0xA0u;
 	return draw_record;
 }

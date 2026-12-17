@@ -7194,9 +7194,9 @@ void GunPodWeaponCreate(uint32_t gun_pod_weapon, uint32_t weapon_handle)
 	else
 		vc_beam_particle_system = vcObjectCacheData;
 	vcBeamParticleSystem_flags(vc_beam_particle_system) = 0x93u;
-	vcBeamParticleSystem_acceleration(vc_beam_particle_system)[0] = 0.0f;
-	vcBeamParticleSystem_acceleration(vc_beam_particle_system)[1] = 0.0f;
-	vcBeamParticleSystem_acceleration(vc_beam_particle_system)[2] = 0.0f;
+	Vector3_x(vcBeamParticleSystem_acceleration_VA(vc_beam_particle_system)) = 0.0f;
+	Vector3_y(vcBeamParticleSystem_acceleration_VA(vc_beam_particle_system)) = 0.0f;
+	Vector3_z(vcBeamParticleSystem_acceleration_VA(vc_beam_particle_system)) = 0.0f;
 	vcBeamParticleSystem_rate(vc_beam_particle_system) = 0.0f;
 	vcBeamParticleSystem_emit_duration_ms(vc_beam_particle_system) = ebx;
 	vcBeamParticleSystem_collide_fraction(vc_beam_particle_system) = 1.0;

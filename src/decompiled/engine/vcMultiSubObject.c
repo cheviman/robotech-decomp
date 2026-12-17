@@ -4364,7 +4364,7 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 					edx = MEM32(material_alpha_ptr - 0x20u);
 					cull_code = local->at_C;
 					DrawRecord_sort_handle(draw_record) = edx;
-					MEM32(draw_record + 0x54u) = cull_code;
+					DrawRecord_clip_flags(draw_record) = cull_code;
 				}
 			}
 			material_alpha_ptr += 0x24u;

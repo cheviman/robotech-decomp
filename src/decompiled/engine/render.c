@@ -3999,12 +3999,12 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 			view_start = local->at_C8[1];
 			view_rotation_2 = local->at_4.u;
 			from_camera_2 = local->at_C8[2];
-			t3 = x87_round(FLOAT_AT(view_rotation_2 + 0x18u) * FLOAT_AT(from_camera_2 + 8u));
-			t4 = x87_round(FLOAT_AT(view_rotation_2 + 0x1Cu) * FLOAT_AT(from_camera_2 + 8u));
-			f1 = x87_round(t4 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x10u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 4u) * FLOAT_AT(from_camera_2))));
-			t5 = x87_round(FLOAT_AT(view_rotation_2 + 0x20u) * FLOAT_AT(from_camera_2 + 8u));
-			t6 = x87_round(t5 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x14u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 8u) * FLOAT_AT(from_camera_2))));
-			MEMF(view_start) = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0xCu) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2) * FLOAT_AT(from_camera_2))));
+			t3 = x87_round((double)Matrix3x3_zx(view_rotation_2) * FLOAT_AT(from_camera_2 + 8u));
+			t4 = x87_round((double)Matrix3x3_zy(view_rotation_2) * FLOAT_AT(from_camera_2 + 8u));
+			f1 = x87_round(t4 + x87_round(x87_round((double)Matrix3x3_yy(view_rotation_2) * FLOAT_AT(from_camera_2 + 4u)) + x87_round((double)Matrix3x3_xy(view_rotation_2) * FLOAT_AT(from_camera_2))));
+			t5 = x87_round((double)Matrix3x3_zz(view_rotation_2) * FLOAT_AT(from_camera_2 + 8u));
+			t6 = x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yz(view_rotation_2) * FLOAT_AT(from_camera_2 + 4u)) + x87_round((double)Matrix3x3_xz(view_rotation_2) * FLOAT_AT(from_camera_2))));
+			MEMF(view_start) = (float)x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yx(view_rotation_2) * FLOAT_AT(from_camera_2 + 4u)) + x87_round((double)Matrix3x3_xx(view_rotation_2) * FLOAT_AT(from_camera_2))));
 			MEMF(view_start + 4u) = (float)f1;
 			MEMF(view_start + 8u) = (float)t6;
 			do
@@ -4376,12 +4376,12 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 						view_end = local->at_58[0].u;
 						view_rotation_2 = local->at_18[0].u;
 						from_camera_2 = local->at_4.u;
-						t26 = x87_round(FLOAT_AT(view_rotation_2 + 0x18u) * FLOAT_AT(from_camera_2 + 8u));
-						t27 = x87_round(FLOAT_AT(view_rotation_2 + 0x1Cu) * FLOAT_AT(from_camera_2 + 8u));
-						f1 = x87_round(t27 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x10u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 4u) * FLOAT_AT(from_camera_2))));
-						t28 = x87_round(FLOAT_AT(view_rotation_2 + 0x20u) * FLOAT_AT(from_camera_2 + 8u));
-						t29 = x87_round(t28 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x14u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 8u) * FLOAT_AT(from_camera_2))));
-						MEMF(view_end) = (float)x87_round(t26 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0xCu) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2) * FLOAT_AT(from_camera_2))));
+						t26 = x87_round((double)Matrix3x3_zx(view_rotation_2) * FLOAT_AT(from_camera_2 + 8u));
+						t27 = x87_round((double)Matrix3x3_zy(view_rotation_2) * FLOAT_AT(from_camera_2 + 8u));
+						f1 = x87_round(t27 + x87_round(x87_round((double)Matrix3x3_yy(view_rotation_2) * FLOAT_AT(from_camera_2 + 4u)) + x87_round((double)Matrix3x3_xy(view_rotation_2) * FLOAT_AT(from_camera_2))));
+						t28 = x87_round((double)Matrix3x3_zz(view_rotation_2) * FLOAT_AT(from_camera_2 + 8u));
+						t29 = x87_round(t28 + x87_round(x87_round((double)Matrix3x3_yz(view_rotation_2) * FLOAT_AT(from_camera_2 + 4u)) + x87_round((double)Matrix3x3_xz(view_rotation_2) * FLOAT_AT(from_camera_2))));
+						MEMF(view_end) = (float)x87_round(t26 + x87_round(x87_round((double)Matrix3x3_yx(view_rotation_2) * FLOAT_AT(from_camera_2 + 4u)) + x87_round((double)Matrix3x3_xx(view_rotation_2) * FLOAT_AT(from_camera_2))));
 						MEMF(view_end + 4u) = (float)f1;
 						MEMF(view_end + 8u) = (float)t29;
 						if (!(x87_float(local->at_8[2]) < (double)Camera_near_plane(camera_2)) || !(x87_float(local->at_20[2]) < (double)Camera_near_plane(camera_2)))

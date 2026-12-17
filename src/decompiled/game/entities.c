@@ -8654,9 +8654,9 @@ uint32_t VeritechSniperFire(uint32_t entity_handle)
 		GameObjectFromHandle(eax, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
-	local->at_0[0] = Camera_rotation(PlayerView_camera(Player_view_VA(player)))[2];
-	local->at_0[1] = Camera_rotation(PlayerView_camera(Player_view_VA(player)))[5];
-	local->at_0[2] = Camera_rotation(PlayerView_camera(Player_view_VA(player)))[8];
+	local->at_0[0] = Matrix3x3_xz(Camera_rotation_VA(PlayerView_camera(Player_view_VA(player))));
+	local->at_0[1] = Matrix3x3_yz(Camera_rotation_VA(PlayerView_camera(Player_view_VA(player))));
+	local->at_0[2] = Matrix3x3_zz(Camera_rotation_VA(PlayerView_camera(Player_view_VA(player))));
 	VectorNormalize(frame, &ignored_3, &ignored64);
 	charge = float_to_bits((float)x87_round((double)Entity_sniper_charge(veritech_2) / FLOAT_AT(WeaponSpec_cost(Weapon_weapon_spec(gun_pod_weapon_2)))));
 	eax = WeaponFire(Veritech_sniper_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, charge, charge, 0u, 0u, veritech_2 + 0x14u, frame, 0x3F800000u);
@@ -9021,7 +9021,7 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 	uint32_t best_distance = 0, best_distance_2 = 0, camera = 0, candidate = 0, candidate_handle = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, family_count = 0, family_list = 0, frame = 0, ignored = 0, ignored_2 = 0, index = 0, missile_search_range = 0, mode_record = 0, model = 0, player = 0, player_handle = 0, player_handle_2 = 0, vc_multi_sub_object = 0, veritech = 0;
 	uint32_t player_handle_4 = 0, entity_2 = 0, entity_handle_2 = 0;
 	float stack_1FFFF8 = 0;
-	float rotation = 0;
+	float zz = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x94u;
@@ -9072,10 +9072,10 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 			camera = PlayerView_camera(Player_view_VA(player));
 			if (camera != 0u)
 			{
-				local->at_78[0].f = Camera_rotation(camera)[2];
-				local->at_78[1].f = Camera_rotation(camera)[5];
-				rotation = Camera_rotation(camera)[8];
-				local->at_80 = rotation;
+				local->at_78[0].f = Matrix3x3_xz(Camera_rotation_VA(camera));
+				local->at_78[1].f = Matrix3x3_yz(Camera_rotation_VA(camera));
+				zz = Matrix3x3_zz(Camera_rotation_VA(camera));
+				local->at_80 = zz;
 			}
 		}
 	}
@@ -9106,10 +9106,10 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 		local->at_24[8] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x28u);
 		Matrix3x3MultiplyTransposeRight(frame, vc_multi_sub_object, frame + 0x24u);
 		edx = local->at_14;
-		rotation = local->at_20;
+		zz = local->at_20;
 		local->at_78[0].u = local->at_8;
 		local->at_78[1].u = edx;
-		local->at_80 = rotation;
+		local->at_80 = zz;
 	}
 	edx = 0x128u;
 	local->at_5C = 0x128u;

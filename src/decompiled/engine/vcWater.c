@@ -203,7 +203,7 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(vc_water)[2];
 	Matrix4x4_translation_w(DrawRecord_transform_VA(draw_record)) = 1.0;
 	DrawRecord_sort_handle(draw_record) = vcWater_material(vc_water);
-	MEM32(draw_record + 0x54u) = eax;
+	DrawRecord_clip_flags(draw_record) = eax;
 	g_esp = g_esp + 0x78u;
 	return eax;
 }

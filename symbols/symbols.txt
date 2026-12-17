@@ -15116,7 +15116,7 @@ field   Vector2  00  x  f32
 field   Vector2  04  y  f32
 struct  Camera  2F0   # a camera: where it is, its frustum and matrices, its projection, its viewport and the lists of what it draws; the Player's view (PlayerView +0) holds one
 field   Camera  00  position  f32[3]   # where it is (the first 12 of the 0x30 bytes CameraCopy copies; CameraBuildViewProjectionMatrices copies it from its third argument)
-field   Camera  0C  rotation  f32[9]   # its orientation, a Matrix3x3 (identity from CameraCreate)
+field   Camera  0C  rotation  Matrix3x3   # its orientation, a Matrix3x3 (identity from CameraCreate)
 field   Camera  30  frustum_planes  f32[24]   # the six planes (normal and distance, 16 bytes each) of its frustum in its own frame: ProjectionFrustumBuild fills them (ProjectionSetup), CameraCopy hands them to ProjectionFrustumCopy
 field   Camera  90  world_frustum_planes  f32[24]   # the same six planes turned by its orientation and moved to its position (PlaneSetTransform of +0x30)
 field   Camera  F0  relative_frustum_planes  f32[24]   # the world planes with the camera's position taken off their distances (PlaneSetTransformInverse of +0x90 with an identity matrix)
@@ -21199,11 +21199,11 @@ field   ArmourPackWeapon  13C  piece_spin      f32[45]   # 15 x y z: its turning
 field   ArmourPackWeapon  1F0  piece_angles    f32[45]   # 15 x y z: the Euler angles the spin adds up to
 field   ArmourPackWeapon  2A4  next_launcher   s32       # alternates 0 and 1 in the fire functions
 struct  DecalSpot  14                          # where a decal is asked for, or was lately
-field   DecalSpot  00  position  f32[3]
+field   DecalSpot  00  position  Vector3
 field   DecalSpot  0C  group     s32           # which of the manager's groups
 field   DecalSpot  10  time      u32           # the recent list only; 0 a free place
 struct  vcDecalTriangle  3C                    # a triangle of a decal, cut from the terrain
-field   vcDecalTriangle  00  positions  f32[9]
+field   vcDecalTriangle  00  positions  Vector3[3]
 field   vcDecalTriangle  24  uvs        f32[6]
 struct  vcDecal  10                            # a decal lying on the terrain
 field   vcDecal  00  time            u32       # when it was made (it retires after the group's life_ms)
@@ -21928,9 +21928,9 @@ field   VideoModeDialogScreen  138  closed        u32                     # 1 on
 field   vcLineEffect  000  mode            s32      # 2: quads (0x1348B0); 1: streaks along fall_direction; else streaks along the camera's motion
 field   vcLineEffect  004  streak_length   f32      # 12.0 from Create: the streaks' length
 field   vcLineEffect  008  half_width      f32      # 0.5 from Create: half the streak's width
-field   vcLineEffect  018  fall_direction  f32[3]   # (0,1,0) from Create: the streaks' direction in mode 1
-field   vcLineEffect  024  last_eye        f32[3]   # the camera's place at the last draw
-field   vcLineEffect  030  eye_before      f32[3]   # the one before: the camera's motion in the other mode
+field   vcLineEffect  018  fall_direction  Vector3   # (0,1,0) from Create: the streaks' direction in mode 1
+field   vcLineEffect  024  last_eye        Vector3   # the camera's place at the last draw
+field   vcLineEffect  030  eye_before      Vector3   # the one before: the camera's motion in the other mode
 field   vcTexture  000  flags       u32   # 0x20: the frames go back and forth (0x1182A0)
 field   vcTexture  00C  frame_rate  f32   # frame = time in ms * this * 0.033 (0x1182A0)
 field   vcTexture  014  mip_levels  u32   # vcTexture_LoadChunk
@@ -23050,9 +23050,9 @@ field DrawRecord 48 part u32  # which part is drawn: a material index (the objec
 # ======== typing what the register-named locals point at (16-12-2026, t-fx) ========
 struct vcParticle 48  # a particle of a vcParticleSystem (particles: particle_capacity of them, 0x48 bytes each)
 field vcParticle 00 flags u32  # 1: it collides, set at its birth with probability collide_fraction
-field vcParticle 04 position f32[3]  # where it is
-field vcParticle 10 tail_position f32[3]  # the end of its streak: its position at birth; system flag 2 keeps it behind along its velocity, up to streak_length
-field vcParticle 1C velocity f32[3]
+field vcParticle 04 position Vector3  # where it is
+field vcParticle 10 tail_position Vector3  # the end of its streak: its position at birth; system flag 2 keeps it behind along its velocity, up to streak_length
+field vcParticle 1C velocity Vector3
 field vcParticle 28 size f32
 field vcParticle 2C life_ms u32  # how long it lives
 field vcParticle 30 life_left_ms s32  # counted down by the update
@@ -23061,10 +23061,10 @@ field vcParticle 38 turn_cos f32  # a random unit pair (1 and -1 with system fla
 field vcParticle 3C turn_sin f32
 field vcParticle 40 next u32 vcParticle  # in the live list or the free list
 field vcParticle 44 frame u32  # its random picture of the sheet, -1 when it animates by age
-field vcParticleSystem 0BC acceleration f32[3]  # added to each particle's velocity every update (0, -9.8, 0 at first)
+field vcParticleSystem 0BC acceleration Vector3  # added to each particle's velocity every update (0, -9.8, 0 at first)
 field vcParticleSystem 0EC flags u32  # 1: bounds from the particles each frame; 2: streaked; 4: paused; 8: one burst; 0x10: dies when empty; 0x20: not emitting; 0x40: tinted by vertex light; 0x80: no random turn; 0x100: in the world's frame; 0x1000: burst pending
 field vcParticleSystem 0F0 collide_fraction f32  # the chance a new particle collides
-field vcParticleSystem 0F4 emitter_size f32[3]  # the box its particles are born in
+field vcParticleSystem 0F4 emitter_size Vector3  # the box its particles are born in
 field vcParticleSystem 100 emit_duration_ms u32  # how long it emits, 0 for ever
 field vcParticleSystem 104 rate f32  # particles a second; with flag 8 how many the burst has
 field vcParticleSystem 108 size f32  # a particle's size
@@ -23092,14 +23092,14 @@ field vcParticleSystem 184 free_particle u32 vcParticle  # the first of the free
 field vcParticleSystem 188 age_ms u32
 field vcParticleSystem 18C last_update u32
 field vcParticleSystem 190 last_spawn u32
-field vcParticleSystem 194 last_position f32[3]  # the emitter's place at the last update
+field vcParticleSystem 194 last_position Vector3  # the emitter's place at the last update
 field vcParticleSystem 1A0 hit_callback u32  # called where a particle hits something
 field vcParticleSystem 1A4 hit_callback_data u32
 struct vcBeamParticle 4C  # a particle of a vcBeamParticleSystem: a segment that flies (particles: particle_capacity of them, 0x4C bytes each)
 field vcBeamParticle 00 flags u32  # 1: it collides; 4: still growing
-field vcBeamParticle 04 position f32[3]  # its start
-field vcBeamParticle 10 end_position f32[3]
-field vcBeamParticle 1C velocity f32[3]
+field vcBeamParticle 04 position Vector3  # its start
+field vcBeamParticle 10 end_position Vector3
+field vcBeamParticle 1C velocity Vector3
 field vcBeamParticle 28 size f32
 field vcBeamParticle 2C life_ms u32
 field vcBeamParticle 30 life_left_ms s32
@@ -23109,10 +23109,10 @@ field vcBeamParticle 3C turn_sin f32
 field vcBeamParticle 40 length f32
 field vcBeamParticle 44 grown_length f32  # how long it is so far, while flag 4
 field vcBeamParticle 48 next u32 vcBeamParticle  # in the live list or the free list
-field vcBeamParticleSystem 0BC acceleration f32[3]
+field vcBeamParticleSystem 0BC acceleration Vector3
 field vcBeamParticleSystem 0EC flags u32  # as vcParticleSystem's; 2: passes through, its particles grow
 field vcBeamParticleSystem 0F0 collide_fraction f32
-field vcBeamParticleSystem 0F4 emitter_size f32[3]
+field vcBeamParticleSystem 0F4 emitter_size Vector3
 field vcBeamParticleSystem 100 emit_duration_ms u32
 field vcBeamParticleSystem 104 rate f32
 field vcBeamParticleSystem 108 size f32
@@ -23138,11 +23138,11 @@ field vcBeamParticleSystem 17C free_particle u32 vcBeamParticle
 field vcBeamParticleSystem 180 age_ms u32
 field vcBeamParticleSystem 184 last_update u32
 field vcBeamParticleSystem 188 last_spawn u32
-field vcBeamParticleSystem 18C last_position f32[3]
+field vcBeamParticleSystem 18C last_position Vector3
 ret vcBeamParticleSystemEmitParticle vcBeamParticleSystem
 ret vcParticleSystemEmitParticle vcParticle
 struct vcTrailPoint 18  # a point of a vcGeometryTrail: a ring (vcGeometryTrailSetPointCount links it)
-field vcTrailPoint 00 position f32[3]
+field vcTrailPoint 00 position Vector3
 field vcTrailPoint 0C time_left_ms s32
 field vcTrailPoint 10 newer u32 vcTrailPoint
 field vcTrailPoint 14 older u32 vcTrailPoint
@@ -23161,7 +23161,7 @@ field vcGeometryTrail 114 last_update u32
 field vcGeometryTrail 118 color u32  # 0xFFFFFF at first
 field vcGeometryTrail 120 points_per_second f32
 field vcGeometryTrail 124 last_point_time u32
-field vcGeometryTrail 128 velocity f32[3]  # what the old points drift by
+field vcGeometryTrail 128 velocity Vector3  # what the old points drift by
 struct ChunkPiece 68  # a piece a ChunksEffect throws (ChunksEffect.pieces, 32 of them)
 field ChunkPiece 00 object u32 @vcSceneObject  # its scene object, a clone (ChunksEffectChildrenInit)
 field ChunkPiece 04 start f32[3]  # where it was thrown from
@@ -44940,3 +44940,432 @@ param LogTextActionUseXboxText ebx text_ptr  # reads MEM32(ebx) as the text numb
 
 # ======== t-memory (17-12-2026): a local line's STRUCT, what the typing follows from where it is written (tools/typed_locals.py) ========
 local EntityUpdateWalkerMotions 0004FB5F ebp motions MechMotions  # EntitySpec.motions of a walking type (the field is of several structures by the type: MechMotions here, a walker's)
+
+# ======== typing ty-e-fx (17-12-2026): vcDecalMgr.c, vcParticleSystem.c, vcBeamParticleSystem.c, vcGeometryTrail.c, vcLineEffect.c, vcSpline.c, vcSplineObject.c ========
+# What the memory lines of the seven files read through: the registers of the inlined Vector3 operations (their
+# pointers are loaded from frame slots: each is named after the vector the slot holds), the records the handles
+# and callocs resolve to, and the vertices the draws build in the frame. A local line here that repeats one of
+# section s-engine-fx with the same name adds its STRUCT word (and the web's other sites); the f32[3] fields
+# made Vector3 in place are listed in build/tanda-1216/ty-e-fx/report.md ("shared").
+struct  ColorUvVertex  18   # a vertex of a position, a packed colour and one texture coordinate pair, 0x18 bytes: vcGeometryTrailDraw's two ribbons, vcParticleSystemDraw's and vcLineEffectDrawStreaks / DrawQuads' quads, built in the frame and copied into vertex buffer set 2
+field   ColorUvVertex  00  position  Vector3
+field   ColorUvVertex  0C  color     u32   # ARGB: the alpha the fade worked out, or-ed with the colour
+field   ColorUvVertex  10  u         f32
+field   ColorUvVertex  14  v         f32
+field   DrawRecord  54  clip_flags  u32   # the QueueDraws' clip_flags (0x7F, or by BoxClassifyAgainstPlanes' answer): vcParticleSystemQueueDraw, vcBeamParticleSystemQueueDraw, vcGeometryTrailQueueDraw, vcSplineObjectQueueDraw store it
+field   vcGeometryTrail  11C  width_scale  f32   # 2.0 from Create: a point's side is width * width_scale * (2 - time_left_ms / life_ms) long (vcGeometryTrailDraw), so the trail widens as its points age; the newest end's side is width long
+field   vcLineEffect  00C  fall_speed  f32   # 1.0 from Create, read by the load: in mode 1 the streaks move along fall_direction by this many boxes (spread) a second (vcLineEffectDrawStreaks: vcGameTime * it * the direction's component / 1000, the fraction of a box)
+field   vcParticleSystem  130  inherit_velocity  f32   # read by the load (emission + 0x28): the share of the emitter's own velocity (its move since the last update over the 33 ms step) a new particle is born with (vcParticleSystem_InUse)
+field   vcBeamParticleSystem  130  inherit_velocity  f32   # as vcParticleSystem's: the share of the emitter's velocity a new beam is born with (vcBeamParticleSystem_InUse)
+# vcDecalMgr.c
+local vcDecalMgr_Create 0012FF38 eax allocation vcDecalMgr
+local vcDecalMgr_Create 0012FF3D esi vc_decal_mgr vcDecalMgr
+local DecalGroupSet 001307A7 eax decal_group vcDecalGroup
+local DecalGroupSetTexture 00130826 esi decal_group vcDecalGroup
+local DecalMgrNoRecentDecalNear 00130860,00130867 eax recent_spot DecalSpot
+local DecalMgrNoRecentDecalNear 0013089E ecx spot_position Vector3  # the recent spot's position (DecalSpot +0)
+local DecalMgrNoRecentDecalNear 001308A2 eax offset Vector3
+local DecalMgrNoRecentDecalNear 001308D0 ebx offset Vector3
+local DecalMgrNoRecentDecalNear 001308D4 ecx offset Vector3
+local SurfaceComputeAverageNormal 00130B79 ebx corner Vector3  # frame +0x00/+0x0C/+0x18: TerrainCellComputeCornerPoints' first triangle
+local SurfaceComputeAverageNormal 00130B7C ecx corner Vector3
+local SurfaceComputeAverageNormal 00130B7F eax edge Vector3  # frame +0x4C: corner 1 - corner 0
+local SurfaceComputeAverageNormal 00130B9C ebx corner Vector3
+local SurfaceComputeAverageNormal 00130B9F ecx corner Vector3
+local SurfaceComputeAverageNormal 00130BA2 eax other_edge Vector3  # frame +0x58: corner 1 - corner 2
+local SurfaceComputeAverageNormal 00130BBF ebx edge Vector3
+local SurfaceComputeAverageNormal 00130BC2 ecx other_edge Vector3
+local SurfaceComputeAverageNormal 00130BC5 eax face_normal Vector3  # frame +0x64: edge x other_edge, normalized, added into the average
+local SurfaceComputeAverageNormal 00130BF6 ebx face_normal Vector3
+local SurfaceComputeAverageNormal 00130C4D ecx face_normal Vector3
+local SurfaceComputeAverageNormal 00130C6D ebx corner Vector3  # frame +0x24/+0x30/+0x3C: the second triangle
+local SurfaceComputeAverageNormal 00130C70 ecx corner Vector3
+local SurfaceComputeAverageNormal 00130C73 eax edge Vector3
+local SurfaceComputeAverageNormal 00130C90 ebx corner Vector3
+local SurfaceComputeAverageNormal 00130C93 ecx corner Vector3
+local SurfaceComputeAverageNormal 00130C96 eax other_edge Vector3
+local SurfaceComputeAverageNormal 00130CB3 ebx edge Vector3
+local SurfaceComputeAverageNormal 00130CB6 ecx other_edge Vector3
+local SurfaceComputeAverageNormal 00130CB9 eax face_normal Vector3
+local SurfaceComputeAverageNormal 00130CEA ebx face_normal Vector3
+local SurfaceComputeAverageNormal 00130D41 ecx face_normal Vector3
+local DecalBuildClipPlanes 00130E8D ebx x_axis Vector3
+local DecalBuildClipPlanes 00130E91 ecx y_axis Vector3
+local DecalBuildClipPlanes 00130E95 eax diagonal Vector3
+local DecalBuildClipPlanes 00130ECB ebx x_axis Vector3
+local DecalBuildClipPlanes 00130ECF ecx y_axis Vector3
+local DecalBuildClipPlanes 00130ED3 eax other_diagonal Vector3
+local DecalBuildClipPlanes 00130F01 ebx diagonal Vector3
+local DecalBuildClipPlanes 00130F05 eax first_corner Vector3
+local DecalBuildClipPlanes 00130F43 ebx other_diagonal Vector3
+local DecalBuildClipPlanes 00130F47 eax second_corner Vector3
+local DecalBuildClipPlanes 00130F78,00131037 edx corner Vector3
+local DecalBuildClipPlanes 00130FDA ebx corner Vector3
+local DecalBuildClipPlanes 00130FE5 eax corner Vector3
+local DecalBuildClipPlanes 0013100E ebx corner Vector3
+local DecalBuildClipPlanes 00131019 eax end_corner Vector3
+local PolygonClipToPlanes 00131153 ecx first_vertex Vector3  # frame +0x44: the clipped polygon's first vertex, its side of the plane
+local PolygonClipToPlanes 001311A6,001311F2,001312CE edi out_vertex Vector3
+local PolygonClipToPlanes 001311AD,001312F0 esi in_vertex Vector3
+local PolygonClipToPlanes 00131220 ecx end_vertex Vector3
+local DecalMgrAddTriangles 001316B6 ebx surface_offset Vector3  # frame +0x1C: what each corner is moved by off the surface
+local DecalMgrAddTriangles 001316BE eax first_position Vector3  # the new triangle's positions[0]
+local DecalMgrAddTriangles 001316F2 ebx surface_offset Vector3
+local DecalMgrAddTriangles 001316F6 ecx second_point Vector3  # the source points + 0xC
+local DecalMgrAddTriangles 001316FA eax second_position Vector3  # the triangle's positions[1]
+local DecalMgrAddTriangles 00131727 ebx surface_offset Vector3
+local DecalMgrAddTriangles 0013172F eax third_position Vector3
+local DecalMgrBuildPendingDecals 001318E9 edi decal_group vcDecalGroup
+local DecalMgrBuildPendingDecals 00131912 ebx center Vector3  # frame +0x34: the request's position
+local DecalMgrBuildPendingDecals 00131919 ecx extent Vector3  # frame +0x40: the group's radius on each axis
+local DecalMgrBuildPendingDecals 00131920 eax box_min Vector3  # frame +0x94: center - extent
+local DecalMgrBuildPendingDecals 00131941 ebx center Vector3
+local DecalMgrBuildPendingDecals 00131945 ecx extent Vector3
+local DecalMgrBuildPendingDecals 0013194C eax box_max Vector3  # frame +0x88: center + extent
+local DecalMgrBuildPendingDecals 00131B6C ecx decals vcDecal
+local DecalMgrBuildPendingDecals 00131C57 edx decals vcDecal
+local DecalMgrRetireExpired 00131D60,00131D6F ecx decal_group vcDecalGroup
+local DecalMgrRetireExpired 00131D79 ebp decals vcDecal
+local DecalMgrBuildVisibleList 00131ED4,00131EDF ecx decal_group vcDecalGroup
+local DecalMgrBuildVisibleList 00131EE5,00131F18 esi decals vcDecal
+local vcDecalMgrDraw 00142BC2,00142C07,00142E51 edi vc_decal_mgr vcDecalMgr
+local vcDecalMgrDraw 00142CCB,00142EF5 ebx decal_group vcDecalGroup
+local vcDecalMgrDraw 00142D20 edx decals vcDecal
+local vcDecalMgrDraw 00142D9B eax first_position Vector3
+local vcDecalMgrDraw 00142DC8 eax second_position Vector3
+local vcDecalMgrDraw 00142DF6 eax third_position Vector3
+# vcParticleSystem.c
+local vcParticleSystem_Create 00131F69 eax allocation vcParticleSystem
+local vcParticleSystem_Create 00131F6E esi vc_particle_system vcParticleSystem
+local ObjectBuildElementFreeList 00132260,00132283,0013229C eax particle vcParticle
+local vcParticleSystem_InUse 001322FB ebx system_position Vector3  # +0x24, the system's position
+local vcParticleSystem_InUse 001322FE ecx last_position Vector3  # +0x194
+local vcParticleSystem_InUse 00132301 eax movement Vector3
+local vcParticleSystem_InUse 00132339 ebx movement Vector3  # frame +0xD4: position - last_position, times inherit_velocity * 30.3
+local vcParticleSystem_InUse 0013233C eax movement Vector3
+local vcParticleSystem_InUse 00132370 ebx acceleration Vector3  # +0xBC
+local vcParticleSystem_InUse 00132373 eax velocity_step Vector3  # frame +0xC8: acceleration * 0.033, a frame's change of velocity
+local vcParticleSystem_InUse 0013248C eax spawn_position Vector3  # frame +0x84: rotation * emitter_offset + position
+local vcParticleSystem_InUse 00132492 ecx emitter_offset Vector3  # frame +0x78: a random point of the emitter's box
+local vcParticleSystem_InUse 00132549 eax emit_velocity Vector3  # frame +0xBC: rotation * local_velocity
+local vcParticleSystem_InUse 0013254F ecx local_velocity Vector3  # frame +0xE0: the random direction in the cone, times the speed
+local vcParticleSystem_InUse 001325A0 ebx movement Vector3
+local vcParticleSystem_InUse 001325A3 ecx emit_velocity Vector3
+local vcParticleSystem_InUse 001325A6 eax spawn_velocity Vector3  # frame +0x5C: movement + emit_velocity, the new particle's velocity
+local vcParticleSystem_InUse 0013269D ebx velocity Vector3
+local vcParticleSystem_InUse 001326A0 ecx velocity_step Vector3
+local vcParticleSystem_InUse 001326A3 eax velocity Vector3
+local vcParticleSystem_InUse 0013277C ebx velocity Vector3
+local vcParticleSystem_InUse 0013277F ecx position Vector3  # the particle's position (+4)
+local vcParticleSystem_InUse 001327C8 ebx position Vector3
+local vcParticleSystem_InUse 001327CB ecx tail_position Vector3  # the particle's +0x10
+local vcParticleSystem_InUse 001327F1 ebx streak Vector3  # frame +0x5C: position - tail_position, normalized
+local vcParticleSystem_InUse 00132881 ebx streak Vector3
+local vcParticleSystem_InUse 00132884 ecx position Vector3
+local vcParticleSystem_InUse 0013290E ebx position Vector3
+local vcParticleSystem_InUse 00132911 ecx old_position Vector3  # frame +0xAC: the position before this update
+local vcParticleSystem_InUse 00132914 eax ray_direction Vector3  # frame +0x0C: the ray's direction (the ray record at frame +0)
+local vcParticleSystem_InUse 0013293A ebx ray_direction Vector3
+local vcParticleSystem_InUse 00132A0B ebx back_direction Vector3  # frame +0x6C: -(velocity normalized)
+local vcParticleSystem_InUse 00132A0E eax back_direction Vector3
+local vcParticleSystem_InUse 00132A4A ebx back_direction Vector3
+local vcParticleSystem_InUse 00132A4D ecx hit_normal Vector3  # frame +0x84: the hit's normal
+local vcParticleSystem_InUse 00132A7D ebx hit_normal Vector3
+local vcParticleSystem_InUse 00132A80 eax reflection Vector3  # frame +0x78: hit_normal * 2 dot(back_direction, hit_normal)
+local vcParticleSystem_InUse 00132AB0 ebx reflection Vector3
+local vcParticleSystem_InUse 00132AB3 ecx back_direction Vector3
+local vcParticleSystem_InUse 00132AB6 eax velocity Vector3
+local vcParticleSystem_InUse 00132AD9 ebx velocity Vector3
+local vcParticleSystem_InUse 00132ADC eax velocity Vector3
+local vcParticleSystem_InUse 00132BB5 ebx bounds_min Vector3
+local vcParticleSystem_InUse 00132BB8 ecx size_margin Vector3  # frame +0xEC: size + size_spread on each axis
+local vcParticleSystem_InUse 00132BBB eax bounds_min Vector3
+local vcParticleSystem_InUse 00132BEA ebx bounds_max Vector3
+local vcParticleSystem_InUse 00132BED ecx size_margin Vector3
+local vcParticleSystem_InUse 00132BF0 eax bounds_max Vector3
+local vcParticleSystemQueueDraw 00132DD9 ebx view_direction Vector3
+local vcParticleSystemQueueDraw 00132DDD ecx box_corner Vector3
+local vcParticleSystemComputeBounds 00132E56,00132E8D,00132E91 esi vc_particle_system vcParticleSystem
+local vcParticleSystemComputeBounds 00132F1F ebx emitter_size Vector3
+local vcParticleSystemComputeBounds 00132F23 eax emitter_min Vector3
+local vcParticleSystemComputeBounds 00132F55 ebx emitter_size Vector3
+local vcParticleSystemComputeBounds 00132F59 eax emitter_max Vector3
+local vcParticleSystem_Load 001337A6 ebx vc_particle_system vcParticleSystem
+local vcParticleSystem_Load 001337AC ebp emitter_size Vector3
+local vcParticleSystemDraw 001434DD,0014352F,00143D7A,00144000 edi vc_particle_system vcParticleSystem
+local vcParticleSystemDraw 0014367B,00143692,00143D81,00144007 esi particle vcParticle
+local vcParticleSystemDraw 001436EB ebx particle_position Vector3  # the particle's +4
+local vcParticleSystemDraw 001436F2 eax camera_offset Vector3  # frame +0x38: particle - camera position
+local vcParticleSystemDraw 0014372A eax view_position Vector3  # frame +0x14: camera rotation * camera_offset
+local vcParticleSystemDraw 0014372E ebx camera_rotation Matrix3x3  # the camera's +0x0C
+local vcParticleSystemDraw 00143732 ecx camera_offset Vector3
+local vcParticleSystemDraw 001438D6 ebx tail_position Vector3  # the particle's +0x10
+local vcParticleSystemDraw 001438DD eax camera_offset Vector3
+local vcParticleSystemDraw 00143918 eax view_tail Vector3  # frame +0x44: the tail in the camera's space
+local vcParticleSystemDraw 0014391C ebx camera_rotation Matrix3x3
+local vcParticleSystemDraw 00143920 ecx camera_offset Vector3
+local vcParticleSystemDraw 001439A8 ebx side Vector3  # frame +0x20: across the streak on the screen, half the size long
+local vcParticleSystemDraw 001439AC ecx side Vector3
+local vcParticleSystemDraw 00143A03 ebx side Vector3
+local vcParticleSystemDraw 00143A07 eax side Vector3
+local vcParticleSystemDraw 00143A39 ebx view_position Vector3
+local vcParticleSystemDraw 00143A3D ecx side Vector3
+local vcParticleSystemDraw 00143A41 eax vertex ColorUvVertex  # frame +0x7C...: the quad's four vertices, copied to the vertex buffer
+local vcParticleSystemDraw 00143A9A ebx view_tail Vector3
+local vcParticleSystemDraw 00143A9E ecx side Vector3
+local vcParticleSystemDraw 00143AA2 eax vertex ColorUvVertex
+local vcParticleSystemDraw 00143B06 ebx view_tail Vector3
+local vcParticleSystemDraw 00143B0A ecx side Vector3
+local vcParticleSystemDraw 00143B0E eax vertex ColorUvVertex
+local vcParticleSystemDraw 00143B6F ebx view_position Vector3
+local vcParticleSystemDraw 00143B73 ecx side Vector3
+local vcParticleSystemDraw 00143B77 eax vertex ColorUvVertex
+local vcParticleSystemDraw 00143BE1 ebx view_position Vector3
+local vcParticleSystemDraw 00143BE5 ecx side Vector3
+local vcParticleSystemDraw 00143BE9 eax vertex ColorUvVertex
+local vcParticleSystemDraw 00143C42 ebx view_tail Vector3
+local vcParticleSystemDraw 00143C46 ecx side Vector3
+local vcParticleSystemDraw 00143C4A eax vertex ColorUvVertex
+local vcParticleSystemDraw 00143CA3 ebx view_tail Vector3
+local vcParticleSystemDraw 00143CA7 ecx side Vector3
+local vcParticleSystemDraw 00143CAB eax vertex ColorUvVertex
+local vcParticleSystemDraw 00143D01 ebx view_position Vector3
+local vcParticleSystemDraw 00143D05 ecx side Vector3
+local vcParticleSystemDraw 00143D09 eax vertex ColorUvVertex
+local vcParticleSystemDraw 00144036 esi particle vcParticle
+# vcBeamParticleSystem.c
+local vcBeamParticleSystem_Create 00137B29 eax allocation vcBeamParticleSystem
+local vcBeamParticleSystem_Create 00137B2E esi vc_beam_particle_system vcBeamParticleSystem
+local vcBeamParticleSystemBuildFreeList 00137E30,00137E52,00137E6A eax particle vcBeamParticle
+local vcBeamParticleSystemAimBeams 00137F49 ebx end_position Vector3
+local vcBeamParticleSystemAimBeams 00137F4C ecx position Vector3
+local vcBeamParticleSystemAimBeams 00137F4F eax offset Vector3
+local vcBeamParticleSystemAimBeams 00137F72 ebx offset Vector3
+local vcBeamParticleSystemAimBeams 0013808D ebx offset Vector3
+local vcBeamParticleSystemAimBeams 0013812A ecx position Vector3
+local vcBeamParticleSystemAimBeams 0013812D eax end_position Vector3
+local vcBeamParticleSystem_InUse 001381E3 ebx system_position Vector3  # +0x24
+local vcBeamParticleSystem_InUse 001381EB eax emitter_velocity Vector3  # frame +0x1C: position - last_position, times inherit_velocity * 30.3
+local vcBeamParticleSystem_InUse 00138229 ebx emitter_velocity Vector3
+local vcBeamParticleSystem_InUse 0013822D eax emitter_velocity Vector3
+local vcBeamParticleSystem_InUse 00138269 ebx acceleration Vector3  # +0xBC
+local vcBeamParticleSystem_InUse 0013826D eax velocity_step Vector3
+local vcBeamParticleSystem_InUse 001383C8 eax spawn_position Vector3  # frame +0x4C: rotation * emitter_offset + position
+local vcBeamParticleSystem_InUse 001383D3 ecx emitter_offset Vector3  # frame +0x8C: a random point of the emitter's box
+local vcBeamParticleSystem_InUse 001383DA edx system_position Vector3
+local vcBeamParticleSystem_InUse 00138497 eax emit_velocity Vector3  # frame +0x28: rotation * local_velocity
+local vcBeamParticleSystem_InUse 001384A5 ecx local_velocity Vector3  # frame +0x0C
+local vcBeamParticleSystem_InUse 001384FA ebx emitter_velocity Vector3
+local vcBeamParticleSystem_InUse 00138502 eax spawn_velocity Vector3  # frame +0x98: emitter_velocity + emit_velocity
+local vcBeamParticleSystem_InUse 00138532 eax new_particle vcBeamParticle
+local vcBeamParticleSystem_InUse 001385E4 ebx velocity Vector3
+local vcBeamParticleSystem_InUse 0013867F,001386B1 eax particle_position Vector3
+local vcBeamParticleSystem_InUse 001386A6 ebx velocity_direction Vector3  # frame +0x118: the velocity normalized
+local vcBeamParticleSystem_InUse 001386AD ecx particle_position Vector3
+local vcBeamParticleSystem_InUse 0013876A ebx velocity Vector3
+local vcBeamParticleSystem_InUse 0013876E ecx velocity_step Vector3
+local vcBeamParticleSystem_InUse 00138772 eax velocity Vector3
+local vcBeamParticleSystem_InUse 00138850 ebx velocity Vector3
+local vcBeamParticleSystem_InUse 00138854 ecx position Vector3
+local vcBeamParticleSystem_InUse 00138858 eax position Vector3
+local vcBeamParticleSystem_InUse 001388C5 ebx direction Vector3
+local vcBeamParticleSystem_InUse 001388C9 ecx position Vector3
+local vcBeamParticleSystem_InUse 00138989 ebx position Vector3
+local vcBeamParticleSystem_InUse 0013898D ecx previous_position Vector3
+local vcBeamParticleSystem_InUse 001389ED ebx direction Vector3
+local vcBeamParticleSystem_InUse 001389F4 ecx start_point Vector3
+local vcBeamParticleSystem_InUse 001389F8 eax start_point Vector3
+local vcBeamParticleSystem_InUse 00138B2B ebx back_direction Vector3
+local vcBeamParticleSystem_InUse 00138B2F eax back_direction Vector3
+local vcBeamParticleSystem_InUse 00138B9A ebx back_direction Vector3
+local vcBeamParticleSystem_InUse 00138B9E ecx normal Vector3
+local vcBeamParticleSystem_InUse 00138C89 ebx direction Vector3
+local vcBeamParticleSystem_InUse 00138C8D eax back_direction Vector3
+local vcBeamParticleSystem_InUse 00138D67 ebx direction Vector3
+local vcBeamParticleSystem_InUse 00138D6E ecx end_position Vector3  # the particle's +0x10
+local vcBeamParticleSystem_InUse 00138D72 eax new_start Vector3
+local vcBeamParticleSystem_InUse 00138EDE ebx bounds_min Vector3  # frame +0x68
+local vcBeamParticleSystem_InUse 00138EE5 ecx size_margin Vector3  # frame +0: size + size_spread on each axis
+local vcBeamParticleSystem_InUse 00138EEC eax bounds_min Vector3
+local vcBeamParticleSystem_InUse 00138F34 ebx bounds_max Vector3  # frame +0x74
+local vcBeamParticleSystem_InUse 00138F3B ecx size_margin Vector3
+local vcBeamParticleSystem_InUse 00138F42 eax bounds_max Vector3
+local vcBeamParticleSystemQueueDraw 0013913A ebx view_direction Vector3
+local vcBeamParticleSystemQueueDraw 0013913E ecx box_corner Vector3
+local vcBeamParticleSystemComputeBounds 001391F6,0013922D,00139231 esi vc_beam_particle_system vcBeamParticleSystem
+local vcBeamParticleSystemComputeBounds 001392BF ebx emitter_size Vector3
+local vcBeamParticleSystemComputeBounds 001392C3 eax emitter_min Vector3
+local vcBeamParticleSystemComputeBounds 001392F5 ebx emitter_size Vector3
+local vcBeamParticleSystemComputeBounds 001392F9 eax emitter_max Vector3
+local vcBeamParticleSystemEmitParticle 00139A9F eax particle vcBeamParticle
+local vcBeamParticleSystem_Load 00139B81 ebx vc_beam_particle_system vcBeamParticleSystem
+local vcBeamParticleSystem_Load 00139B96 ebp emitter_size Vector3
+# vcGeometryTrail.c
+local vcGeometryTrail_Create 0013BE88 eax trail vcGeometryTrail
+local vcGeometryTrail_Create 0013BE8D esi trail vcGeometryTrail
+local vcGeometryTrail_InUse 0013C085 ebx position Vector3  # +0x24, the trail's position
+local vcGeometryTrail_InUse 0013C110 eax drift Vector3
+local vcGeometryTrail_InUse 0013C154 ecx drift Vector3
+local vcGeometryTrailSetPointCount 0013C3B6 eax point vcTrailPoint
+local vcGeometryTrailSetPointCount 0013C3E9 eax point vcTrailPoint
+local vcGeometryTrailDraw 001465D1,00146623 esi trail vcGeometryTrail
+local vcGeometryTrailDraw 0014662A edi point vcTrailPoint
+local vcGeometryTrailDraw 00146679 ecx point vcTrailPoint
+local vcGeometryTrailDraw 00146680 eax to_camera Vector3  # frame +0x30: camera position - the newest point
+local vcGeometryTrailDraw 0014679D ebx point vcTrailPoint
+local vcGeometryTrailDraw 001467A7 eax camera_offset Vector3  # frame +0x24: point - camera position
+local vcGeometryTrailDraw 001467E2 edi point vcTrailPoint
+local vcGeometryTrailDraw 001467F7 ebx point vcTrailPoint
+local vcGeometryTrailDraw 00146801 eax camera_offset Vector3
+local vcGeometryTrailDraw 0014689B ebx side Vector3  # frame +0x44: across the ribbon in the camera's space, half the width long
+local vcGeometryTrailDraw 0014689F ecx side Vector3
+local vcGeometryTrailDraw 001468EF ebx side Vector3
+local vcGeometryTrailDraw 001468F3 eax side Vector3
+local vcGeometryTrailDraw 0014692F ebx cross_side Vector3  # frame +0x50: across the second, crossed ribbon
+local vcGeometryTrailDraw 00146933 ecx cross_side Vector3
+local vcGeometryTrailDraw 00146989 ebx cross_side Vector3
+local vcGeometryTrailDraw 0014698D eax cross_side Vector3
+local vcGeometryTrailDraw 00146A23 ebx view_point Vector3  # frame +0x08: the point in the camera's space
+local vcGeometryTrailDraw 00146A27 ecx side Vector3
+local vcGeometryTrailDraw 00146A2B eax vertex ColorUvVertex  # frame +0x10C: the first ribbon's vertices
+local vcGeometryTrailDraw 00146A5F ebx view_point Vector3
+local vcGeometryTrailDraw 00146A63 ecx cross_side Vector3
+local vcGeometryTrailDraw 00146A67 eax vertex ColorUvVertex  # frame +0x190C: the crossed ribbon's vertices
+local vcGeometryTrailDraw 00146A88,0014700C,0014709A,001471E7,00147296 esi vertex ColorUvVertex
+local vcGeometryTrailDraw 00146A8F,0014700F,0014709D,001471EA,00147299 edi vertex ColorUvVertex
+local vcGeometryTrailDraw 00146AEE ebx view_point Vector3
+local vcGeometryTrailDraw 00146AF2 ecx side Vector3
+local vcGeometryTrailDraw 00146AF6 eax vertex ColorUvVertex
+local vcGeometryTrailDraw 00146B2A ebx view_point Vector3
+local vcGeometryTrailDraw 00146B2E ecx cross_side Vector3
+local vcGeometryTrailDraw 00146B32 eax vertex ColorUvVertex
+local vcGeometryTrailDraw 00146CD7 edx point vcTrailPoint
+local vcGeometryTrailDraw 00146CDD ecx trail vcGeometryTrail
+local vcGeometryTrailDraw 00146D05 ebx point vcTrailPoint
+local vcGeometryTrailDraw 00146D0F eax camera_offset Vector3
+local vcGeometryTrailDraw 00146D30 eax next_view_point Vector3  # frame +0x18: the older point in the camera's space
+local vcGeometryTrailDraw 00146D37 ebx camera_rotation Matrix3x3
+local vcGeometryTrailDraw 00146D3E ecx camera_offset Vector3
+local vcGeometryTrailDraw 00146DE5 ebx next_side Vector3  # frame +0x60
+local vcGeometryTrailDraw 00146DEC ecx next_side Vector3
+local vcGeometryTrailDraw 00146E5B ebx next_side Vector3
+local vcGeometryTrailDraw 00146E62 eax next_side Vector3
+local vcGeometryTrailDraw 00146E94 ebx next_cross_side Vector3  # frame +0x6C
+local vcGeometryTrailDraw 00146E9B ecx next_cross_side Vector3
+local vcGeometryTrailDraw 00146F0A ebx next_cross_side Vector3
+local vcGeometryTrailDraw 00146F11 eax next_cross_side Vector3
+local vcGeometryTrailDraw 00147022 ebx view_point Vector3
+local vcGeometryTrailDraw 00147029 ecx side Vector3
+local vcGeometryTrailDraw 00147030 eax vertex ColorUvVertex
+local vcGeometryTrailDraw 00147051 ebx view_point Vector3
+local vcGeometryTrailDraw 00147058 ecx cross_side Vector3
+local vcGeometryTrailDraw 0014705F eax vertex ColorUvVertex
+local vcGeometryTrailDraw 001470AE ebx view_point Vector3
+local vcGeometryTrailDraw 001470B5 ecx side Vector3
+local vcGeometryTrailDraw 001470BC eax vertex ColorUvVertex
+local vcGeometryTrailDraw 001470DD ebx view_point Vector3
+local vcGeometryTrailDraw 001470E1 ecx cross_side Vector3
+local vcGeometryTrailDraw 001470E8 eax vertex ColorUvVertex
+local vcGeometryTrailDraw 0014720E ebx view_point Vector3
+local vcGeometryTrailDraw 00147215 ecx side Vector3
+local vcGeometryTrailDraw 00147219 eax vertex ColorUvVertex
+local vcGeometryTrailDraw 00147250 ebx view_point Vector3
+local vcGeometryTrailDraw 00147257 ecx cross_side Vector3
+local vcGeometryTrailDraw 0014725B eax vertex ColorUvVertex
+local vcGeometryTrailDraw 001472BD ebx view_point Vector3
+local vcGeometryTrailDraw 001472C4 ecx side Vector3
+local vcGeometryTrailDraw 001472C8 eax vertex ColorUvVertex
+local vcGeometryTrailDraw 001472FF ebx view_point Vector3
+local vcGeometryTrailDraw 00147306 ecx cross_side Vector3
+local vcGeometryTrailDraw 0014730A eax vertex ColorUvVertex
+# vcLineEffect.c
+local vcLineEffectDrawStreaks 00134139,0013417F,0013457F esi vc_line_effect vcLineEffect
+local vcLineEffectDrawStreaks 00134311 ecx point Vector3
+local vcLineEffectDrawStreaks 0013431C ebx point Vector3  # the effect's point (points + offset)
+local vcLineEffectDrawStreaks 0013431F ecx up Vector3  # frame +0x178: the view's column y times half_width
+local vcLineEffectDrawStreaks 00134322 eax vertex ColorUvVertex  # frame +0...+0xA8: the streak's eight vertices
+local vcLineEffectDrawStreaks 0013436D ebx point Vector3
+local vcLineEffectDrawStreaks 00134370 ecx up Vector3
+local vcLineEffectDrawStreaks 00134373 eax vertex ColorUvVertex
+local vcLineEffectDrawStreaks 001343B3 ebx tail_point Vector3  # frame +0x148: the point plus 6 times the streak
+local vcLineEffectDrawStreaks 001343B6 ecx up Vector3
+local vcLineEffectDrawStreaks 001343B9 eax vertex ColorUvVertex
+local vcLineEffectDrawStreaks 001343F9 ebx tail_point Vector3
+local vcLineEffectDrawStreaks 001343FC ecx up Vector3
+local vcLineEffectDrawStreaks 001343FF eax vertex ColorUvVertex
+local vcLineEffectDrawStreaks 00134447 ebx point Vector3
+local vcLineEffectDrawStreaks 0013444A ecx right Vector3  # frame +0x184: the view's column x times half_width
+local vcLineEffectDrawStreaks 0013444D eax vertex ColorUvVertex
+local vcLineEffectDrawStreaks 00134495 ebx point Vector3
+local vcLineEffectDrawStreaks 00134498 ecx right Vector3
+local vcLineEffectDrawStreaks 0013449B eax vertex ColorUvVertex
+local vcLineEffectDrawStreaks 001344DB ebx tail_point Vector3
+local vcLineEffectDrawStreaks 001344DE ecx right Vector3
+local vcLineEffectDrawStreaks 001344E1 eax vertex ColorUvVertex
+local vcLineEffectDrawStreaks 0013451B ebx tail_point Vector3
+local vcLineEffectDrawStreaks 0013451E ecx right Vector3
+local vcLineEffectDrawStreaks 00134521 eax vertex ColorUvVertex
+local vcLineEffectDrawStreaks 00134579 edx line_effect vcLineEffect
+local vcLineEffectDrawStreaks 001347C1,00134874 edi cube_direction Vector3  # RibbonTrailCubeDirections, 0xC a row
+local vcLineEffectDrawStreaks 001347D7 ebx direction Vector3  # frame +0x154: the cube direction's copy
+local vcLineEffectDrawStreaks 0013482B ebx direction Vector3
+local vcLineEffectDrawStreaks 0013482E ecx forward Vector3  # frame +0x134: the view's column z
+local vcLineEffectDrawQuads 001348CA,00134913,00134E07 esi line_effect vcLineEffect
+local vcLineEffectDrawQuads 0013494D ebx up Vector3  # frame +0x20: the view's column y, times half_width
+local vcLineEffectDrawQuads 00134951 eax up Vector3
+local vcLineEffectDrawQuads 0013498A ebx right Vector3  # frame +0x2C: the view's column x, times half_width
+local vcLineEffectDrawQuads 0013498E eax right Vector3
+local vcLineEffectDrawQuads 00134BCD ebx center Vector3  # frame +0x08: the point wrapped into the box around the camera
+local vcLineEffectDrawQuads 00134BD7 eax camera_offset Vector3  # frame +0x38: center - camera position
+local vcLineEffectDrawQuads 00134BF8 ebx camera_offset Vector3
+local vcLineEffectDrawQuads 00134BFF ecx camera_offset Vector3
+local vcLineEffectDrawQuads 00134C84 ebx center Vector3
+local vcLineEffectDrawQuads 00134C88 ecx up Vector3
+local vcLineEffectDrawQuads 00134C8F eax vertex ColorUvVertex  # frame +0xB4...: the quad's four vertices
+local vcLineEffectDrawQuads 00134CD5 ebx center Vector3
+local vcLineEffectDrawQuads 00134CDC ecx right Vector3
+local vcLineEffectDrawQuads 00134CE3 eax vertex ColorUvVertex
+local vcLineEffectDrawQuads 00134D29 ebx center Vector3
+local vcLineEffectDrawQuads 00134D30 ecx up Vector3
+local vcLineEffectDrawQuads 00134D37 eax vertex ColorUvVertex
+local vcLineEffectDrawQuads 00134D7D ebx center Vector3
+local vcLineEffectDrawQuads 00134D84 ecx right Vector3
+local vcLineEffectDrawQuads 00134D8B eax vertex ColorUvVertex
+local vcLineEffectDrawQuads 00134DE5 edx line_effect vcLineEffect
+local vcLineEffectDraw 00134E5C,00134E8E,00134E99 ecx line_effect vcLineEffect
+local vcLineEffect_Create 0013F1A4 eax line_effect vcLineEffect
+# vcSpline.c
+local SplineGetDirection 0012EFC1,0012EFF4,0012F000 eax spline_object vcSplineObject
+local SplineGetDirection 0012EFC6,0012EFFC,0012F005 ecx spline_object vcSplineObject
+local SplineGetDirection 0012F017,0012F04E,0012F052 esi spline vcSpline
+local SplineGetDirection 0012F086 edx nodes vcSplineNode
+local SplineGetDirection 0012F091 ecx node vcSplineNode
+local SplineGetDirection 0012F0A1,0012F0A5 eax next_node vcSplineNode
+local SplineGetDirection 0012F16E ebx next_node vcSplineNode
+local SplineGetDirection 0012F172 ecx node vcSplineNode
+local SplineGetDirection 0012F176 eax tangent Vector3
+local SplineGetDirection 0012F1AB eax out_direction Vector3
+local SplineGetDirection 0012F1AF ebx spline_object vcSplineObject
+local SplineGetDirection 0012F1B3 ecx tangent Vector3
+local SplineLoadNodes 0012F3B6,0012F3F8 esi node vcSplineNode
+local vcSpline_Create 0012F414 eax spline vcSpline
+local vcSpline_Copy 0012F450,0012F487,0012F48B ebx spline vcSpline
+local vcSpline_Load 0012F526 eax new_nodes vcSplineNode
+local SplineComputeBounds 0012F5EE,0012F625,0012F629 edi spline vcSpline
+local SplineComputeBounds 0012F62B esi bounds LevelBox
+# vcSplineObject.c
+local vcSplineObject_Create 0012E958 eax spline_object vcSplineObject
+local vcSplineObject_Create 0012E967 esi spline_object vcSplineObject
+local vcSplineObject_Copy 0012EA51,0012EA85,0012EA90 ebx spline_object vcSplineObject
+local vcSplineObjectQueueDraw 0012EAD6,0012EB0A,0012EB15 esi spline_object vcSplineObject
+local SplineObjectEvaluatePoint 0012ED92,0012EDC5,0012EDD1 eax spline_object vcSplineObject
+local SplineObjectEvaluatePoint 0012ED97,0012EDCD,0012EDD6 edi spline_object vcSplineObject
+local SplineObjectEvaluatePoint 0012EDE4,0012EE1B,0012EE1F esi spline vcSpline
+local SplineObjectEvaluatePoint 0012EE53 edx nodes vcSplineNode
+local SplineObjectEvaluatePoint 0012EE5E ecx node vcSplineNode
+local SplineObjectEvaluatePoint 0012EE6E,0012EE72 eax next_node vcSplineNode
+local SplineObjectEvaluatePoint 0012EF23 ebx node vcSplineNode
+local SplineObjectEvaluatePoint 0012EF27 ecx next_node vcSplineNode
+local SplineObjectEvaluatePoint 0012EF2B eax point Vector3
+local SplineObjectEvaluatePoint 0012EF70 eax out_position Vector3
+local vcSplineObject_Load 0012F21E ebp position Vector3
