@@ -710,23 +710,23 @@ void LevelReleaseMusicAndObjects(uint32_t edx)
 /* Pauses LevelMusic with MusicPause when LevelMusic is not null. */
 uint32_t LevelMusicPause(uint32_t edx)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = LevelMusic;
-	if (eax != 0u)
-		eax = MusicPause(edx, eax);
-	return eax;
+	result = LevelMusic;
+	if (result != 0u)
+		result = MusicPause(edx, result);
+	return result;
 }
 
 /* Resumes LevelMusic with MusicResume when LevelMusic is not null. */
 uint32_t LevelMusicResume(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = LevelMusic;
-	if (eax != 0u)
-		eax = MusicResume(eax);
-	return eax;
+	result = LevelMusic;
+	if (result != 0u)
+		result = MusicResume(result);
+	return result;
 }
 
 /* Calls MusicResume on the music object passed in eax when it is not null. */
@@ -741,15 +741,15 @@ uint32_t MusicResumeObject(uint32_t eax)
    value as a 0..1 menu setting (index * 0.071428575f), so it probably sets the level music volume. */
 uint32_t LevelMusicSetVolume(uint32_t volume)
 {
-	uint32_t eax = 0, volume_2 = 0;
+	uint32_t result = 0, volume_2 = 0;
 
-	eax = LevelMusic;
-	if (eax != 0u)
+	result = LevelMusic;
+	if (result != 0u)
 	{
 		volume_2 = volume;
-		eax = MusicSetBufferVolumes(eax, volume_2);
+		result = MusicSetBufferVolumes(result, volume_2);
 	}
-	return eax;
+	return result;
 }
 
 /* Resolves the object given by arg0 through the vcObjectCache (vcObjectCacheHandle, vcObjectCacheData,
@@ -1163,7 +1163,7 @@ void LevelSelectDestroy(uint32_t level_select_screen, uint32_t edx, uint32_t scr
 uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t backward, uint32_t opened)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t chapter = 0, chapter_2 = 0, chapter_3 = 0, eax = 0, ebx = 0, first_entry = 0, ignored = 0, last_entry = 0, level_index = 0, level_select_chapter_range_index = 0, level_select_screen = 0, open = 0;
+	uint32_t chapter = 0, chapter_2 = 0, chapter_3 = 0, ebx = 0, first_entry = 0, ignored = 0, last_entry = 0, level_index = 0, level_select_chapter_range_index = 0, level_select_screen = 0, open = 0, result = 0;
 	uint32_t screen_handle_2 = 0;
 
 	screen_handle_2 = screen_handle;
@@ -1222,9 +1222,9 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
 	if (chapter_2 == level_select_chapter_range_index)
 		return level_select_chapter_range_index;
 	level_index = ChapterLevelRange_first_level(LevelSelectChapterRanges(level_select_chapter_range_index));
-	eax = level_select_screen;
-	LevelSelectScreenShowLevel(screen_handle_2, level_index, &eax, &ignored);
-	return eax;
+	result = level_select_screen;
+	LevelSelectScreenShowLevel(screen_handle_2, level_index, &result, &ignored);
+	return result;
 }
 
 /* Stores first_level and last_level into the level-range globals 0x1B1A38 and 0x1B1A3C, clamps the game
@@ -1316,7 +1316,7 @@ typedef volatile struct
 uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t next_position)
 {
 	LevelClampObjectToBounds_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity_2 = 0, entity_position = 0, entity_position_2 = 0, frame = 0, radius = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity_2 = 0, entity_position = 0, entity_position_2 = 0, frame = 0, radius = 0, result = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0;
 	float stack = 0;
 	float y = 0, y_2 = 0, z = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
@@ -1355,51 +1355,51 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		local->at_C[5] = (float)x87_round((double)local->at_C[5] - f0);
 		f0 = FLOAT_AT(entity_position_2);
 		t4 = (double)local->at_C[0];
-		eax = (radius & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
+		result = (radius & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 		if (f0 < t4)
 		{
 			g_esp = g_esp + 0x24u;
-			return eax;
+			return result;
 		}
 		f0 = (double)Entity_position(entity_2)[1];
 		t5 = (double)local->at_C[1];
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
 		if (f0 < t5)
 		{
 			g_esp = g_esp + 0x24u;
-			return eax;
+			return result;
 		}
 		f0 = (double)Entity_position(entity_2)[2];
 		t6 = (double)local->at_C[2];
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
 		if (f0 < t6)
 		{
 			g_esp = g_esp + 0x24u;
-			return eax;
+			return result;
 		}
 		f0 = FLOAT_AT(entity_position_2);
 		t7 = (double)local->at_C[3];
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t7, 0u);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t7, 0u);
 		if (f0 > t7)
 		{
 			g_esp = g_esp + 0x24u;
-			return eax;
+			return result;
 		}
 		f0 = (double)Entity_position(entity_2)[1];
 		t8 = (double)local->at_C[4];
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t8, 0u);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t8, 0u);
 		if (f0 > t8)
 		{
 			g_esp = g_esp + 0x24u;
-			return eax;
+			return result;
 		}
 		f0 = (double)Entity_position(entity_2)[2];
 		t9 = (double)local->at_C[5];
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t9, 0u);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t9, 0u);
 		if (f0 > t9)
 		{
 			g_esp = g_esp + 0x24u;
-			return eax;
+			return result;
 		}
 		vector3 = next_position;
 		for (;;)
@@ -1459,12 +1459,12 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			VectorScaleAdd(vector3, entity_position_2, frame, 0x3D072B02u);
 		}
 		y_2 = local->at_0[1];
-		eax = local->at_8.u;
+		result = local->at_8.u;
 		Vector3_x(vector3_2) = local->at_0[0];
 		Vector3_y(vector3_2) = y_2;
-		Vector3_z_BITS(vector3_2) = eax;
+		Vector3_z_BITS(vector3_2) = result;
 		g_esp = g_esp + 0x24u;
-		return eax;
+		return result;
 	}
 	vector3_4 = next_position;
 	Vector3_x(vector3_4) = 0.0f;

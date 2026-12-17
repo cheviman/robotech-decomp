@@ -99,14 +99,14 @@ void vcMovieSetSoundSystem(uint32_t edx)
 uint32_t vcMovieIsPlaying(uint32_t movie)
 {
 	uint32_t carry = 0;
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = vcMovie_bink(movie);
-	if (eax == 0u)
+	result = vcMovie_bink(movie);
+	if (result == 0u)
 		return 0u;
-	carry = BINK_frame_num(eax) < BINK_frames(eax);
-	eax = 0u - (eax - eax - carry);
-	return eax;
+	carry = BINK_frame_num(result) < BINK_frames(result);
+	result = 0u - (result - result - carry);
+	return result;
 }
 
 /* Writes where a movie is: the data's folder, the platform's, vcMovie and the name. */

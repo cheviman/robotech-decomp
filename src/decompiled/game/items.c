@@ -187,13 +187,13 @@ uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 /* The TrainingBeacon type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t TrainingBeacon_Startup(void)
 {
-	uint32_t eax = 0, training_beacon_scene_object = 0;
+	uint32_t result = 0, training_beacon_scene_object = 0;
 
 	training_beacon_scene_object = vcObjectGetFirstReference(TrainingBeaconText_VA);
 	TrainingBeaconSceneObject = training_beacon_scene_object;
 	x86_call(vcSceneObjectChangeFlags_entry, 0x001059CCu, 3, training_beacon_scene_object, 0x1014u, 0u);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The TrainingBeacon type's last release (GameObjectTypeRelease): lets go of what its objects share. */
@@ -393,17 +393,17 @@ uint32_t PunyHumanPickup_Startup(void)
 /* The PunyHumanPickup type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t PunyHumanPickup_Shutdown(void)
 {
-	uint32_t eax = 0, handle = 0;
+	uint32_t handle = 0, result = 0;
 
 	vcObjectRelease(PunyHumanPickupModel);
 	handle = PunyHumanPickupMotions(0);
 	PunyHumanPickupModel = 0u;
 	vcObjectRelease(handle);
 	vcObjectRelease(PunyHumanPickupMotions(1));
-	eax = PunyHumanPickupMotions(2);
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	return eax;
+	result = PunyHumanPickupMotions(2);
+	g_eax = result;
+	result = vcObjectRelease(result);
+	return result;
 }
 
 /* resolves the handle, makes a text object with vcMultiSubObjectCreateByName, swaps the object's +0x54
@@ -508,12 +508,12 @@ uint32_t ZenCratesMunitionsPickup_Startup(void)
    share. */
 uint32_t ZenCratesMunitionsPickup_Shutdown(void)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t ignored = 0, result = 0;
 
 	vcObjectRelease(ZenCratesMunitionsPickupModel);
 	ZenCratesMunitionsPickupModel = 0u;
-	GameObjectTypeRelease(4u, 4u, &eax, &ignored);
-	return eax;
+	GameObjectTypeRelease(4u, 4u, &result, &ignored);
+	return result;
 }
 
 /* Calls ItemInitialize, sets the pickup's visible flag at edi+0xE and edi+0x10 from MEM32(esi+0x4C),
@@ -727,13 +727,13 @@ uint32_t ZenCratesPickup_Startup(void)
 /* The ZenCratesPickup type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t ZenCratesPickup_Shutdown(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = ZenCratesPickupModel;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
+	result = ZenCratesPickupModel;
+	g_eax = result;
+	result = vcObjectRelease(result);
 	ZenCratesPickupModel = 0u;
-	return eax;
+	return result;
 }
 
 /* Calls ItemInitialize, sets the pickup's visible flag at edi+0xE and edi+0x10 from MEM32(esi+0x4C),
@@ -1049,25 +1049,25 @@ uint32_t NoseconePickup_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 /* The NoseconePickup type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t NoseconePickup_Startup(void)
 {
-	uint32_t eax = 0, nosecone_pickup_scene_object = 0;
+	uint32_t nosecone_pickup_scene_object = 0, result = 0;
 
 	nosecone_pickup_scene_object = vcObjectGetFirstReference(NoseconePickupText_VA);
 	NoseconePickupSceneObject = nosecone_pickup_scene_object;
 	x86_call(vcSceneObjectChangeFlags_entry, 0x00106ABCu, 3, nosecone_pickup_scene_object, 0x1014u, 0u);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The NoseconePickup type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t NoseconePickup_Shutdown(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = NoseconePickupSceneObject;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
+	result = NoseconePickupSceneObject;
+	g_eax = result;
+	result = vcObjectRelease(result);
 	NoseconePickupSceneObject = 0u;
-	return eax;
+	return result;
 }
 
 /* Registers the NoseconePickup type (Item 1), its asset nosecone_pickup: fills its GameObjectType and
@@ -1218,25 +1218,25 @@ uint32_t SpyCapsule_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 /* The SpyCapsule type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t SpyCapsule_Startup(void)
 {
-	uint32_t eax = 0, spy_capsule_scene_object = 0;
+	uint32_t result = 0, spy_capsule_scene_object = 0;
 
 	spy_capsule_scene_object = vcObjectGetFirstReference(SpyCapsuleText_VA);
 	SpyCapsuleSceneObject = spy_capsule_scene_object;
 	x86_call(vcSceneObjectChangeFlags_entry, 0x00106DECu, 3, spy_capsule_scene_object, 0x1014u, 0u);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The SpyCapsule type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t SpyCapsule_Shutdown(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = SpyCapsuleSceneObject;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
+	result = SpyCapsuleSceneObject;
+	g_eax = result;
+	result = vcObjectRelease(result);
 	SpyCapsuleSceneObject = 0u;
-	return eax;
+	return result;
 }
 
 /* Registers the SpyCapsule type (Item 0), its asset spy_capsule: fills its GameObjectType and stores it

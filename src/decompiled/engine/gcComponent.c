@@ -26,12 +26,12 @@ uint32_t gcComponent_Create(uint32_t edx)
 /* Frees a gcComponent. gcAIData uses it too. */
 uint32_t gcComponent_Destroy(uint32_t edx, uint32_t component)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
 	g_edx = edx;
 	x86_call(crt_free, 0x000D6F9Au, 1, component);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The collect callback of gcComponent: collects the object its word holds (GameObjectCollect) and hands

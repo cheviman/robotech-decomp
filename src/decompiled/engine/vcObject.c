@@ -32,7 +32,7 @@ uint32_t vcObject_Create(uint32_t edx, uint32_t handle)
    lists of three (+0x1E8, +0x1F4) and frees it. */
 uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 {
-	uint32_t eax = 0, edx = 0, handle_ptr = 0, i = 0, vc_object = 0;
+	uint32_t eax = 0, edx = 0, handle_ptr = 0, i = 0, result = 0, vc_object = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
@@ -75,8 +75,8 @@ uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 	} while ((int32_t)i < 3);
 	g_edx = edx;
 	x86_call(crt_free, 0x0013A7D5u, 1, vc_object);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The vcObject class collect: collects its model and each child object, and hands back the changed bits
@@ -265,7 +265,7 @@ uint32_t vcObject_Reload(uint32_t handle, uint32_t file, uint32_t version, uint3
 uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32_t flags, uint32_t query)
 {
 	uint8_t flags_2 = 0;
-	uint32_t cached_record = 0, eax = 0, ecx = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, node_ptr = 0, probe_ray_3 = 0, query_3 = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t cached_record = 0, eax = 0, ecx = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, node_ptr = 0, probe_ray_3 = 0, query_3 = 0, result = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 
 	g_esp = g_esp - 0xC4u;
 	frame = g_esp;
@@ -335,7 +335,7 @@ uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32
 		ecx = MEM32(cached_record + 0x10u);
 		MEM32(frame + 0x60u) = edx;
 		edx = MEM32(eax + 0x2Cu);
-		eax = MEM32(cached_record + 0x58u);
+		result = MEM32(cached_record + 0x58u);
 		i = 0u;
 		MEM32(frame + 0x3Cu) = 0u;
 		MEM32(frame + 0x4Cu) = 0u;
@@ -345,9 +345,9 @@ uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32
 		if ((int32_t)ecx <= 0)
 		{
 			g_esp = g_esp + 0xC4u;
-			return eax;
+			return result;
 		}
-		node_ptr = eax + 0x28u;
+		node_ptr = result + 0x28u;
 		do
 		{
 			MatrixMultiply4x4(frame + 0x70u, node_ptr + 0x18u, frame + 0x30u);
@@ -376,20 +376,20 @@ uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32
 			MEM32(frame + 4u) = ecx;
 			probe_ray_3 = MEM32(frame + 0xB8u);
 			MEM32(frame + 8u) = edx;
-			eax = RayIntersectTransformedBox(node_ptr, frame + 0xCu, frame, handle_2, probe_ray_3, query_3);
-			if (eax != 0u && (MEM8(frame + 0xBCu) & 1u) != 0u)
+			result = RayIntersectTransformedBox(node_ptr, frame + 0xCu, frame, handle_2, probe_ray_3, query_3);
+			if (result != 0u && (MEM8(frame + 0xBCu) & 1u) != 0u)
 				break;
-			eax = MEM32(cached_record + 0x10u);
+			result = MEM32(cached_record + 0x10u);
 			i++;
 			node_ptr += 0x80u;
-		} while ((int32_t)i < (int32_t)eax);
+		} while ((int32_t)i < (int32_t)result);
 		g_esp = g_esp + 0xC4u;
-		return eax;
+		return result;
 	}
 	flags_2 = (uint8_t)MEM32(frame + 0xBCu);
-	eax = RayIntersectTriangleListNearest(ecx, MEM32(cached_record + 0x5Cu), eax, eax + 0x24u, handle_2, MEM32(frame + 0xB8u), flags_2, MEM32(frame + 0xC0u));
+	result = RayIntersectTriangleListNearest(ecx, MEM32(cached_record + 0x5Cu), eax, eax + 0x24u, handle_2, MEM32(frame + 0xB8u), flags_2, MEM32(frame + 0xC0u));
 	g_esp = g_esp + 0xC4u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -412,7 +412,7 @@ typedef volatile struct
 uint32_t CollisionSweepObjectHierarchy(uint32_t handle, uint32_t sweep_trace)
 {
 	CollisionSweepObjectHierarchy_Locals *local = NULL;
-	uint32_t cached_record = 0, eax = 0, ecx = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, node_ptr = 0, sweep_trace_2 = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t cached_record = 0, eax = 0, ecx = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, node_ptr = 0, result = 0, sweep_trace_2 = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t sweep_trace_3 = 0;
 
 	g_esp = g_esp - 0xB0u;
@@ -472,17 +472,17 @@ uint32_t CollisionSweepObjectHierarchy(uint32_t handle, uint32_t sweep_trace)
 		local->at_30[12] = MEM32(eax + 0x24u);
 		edx = MEM32(eax + 0x28u);
 		local->at_30[14] = MEM32(eax + 0x2Cu);
-		eax = MEM32(cached_record + 0x10u);
+		result = MEM32(cached_record + 0x10u);
 		i = 0u;
 		local->at_30[3] = 0u;
 		local->at_30[7] = 0u;
 		local->at_30[11] = 0u;
 		local->at_30[13] = edx;
 		local->at_30[15] = 0x3F800000u;
-		if ((int32_t)eax <= 0)
+		if ((int32_t)result <= 0)
 		{
 			g_esp = g_esp + 0xB0u;
-			return eax;
+			return result;
 		}
 		node_ptr = ecx + 0x28u;
 		do
@@ -512,17 +512,17 @@ uint32_t CollisionSweepObjectHierarchy(uint32_t handle, uint32_t sweep_trace)
 			local->at_0[0] = ecx;
 			local->at_0[1] = edx;
 			SphereSweepAgainstBox(node_ptr, frame + 0xCu, frame, handle_2, eax, eax);
-			eax = MEM32(cached_record + 0x10u);
+			result = MEM32(cached_record + 0x10u);
 			i++;
 			node_ptr += 0x80u;
-		} while ((int32_t)i < (int32_t)eax);
+		} while ((int32_t)i < (int32_t)result);
 		g_esp = g_esp + 0xB0u;
-		return eax;
+		return result;
 	}
 	sweep_trace_2 = sweep_trace;
-	eax = SphereSweepAgainstTriangles(ecx, MEM32(cached_record + 0x5Cu), eax, eax + 0x24u, handle_2, sweep_trace_2, sweep_trace_2);
+	result = SphereSweepAgainstTriangles(ecx, MEM32(cached_record + 0x5Cu), eax, eax + 0x24u, handle_2, sweep_trace_2, sweep_trace_2);
 	g_esp = g_esp + 0xB0u;
-	return eax;
+	return result;
 }
 
 /* Resolves the handles arg0 and arg3 through vcClassByType, and when the arg3 object has byte 0x2C bit 1
@@ -530,7 +530,7 @@ uint32_t CollisionSweepObjectHierarchy(uint32_t handle, uint32_t sweep_trace)
    at 0x1E8 for arg3 and, if absent, addrefs it with vcObjectAddRef and stores it there. */
 uint32_t ObjectAddRefSlot(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, ecx = 0, handle_2 = 0, i = 0, object_handle_2 = 0, vc_class = 0, vc_class_2 = 0, vc_object = 0;
+	uint32_t ecx = 0, handle_2 = 0, i = 0, object_handle_2 = 0, result = 0, vc_class = 0, vc_class_2 = 0, vc_object = 0;
 
 	handle_2 = handle;
 	ecx = vcObjectCacheHandle;
@@ -538,7 +538,7 @@ uint32_t ObjectAddRefSlot(uint32_t handle, uint32_t object_handle)
 	{
 		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
-			eax = vcObjectCacheData;
+			result = vcObjectCacheData;
 			vc_object = 0u;
 		}
 		else
@@ -546,45 +546,45 @@ uint32_t ObjectAddRefSlot(uint32_t handle, uint32_t object_handle)
 			ecx = handle_2;
 			vc_class_2 = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = ecx;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class_2));
-			vcObjectCacheData = eax;
-			vc_object = eax;
+			result = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class_2));
+			vcObjectCacheData = result;
+			vc_object = result;
 		}
 	}
 	else
 	{
-		eax = vcObjectCacheData;
-		vc_object = eax;
+		result = vcObjectCacheData;
+		vc_object = result;
 	}
 	object_handle_2 = object_handle;
 	if (object_handle_2 != ecx)
 	{
 		if (object_handle_2 == 0u || (object_handle_2 & ~0xFFFFFFu) != 0u)
-			return eax;
+			return result;
 		vc_class = vcClassByType(object_handle_2 >> 16);
 		vcObjectCacheHandle = object_handle_2;
-		eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-		vcObjectCacheData = eax;
+		result = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+		vcObjectCacheData = result;
 	}
-	if (eax == 0u || (MEM8(eax + 0x2Cu) & 1u) == 0u || (MEM8(vc_object + 0x90u) & 2u) != 0u)
-		return eax;
+	if (result == 0u || (MEM8(result + 0x2Cu) & 1u) == 0u || (MEM8(vc_object + 0x90u) & 2u) != 0u)
+		return result;
 	i = 0u;
 	ecx = vc_object + 0x1E8u;
 	for (;;)
 	{
-		eax = MEM32(ecx);
-		if (eax == object_handle_2)
-			return eax;
-		if (eax == 0u)
+		result = MEM32(ecx);
+		if (result == object_handle_2)
+			return result;
+		if (result == 0u)
 			break;
 		i++;
 		ecx += 4u;
 		if ((int32_t)i >= 3)
-			return eax;
+			return result;
 	}
-	eax = vcObjectAddRef(object_handle_2);
-	MEM32(vc_object + i * 4u + 0x1E8u) = eax;
-	return eax;
+	result = vcObjectAddRef(object_handle_2);
+	MEM32(vc_object + i * 4u + 0x1E8u) = result;
+	return result;
 }
 
 /* Resolves a vcObjectCacheHandle to the object it names, reusing vcObjectCacheData when the handle
@@ -1191,7 +1191,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	vcObjectQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint8_t flags = 0;
-	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, model_record = 0, record = 0, sort_handle = 0, sphere_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t camera_2 = 0, draw_record = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, model_record = 0, record = 0, result = 0, sort_handle = 0, sphere_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t list_index = 0, camera_5 = 0, sphere_3 = 0, skip_cull_2 = 0, camera_4 = 0, handle_3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -1237,15 +1237,15 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	}
 	else
 		model_record = vcObjectCacheData;
-	eax = camera_2 + 0x290u;
-	local->at_0[1].u = eax;
+	result = camera_2 + 0x290u;
+	local->at_0[1].u = result;
 	ebx = local->at_0[1].u;
 	sphere_2 = sphere;
 	t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(sphere_2 + 8u));
 	local->at_0[0].f = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(sphere_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(sphere_2))));
 	edx = MEM32(model_record + 8u);
 	i_2 = 0u;
-	local->at_0[0].f = (float)x87_round(x87_round(x87_float(local->at_0[0].u) - FLOAT_AT(eax + 0xCu)) * (double)Camera_field_of_view(camera_2));
+	local->at_0[0].f = (float)x87_round(x87_round(x87_float(local->at_0[0].u) - FLOAT_AT(result + 0xCu)) * (double)Camera_field_of_view(camera_2));
 	if ((int32_t)edx > 0)
 	{
 		edi = model_record + 0x18u;
@@ -1253,17 +1253,17 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 		{
 			f0 = FLOAT_AT(edi);
 			t2 = 0.0f;
-			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
+			result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 			if (f0 < t2)
 				break;
 			f0 = FLOAT_AT(edi);
 			t3 = x87_float(local->at_0[0].u);
-			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
+			result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
 			if (f0 > t3)
 				break;
-			eax = MEM32(record + 0x1E4u);
+			result = MEM32(record + 0x1E4u);
 			edi += 4u;
-			local->at_C[0] = local->at_C[0] + eax;
+			local->at_C[0] = local->at_C[0] + result;
 			i_2++;
 		} while ((int32_t)i_2 < (int32_t)edx);
 		camera_2 = camera_4;
@@ -1271,18 +1271,18 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	if ((int32_t)MEM32(model_record + 0xCu) <= (int32_t)local->at_C[0])
 	{
 		g_esp = g_esp + 0x90u;
-		return eax;
+		return result;
 	}
 	PlaneSetTransformInverse(frame + 0x30u, camera_2 + 0x90u, record, record + 0x24u);
 	if (skip_cull_2 == 0u)
 	{
-		BoxClassifyAgainstPlanes(frame + 0x30u, record + 0x60u, &eax, &ignored_2);
-		if (eax == 0u)
+		BoxClassifyAgainstPlanes(frame + 0x30u, record + 0x60u, &result, &ignored_2);
+		if (result == 0u)
 		{
 			g_esp = g_esp + 0x90u;
-			return eax;
+			return result;
 		}
-		zero = eax - 2u == 0u;
+		zero = result - 2u == 0u;
 		local->at_C[2] = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	local->at_0[0].u = frame + 0x30u;
@@ -1298,17 +1298,17 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	{
 		ecx = MEM32(record + 0x218u);
 		edx = vcGameTime;
-		eax = MEM32(record + 0x214u) + ecx;
+		result = MEM32(record + 0x214u) + ecx;
 		local->at_C[1] = 1u;
-		if (eax <= edx)
+		if (result <= edx)
 		{
 			g_esp = g_esp + 0x90u;
-			return eax;
+			return result;
 		}
-		eax -= edx;
-		local->at_0[2].u = eax;
+		result -= edx;
+		local->at_0[2].u = result;
 		f0 = (double)(int32_t)local->at_0[2].u;
-		if ((int32_t)eax < 0)
+		if ((int32_t)result < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_0[2].u = ecx;
 		f1 = (double)(int32_t)local->at_0[2].u;
@@ -1316,14 +1316,14 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 			f1 = x87_round(f1 + 4.2949673e+09f);
 		local->at_0[1].f = (float)x87_round(f0 / f1);
 	}
-	eax = MEM32(record + 0x1E4u);
+	result = MEM32(record + 0x1E4u);
 	i = 0u;
-	if ((int32_t)eax <= 0)
+	if ((int32_t)result <= 0)
 	{
 		if ((MEM8(record + 0x90u) & 2u) == 0u)
-			eax = EffectSpawnInstancesFromBoxFiltered(record, record + 0x60u, sphere_3);
+			result = EffectSpawnInstancesFromBoxFiltered(record, record + 0x60u, sphere_3);
 		g_esp = g_esp + 0x90u;
-		return eax;
+		return result;
 	}
 	ecx = local->at_C[1] & 1u;
 	local->at_0[2].u = ecx;
@@ -1339,10 +1339,10 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 		{
 			if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 			{
-				eax = MEM32(record + 0x1E4u);
+				result = MEM32(record + 0x1E4u);
 				ebx += 0x24u;
 				i++;
-				if ((int32_t)eax <= (int32_t)i)
+				if ((int32_t)result <= (int32_t)i)
 					break;
 				continue;
 			}
@@ -1356,10 +1356,10 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 			edi = vcObjectCacheData;
 		if (edi == 0u)
 		{
-			eax = MEM32(record + 0x1E4u);
+			result = MEM32(record + 0x1E4u);
 			ebx += 0x24u;
 			i++;
-			if ((int32_t)eax <= (int32_t)i)
+			if ((int32_t)result <= (int32_t)i)
 				break;
 			continue;
 		}
@@ -1395,16 +1395,16 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 		DrawRecord_sort_handle(draw_record) = sort_handle;
 		Matrix4x4FromRotationAndTranslation(draw_record, record, record + 0x24u);
 		ecx = local->at_0[2].u;
-		eax = MEM32(record + 0x1E4u);
+		result = MEM32(record + 0x1E4u);
 		ebx += 0x24u;
 		i++;
-		if ((int32_t)eax <= (int32_t)i)
+		if ((int32_t)result <= (int32_t)i)
 			break;
 	}
 	if ((MEM8(record + 0x90u) & 2u) == 0u)
-		eax = EffectSpawnInstancesFromBoxFiltered(record, record + 0x60u, sphere_3);
+		result = EffectSpawnInstancesFromBoxFiltered(record, record + 0x60u, sphere_3);
 	g_esp = g_esp + 0x90u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct

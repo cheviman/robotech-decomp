@@ -15,42 +15,42 @@
 uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text, uint32_t font, uint32_t size, uint32_t spacing, uint32_t proportional)
 {
 	uint8_t character = 0, character_byte = 0;
-	uint32_t chunk_end = 0, drawn = 0, eax = 0, ebp = 0, glyph = 0, glyph_vertices = 0, ignored = 0, index = 0, length = 0, push_cursor = 0, text_next = 0, vertex = 0, vertex_colour = 0, vertex_words = 0;
+	uint32_t chunk_end = 0, drawn = 0, ebp = 0, glyph = 0, glyph_vertices = 0, ignored = 0, index = 0, length = 0, push_cursor = 0, result = 0, text_next = 0, vertex = 0, vertex_colour = 0, vertex_words = 0;
 	uint32_t stack_8 = 0, chunk_end_2 = 0, stack_14 = 0, stack_18 = 0, y_2 = 0, stack_200000 = 0;
 	float stack = 0, stack_C = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0;
 
 	stack_200000 = x;
 	y_2 = y;
-	eax = text;
-	if (eax == 0u)
-		return eax;
-	text_next = eax + 1u;
+	result = text;
+	if (result == 0u)
+		return result;
+	text_next = result + 1u;
 	do
 	{
-		character = MEM8(eax);
-		eax++;
+		character = MEM8(result);
+		result++;
 	} while (character != 0u);
-	length = eax - text_next;
-	eax = font;
+	length = result - text_next;
+	result = font;
 	stack_8 = length;
-	if (eax != vcObjectCacheHandle)
+	if (result != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-			return eax;
-		vcObjectCacheHandle = eax;
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
-		vcObjectCacheData = eax;
+		if (result == 0u || (result & ~0xFFFFFFu) != 0u)
+			return result;
+		vcObjectCacheHandle = result;
+		result = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(result >> 16)));
+		vcObjectCacheData = result;
 	}
 	else
-		eax = vcObjectCacheData;
-	if (eax == 0u)
-		return eax;
-	TextureStageBind(text_next, eax, 0u);
-	VertexShaderSetCurrent(0x144u, &eax, &ignored);
+		result = vcObjectCacheData;
+	if (result == 0u)
+		return result;
+	TextureStageBind(text_next, result, 0u);
+	VertexShaderSetCurrent(0x144u, &result, &ignored);
 	drawn = 0u;
 	if ((int32_t)length <= 0)
-		return eax;
+		return result;
 	vertex_colour = color;
 	ebp = 0x3F800000u;
 	for (;;)
@@ -185,13 +185,13 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 		MEM32(glyph_vertices + 4u) = 0u;
 		x86_call(D3DDevice_EndPush, 0x0013E390u, 1, glyph_vertices + 8u);
 		drawn = chunk_end_2;
-		eax = stack_8 - stack_14;
-		stack_8 = eax;
-		if ((int32_t)eax <= 0)
+		result = stack_8 - stack_14;
+		stack_8 = result;
+		if ((int32_t)result <= 0)
 			break;
-		length = eax;
+		length = result;
 	}
-	return eax;
+	return result;
 }
 
 void vcFontDrawString_entry(void)

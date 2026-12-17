@@ -470,35 +470,35 @@ typedef volatile struct
 uint32_t ObjectUpdateHitMatrices(uint32_t object)
 {
 	ObjectUpdateHitMatrices_Locals *local = NULL;
-	uint32_t eax = 0, frame = 0, hit_matrix = 0, hit_node = 0, i = 0, node_bone = 0;
+	uint32_t frame = 0, hit_matrix = 0, hit_node = 0, i = 0, node_bone = 0, result = 0;
 	float position = 0, position_2 = 0, position_3 = 0, rotation = 0, rotation_2 = 0, rotation_3 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (ObjectUpdateHitMatrices_Locals *)XBOX_PTR(frame);
-	eax = vcMultiSubObject_main_object(object);
+	result = vcMultiSubObject_main_object(object);
 	i = 0u;
-	if (eax != vcObjectCacheHandle)
+	if (result != vcObjectCacheHandle)
 	{
-		if (eax == i || (eax & ~0xFFFFFFu) != 0u)
+		if (result == i || (result & ~0xFFFFFFu) != 0u)
 			local->at_0 = i;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
-			vcObjectCacheData = eax;
-			local->at_0 = eax;
+			vcObjectCacheHandle = result;
+			result = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(result >> 16)));
+			vcObjectCacheData = result;
+			local->at_0 = result;
 		}
 	}
 	else
 	{
-		eax = vcObjectCacheData;
-		local->at_0 = eax;
+		result = vcObjectCacheData;
+		local->at_0 = result;
 	}
 	if ((MEM8(vcMultiSubObject_object_flags_VA(object)) & 4u) == 0u)
 	{
 		g_esp = g_esp + 0x84u;
-		return eax;
+		return result;
 	}
 	rotation = vcSceneObject_rotation(object)[3];
 	rotation_2 = vcSceneObject_rotation(object)[6];
@@ -531,10 +531,10 @@ uint32_t ObjectUpdateHitMatrices(uint32_t object)
 	local->at_40 = 0x3F800000u;
 	if ((int32_t)MEM32(hit_node + 0xCu) <= (int32_t)i)
 	{
-		eax = vcMultiSubObject_object_flags(object) & ~4u;
-		vcMultiSubObject_object_flags(object) = eax;
+		result = vcMultiSubObject_object_flags(object) & ~4u;
+		vcMultiSubObject_object_flags(object) = result;
 		g_esp = g_esp + 0x84u;
-		return eax;
+		return result;
 	}
 	hit_node += 0x1858u;
 	do
@@ -551,10 +551,10 @@ uint32_t ObjectUpdateHitMatrices(uint32_t object)
 		hit_node += 0x80u;
 		hit_matrix += 0x40u;
 	} while ((int32_t)i < (int32_t)MEM32(local->at_0 + 0xCu));
-	eax = vcMultiSubObject_object_flags(object) & ~4u;
-	vcMultiSubObject_object_flags(object) = eax;
+	result = vcMultiSubObject_object_flags(object) & ~4u;
+	vcMultiSubObject_object_flags(object) = result;
 	g_esp = g_esp + 0x84u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -569,7 +569,7 @@ typedef volatile struct
 uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uint32_t hit)
 {
 	vcMultiSubObjectRayHit_Locals *local = NULL;
-	uint32_t cached_handle = 0, eax = 0, frame = 0, hit_node = 0, main_object = 0, matrix_offset = 0, object_data = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0;
+	uint32_t cached_handle = 0, frame = 0, hit_node = 0, main_object = 0, matrix_offset = 0, object_data = 0, result = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0;
 	uint32_t stack = 0, hit_2 = 0, saved_arg2 = 0, ray_3 = 0, handle_2 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -617,12 +617,12 @@ uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uin
 			object_data = vc_multi_sub;
 		}
 	}
-	eax = ObjectUpdateHitMatrices(vc_multi_sub_object);
+	result = ObjectUpdateHitMatrices(vc_multi_sub_object);
 	stack = matrix_offset;
 	if ((int32_t)MEM32(object_data + 0xCu) <= (int32_t)matrix_offset)
 	{
 		g_esp = g_esp + 0x30u;
-		return eax;
+		return result;
 	}
 	hit_node = object_data + 0x1840u;
 	do
@@ -639,16 +639,16 @@ uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uin
 		local->at_0[0] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x30u);
 		local->at_0[1] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x34u);
 		local->at_0[2] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object) + 0x38u);
-		eax = RayIntersectTransformedBox(hit_node, frame + 0xCu, frame, handle_2, ray_3, hit_2);
-		if (eax != 0u && (saved_arg2 & 1u) != 0u)
+		result = RayIntersectTransformedBox(hit_node, frame + 0xCu, frame, handle_2, ray_3, hit_2);
+		if (result != 0u && (saved_arg2 & 1u) != 0u)
 			break;
-		eax = stack + 1u;
+		result = stack + 1u;
 		matrix_offset += 0x40u;
 		hit_node += 0x80u;
-		stack = eax;
-	} while ((int32_t)eax < (int32_t)MEM32(object_data + 0xCu));
+		stack = result;
+	} while ((int32_t)result < (int32_t)MEM32(object_data + 0xCu));
 	g_esp = g_esp + 0x30u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -665,7 +665,7 @@ typedef volatile struct
 uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 {
 	vcMultiSubObjectSweepHit_Locals *local = NULL;
-	uint32_t cached_handle = 0, eax = 0, frame = 0, hit_node = 0, hit_result = 0, main_object = 0, matrix_offset = 0, scene_sweep = 0, scene_sweep_4 = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0;
+	uint32_t cached_handle = 0, frame = 0, hit_node = 0, hit_result = 0, main_object = 0, matrix_offset = 0, result = 0, scene_sweep = 0, scene_sweep_4 = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0;
 	uint32_t stack = 0, stack_48 = 0, trace_2 = 0, handle_2 = 0;
 	float position = 0, position_3 = 0;
 	double hit_radius = 0, t1 = 0;
@@ -715,10 +715,10 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 	}
 	else
 		stack_48 = vc_multi_sub_object;
-	eax = ObjectUpdateHitMatrices(vc_multi_sub_object_2);
+	result = ObjectUpdateHitMatrices(vc_multi_sub_object_2);
 	hit_radius = (double)vcMultiSubObject_hit_radius(vc_multi_sub_object_2);
 	t1 = 0.0f;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(hit_radius, t1, 0u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(hit_radius, t1, 0u);
 	if (!(hit_radius > t1))
 	{
 		hit_node = stack_48;
@@ -726,7 +726,7 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 		if ((int32_t)MEM32(hit_node + 0xCu) <= (int32_t)matrix_offset)
 		{
 			g_esp = g_esp + 0x40u;
-			return eax;
+			return result;
 		}
 		scene_sweep_4 = trace_2;
 		hit_node += 0x1840u;
@@ -745,13 +745,13 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 			local->at_0[1] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x34u);
 			local->at_0[2] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x38u);
 			SphereSweepAgainstBox(hit_node, frame + 0x1Cu, frame, handle_2, scene_sweep_4, scene_sweep_4);
-			eax = stack + 1u;
+			result = stack + 1u;
 			matrix_offset += 0x40u;
 			hit_node += 0x80u;
-			stack = eax;
-		} while ((int32_t)eax < (int32_t)MEM32(stack_48 + 0xCu));
+			stack = result;
+		} while ((int32_t)result < (int32_t)MEM32(stack_48 + 0xCu));
 		g_esp = g_esp + 0x40u;
-		return eax;
+		return result;
 	}
 	position = vcSceneObject_position(vc_multi_sub_object_2)[0];
 	position_3 = vcSceneObject_position(vc_multi_sub_object_2)[1];
@@ -1037,7 +1037,7 @@ typedef volatile struct
 uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 {
 	MultiSubObjectUpdateBounds_Locals *local = NULL;
-	uint32_t bounds_min = 0, cached_handle = 0, eax = 0, frame = 0, group = 0, hit_bounds_min = 0, i = 0, i_2 = 0, ignored = 0, main_object = 0, matrix_offset = 0, matrix_offset_2 = 0, mesh_data = 0, vc_class = 0, vc_mesh = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_handle = 0;
+	uint32_t bounds_min = 0, cached_handle = 0, frame = 0, group = 0, hit_bounds_min = 0, i = 0, i_2 = 0, ignored = 0, main_object = 0, matrix_offset = 0, matrix_offset_2 = 0, mesh_data = 0, result = 0, vc_class = 0, vc_mesh = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0;
 	double f1 = 0, hit_radius = 0;
 
@@ -1090,12 +1090,12 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 	MEM32(bounds_min + 0xCu) = 0xFF7FFFFFu;
 	MEM32(bounds_min + 0x10u) = 0xFF7FFFFFu;
 	MEM32(bounds_min + 0x14u) = 0xFF7FFFFFu;
-	eax = vcMultiSubObject_bone_matrices(vc_multi_sub_object_2);
+	result = vcMultiSubObject_bone_matrices(vc_multi_sub_object_2);
 	group = vcMultiSubObject_groups(vc_multi_sub_object_2);
-	if (eax == 0u)
+	if (result == 0u)
 	{
 		g_esp = g_esp + 0x48u;
-		return eax;
+		return result;
 	}
 	i_2 = 0u;
 	if (vcMultiSubObject_group_count(vc_multi_sub_object_2) > 0)
@@ -1144,9 +1144,9 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 			i_2++;
 		} while ((int32_t)i_2 < vcMultiSubObject_group_count(vc_multi_sub_object_2));
 	}
-	eax = MEM32(stack);
+	result = MEM32(stack);
 	i = 0u;
-	if ((int32_t)eax > 0)
+	if ((int32_t)result > 0)
 	{
 		matrix_offset_2 = 0u;
 		do
@@ -1175,10 +1175,10 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 				MEM32(bounds_min + 0x10u) = local->at_0[1].u;
 			if (x87_float(local->at_0[2].u) > FLOAT_AT(bounds_min + 0x14u))
 				MEM32(bounds_min + 0x14u) = local->at_0[2].u;
-			eax = stack;
+			result = stack;
 			matrix_offset_2 += 0x40u;
 			i++;
-		} while ((int32_t)i < (int32_t)MEM32(eax));
+		} while ((int32_t)i < (int32_t)MEM32(result));
 	}
 	if (!((double)vcMultiSubObject_hit_radius(vc_multi_sub_object_2) > 0.0f))
 	{
@@ -1187,11 +1187,11 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 		vcSceneObject_hit_bounds_min(vc_multi_sub_object_2)[2] = MEMF(bounds_min + 8u);
 		vcSceneObject_hit_bounds_max(vc_multi_sub_object_2)[0] = MEMF(bounds_min + 0xCu);
 		vcSceneObject_hit_bounds_max(vc_multi_sub_object_2)[1] = MEMF(bounds_min + 0x10u);
-		eax = MEM32(bounds_min + 0x14u);
-		vcSceneObject_hit_bounds_max_BITS(vc_multi_sub_object_2)[2] = eax;
-		SceneObjectInsertBoundsAndHitBounds(vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u, &eax, &ignored);
+		result = MEM32(bounds_min + 0x14u);
+		vcSceneObject_hit_bounds_max_BITS(vc_multi_sub_object_2)[2] = result;
+		SceneObjectInsertBoundsAndHitBounds(vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u, &result, &ignored);
 		g_esp = g_esp + 0x48u;
-		return eax;
+		return result;
 	}
 	hit_radius = (double)vcMultiSubObject_hit_radius(vc_multi_sub_object_2);
 	hit_bounds_min = vc_multi_sub_object_2 + 0x78u;
@@ -1204,22 +1204,22 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 		MEMF(hit_bounds_min + 0xCu) = (float)hit_radius;
 		MEMF(hit_bounds_min + 0x10u) = (float)hit_radius;
 		MEMF(hit_bounds_min + 0x14u) = (float)hit_radius;
-		eax = BoundingBoxUnion(eax, bounds_min, hit_bounds_min);
-		SceneObjectInsertBoundsAndHitBounds(vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u, &eax, &ignored);
+		result = BoundingBoxUnion(result, bounds_min, hit_bounds_min);
+		SceneObjectInsertBoundsAndHitBounds(vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u, &result, &ignored);
 		g_esp = g_esp + 0x48u;
-		return eax;
+		return result;
 	}
 	MEM32(hit_bounds_min) = 0x7F7FFFFFu;
 	MEM32(hit_bounds_min + 4u) = 0x7F7FFFFFu;
 	MEM32(hit_bounds_min + 8u) = 0x7F7FFFFFu;
-	eax = 0xFF7FFFFFu;
+	result = 0xFF7FFFFFu;
 	MEM32(hit_bounds_min + 0xCu) = 0xFF7FFFFFu;
 	MEM32(hit_bounds_min + 0x10u) = 0xFF7FFFFFu;
 	MEM32(hit_bounds_min + 0x14u) = 0xFF7FFFFFu;
-	eax = BoundingBoxUnion(eax, bounds_min, hit_bounds_min);
-	SceneObjectInsertBoundsAndHitBounds(vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u, &eax, &ignored);
+	result = BoundingBoxUnion(result, bounds_min, hit_bounds_min);
+	SceneObjectInsertBoundsAndHitBounds(vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u, &result, &ignored);
 	g_esp = g_esp + 0x48u;
-	return eax;
+	return result;
 }
 
 /* Resolves the object through vcObjectCacheHandle, copies arg1 entries of 0x3Cu bytes from arg2 into the
@@ -1300,7 +1300,7 @@ typedef volatile struct
 uint32_t ObjectSetNodeEnabled(uint32_t handle, uint32_t part, uint32_t enabled)
 {
 	ObjectSetNodeEnabled_Locals *local = NULL;
-	uint32_t aim_node = 0, bone_matrices = 0, eax = 0, frame = 0, matrix_element = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0;
+	uint32_t aim_node = 0, bone_matrices = 0, frame = 0, matrix_element = 0, result = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
@@ -1320,46 +1320,46 @@ uint32_t ObjectSetNodeEnabled(uint32_t handle, uint32_t part, uint32_t enabled)
 	}
 	else
 		vc_multi_sub_object_2 = vcObjectCacheData;
-	eax = enabled;
+	result = enabled;
 	aim_node = (part + 0xBu) * 0x3Cu + vc_multi_sub_object_2;
-	if (eax == 0u)
+	if (result == 0u)
 	{
-		eax = MEM32(aim_node + 4u);
-		if ((eax & 1u) != 0u)
+		result = MEM32(aim_node + 4u);
+		if ((result & 1u) != 0u)
 		{
-			eax = (eax & ~1u) | 8u;
-			MEM32(aim_node + 4u) = eax;
+			result = (result & ~1u) | 8u;
+			MEM32(aim_node + 4u) = result;
 			MEM32(aim_node + 0x38u) = vcGameTime;
 		}
 		g_esp = g_esp + 0x24u;
-		return eax;
+		return result;
 	}
 	if ((MEM8(aim_node + 4u) & 1u) != 0u)
 	{
 		g_esp = g_esp + 0x24u;
-		return eax;
+		return result;
 	}
-	eax = MEM32(aim_node);
-	if ((int32_t)eax >= 0)
+	result = MEM32(aim_node);
+	if ((int32_t)result >= 0)
 	{
 		bone_matrices = vcMultiSubObject_bone_matrices(vc_multi_sub_object_2);
-		eax = eax << 6;
-		matrix_element = MEM32(eax + bone_matrices);
-		eax += bone_matrices;
+		result = result << 6;
+		matrix_element = MEM32(result + bone_matrices);
+		result += bone_matrices;
 		local->at_0[0] = matrix_element;
-		local->at_0[1] = MEM32(eax + 0x10u);
-		local->at_0[2] = MEM32(eax + 0x20u);
-		local->at_0[3] = MEM32(eax + 4u);
-		local->at_0[4] = MEM32(eax + 0x14u);
-		local->at_0[5] = MEM32(eax + 0x24u);
-		local->at_0[6] = MEM32(eax + 8u);
-		local->at_0[7] = MEM32(eax + 0x18u);
-		local->at_0[8] = MEM32(eax + 0x28u);
-		eax = MatrixGetHeadingPitch(frame, aim_node + 0x30u, aim_node + 0x34u);
+		local->at_0[1] = MEM32(result + 0x10u);
+		local->at_0[2] = MEM32(result + 0x20u);
+		local->at_0[3] = MEM32(result + 4u);
+		local->at_0[4] = MEM32(result + 0x14u);
+		local->at_0[5] = MEM32(result + 0x24u);
+		local->at_0[6] = MEM32(result + 8u);
+		local->at_0[7] = MEM32(result + 0x18u);
+		local->at_0[8] = MEM32(result + 0x28u);
+		result = MatrixGetHeadingPitch(frame, aim_node + 0x30u, aim_node + 0x34u);
 	}
 	MEM32(aim_node + 4u) = (MEM32(aim_node + 4u) & ~8u) | 1u;
 	g_esp = g_esp + 0x24u;
-	return eax;
+	return result;
 }
 
 /* Searches the object's child list at +0x14 (count at +0) for the entry whose name string equals arg1
@@ -3839,7 +3839,7 @@ uint32_t ObjectCacheSetHandle(uint32_t record, uint32_t handle)
 uint32_t MotionListUpdate(uint32_t handle)
 {
 	uint16_t fpu_status = 0;
-	uint32_t eax = 0, elapsed_ms = 0, entry_time_ptr = 0, fade_elapsed = 0, fade_in_time = 0, fade_out_time = 0, ignored = 0, main_object = 0, motion_flags = 0, motion_flags_2 = 0, motion_index = 0, motion_index_2 = 0, now = 0, object_flags = 0, object_ptr = 0, remove_index = 0, slot = 0, start_time = 0, time_left = 0, vc_class = 0, vc_motion = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, elapsed_ms = 0, entry_time_ptr = 0, fade_elapsed = 0, fade_in_time = 0, fade_out_time = 0, ignored = 0, main_object = 0, motion_flags = 0, motion_flags_2 = 0, motion_index = 0, motion_index_2 = 0, now = 0, object_flags = 0, object_ptr = 0, remove_index = 0, result = 0, slot = 0, start_time = 0, time_left = 0, vc_class = 0, vc_motion = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0, stack_10 = 0, handle_2 = 0;
 	float stack_8 = 0, stack_C = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -3863,15 +3863,15 @@ uint32_t MotionListUpdate(uint32_t handle)
 	else
 		stack_10 = vcObjectCacheData;
 	object_ptr = stack_10;
-	eax = MEM32(object_ptr + 0xF4u);
+	result = MEM32(object_ptr + 0xF4u);
 	MEM32(object_ptr + 0xC0u) = MEM32(object_ptr + 0xC0u) & ~1u;
-	if ((int32_t)eax >= 1)
+	if ((int32_t)result >= 1)
 	{
-		eax = MEM32(object_ptr + 0xF0u);
+		result = MEM32(object_ptr + 0xF0u);
 		now = vcGameTime;
 		stack = now;
-		if (eax == now)
-			return eax;
+		if (result == now)
+			return result;
 		motion_index = MotionListFindActiveIndex(vc_multi_sub_object_handle);
 		motion_index_2 = motion_index;
 		main_object = MEM32(object_ptr + 0xBCu);
@@ -3905,8 +3905,8 @@ uint32_t MotionListUpdate(uint32_t handle)
 			MEM32(object_ptr + 0xC0u) = object_flags;
 			if ((object_flags & 1u) != 0u)
 				MeshUpdateSkinning(object_ptr);
-			eax = vcSceneObjectRefresh(handle_2, 1u, 0u);
-			return eax;
+			result = vcSceneObjectRefresh(handle_2, 1u, 0u);
+			return result;
 		}
 		entry_time_ptr = slot * 0x44u + object_ptr + 0x100u;
 		do
@@ -4129,10 +4129,10 @@ uint32_t MotionListUpdate(uint32_t handle)
 		MEM32(object_ptr + 0xC0u) = object_flags;
 		if ((object_flags & 1u) != 0u)
 			MeshUpdateSkinning(object_ptr);
-		eax = vcSceneObjectRefresh(handle_2, 1u, 0u);
-		return eax;
+		result = vcSceneObjectRefresh(handle_2, 1u, 0u);
+		return result;
 	}
-	return eax;
+	return result;
 }
 
 /* Calls MotionListUpdate with 0 and 1 and the object handle it is given and returns its result;
@@ -4167,7 +4167,7 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 	ObjectDrawFade_Locals *local = NULL;
 	bool L_12151C = false;
 	uint32_t zero = 0;
-	uint32_t camera_2 = 0, corner = 0, cull_code = 0, direction = 0, draw_record = 0, eax = 0, edx = 0, fade_end = 0, fade_time = 0, fading = 0, first_range = 0, forward = 0, frame = 0, group = 0, group_count = 0, group_offset = 0, group_offset_2 = 0, groups = 0, i = 0, ignored = 0, ignored_2 = 0, j = 0, lod_count = 0, lod_distance_ptr = 0, material_alpha_ptr = 0, now = 0, object_flags = 0, part = 0, vc_material = 0, vc_mesh = 0, vc_mesh_2 = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0, view_direction = 0;
+	uint32_t camera_2 = 0, corner = 0, cull_code = 0, direction = 0, draw_record = 0, edx = 0, fade_end = 0, fade_time = 0, fading = 0, first_range = 0, forward = 0, frame = 0, group = 0, group_count = 0, group_offset = 0, group_offset_2 = 0, groups = 0, i = 0, ignored = 0, ignored_2 = 0, j = 0, lod_count = 0, lod_distance_ptr = 0, material_alpha_ptr = 0, now = 0, object_flags = 0, part = 0, result = 0, vc_material = 0, vc_mesh = 0, vc_mesh_2 = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0, view_direction = 0;
 	uint32_t list_index = 0, camera_5 = 0, point_2 = 0, skip_cull_2 = 0, camera_4 = 0, handle_2 = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
@@ -4201,13 +4201,13 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 	PlaneSetTransformInverse(frame + 0x2Cu, camera_2 + 0x90u, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u);
 	if (skip_cull_2 == 0u)
 	{
-		BoxClassifyAgainstPlanes(frame + 0x2Cu, vc_multi_sub_object_2 + 0x60u, &eax, &ignored_2);
-		if (eax == part)
+		BoxClassifyAgainstPlanes(frame + 0x2Cu, vc_multi_sub_object_2 + 0x60u, &result, &ignored_2);
+		if (result == part)
 		{
 			g_esp = g_esp + 0x8Cu;
-			return eax;
+			return result;
 		}
-		zero = eax - 2u == 0u;
+		zero = result - 2u == 0u;
 		local->at_C = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	local->at_0.u = frame + 0x2Cu;
@@ -4276,17 +4276,17 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 	{
 		fade_time = vcMultiSubObject_fade_time(vc_multi_sub_object_2);
 		edx = vcGameTime;
-		eax = vcMultiSubObject_fade_start(vc_multi_sub_object_2) + fade_time;
+		result = vcMultiSubObject_fade_start(vc_multi_sub_object_2) + fade_time;
 		local->at_4 = 1u;
-		if (eax <= edx)
+		if (result <= edx)
 		{
 			g_esp = g_esp + 0x8Cu;
-			return eax;
+			return result;
 		}
-		eax -= edx;
-		local->at_10.u = eax;
+		result -= edx;
+		local->at_10.u = result;
 		f0 = (double)(int32_t)local->at_10.u;
-		if ((int32_t)eax < 0)
+		if ((int32_t)result < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_10.u = fade_time;
 		f1 = (double)(int32_t)local->at_10.u;
@@ -4378,9 +4378,9 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 	local->at_C = 0u;
 	if ((int32_t)group_count <= 0)
 	{
-		eax = SceneGraphCollectValidObjects(vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x60u, point_2);
+		result = SceneGraphCollectValidObjects(vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x60u, point_2);
 		g_esp = g_esp + 0x8Cu;
-		return eax;
+		return result;
 	}
 	local->at_4 = i;
 	do
@@ -4452,9 +4452,9 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 		local->at_4 = group_offset;
 		local->at_0.u = groups;
 	} while ((int32_t)i < (int32_t)group_count);
-	eax = SceneGraphCollectValidObjects(vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x60u, point_2);
+	result = SceneGraphCollectValidObjects(vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x60u, point_2);
 	g_esp = g_esp + 0x8Cu;
-	return eax;
+	return result;
 }
 
 /* Copies the sub-objects of the object in arg1 into arg0: releases the child at +0xBC, frees and

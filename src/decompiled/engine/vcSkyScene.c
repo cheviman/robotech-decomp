@@ -15,16 +15,16 @@
    calls Vector3Set to set the position, and stores the texture coordinates at +0x10 and +0x14. */
 uint32_t vcSkySceneBuildDomeVertex(uint32_t out, uint32_t grid_x, uint32_t grid_y)
 {
-	uint32_t eax = 0;
-	float stack = 0, stack_8 = 0, stack_C = 0, stack_1FFFFC = 0, stack_200000 = 0;
+	uint32_t result = 0;
+	float result_2 = 0, stack = 0, stack_C = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0;
 
 	f0 = (double)(int32_t)grid_y;
 	stack_C = (float)x87_round(x87_round(5e+01 * f0) - 225.0);
-	stack = (float)x87_round(f0 * 0.11111111f);
+	result_2 = (float)x87_round(f0 * 0.11111111f);
 	f0 = (double)(int32_t)grid_x;
 	stack_200000 = (float)x87_round(x87_round(5e+01 * f0) - 225.0);
-	stack_8 = (float)x87_round(f0 * 0.11111111f);
+	stack = (float)x87_round(f0 * 0.11111111f);
 	f0 = x87_round(sqrt(x87_round(x87_round((double)stack_200000 * stack_200000) + x87_round((double)stack_C * stack_C))));
 	stack_1FFFFC = (float)f0;
 	if (!(f0 > 225.0))
@@ -38,10 +38,10 @@ uint32_t vcSkySceneBuildDomeVertex(uint32_t out, uint32_t grid_x, uint32_t grid_
 		f0 = 0.0f;
 	MEM32(out + 0xCu) = (x87_ftol(x87_round(f0 * 255.0)) << 24) | 0xFFFFFFu;
 	Vector3Set(out, float_to_bits(stack_200000), 0xC14B3333u, float_to_bits(stack_C));
-	eax = float_to_bits(stack);
-	MEMF(out + 0x10u) = stack_8;
-	MEM32(out + 0x14u) = eax;
-	return eax;
+	result = float_to_bits(result_2);
+	MEMF(out + 0x10u) = stack;
+	MEM32(out + 0x14u) = result;
+	return result;
 }
 
 /* Fills the locked 0x1E6-vertex dome vertex buffer by calling vcSkySceneBuildDomeVertex for the six

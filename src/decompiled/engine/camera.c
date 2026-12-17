@@ -13,30 +13,30 @@
 /* Allocates a zeroed Camera with an identity rotation and the time it was made. */
 uint32_t CameraCreate(uint32_t edx)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t esi = 0, result = 0;
 
 	esi = 0u;
 	if ((uint32_t)CameraNotYetCreated != 0u)
 		CameraNotYetCreated = esi;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00112DCEu, 2, 1u, 0x2F0u);
-	eax = g_eax;
-	MEM32(eax) = esi;
-	MEM32(eax + 4u) = esi;
-	MEM32(eax + 8u) = esi;
-	MEM32(eax + 0x10u) = esi;
-	MEM32(eax + 0x14u) = esi;
-	MEM32(eax + 0x18u) = esi;
-	MEM32(eax + 0x20u) = esi;
-	MEM32(eax + 0x24u) = esi;
-	MEM32(eax + 0x28u) = esi;
-	MEM32(eax + 0x2ACu) = esi;
-	MEM32(eax + 0x2B0u) = esi;
-	MEM32(eax + 0xCu) = 0x3F800000u;
-	MEM32(eax + 0x1Cu) = 0x3F800000u;
-	MEM32(eax + 0x2Cu) = 0x3F800000u;
-	MEM32(eax + 0x2B8u) = vcGameTime;
-	return eax;
+	result = g_eax;
+	MEM32(result) = esi;
+	MEM32(result + 4u) = esi;
+	MEM32(result + 8u) = esi;
+	MEM32(result + 0x10u) = esi;
+	MEM32(result + 0x14u) = esi;
+	MEM32(result + 0x18u) = esi;
+	MEM32(result + 0x20u) = esi;
+	MEM32(result + 0x24u) = esi;
+	MEM32(result + 0x28u) = esi;
+	MEM32(result + 0x2ACu) = esi;
+	MEM32(result + 0x2B0u) = esi;
+	MEM32(result + 0xCu) = 0x3F800000u;
+	MEM32(result + 0x1Cu) = 0x3F800000u;
+	MEM32(result + 0x2Cu) = 0x3F800000u;
+	MEM32(result + 0x2B8u) = vcGameTime;
+	return result;
 }
 
 /* Frees a camera and the buffers of its two draw lists. */
@@ -184,7 +184,7 @@ uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
    PlayerCameraUpdate and PlayerViewResetFromSniper call it. */
 uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t fov_degrees)
 {
-	uint32_t camera_2 = 0, depth_scale = 0, eax = 0, frame = 0, projection_matrix = 0, viewport_height = 0;
+	uint32_t camera_2 = 0, depth_scale = 0, frame = 0, projection_matrix = 0, result = 0, viewport_height = 0;
 	uint32_t stack_1FFFF4 = 0, far_plane_2 = 0, near_plane_2 = 0;
 	float stack = 0, stack_48 = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, field_of_view = 0, half_height = 0, half_width = 0, t1 = 0, t2 = 0;
@@ -234,9 +234,9 @@ uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_
 	Matrix4x4Invert(depth_scale, frame, projection_matrix);
 	Matrix4x4Multiply(camera_2 + 0x210u, camera_2 + 0x150u, projection_matrix);
 	Matrix4x4Multiply(camera_2 + 0x250u, frame, camera_2 + 0x190u);
-	eax = ProjectionFrustumBuild(camera_2 + 0x30u, near_plane_2, far_plane_2, float_to_bits(-stack), float_to_bits(stack), float_to_bits(stack_48), float_to_bits(-stack_48));
+	result = ProjectionFrustumBuild(camera_2 + 0x30u, near_plane_2, far_plane_2, float_to_bits(-stack), float_to_bits(stack), float_to_bits(stack_48), float_to_bits(-stack_48));
 	g_esp = g_esp + 0x40u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -446,7 +446,7 @@ typedef volatile struct
 uint32_t CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t screen_x, uint32_t screen_y)
 {
 	CameraProjectToScreen_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, forward = 0, frame = 0, ignored = 0, offset_from_bottom = 0, to_point = 0, to_point_2 = 0, vector3 = 0, vector3_2 = 0, viewport_bottom = 0, viewport_left = 0, viewport_width = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, forward = 0, frame = 0, ignored = 0, offset_from_bottom = 0, result = 0, to_point = 0, to_point_2 = 0, vector3 = 0, vector3_2 = 0, viewport_bottom = 0, viewport_left = 0, viewport_width = 0;
 	uint32_t screen_x_2 = 0;
 	float forward_y = 0, forward_z = 0, point_x = 0, point_y = 0, point_z = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
@@ -470,18 +470,18 @@ uint32_t CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t s
 	MEMF(to_point_2 + 4u) = (float)f1;
 	MEMF(to_point_2 + 8u) = (float)t1;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
-	eax = frame;
-	forward = eax;
+	result = frame;
+	forward = result;
 	to_point = frame + 0xCu;
 	f0 = (float)x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(to_point + 8u)) + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(to_point + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(to_point))));
 	t2 = 0.0f;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 	if (f0 < t2)
 	{
 		MEM32(screen_x) = 0xFFFFFFFFu;
 		MEM32(screen_y) = 0xFFFFFFFFu;
 		g_esp = g_esp + 0x38u;
-		return eax;
+		return result;
 	}
 	vector3_2 = world_point;
 	point_x = Vector3_x(vector3_2);
@@ -670,7 +670,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
    given, or the whole screen). */
 uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t width, uint32_t height, uint32_t rect)
 {
-	uint32_t camera_2 = 0, eax = 0, projection_matrix = 0, result = 0, screen_rect = 0;
+	uint32_t camera_2 = 0, projection_matrix = 0, result = 0, screen_rect = 0;
 	uint32_t rect_3 = 0;
 	float stack = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
@@ -724,8 +724,8 @@ uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plan
 		result = vcScreenGetRect(camera_2);
 		return result;
 	}
-	eax = vcRectCopy(camera_2, screen_rect);
-	return eax;
+	result = vcRectCopy(camera_2, screen_rect);
+	return result;
 }
 
 /* Sets a camera's rectangle on the screen (the whole screen with none) and its projection from its near

@@ -1391,7 +1391,7 @@ typedef volatile struct
 uint32_t MeshDrawBezierSurface(uint32_t item)
 {
 	MeshDrawBezierSurface_Locals *local = NULL;
-	uint32_t cached_handle = 0, color = 0, eax = 0, frame = 0, i = 0, item_2 = 0, next_point = 0, point_count = 0, point_flags_ptr = 0, point_offset = 0, points = 0, points_left = 0, spline = 0, spline_object = 0, step = 0, steps_left = 0, subdivisions = 0, subdivisions_2 = 0, unrolled_step = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex_count = 0, vertex_out = 0;
+	uint32_t cached_handle = 0, color = 0, frame = 0, i = 0, item_2 = 0, next_point = 0, point_count = 0, point_flags_ptr = 0, point_offset = 0, points = 0, points_left = 0, result = 0, spline = 0, spline_object = 0, step = 0, steps_left = 0, subdivisions = 0, subdivisions_2 = 0, unrolled_step = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex_count = 0, vertex_out = 0;
 	float stack_1FFFFC = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0;
@@ -1418,18 +1418,18 @@ uint32_t MeshDrawBezierSurface(uint32_t item)
 	subdivisions = vcSplineObjectGetSubdivisions();
 	cached_handle = vcObjectCacheHandle;
 	subdivisions_2 = subdivisions;
-	eax = MEM32(spline_object + 0xBCu);
+	result = MEM32(spline_object + 0xBCu);
 	local->subdivisions = subdivisions_2;
-	if (eax != cached_handle)
+	if (result != cached_handle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (result == 0u || (result & ~0xFFFFFFu) != 0u)
 			spline = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
-			vcObjectCacheData = eax;
-			spline = eax;
+			vcObjectCacheHandle = result;
+			result = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(result >> 16)));
+			vcObjectCacheData = result;
+			spline = result;
 		}
 	}
 	else
@@ -1438,11 +1438,11 @@ uint32_t MeshDrawBezierSurface(uint32_t item)
 	local->spline = spline;
 	if ((int32_t)t1 > 0)
 	{
-		eax = MEM32(spline + 4u);
-		if ((int32_t)eax <= 0)
+		result = MEM32(spline + 4u);
+		if ((int32_t)result <= 0)
 		{
 			g_esp = g_esp + 0x1Cu;
-			return eax;
+			return result;
 		}
 		LightEnableFromObjectLists(0u, 0u, 0u);
 		TextureStageBind(0u, 0u, 0u);
@@ -1485,9 +1485,9 @@ uint32_t MeshDrawBezierSurface(uint32_t item)
 			DoNothing();
 			VertexBufferSetStream(2u);
 			x86_call(D3DDevice_DrawVertices, 0x001434B7u, 3, 4u, local->at_0, vertex_count);
-			eax = g_eax;
+			result = g_eax;
 			g_esp = g_esp + 0x1Cu;
-			return eax;
+			return result;
 		}
 		do
 		{
@@ -1612,12 +1612,12 @@ uint32_t MeshDrawBezierSurface(uint32_t item)
 		DoNothing();
 		VertexBufferSetStream(2u);
 		x86_call(D3DDevice_DrawVertices, 0x001434B7u, 3, 4u, local->at_0, vertex_count);
-		eax = g_eax;
+		result = g_eax;
 		g_esp = g_esp + 0x1Cu;
-		return eax;
+		return result;
 	}
 	g_esp = g_esp + 0x1Cu;
-	return eax;
+	return result;
 }
 
 typedef volatile struct

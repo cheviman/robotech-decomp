@@ -71,18 +71,18 @@ typedef volatile struct
 uint32_t vcSceneObjectLeaveBoundsTree(uint32_t light_list, uint32_t object_handle)
 {
 	vcSceneObjectLeaveBoundsTree_Locals *local = NULL;
-	uint32_t eax = 0, edi = 0, frame = 0, i = 0, vc_scene_object_type = 0;
+	uint32_t eax = 0, edi = 0, frame = 0, i = 0, result = 0, result_2 = 0, vc_scene_object_type = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (vcSceneObjectLeaveBoundsTree_Locals *)XBOX_PTR(frame);
 	local->at_0 = light_list;
 	vc_scene_object_type = (object_handle >> 16) * 5u * 8u + vcSceneObjectTypes_VA;
-	eax = x86_icall(MEM32(vc_scene_object_type + 0x20u), 0x001192F2u, 0x001192F5u, 1, object_handle);
-	if ((MEM8(eax + 0x90u) & 2u) != 0u)
+	result = x86_icall(MEM32(vc_scene_object_type + 0x20u), 0x001192F2u, 0x001192F5u, 1, object_handle);
+	if ((MEM8(result + 0x90u) & 2u) != 0u)
 	{
 		g_esp = g_esp + 4u;
-		return eax;
+		return result;
 	}
 	eax = MEM32(vc_scene_object_type + 0x14u);
 	if (eax != 0u)
@@ -100,26 +100,26 @@ uint32_t vcSceneObjectLeaveBoundsTree(uint32_t light_list, uint32_t object_handl
 			} while ((int32_t)i < (int32_t)edi);
 		}
 	}
-	eax = MEM32(vc_scene_object_type + 0x18u);
-	if (eax != 0u)
+	result = MEM32(vc_scene_object_type + 0x18u);
+	if (result != 0u)
 	{
-		eax = x86_icall(eax, 0x0011934Du, 0x0011934Fu, 2, object_handle, frame);
-		edi = eax;
+		result = x86_icall(result, 0x0011934Du, 0x0011934Fu, 2, object_handle, frame);
+		result_2 = result;
 		i = 0u;
-		if ((int32_t)edi > 0)
+		if ((int32_t)result_2 > 0)
 		{
 			do
 			{
-				eax = local->at_0;
-				g_eax = eax;
-				eax = vcObjectRelease(MEM32(eax + i * 4u));
+				result = local->at_0;
+				g_eax = result;
+				result = vcObjectRelease(MEM32(result + i * 4u));
 				MEM32(local->at_0 + i * 4u) = 0u;
 				i++;
-			} while ((int32_t)i < (int32_t)edi);
+			} while ((int32_t)i < (int32_t)result_2);
 		}
 	}
 	g_esp = g_esp + 4u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -135,7 +135,7 @@ typedef volatile struct
 uint32_t vcSceneObjectEnterBoundsTree(uint32_t arg0)
 {
 	vcSceneObjectEnterBoundsTree_Locals *local = NULL;
-	uint32_t bounds_entry = 0, eax = 0, first_survivor_count = 0, frame = 0, light_count = 0, object_handle = 0, scene_object = 0, second_light_count = 0, second_lights = 0, second_list = 0, surviving_count = 0, vc_scene_object_type = 0;
+	uint32_t bounds_entry = 0, first_survivor_count = 0, frame = 0, light_count = 0, object_handle = 0, result = 0, scene_object = 0, second_light_count = 0, second_lights = 0, second_list = 0, surviving_count = 0, vc_scene_object_type = 0;
 	uint32_t stack = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -150,25 +150,25 @@ uint32_t vcSceneObjectEnterBoundsTree(uint32_t arg0)
 	light_count = 0u;
 	local->at_8 = 0u;
 	local->at_C = 0u;
-	eax = x86_icall(MEM32(vc_scene_object_type + 0x20u), 0x001193BFu, 0x001193C2u, 1, object_handle);
-	scene_object = eax;
-	eax = (eax & ~0xFFu) | MEM8(scene_object + 0x90u);
-	if ((eax & 2u) != 0u)
+	result = x86_icall(MEM32(vc_scene_object_type + 0x20u), 0x001193BFu, 0x001193C2u, 1, object_handle);
+	scene_object = result;
+	result = (result & ~0xFFu) | MEM8(scene_object + 0x90u);
+	if ((result & 2u) != 0u)
 	{
 		g_esp = g_esp + 0x10u;
-		return eax;
+		return result;
 	}
-	eax = MEM32(vc_scene_object_type + 0x14u);
-	if (eax != 0u)
+	result = MEM32(vc_scene_object_type + 0x14u);
+	if (result != 0u)
 	{
-		eax = x86_icall(eax, 0x001193E6u, 0x001193E8u, 2, stack, frame);
-		light_count = eax;
+		result = x86_icall(result, 0x001193E6u, 0x001193E8u, 2, stack, frame);
+		light_count = result;
 	}
 	second_lights = MEM32(vc_scene_object_type + 0x18u);
 	if (second_lights != 0u)
 	{
-		eax = x86_icall(second_lights, 0x001193FEu, 0x00119400u, 2, stack, frame + 4u);
-		second_light_count = eax;
+		result = x86_icall(second_lights, 0x001193FEu, 0x00119400u, 2, stack, frame + 4u);
+		second_light_count = result;
 	}
 	if (light_count != 0u || second_light_count != 0u)
 	{
@@ -178,22 +178,22 @@ uint32_t vcSceneObjectEnterBoundsTree(uint32_t arg0)
 		surviving_count = ObjectArrayFilterValidObjects(second_light_count, local->at_4, bounds_entry);
 		second_list = local->at_4;
 		first_survivor_count = stack;
-		eax = SceneGraphCollectObjectsWithTransform(scene_object, scene_object + 0x24u, scene_object + 0x60u, bounds_entry, light_count - first_survivor_count, local->at_0 + first_survivor_count * 4u, second_light_count - surviving_count, second_list + surviving_count * 4u, first_survivor_count, local->at_0, surviving_count, second_list, 1u, frame + 0xCu, frame + 8u);
+		result = SceneGraphCollectObjectsWithTransform(scene_object, scene_object + 0x24u, scene_object + 0x60u, bounds_entry, light_count - first_survivor_count, local->at_0 + first_survivor_count * 4u, second_light_count - surviving_count, second_list + surviving_count * 4u, first_survivor_count, local->at_0, surviving_count, second_list, 1u, frame + 0xCu, frame + 8u);
 	}
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 /* indexes the type table at 0x23D4C8 by the type id in arg0's high 16 bits, calls that type's method
    with arg0, stores arg1 into the returned object's +0x94 field and returns it. */
 uint32_t vcSceneObjectSetCollisionGroups(uint32_t handle, uint32_t groups)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t handle_2 = 0, result = 0;
 
 	handle_2 = handle;
-	eax = x86_icall(MEM32((handle_2 >> 16) * 5u * 8u + vcSceneObjectType_get_VA(vcSceneObjectTypes_VA)), 0x0011948Du, 0x00119494u, 1, handle_2);
-	MEM32(eax + 0x94u) = groups;
-	return eax;
+	result = x86_icall(MEM32((handle_2 >> 16) * 5u * 8u + vcSceneObjectType_get_VA(vcSceneObjectTypes_VA)), 0x0011948Du, 0x00119494u, 1, handle_2);
+	MEM32(result + 0x94u) = groups;
+	return result;
 }
 
 /* Recursively walks a scene bounds tree node, classifying the sphere with PlaneSetClassifySphere and
@@ -202,7 +202,7 @@ uint32_t vcSceneObjectSetCollisionGroups(uint32_t handle, uint32_t groups)
 uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t bounds, uint32_t plane_mask)
 {
 	uint32_t zero = 0;
-	uint32_t camera = 0, child = 0, current_node = 0, eax = 0, entry = 0, entry_mask = 0, first_entry = 0, plane = 0, planes_mask = 0, scene_object = 0;
+	uint32_t camera = 0, child = 0, current_node = 0, entry = 0, entry_mask = 0, first_entry = 0, plane = 0, planes_mask = 0, result = 0, scene_object = 0;
 	uint32_t first_entry_2 = 0, object_2 = 0, current_node_2 = 0;
 
 	current_node_2 = node;
@@ -215,8 +215,8 @@ uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t 
 		current_node = current_node_2;
 		if (planes_mask != 0x7Fu)
 		{
-			eax = PlaneSetClassifySphere(plane, current_node + 0x1Cu, planes_mask);
-			planes_mask = eax;
+			result = PlaneSetClassifySphere(plane, current_node + 0x1Cu, planes_mask);
+			planes_mask = result;
 			if (planes_mask == 0u)
 				break;
 		}
@@ -241,23 +241,23 @@ uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t 
 			} while (entry != first_entry_2);
 			current_node = current_node_2;
 		}
-		eax = MEM32(current_node + 0xCu);
-		if (eax == 0u)
+		result = MEM32(current_node + 0xCu);
+		if (result == 0u)
 			break;
-		if (MEM32(eax + 4u) != 0u)
-			SceneBoundsTreeNodeQueueDraws(eax, camera, plane, planes_mask);
+		if (MEM32(result + 4u) != 0u)
+			SceneBoundsTreeNodeQueueDraws(result, camera, plane, planes_mask);
 		child = MEM32(current_node + 0x10u);
 		if (MEM32(child + 4u) != 0u)
 			SceneBoundsTreeNodeQueueDraws(child, camera, plane, planes_mask);
 		child = MEM32(current_node + 0x14u);
 		if (MEM32(child + 4u) != 0u)
 			SceneBoundsTreeNodeQueueDraws(child, camera, plane, planes_mask);
-		eax = MEM32(current_node + 0x18u);
-		if (MEM32(eax + 4u) == 0u)
+		result = MEM32(current_node + 0x18u);
+		if (MEM32(result + 4u) == 0u)
 			break;
-		current_node_2 = eax;
+		current_node_2 = result;
 	}
-	return eax;
+	return result;
 }
 
 /* Updates scene object arg0 in vcSceneBoundsTree by calling SceneBoundsTreeTraverseNode on the tree root
@@ -277,7 +277,7 @@ uint32_t SceneBoundsTreeQueueDraws(uint32_t object)
 uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t handle, uint32_t inside)
 {
 	uint32_t zero = 0;
-	uint32_t child = 0, current_node = 0, eax = 0, entry = 0, first_entry = 0, intersection = 0, light_handle = 0, node_inside = 0, object = 0, sphere_2 = 0, take_light = 0, take_light_2 = 0, vc_scene_object_type = 0;
+	uint32_t child = 0, current_node = 0, entry = 0, first_entry = 0, intersection = 0, light_handle = 0, node_inside = 0, object = 0, result = 0, sphere_2 = 0, take_light = 0, take_light_2 = 0, vc_scene_object_type = 0;
 	uint32_t first_entry_2 = 0, stack_1FFFF4 = 0, handle_2 = 0, current_node_2 = 0;
 
 	current_node_2 = node;
@@ -290,10 +290,10 @@ uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t h
 		current_node = current_node_2;
 		if (node_inside == 0u)
 		{
-			eax = SphereIntersectClassify(sphere_2, current_node + 0x1Cu);
-			if (eax == 0u)
+			result = SphereIntersectClassify(sphere_2, current_node + 0x1Cu);
+			if (result == 0u)
 				break;
-			if (eax == 2u)
+			if (result == 2u)
 			{
 				stack_1FFFF4 = 1u;
 				node_inside = 1u;
@@ -335,12 +335,12 @@ uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t h
 			node_inside = stack_1FFFF4;
 			current_node = current_node_2;
 		}
-		eax = MEM32(current_node + 0xCu);
-		if (eax == 0u)
+		result = MEM32(current_node + 0xCu);
+		if (result == 0u)
 			break;
 		light_handle = handle_2;
-		if (MEM32(eax + 4u) != 0u)
-			SceneBoundsTreeNodeGiveLight(eax, sphere_2, light_handle, node_inside);
+		if (MEM32(result + 4u) != 0u)
+			SceneBoundsTreeNodeGiveLight(result, sphere_2, light_handle, node_inside);
 		child = MEM32(current_node + 0x10u);
 		if (MEM32(child + 4u) != 0u)
 			SceneBoundsTreeNodeGiveLight(child, sphere_2, light_handle, node_inside);
@@ -348,12 +348,12 @@ uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t h
 		if (MEM32(child + 4u) != 0u)
 			SceneBoundsTreeNodeGiveLight(child, sphere_2, light_handle, node_inside);
 		current_node = MEM32(current_node + 0x18u);
-		eax = MEM32(current_node + 4u);
-		if (eax == 0u)
+		result = MEM32(current_node + 4u);
+		if (result == 0u)
 			break;
 		current_node_2 = current_node;
 	}
-	return eax;
+	return result;
 }
 
 typedef volatile struct

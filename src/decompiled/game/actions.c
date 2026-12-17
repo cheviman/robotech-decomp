@@ -4379,12 +4379,12 @@ uint32_t CompleteObjectiveAction_Startup(void)
    share. */
 uint32_t CompleteObjectiveAction_Shutdown(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = CompleteObjectiveActionSound;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	return eax;
+	result = CompleteObjectiveActionSound;
+	g_eax = result;
+	result = vcObjectRelease(result);
+	return result;
 }
 
 /* Registers the CompleteObjectiveAction type (Action 7), named "Complete Objective": fills its
@@ -5547,95 +5547,95 @@ void AIAssignPathAction_Register(uint32_t family)
    up-to-100 objects with EntitySetAIEnabled. */
 uint32_t AIEnabledActionToggleObjectsEnabled(uint32_t action)
 {
-	uint32_t eax = 0, i = 0, ignored = 0, ignored_2 = 0, member = 0, member_slot = 0, second_target_entity = 0;
+	uint32_t i = 0, ignored = 0, ignored_2 = 0, member = 0, member_slot = 0, result = 0, second_target_entity = 0;
 
-	eax = Action_done(action);
-	if (eax != 0u)
-		return eax;
-	eax = Action_second_target(action);
-	if (eax == 0u)
-		return eax;
-	if ((eax & 0x7C0000u) != 0x80000u)
+	result = Action_done(action);
+	if (result != 0u)
+		return result;
+	result = Action_second_target(action);
+	if (result == 0u)
+		return result;
+	if ((result & 0x7C0000u) != 0x80000u)
 	{
-		eax = Action_target(action);
-		if ((eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x7800u)
-			return eax;
-		eax = NodeGetOwnPart(eax);
-		if (eax == 0u)
+		result = Action_target(action);
+		if ((result & 0x7C0000u) != 0x2C0000u || (result & 0x3F800u) != 0x7800u)
+			return result;
+		result = NodeGetOwnPart(result);
+		if (result == 0u)
 		{
 			Action_done(action) = 1u;
-			return eax;
+			return result;
 		}
 		i = 0u;
-		member_slot = eax + 0x18u;
+		member_slot = result + 0x18u;
 		do
 		{
-			eax = MEM32(member_slot + 0x194u);
-			if (eax != 0u)
+			result = MEM32(member_slot + 0x194u);
+			if (result != 0u)
 			{
-				eax = MEM32(member_slot);
-				if (eax != GameObjectLastHandle)
+				result = MEM32(member_slot);
+				if (result != GameObjectLastHandle)
 				{
-					GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
-					member = eax;
+					GameObjectFromHandle(result, &result, &ignored, &ignored_2);
+					member = result;
 				}
 				else
 					member = GameObjectLastObject;
 				if (member != 0u)
 				{
-					eax = EntityGetAI(member);
-					if (eax == 0u)
-						return eax;
-					eax = EntitySetAIEnabled(member, ~EntityAI_flags(eax) & 1u);
+					result = EntityGetAI(member);
+					if (result == 0u)
+						return result;
+					result = EntitySetAIEnabled(member, ~EntityAI_flags(result) & 1u);
 				}
 			}
 			i++;
 			member_slot += 4u;
 		} while ((int32_t)i < 0x64);
 		Action_done(action) = 1u;
-		return eax;
+		return result;
 	}
-	if (eax != GameObjectLastHandle)
+	if (result != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
-		second_target_entity = eax;
+		GameObjectFromHandle(result, &result, &ignored, &ignored_2);
+		second_target_entity = result;
 	}
 	else
 		second_target_entity = GameObjectLastObject;
 	if (second_target_entity == 0u)
 	{
 		Action_done(action) = 1u;
-		return eax;
+		return result;
 	}
-	eax = EntityGetAI(second_target_entity);
-	if (eax == 0u)
-		return eax;
-	eax = EntitySetAIEnabled(second_target_entity, ~EntityAI_flags(eax) & 1u);
+	result = EntityGetAI(second_target_entity);
+	if (result == 0u)
+		return result;
+	result = EntitySetAIEnabled(second_target_entity, ~EntityAI_flags(result) & 1u);
 	Action_done(action) = 1u;
-	return eax;
+	return result;
 }
 
 /* When the action's +0x40 flag is set and +0x48 is non-zero, takes the game object from EntityGetAI(0)
    and calls EntitySetAIEnabled with the inverse of its enabled bit, then clears +0x40. */
 uint32_t AIEnabledActionToggleObjectEnabled(uint32_t action)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = Action_done(action);
-	if (eax != 0u)
+	result = Action_done(action);
+	if (result != 0u)
 	{
-		eax = Action_target(action);
-		if (eax != 0u)
+		result = Action_target(action);
+		if (result != 0u)
 		{
-			eax = EntityGetAI(0u);
-			if (eax != 0u)
+			result = EntityGetAI(0u);
+			if (result != 0u)
 			{
-				eax = EntitySetAIEnabled(0u, ~EntityAI_flags(eax) & 1u);
+				result = EntitySetAIEnabled(0u, ~EntityAI_flags(result) & 1u);
 				Action_done(action) = 0u;
 			}
 		}
 	}
-	return eax;
+	return result;
 }
 
 /* The AIEnabledAction type's state machine: how its objects answer each message in each state

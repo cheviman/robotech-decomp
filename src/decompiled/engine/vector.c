@@ -1846,11 +1846,11 @@ uint32_t FileReadMatrix(uint32_t file, uint32_t buffer)
    and vcMultiSub_Load use it. */
 uint32_t FileReadU32Block(uint32_t file, uint32_t buffer)
 {
-	uint32_t edx = 0;
+	uint32_t result = 0;
 
 	vcFileReadU32s(file, buffer, 0x10u);
-	edx = g_edx;
-	return edx;
+	result = g_edx;
+	return result;
 }
 
 /* Returns a random float in the range starting at arg0 with width arg1 by calling vcRandomSpread and

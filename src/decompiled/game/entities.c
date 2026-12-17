@@ -16,86 +16,86 @@
 uint32_t PlayerUpdateAiming(uint32_t player_handle)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t eax = 0, ecx = 0, entity = 0, ignored = 0, ignored_2 = 0, last_handle = 0, player = 0, player_handle_2 = 0, player_object = 0;
+	uint32_t eax = 0, ecx = 0, entity = 0, ignored = 0, ignored_2 = 0, last_handle = 0, player = 0, player_handle_2 = 0, player_object = 0, result = 0;
 	uint32_t receiver = 0, player_handle_4 = 0, message_id = 0;
 
 	last_handle = GameObjectLastHandle;
 	player_handle_2 = player_handle;
 	if (player_handle_2 != last_handle)
 	{
-		GameObjectFromHandle(player_handle_2, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle_2, &result, &ignored, &ignored_2);
 		last_handle = GameObjectLastHandle;
 		player_object = GameObjectLastObject;
 	}
 	else
 	{
 		player_object = GameObjectLastObject;
-		eax = player_object;
+		result = player_object;
 	}
-	if (Player_entity_handle(eax) != last_handle)
+	if (Player_entity_handle(result) != last_handle)
 	{
 		if (player_handle_2 != last_handle)
 			GameObjectFromHandle(player_handle_2, &player, &ignored, &ignored_2);
 		else
 			player = player_object;
-		GameObjectFromHandle(Player_entity_handle(player), &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &result, &ignored, &ignored_2);
 		last_handle = GameObjectLastHandle;
 		player_object = GameObjectLastObject;
-		entity = eax;
+		entity = result;
 	}
 	else
 		entity = player_object;
 	if (player_handle_2 != last_handle)
 	{
-		GameObjectFromHandle(player_handle_2, &eax, &ignored, &ignored_2);
-		player_object = eax;
+		GameObjectFromHandle(player_handle_2, &result, &ignored, &ignored_2);
+		player_object = result;
 	}
 	if (entity != 0u && player_object != 0u)
 	{
 		MEM32(player_object + 0x3B4u) = 0u;
-		eax = EntityLockOnIsEnabled(entity);
-		if (eax == 0u || vcGameTime < MEM32(player_object + 0x3B0u))
-			return eax;
+		result = EntityLockOnIsEnabled(entity);
+		if (result == 0u || vcGameTime < MEM32(player_object + 0x3B0u))
+			return result;
 		eax = EntitySetTargetOrRemoveInvalidTargets(MEM32(player_object + 0x44u), entity);
-		eax = (eax & ~0xFFFFu) | MEM16(entity + 0x1A4u);
+		result = (eax & ~0xFFFFu) | MEM16(entity + 0x1A4u);
 		overflow = 0u;
-		zero = (uint16_t)eax == 0u;
-		negative = (uint16_t)eax >> 15;
+		zero = (uint16_t)result == 0u;
+		negative = (uint16_t)result >> 15;
 		ecx = 0x100u;
-		if ((uint16_t)eax == 0u)
+		if ((uint16_t)result == 0u)
 		{
 			if ((MEM32(entity + 4u) & ecx) != 0u)
 			{
 				receiver = MEM32(player_object + 0x44u);
 				player_handle_4 = player_handle_2;
 				message_id = 0x3EFu;
-				GameObjectSendMessage(message_id, player_handle_4, receiver, 0u, 0u, 0u, &eax, &ignored, &ignored_2);
+				GameObjectSendMessage(message_id, player_handle_4, receiver, 0u, 0u, 0u, &result, &ignored, &ignored_2);
 				MEM32(player_object + 0x3B0u) = vcGameTime + 0x19u;
-				return eax;
+				return result;
 			}
 			overflow = 0u;
-			zero = (uint16_t)eax == 0u;
-			negative = (uint16_t)eax >> 15;
+			zero = (uint16_t)result == 0u;
+			negative = (uint16_t)result >> 15;
 		}
 		if ((negative ^ overflow) | zero || (MEM32(entity + 4u) & ecx) != 0u)
 		{
 			MEM32(player_object + 0x3B0u) = vcGameTime + 0x19u;
-			return eax;
+			return result;
 		}
-		eax = EntityLockOnIsEnabled(entity);
-		if (eax == 0u)
+		result = EntityLockOnIsEnabled(entity);
+		if (result == 0u)
 		{
 			MEM32(player_object + 0x3B0u) = vcGameTime + 0x19u;
-			return eax;
+			return result;
 		}
 		receiver = MEM32(player_object + 0x44u);
 		player_handle_4 = player_handle_2;
 		message_id = 0x3EEu;
-		GameObjectSendMessage(message_id, player_handle_4, receiver, 0u, 0u, 0u, &eax, &ignored, &ignored_2);
+		GameObjectSendMessage(message_id, player_handle_4, receiver, 0u, 0u, 0u, &result, &ignored, &ignored_2);
 		MEM32(player_object + 0x3B0u) = vcGameTime + 0x19u;
-		return eax;
+		return result;
 	}
-	return eax;
+	return result;
 }
 
 /* Registers the Entity family: fills EntityFamily, registers each of its types and hands the family to
@@ -280,7 +280,7 @@ void EntityFamilyShutdown(void)
    stages (damage_effects). */
 uint32_t EntityDestroyed(uint32_t entity)
 {
-	uint32_t ai = 0, eax = 0, effect_count = 0, effect_handle = 0, effect_slot = 0, effects_left = 0, entity_2 = 0, entity_death_record = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, stage_effect_count_ptr = 0, stage_effect_slots = 0, steering_handle = 0, steering_slot = 0, steering_slots = 0, steerings_left = 0, steerings_left_again = 0;
+	uint32_t ai = 0, effect_count = 0, effect_handle = 0, effect_slot = 0, effects_left = 0, entity_2 = 0, entity_death_record = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, result = 0, stage_effect_count_ptr = 0, stage_effect_slots = 0, steering_handle = 0, steering_slot = 0, steering_slots = 0, steerings_left = 0, steerings_left_again = 0;
 	uint32_t death_motions = 0, stage_effect_count_ptr_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -306,11 +306,11 @@ uint32_t EntityDestroyed(uint32_t entity)
 		steerings_left = t1 - 1u;
 	} while (t1 != 1u);
 	x86_call(vcSceneObjectChangeFlags_entry, 0x00018AD7u, 3, Entity_model(entity_2), 0x14u, 0u);
-	eax = g_eax;
+	result = g_eax;
 	steerings_left_again = 2u;
 	do
 	{
-		GameObjectDestroy(MEM32(steering_slots), &eax, &ignored_2, &ignored_3);
+		GameObjectDestroy(MEM32(steering_slots), &result, &ignored_2, &ignored_3);
 		steering_slots += 4u;
 		t2 = steerings_left_again;
 		steerings_left_again = t2 - 1u;
@@ -318,10 +318,10 @@ uint32_t EntityDestroyed(uint32_t entity)
 	entity_death_record = death_motions;
 	if (entity_death_record != 0u)
 	{
-		eax = EntityDeathRecord_stage_count(entity_death_record);
+		result = EntityDeathRecord_stage_count(entity_death_record);
 		i = 0u;
-		if ((int32_t)eax <= 0)
-			return eax;
+		if ((int32_t)result <= 0)
+			return result;
 		stage_effect_count_ptr = entity_death_record + 0x12u;
 		stage_effect_slots = entity_2 + 0xD0u;
 		stage_effect_count_ptr_2 = stage_effect_count_ptr;
@@ -346,14 +346,14 @@ uint32_t EntityDestroyed(uint32_t entity)
 				} while (t3 != 1u);
 				entity_death_record = death_motions;
 			}
-			eax = EntityDeathRecord_stage_count(entity_death_record);
+			result = EntityDeathRecord_stage_count(entity_death_record);
 			i++;
 			stage_effect_count_ptr = stage_effect_count_ptr_2 + 0xCu;
 			stage_effect_slots += 0x10u;
 			stage_effect_count_ptr_2 = stage_effect_count_ptr;
-		} while ((int32_t)i < (int32_t)eax);
+		} while ((int32_t)i < (int32_t)result);
 	}
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -522,7 +522,7 @@ typedef volatile struct
 uint32_t EntityStartDeath(uint32_t entity_handle, uint32_t entity, uint32_t death_motion, uint32_t motion_count, uint32_t arg4)
 {
 	EntityStartDeath_Locals *local = NULL;
-	uint32_t ai = 0, air_motion = 0, air_motion_index = 0, controller = 0, death_motion_2 = 0, duration_ms = 0, eax = 0, ebx = 0, edi = 0, entity_2 = 0, entity_handle_2 = 0, frame = 0, ground_motion = 0, ground_motion_index = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, motion_count_2 = 0, pad = 0, random_number = 0, spec = 0, speed_forward = 0, steering_handle = 0, steering_slot = 0;
+	uint32_t ai = 0, air_motion = 0, air_motion_index = 0, controller = 0, death_motion_2 = 0, duration_ms = 0, ebx = 0, edi = 0, entity_2 = 0, entity_handle_2 = 0, frame = 0, ground_motion = 0, ground_motion_index = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, motion_count_2 = 0, pad = 0, random_number = 0, result = 0, spec = 0, speed_forward = 0, steering_handle = 0, steering_slot = 0;
 	uint32_t handle = 0;
 	uint32_t t1 = 0;
 	double control_forward = 0;
@@ -657,10 +657,10 @@ uint32_t EntityStartDeath(uint32_t entity_handle, uint32_t entity, uint32_t deat
 		g_esp = g_esp + 0x14u;
 		return 0u;
 	}
-	eax = ObjectCacheGetDurationMs(death_motion_2);
-	eax = eax * motion_count_2 - 0x42u;
+	result = ObjectCacheGetDurationMs(death_motion_2);
+	result = result * motion_count_2 - 0x42u;
 	g_esp = g_esp + 0x14u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -940,62 +940,62 @@ void ObjectSetMotion(uint32_t motion_list, uint32_t motion, uint32_t duration)
 uint32_t ChatterPlayRandomLine(uint32_t speaker_handle, uint32_t speaker, uint8_t mask)
 {
 	uint8_t next_file_byte = 0, played_count = 0, wanted_mask = 0;
-	uint32_t candidate_count = 0, chance_roll = 0, chatter_line = 0, eax = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, least_played = 0, least_played_count = 0, line = 0, line_chance = 0, line_index = 0, line_offset = 0, player = 0, player_handle = 0, random_number = 0, veritech = 0, voice_bank = 0;
+	uint32_t candidate_count = 0, chance_roll = 0, chatter_line = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, least_played = 0, least_played_count = 0, line = 0, line_chance = 0, line_index = 0, line_offset = 0, player = 0, player_handle = 0, random_number = 0, result = 0, veritech = 0, voice_bank = 0;
 	uint32_t chance_roll_2 = 0;
 
 	g_esp = g_esp - 0xF0u;
 	frame = g_esp;
 	random_number = vcRandom();
 	chance_roll = x86_urem64(0u, random_number, 0x64u);
-	eax = PlayerControlsOn;
+	result = PlayerControlsOn;
 	chance_roll_2 = chance_roll;
-	if (eax != 0u)
+	if (result != 0u)
 	{
-		ObjectHandleIsAlive(speaker_handle, &eax, &ignored, &ignored_2);
-		if (eax != 0u)
+		ObjectHandleIsAlive(speaker_handle, &result, &ignored, &ignored_2);
+		if (result != 0u)
 		{
-			eax = speaker;
-			if (eax != 0u && Veritech_voice_bank(eax) != 0u && (uint32_t)ChatterLineState == 0xFFFFFFFFu)
+			result = speaker;
+			if (result != 0u && Veritech_voice_bank(result) != 0u && (uint32_t)ChatterLineState == 0xFFFFFFFFu)
 			{
-				eax = CinemaPlaying;
-				if (eax != 0u)
+				result = CinemaPlaying;
+				if (result != 0u)
 				{
 					g_esp = g_esp + 0xF0u;
-					return eax;
+					return result;
 				}
 				player_handle = Players(0);
 				if (player_handle != 0u)
 				{
 					if (player_handle != GameObjectLastHandle)
 					{
-						GameObjectFromHandle(player_handle, &eax, &ignored, &ignored_2);
+						GameObjectFromHandle(player_handle, &result, &ignored, &ignored_2);
 						player_handle = Players(0);
 					}
 					else
-						eax = GameObjectLastObject;
-					if (eax != 0u)
+						result = GameObjectLastObject;
+					if (result != 0u)
 					{
 						if (player_handle != GameObjectLastHandle)
 							GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 						else
 							player = GameObjectLastObject;
-						HUDScreenIsMessageShowing(Player_hud(player), &eax, &ignored);
-						if (eax != 0u)
+						HUDScreenIsMessageShowing(Player_hud(player), &result, &ignored);
+						if (result != 0u)
 						{
 							g_esp = g_esp + 0xF0u;
-							return eax;
+							return result;
 						}
 					}
 				}
 				chatter_line = Veritech_voice_bank(speaker);
-				eax = (eax & ~0xFFu) | MEM8(ChatterLine_file_VA(chatter_line));
+				result = (result & ~0xFFu) | MEM8(ChatterLine_file_VA(chatter_line));
 				candidate_count = 0u;
 				line_index = 0u;
-				if ((uint8_t)eax != 0u)
+				if ((uint8_t)result != 0u)
 				{
 					wanted_mask = (uint8_t)mask;
 					line = chatter_line;
-					eax = chatter_line;
+					result = chatter_line;
 					do
 					{
 						if ((MEM8(line + 0xDu) & wanted_mask) == wanted_mask && MEM8(line + 0xFu) < MEM8(line + 0xEu))
@@ -1003,10 +1003,10 @@ uint32_t ChatterPlayRandomLine(uint32_t speaker_handle, uint32_t speaker, uint8_
 							MEM32(frame + candidate_count * 4u) = line_index;
 							candidate_count++;
 						}
-						next_file_byte = MEM8(eax + 0x11u);
+						next_file_byte = MEM8(result + 0x11u);
 						line_index++;
-						eax += 0x11u;
-						line = eax;
+						result += 0x11u;
+						line = result;
 					} while (next_file_byte != 0u);
 				}
 				i = 0u;
@@ -1015,9 +1015,9 @@ uint32_t ChatterPlayRandomLine(uint32_t speaker_handle, uint32_t speaker, uint8_
 				{
 					do
 					{
-						eax = MEM8(MEM32(frame + i * 4u) * 0x11u + chatter_line + 0xFu);
-						if ((int32_t)eax < (int32_t)least_played)
-							least_played = eax;
+						result = MEM8(MEM32(frame + i * 4u) * 0x11u + chatter_line + 0xFu);
+						if ((int32_t)result < (int32_t)least_played)
+							least_played = result;
 						i++;
 					} while ((int32_t)i < (int32_t)candidate_count);
 				}
@@ -1026,14 +1026,14 @@ uint32_t ChatterPlayRandomLine(uint32_t speaker_handle, uint32_t speaker, uint8_
 				if ((int32_t)candidate_count <= 0)
 				{
 					g_esp = g_esp + 0xF0u;
-					return eax;
+					return result;
 				}
 				do
 				{
-					eax = MEM32(frame + i * 4u);
-					if ((int32_t)MEM8(eax * 0x11u + chatter_line + 0xFu) <= (int32_t)least_played)
+					result = MEM32(frame + i * 4u);
+					if ((int32_t)MEM8(result * 0x11u + chatter_line + 0xFu) <= (int32_t)least_played)
 					{
-						MEM32(frame + 0x78u + least_played_count * 4u) = eax;
+						MEM32(frame + 0x78u + least_played_count * 4u) = result;
 						least_played_count++;
 					}
 					i++;
@@ -1045,14 +1045,14 @@ uint32_t ChatterPlayRandomLine(uint32_t speaker_handle, uint32_t speaker, uint8_
 					voice_bank = Veritech_voice_bank(veritech);
 					line_offset = MEM32(frame + 0x78u + x86_urem64(0u, random_number, least_played_count) * 4u) * 0x11u;
 					line_chance = MEM8(line_offset + voice_bank + 0x10u);
-					eax = line_offset + voice_bank;
+					result = line_offset + voice_bank;
 					if ((int32_t)chance_roll_2 <= (int32_t)line_chance)
 					{
-						SpeechOpen(line_chance, eax, &ignored_3, &ignored, &chatter_line, &line_offset);
-						eax = Veritech_voice_bank(veritech);
-						played_count = MEM8(line_offset + eax + 0xFu);
-						eax = line_offset + eax + 0xFu;
-						MEM8(eax) = played_count + 1u;
+						SpeechOpen(line_chance, result, &ignored_3, &ignored, &chatter_line, &line_offset);
+						result = Veritech_voice_bank(veritech);
+						played_count = MEM8(line_offset + result + 0xFu);
+						result = line_offset + result + 0xFu;
+						MEM8(result) = played_count + 1u;
 						ChatterLineState = 0u;
 					}
 				}
@@ -1060,7 +1060,7 @@ uint32_t ChatterPlayRandomLine(uint32_t speaker_handle, uint32_t speaker, uint8_
 		}
 	}
 	g_esp = g_esp + 0xF0u;
-	return eax;
+	return result;
 }
 
 /* Zeroes played in every entry of a chatter table, up to the one with an empty file. */
@@ -1086,27 +1086,27 @@ void ChatterLinesResetPlayed(uint32_t table)
    it once it has played (to -1). */
 uint32_t ChatterLineUpdate(uint32_t ecx)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t ignored = 0, result = 0;
 
-	eax = ChatterLineState;
-	if (eax == 0xFFFFFFFFu)
-		return eax;
-	if (eax != 0u)
+	result = ChatterLineState;
+	if (result == 0xFFFFFFFFu)
+		return result;
+	if (result != 0u)
 	{
-		if (eax == 1u)
+		if (result == 1u)
 		{
-			eax = SpeechIsPlaying();
-			if (eax == 0u)
+			result = SpeechIsPlaying();
+			if (result == 0u)
 				ChatterLineState = 0xFFFFFFFFu;
 		}
-		return eax;
+		return result;
 	}
-	SpeechIsLoaded(&eax, &ecx);
-	if (eax == 0u)
-		return eax;
-	SpeechPlay(&eax, &ignored);
+	SpeechIsLoaded(&result, &ecx);
+	if (result == 0u)
+		return result;
+	SpeechPlay(&result, &ignored);
 	ChatterLineState = 1u;
-	return eax;
+	return result;
 }
 
 /* Closes the chatter line going on (SpeechStreamClose), as a mission message or the failure screen takes
@@ -1278,7 +1278,7 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 	EntityUpdate_Locals *local = NULL;
 	uint8_t flags_2 = 0;
 	uint16_t ebx_2 = 0;
-	uint32_t aim = 0, eax = 0, ebx = 0, edi = 0, entity = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle_2 = 0, fire = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, knock_back = 0, knock_back_vector = 0, move = 0, move_effects = 0, spec = 0, special_action = 0, speed_minimum = 0, update_interval = 0, velocity = 0;
+	uint32_t aim = 0, eax = 0, ebx = 0, edi = 0, entity = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle_2 = 0, fire = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, knock_back = 0, knock_back_vector = 0, move = 0, move_effects = 0, result = 0, spec = 0, special_action = 0, speed_minimum = 0, update_interval = 0, velocity = 0;
 	uint32_t stack = 0;
 	float orientation = 0, orientation_2 = 0;
 	double f0 = 0, f1 = 0, launch_speed = 0, t1 = 0, t2 = 0, t3 = 0;
@@ -1286,19 +1286,19 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
 	local = (EntityUpdate_Locals *)XBOX_PTR(frame);
-	eax = GameObjectLastHandle;
+	result = GameObjectLastHandle;
 	entity_handle_2 = entity_handle;
-	if (entity_handle_2 != eax)
+	if (entity_handle_2 != result)
 	{
-		GameObjectFromHandle(entity_handle_2, &eax, &ignored, &ignored_2);
-		entity = eax;
+		GameObjectFromHandle(entity_handle_2, &result, &ignored, &ignored_2);
+		entity = result;
 	}
 	else
 		entity = GameObjectLastObject;
 	if (entity == 0u)
 	{
 		g_esp = g_esp + 0x30u;
-		return eax;
+		return result;
 	}
 	entity_ai = EntityGetAI(entity);
 	entity_ai_3 = entity_ai;
@@ -1318,7 +1318,7 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 	eax = EntityRecharge(eax);
 	launch_speed = (double)Entity_launch_speed(entity);
 	t1 = 0.0f;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(launch_speed, t1, 0u);
+	result = (eax & ~0xFFFFu) | (uint16_t)x87_status(launch_speed, t1, 0u);
 	if (launch_speed > t1)
 	{
 		spec = Entity_spec(entity);
@@ -1340,25 +1340,25 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 		MEMF(velocity) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack));
 		MEMF(velocity + 4u) = (float)f1;
 		MEMF(velocity + 8u) = (float)t2;
-		eax = EntitySpec_speed_forward(Entity_spec(entity));
-		f0 = FLOAT_AT(eax);
+		result = EntitySpec_speed_forward(Entity_spec(entity));
+		f0 = FLOAT_AT(result);
 		Entity_launch_speed(entity) = 0.0f;
 		Entity_control_forward(entity) = (float)x87_round(x87_float(stack) / f0);
 	}
 	move = Entity_move(entity);
 	if (move != 0u)
-		eax = x86_icall(move, 0x0001A5C0u, 0x0001A5C2u, 1, entity_handle_2);
+		result = x86_icall(move, 0x0001A5C0u, 0x0001A5C2u, 1, entity_handle_2);
 	if (entity_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity_handle_2, &eax, &ignored, &ignored_2);
-		entity = eax;
+		GameObjectFromHandle(entity_handle_2, &result, &ignored, &ignored_2);
+		entity = result;
 	}
 	else
 		entity = GameObjectLastObject;
 	if (entity == 0u)
 	{
 		g_esp = g_esp + 0x30u;
-		return eax;
+		return result;
 	}
 	move_effects = Entity_move_effects(entity);
 	if (move_effects != 0u)
@@ -1384,16 +1384,16 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 	}
 	if (MEM16(Entity_model_VA(entity) + 0x2u) == ebx_2)
 		SceneObjectGetAttachedTransform(Entity_model(entity), MEM32(EntitySpec_target_node(Entity_spec(entity))), frame + 0xCu, entity + 0xB8u, &ignored_3, &ignored);
-	eax = Entity_knock_back_count(entity);
-	if (eax <= edi)
+	result = Entity_knock_back_count(entity);
+	if (result <= edi)
 	{
 		Entity_knock_back(entity)[0] = 0.0f;
 		Entity_knock_back(entity)[1] = 0.0f;
 		Entity_knock_back(entity)[2] = 0.0f;
 		g_esp = g_esp + 0x30u;
-		return eax;
+		return result;
 	}
-	Entity_knock_back_count(entity) = eax - 1u;
+	Entity_knock_back_count(entity) = result - 1u;
 	knock_back = entity + 0x78u;
 	knock_back_vector = knock_back;
 	f1 = x87_round(FLOAT_AT(knock_back_vector + 4u) * x87_float(0x3F000000u));
@@ -2104,7 +2104,7 @@ typedef volatile struct
 uint32_t AIAlertNearPoint(uint32_t sender, uint32_t source_handle, uint32_t position, uint32_t radius)
 {
 	AIAlertNearPoint_Locals *local = NULL;
-	uint32_t ai_state = 0, distance_squared_bits = 0, eax = 0, ebx = 0, edx = 0, enemy_position = 0, entity = 0, entity_ai = 0, event_data = 0, frame = 0, hostile = 0, ignored = 0, ignored_2 = 0, owner = 0, pool_index = 0, source_handle_2 = 0, source_object = 0, source_position = 0, state = 0, vector3 = 0;
+	uint32_t ai_state = 0, distance_squared_bits = 0, eax = 0, ebx = 0, edx = 0, enemy_position = 0, entity = 0, entity_ai = 0, event_data = 0, frame = 0, hostile = 0, ignored = 0, ignored_2 = 0, owner = 0, pool_index = 0, result = 0, source_handle_2 = 0, source_object = 0, source_position = 0, state = 0, vector3 = 0;
 	uint32_t enemy_position_2 = 0, source_object_2 = 0, radius_2 = 0, source_handle_3 = 0, sender_3 = 0;
 	float distance_squared_bits_2 = 0;
 	float y = 0, z = 0;
@@ -2117,23 +2117,23 @@ uint32_t AIAlertNearPoint(uint32_t sender, uint32_t source_handle, uint32_t posi
 	source_handle_3 = source_handle;
 	radius_2 = radius;
 	source_handle_2 = source_handle;
-	ObjectHandleIsAlive(source_handle_2, &eax, &ignored, &ignored_2);
-	if (eax == 0u)
+	ObjectHandleIsAlive(source_handle_2, &result, &ignored, &ignored_2);
+	if (result == 0u)
 	{
 		g_esp = g_esp + 0x34u;
-		return eax;
+		return result;
 	}
 	if (source_handle_2 != GameObjectLastHandle)
 		GameObjectFromHandle(source_handle_2, &source_object, &ignored, &ignored_2);
 	else
 		source_object = GameObjectLastObject;
 	source_object_2 = source_object;
-	eax = EntityAIPoolFindFirstActive(EntityAIs_VA);
-	entity_ai = eax;
+	result = EntityAIPoolFindFirstActive(EntityAIs_VA);
+	entity_ai = result;
 	if (entity_ai == 0u)
 	{
 		g_esp = g_esp + 0x34u;
-		return eax;
+		return result;
 	}
 	vector3 = position;
 	do
@@ -2186,11 +2186,11 @@ uint32_t AIAlertNearPoint(uint32_t sender, uint32_t source_handle, uint32_t posi
 				}
 			}
 		}
-		eax = EntityAIPoolFindNextActive(EntityAIs_VA);
-		entity_ai = eax;
+		result = EntityAIPoolFindNextActive(EntityAIs_VA);
+		entity_ai = result;
 	} while (entity_ai != 0u);
 	g_esp = g_esp + 0x34u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -2537,7 +2537,7 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 {
 	EntityUpdateDustAndSplash_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, effect_handle = 0, effect_kind = 0, entity_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, moving_fast = 0, moving_vertically = 0, random_number = 0, spec = 0, splash_count = 0, terrain = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, velocity = 0, velocity_2 = 0, water_object = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, effect_handle = 0, effect_kind = 0, entity_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, moving_fast = 0, moving_vertically = 0, random_number = 0, result = 0, spec = 0, splash_count = 0, terrain = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, velocity = 0, velocity_2 = 0, water_object = 0;
 	uint32_t kind_2 = 0;
 	float stack_BC = 0, stack_C0 = 0;
 	uint32_t t1 = 0, t5 = 0;
@@ -2564,19 +2564,19 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 	}
 	else
 		vc_multi_sub_object_2 = vcObjectCacheData;
-	eax = vcGameTime;
-	t1 = x86_urem64(0u, eax, 0x42u);
-	eax = x86_udiv64(0u, eax, 0x42u);
+	result = vcGameTime;
+	t1 = x86_urem64(0u, result, 0x42u);
+	result = x86_udiv64(0u, result, 0x42u);
 	if (t1 >= 0x21u)
 	{
 		g_esp = g_esp + 0xB8u;
-		return eax;
+		return result;
 	}
-	eax = LevelTerrainGetObject();
-	if (eax == 0u || (Entity_flags(entity_2) & 0x10400u) == 0u)
+	result = LevelTerrainGetObject();
+	if (result == 0u || (Entity_flags(entity_2) & 0x10400u) == 0u)
 	{
 		g_esp = g_esp + 0xB8u;
-		return eax;
+		return result;
 	}
 	orientation = Entity_orientation(entity_2)[3];
 	orientation_2 = Entity_orientation(entity_2)[6];
@@ -2640,43 +2640,43 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 	local->at_0[0] = MEM32(entity_2 + 8u);
 	local->at_0[1] = ecx;
 	local->at_0[2] = edx;
-	WaterNodeFindObjectAtPoint(frame, &eax, &ecx);
-	water_object = eax;
+	WaterNodeFindObjectAtPoint(frame, &result, &ecx);
+	water_object = result;
 	if (water_object == 0u)
 		local->at_0[1] = 0xC61C3C00u;
 	else
 	{
 		vcSceneObjectGetTransform(water_object, frame + 0x94u, frame + 0x28u);
 		ecx = g_ecx;
-		eax = local->at_2C;
-		local->at_0[1] = eax;
+		result = local->at_2C;
+		local->at_0[1] = result;
 	}
 	f0 = (double)local->at_10[1];
 	t2 = x87_float(local->at_0[1]);
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 	if (!(f0 > t2) || (MEM32(entity_2 + 4u) & 0x400u) == 0u || (uint32_t)LevelCurrent == 0x31u)
 	{
 		if (water_object == 0u)
 		{
 			g_esp = g_esp + 0xB8u;
-			return eax;
+			return result;
 		}
 		f0 = x87_float(local->at_0[1]);
 		t3 = (double)local->at_10[1];
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
 		if (!(f0 > t3) || (MEM32(entity_2 + 4u) & 0x10000u) == 0u)
 		{
 			g_esp = g_esp + 0xB8u;
-			return eax;
+			return result;
 		}
 		splash_count = 2u;
 		f0 = x87_round(FLOAT_AT(entity_2 + 0xCu) - stack_C0);
 		t4 = x87_float(local->at_0[1]);
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 		if (!(f0 < t4))
 		{
 			g_esp = g_esp + 0xB8u;
-			return eax;
+			return result;
 		}
 		moving_fast = local->at_34;
 		if (moving_fast != 0u || moving_vertically != 0u)
@@ -2699,41 +2699,41 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 				WaterEmitRipple(water_object, frame + 0x40u, frame + 0x1Cu);
 			if (moving_fast != 0u || moving_vertically != 0u || x87_float(local->at_C.u) > 2e+01 || stack_BC > 2e+01)
 			{
-				eax = WaterEmitSplash(water_object, frame + 0x40u, frame + 0x1Cu);
+				result = WaterEmitSplash(water_object, frame + 0x40u, frame + 0x1Cu);
 				if (moving_vertically != 0u)
-					eax = WaterPlayRandomSplash(frame + 0x40u);
+					result = WaterPlayRandomSplash(frame + 0x40u);
 			}
 			else
 			{
-				eax = kind_2;
-				if (eax != 0u)
+				result = kind_2;
+				if (result != 0u)
 				{
-					eax = WaterEmitSplash(water_object, frame + 0x40u, frame + 0x1Cu);
+					result = WaterEmitSplash(water_object, frame + 0x40u, frame + 0x1Cu);
 					if (moving_vertically != 0u)
-						eax = WaterPlayRandomSplash(frame + 0x40u);
+						result = WaterPlayRandomSplash(frame + 0x40u);
 				}
 			}
 			t5 = splash_count;
 			splash_count = t5 - 1u;
 		} while (t5 != 1u);
 		g_esp = g_esp + 0xB8u;
-		return eax;
+		return result;
 	}
 	f0 = x87_round(FLOAT_AT(entity_2 + 0xCu) - stack_C0);
 	t6 = (double)local->at_10[1];
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
 	if (!(f0 < t6))
 	{
 		g_esp = g_esp + 0xB8u;
-		return eax;
+		return result;
 	}
 	if (effect_kind == 0u)
 	{
-		eax = local->at_34;
-		if (eax == 0u)
+		result = local->at_34;
+		if (result == 0u)
 		{
 			g_esp = g_esp + 0xB8u;
-			return eax;
+			return result;
 		}
 	}
 	random_spread = vcRandomSpread();
@@ -2760,7 +2760,7 @@ uint32_t EntityAIAllocate(uint32_t behaviour)
 {
 	EntityAIAllocate_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t behaviour_2 = 0, eax = 0, frame = 0;
+	uint32_t behaviour_2 = 0, frame = 0, result = 0;
 
 	g_esp = g_esp - 0x300u;
 	frame = g_esp;
@@ -2768,12 +2768,12 @@ uint32_t EntityAIAllocate(uint32_t behaviour)
 	EntityAIInit(frame);
 	behaviour_2 = behaviour;
 	local->behaviour = behaviour_2;
-	eax = EntityAIPoolAdd(EntityAIs_VA, frame);
-	carry = eax != 0u;
-	eax = 0u - eax;
-	eax = (eax - eax - carry) & local->at_4C;
+	result = EntityAIPoolAdd(EntityAIs_VA, frame);
+	carry = result != 0u;
+	result = 0u - result;
+	result = (result - result - carry) & local->at_4C;
 	g_esp = g_esp + 0x300u;
-	return eax;
+	return result;
 }
 
 /* Lets the AI's entity lock on targets (EntitySetLockOnEnabled). */
@@ -3062,22 +3062,22 @@ void AIThink(uint32_t ai, uint32_t entity)
    rules. */
 uint32_t EntitySetAIEnabled(uint32_t entity, uint32_t enabled)
 {
-	uint32_t eax = 0, entity_2 = 0, entity_ai = 0, ignored = 0, ignored_2 = 0, owner = 0;
+	uint32_t entity_2 = 0, entity_ai = 0, ignored = 0, ignored_2 = 0, owner = 0, result = 0;
 
-	eax = entity;
-	if (eax == 0u)
-		return eax;
-	eax = EntityGetAI(eax);
-	entity_ai = eax;
+	result = entity;
+	if (result == 0u)
+		return result;
+	result = EntityGetAI(result);
+	entity_ai = result;
 	if (entity_ai == 0u)
-		return eax;
-	eax = enabled;
-	if ((EntityAI_flags(entity_ai) & 1u) == eax)
-		return eax;
-	eax = FlagsSetMask(entity_ai, 1u, eax);
-	eax = (eax & ~0xFFu) | MEM8(EntityAI_flags_VA(entity_ai));
-	if ((eax & 1u) == 0u)
-		return eax;
+		return result;
+	result = enabled;
+	if ((EntityAI_flags(entity_ai) & 1u) == result)
+		return result;
+	result = FlagsSetMask(entity_ai, 1u, result);
+	result = (result & ~0xFFu) | MEM8(EntityAI_flags_VA(entity_ai));
+	if ((result & 1u) == 0u)
+		return result;
 	owner = EntityAI_owner(entity_ai);
 	if (owner == GameObjectLastHandle)
 	{
@@ -3085,9 +3085,9 @@ uint32_t EntitySetAIEnabled(uint32_t entity, uint32_t enabled)
 		entity_2 = AIRefreshAndStartRules(entity_2, entity_ai, entity_2);
 		return entity_2;
 	}
-	GameObjectFromHandle(owner, &eax, &ignored, &ignored_2);
-	eax = AIRefreshAndStartRules(eax, entity_ai, eax);
-	return eax;
+	GameObjectFromHandle(owner, &result, &ignored, &ignored_2);
+	result = AIRefreshAndStartRules(result, entity_ai, result);
+	return result;
 }
 
 typedef volatile struct
@@ -3267,23 +3267,23 @@ uint32_t VeritechRequirementMet(uint32_t requirement)
 /* Plays TargetAcquiredM.wav: EntityAcquireTarget and EntityRemoveInvalidTargets, when a lock is taken. */
 uint32_t SoundPlayTargetLock(void)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t ignored = 0, result = 0;
 
-	eax = TargetAcquiredSound;
-	if (eax != 0u)
-		SoundSlotPlayObject(eax, &eax, &ignored);
-	return eax;
+	result = TargetAcquiredSound;
+	if (result != 0u)
+		SoundSlotPlayObject(result, &result, &ignored);
+	return result;
 }
 
 /* Plays TargetSwitch.wav: the player (or the aim) changes target. */
 uint32_t SoundPlayTargetSwitch(void)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t ignored = 0, result = 0;
 
-	eax = TargetSwitchSound;
-	if (eax != 0u)
-		SoundSlotPlayObject(eax, &eax, &ignored);
-	return eax;
+	result = TargetSwitchSound;
+	if (result != 0u)
+		SoundSlotPlayObject(result, &result, &ignored);
+	return result;
 }
 
 /* Starts an entity's lock-on: it may lock on, holds no target, and keeps its own handle (own_handle). */
@@ -3670,14 +3670,14 @@ uint32_t EntityIsTargetInViewCone(uint32_t entity, uint32_t target)
 uint32_t EntityFindBestTarget(uint32_t entity_record)
 {
 	uint32_t alive = 0, candidate = 0, candidate_handle = 0, distance = 0, distance_2 = 0, eax = 0, entity = 0, entity_2 = 0, entity_ai = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, in_view = 0, object = 0, target_list = 0, visible = 0;
-	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, entity_record_2 = 0;
+	uint32_t target_handle = 0, stack = 0, stack_18 = 0, entity_record_2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	entity_record_2 = entity_record;
 	i = 0u;
 	stack_18 = 0x2711u;
-	stack = 0u;
+	target_handle = 0u;
 	if (CinemaPlaying == 0u)
 	{
 		entity = entity_record;
@@ -3690,17 +3690,17 @@ uint32_t EntityFindBestTarget(uint32_t entity_record)
 		if ((uint32_t)Entity_side(entity) != 1u)
 		{
 			target_list = TargetListPositive_VA;
-			stack_14 = TargetListPositiveCount;
+			stack = TargetListPositiveCount;
 		}
 		else
 		{
 			target_list = TargetListNegative_VA;
-			stack_14 = TargetListNegativeCount;
+			stack = TargetListNegativeCount;
 		}
-		if ((int32_t)stack_14 <= (int32_t)i)
+		if ((int32_t)stack <= (int32_t)i)
 		{
 			g_esp = g_esp + 0xCu;
-			return stack;
+			return target_handle;
 		}
 		for (;;)
 		{
@@ -3727,18 +3727,18 @@ uint32_t EntityFindBestTarget(uint32_t entity_record)
 						if (visible != 0u)
 						{
 							stack_18 = distance;
-							stack = MEM32(target_list + i * 4u);
+							target_handle = MEM32(target_list + i * 4u);
 						}
 					}
 				}
 			}
 			i++;
-			if ((int32_t)stack_14 <= (int32_t)i)
+			if ((int32_t)stack <= (int32_t)i)
 				break;
 			entity = entity_record_2;
 		}
 		g_esp = g_esp + 0xCu;
-		return stack;
+		return target_handle;
 	}
 	entity_2 = entity_record;
 	Entity_lock_targets(entity_2)[0] = i;
@@ -3752,30 +3752,31 @@ uint32_t EntityFindBestTarget(uint32_t entity_record)
    was taken (targeted_time). */
 uint32_t EntitySetTarget(uint32_t entity)
 {
-	uint32_t best_handle = 0, eax = 0, entity_2 = 0, ignored = 0, ignored_2 = 0;
+	uint32_t best_handle = 0, entity_2 = 0, ignored = 0, ignored_2 = 0, result = 0;
 
 	entity_2 = entity;
 	Entity_lock_count(entity_2) = 0;
 	Entity_lock_targets(entity_2)[0] = 0u;
-	eax = EntityFindBestTarget(entity_2);
-	best_handle = eax;
+	result = EntityFindBestTarget(entity_2);
+	best_handle = result;
 	if (best_handle == 0u)
-		return eax;
+		return result;
 	if (best_handle != GameObjectLastHandle)
-		GameObjectFromHandle(best_handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(best_handle, &result, &ignored, &ignored_2);
 	else
-		eax = GameObjectLastObject;
-	MEM32(eax + 0x1D8u) = vcGameTime;
+		result = GameObjectLastObject;
+	MEM32(result + 0x1D8u) = vcGameTime;
 	Entity_lock_count(entity_2) = 1;
 	Entity_lock_targets(entity_2)[0] = best_handle;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
 {
 	uint32_t at_0;
 	uint32_t at_4;
-	uint32_t at_8[3];
+	uint32_t at_8[2];
+	uint32_t result;
 	float at_14;
 	uint32_t list_count;
 	uint32_t candidate_handle;
@@ -3793,7 +3794,7 @@ uint32_t EntityAcquireTarget(uint32_t player, uint32_t entity_record)
 {
 	EntityAcquireTarget_Locals *local = NULL;
 	bool L_02B0A1 = false;
-	uint32_t best_handle = 0, camera = 0, camera_3 = 0, candidate = 0, candidate_handle = 0, candidate_handle_2 = 0, candidate_position = 0, candidate_x = 0, candidate_y = 0, cost = 0, demo_active = 0, eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, frame = 0, has_target = 0, ignored = 0, ignored_2 = 0, in_view = 0, level_on = 0, list_count = 0, list_count_2 = 0, list_count_3 = 0, list_index = 0, lock_count = 0, object = 0, screen_x = 0, screen_y = 0, viewport_height = 0, viewport_size_squared = 0, viewport_width = 0, viewport_width_2 = 0, visible = 0, world_point = 0;
+	uint32_t best_handle = 0, camera = 0, camera_3 = 0, candidate = 0, candidate_handle = 0, candidate_handle_2 = 0, candidate_position = 0, candidate_x = 0, candidate_y = 0, cost = 0, demo_active = 0, eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, frame = 0, has_target = 0, ignored = 0, ignored_2 = 0, in_view = 0, level_on = 0, list_count = 0, list_count_2 = 0, list_count_3 = 0, list_index = 0, lock_count = 0, object = 0, result = 0, screen_x = 0, screen_y = 0, viewport_height = 0, viewport_size_squared = 0, viewport_width = 0, viewport_width_2 = 0, visible = 0, world_point = 0;
 	double dot = 0, f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x4Cu;
@@ -3816,19 +3817,19 @@ uint32_t EntityAcquireTarget(uint32_t player, uint32_t entity_record)
 	local->camera = camera;
 	f0 = x87_round((double)(int32_t)local->at_48 * FLOAT_AT(cost));
 	t1 = (double)Entity_missiles(entity);
-	eax = (cost & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
+	result = (cost & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 	if (f0 > t1)
 	{
 		g_esp = g_esp + 0x4Cu;
-		return eax;
+		return result;
 	}
-	eax = 1u;
+	result = 1u;
 	if (PlayerCount > 1 && (uint32_t)VersusAutoTargetOff != 0u)
 	{
 		g_esp = g_esp + 0x4Cu;
-		return eax;
+		return result;
 	}
-	if ((uint32_t)Entity_side(entity) != eax)
+	if ((uint32_t)Entity_side(entity) != result)
 	{
 		list_count_2 = TargetListPositiveCount;
 		local->at_8[1] = TargetListPositive_VA;
@@ -3840,23 +3841,23 @@ uint32_t EntityAcquireTarget(uint32_t player, uint32_t entity_record)
 		local->at_8[1] = TargetListNegative_VA;
 		local->list_count = list_count_3;
 	}
-	eax = Entity_lock_targets(entity)[0];
-	if (eax == 0u)
+	result = Entity_lock_targets(entity)[0];
+	if (result == 0u)
 	{
 		g_esp = g_esp + 0x4Cu;
-		return eax;
+		return result;
 	}
-	if (eax != GameObjectLastHandle)
+	if (result != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
-		entity_3 = eax;
+		GameObjectFromHandle(result, &result, &ignored, &ignored_2);
+		entity_3 = result;
 	}
 	else
 		entity_3 = GameObjectLastObject;
 	if (entity_3 == 0u)
 	{
 		g_esp = g_esp + 0x4Cu;
-		return eax;
+		return result;
 	}
 	level_on = GameplayLevelIsOn();
 	if (level_on != 0u)
@@ -3905,16 +3906,16 @@ uint32_t EntityAcquireTarget(uint32_t player, uint32_t entity_record)
 		}
 	}
 	list_count = local->list_count;
-	eax = 0u;
-	local->at_8[2] = 0u;
+	result = 0u;
+	local->result = 0u;
 	if ((int32_t)list_count <= 0)
 	{
 		g_esp = g_esp + 0x4Cu;
-		return eax;
+		return result;
 	}
 	do
 	{
-		candidate_handle_2 = MEM32(local->at_8[1] + eax * 4u);
+		candidate_handle_2 = MEM32(local->at_8[1] + result * 4u);
 		if (candidate_handle_2 != Entity_lock_targets(entity)[0])
 		{
 			if (candidate_handle_2 != GameObjectLastHandle)
@@ -3946,7 +3947,7 @@ uint32_t EntityAcquireTarget(uint32_t player, uint32_t entity_record)
 				local->at_20.f = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 				if (x87_float(local->at_20.u) < 1e+08)
 				{
-					list_index = local->at_8[2];
+					list_index = local->result;
 					L_02B0A1 = x87_float(local->at_20.u) < 2.25e+04;
 					if (!L_02B0A1)
 					{
@@ -4038,14 +4039,14 @@ uint32_t EntityAcquireTarget(uint32_t player, uint32_t entity_record)
 			}
 		}
 		list_count = local->list_count;
-		eax = local->at_8[2] + 1u;
-		local->at_8[2] = eax;
-	} while ((int32_t)eax < (int32_t)list_count);
+		result = local->result + 1u;
+		local->result = result;
+	} while ((int32_t)result < (int32_t)list_count);
 	best_handle = local->candidate_handle;
 	if (best_handle == 0u)
 	{
 		g_esp = g_esp + 0x4Cu;
-		return eax;
+		return result;
 	}
 	f0 = (double)(int32_t)Entity_missile_volley(entity);
 	local->at_44.f = (float)x87_round((double)Entity_missiles(entity) - 1.0);
@@ -4054,11 +4055,11 @@ uint32_t EntityAcquireTarget(uint32_t player, uint32_t entity_record)
 	lock_count = Entity_lock_count(entity);
 	local->at_44.u = lock_count;
 	f1 = (double)(int32_t)local->at_44.u;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f1, f0, 1u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(f1, f0, 1u);
 	if (!(f1 < f0))
 	{
 		g_esp = g_esp + 0x4Cu;
-		return eax;
+		return result;
 	}
 	Entity_lock_targets(entity)[(int32_t)lock_count] = best_handle;
 	Entity_lock_count(entity)++;
@@ -4085,7 +4086,7 @@ uint32_t AimTargetSelectNearest(uint32_t player, uint32_t entity_record, uint32_
 {
 	AimTargetSelectNearest_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t alive = 0, best_distance = 0, best_handle = 0, best_object = 0, camera = 0, camera_2 = 0, candidate = 0, candidate_handle = 0, candidate_handle_2 = 0, candidate_handle_3 = 0, candidate_x = 0, candidate_y = 0, cinema_playing = 0, demo_active = 0, distance = 0, distance_2 = 0, eax = 0, ebp = 0, ebx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, frame = 0, height_squared = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, in_view = 0, level_on = 0, list_count = 0, list_count_2 = 0, list_count_3 = 0, object = 0, screen_x = 0, screen_y = 0, target_handle = 0, target_list = 0, viewport_height = 0, viewport_width = 0, viewport_width_2 = 0, visible = 0, width_squared = 0;
+	uint32_t alive = 0, best_distance = 0, best_handle = 0, best_object = 0, camera = 0, camera_2 = 0, candidate = 0, candidate_handle = 0, candidate_handle_2 = 0, candidate_handle_3 = 0, candidate_x = 0, candidate_y = 0, cinema_playing = 0, demo_active = 0, distance = 0, distance_2 = 0, ebp = 0, ebx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, frame = 0, height_squared = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, in_view = 0, level_on = 0, list_count = 0, list_count_2 = 0, list_count_3 = 0, object = 0, result = 0, screen_x = 0, screen_y = 0, target_handle = 0, target_list = 0, viewport_height = 0, viewport_width = 0, viewport_width_2 = 0, visible = 0, width_squared = 0;
 	float stack = 0, stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0;
 
@@ -4111,20 +4112,20 @@ uint32_t AimTargetSelectNearest(uint32_t player, uint32_t entity_record, uint32_
 		g_esp = g_esp + 0x30u;
 		return cinema_playing;
 	}
-	eax = PlayerCount;
+	result = PlayerCount;
 	ebx = 1u;
-	if ((int32_t)eax <= 1 || (uint32_t)VersusAutoTargetOff == ebp)
+	if ((int32_t)result <= 1 || (uint32_t)VersusAutoTargetOff == ebp)
 	{
 		local->at_14[1] = stick_up - stick_down;
-		eax = ControllerItems_white_black_right_thumb(ControllerItemsDisabled_VA);
+		result = ControllerItems_white_black_right_thumb(ControllerItemsDisabled_VA);
 		stack_1FFFFC = (float)(double)(int32_t)(stick_right - stick_left);
 		stack = (float)(double)(int32_t)local->at_14[1];
-		if (eax != ebp)
+		if (result != ebp)
 		{
 			Entity_lock_targets(entity)[0] = ebp;
 			Entity_lock_count(entity) = ebp;
 			g_esp = g_esp + 0x30u;
-			return eax;
+			return result;
 		}
 		if (stack_1FFFFC != 0.0f || stack != 0.0f)
 		{
@@ -4409,7 +4410,7 @@ uint32_t AimTargetSelectNearest(uint32_t player, uint32_t entity_record, uint32_
 	Entity_lock_targets(entity)[0] = ebp;
 	Entity_lock_count(entity) = ebp;
 	g_esp = g_esp + 0x30u;
-	return eax;
+	return result;
 }
 
 /* Drops the lock_targets that are no longer valid targets; when none are left it locks the nearest one
@@ -4478,14 +4479,14 @@ uint32_t EntityRemoveInvalidTargets(uint32_t eax, uint32_t player, uint32_t enti
    other gets EntitySetTarget. */
 uint32_t EntitySetTargetOrRemoveInvalidTargets(uint32_t entity_handle, uint32_t entity)
 {
-	uint32_t eax = 0, entity_2 = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0;
+	uint32_t entity_2 = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0, result = 0;
 	uint32_t entity_4 = 0, entity_handle_3 = 0;
 
 	entity_handle_3 = entity_handle;
 	entity_2 = entity;
-	eax = Entity_lock_on(entity_2);
-	if (eax == 0u)
-		return eax;
+	result = Entity_lock_on(entity_2);
+	if (result == 0u)
+		return result;
 	player_handle = Players(0);
 	if (player_handle != GameObjectLastHandle)
 		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
@@ -4509,8 +4510,8 @@ uint32_t EntitySetTargetOrRemoveInvalidTargets(uint32_t entity_handle, uint32_t 
 		player = EntityRemoveInvalidTargets(player, player, entity_4);
 		return player;
 	}
-	eax = EntitySetTarget(entity_4);
-	return eax;
+	result = EntitySetTarget(entity_4);
+	return result;
 }
 
 /* Whether two sides (an entity's +0x184, 1 and -1 the players') are enemies: 0 when they are the same,
@@ -4935,7 +4936,7 @@ typedef volatile struct
 uint32_t EntityRequestMode(uint32_t entity, uint32_t mode)
 {
 	EntityRequestMode_Locals *local = NULL;
-	uint32_t eax = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, result = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
@@ -4944,16 +4945,16 @@ uint32_t EntityRequestMode(uint32_t entity, uint32_t mode)
 	local->mode = mode;
 	entity_handle = local->at_0;
 	if (entity_handle != GameObjectLastHandle)
-		GameObjectFromHandle(entity_handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(entity_handle, &result, &ignored, &ignored_2);
 	else
-		eax = GameObjectLastObject;
-	if (eax != 0u)
+		result = GameObjectLastObject;
+	if (result != 0u)
 	{
 		local->at_0 = local->mode;
-		GameObjectSendMessage(0x3EDu, entity_handle, entity_handle, frame, 4u, 0u, &eax, &ignored, &ignored_2);
+		GameObjectSendMessage(0x3EDu, entity_handle, entity_handle, frame, 4u, 0u, &result, &ignored, &ignored_2);
 	}
 	g_esp = g_esp + 8u;
-	return eax;
+	return result;
 }
 
 /* Whether a veritech is in a mode: its state is the mode's own (0 battloid, 1 guardian, 2 fighter) or
@@ -5307,7 +5308,7 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 {
 	VeritechGuardianCanPutDown_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, embedded_child_index = 0, frame = 0, hit = 0, ignored = 0, ignored_2 = 0, level_flags = 0, model = 0, scene_object = 0, water_handle = 0;
+	uint32_t can_put_down = 0, eax = 0, ebx = 0, ecx = 0, embedded_child_index = 0, frame = 0, hit = 0, ignored = 0, ignored_2 = 0, level_flags = 0, model = 0, scene_object = 0, water_handle = 0;
 	float velocity = 0, veritech_put_down_ray_length = 0;
 	double f1 = 0, t1 = 0;
 
@@ -5358,11 +5359,11 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 			return 0u;
 		}
 		scene_object = vcSceneObjectGet(local->at_34[3]);
-		eax = MEM32(scene_object + 0x94u) & 0x4002u;
-		carry = eax > 0u;
-		eax = 0u - (eax - eax - carry);
+		can_put_down = MEM32(scene_object + 0x94u) & 0x4002u;
+		carry = can_put_down > 0u;
+		can_put_down = 0u - (can_put_down - can_put_down - carry);
 		g_esp = g_esp + 0x84u;
-		return eax;
+		return can_put_down;
 	}
 	WaterNodeFindObjectAtPoint(frame + 0x18u, &water_handle, &ignored_2);
 	if (water_handle != 0u)
@@ -5384,11 +5385,11 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 		return 0u;
 	}
 	scene_object = vcSceneObjectGet(local->at_34[3]);
-	eax = MEM32(scene_object + 0x94u) & 0x4002u;
-	carry = eax > 0u;
-	eax = 0u - (eax - eax - carry);
+	can_put_down = MEM32(scene_object + 0x94u) & 0x4002u;
+	carry = can_put_down > 0u;
+	can_put_down = 0u - (can_put_down - can_put_down - carry);
 	g_esp = g_esp + 0x84u;
-	return eax;
+	return can_put_down;
 }
 
 /* The battloid's move_effects (+0x90): when its motion bits (+0x84 against +0x88) gain 2 or 8 it makes
@@ -5397,7 +5398,7 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 uint32_t VeritechBattloidUpdateThrustEffects(uint32_t veritech_handle)
 {
 	uint8_t new_motion_flags = 0;
-	uint32_t eax = 0, edi = 0, effect_handle = 0, engine_sound = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_motion_flags = 0, motion_flags = 0, pack_weapon = 0, thrust_effect_handle = 0, veritech = 0, veritech_2 = 0, veritech_handle_2 = 0;
+	uint32_t eax = 0, edi = 0, effect_handle = 0, engine_sound = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_motion_flags = 0, motion_flags = 0, pack_weapon = 0, result = 0, thrust_effect_handle = 0, veritech = 0, veritech_2 = 0, veritech_handle_2 = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
@@ -5434,9 +5435,9 @@ uint32_t VeritechBattloidUpdateThrustEffects(uint32_t veritech_handle)
 	{
 		if ((MEM8(frame) & 8u) == 0u)
 		{
-			eax = EntityUpdateDustAndSplash(veritech_2, edi);
+			result = EntityUpdateDustAndSplash(veritech_2, edi);
 			g_esp = g_esp + 4u;
-			return eax;
+			return result;
 		}
 		GameObjectDestroy(Veritech_thrusts(veritech_2)[0], &ignored_3, &ignored, &ignored_2);
 		thrust_effect_handle = Veritech_thrusts(veritech_2)[1];
@@ -5452,9 +5453,9 @@ uint32_t VeritechBattloidUpdateThrustEffects(uint32_t veritech_handle)
 			ObjectRemoveFromQuadtree(engine_sound);
 			Veritech_engine_sound_on(veritech_2) = edi;
 		}
-		eax = EntityUpdateDustAndSplash(veritech_2, edi);
+		result = EntityUpdateDustAndSplash(veritech_2, edi);
 		g_esp = g_esp + 4u;
-		return eax;
+		return result;
 	}
 	if (Veritech_thrusts(veritech_2)[0] == edi)
 	{
@@ -5469,35 +5470,35 @@ uint32_t VeritechBattloidUpdateThrustEffects(uint32_t veritech_handle)
 	pack_weapon = Veritech_pack_weapon(veritech_2);
 	if (pack_weapon == edi)
 	{
-		eax = EntityUpdateDustAndSplash(veritech_2, edi);
+		result = EntityUpdateDustAndSplash(veritech_2, edi);
 		g_esp = g_esp + 4u;
-		return eax;
+		return result;
 	}
 	ArmourPackWeaponCreateThrusts(pack_weapon);
-	eax = EntityUpdateDustAndSplash(veritech_2, edi);
+	result = EntityUpdateDustAndSplash(veritech_2, edi);
 	g_esp = g_esp + 4u;
-	return eax;
+	return result;
 }
 
 /* Destroys a veritech's jetpack effect, two thrusts and pack thrusts. */
 uint32_t VeritechModeEffectsDestroy(uint32_t entity)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, pack_weapon = 0, thrust_effect_handle = 0, veritech = 0;
+	uint32_t ignored = 0, ignored_2 = 0, pack_weapon = 0, result = 0, thrust_effect_handle = 0, veritech = 0;
 
 	veritech = entity;
-	eax = Veritech_jetpack_effect(veritech);
-	GameObjectDestroy(eax, &eax, &ignored, &ignored_2);
+	result = Veritech_jetpack_effect(veritech);
+	GameObjectDestroy(result, &result, &ignored, &ignored_2);
 	thrust_effect_handle = Veritech_thrusts(veritech)[0];
 	Veritech_jetpack_effect(veritech) = 0u;
-	GameObjectDestroy(thrust_effect_handle, &eax, &ignored, &ignored_2);
+	GameObjectDestroy(thrust_effect_handle, &result, &ignored, &ignored_2);
 	thrust_effect_handle = Veritech_thrusts(veritech)[1];
 	Veritech_thrusts(veritech)[0] = 0u;
-	GameObjectDestroy(thrust_effect_handle, &eax, &ignored, &ignored_2);
+	GameObjectDestroy(thrust_effect_handle, &result, &ignored, &ignored_2);
 	Veritech_thrusts(veritech)[1] = 0u;
 	pack_weapon = Veritech_pack_weapon(veritech);
 	if (pack_weapon != 0u)
-		eax = ArmourPackWeaponDestroyThrusts(pack_weapon);
-	return eax;
+		result = ArmourPackWeaponDestroyThrusts(pack_weapon);
+	return result;
 }
 
 /* Plays the veritech's guns_motion and enables its gun parts (0 and 2). */
@@ -5574,7 +5575,7 @@ uint32_t VeritechBattloidFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 {
 	VeritechBattloidFire_Locals *local = NULL;
 	uint8_t flags = 0;
-	uint32_t controller = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, missile = 0, missile_target = 0, pad = 0, veritech = 0, veritech_2 = 0, veritech_handle_2 = 0;
+	uint32_t controller = 0, frame = 0, ignored = 0, ignored_2 = 0, missile = 0, missile_target = 0, pad = 0, result = 0, veritech = 0, veritech_2 = 0, veritech_handle_2 = 0;
 	float accuracy = 0;
 	double scaled_amount = 0;
 
@@ -5593,30 +5594,30 @@ uint32_t VeritechBattloidFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 	}
 	else
 		veritech_2 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(veritech_2);
-	local->at_0[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(veritech_2));
-	if ((eax & 4u) != 0u)
+	result = ObjectGetTargetHandle(veritech_2);
+	local->at_0[0] = result;
+	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(veritech_2));
+	if ((result & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(veritech_handle_2, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(veritech_2)))), 0x3E99999Au);
 		accuracy = (float)scaled_amount;
 		if (Entity_ai(veritech_2) >= 0)
 		{
-			eax = ObjectPairIsVisibleByHandle(veritech_handle_2, veritech_2, local->at_0[0]);
-			if (eax == 0u)
+			result = ObjectPairIsVisibleByHandle(veritech_handle_2, veritech_2, local->at_0[0]);
+			if (result == 0u)
 			{
 				g_esp = g_esp + 0x10u;
-				return eax;
+				return result;
 			}
 		}
-		eax = WeaponFire(Veritech_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, veritech_2 + 0x14u, 0u, float_to_bits(accuracy));
-		if (eax != 0u)
+		result = WeaponFire(Veritech_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, veritech_2 + 0x14u, 0u, float_to_bits(accuracy));
+		if (result != 0u)
 		{
-			eax = Entity_controller(veritech_2);
-			if ((eax & 0x7C0000u) == 0x40000u)
+			result = Entity_controller(veritech_2);
+			if ((result & 0x7C0000u) == 0x40000u)
 			{
-				PlayerGetPad(eax, &pad, &ignored);
-				vcPadRumbleStart(pad, 0xEu, 0x80u, &eax, &ignored);
+				PlayerGetPad(result, &pad, &ignored);
+				vcPadRumbleStart(pad, 0xEu, 0x80u, &result, &ignored);
 			}
 		}
 	}
@@ -5624,32 +5625,32 @@ uint32_t VeritechBattloidFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 	if ((flags & 8u) == 0u)
 	{
 		g_esp = g_esp + 0x10u;
-		return eax;
+		return result;
 	}
 	if (Entity_pack(veritech_2) == 2u)
 	{
-		eax = Veritech_pack_weapon(veritech_2);
-		if (eax != 0u)
+		result = Veritech_pack_weapon(veritech_2);
+		if (result != 0u)
 		{
-			eax = SumoPackWeaponFireMissiles(eax);
+			result = SumoPackWeaponFireMissiles(result);
 			g_esp = g_esp + 0x10u;
-			return eax;
+			return result;
 		}
 	}
 	if ((flags & 4u) != 0u)
 	{
 		g_esp = g_esp + 0x10u;
-		return eax;
+		return result;
 	}
 	scaled_amount = EntityScaleBySkill(veritech_handle_2, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(veritech_2)))), 0x3E99999Au);
 	accuracy = (float)scaled_amount;
 	if (Entity_ai(veritech_2) >= 0)
 	{
-		eax = ObjectPairIsVisibleByHandle(veritech_handle_2, veritech_2, local->at_0[0]);
-		if (eax == 0u)
+		result = ObjectPairIsVisibleByHandle(veritech_handle_2, veritech_2, local->at_0[0]);
+		if (result == 0u)
 		{
 			g_esp = g_esp + 0x10u;
-			return eax;
+			return result;
 		}
 	}
 	missile_target = Veritech_missile_target(veritech_2);
@@ -5659,19 +5660,19 @@ uint32_t VeritechBattloidFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 		missile = GameObjectLastObject;
 	if (missile != 0u)
 		local->at_0[0] = Veritech_missile_target(veritech_2);
-	eax = WeaponFire(Veritech_anti_missile_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, veritech_2 + 0x14u, 0u, float_to_bits(accuracy));
-	if (eax != 0u)
+	result = WeaponFire(Veritech_anti_missile_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, veritech_2 + 0x14u, 0u, float_to_bits(accuracy));
+	if (result != 0u)
 	{
 		controller = Entity_controller(veritech_2);
-		eax = controller & 0x7C0000u;
-		if (eax == 0x40000u)
+		result = controller & 0x7C0000u;
+		if (result == 0x40000u)
 		{
 			PlayerGetPad(controller, &pad, &ignored);
-			vcPadRumbleStart(pad, 7u, 0x80u, &eax, &ignored);
+			vcPadRumbleStart(pad, 7u, 0x80u, &result, &ignored);
 		}
 	}
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -5861,7 +5862,7 @@ typedef volatile struct
 uint32_t VeritechGuardianSpecialAction(uint32_t veritech_handle, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
 	VeritechGuardianSpecialAction_Locals *local = NULL;
-	uint32_t answered = 0, carried = 0, carried_2 = 0, decoy_wait = 0, duration_ms = 0, eax = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item_handle = 0, item_handle_2 = 0, mode_record = 0, motions = 0, pack_drop_wait = 0, veritech = 0, veritech_2 = 0, veritech_handle_2 = 0;
+	uint32_t answered = 0, carried = 0, carried_2 = 0, decoy_wait = 0, duration_ms = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item_handle = 0, item_handle_2 = 0, mode_record = 0, motions = 0, pack_drop_wait = 0, result = 0, veritech = 0, veritech_2 = 0, veritech_handle_2 = 0;
 
 	g_esp = g_esp - 0x54u;
 	frame = g_esp;
@@ -5880,11 +5881,11 @@ uint32_t VeritechGuardianSpecialAction(uint32_t veritech_handle, uint32_t arg1, 
 	else
 		veritech_2 = GameObjectLastObject;
 	motions = EntitySpec_motions(Entity_spec(veritech_2));
-	eax = local->at_40[1];
-	if (eax != 0u)
+	result = local->at_40[1];
+	if (result != 0u)
 	{
 		g_esp = g_esp + 0x54u;
-		return eax;
+		return result;
 	}
 	flags = Entity_flags(veritech_2);
 	if ((flags & 0x40u) != 0u)
@@ -5917,16 +5918,16 @@ uint32_t VeritechGuardianSpecialAction(uint32_t veritech_handle, uint32_t arg1, 
 				item_handle_2 = item_handle;
 				if (item_handle_2 == 0u)
 				{
-					eax = Veritech_decoy_wait(veritech_2);
-					if ((int32_t)eax > 0)
+					result = Veritech_decoy_wait(veritech_2);
+					if ((int32_t)result > 0)
 					{
-						eax -= 0x21u;
-						Veritech_decoy_wait(veritech_2) = eax;
-						if ((int32_t)eax < 0)
+						result -= 0x21u;
+						Veritech_decoy_wait(veritech_2) = result;
+						if ((int32_t)result < 0)
 							Entity_flags(veritech_2) &= ~0x60u;
 					}
 					g_esp = g_esp + 0x54u;
-					return eax;
+					return result;
 				}
 				local->at_0[0] = 0u;
 				local->at_0[1] = 0u;
@@ -5941,16 +5942,16 @@ uint32_t VeritechGuardianSpecialAction(uint32_t veritech_handle, uint32_t arg1, 
 					Entity_carried(veritech_2) = item_handle_2;
 			}
 		}
-		eax = Veritech_decoy_wait(veritech_2);
-		if ((int32_t)eax > 0)
+		result = Veritech_decoy_wait(veritech_2);
+		if ((int32_t)result > 0)
 		{
-			eax -= 0x21u;
-			Veritech_decoy_wait(veritech_2) = eax;
-			if ((int32_t)eax < 0)
+			result -= 0x21u;
+			Veritech_decoy_wait(veritech_2) = result;
+			if ((int32_t)result < 0)
 				Entity_flags(veritech_2) &= ~0x60u;
 		}
 		g_esp = g_esp + 0x54u;
-		return eax;
+		return result;
 	}
 	Entity_flags(veritech_2) = flags | 0x40u;
 	mode_record = Veritech_mode_record(veritech_2);
@@ -5986,7 +5987,7 @@ uint32_t EntityUpdateFlyerDustAndSplash(uint32_t target_handle)
 /* Destroys the fighter's thrusts, contrails and pack thrusts as it turns into another mode. */
 uint32_t VeritechFighterEffectsDestroy(uint32_t entity)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pack_weapon = 0, thrust_effect_handle = 0, trail_effect_handle = 0, veritech = 0;
+	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, pack_weapon = 0, result = 0, thrust_effect_handle = 0, trail_effect_handle = 0, veritech = 0;
 
 	veritech = entity;
 	GameObjectDestroy(Veritech_thrusts(veritech)[0], &ignored, &ignored_2, &ignored_3);
@@ -5996,82 +5997,82 @@ uint32_t VeritechFighterEffectsDestroy(uint32_t entity)
 	trail_effect_handle = Veritech_contrails(veritech)[0];
 	Veritech_thrusts(veritech)[1] = 0u;
 	GameObjectDestroy(trail_effect_handle, &ignored, &ignored_2, &ignored_3);
-	eax = Veritech_contrails(veritech)[1];
+	result = Veritech_contrails(veritech)[1];
 	Veritech_contrails(veritech)[0] = 0u;
-	GameObjectDestroy(eax, &eax, &ignored_2, &ignored_3);
+	GameObjectDestroy(result, &result, &ignored_2, &ignored_3);
 	Veritech_contrails(veritech)[1] = 0u;
 	pack_weapon = Veritech_pack_weapon(veritech);
 	if (pack_weapon != 0u)
-		eax = ArmourPackWeaponDestroyThrusts(pack_weapon);
-	return eax;
+		result = ArmourPackWeaponDestroyThrusts(pack_weapon);
+	return result;
 }
 
 /* Launches a decoy flare from decoy_launcher, with rumble for a player, and counts decoy_wait down until
    the next. */
 uint32_t VeritechFighterSpecialAction(uint32_t entity_handle, uint32_t action)
 {
-	uint32_t decoy_wait = 0, eax = 0, flags = 0, ignored = 0, ignored_2 = 0, pad = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
+	uint32_t decoy_wait = 0, flags = 0, ignored = 0, ignored_2 = 0, pad = 0, result = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
 
-	eax = GameObjectLastHandle;
+	result = GameObjectLastHandle;
 	veritech_handle = entity_handle;
-	if (veritech_handle != eax)
+	if (veritech_handle != result)
 	{
-		GameObjectFromHandle(veritech_handle, &eax, &ignored, &ignored_2);
-		veritech_2 = eax;
+		GameObjectFromHandle(veritech_handle, &result, &ignored, &ignored_2);
+		veritech_2 = result;
 	}
 	else
 		veritech_2 = GameObjectLastObject;
 	if (veritech_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(veritech_handle, &eax, &ignored, &ignored_2);
-		veritech = eax;
+		GameObjectFromHandle(veritech_handle, &result, &ignored, &ignored_2);
+		veritech = result;
 	}
 	else
 		veritech = GameObjectLastObject;
 	if (action != 1u)
-		return eax;
-	eax = Entity_flags(veritech_2);
-	if ((eax & 0x20u) == 0u)
+		return result;
+	result = Entity_flags(veritech_2);
+	if ((result & 0x20u) == 0u)
 	{
 		if ((MEM8(Entity_flags_VA(veritech_2)) & 0x40u) != 0u)
 		{
 			decoy_wait = Veritech_decoy_wait(veritech) - 0x21u;
-			eax = decoy_wait;
+			result = decoy_wait;
 			Veritech_decoy_wait(veritech) = decoy_wait;
-			if ((int32_t)eax <= 0)
+			if ((int32_t)result <= 0)
 				Entity_flags(veritech_2) &= ~0x40u;
 		}
-		return eax;
+		return result;
 	}
-	if ((eax & 0x40u) == 0u)
-		Entity_flags(veritech_2) = eax | 0x40u;
+	if ((result & 0x40u) == 0u)
+		Entity_flags(veritech_2) = result | 0x40u;
 	flags = Entity_flags(veritech_2) & ~0x20u;
 	Entity_flags(veritech_2) = flags;
 	WeaponFire(Veritech_decoy_launcher(veritech), 1u, flags & 0x10u, 0x3F800000u, 0x3F800000u, 0u, 0u, veritech_2 + 0x14u, 0u, 0x3F800000u);
-	eax = Entity_controller(veritech_2);
-	if ((eax & 0x7C0000u) != 0x40000u)
+	result = Entity_controller(veritech_2);
+	if ((result & 0x7C0000u) != 0x40000u)
 	{
 		if ((MEM8(Entity_flags_VA(veritech_2)) & 0x40u) != 0u)
 		{
 			decoy_wait = Veritech_decoy_wait(veritech) - 0x21u;
-			eax = decoy_wait;
+			result = decoy_wait;
 			Veritech_decoy_wait(veritech) = decoy_wait;
-			if ((int32_t)eax <= 0)
+			if ((int32_t)result <= 0)
 				Entity_flags(veritech_2) &= ~0x40u;
 		}
-		return eax;
+		return result;
 	}
-	PlayerGetPad(eax, &pad, &ignored);
-	vcPadRumbleStart(pad, 8u, 0x80u, &eax, &ignored);
+	PlayerGetPad(result, &pad, &ignored);
+	vcPadRumbleStart(pad, 8u, 0x80u, &result, &ignored);
 	if ((MEM8(Entity_flags_VA(veritech_2)) & 0x40u) != 0u)
 	{
 		decoy_wait = Veritech_decoy_wait(veritech) - 0x21u;
-		eax = decoy_wait;
+		result = decoy_wait;
 		Veritech_decoy_wait(veritech) = decoy_wait;
-		if ((int32_t)eax <= 0)
+		if ((int32_t)result <= 0)
 			Entity_flags(veritech_2) &= ~0x40u;
 	}
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -6087,7 +6088,7 @@ typedef volatile struct
 uint32_t VeritechStartTransformMotion(uint32_t sender, uint32_t entity, uint32_t arg0)
 {
 	VeritechStartTransformMotion_Locals *local = NULL;
-	uint32_t controller = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, pad = 0;
+	uint32_t controller = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, pad = 0, result = 0;
 	uint32_t motion_handle = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -6103,15 +6104,15 @@ uint32_t VeritechStartTransformMotion(uint32_t sender, uint32_t entity, uint32_t
 	MotionListClearFirstPriority(model);
 	ObjectMotionStart(Entity_model(entity), motion_handle, 0u, MEM32(VeritechMode_transform_time(Veritech_mode_record(entity))), 1u, 0u);
 	MatrixGetHeadingPitch(entity + 0x30u, frame + 8u, frame + 4u);
-	eax = Entity_flags(entity);
+	result = Entity_flags(entity);
 	Veritech_transform_pitch_step(entity) = (float)x87_round(x87_round(-(double)local->at_4 * 0.033f) / x87_round((double)(int32_t)MEM32(VeritechMode_transform_time(Veritech_mode_record(entity))) * 0.001f));
-	if ((int8_t)(eax >> 8) < 0)
+	if ((int8_t)(result >> 8) < 0)
 	{
 		PlayerGetPad(Entity_controller(entity), &pad, &ignored_2);
-		vcPadRumbleStart(pad, 6u, 0x80u, &eax, &ignored_2);
+		vcPadRumbleStart(pad, 6u, 0x80u, &result, &ignored_2);
 	}
 	g_esp = g_esp + 0xCu;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -6682,7 +6683,7 @@ typedef volatile struct
 uint32_t VeritechModelLoad(uint32_t model)
 {
 	VeritechModelLoad_Locals *local = NULL;
-	uint32_t air_count = 0, air_motion = 0, battloid_alarm_motion = 0, battloid_alarm_turn_left_motion = 0, battloid_alarm_turn_right_motion = 0, battloid_alert_motion = 0, battloid_boost_back_motion = 0, battloid_boost_forward_motion = 0, battloid_boost_left_motion = 0, battloid_boost_right_motion = 0, battloid_death_stage_count_ptr = 0, battloid_fall_back_motion = 0, battloid_fall_forward_motion = 0, battloid_fall_left_motion = 0, battloid_fall_right_motion = 0, battloid_idle_aiming_motion = 0, battloid_idle_motion = 0, battloid_land_motion = 0, battloid_land_soft_motion = 0, battloid_mode = 0, battloid_no_terrain_alarm_motion = 0, battloid_no_terrain_alarm_turn_left_motion = 0, battloid_no_terrain_alarm_turn_right_motion = 0, battloid_no_terrain_alert_motion = 0, battloid_no_terrain_boost_back_motion = 0, battloid_no_terrain_boost_forward_motion = 0, battloid_no_terrain_boost_left_motion = 0, battloid_no_terrain_boost_right_motion = 0, battloid_no_terrain_fall_back_motion = 0, battloid_no_terrain_fall_forward_motion = 0, battloid_no_terrain_fall_left_motion = 0, battloid_no_terrain_fall_motion = 0, battloid_no_terrain_fall_right_motion = 0, battloid_no_terrain_idle_aiming_motion = 0, battloid_no_terrain_idle_motion = 0, battloid_no_terrain_rise_motion = 0, battloid_no_terrain_run_back_motion = 0, battloid_no_terrain_run_motion = 0, battloid_no_terrain_slide_back_motion = 0, battloid_no_terrain_slide_forward_motion = 0, battloid_no_terrain_slide_left_motion = 0, battloid_no_terrain_slide_right_motion = 0, battloid_no_terrain_strafe_left_motion = 0, battloid_no_terrain_strafe_right_motion = 0, battloid_no_terrain_sumo_armour_eject_motion = 0, battloid_no_terrain_sumo_walk_motion = 0, battloid_no_terrain_thrust_back_motion = 0, battloid_no_terrain_thrust_forward_motion = 0, battloid_no_terrain_thrust_left_motion = 0, battloid_no_terrain_thrust_motion = 0, battloid_no_terrain_thrust_right_motion = 0, battloid_no_terrain_turn_left_motion = 0, battloid_no_terrain_turn_right_motion = 0, battloid_no_terrain_walk_motion = 0, battloid_no_terrain_walk_speed_ptr = 0, battloid_rise_motion = 0, battloid_run_back_motion = 0, battloid_run_motion = 0, battloid_slide_back_motion = 0, battloid_slide_forward_motion = 0, battloid_slide_left_motion = 0, battloid_slide_right_motion = 0, battloid_strafe_left_motion = 0, battloid_strafe_right_motion = 0, battloid_sumo_armour_eject_motion = 0, battloid_sumo_walk_motion = 0, battloid_thrust_back_motion = 0, battloid_thrust_forward_motion = 0, battloid_thrust_left_motion = 0, battloid_thrust_motion = 0, battloid_thrust_right_motion = 0, battloid_turn_left_motion = 0, battloid_turn_right_motion = 0, battloid_walk_motion = 0, battloid_walk_speed_ptr = 0, battloid_walk_speed_ptr_2 = 0, child_index = 0, death_stage = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, embedded_child_index = 0, exhaust_left_node = 0, exhaust_right_node = 0, fighter_boost_motion = 0, fighter_death_stage_count_ptr = 0, flare_node = 0, frame = 0, ground_count = 0, ground_count_2 = 0, ground_index = 0, ground_motion = 0, guardian_aim_motion = 0, guardian_boost_motion = 0, guardian_brake_motion = 0, guardian_death_stage_count_ptr = 0, guardian_down_motion = 0, guardian_drop_motion = 0, guardian_grab_motion = 0, guardian_hover_motion = 0, guardian_launcher_left_node = 0, guardian_launcher_right_node = 0, guardian_strafe_left_motion = 0, guardian_strafe_right_motion = 0, guardian_turn_left_motion = 0, guardian_turn_right_motion = 0, guardian_up_motion = 0, gun_node = 0, guns_motion = 0, handle = 0, item_pickup_arm_node = 0, item_pickup_node = 0, jetpack_node = 0, launcher_left_node = 0, launcher_right_node = 0, launcher_right_node_2 = 0, menu_veritech_battloid_walk_motion = 0, menu_veritech_fighter_motion = 0, menu_veritech_guardian_hover_motion = 0, menu_veritech_sumo_walk_motion = 0, menu_veritech_super_fighter_motion = 0, model_2 = 0, model_3 = 0, model_4 = 0, model_5 = 0, object_handle = 0, shell_node = 0, sniper_motion = 0, stage_count = 0, stage_count_2 = 0, sumo_eject_motion = 0, target_node = 0, to_battloid_motion = 0, to_fighter_motion_ptr = 0, to_guardian_motion_ptr = 0, to_super_fighter_motion = 0, veritech_level_flags = 0, veritech_model = 0, victory_dance_motion = 0, wingtip_left_node = 0, wingtip_right_node = 0;
+	uint32_t air_count = 0, air_motion = 0, battloid_alarm_motion = 0, battloid_alarm_turn_left_motion = 0, battloid_alarm_turn_right_motion = 0, battloid_alert_motion = 0, battloid_boost_back_motion = 0, battloid_boost_forward_motion = 0, battloid_boost_left_motion = 0, battloid_boost_right_motion = 0, battloid_death_stage_count_ptr = 0, battloid_fall_back_motion = 0, battloid_fall_forward_motion = 0, battloid_fall_left_motion = 0, battloid_fall_right_motion = 0, battloid_idle_aiming_motion = 0, battloid_idle_motion = 0, battloid_land_motion = 0, battloid_land_soft_motion = 0, battloid_mode = 0, battloid_no_terrain_alarm_motion = 0, battloid_no_terrain_alarm_turn_left_motion = 0, battloid_no_terrain_alarm_turn_right_motion = 0, battloid_no_terrain_alert_motion = 0, battloid_no_terrain_boost_back_motion = 0, battloid_no_terrain_boost_forward_motion = 0, battloid_no_terrain_boost_left_motion = 0, battloid_no_terrain_boost_right_motion = 0, battloid_no_terrain_fall_back_motion = 0, battloid_no_terrain_fall_forward_motion = 0, battloid_no_terrain_fall_left_motion = 0, battloid_no_terrain_fall_motion = 0, battloid_no_terrain_fall_right_motion = 0, battloid_no_terrain_idle_aiming_motion = 0, battloid_no_terrain_idle_motion = 0, battloid_no_terrain_rise_motion = 0, battloid_no_terrain_run_back_motion = 0, battloid_no_terrain_run_motion = 0, battloid_no_terrain_slide_back_motion = 0, battloid_no_terrain_slide_forward_motion = 0, battloid_no_terrain_slide_left_motion = 0, battloid_no_terrain_slide_right_motion = 0, battloid_no_terrain_strafe_left_motion = 0, battloid_no_terrain_strafe_right_motion = 0, battloid_no_terrain_sumo_armour_eject_motion = 0, battloid_no_terrain_sumo_walk_motion = 0, battloid_no_terrain_thrust_back_motion = 0, battloid_no_terrain_thrust_forward_motion = 0, battloid_no_terrain_thrust_left_motion = 0, battloid_no_terrain_thrust_motion = 0, battloid_no_terrain_thrust_right_motion = 0, battloid_no_terrain_turn_left_motion = 0, battloid_no_terrain_turn_right_motion = 0, battloid_no_terrain_walk_motion = 0, battloid_no_terrain_walk_speed_ptr = 0, battloid_rise_motion = 0, battloid_run_back_motion = 0, battloid_run_motion = 0, battloid_slide_back_motion = 0, battloid_slide_forward_motion = 0, battloid_slide_left_motion = 0, battloid_slide_right_motion = 0, battloid_strafe_left_motion = 0, battloid_strafe_right_motion = 0, battloid_sumo_armour_eject_motion = 0, battloid_sumo_walk_motion = 0, battloid_thrust_back_motion = 0, battloid_thrust_forward_motion = 0, battloid_thrust_left_motion = 0, battloid_thrust_motion = 0, battloid_thrust_right_motion = 0, battloid_turn_left_motion = 0, battloid_turn_right_motion = 0, battloid_walk_motion = 0, battloid_walk_speed_ptr = 0, battloid_walk_speed_ptr_2 = 0, child_index = 0, death_stage = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, embedded_child_index = 0, exhaust_left_node = 0, exhaust_right_node = 0, fighter_boost_motion = 0, fighter_death_stage_count_ptr = 0, flare_node = 0, frame = 0, ground_count = 0, ground_count_2 = 0, ground_index = 0, ground_motion = 0, guardian_aim_motion = 0, guardian_boost_motion = 0, guardian_brake_motion = 0, guardian_death_stage_count_ptr = 0, guardian_down_motion = 0, guardian_drop_motion = 0, guardian_grab_motion = 0, guardian_hover_motion = 0, guardian_launcher_left_node = 0, guardian_launcher_right_node = 0, guardian_strafe_left_motion = 0, guardian_strafe_right_motion = 0, guardian_turn_left_motion = 0, guardian_turn_right_motion = 0, guardian_up_motion = 0, gun_node = 0, guns_motion = 0, handle = 0, item_pickup_arm_node = 0, item_pickup_node = 0, jetpack_node = 0, launcher_left_node = 0, launcher_right_node = 0, launcher_right_node_2 = 0, menu_veritech_battloid_walk_motion = 0, menu_veritech_fighter_motion = 0, menu_veritech_guardian_hover_motion = 0, menu_veritech_sumo_walk_motion = 0, menu_veritech_super_fighter_motion = 0, model_2 = 0, model_3 = 0, model_4 = 0, model_5 = 0, object_handle = 0, result = 0, shell_node = 0, sniper_motion = 0, stage_count = 0, stage_count_2 = 0, sumo_eject_motion = 0, target_node = 0, to_battloid_motion = 0, to_fighter_motion_ptr = 0, to_guardian_motion_ptr = 0, to_super_fighter_motion = 0, veritech_level_flags = 0, veritech_model = 0, victory_dance_motion = 0, wingtip_left_node = 0, wingtip_right_node = 0;
 	uint32_t model_6 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 	float bone_arm_right_fore_limits = 0, bone_arm_right_fore_limits_2 = 0, bone_arm_right_fore_limits_3 = 0, bone_head_limits = 0, bone_head_limits_2 = 0, bone_head_limits_3 = 0, bone_waist_limits = 0, bone_waist_limits_2 = 0, bone_waist_limits_3 = 0, veritech_pack_armor = 0, veritech_pack_armor_2 = 0;
@@ -7664,9 +7665,9 @@ uint32_t VeritechModelLoad(uint32_t model)
 		GameObjectTypeUse(3u, 5u);
 		GameObjectTypeUse(3u, 0xCu);
 		GameObjectTypeUse(3u, 0xDu);
-		eax = MechMotionsInitFootsteps(veritech_model + 4u);
+		result = MechMotionsInitFootsteps(veritech_model + 4u);
 		g_esp = g_esp + 0xC0u;
-		return eax;
+		return result;
 	}
 	if (MenuVeritechBattloidWalkMotion == ebp)
 	{
@@ -7738,9 +7739,9 @@ uint32_t VeritechModelLoad(uint32_t model)
 	GameObjectTypeUse(4u, 0x1Eu);
 	GameObjectTypeUse(4u, 0x1Cu);
 	GameObjectTypeUse(3u, 0xCu);
-	eax = GameObjectTypeUse(3u, 0xDu);
+	result = GameObjectTypeUse(3u, 0xDu);
 	g_esp = g_esp + 0xC0u;
-	return eax;
+	return result;
 }
 
 /* Empties the veritech skins' cache (VeritechSkinObjects) and the array nothing uses. */
@@ -7862,7 +7863,7 @@ typedef volatile struct
 uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_number)
 {
 	SkinTextApplyToObject_Locals *local = NULL;
-	uint32_t current_element_id = 0, current_element_id_2 = 0, eax = 0, element_id = 0, element_offset = 0, frame = 0, i = 0, j = 0, object_handle = 0, part_offset = 0, parts = 0, scene_object = 0, skin_number_2 = 0, vc_class = 0;
+	uint32_t current_element_id = 0, current_element_id_2 = 0, eax = 0, element_id = 0, element_offset = 0, frame = 0, i = 0, j = 0, object_handle = 0, part_offset = 0, parts = 0, result = 0, scene_object = 0, skin_number_2 = 0, vc_class = 0;
 	uint32_t stack_1FFFFC = 0, object_2 = 0;
 	uint32_t jump_target = 0;
 
@@ -7892,16 +7893,16 @@ uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_num
 	current_element_id_2 = MEM32(scene_object + 0x4A0u);
 	local->at_20 = MEM32(scene_object + 0x4C4u);
 	local->at_2C = MEM32(scene_object + 0x530u);
-	eax = stack_1FFFFC;
+	result = stack_1FFFFC;
 	local->at_18 = current_element_id;
 	current_element_id = MEM32(scene_object + 0x4E8u);
 	local->current_element_id = current_element_id_2;
 	current_element_id_2 = MEM32(scene_object + 0x50Cu);
 	local->current_element_id_2 = current_element_id;
 	local->current_element_id_3 = current_element_id_2;
-	if (eax <= 0x3Fu)
+	if (result <= 0x3Fu)
 	{
-		jump_target = MEM32(MEM8(eax + 0x447F4u) * 4u + 0x447DCu);
+		jump_target = MEM32(MEM8(result + 0x447F4u) * 4u + 0x447DCu);
 		switch (jump_target)
 		{
 		case 0x0446B8u:
@@ -7921,7 +7922,7 @@ uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_num
 			break;
 		case 0x0447D4u:
 			g_esp = g_esp + 0x30u;
-			return eax;
+			return result;
 		}
 		if ((int32_t)MEM32(scene_object + 0x6BCu) < 6)
 		{
@@ -7937,13 +7938,13 @@ uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_num
 			i = 0u;
 			do
 			{
-				eax = MEM32(frame + i * 4u);
-				g_eax = eax;
-				eax = vcObjectRelease(eax);
+				result = MEM32(frame + i * 4u);
+				g_eax = result;
+				result = vcObjectRelease(result);
 				i++;
 			} while ((int32_t)i < 6);
 			g_esp = g_esp + 0x30u;
-			return eax;
+			return result;
 		}
 		do
 		{
@@ -7979,16 +7980,16 @@ uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_num
 		i = 0u;
 		do
 		{
-			eax = MEM32(frame + i * 4u);
-			g_eax = eax;
-			eax = vcObjectRelease(eax);
+			result = MEM32(frame + i * 4u);
+			g_eax = result;
+			result = vcObjectRelease(result);
 			i++;
 		} while ((int32_t)i < 6);
 		g_esp = g_esp + 0x30u;
-		return eax;
+		return result;
 	}
 	g_esp = g_esp + 0x30u;
-	return eax;
+	return result;
 }
 
 /* Paints the entity's model with a skin, as its type has it (SkinTextApplyToObject). */
@@ -8160,7 +8161,7 @@ uint32_t VeritechSetPack(uint32_t entity_handle, uint32_t pack)
    1 the guardian's, 2 the fighter's, 0 none. */
 uint32_t VeritechRemakeThrusts(uint32_t entity_handle, uint32_t mode)
 {
-	uint32_t eax = 0, effect_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, pack_weapon = 0, thrust_effect_handle = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
+	uint32_t eax = 0, effect_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, pack_weapon = 0, result = 0, thrust_effect_handle = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
 	uint32_t mode_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -8184,9 +8185,9 @@ uint32_t VeritechRemakeThrusts(uint32_t entity_handle, uint32_t mode)
 	Veritech_thrusts(veritech_2)[1] = 0u;
 	if (pack_weapon != 0u)
 		ArmourPackWeaponDestroyThrusts(pack_weapon);
-	eax = vcSceneObjectGetFlags(Entity_model(veritech_2));
-	if ((eax & 4u) != 0u)
-		return eax;
+	result = vcSceneObjectGetFlags(Entity_model(veritech_2));
+	if ((result & 4u) != 0u)
+		return result;
 	t1 = mode_2;
 	eax = t1 - 1u;
 	if (t1 == 1u)
@@ -8194,14 +8195,14 @@ uint32_t VeritechRemakeThrusts(uint32_t entity_handle, uint32_t mode)
 		EffectCreateInstance(0x1Cu, Entity_model(veritech_2), VeritechModel_exhaust_left_node(Veritech_model_constants(veritech_2)), 0u, 0u, 0u, 0u, &effect_handle, &ignored);
 		model_constants = Veritech_model_constants(veritech_2);
 		Veritech_thrusts(veritech_2)[0] = effect_handle;
-		EffectCreateInstance(0x1Cu, Entity_model(veritech_2), VeritechModel_exhaust_right_node(model_constants), 0u, 0u, 0u, 0u, &eax, &ignored);
-		Veritech_thrusts(veritech_2)[1] = eax;
-		return eax;
+		EffectCreateInstance(0x1Cu, Entity_model(veritech_2), VeritechModel_exhaust_right_node(model_constants), 0u, 0u, 0u, 0u, &result, &ignored);
+		Veritech_thrusts(veritech_2)[1] = result;
+		return result;
 	}
 	t2 = eax;
-	eax = t2 - 1u;
+	result = t2 - 1u;
 	if (t2 != 1u)
-		return eax;
+		return result;
 	EffectCreateInstance(0x1Bu, Entity_model(veritech_2), VeritechModel_exhaust_left_node(Veritech_model_constants(veritech_2)), 0u, 0u, 0u, 0u, &effect_handle, &ignored);
 	model_constants = Veritech_model_constants(veritech_2);
 	Veritech_thrusts(veritech_2)[0] = effect_handle;
@@ -8264,7 +8265,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 {
 	VeritechBattloidAim_Locals *local = NULL;
 	uint8_t flags_low = 0;
-	uint32_t aim_y = 0, aim_z = 0, eax = 0, ebx = 0, entity_handle = 0, entity_handle_3 = 0, forward_y = 0, forward_z = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile = 0, missile_target = 0, missile_y = 0, missile_z = 0, orientation = 0, position = 0, position_2 = 0, speed = 0, vc_multi_sub_object = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0, within_angle = 0;
+	uint32_t aim_y = 0, aim_z = 0, eax = 0, ebx = 0, entity_handle = 0, entity_handle_3 = 0, forward_y = 0, forward_z = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile = 0, missile_target = 0, missile_y = 0, missile_z = 0, orientation = 0, position = 0, position_2 = 0, result = 0, speed = 0, vc_multi_sub_object = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0, within_angle = 0;
 	float stack_9C = 0;
 	float orientation_2 = 0, orientation_3 = 0;
 	double f1 = 0, t1 = 0;
@@ -8282,13 +8283,13 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 		veritech_3 = GameObjectLastObject;
 	entity_handle = ObjectGetTargetHandle(veritech_3);
 	entity_handle_3 = entity_handle;
-	eax = Veritech_missile_target(veritech_3);
-	if (eax == 0u)
+	result = Veritech_missile_target(veritech_3);
+	if (result == 0u)
 	{
 		if (entity_handle_3 != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(entity_handle_3, &eax, &ignored, &ignored_2);
-			missile = eax;
+			GameObjectFromHandle(entity_handle_3, &result, &ignored, &ignored_2);
+			missile = result;
 		}
 		else
 			missile = GameObjectLastObject;
@@ -8296,15 +8297,15 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 		if (missile == 0u)
 		{
 			g_esp = g_esp + 0x98u;
-			return eax;
+			return result;
 		}
 	}
 	else
 	{
-		if (eax != GameObjectLastHandle)
+		if (result != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
-			missile = eax;
+			GameObjectFromHandle(result, &result, &ignored, &ignored_2);
+			missile = result;
 		}
 		else
 			missile = GameObjectLastObject;
@@ -8312,8 +8313,8 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 		{
 			if (entity_handle_3 != GameObjectLastHandle)
 			{
-				GameObjectFromHandle(entity_handle_3, &eax, &ignored, &ignored_2);
-				missile = eax;
+				GameObjectFromHandle(entity_handle_3, &result, &ignored, &ignored_2);
+				missile = result;
 			}
 			else
 				missile = GameObjectLastObject;
@@ -8321,7 +8322,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 			if (missile == 0u)
 			{
 				g_esp = g_esp + 0x98u;
-				return eax;
+				return result;
 			}
 		}
 	}
@@ -8354,9 +8355,9 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 		if (within_angle != 0u)
 		{
 			ObjectSetNodePosition(Entity_model(veritech_3), 0u, frame + 0x14u);
-			eax = ObjectSetNodePosition(Entity_model(veritech_3), 2u, frame + 0x20u);
+			result = ObjectSetNodePosition(Entity_model(veritech_3), 2u, frame + 0x20u);
 			g_esp = g_esp + 0x98u;
-			return eax;
+			return result;
 		}
 		missile_target = Veritech_missile_target(veritech_3);
 		if ((double)Entity_control_forward(veritech_3) < 0.75)
@@ -8364,9 +8365,9 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 			if (missile_target != 0u)
 			{
 				ObjectSetNodePosition(Entity_model(veritech_3), 0u, frame + 0x14u);
-				eax = ObjectSetNodePosition(Entity_model(veritech_3), 2u, frame + 0x20u);
+				result = ObjectSetNodePosition(Entity_model(veritech_3), 2u, frame + 0x20u);
 				g_esp = g_esp + 0x98u;
-				return eax;
+				return result;
 			}
 			position_2 = veritech_3 + 8u;
 			stack_9C = (float)FLOAT_AT(VeritechMode_waist_heading_max(Veritech_mode_record(veritech_3)));
@@ -8414,9 +8415,9 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 		}
 	}
 	ObjectSetNodePosition(Entity_model(veritech_3), 0u, frame + 0x14u);
-	eax = ObjectSetNodePosition(Entity_model(veritech_3), 2u, frame + 0x20u);
+	result = ObjectSetNodePosition(Entity_model(veritech_3), 2u, frame + 0x20u);
 	g_esp = g_esp + 0x98u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -8433,7 +8434,7 @@ uint32_t VeritechBattloidSpecialAction(uint32_t veritech_handle, uint32_t after_
 {
 	VeritechBattloidSpecialAction_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t answered = 0, duration_ms = 0, eax = 0, ecx = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, veritech = 0, veritech_handle_2 = 0;
+	uint32_t answered = 0, duration_ms = 0, ecx = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, result = 0, veritech = 0, veritech_handle_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x14u;
@@ -8444,55 +8445,55 @@ uint32_t VeritechBattloidSpecialAction(uint32_t veritech_handle, uint32_t after_
 	local->at_4[1] = arg2;
 	local->at_4[2] = arg3;
 	local->at_4[3] = arg4;
-	eax = GameObjectLastHandle;
+	result = GameObjectLastHandle;
 	veritech_handle_2 = local->at_0;
-	if (veritech_handle_2 != eax)
+	if (veritech_handle_2 != result)
 	{
-		GameObjectFromHandle(veritech_handle_2, &eax, &ignored, &ignored_2);
-		veritech = eax;
+		GameObjectFromHandle(veritech_handle_2, &result, &ignored, &ignored_2);
+		veritech = result;
 	}
 	else
 		veritech = GameObjectLastObject;
 	if (local->at_4[0] != 1u)
 	{
 		g_esp = g_esp + 0x14u;
-		return eax;
+		return result;
 	}
 	if (Entity_pack(veritech) != 2u || Veritech_pack_weapon(veritech) == 0u)
 	{
 		Entity_flags(veritech) &= ~0x20u;
 		local->at_0 = 3u;
-		GameObjectSendMessage(0x3EDu, veritech_handle_2, veritech_handle_2, frame, 4u, 0u, &eax, &ignored, &ignored_2);
+		GameObjectSendMessage(0x3EDu, veritech_handle_2, veritech_handle_2, frame, 4u, 0u, &result, &ignored, &ignored_2);
 		g_esp = g_esp + 0x14u;
-		return eax;
+		return result;
 	}
 	flags = Entity_flags(veritech);
 	if ((flags & 0x40u) != 0u)
 	{
-		eax = Veritech_pack_drop_wait(veritech);
-		if ((int32_t)eax <= 0)
+		result = Veritech_pack_drop_wait(veritech);
+		if ((int32_t)result <= 0)
 		{
 			g_esp = g_esp + 0x14u;
-			return eax;
+			return result;
 		}
-		eax -= 0x21u;
-		Veritech_pack_drop_wait(veritech) = eax;
-		if ((int32_t)eax >= 0)
+		result -= 0x21u;
+		Veritech_pack_drop_wait(veritech) = result;
+		if ((int32_t)result >= 0)
 		{
 			g_esp = g_esp + 0x14u;
-			return eax;
+			return result;
 		}
 		VeritechSetPack(veritech_handle_2, 0u);
-		eax = Entity_flags(veritech) & ~0x60u;
+		result = Entity_flags(veritech) & ~0x60u;
 		t1 = Veritech_mode_after_pack(veritech);
 		ecx = t1;
-		Entity_flags(veritech) = eax;
+		Entity_flags(veritech) = result;
 		if (t1 == 0u)
 		{
-			eax &= 0x4000u;
-			carry = eax != 0u;
-			eax = 0u - eax;
-			local->at_4[0] = ((eax - eax - carry) & 6u) + 1u;
+			result &= 0x4000u;
+			carry = result != 0u;
+			result = 0u - result;
+			local->at_4[0] = ((result - result - carry) & 6u) + 1u;
 			GameObjectSendMessage(0x3E8u, veritech_handle_2, Entity_controller(veritech), frame + 4u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 			flags = Entity_flags(veritech) | 2u;
 			Entity_flags(veritech) = flags;
@@ -8504,14 +8505,14 @@ uint32_t VeritechBattloidSpecialAction(uint32_t veritech_handle, uint32_t after_
 		if (t2 == 1u)
 		{
 			local->at_0 = 1u;
-			GameObjectSendMessage(0x3EDu, veritech_handle_2, veritech_handle_2, frame, 4u, 0u, &eax, &ignored, &ignored_2);
+			GameObjectSendMessage(0x3EDu, veritech_handle_2, veritech_handle_2, frame, 4u, 0u, &result, &ignored, &ignored_2);
 			g_esp = g_esp + 0x14u;
-			return eax;
+			return result;
 		}
 		if (ecx != 1u)
 		{
 			g_esp = g_esp + 0x14u;
-			return eax;
+			return result;
 		}
 		local->at_0 = 2u;
 		GameObjectSendMessage(0x3EDu, veritech_handle_2, veritech_handle_2, frame, 4u, 0u, &answered, &ignored, &ignored_2);
@@ -8614,7 +8615,7 @@ typedef volatile struct
 uint32_t VeritechSniperFire(uint32_t entity_handle)
 {
 	VeritechSniperFire_Locals *local = NULL;
-	uint32_t charge = 0, controller = 0, eax = 0, frame = 0, gun_pod_weapon = 0, gun_pod_weapon_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad = 0, player = 0, sniper_gun_pod = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
+	uint32_t charge = 0, controller = 0, frame = 0, gun_pod_weapon = 0, gun_pod_weapon_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad = 0, player = 0, result = 0, sniper_gun_pod = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
 	double ignored64 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -8636,14 +8637,14 @@ uint32_t VeritechSniperFire(uint32_t entity_handle)
 	}
 	else
 		gun_pod_weapon_2 = GameObjectLastObject;
-	eax = Entity_controller(veritech_2);
-	if (eax == 0u || (eax & 0x7C0000u) != 0x40000u)
+	result = Entity_controller(veritech_2);
+	if (result == 0u || (result & 0x7C0000u) != 0x40000u)
 	{
 		g_esp = g_esp + 0xCu;
-		return eax;
+		return result;
 	}
-	if (eax != GameObjectLastHandle)
-		GameObjectFromHandle(eax, &player, &ignored, &ignored_2);
+	if (result != GameObjectLastHandle)
+		GameObjectFromHandle(result, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
 	local->at_0[0] = Camera_rotation(PlayerView_camera(Player_view_VA(player)))[2];
@@ -8651,16 +8652,16 @@ uint32_t VeritechSniperFire(uint32_t entity_handle)
 	local->at_0[2] = Camera_rotation(PlayerView_camera(Player_view_VA(player)))[8];
 	VectorNormalize(frame, &ignored_3, &ignored64);
 	charge = float_to_bits((float)x87_round((double)Entity_sniper_charge(veritech_2) / FLOAT_AT(WeaponSpec_cost(Weapon_weapon_spec(gun_pod_weapon_2)))));
-	eax = WeaponFire(Veritech_sniper_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, charge, charge, 0u, 0u, veritech_2 + 0x14u, frame, 0x3F800000u);
+	result = WeaponFire(Veritech_sniper_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, charge, charge, 0u, 0u, veritech_2 + 0x14u, frame, 0x3F800000u);
 	Entity_sniper_charge(veritech_2) = 0.0f;
 	controller = Entity_controller(veritech_2);
 	if ((controller & 0x7C0000u) == 0x40000u)
 	{
 		PlayerGetPad(controller, &pad, &ignored);
-		vcPadRumbleStart(pad, 0xEu, 0x80u, &eax, &ignored);
+		vcPadRumbleStart(pad, 0xEu, 0x80u, &result, &ignored);
 	}
 	g_esp = g_esp + 0xCu;
-	return eax;
+	return result;
 }
 
 /* The guardian's aim function: turns aim node 1 to where a shot would meet its target and takes its gun
@@ -8669,7 +8670,7 @@ uint32_t VeritechSniperFire(uint32_t entity_handle)
 uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 {
 	uint8_t scene_flags = 0;
-	uint32_t eax = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, speed = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0, within_angle = 0;
+	uint32_t entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, result = 0, speed = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0, within_angle = 0;
 	uint32_t veritech_5 = 0;
 	uint32_t t1 = 0;
 
@@ -8692,14 +8693,14 @@ uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 	if (entity_handle_2 != GameObjectLastHandle)
 	{
 		entity_handle_2 = ObjectGetTargetHandle(veritech_3);
-		GameObjectFromHandle(entity_handle_2, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(entity_handle_2, &result, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax == 0u)
+		result = GameObjectLastObject;
+	if (result == 0u)
 	{
 		g_esp = g_esp + 0xCu;
-		return eax;
+		return result;
 	}
 	model = Entity_model(veritech_3);
 	if (model != vcObjectCacheHandle)
@@ -8717,12 +8718,12 @@ uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 	else
 		vc_multi_sub_object_2 = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(veritech_3));
-	WeaponComputeInterceptAimPoint(eax, speed, veritech_3, eax, MEM32(speed), frame);
+	WeaponComputeInterceptAimPoint(result, speed, veritech_3, result, MEM32(speed), frame);
 	if ((int8_t)MEM8(Entity_flags_VA(veritech_3)) < 0)
 	{
-		eax = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
+		result = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
 		g_esp = g_esp + 0xCu;
-		return eax;
+		return result;
 	}
 	within_angle = VectorAngleLessThan(veritech_3, frame, MEM32(MEM32(MEM32(veritech_5 + 0x2C8u) + 0xCu)));
 	t1 = within_angle;
@@ -8731,25 +8732,25 @@ uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 	{
 		if ((scene_flags & 1u) == 0u)
 		{
-			eax = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
+			result = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
 			g_esp = g_esp + 0xCu;
-			return eax;
+			return result;
 		}
 		VeritechGuardianGunsAway(veritech_5, veritech_3);
-		eax = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
+		result = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
 		g_esp = g_esp + 0xCu;
-		return eax;
+		return result;
 	}
 	if ((scene_flags & 1u) != 0u)
 	{
-		eax = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
+		result = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
 		g_esp = g_esp + 0xCu;
-		return eax;
+		return result;
 	}
 	VeritechGuardianGunsOut(veritech_5, veritech_3);
-	eax = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
+	result = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
 	g_esp = g_esp + 0xCu;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -8766,7 +8767,7 @@ uint32_t VeritechGuardianFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 {
 	VeritechGuardianFire_Locals *local = NULL;
 	uint16_t flags = 0;
-	uint32_t controller = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, missile_volley = 0, pack_weapon = 0, pad = 0, target_count = 0, veritech = 0, veritech_2 = 0, veritech_handle_2 = 0;
+	uint32_t controller = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, missile_volley = 0, pack_weapon = 0, pad = 0, result = 0, target_count = 0, veritech = 0, veritech_2 = 0, veritech_handle_2 = 0;
 	float accuracy = 0;
 	double scaled_amount = 0;
 
@@ -8785,37 +8786,37 @@ uint32_t VeritechGuardianFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 	}
 	else
 		veritech_2 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(veritech_2);
-	local->at_3C[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(veritech_2));
-	if ((eax & 4u) != 0u)
+	result = ObjectGetTargetHandle(veritech_2);
+	local->at_3C[0] = result;
+	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(veritech_2));
+	if ((result & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(veritech_handle_2, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(veritech_2)))), 0x3E99999Au);
 		accuracy = (float)scaled_amount;
 		if (Entity_ai(veritech_2) >= 0)
 		{
-			eax = ObjectPairIsVisibleByHandle(veritech_handle_2, veritech_2, local->at_3C[0]);
-			if (eax == 0u)
+			result = ObjectPairIsVisibleByHandle(veritech_handle_2, veritech_2, local->at_3C[0]);
+			if (result == 0u)
 			{
 				g_esp = g_esp + 0x4Cu;
-				return eax;
+				return result;
 			}
 		}
-		eax = WeaponFire(Veritech_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame + 0x3Cu, veritech_2 + 0x14u, 0u, float_to_bits(accuracy));
-		if (eax != 0u)
+		result = WeaponFire(Veritech_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame + 0x3Cu, veritech_2 + 0x14u, 0u, float_to_bits(accuracy));
+		if (result != 0u)
 		{
-			eax = Entity_controller(veritech_2);
-			if ((eax & 0x7C0000u) == 0x40000u)
+			result = Entity_controller(veritech_2);
+			if ((result & 0x7C0000u) == 0x40000u)
 			{
-				PlayerGetPad(eax, &pad, &ignored);
-				vcPadRumbleStart(pad, 0xEu, 0x80u, &eax, &ignored);
+				PlayerGetPad(result, &pad, &ignored);
+				vcPadRumbleStart(pad, 0xEu, 0x80u, &result, &ignored);
 			}
 		}
 	}
 	if ((MEM8(Entity_flags_VA(veritech_2)) & 8u) == 0u)
 	{
 		g_esp = g_esp + 0x4Cu;
-		return eax;
+		return result;
 	}
 	EntityScaleBySkill(veritech_handle_2, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(veritech_2)))), 0x3E99999Au);
 	flags = (uint16_t)Entity_flags(veritech_2);
@@ -8824,11 +8825,11 @@ uint32_t VeritechGuardianFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 	local->at_0[2] = 0u;
 	if ((int8_t)(flags >> 8) >= 0)
 	{
-		eax = EntityViewConeContains(veritech_2, local->at_3C[0]);
-		if (eax == 0u)
+		result = EntityViewConeContains(veritech_2, local->at_3C[0]);
+		if (result == 0u)
 		{
 			g_esp = g_esp + 0x4Cu;
-			return eax;
+			return result;
 		}
 	}
 	Matrix3x3MultiplyVector(frame + 0xCu, veritech_2 + 0x30u, frame);
@@ -8839,21 +8840,21 @@ uint32_t VeritechGuardianFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 	target_count = ObjectGetTargetHandles(veritech_2, eax, frame + 0x18u);
 	pack_weapon = Veritech_pack_weapon(veritech_2);
 	if (pack_weapon == 0u)
-		WeaponFireMissiles(Veritech_light_launcher(veritech_2), 6u, 2u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, target_count, frame + 0x18u, &eax, &ignored_4);
+		WeaponFireMissiles(Veritech_light_launcher(veritech_2), 6u, 2u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, target_count, frame + 0x18u, &result, &ignored_4);
 	else
-		eax = SuperVeritechPackWeaponFireGuardian(pack_weapon, target_count, frame + 0x18u);
-	if (eax != 0u)
+		result = SuperVeritechPackWeaponFireGuardian(pack_weapon, target_count, frame + 0x18u);
+	if (result != 0u)
 	{
 		Entity_flags(veritech_2) &= ~0x2000u;
 		controller = Entity_controller(veritech_2);
 		if ((controller & 0x7C0000u) == 0x40000u)
 		{
 			PlayerGetPad(controller, &pad, &ignored);
-			vcPadRumbleStart(pad, 7u, 0x80u, &eax, &ignored);
+			vcPadRumbleStart(pad, 7u, 0x80u, &result, &ignored);
 		}
 	}
 	g_esp = g_esp + 0x4Cu;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -8872,7 +8873,7 @@ uint32_t VeritechFighterFire(uint32_t veritech_handle, uint32_t arg1, uint32_t a
 {
 	VeritechFighterFire_Locals *local = NULL;
 	uint16_t flags = 0;
-	uint32_t controller = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, missile_volley = 0, pack_weapon = 0, pad = 0, target_count = 0, veritech = 0, veritech_2 = 0, veritech_handle_2 = 0;
+	uint32_t controller = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, missile_volley = 0, pack_weapon = 0, pad = 0, result = 0, target_count = 0, veritech = 0, veritech_2 = 0, veritech_handle_2 = 0;
 	float accuracy = 0;
 	float orientation = 0, orientation_2 = 0, orientation_3 = 0;
 	double f0 = 0, scaled_amount = 0;
@@ -8892,37 +8893,37 @@ uint32_t VeritechFighterFire(uint32_t veritech_handle, uint32_t arg1, uint32_t a
 	}
 	else
 		veritech_2 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(veritech_2);
-	local->at_60[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(veritech_2));
-	if ((eax & 4u) != 0u)
+	result = ObjectGetTargetHandle(veritech_2);
+	local->at_60[0] = result;
+	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(veritech_2));
+	if ((result & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(veritech_handle_2, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(veritech_2)))), 0x3E99999Au);
 		accuracy = (float)scaled_amount;
 		if (Entity_ai(veritech_2) >= 0)
 		{
-			eax = ObjectPairIsVisibleByHandle(veritech_handle_2, veritech_2, local->at_60[0]);
-			if (eax == 0u)
+			result = ObjectPairIsVisibleByHandle(veritech_handle_2, veritech_2, local->at_60[0]);
+			if (result == 0u)
 			{
 				g_esp = g_esp + 0x70u;
-				return eax;
+				return result;
 			}
 		}
-		eax = WeaponFire(Veritech_fighter_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame + 0x60u, veritech_2 + 0x14u, 0u, float_to_bits(accuracy));
-		if (eax != 0u)
+		result = WeaponFire(Veritech_fighter_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame + 0x60u, veritech_2 + 0x14u, 0u, float_to_bits(accuracy));
+		if (result != 0u)
 		{
-			eax = Entity_controller(veritech_2);
-			if ((eax & 0x7C0000u) == 0x40000u)
+			result = Entity_controller(veritech_2);
+			if ((result & 0x7C0000u) == 0x40000u)
 			{
-				PlayerGetPad(eax, &pad, &ignored);
-				vcPadRumbleStart(pad, 0xEu, 0x80u, &eax, &ignored);
+				PlayerGetPad(result, &pad, &ignored);
+				vcPadRumbleStart(pad, 0xEu, 0x80u, &result, &ignored);
 			}
 		}
 	}
 	if ((MEM8(Entity_flags_VA(veritech_2)) & 8u) == 0u)
 	{
 		g_esp = g_esp + 0x70u;
-		return eax;
+		return result;
 	}
 	EntityScaleBySkill(veritech_handle_2, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(veritech_2)))), 0x3E99999Au);
 	flags = (uint16_t)Entity_flags(veritech_2);
@@ -8931,11 +8932,11 @@ uint32_t VeritechFighterFire(uint32_t veritech_handle, uint32_t arg1, uint32_t a
 	local->at_0[2] = 0xC0000000u;
 	if ((int8_t)(flags >> 8) >= 0)
 	{
-		eax = EntityViewConeContains(veritech_2, local->at_60[0]);
-		if (eax == 0u)
+		result = EntityViewConeContains(veritech_2, local->at_60[0]);
+		if (result == 0u)
 		{
 			g_esp = g_esp + 0x70u;
-			return eax;
+			return result;
 		}
 	}
 	orientation = Entity_orientation(veritech_2)[1];
@@ -8965,21 +8966,21 @@ uint32_t VeritechFighterFire(uint32_t veritech_handle, uint32_t arg1, uint32_t a
 	target_count = ObjectGetTargetHandles(veritech_2, eax, frame + 0x18u);
 	pack_weapon = Veritech_pack_weapon(veritech_2);
 	if (pack_weapon == 0u)
-		WeaponFireMissiles(Veritech_heavy_launcher(veritech_2), 6u, 2u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, target_count, frame + 0x18u, &eax, &ignored_4);
+		WeaponFireMissiles(Veritech_heavy_launcher(veritech_2), 6u, 2u, Entity_flags(veritech_2) & 0x10u, 0x3F800000u, 0x3F800000u, target_count, frame + 0x18u, &result, &ignored_4);
 	else
-		eax = SuperVeritechPackWeaponFireFighter(pack_weapon, target_count, frame + 0x18u);
-	if (eax != 0u)
+		result = SuperVeritechPackWeaponFireFighter(pack_weapon, target_count, frame + 0x18u);
+	if (result != 0u)
 	{
 		Entity_flags(veritech_2) &= ~0x2000u;
 		controller = Entity_controller(veritech_2);
 		if ((controller & 0x7C0000u) == 0x40000u)
 		{
 			PlayerGetPad(controller, &pad, &ignored);
-			vcPadRumbleStart(pad, 7u, 0x80u, &eax, &ignored);
+			vcPadRumbleStart(pad, 7u, 0x80u, &result, &ignored);
 		}
 	}
 	g_esp = g_esp + 0x70u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -9236,7 +9237,7 @@ void VeritechTrackMissile(uint32_t entity_handle, uint32_t entity)
 uint32_t VeritechUpdate(uint32_t entry, uint32_t entity, uint32_t arg2)
 {
 	uint16_t eax_2 = 0;
-	uint32_t controller = 0, eax = 0, ebp = 0, effect_handle = 0, engine_sound = 0, engine_sound_on = 0, entity_handle = 0, fighter_loop_sound = 0, game_object_entry = 0, guardian_loop_sound = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, pack_weapon = 0, remove_time = 0, spec = 0, thrust_boost = 0, trail_effect_handle = 0, trail_effect_handle_2 = 0, velocity = 0, veritech = 0;
+	uint32_t controller = 0, eax = 0, ebp = 0, effect_handle = 0, engine_sound = 0, engine_sound_on = 0, entity_handle = 0, fighter_loop_sound = 0, game_object_entry = 0, guardian_loop_sound = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, pack_weapon = 0, remove_time = 0, result = 0, spec = 0, thrust_boost = 0, trail_effect_handle = 0, trail_effect_handle_2 = 0, velocity = 0, veritech = 0;
 	uint32_t entity_handle_3 = 0, stack_1FFFFC = 0, stack = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 	double f0 = 0, f1 = 0;
@@ -9283,25 +9284,25 @@ uint32_t VeritechUpdate(uint32_t entry, uint32_t entity, uint32_t arg2)
 		else if (remove_time < arg2)
 		{
 			controller = Entity_controller(veritech);
-			eax = Players(0);
-			if (controller != eax)
+			result = Players(0);
+			if (controller != result)
 			{
-				eax = Players(1);
-				if (controller != eax)
+				result = Players(1);
+				if (controller != result)
 				{
-					GameObjectDestroy(entity_handle, &eax, &ignored, &ignored_2);
-					return eax;
+					GameObjectDestroy(entity_handle, &result, &ignored, &ignored_2);
+					return result;
 				}
 			}
-			if (eax != GameObjectLastHandle)
-				GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
+			if (result != GameObjectLastHandle)
+				GameObjectFromHandle(result, &result, &ignored, &ignored_2);
 			else
-				eax = GameObjectLastObject;
+				result = GameObjectLastObject;
 			entity_handle = entity_handle_3;
-			if (eax != ebp)
-				Player_entity_handle(eax) = ebp;
-			GameObjectDestroy(entity_handle, &eax, &ignored, &ignored_2);
-			return eax;
+			if (result != ebp)
+				Player_entity_handle(result) = ebp;
+			GameObjectDestroy(entity_handle, &result, &ignored, &ignored_2);
+			return result;
 		}
 	}
 	t3 = GameObjectEntry_state(game_object_entry);
@@ -10431,7 +10432,7 @@ void VeritechTakeDamage(uint32_t attacker_handle, uint32_t data, uint32_t entry,
    goes to state 2. */
 uint32_t VeritechBattloidToFighterUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, result = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -10463,9 +10464,9 @@ uint32_t VeritechBattloidToFighterUpdate(uint32_t entry, uint32_t entity)
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
 		}
-		eax = EntityUpdate(handle);
+		result = EntityUpdate(handle);
 		g_esp = g_esp + 0x24u;
-		return eax;
+		return result;
 	}
 	VeritechModeEffectsDestroy(veritech);
 	Entity_flags(veritech) &= ~0x80u;
@@ -10480,7 +10481,7 @@ uint32_t VeritechBattloidToFighterUpdate(uint32_t entry, uint32_t entity)
 /* State 5's update: counts the time down and, at 0, goes to state 1 with the forward it had (+0x2D4). */
 uint32_t VeritechBattloidToGuardianUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, saved_forward = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, result = 0, saved_forward = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -10505,9 +10506,9 @@ uint32_t VeritechBattloidToGuardianUpdate(uint32_t entry, uint32_t entity)
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
 		}
-		eax = EntityUpdate(handle);
+		result = EntityUpdate(handle);
 		g_esp = g_esp + 0x24u;
-		return eax;
+		return result;
 	}
 	VeritechModeEffectsDestroy(veritech);
 	Entity_flags(veritech) &= ~0x80u;
@@ -10523,7 +10524,7 @@ uint32_t VeritechBattloidToGuardianUpdate(uint32_t entry, uint32_t entity)
 /* State 6's update: counts the time down (EntityLockOnKeepFirst on the way) and, at 0, goes to state 0. */
 uint32_t VeritechGuardianToBattloidUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, result = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
 	uint32_t veritech_3 = 0;
 	double f1 = 0, t1 = 0;
 
@@ -10551,9 +10552,9 @@ uint32_t VeritechGuardianToBattloidUpdate(uint32_t entry, uint32_t entity)
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
 		}
-		eax = EntityUpdate(handle);
+		result = EntityUpdate(handle);
 		g_esp = g_esp + 0x24u;
-		return eax;
+		return result;
 	}
 	VeritechModeEffectsDestroy(veritech_3);
 	Entity_flags(veritech) &= ~0x80u;
@@ -10567,7 +10568,7 @@ uint32_t VeritechGuardianToBattloidUpdate(uint32_t entry, uint32_t entity)
 /* State 7's update: counts the time down and, at 0, sets the forward to 1 and goes to state 2. */
 uint32_t VeritechGuardianToFighterUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, result = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
 	uint16_t t1 = 0;
 	double f1 = 0, t2 = 0;
 
@@ -10598,9 +10599,9 @@ uint32_t VeritechGuardianToFighterUpdate(uint32_t entry, uint32_t entity)
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t2;
 		}
-		eax = EntityUpdate(handle);
+		result = EntityUpdate(handle);
 		g_esp = g_esp + 0x24u;
-		return eax;
+		return result;
 	}
 	VeritechModeEffectsDestroy(veritech);
 	Entity_flags(veritech) &= ~0x80u;
@@ -10888,7 +10889,7 @@ typedef volatile struct
 uint32_t VeritechBattloidToSniperUpdate(uint32_t entry, uint32_t entity, uint32_t time, uint32_t elapsed, uint32_t seconds)
 {
 	VeritechBattloidToSniperUpdate_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, orientation = 0, pitch = 0, sniper_turn_target = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, ecx = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, orientation = 0, pitch = 0, result = 0, sniper_turn_target = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x48u;
@@ -10927,9 +10928,9 @@ uint32_t VeritechBattloidToSniperUpdate(uint32_t entry, uint32_t entity, uint32_
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
 		}
-		eax = EntityUpdate(handle);
+		result = EntityUpdate(handle);
 		g_esp = g_esp + 0x48u;
-		return eax;
+		return result;
 	}
 	sniper_turn_target = Veritech_sniper_turn_target_BITS(veritech);
 	pitch = local->at_0[0];
@@ -10945,7 +10946,7 @@ uint32_t VeritechBattloidToSniperUpdate(uint32_t entry, uint32_t entity, uint32_
 /* State 11's update: counts 500 ms down (aiming its node while its guns are out) and goes to state 0. */
 uint32_t VeritechSniperToBattloidUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, result = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -10978,9 +10979,9 @@ uint32_t VeritechSniperToBattloidUpdate(uint32_t entry, uint32_t entity)
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 	}
-	eax = EntityUpdate(handle);
+	result = EntityUpdate(handle);
 	g_esp = g_esp + 0x24u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -11877,7 +11878,7 @@ uint32_t Veritech_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
    types and the skin cache), from each of the 13 types' Shutdown. */
 uint32_t VF1Shutdown(uint32_t veritech_model)
 {
-	uint32_t battloid_air_motions = 0, battloid_ground_motions = 0, eax = 0, ebp = 0, esi = 0, fighter_air_motions = 0, fighter_ground_motions = 0, guardian_air_motions = 0, guardian_ground_motions = 0, i = 0, ignored = 0, ignored_3 = 0, sniper_motion = 0, sumo_eject_motion = 0, veritech_model_2 = 0, victory_dance_motion = 0;
+	uint32_t battloid_air_motions = 0, battloid_ground_motions = 0, eax = 0, ebp = 0, esi = 0, fighter_air_motions = 0, fighter_ground_motions = 0, guardian_air_motions = 0, guardian_ground_motions = 0, i = 0, ignored = 0, ignored_3 = 0, result = 0, sniper_motion = 0, sumo_eject_motion = 0, veritech_model_2 = 0, victory_dance_motion = 0;
 
 	ebp = 0u;
 	veritech_model_2 = veritech_model;
@@ -12093,8 +12094,8 @@ uint32_t VF1Shutdown(uint32_t veritech_model)
 		GameObjectTypeRelease(3u, 6u, &ignored, &ignored_3);
 		GameObjectTypeRelease(3u, 5u, &ignored, &ignored_3);
 		GameObjectTypeRelease(3u, 0xCu, &ignored, &ignored_3);
-		GameObjectTypeRelease(3u, 0xDu, &eax, &ignored_3);
-		return eax;
+		GameObjectTypeRelease(3u, 0xDu, &result, &ignored_3);
+		return result;
 	}
 	esi = MenuVeritechBattloidWalkMotion_VA;
 	do
@@ -12111,8 +12112,8 @@ uint32_t VF1Shutdown(uint32_t veritech_model)
 	GameObjectTypeRelease(4u, 0x1Eu, &ignored, &ignored_3);
 	GameObjectTypeRelease(4u, 0x1Cu, &ignored, &ignored_3);
 	GameObjectTypeRelease(3u, 0xCu, &ignored, &ignored_3);
-	GameObjectTypeRelease(3u, 0xDu, &eax, &ignored_3);
-	return eax;
+	GameObjectTypeRelease(3u, 0xDu, &result, &ignored_3);
+	return result;
 }
 
 /* Whether a veritech of VeritechChoices can be chosen: its requirements met (VeritechRequirementMet),
@@ -12339,7 +12340,7 @@ uint32_t VeritechPaintOfPlayer(uint32_t player_index)
    and paints that model. */
 uint32_t VeritechChoicesReset(void)
 {
-	uint32_t eax = 0, entity_type = 0, ignored = 0;
+	uint32_t entity_type = 0, ignored = 0, result = 0;
 
 	PlayerVeritechChoices(0) = 1u;
 	PlayerVeritechChoices(1) = 1u;
@@ -12348,14 +12349,14 @@ uint32_t VeritechChoicesReset(void)
 	PlayerChosenEntityTypes(1) = entity_type;
 	PlayerChosenPacks(0) = 0u;
 	PlayerChosenPacks(1) = 0u;
-	eax = VeritechChoice_model(VeritechChoices(1));
+	result = VeritechChoice_model(VeritechChoices(1));
 	PlayerVeritechPaints(0) = 2u;
 	PlayerVeritechPaints(1) = 2u;
 	PlayerChosenPaints(0) = 2u;
 	PlayerChosenPaints(1) = 2u;
-	SlotSelectCurrent(eax, 0u, &eax, &ignored);
-	eax = SkinTextApplyToNamedObjects(eax, PlayerChosenPaints(0));
-	return eax;
+	SlotSelectCurrent(result, 0u, &result, &ignored);
+	result = SkinTextApplyToNamedObjects(result, PlayerChosenPaints(0));
+	return result;
 }
 
 typedef volatile struct
@@ -12812,9 +12813,9 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 					LevelGetCurrent();
 					VeritechChoiceScreen_choice(veritech_choice_screen) = 0xF;
 				}
-				eax = VeritechChoiceScreen_choice(veritech_choice_screen);
-				eax = VeritechChoiceIsOpen(eax);
-			} while (eax == 0u);
+				choice = VeritechChoiceScreen_choice(veritech_choice_screen);
+				open = VeritechChoiceIsOpen(choice);
+			} while (open == 0u);
 			VeritechChoiceScreenSetRatings(veritech_choice_screen, VeritechChoiceScreen_choice(veritech_choice_screen));
 			TextLabelElementSetText(VeritechChoiceScreen_widgets(veritech_choice_screen)[7], VeritechChoice_name_string(VeritechChoices((uint32_t)VeritechChoiceScreen_choice(veritech_choice_screen))), 2u, &ignored, &ignored_3);
 			esi = 0xFu;
@@ -12885,9 +12886,9 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 							}
 							if (VeritechChoiceScreen_choice(veritech_choice_screen) >= 0x10)
 								VeritechChoiceScreen_choice(veritech_choice_screen) = esi;
-							eax = VeritechChoiceScreen_choice(veritech_choice_screen);
-							eax = VeritechChoiceIsOpen(eax);
-						} while (eax == 0u);
+							choice = VeritechChoiceScreen_choice(veritech_choice_screen);
+							open = VeritechChoiceIsOpen(choice);
+						} while (open == 0u);
 						VeritechChoiceScreenSetRatings(veritech_choice_screen, VeritechChoiceScreen_choice(veritech_choice_screen));
 						TextLabelElementSetText(VeritechChoiceScreen_widgets(veritech_choice_screen)[7], VeritechChoice_name_string(VeritechChoices((uint32_t)VeritechChoiceScreen_choice(veritech_choice_screen))), 2u, &ignored, &ignored_3);
 						choice_label_2 = VeritechChoiceScreen_widgets(veritech_choice_screen)[11];
@@ -12918,9 +12919,9 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 		edi = 0xFu;
 		if (MEM32(veritech_choice_screen + 0x124u) != 0xFu)
 		{
-			eax = 0xAu;
-			eax = VeritechChoiceIsOpen(eax);
-			if (eax != 0u)
+			choice = 0xAu;
+			open = VeritechChoiceIsOpen(choice);
+			if (open != 0u)
 				ScreenElementSetVisible(MEM32(veritech_choice_screen + 0x150u), 1u, &ignored, &ignored_2);
 		}
 		vc_pad_index = MEM32(veritech_choice_screen + 0x18u);
@@ -12938,14 +12939,14 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 		}
 		if (L_04BDE8)
 		{
-			eax = 0xAu;
-			eax = VeritechChoiceIsOpen(eax);
-			L_04BE08 = eax != 0u;
+			choice = 0xAu;
+			open = VeritechChoiceIsOpen(choice);
+			L_04BE08 = open != 0u;
 			if (!L_04BE08)
 			{
-				eax = 5u;
-				eax = VeritechChoiceIsOpen(eax);
-				L_04BE08 = eax != 0u;
+				choice = 5u;
+				open = VeritechChoiceIsOpen(choice);
+				L_04BE08 = open != 0u;
 			}
 			if (L_04BE08)
 			{
@@ -12957,9 +12958,9 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 						veritech_choice_index += 5u;
 						if ((int32_t)edi < (int32_t)veritech_choice_index)
 							veritech_choice_index = x86_srem64((uint32_t)((int32_t)veritech_choice_index >> 31), veritech_choice_index, 5u);
-						eax = veritech_choice_index;
-						eax = VeritechChoiceIsOpen(eax);
-					} while (eax == 0u);
+						choice = veritech_choice_index;
+						open = VeritechChoiceIsOpen(choice);
+					} while (open == 0u);
 					MEM32(veritech_choice_screen + 0x124u) = veritech_choice_index;
 					if (veritech_choice_index != edi)
 					{
@@ -13623,8 +13624,8 @@ void EntityCollideAlongMove(uint32_t entity_handle, uint32_t entity, uint32_t sp
 uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orientation)
 {
 	uint32_t carry = 0;
-	uint16_t eax_2 = 0;
-	uint32_t axis = 0, eax = 0, ebx = 0, esi = 0, flags = 0, hover_motion = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_player = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_2 = 0, motion_list_entry_3 = 0, motions = 0, pad = 0, rumble_on = 0, second_motion = 0, spec_2 = 0, velocity = 0, velocity_2 = 0;
+	uint16_t eax = 0;
+	uint32_t axis = 0, ebx = 0, esi = 0, flags = 0, hover_motion = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_player = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_2 = 0, motion_list_entry_3 = 0, motions = 0, pad = 0, result = 0, rumble_on = 0, second_motion = 0, spec_2 = 0, velocity = 0, velocity_2 = 0;
 	uint32_t stack_C = 0, stack_14 = 0, spec_3 = 0;
 	float stack = 0, stack_1FFFF8 = 0;
 	uint32_t t4 = 0;
@@ -13659,8 +13660,8 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 		else
 			stack_14 = MEM32(motions + 0xCu);
 	}
-	eax = Entity_controller(entity);
-	is_player = (eax & 0x7C0000u) - 0x40000u;
+	result = Entity_controller(entity);
+	is_player = (result & 0x7C0000u) - 0x40000u;
 	carry = is_player != 0u;
 	is_player = 0u - is_player;
 	t4 = is_player - is_player - carry + 1u;
@@ -13669,24 +13670,24 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 		pad = 0u;
 	else
 	{
-		PlayerGetPad(eax, &eax, &ignored);
-		pad = eax;
+		PlayerGetPad(result, &result, &ignored);
+		pad = result;
 	}
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity));
-	if ((int8_t)eax < 0)
+	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(entity));
+	if ((int8_t)result < 0)
 	{
 		control_boost = (double)Entity_control_boost(entity);
 		t5 = 0.0f;
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(control_boost, t5, 0u);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(control_boost, t5, 0u);
 		if (control_boost > t5)
 			Entity_motion_flags(entity) |= 8u;
-		return eax;
+		return result;
 	}
-	eax_2 = (uint16_t)x87_status((double)Entity_control_boost(entity), 0.0f, 0u);
-	eax_2 = (uint16_t)((eax_2 & ~0xFFu) | MEM8(Entity_last_motion_flags_VA(entity)));
-	if (((eax_2 >> 8) & 0x41u) != 0u)
+	eax = (uint16_t)x87_status((double)Entity_control_boost(entity), 0.0f, 0u);
+	eax = (uint16_t)((eax & ~0xFFu) | MEM8(Entity_last_motion_flags_VA(entity)));
+	if (((eax >> 8) & 0x41u) != 0u)
 	{
-		if ((eax_2 & 8u) != 0u)
+		if ((eax & 8u) != 0u)
 		{
 			motion_list_entry = MotionListFindByMotion(Entity_model(entity), MEM32(motions + 4u));
 			if (motion_list_entry != 0u)
@@ -13701,7 +13702,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 	}
 	else
 	{
-		if ((eax_2 & 8u) == 0u)
+		if ((eax & 8u) == 0u)
 		{
 			motion_list_entry = MotionListCreateEntry(Entity_model(entity), 0x14u);
 			MotionListEntry_motion(motion_list_entry) = MEM32(motions + 4u);
@@ -13855,15 +13856,15 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 		else
 			MotionListEntry_strength(motion_list_entry_2) = (float)0.0f;
 	}
-	eax = MotionListFindFreeSlot(Entity_model(entity));
-	motion_list_entry_3 = eax;
+	result = MotionListFindFreeSlot(Entity_model(entity));
+	motion_list_entry_3 = result;
 	if (motion_list_entry_3 != 0u)
 		hover_motion = stack_14;
 	else
 	{
-		eax = MotionListCreateEntry(Entity_model(entity), eax);
+		result = MotionListCreateEntry(Entity_model(entity), result);
 		hover_motion = stack_14;
-		motion_list_entry_3 = eax;
+		motion_list_entry_3 = result;
 		MotionListEntry_motion(motion_list_entry_3) = hover_motion;
 		MotionListEntry_second_motion(motion_list_entry_3) = hover_motion;
 		MotionListEntry_flags(motion_list_entry_3) = 0x25u;
@@ -13873,8 +13874,8 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 	{
 		if (MotionListEntry_motion(motion_list_entry_3) != hover_motion && MotionListEntry_second_motion(motion_list_entry_3) != hover_motion)
 		{
-			eax = ObjectMotionStart(Entity_model(entity), hover_motion, hover_motion, ebx, 0x25u, 0u);
-			motion_list_entry_3 = eax;
+			result = ObjectMotionStart(Entity_model(entity), hover_motion, hover_motion, ebx, 0x25u, 0u);
+			motion_list_entry_3 = result;
 			MotionListEntry_speed(motion_list_entry_3) = 1.0;
 			MotionListEntry_blend(motion_list_entry_3) = 0.0f;
 		}
@@ -13882,23 +13883,23 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 	else if (!(stack < 0.0f))
 	{
 		second_motion = MotionListEntry_second_motion(motion_list_entry_3);
-		eax = MEM32(motions + 0x1Cu);
-		if (second_motion != eax)
+		result = MEM32(motions + 0x1Cu);
+		if (second_motion != result)
 		{
 			if (second_motion != hover_motion)
 			{
-				eax = ObjectMotionStart(Entity_model(entity), hover_motion, eax, 0xFAu, 0x25u, 0u);
-				motion_list_entry_3 = eax;
+				result = ObjectMotionStart(Entity_model(entity), hover_motion, result, 0xFAu, 0x25u, 0u);
+				motion_list_entry_3 = result;
 			}
 			else
 			{
 				motion = MotionListEntry_motion(motion_list_entry_3);
 				if (motion == hover_motion || motion == MEM32(motions + 0x18u))
-					eax = MotionEntrySwitchMotion(eax, motion_list_entry_3, eax);
+					result = MotionEntrySwitchMotion(result, motion_list_entry_3, result);
 				else
 				{
-					eax = ObjectMotionStart(Entity_model(entity), hover_motion, eax, 0xFAu, 0x25u, 0u);
-					motion_list_entry_3 = eax;
+					result = ObjectMotionStart(Entity_model(entity), hover_motion, result, 0xFAu, 0x25u, 0u);
+					motion_list_entry_3 = result;
 				}
 			}
 		}
@@ -13908,23 +13909,23 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 	else
 	{
 		motion = MotionListEntry_motion(motion_list_entry_3);
-		eax = MEM32(motions + 0x18u);
-		if (motion != eax)
+		result = MEM32(motions + 0x18u);
+		if (motion != result)
 		{
 			if (motion != hover_motion)
 			{
-				eax = ObjectMotionStart(Entity_model(entity), eax, hover_motion, 0xFAu, 0x25u, 0u);
-				motion_list_entry_3 = eax;
+				result = ObjectMotionStart(Entity_model(entity), result, hover_motion, 0xFAu, 0x25u, 0u);
+				motion_list_entry_3 = result;
 			}
 			else
 			{
 				second_motion = MotionListEntry_second_motion(motion_list_entry_3);
 				if (second_motion == hover_motion || second_motion == MEM32(motions + 0x1Cu))
-					eax = ObjectCacheSetHandle(motion_list_entry_3, eax);
+					result = ObjectCacheSetHandle(motion_list_entry_3, result);
 				else
 				{
-					eax = ObjectMotionStart(Entity_model(entity), eax, hover_motion, 0xFAu, 0x25u, 0u);
-					motion_list_entry_3 = eax;
+					result = ObjectMotionStart(Entity_model(entity), result, hover_motion, 0xFAu, 0x25u, 0u);
+					motion_list_entry_3 = result;
 				}
 			}
 		}
@@ -13943,10 +13944,10 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 	MotionListEntry_blend(motion_list_entry_3) = (float)blend;
 	control_boost = (double)Entity_control_boost(entity);
 	t5 = 0.0f;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(control_boost, t5, 0u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(control_boost, t5, 0u);
 	if (control_boost > t5)
 		Entity_motion_flags(entity) |= 8u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -13970,7 +13971,7 @@ typedef volatile struct
 uint32_t EntityMoveHover(uint32_t handle)
 {
 	EntityMoveHover_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_limit = 0, spec = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_limit = 0, result = 0, spec = 0;
 	uint32_t knock_back_2 = 0, handle_2 = 0;
 	float stack_D0 = 0;
 	float roll_angle = 0;
@@ -14060,12 +14061,12 @@ uint32_t EntityMoveHover(uint32_t handle)
 	Entity_roll_speed(entity_2) = local->at_28[2];
 	Entity_roll_angle(entity_2) = roll_angle;
 	MatrixRotateZ(frame + 0x80u, float_to_bits((float)x87_round(f0 * 0.017453292f)));
-	eax = SceneObjectSetTransform(Entity_model(entity_2), frame + 0x80u, entity_2 + 8u);
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity_2));
-	if ((eax & 1u) == 0u)
-		eax = EntityMoveHoverMotions(entity_2, spec, frame + 0xA4u);
+	result = SceneObjectSetTransform(Entity_model(entity_2), frame + 0x80u, entity_2 + 8u);
+	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(entity_2));
+	if ((result & 1u) == 0u)
+		result = EntityMoveHoverMotions(entity_2, spec, frame + 0xA4u);
 	g_esp = g_esp + 0xC8u;
-	return eax;
+	return result;
 }
 
 /* The footstep table's index of a motion: MechMotions' walk, run_back, run and the two strafes (0 to 4),
@@ -14690,8 +14691,8 @@ typedef volatile struct
 uint32_t EntityPlayFootstep(uint32_t entity, uint32_t motion_list_entry, uint32_t motions)
 {
 	EntityPlayFootstep_Locals *local = NULL;
-	uint32_t eax = 0, entity_2 = 0, footstep_phase_index = 0, frame = 0, mech_motions = 0, motion_list_entry_2 = 0, motion_slot = 0, object_handle = 0;
-	uint32_t footstep_phase_index_2 = 0, entity_3 = 0;
+	uint32_t entity_2 = 0, footstep_phase_index = 0, frame = 0, mech_motions = 0, motion_list_entry_2 = 0, motion_slot = 0, object_handle = 0, result = 0;
+	uint32_t result_2 = 0, entity_3 = 0;
 	float orientation = 0, orientation_2 = 0, orientation_3 = 0;
 	double f0 = 0, t1 = 0, t2 = 0;
 
@@ -14700,27 +14701,27 @@ uint32_t EntityPlayFootstep(uint32_t entity, uint32_t motion_list_entry, uint32_
 	local = (EntityPlayFootstep_Locals *)XBOX_PTR(frame);
 	entity_3 = entity;
 	mech_motions = motions;
-	eax = MechMotions_footsteps(mech_motions);
+	result = MechMotions_footsteps(mech_motions);
 	motion_slot = 0u;
-	if (eax != 0u)
+	if (result != 0u)
 	{
 		motion_list_entry_2 = motion_list_entry;
 		if (motion_list_entry_2 != 0u)
 		{
-			eax = MechMotions_footstep_sound_count(mech_motions);
-			if (eax == 0u)
+			result = MechMotions_footstep_sound_count(mech_motions);
+			if (result == 0u)
 			{
 				g_esp = g_esp + 0x24u;
-				return eax;
+				return result;
 			}
 			if ((double)MotionListEntry_blend(motion_list_entry_2) > 0.5)
 				motion_slot = 1u;
-			eax = MechMotionsFootstepIndex(mech_motions, MEM32(motion_list_entry_2 + motion_slot * 4u));
-			footstep_phase_index_2 = eax;
-			if (eax == 0xFFFFFFFFu)
+			result = MechMotionsFootstepIndex(mech_motions, MEM32(motion_list_entry_2 + motion_slot * 4u));
+			result_2 = result;
+			if (result == 0xFFFFFFFFu)
 			{
 				g_esp = g_esp + 0x24u;
-				return eax;
+				return result;
 			}
 			entity_2 = entity_3;
 			orientation = Entity_orientation(entity_2)[6];
@@ -14740,46 +14741,46 @@ uint32_t EntityPlayFootstep(uint32_t entity, uint32_t motion_list_entry, uint32_
 			local->at_0[4] = orientation_2;
 			local->at_18[1] = Entity_orientation(entity_2)[5];
 			Vector3DotProduct(entity_2 + 0x14u, frame + 0x18u);
-			eax = entity_2 + 0x14u;
-			Vector3DotProduct(eax, frame);
+			result = entity_2 + 0x14u;
+			Vector3DotProduct(result, frame);
 			if (FLOAT_AT(motion_list_entry_2 + motion_slot * 4u + 0x10u) > FLOAT_AT(motion_list_entry_2 + motion_slot * 4u + 8u))
 			{
-				eax = MechMotions_footstep_sound_count(mech_motions);
-				if ((int32_t)eax <= 0)
+				result = MechMotions_footstep_sound_count(mech_motions);
+				if ((int32_t)result <= 0)
 				{
 					g_esp = g_esp + 0x24u;
-					return eax;
+					return result;
 				}
 				object_handle = vcObjectListGetNext(mech_motions + 0xE8u);
-				eax = vcSoundPlayAtPoint(object_handle, entity_2 + 8u);
+				result = vcSoundPlayAtPoint(object_handle, entity_2 + 8u);
 				g_esp = g_esp + 0x24u;
-				return eax;
+				return result;
 			}
-			footstep_phase_index = footstep_phase_index_2;
+			footstep_phase_index = result_2;
 			f0 = (double)MechMotions_footstep_phases(mech_motions)[(int32_t)footstep_phase_index];
 			t1 = FLOAT_AT(motion_list_entry_2 + motion_slot * 4u + 0x10u);
-			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
+			result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 			if (!(f0 < t1))
 			{
 				f0 = (double)MechMotions_footstep_phases(mech_motions)[(int32_t)footstep_phase_index];
 				t2 = FLOAT_AT(motion_list_entry_2 + motion_slot * 4u + 8u);
-				eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
+				result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 				if (!(f0 > t2))
 				{
-					eax = MechMotions_footstep_sound_count(mech_motions);
-					if ((int32_t)eax > 0)
+					result = MechMotions_footstep_sound_count(mech_motions);
+					if ((int32_t)result > 0)
 					{
 						object_handle = vcObjectListGetNext(mech_motions + 0xE8u);
-						eax = vcSoundPlayAtPoint(object_handle, entity_2 + 8u);
+						result = vcSoundPlayAtPoint(object_handle, entity_2 + 8u);
 					}
 					g_esp = g_esp + 0x24u;
-					return eax;
+					return result;
 				}
 			}
 		}
 	}
 	g_esp = g_esp + 0x24u;
-	return eax;
+	return result;
 }
 
 /* What EntityMoveOnGround calls after it moves a walker: picks the motion of its model from its speeds
@@ -14793,7 +14794,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 	uint32_t carry = 0;
 	uint8_t ebx = 0;
 	uint16_t status = 0;
-	uint32_t axis = 0, controller = 0, eax = 0, ecx = 0, effect = 0, entity_spec = 0, entry_second_motion = 0, family_offset = 0, flags = 0, flags_2 = 0, idle_motion = 0, idle_motion_2 = 0, idle_motion_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, landing_ms = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, pad_2 = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_sideways = 0, velocity = 0, velocity_2 = 0, wanted_motion = 0;
+	uint32_t axis = 0, controller = 0, ecx = 0, effect = 0, entity_spec = 0, entry_second_motion = 0, family_offset = 0, flags = 0, flags_2 = 0, idle_motion = 0, idle_motion_2 = 0, idle_motion_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, landing_ms = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, pad_2 = 0, result = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_sideways = 0, velocity = 0, velocity_2 = 0, wanted_motion = 0;
 	uint32_t stack_18 = 0, stack_1C = 0, idle_motion_5 = 0, stack_24 = 0, stack_2C = 0, blend_ms = 0, stack_4C = 0, motion_handle = 0, model_2 = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
 	float stack = 0, stack_10 = 0, stack_14 = 0, stack_28 = 0, stack_30 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -15805,27 +15806,27 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 	if ((double)MotionListEntry_blend(motion_list_entry_3) < 0.0f)
 	{
 		blend = 0.0f;
-		eax = stack_24;
+		result = stack_24;
 		MotionListEntry_blend(motion_list_entry_3) = (float)blend;
-		if (eax != 0u)
-			eax = EntityPlayFootstep(entity, motion_list_entry_3, motions);
-		return eax;
+		if (result != 0u)
+			result = EntityPlayFootstep(entity, motion_list_entry_3, motions);
+		return result;
 	}
 	if (!((double)MotionListEntry_blend(motion_list_entry_3) > 1.0))
 	{
 		blend = (double)MotionListEntry_blend(motion_list_entry_3);
-		eax = stack_24;
+		result = stack_24;
 		MotionListEntry_blend(motion_list_entry_3) = (float)blend;
-		if (eax != 0u)
-			eax = EntityPlayFootstep(entity, motion_list_entry_3, motions);
-		return eax;
+		if (result != 0u)
+			result = EntityPlayFootstep(entity, motion_list_entry_3, motions);
+		return result;
 	}
 	blend = 1.0;
-	eax = stack_24;
+	result = stack_24;
 	MotionListEntry_blend(motion_list_entry_3) = (float)blend;
-	if (eax != 0u)
-		eax = EntityPlayFootstep(entity, motion_list_entry_3, motions);
-	return eax;
+	if (result != 0u)
+		result = EntityPlayFootstep(entity, motion_list_entry_3, motions);
+	return result;
 }
 
 typedef volatile struct
@@ -15851,7 +15852,7 @@ typedef volatile struct
 uint32_t EntityMoveOnGround(uint32_t own_handle)
 {
 	EntityMoveOnGround_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_spec = 0, entity_spec_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_limit = 0, spec = 0, type = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_spec = 0, entity_spec_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_limit = 0, result = 0, spec = 0, type = 0;
 	uint32_t stack_E4 = 0;
 	uint32_t jump_target = 0;
 	float roll_angle = 0;
@@ -15995,15 +15996,15 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 	Entity_roll_speed(entity_3) = local->at_3C[2];
 	Entity_roll_angle(entity_3) = roll_angle;
 	MatrixRotateZ(frame + 0x94u, float_to_bits((float)x87_round(f0 * 0.017453292f)));
-	eax = SceneObjectSetTransform(Entity_model(entity_3), frame + 0x94u, entity_3 + 8u);
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity_3));
-	if ((eax & 1u) == 0u)
+	result = SceneObjectSetTransform(Entity_model(entity_3), frame + 0x94u, entity_3 + 8u);
+	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(entity_3));
+	if ((result & 1u) == 0u)
 	{
 		entity_spec_3 = spec;
-		eax = EntityUpdateWalkerMotions(entity_3, entity_spec_3, frame + 0xB8u);
+		result = EntityUpdateWalkerMotions(entity_3, entity_spec_3, frame + 0xB8u);
 	}
 	g_esp = g_esp + 0xDCu;
-	return eax;
+	return result;
 }
 
 /* Hands back the ZenRetrieval type's VehicleParameters (ZenRetrievalParameters, stored at 0x1EB9F0 by
@@ -17189,7 +17190,7 @@ typedef volatile struct
 uint32_t ZenHeavyMissileTurretFire(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	ZenHeavyMissileTurretFire_Locals *local = NULL;
-	uint32_t eax = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, zen_heavy_missile_turret = 0, zen_heavy_missile_turret_2 = 0;
+	uint32_t frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, result = 0, zen_heavy_missile_turret = 0, zen_heavy_missile_turret_2 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
@@ -17206,26 +17207,26 @@ uint32_t ZenHeavyMissileTurretFire(uint32_t own_handle, uint32_t arg1, uint32_t 
 	}
 	else
 		zen_heavy_missile_turret_2 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(zen_heavy_missile_turret_2);
-	local->at_0[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(zen_heavy_missile_turret_2));
-	if ((eax & 4u) == 0u || (uint32_t)ZenHeavyMissileTurret_enabled(zen_heavy_missile_turret_2) != 1u)
+	result = ObjectGetTargetHandle(zen_heavy_missile_turret_2);
+	local->at_0[0] = result;
+	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(zen_heavy_missile_turret_2));
+	if ((result & 4u) == 0u || (uint32_t)ZenHeavyMissileTurret_enabled(zen_heavy_missile_turret_2) != 1u)
 	{
 		g_esp = g_esp + 0x10u;
-		return eax;
+		return result;
 	}
 	EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(zen_heavy_missile_turret_2)))), 0x3E4CCCCDu);
 	if (Entity_ai(zen_heavy_missile_turret_2) >= 0)
 	{
-		eax = ObjectPairIsVisibleByHandle(handle, zen_heavy_missile_turret_2, local->at_0[0]);
-		if (eax != 0u)
-			WeaponFireMissiles(ZenHeavyMissileTurret_missile_launcher(zen_heavy_missile_turret_2), 2u, 2u, Entity_flags(zen_heavy_missile_turret_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &eax, &ignored_3);
+		result = ObjectPairIsVisibleByHandle(handle, zen_heavy_missile_turret_2, local->at_0[0]);
+		if (result != 0u)
+			WeaponFireMissiles(ZenHeavyMissileTurret_missile_launcher(zen_heavy_missile_turret_2), 2u, 2u, Entity_flags(zen_heavy_missile_turret_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &result, &ignored_3);
 		g_esp = g_esp + 0x10u;
-		return eax;
+		return result;
 	}
-	WeaponFireMissiles(ZenHeavyMissileTurret_missile_launcher(zen_heavy_missile_turret_2), 2u, 2u, Entity_flags(zen_heavy_missile_turret_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &eax, &ignored_3);
+	WeaponFireMissiles(ZenHeavyMissileTurret_missile_launcher(zen_heavy_missile_turret_2), 2u, 2u, Entity_flags(zen_heavy_missile_turret_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &result, &ignored_3);
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 /* Answers message 0x2AFA (set or toggle, 1 in the message sets): when its flag at +0x270 differs from
@@ -17475,7 +17476,7 @@ typedef volatile struct
 uint32_t EntityAimModelAtTarget(uint32_t entity_handle)
 {
 	EntityAimModelAtTarget_Locals *local = NULL;
-	uint32_t bone_position = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, target_point = 0, to_target = 0;
+	uint32_t bone_position = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, result = 0, target_point = 0, to_target = 0;
 	uint32_t stack_94 = 0, a_2 = 0, stack_9C = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -17498,24 +17499,24 @@ uint32_t EntityAimModelAtTarget(uint32_t entity_handle)
 	}
 	else
 		entity_4 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(entity_4);
-	if (eax != GameObjectLastHandle)
+	result = ObjectGetTargetHandle(entity_4);
+	if (result != GameObjectLastHandle)
 	{
 		entity_handle_3 = ObjectGetTargetHandle(entity_4);
-		GameObjectFromHandle(entity_handle_3, &eax, &ignored, &ignored_2);
-		entity = eax;
+		GameObjectFromHandle(entity_handle_3, &result, &ignored, &ignored_2);
+		entity = result;
 	}
 	else
 		entity = GameObjectLastObject;
 	if (entity != 0u)
 	{
-		eax = ZenHeavyMissileTurretLauncherNode;
-		if (eax == 0u)
+		result = ZenHeavyMissileTurretLauncherNode;
+		if (result == 0u)
 		{
 			g_esp = g_esp + 0x7Cu;
-			return eax;
+			return result;
 		}
-		ObjectGetBoneWorldTransform(Entity_model(entity_3), eax, frame + 0x34u, frame + 0x18u);
+		ObjectGetBoneWorldTransform(Entity_model(entity_3), result, frame + 0x34u, frame + 0x18u);
 		target_point = entity + 0xB8u;
 		bone_position = frame + 0x18u;
 		eax = frame;
@@ -17544,19 +17545,19 @@ uint32_t EntityAimModelAtTarget(uint32_t entity_handle)
 		ecx = frame + 0xCu;
 		t3 = x87_round(FLOAT_AT(to_target + 8u) * FLOAT_AT(ecx + 8u));
 		local->at_30 = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(to_target + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(to_target) * FLOAT_AT(ecx))));
-		eax = Entity_flags(entity_3);
+		result = Entity_flags(entity_3);
 		if (!(x87_CIacos(0x536EAu, stack) < 1.8e+02))
-			eax &= ~4u;
+			result &= ~4u;
 		else
-			eax |= 4u;
+			result |= 4u;
 		f0 = stack;
-		Entity_flags(entity_3) = eax;
+		Entity_flags(entity_3) = result;
 		t4 = 0.9961f;
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 		if (f0 > t4)
 		{
 			g_esp = g_esp + 0x7Cu;
-			return eax;
+			return result;
 		}
 		ObjectGetBoneTransform(Entity_model(entity_3), ZenHeavyMissileTurretLauncherNode, frame + 0x34u, frame + 0x18u);
 		if (!((double)local->at_30 > 0.0f))
@@ -17572,10 +17573,10 @@ uint32_t EntityAimModelAtTarget(uint32_t entity_handle)
 			stack_9C = frame + 0x58u;
 		}
 		Matrix3x3Multiply(stack_9C, a_2, stack_94);
-		eax = ObjectSetBoneTransform(Entity_model(entity_3), ZenHeavyMissileTurretLauncherNode, frame + 0x58u, frame + 0x18u);
+		result = ObjectSetBoneTransform(Entity_model(entity_3), ZenHeavyMissileTurretLauncherNode, frame + 0x58u, frame + 0x18u);
 	}
 	g_esp = g_esp + 0x7Cu;
-	return eax;
+	return result;
 }
 
 /* The heavy missile turret's answer to the start message: its ZenHeavyMissileLauncherWeapon, the
@@ -17981,7 +17982,7 @@ typedef volatile struct
 uint32_t ZenLightMissileTurretFire(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	ZenLightMissileTurretFire_Locals *local = NULL;
-	uint32_t eax = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, zen_light_missile_turret = 0, zen_light_missile_turret_2 = 0;
+	uint32_t frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, result = 0, zen_light_missile_turret = 0, zen_light_missile_turret_2 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
@@ -17998,24 +17999,24 @@ uint32_t ZenLightMissileTurretFire(uint32_t own_handle, uint32_t arg1, uint32_t 
 	}
 	else
 		zen_light_missile_turret_2 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(zen_light_missile_turret_2);
-	local->at_0[0] = eax;
+	result = ObjectGetTargetHandle(zen_light_missile_turret_2);
+	local->at_0[0] = result;
 	if ((MEM8(Entity_flags_VA(zen_light_missile_turret_2)) & 4u) == 0u || (uint32_t)ZenLightMissileTurret_enabled(zen_light_missile_turret_2) != 1u)
 	{
 		g_esp = g_esp + 0x10u;
-		return eax;
+		return result;
 	}
 	if (Entity_ai(zen_light_missile_turret_2) >= 0)
 	{
-		eax = ObjectPairIsVisibleByHandle(handle, zen_light_missile_turret_2, eax);
-		if (eax != 0u)
-			WeaponFireMissiles(ZenLightMissileTurret_missile_launcher(zen_light_missile_turret_2), 8u, 4u, Entity_flags(zen_light_missile_turret_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &eax, &ignored_3);
+		result = ObjectPairIsVisibleByHandle(handle, zen_light_missile_turret_2, result);
+		if (result != 0u)
+			WeaponFireMissiles(ZenLightMissileTurret_missile_launcher(zen_light_missile_turret_2), 8u, 4u, Entity_flags(zen_light_missile_turret_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &result, &ignored_3);
 		g_esp = g_esp + 0x10u;
-		return eax;
+		return result;
 	}
-	WeaponFireMissiles(ZenLightMissileTurret_missile_launcher(zen_light_missile_turret_2), 8u, 4u, Entity_flags(zen_light_missile_turret_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &eax, &ignored_3);
+	WeaponFireMissiles(ZenLightMissileTurret_missile_launcher(zen_light_missile_turret_2), 8u, 4u, Entity_flags(zen_light_missile_turret_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &result, &ignored_3);
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 /* Message 0x3ED to the light missile turret: 1 sends a turret that is off to state 0, anything else
@@ -18247,7 +18248,7 @@ typedef volatile struct
 uint32_t ObjectAimModelNodeAtTarget(uint32_t entity_handle)
 {
 	ObjectAimModelNodeAtTarget_Locals *local = NULL;
-	uint32_t bone_position = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, target_point = 0, to_target = 0;
+	uint32_t bone_position = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, result = 0, result_2 = 0, target_point = 0, to_target = 0;
 	uint32_t stack_94 = 0, a_2 = 0, stack_9C = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -18270,21 +18271,21 @@ uint32_t ObjectAimModelNodeAtTarget(uint32_t entity_handle)
 	}
 	else
 		entity_4 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(entity_4);
-	if (eax != GameObjectLastHandle)
+	result = ObjectGetTargetHandle(entity_4);
+	if (result != GameObjectLastHandle)
 	{
 		entity_handle_3 = ObjectGetTargetHandle(entity_4);
-		GameObjectFromHandle(entity_handle_3, &eax, &ignored, &ignored_2);
-		entity = eax;
+		GameObjectFromHandle(entity_handle_3, &result, &ignored, &ignored_2);
+		entity = result;
 	}
 	else
 		entity = GameObjectLastObject;
 	if (entity != 0u)
 	{
-		eax = ZenLightMissileTurretLauncherNode;
-		if (eax != 0u)
+		result = ZenLightMissileTurretLauncherNode;
+		if (result != 0u)
 		{
-			ObjectGetBoneWorldTransform(Entity_model(entity_3), eax, frame + 0x34u, frame + 0x18u);
+			ObjectGetBoneWorldTransform(Entity_model(entity_3), result, frame + 0x34u, frame + 0x18u);
 			target_point = entity + 0xB8u;
 			bone_position = frame + 0x18u;
 			eax = frame;
@@ -18308,19 +18309,19 @@ uint32_t ObjectAimModelNodeAtTarget(uint32_t entity_handle)
 			edx = local->at_48[1];
 			local->at_24[0] = local->at_34;
 			local->at_24[1] = ecx;
-			eax = frame + 0x24u;
+			result = frame + 0x24u;
 			local->at_24[2] = edx;
 			to_target = frame;
-			ecx = eax;
-			t3 = x87_round(FLOAT_AT(to_target + 8u) * FLOAT_AT(ecx + 8u));
-			local->at_30 = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(to_target + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(to_target) * FLOAT_AT(ecx))));
+			result_2 = result;
+			t3 = x87_round(FLOAT_AT(to_target + 8u) * FLOAT_AT(result_2 + 8u));
+			local->at_30 = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(to_target + 4u) * FLOAT_AT(result_2 + 4u)) + x87_round(FLOAT_AT(to_target) * FLOAT_AT(result_2))));
 			f0 = stack;
 			t4 = 0.9961f;
-			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
+			result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 			if (f0 > t4)
 			{
 				g_esp = g_esp + 0x7Cu;
-				return eax;
+				return result;
 			}
 			ObjectGetBoneTransform(Entity_model(entity_3), ZenLightMissileTurretLauncherNode, frame + 0x34u, frame + 0x18u);
 			if (!((double)local->at_30 > 0.0f))
@@ -18336,11 +18337,11 @@ uint32_t ObjectAimModelNodeAtTarget(uint32_t entity_handle)
 				stack_9C = frame + 0x58u;
 			}
 			Matrix3x3Multiply(stack_9C, a_2, stack_94);
-			eax = ObjectSetBoneTransform(Entity_model(entity_3), ZenLightMissileTurretLauncherNode, frame + 0x58u, frame + 0x18u);
+			result = ObjectSetBoneTransform(Entity_model(entity_3), ZenLightMissileTurretLauncherNode, frame + 0x58u, frame + 0x18u);
 		}
 	}
 	g_esp = g_esp + 0x7Cu;
-	return eax;
+	return result;
 }
 
 /* The light missile turret's answer to the start message: its ZenLightMissileLauncherWeapon, the
@@ -18669,7 +18670,7 @@ void ZenLightMissileTurret_Register(uint32_t family)
    be (EntityComputeLeadPoint). */
 uint32_t ObjectSetNodePositionsFromRaySphereIntersect(uint32_t entity_handle)
 {
-	uint32_t eax = 0, entity = 0, entity_2 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t entity = 0, entity_2 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, result = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -18684,26 +18685,26 @@ uint32_t ObjectSetNodePositionsFromRaySphereIntersect(uint32_t entity_handle)
 	entity_handle_3 = ObjectGetTargetHandle(entity_2);
 	if (entity_handle_3 == GameObjectLastHandle)
 	{
-		eax = GameObjectLastObject;
-		if (eax != 0u)
+		result = GameObjectLastObject;
+		if (result != 0u)
 		{
-			EntityComputeLeadPoint(entity_2 + 8u, eax + 0x14u, eax, MEM32(WeaponSpec_speed(Entity_gun_spec(entity_2))), frame);
+			EntityComputeLeadPoint(entity_2 + 8u, result + 0x14u, result, MEM32(WeaponSpec_speed(Entity_gun_spec(entity_2))), frame);
 			ObjectSetNodePosition(Entity_model(entity_2), 0u, frame);
-			eax = ObjectSetNodePosition(Entity_model(entity_2), 1u, frame);
+			result = ObjectSetNodePosition(Entity_model(entity_2), 1u, frame);
 		}
 		g_esp = g_esp + 0xCu;
-		return eax;
+		return result;
 	}
 	entity_handle_3 = ObjectGetTargetHandle(entity_2);
-	GameObjectFromHandle(entity_handle_3, &eax, &ignored, &ignored_2);
-	if (eax != 0u)
+	GameObjectFromHandle(entity_handle_3, &result, &ignored, &ignored_2);
+	if (result != 0u)
 	{
-		EntityComputeLeadPoint(entity_2 + 8u, eax + 0x14u, eax, MEM32(WeaponSpec_speed(Entity_gun_spec(entity_2))), frame);
+		EntityComputeLeadPoint(entity_2 + 8u, result + 0x14u, result, MEM32(WeaponSpec_speed(Entity_gun_spec(entity_2))), frame);
 		ObjectSetNodePosition(Entity_model(entity_2), 0u, frame);
-		eax = ObjectSetNodePosition(Entity_model(entity_2), 1u, frame);
+		result = ObjectSetNodePosition(Entity_model(entity_2), 1u, frame);
 	}
 	g_esp = g_esp + 0xCu;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -18716,7 +18717,7 @@ typedef volatile struct
 uint32_t ZenCruiserTurret1Fire(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	ZenCruiserTurret1Fire_Locals *local = NULL;
-	uint32_t eax = 0, entity = 0, entity_2 = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, last_handle = 0, zen_cruiser_turret1 = 0, zen_cruiser_turret1_2 = 0;
+	uint32_t entity = 0, entity_2 = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, last_handle = 0, result = 0, zen_cruiser_turret1 = 0, zen_cruiser_turret1_2 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
@@ -18733,34 +18734,34 @@ uint32_t ZenCruiserTurret1Fire(uint32_t own_handle, uint32_t arg1, uint32_t arg2
 	}
 	else
 		zen_cruiser_turret1_2 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(zen_cruiser_turret1_2);
+	result = ObjectGetTargetHandle(zen_cruiser_turret1_2);
 	last_handle = GameObjectLastHandle;
-	local->at_0[0] = eax;
-	if (eax != last_handle)
+	local->at_0[0] = result;
+	if (result != last_handle)
 	{
-		GameObjectFromHandle(eax, &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(result, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
-		eax = local->at_0[0];
+		result = local->at_0[0];
 	}
 	else
 		entity_2 = GameObjectLastObject;
 	if (entity_2 != 0u && (MEM8(Entity_flags_VA(zen_cruiser_turret1_2)) & 4u) != 0u && (uint32_t)ZenCruiserTurret1_enabled(zen_cruiser_turret1_2) == 1u)
 	{
-		eax = ObjectPairIsVisibleByHandle(handle, zen_cruiser_turret1_2, eax);
-		if (eax != 0u)
+		result = ObjectPairIsVisibleByHandle(handle, zen_cruiser_turret1_2, result);
+		if (result != 0u)
 		{
-			eax = WeaponFire(ZenCruiserTurret1_cannon(zen_cruiser_turret1_2), 1u, Entity_flags(zen_cruiser_turret1_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, zen_cruiser_turret1_2 + 0x14u, 0u, 0x3F800000u);
-			if (eax == 1u)
+			result = WeaponFire(ZenCruiserTurret1_cannon(zen_cruiser_turret1_2), 1u, Entity_flags(zen_cruiser_turret1_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, zen_cruiser_turret1_2 + 0x14u, 0u, 0x3F800000u);
+			if (result == 1u)
 			{
-				eax = TurretCannonGetOwnerReload(ZenCruiserTurret1_cannon(zen_cruiser_turret1_2));
-				eax += vcGameTime;
-				ZenCruiserTurret1_reload_end(zen_cruiser_turret1_2) = eax;
+				result = TurretCannonGetOwnerReload(ZenCruiserTurret1_cannon(zen_cruiser_turret1_2));
+				result += vcGameTime;
+				ZenCruiserTurret1_reload_end(zen_cruiser_turret1_2) = result;
 				ZenCruiserTurret1_reloading(zen_cruiser_turret1_2) = 1;
 			}
 		}
 	}
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 /* Message 0x3ED to the cruiser turret: 1 sends a turret that is off to state 0, anything else sends one
@@ -19391,7 +19392,7 @@ typedef volatile struct
 uint32_t VF1FighterFireGunAndMissiles(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	VF1FighterFireGunAndMissiles_Locals *local = NULL;
-	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vf1_fighter = 0, vf1_fighter_2 = 0, vf1_fighter_handle = 0;
+	uint32_t frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, result = 0, vf1_fighter = 0, vf1_fighter_2 = 0, vf1_fighter_handle = 0;
 	float accuracy = 0;
 	double scaled_amount = 0;
 
@@ -19410,33 +19411,33 @@ uint32_t VF1FighterFireGunAndMissiles(uint32_t own_handle, uint32_t arg1, uint32
 	}
 	else
 		vf1_fighter_2 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(vf1_fighter_2);
-	local->at_0[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(vf1_fighter_2));
-	if ((eax & 4u) != 0u)
+	result = ObjectGetTargetHandle(vf1_fighter_2);
+	local->at_0[0] = result;
+	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(vf1_fighter_2));
+	if ((result & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(vf1_fighter_handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(vf1_fighter_2)))), 0x3E99999Au);
 		accuracy = (float)scaled_amount;
 		if (Entity_ai(vf1_fighter_2) >= 0)
 		{
-			eax = ObjectPairIsVisibleByHandle(vf1_fighter_handle, vf1_fighter_2, local->at_0[0]);
-			if (eax == 0u)
+			result = ObjectPairIsVisibleByHandle(vf1_fighter_handle, vf1_fighter_2, local->at_0[0]);
+			if (result == 0u)
 			{
 				g_esp = g_esp + 0x10u;
-				return eax;
+				return result;
 			}
 		}
-		eax = WeaponFire(VF1Fighter_gun_pod(vf1_fighter_2), 1u, Entity_flags(vf1_fighter_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, vf1_fighter_2 + 0x14u, 0u, float_to_bits(accuracy));
+		result = WeaponFire(VF1Fighter_gun_pod(vf1_fighter_2), 1u, Entity_flags(vf1_fighter_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, vf1_fighter_2 + 0x14u, 0u, float_to_bits(accuracy));
 	}
 	if ((MEM8(Entity_flags_VA(vf1_fighter_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(vf1_fighter_handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(vf1_fighter_2)))), 0x3E99999Au);
-		eax = EntityViewConeContains(vf1_fighter_2, local->at_0[0]);
-		if (eax != 0u)
-			WeaponFireMissiles(VF1Fighter_heavy_launcher(vf1_fighter_2), 6u, 3u, Entity_flags(vf1_fighter_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &eax, &ignored_3);
+		result = EntityViewConeContains(vf1_fighter_2, local->at_0[0]);
+		if (result != 0u)
+			WeaponFireMissiles(VF1Fighter_heavy_launcher(vf1_fighter_2), 6u, 3u, Entity_flags(vf1_fighter_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &result, &ignored_3);
 	}
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -20125,7 +20126,7 @@ typedef volatile struct
 uint32_t VF1FighterFireGun(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	VF1FighterFireGun_Locals *local = NULL;
-	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, vf1_fighter = 0, vf1_fighter_2 = 0, vf1_fighter_handle = 0;
+	uint32_t frame = 0, ignored = 0, ignored_2 = 0, result = 0, vf1_fighter = 0, vf1_fighter_2 = 0, vf1_fighter_handle = 0;
 	float accuracy = 0;
 	double scaled_amount = 0;
 
@@ -20144,27 +20145,27 @@ uint32_t VF1FighterFireGun(uint32_t own_handle, uint32_t arg1, uint32_t arg2, ui
 	}
 	else
 		vf1_fighter_2 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(vf1_fighter_2);
-	local->at_0[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(vf1_fighter_2));
-	if ((eax & 4u) == 0u)
+	result = ObjectGetTargetHandle(vf1_fighter_2);
+	local->at_0[0] = result;
+	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(vf1_fighter_2));
+	if ((result & 4u) == 0u)
 	{
 		g_esp = g_esp + 0x10u;
-		return eax;
+		return result;
 	}
 	scaled_amount = EntityScaleBySkill(vf1_fighter_handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(vf1_fighter_2)))), 0x3E99999Au);
 	accuracy = (float)scaled_amount;
 	if (Entity_ai(vf1_fighter_2) >= 0)
 	{
-		eax = ObjectPairIsVisibleByHandle(vf1_fighter_handle, vf1_fighter_2, local->at_0[0]);
-		if (eax != 0u)
-			eax = WeaponFire(VF1Fighter_gun_pod(vf1_fighter_2), 1u, Entity_flags(vf1_fighter_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, vf1_fighter_2 + 0x14u, 0u, float_to_bits(accuracy));
+		result = ObjectPairIsVisibleByHandle(vf1_fighter_handle, vf1_fighter_2, local->at_0[0]);
+		if (result != 0u)
+			result = WeaponFire(VF1Fighter_gun_pod(vf1_fighter_2), 1u, Entity_flags(vf1_fighter_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, vf1_fighter_2 + 0x14u, 0u, float_to_bits(accuracy));
 		g_esp = g_esp + 0x10u;
-		return eax;
+		return result;
 	}
-	eax = WeaponFire(VF1Fighter_gun_pod(vf1_fighter_2), 1u, Entity_flags(vf1_fighter_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, vf1_fighter_2 + 0x14u, 0u, float_to_bits(accuracy));
+	result = WeaponFire(VF1Fighter_gun_pod(vf1_fighter_2), 1u, Entity_flags(vf1_fighter_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, vf1_fighter_2 + 0x14u, 0u, float_to_bits(accuracy));
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -21928,12 +21929,12 @@ void MissileReleaseSceneObjects(uint32_t missile)
 uint32_t MissileBudgetHasRoom(uint32_t size)
 {
 	uint32_t carry = 0;
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = size;
-	carry = (uint32_t)MissileLimit < MissilesAlive + eax;
-	eax = eax - eax - carry + 1u;
-	return eax;
+	result = size;
+	carry = (uint32_t)MissileLimit < MissilesAlive + result;
+	result = result - result - carry + 1u;
+	return result;
 }
 
 /* Counts that many missiles as in flight if they fit under MissileLimit, and tells whether they did. */
@@ -21961,13 +21962,13 @@ void MissileBudgetAdd(uint32_t size)
 uint32_t EntityOldestIncomingMissileSlot(uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t ebx = 0, entity_2 = 0, entity_handle_2 = 0, i = 0, ignored = 0, ignored_2 = 0, incoming_since = 0, incoming_slot = 0, j = 0, missile_target = 0, oldest_since = 0, slot_handle = 0, slot_missile = 0, warheads = 0;
-	uint32_t stack = 0, entity_handle_3 = 0;
+	uint32_t missile_slot = 0, entity_handle_3 = 0;
 
 	entity_handle_3 = entity_handle;
 	entity_2 = entity;
 	oldest_since = 0xFFFFFFFFu;
 	ebx = 0u;
-	stack = 0xFFFFFFFFu;
+	missile_slot = 0xFFFFFFFFu;
 	if (entity_2 == 0u)
 	{
 		entity_handle_2 = entity_handle;
@@ -22029,7 +22030,7 @@ uint32_t EntityOldestIncomingMissileSlot(uint32_t entity_handle, uint32_t entity
 						incoming_since = MEM32(incoming_slot + 0x10u);
 						if (incoming_since < oldest_since)
 						{
-							stack = i;
+							missile_slot = i;
 							oldest_since = incoming_since;
 						}
 					}
@@ -22039,7 +22040,7 @@ uint32_t EntityOldestIncomingMissileSlot(uint32_t entity_handle, uint32_t entity
 		incoming_slot += 4u;
 		i++;
 	} while ((int32_t)i < 4);
-	return stack;
+	return missile_slot;
 }
 
 /* Enters the missile among the entity's incoming_missiles, once, in a slot that is empty or whose
@@ -22908,13 +22909,13 @@ uint32_t MissileUpdateWarheads(uint32_t time, uint32_t missile, uint32_t missile
    (MissileMoveWarheadParts). */
 uint32_t MissileDriftUpdate(uint32_t object)
 {
-	uint32_t eax = 0, missile = 0;
+	uint32_t missile = 0, result = 0;
 
 	missile = object;
 	MissileIntegrateDrift(missile);
-	eax = 4u;
-	eax = MissileMoveWarheadParts(eax, missile);
-	return eax;
+	result = 4u;
+	result = MissileMoveWarheadParts(result, missile);
+	return result;
 }
 
 typedef volatile struct
@@ -22929,7 +22930,7 @@ typedef volatile struct
 uint32_t MissileFlightUpdate(uint32_t entry, uint32_t object, uint32_t time)
 {
 	MissileFlightUpdate_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, last_handle = 0, missile = 0, missile_spec = 0, target = 0, time_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, last_handle = 0, missile = 0, missile_spec = 0, result = 0, target = 0, time_2 = 0;
 	float stack = 0;
 	float orientation = 0, orientation_2 = 0;
 	double f1 = 0, t1 = 0;
@@ -22957,10 +22958,10 @@ uint32_t MissileFlightUpdate(uint32_t entry, uint32_t object, uint32_t time)
 			Missile_next_steer_time(missile) += MEM32(MissileSpec_steer_interval(Missile_missile_spec(missile)));
 		}
 		MissileAdvance(missile, frame, frame + 0xCu);
-		eax = time_2;
-		eax = MissileUpdateWarheads(eax, missile, ebp, 4u);
+		result = time_2;
+		result = MissileUpdateWarheads(result, missile, ebp, 4u);
 		g_esp = g_esp + 0x18u;
-		return eax;
+		return result;
 	}
 	orientation = Entity_orientation(missile)[5];
 	orientation_2 = Entity_orientation(missile)[8];
@@ -22977,10 +22978,10 @@ uint32_t MissileFlightUpdate(uint32_t entry, uint32_t object, uint32_t time)
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	MissileAdvance(missile, frame, frame + 0xCu);
-	eax = time_2;
-	eax = MissileUpdateWarheads(eax, missile, ebp, 4u);
+	result = time_2;
+	result = MissileUpdateWarheads(result, missile, ebp, 4u);
 	g_esp = g_esp + 0x18u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -30840,7 +30841,7 @@ void ExcaliburStopAiming(uint32_t entity, uint32_t owner)
    meet the target. */
 uint32_t DestroidAimNodes(uint32_t entity_handle)
 {
-	uint32_t eax = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, speed = 0;
+	uint32_t entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, result = 0, speed = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -30856,20 +30857,20 @@ uint32_t DestroidAimNodes(uint32_t entity_handle)
 	if (entity_handle_3 != GameObjectLastHandle)
 	{
 		entity_handle_3 = ObjectGetTargetHandle(entity_3);
-		GameObjectFromHandle(entity_handle_3, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(entity_handle_3, &result, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax != 0u)
+		result = GameObjectLastObject;
+	if (result != 0u)
 	{
 		speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
-		WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
+		WeaponComputeInterceptAimPoint(result, speed, entity_3, result, MEM32(speed), frame);
 		ObjectSetNodePosition(Entity_model(entity_3), 0u, frame);
 		ObjectSetNodePosition(Entity_model(entity_3), 2u, frame);
-		eax = ObjectSetNodePosition(Entity_model(entity_3), 1u, frame);
+		result = ObjectSetNodePosition(Entity_model(entity_3), 1u, frame);
 	}
 	g_esp = g_esp + 0xCu;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -30882,7 +30883,7 @@ typedef volatile struct
 uint32_t ExcaliburFireGunAndHeavyMissiles(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	ExcaliburFireGunAndHeavyMissiles_Locals *local = NULL;
-	uint32_t eax = 0, excalibur = 0, excalibur_2 = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t excalibur = 0, excalibur_2 = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, result = 0;
 	double scaled_amount = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -30900,31 +30901,31 @@ uint32_t ExcaliburFireGunAndHeavyMissiles(uint32_t own_handle, uint32_t arg1, ui
 	}
 	else
 		excalibur_2 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(excalibur_2);
-	local->at_0[0] = eax;
+	result = ObjectGetTargetHandle(excalibur_2);
+	local->at_0[0] = result;
 	if (Entity_ai(excalibur_2) >= 0)
 	{
-		eax = ObjectPairIsVisibleByHandle(handle, excalibur_2, eax);
-		if (eax == 0u)
+		result = ObjectPairIsVisibleByHandle(handle, excalibur_2, result);
+		if (result == 0u)
 		{
 			g_esp = g_esp + 0x10u;
-			return eax;
+			return result;
 		}
 	}
 	if ((MEM8(Entity_flags_VA(excalibur_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(excalibur_2)))), 0x3E99999Au);
-		eax = WeaponFire(Excalibur_machine_gun(excalibur_2), 1u, Entity_flags(excalibur_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, excalibur_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
+		result = WeaponFire(Excalibur_machine_gun(excalibur_2), 1u, Entity_flags(excalibur_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, excalibur_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
 	if ((MEM8(Entity_flags_VA(excalibur_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(excalibur_2)))), 0x3E99999Au);
-		eax = EntityViewConeContains(excalibur_2, local->at_0[0]);
-		if (eax != 0u)
-			WeaponFireMissiles(Excalibur_heavy_launcher(excalibur_2), 4u, 2u, Entity_flags(excalibur_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &eax, &ignored_3);
+		result = EntityViewConeContains(excalibur_2, local->at_0[0]);
+		if (result != 0u)
+			WeaponFireMissiles(Excalibur_heavy_launcher(excalibur_2), 4u, 2u, Entity_flags(excalibur_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, &result, &ignored_3);
 	}
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 /* The update that 39 entity types store in their entry when they have nothing of their own: runs the
@@ -31639,12 +31640,12 @@ void ZenReconCollisionSceneObjectsSetFlags(uint32_t entity, uint32_t entry)
 /* The ZenReconCollision type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t ZenReconCollision_Shutdown(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = ZenReconCollisionScene;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	return eax;
+	result = ZenReconCollisionScene;
+	g_eax = result;
+	result = vcObjectRelease(result);
+	return result;
 }
 
 /* Makes the recon ship's collision hull: an empty model with a clone of each piece of
@@ -32070,12 +32071,12 @@ void ZenShuttleCollisionChangeChildFlags(uint32_t entity, uint32_t entry)
    share. */
 uint32_t ZenShuttleCollision_Shutdown(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = ZenShuttleCollisionScene;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	return eax;
+	result = ZenShuttleCollisionScene;
+	g_eax = result;
+	result = vcObjectRelease(result);
+	return result;
 }
 
 /* Makes the shuttle's collision hull: an empty model with a clone of each piece of

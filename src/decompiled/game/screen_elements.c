@@ -127,7 +127,7 @@ uint32_t ScreenElementInitialize(uint32_t element_handle, uint32_t start, uint32
 /* Sets an element's chosen flag (1) and tells its owner (0x32CC). */
 uint32_t ScreenElementSelect(uint32_t element_handle)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, screen_element = 0, screen_element_handle = 0;
+	uint32_t ignored = 0, ignored_2 = 0, result = 0, screen_element = 0, screen_element_handle = 0;
 
 	screen_element_handle = element_handle;
 	if (screen_element_handle != GameObjectLastHandle)
@@ -135,31 +135,31 @@ uint32_t ScreenElementSelect(uint32_t element_handle)
 	else
 		screen_element = GameObjectLastObject;
 	ScreenElement_flags(screen_element) |= 1u;
-	eax = ScreenElement_owner(screen_element);
-	if (eax != 0u)
-		GameObjectSendMessage(0x32CCu, screen_element_handle, eax, 0u, 0u, 0u, &eax, &ignored, &ignored_2);
-	return eax;
+	result = ScreenElement_owner(screen_element);
+	if (result != 0u)
+		GameObjectSendMessage(0x32CCu, screen_element_handle, result, 0u, 0u, 0u, &result, &ignored, &ignored_2);
+	return result;
 }
 
 /* Clears an element's chosen flag if set and tells its owner (0x32CD). */
 uint32_t ScreenElementDeselect(uint32_t element_handle)
 {
-	uint32_t eax = 0, flags = 0, ignored = 0, ignored_2 = 0, screen_element_handle = 0;
+	uint32_t flags = 0, ignored = 0, ignored_2 = 0, result = 0, screen_element_handle = 0;
 
 	screen_element_handle = element_handle;
 	if (screen_element_handle != GameObjectLastHandle)
-		GameObjectFromHandle(screen_element_handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(screen_element_handle, &result, &ignored, &ignored_2);
 	else
-		eax = GameObjectLastObject;
-	flags = ScreenElement_flags(eax);
+		result = GameObjectLastObject;
+	flags = ScreenElement_flags(result);
 	if ((flags & 1u) != 0u)
 	{
-		ScreenElement_flags(eax) = flags & ~1u;
-		eax = ScreenElement_owner(eax);
-		if (eax != 0u)
-			GameObjectSendMessage(0x32CDu, screen_element_handle, eax, 0u, 0u, 0u, &eax, &ignored, &ignored_2);
+		ScreenElement_flags(result) = flags & ~1u;
+		result = ScreenElement_owner(result);
+		if (result != 0u)
+			GameObjectSendMessage(0x32CDu, screen_element_handle, result, 0u, 0u, 0u, &result, &ignored, &ignored_2);
 	}
-	return eax;
+	return result;
 }
 
 /* Frees a screen element's camera, if it has one. */
@@ -2031,8 +2031,8 @@ double TextLabelElementSetSize(uint32_t element_handle, uint32_t size)
 uint32_t ScreenElementRefreshTextLength(uint32_t element_handle, uint32_t clear_length)
 {
 	uint8_t character = 0;
-	uint32_t clear_length_2 = 0, eax = 0, ignored = 0, ignored_2 = 0, string_table = 0, text_label_element = 0, text_label_element_2 = 0, text_label_element_handle = 0, text_start = 0;
-	uint32_t number = 0;
+	uint32_t clear_length_2 = 0, ignored = 0, ignored_2 = 0, result = 0, string_table = 0, text_label_element = 0, text_label_element_2 = 0, text_label_element_handle = 0, text_start = 0;
+	uint32_t result_2 = 0;
 
 	text_label_element_handle = element_handle;
 	if (text_label_element_handle != GameObjectLastHandle)
@@ -2048,22 +2048,22 @@ uint32_t ScreenElementRefreshTextLength(uint32_t element_handle, uint32_t clear_
 		TextLabelElement_shown(text_label_element_2) = 0;
 		return clear_length_2;
 	}
-	eax = TextLabelElement_text(text_label_element_2);
-	if ((int32_t)eax < 0)
-		return eax;
-	number = eax;
+	result = TextLabelElement_text(text_label_element_2);
+	if ((int32_t)result < 0)
+		return result;
+	result_2 = result;
 	string_table = StringTableGet();
-	vcStringManagerGetText(string_table, number, &eax, &ignored, &ignored_2);
-	text_start = eax + 1u;
+	vcStringManagerGetText(string_table, result_2, &result, &ignored, &ignored_2);
+	text_start = result + 1u;
 	do
 	{
-		character = MEM8(eax);
-		eax++;
+		character = MEM8(result);
+		result++;
 	} while (character != 0u);
-	eax -= text_start;
-	TextLabelElement_shown(text_label_element_2) = eax;
+	result -= text_start;
+	TextLabelElement_shown(text_label_element_2) = result;
 	TextLabelElement_alpha(text_label_element_2) = 0xFF;
-	return eax;
+	return result;
 }
 
 /* Sets the sprite a TextLabelElement draws before its text (+0x40). */
@@ -2268,36 +2268,36 @@ void TimerElement_Register(uint32_t family)
 uint32_t TimerElementSetText(uint32_t element_handle, uint32_t text_buffer, uint32_t colour, uint32_t size, uint32_t visible)
 {
 	uint8_t byte_copied = 0, character = 0;
-	uint32_t dest_offset = 0, eax = 0, ignored = 0, ignored_2 = 0, source_ptr = 0, text_buffer_2 = 0, text_start = 0, timer_element_handle = 0;
+	uint32_t dest_offset = 0, ignored = 0, ignored_2 = 0, result = 0, source_ptr = 0, text_buffer_2 = 0, text_start = 0, timer_element_handle = 0;
 
 	text_buffer_2 = text_buffer;
-	eax = text_buffer_2;
-	text_start = eax + 1u;
+	result = text_buffer_2;
+	text_start = result + 1u;
 	do
 	{
-		character = MEM8(eax);
-		eax++;
+		character = MEM8(result);
+		result++;
 	} while (character != 0u);
-	eax = eax - text_start + 1u;
-	if (eax >= 0x50u)
-		return eax;
+	result = result - text_start + 1u;
+	if (result >= 0x50u)
+		return result;
 	timer_element_handle = element_handle;
 	if (timer_element_handle != GameObjectLastHandle)
-		GameObjectFromHandle(timer_element_handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(timer_element_handle, &result, &ignored, &ignored_2);
 	else
-		eax = GameObjectLastObject;
+		result = GameObjectLastObject;
 	source_ptr = text_buffer_2;
-	dest_offset = eax + 0x2Cu - text_buffer_2;
+	dest_offset = result + 0x2Cu - text_buffer_2;
 	do
 	{
 		byte_copied = MEM8(source_ptr);
 		MEM8(dest_offset + source_ptr) = byte_copied;
 		source_ptr++;
 	} while (byte_copied != 0u);
-	TimerElement_visible(eax) = visible;
-	TimerElement_colour(eax) = colour;
-	TimerElement_size_BITS(eax) = size;
-	return eax;
+	TimerElement_visible(result) = visible;
+	TimerElement_colour(result) = colour;
+	TimerElement_size_BITS(result) = size;
+	return result;
 }
 
 /* Sets whether a TimerElement draws its text. */
@@ -2328,16 +2328,16 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 {
 	bool L_0D1D0E = false;
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t corner_slide_x = 0, corner_slide_y = 0, corner_x = 0, corner_x_2 = 0, eax = 0, ecx_2 = 0, edi = 0, flash_count = 0, message_portrait_element = 0, stream_ready = 0, texture = 0, time_2 = 0, top_slide = 0;
+	uint32_t corner_slide_x = 0, corner_slide_y = 0, corner_x = 0, corner_x_2 = 0, ecx_2 = 0, edi = 0, flash_count = 0, message_portrait_element = 0, result = 0, stream_ready = 0, texture = 0, time_2 = 0, top_slide = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	message_portrait_element = object;
 	edi = 0u;
 	if (CinemaPlaying != 0u)
 		MessagePortraitElement_in_cinema(message_portrait_element) = 1u;
-	eax = UiElement_object(MessagePortraitElement_picture_VA(message_portrait_element));
+	result = UiElement_object(MessagePortraitElement_picture_VA(message_portrait_element));
 	time_2 = time;
-	if (eax != edi)
+	if (result != edi)
 	{
 		if (MessagePortraitElement_shown_until(message_portrait_element) != edi)
 		{
@@ -2345,14 +2345,14 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 			{
 				SpeechIsLoadedThunk(&stream_ready, &ecx);
 				MessagePortraitElement_stream_ready(message_portrait_element) = stream_ready;
-				eax = time_2 + 0x63u;
-				MessagePortraitElement_start_time(message_portrait_element) = eax;
+				result = time_2 + 0x63u;
+				MessagePortraitElement_start_time(message_portrait_element) = result;
 			}
 		}
 		else
 		{
-			g_eax = eax;
-			eax = vcObjectRelease(eax);
+			g_eax = result;
+			result = vcObjectRelease(result);
 			UiElement_object(MessagePortraitElement_picture_VA(message_portrait_element)) = edi;
 			MessagePortraitElement_stream_ready(message_portrait_element) = edi;
 			MessagePortraitElement_shown_until(message_portrait_element) = edi;
@@ -2364,7 +2364,7 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 	if (MessagePortraitElement_opening(message_portrait_element) == edi)
 	{
 		if (UiElement_object(MessagePortraitElement_picture_VA(message_portrait_element)) == edi)
-			return eax;
+			return result;
 		if (MessagePortraitElement_start_time(message_portrait_element) < time_2)
 			MessagePortraitElement_opening(message_portrait_element) = 1u;
 	}
@@ -2375,20 +2375,20 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 			L_0D1D0E = true;
 		else
 		{
-			eax = MessagePortraitElement_picture_width(message_portrait_element);
-			if ((int32_t)eax <= (int32_t)edi)
+			result = MessagePortraitElement_picture_width(message_portrait_element);
+			if ((int32_t)result <= (int32_t)edi)
 				L_0D1D0E = texture != edi;
 			else
 			{
-				eax -= 0x14u;
-				t1 = eax - edi;
-				overflow = x86_overflow_sub32(eax, edi, 0u);
+				result -= 0x14u;
+				t1 = result - edi;
+				overflow = x86_overflow_sub32(result, edi, 0u);
 				zero = t1 == 0u;
 				negative = t1 >> 31;
-				MessagePortraitElement_picture_width(message_portrait_element) = eax;
-				eax &= ((negative ^ overflow) | zero) - 1u;
-				MessagePortraitElement_picture_width(message_portrait_element) = eax;
-				if (eax == edi)
+				MessagePortraitElement_picture_width(message_portrait_element) = result;
+				result &= ((negative ^ overflow) | zero) - 1u;
+				MessagePortraitElement_picture_width(message_portrait_element) = result;
+				if (result == edi)
 					MessagePortraitElement_opening(message_portrait_element) = edi;
 				top_slide = MessagePortraitElement_top_slide(message_portrait_element) - 0x14u;
 				t2 = top_slide - edi;
@@ -2406,26 +2406,26 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 				zero = t3 == 0u;
 				negative = t3 >> 31;
 				MessagePortraitElement_corner_slide_x(message_portrait_element) = corner_x & (((negative ^ overflow) | zero) - 1u);
-				eax = MessagePortraitElement_corner_slide_y(message_portrait_element) - 0x14u;
-				t4 = eax - edi;
-				overflow = x86_overflow_sub32(eax, edi, 0u);
+				result = MessagePortraitElement_corner_slide_y(message_portrait_element) - 0x14u;
+				t4 = result - edi;
+				overflow = x86_overflow_sub32(result, edi, 0u);
 				zero = t4 == 0u;
 				negative = t4 >> 31;
-				MessagePortraitElement_corner_slide_y(message_portrait_element) = eax;
-				eax &= ((negative ^ overflow) | zero) - 1u;
-				MessagePortraitElement_corner_slide_y(message_portrait_element) = eax;
+				MessagePortraitElement_corner_slide_y(message_portrait_element) = result;
+				result &= ((negative ^ overflow) | zero) - 1u;
+				MessagePortraitElement_corner_slide_y(message_portrait_element) = result;
 			}
 		}
 		if (L_0D1D0E)
 		{
-			eax = MessagePortraitElement_picture_width(message_portrait_element);
-			if ((int32_t)eax < 0x71)
+			result = MessagePortraitElement_picture_width(message_portrait_element);
+			if ((int32_t)result < 0x71)
 			{
-				eax += 0x14u;
-				MessagePortraitElement_picture_width(message_portrait_element) = eax;
-				if ((int32_t)eax >= 0x71)
-					eax = 0x71u;
-				MessagePortraitElement_picture_width(message_portrait_element) = eax;
+				result += 0x14u;
+				MessagePortraitElement_picture_width(message_portrait_element) = result;
+				if ((int32_t)result >= 0x71)
+					result = 0x71u;
+				MessagePortraitElement_picture_width(message_portrait_element) = result;
 				ecx_2 = 0x14u;
 				top_slide = MessagePortraitElement_top_slide(message_portrait_element) + 0x14u;
 				MessagePortraitElement_top_slide(message_portrait_element) = top_slide;
@@ -2438,39 +2438,39 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 					corner_slide_x = 0x34u;
 				corner_slide_y = MessagePortraitElement_corner_slide_y(message_portrait_element) + ecx_2;
 				MessagePortraitElement_corner_slide_x(message_portrait_element) = corner_slide_x;
-				eax = corner_slide_y;
+				result = corner_slide_y;
 				MessagePortraitElement_corner_slide_y(message_portrait_element) = corner_slide_y;
-				if ((int32_t)eax >= 0x55)
-					eax = 0x55u;
-				MessagePortraitElement_corner_slide_y(message_portrait_element) = eax;
+				if ((int32_t)result >= 0x55)
+					result = 0x55u;
+				MessagePortraitElement_corner_slide_y(message_portrait_element) = result;
 			}
 		}
 		if (MessagePortraitElement_start_time(message_portrait_element) <= time_2)
 		{
-			eax = SpeechIsPlayingThunk();
-			if (eax == 0u)
+			result = SpeechIsPlayingThunk();
+			if (result == 0u)
 				MessagePortraitElement_shown_until(message_portrait_element) = edi;
 		}
 	}
 	if (UiElement_object(MessagePortraitElement_picture_VA(message_portrait_element)) == edi)
-		return eax;
+		return result;
 	flash_count = MessagePortraitElement_flash_count(message_portrait_element);
 	if ((int32_t)flash_count >= 3)
 	{
 		MessagePortraitElement_flash_on(message_portrait_element) = 1u;
-		return eax;
+		return result;
 	}
-	eax = MessagePortraitElement_flash_time(message_portrait_element);
-	if (eax <= time_2 || eax == edi)
+	result = MessagePortraitElement_flash_time(message_portrait_element);
+	if (result <= time_2 || result == edi)
 	{
 		MessagePortraitElement_flash_time(message_portrait_element) = time_2 + 0xA5u;
 		zero = MessagePortraitElement_flash_on(message_portrait_element) - edi == 0u;
-		eax = zero;
-		MessagePortraitElement_flash_on(message_portrait_element) = eax;
-		if (eax != edi)
+		result = zero;
+		MessagePortraitElement_flash_on(message_portrait_element) = result;
+		if (result != edi)
 			MessagePortraitElement_flash_count(message_portrait_element) = flash_count + 1u;
 	}
-	return eax;
+	return result;
 }
 
 /* Draws the message portrait: while it holds a picture (+0x2C) and its box is opening, the picture cut
@@ -2764,7 +2764,7 @@ void MessagePortraitElement_Register(uint32_t family)
 uint32_t MessageBoxElementUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t eax = 0, first_line = 0, message_box_element = 0, text_width = 0, text_width_2 = 0, time_2 = 0;
+	uint32_t first_line = 0, message_box_element = 0, result = 0, text_width = 0, text_width_2 = 0, time_2 = 0;
 	uint32_t saved_ecx = 0, stack_1FFFFC = 0;
 
 	message_box_element = object;
@@ -2787,41 +2787,41 @@ uint32_t MessageBoxElementUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 	}
 	if ((uint32_t)MessageBoxElement_text(message_box_element) == 0u)
 	{
-		eax = MessageBoxElement_text_width(message_box_element);
-		if ((int32_t)eax > 0)
+		result = MessageBoxElement_text_width(message_box_element);
+		if ((int32_t)result > 0)
 		{
 			overflow = 0u;
-			eax -= 0x1Eu;
-			zero = eax == 0u;
-			negative = eax >> 31;
-			MessageBoxElement_text_width(message_box_element) = eax;
-			eax &= ((negative ^ overflow) | zero) - 1u;
-			MessageBoxElement_text_width(message_box_element) = eax;
+			result -= 0x1Eu;
+			zero = result == 0u;
+			negative = result >> 31;
+			MessageBoxElement_text_width(message_box_element) = result;
+			result &= ((negative ^ overflow) | zero) - 1u;
+			MessageBoxElement_text_width(message_box_element) = result;
 		}
-		return eax;
+		return result;
 	}
-	eax = MessageBoxElement_stream_ready(message_box_element);
+	result = MessageBoxElement_stream_ready(message_box_element);
 	time_2 = time;
-	if (eax == 0u)
+	if (result == 0u)
 	{
-		SpeechIsLoadedThunk(&eax, &ecx);
-		MessageBoxElement_stream_ready(message_box_element) = eax;
+		SpeechIsLoadedThunk(&result, &ecx);
+		MessageBoxElement_stream_ready(message_box_element) = result;
 		MessageBoxElement_grow_time(message_box_element) = time_2 + 0x63u;
 	}
 	if (time_2 < MessageBoxElement_grow_time(message_box_element))
-		return eax;
+		return result;
 	text_width_2 = MessageBoxElement_text_width(message_box_element) + 0x1Eu;
 	text_width = text_width_2;
 	MessageBoxElement_text_width(message_box_element) = text_width_2;
 	if ((int32_t)text_width >= 0x14A)
 		text_width = 0x14Au;
 	MessageBoxElement_text_width(message_box_element) = text_width;
-	eax = SpeechIsPlayingThunk();
-	if (eax != 0u)
-		return eax;
-	MessageBoxElement_text(message_box_element) = eax;
-	MessageBoxElement_stream_ready(message_box_element) = eax;
-	return eax;
+	result = SpeechIsPlayingThunk();
+	if (result != 0u)
+		return result;
+	MessageBoxElement_text(message_box_element) = result;
+	MessageBoxElement_stream_ready(message_box_element) = result;
+	return result;
 }
 
 /* The MessageBoxElement type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -7265,7 +7265,7 @@ void ItemHeldElement_Register(uint32_t family)
    (probably a player status/energy bar). */
 void HudGaugeDraw(uint32_t time, uint32_t element)
 {
-	uint32_t drain_time = 0, eax = 0, edi = 0, enemy_target_category_sprite_index = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, gauge_entity = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0, time_2 = 0;
+	uint32_t category = 0, category_2 = 0, drain_time = 0, edi = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, gauge_entity = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0, time_2 = 0;
 	uint32_t stack_1C = 0;
 	float stack = 0, stack_18 = 0, stack_20 = 0;
 	double f0 = 0, f1 = 0, shown_hp = 0, t1 = 0;
@@ -7378,14 +7378,14 @@ void HudGaugeDraw(uint32_t time, uint32_t element)
 		UiElementSetBoundsFromObject(ignored_3, EnemyTargetLagBodySprite_VA, vcSprite_texture(EnemyTargetLagBodySprite_VA), frame, 0u, 0u);
 		UiElementSetColor(EnemyTargetLagBodySprite_VA, (((((EnemyTargetZeroColours(0) & 0xFFu) | (LagBarColours_lag_alpha(EnemyTargetColours_VA) << 8)) << 8) | (EnemyTargetZeroColours(2) & 0xFFu)) << 8) | (EnemyTargetZeroColours(1) & 0xFFu));
 	}
-	eax = entity_handle_3;
-	eax = EntityHandleGetCategory(eax);
-	enemy_target_category_sprite_index = eax;
-	if ((int32_t)enemy_target_category_sprite_index >= 0)
+	entity_handle = entity_handle_3;
+	category = EntityHandleGetCategory(entity_handle);
+	category_2 = category;
+	if ((int32_t)category_2 >= 0)
 	{
 		QuadDrawClipped(EnemyTargetBackPanelSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 5.0)), float_to_bits((float)(double)(int32_t)(ScreenElement_rect(element)[1] + 0xAu)), &ignored_3, &ignored, &ignored_2);
 		QuadDrawClipped(EnemyTargetCategoryPanelSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 19.0)), float_to_bits((float)(double)(int32_t)(ScreenElement_rect(element)[1] + 6u)), &ignored_3, &ignored, &ignored_2);
-		QuadDrawClipped(EnemyTargetCategorySprites(enemy_target_category_sprite_index), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 13.0) - 3.0)), float_to_bits((float)(double)(int32_t)(ScreenElement_rect(element)[1] + 6u)), &ignored_3, &ignored, &ignored_2);
+		QuadDrawClipped(EnemyTargetCategorySprites(category_2), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 13.0) - 3.0)), float_to_bits((float)(double)(int32_t)(ScreenElement_rect(element)[1] + 6u)), &ignored_3, &ignored, &ignored_2);
 	}
 	stack_20 = (float)(double)(int32_t)(ScreenElement_rect(element)[1] + 0x11u);
 	edi = float_to_bits(stack_20);
@@ -8846,17 +8846,17 @@ void MenuArrowElement_Register(uint32_t family)
 /* The RadarElement type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t RadarElement_Shutdown(void)
 {
-	uint32_t eax = 0, radar_element_scene_object_entry = 0;
+	uint32_t radar_element_scene_object_entry = 0, result = 0;
 
 	radar_element_scene_object_entry = RadarElementSceneObjects_VA;
 	do
 	{
-		eax = MEM32(radar_element_scene_object_entry);
-		g_eax = eax;
-		eax = vcObjectRelease(eax);
+		result = MEM32(radar_element_scene_object_entry);
+		g_eax = result;
+		result = vcObjectRelease(result);
 		radar_element_scene_object_entry += 4u;
 	} while ((int32_t)radar_element_scene_object_entry < 0x22456C);
-	return eax;
+	return result;
 }
 
 typedef volatile struct

@@ -433,7 +433,7 @@ uint32_t GameMainLoopStep(uint32_t paused)
    its failure check when vcPadPlaybackInputTime is set (a demo interrupted by a pad, or ended). */
 uint32_t GameSessionCheckEnd(uint32_t ecx)
 {
-	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, match_over = 0, volume = 0;
+	uint32_t edx = 0, ignored = 0, ignored_2 = 0, match_over = 0, result = 0, volume = 0;
 	double ignored64 = 0;
 
 	VersusCheckMatchEnd(&match_over, &ecx);
@@ -449,10 +449,10 @@ uint32_t GameSessionCheckEnd(uint32_t ecx)
 		ecx = VibrationOn;
 		vcPadSetVibrationEnabled(ecx, &ignored, &ecx, &ignored_2);
 	}
-	eax = vcPadPlaybackGetInputTime();
-	if (eax != 0u)
-		MissionEndStart(0u, 0u, &eax, &ecx);
-	return eax;
+	result = vcPadPlaybackGetInputTime();
+	if (result != 0u)
+		MissionEndStart(0u, 0u, &result, &ecx);
+	return result;
 }
 
 /* The third callback GameSessionRun hands GameLoopRun (GameLoopRun runs it once a frame, with the
@@ -463,21 +463,21 @@ uint32_t GameSessionCheckEnd(uint32_t ecx)
    screenshot (ScreenshotSave) when 0x1BC410 is set. */
 uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 {
-	uint32_t confirm_dialog_screen = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_3 = 0, demo_active = 0, eax = 0, edi = 0, edx_2 = 0, handle_type = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, is_open = 0, level = 0, modal_result = 0, paused = 0, player_handle = 0, port = 0, screen = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0;
+	uint32_t confirm_dialog_screen = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_3 = 0, demo_active = 0, edi = 0, edx_2 = 0, handle_type = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, is_open = 0, level = 0, modal_result = 0, paused = 0, player_handle = 0, port = 0, result = 0, screen = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0;
 	uint32_t stack_C = 0;
 
-	eax = SessionOpensWithCinema;
+	result = SessionOpensWithCinema;
 	edi = 0u;
-	if (eax == 0u)
+	if (result == 0u)
 	{
 		paused = GameIsPaused();
 		if (paused != 0u)
 		{
-			eax = GameIsPaused();
-			if (eax == 0u)
+			result = GameIsPaused();
+			if (result == 0u)
 			{
 				if ((uint32_t)ScreenshotEveryFrame == edi)
-					return eax;
+					return result;
 				return ScreenshotSave(edx);
 			}
 			do
@@ -587,41 +587,41 @@ uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 				}
 				SoundUpdate(&ignored, &ignored_2);
 				QuadtreeRefreshObjects(&ignored, &edx);
-				eax = GameIsPaused();
-			} while (eax != 0u);
+				result = GameIsPaused();
+			} while (result != 0u);
 		}
 		else
 		{
-			eax = Players(0);
-			if (eax == edi)
+			result = Players(0);
+			if (result == edi)
 			{
 				if ((uint32_t)ScreenshotEveryFrame == edi)
-					return eax;
+					return result;
 				return ScreenshotSave(edx);
 			}
 			if ((uint32_t)CinemaSkipping != edi)
 			{
-				PlayerRenderView(eax, &eax, &edx, &ignored_3);
+				PlayerRenderView(result, &result, &edx, &ignored_3);
 				if ((uint32_t)ScreenshotEveryFrame == edi)
-					return eax;
+					return result;
 				return ScreenshotSave(edx);
 			}
 			SniperModelsSetVisible(FirstPlayerSniperModels_VA, edi, &ignored, &ignored_2);
 			PlayerRenderView(Players(0), &ignored, &edx, &ignored_3);
 			SniperModelsSetVisible(FirstPlayerSniperModels_VA, 1u, &ignored, &edx);
-			eax = Players(1);
-			if (eax != edi)
+			result = Players(1);
+			if (result != edi)
 			{
 				SniperModelsSetVisible(SecondPlayerSniperModels_VA, edi, &ignored, &ignored_2);
 				PlayerRenderView(Players(1), &ignored, &edx, &ignored_3);
-				SniperModelsSetVisible(SecondPlayerSniperModels_VA, 1u, &eax, &edx);
+				SniperModelsSetVisible(SecondPlayerSniperModels_VA, 1u, &result, &edx);
 			}
 		}
 	}
 	else if (vcGameTime > 0x3E9u)
 		SessionOpensWithCinema = edi;
 	if ((uint32_t)ScreenshotEveryFrame == edi)
-		return eax;
+		return result;
 	return ScreenshotSave(edx);
 }
 
@@ -734,7 +734,7 @@ uint32_t GameSessionRun(void)
    and then one more each time) and hands it to DoNothing: the capture itself is not in the shipped game. */
 uint32_t ScreenshotSave(uint32_t edx)
 {
-	uint32_t eax = 0, file_name = 0, frame = 0, next_number = 0, screenshot_number = 0;
+	uint32_t file_name = 0, frame = 0, next_number = 0, result = 0, screenshot_number = 0;
 
 	g_esp = g_esp - 0x100u;
 	frame = g_esp;
@@ -745,15 +745,15 @@ uint32_t ScreenshotSave(uint32_t edx)
 		next_number++;
 		ScreenshotNumber = next_number;
 		g_edx = edx;
-		eax = x86_call(crt_sprintf, 0x000124B4u, 3, frame, ScreenshotFileNameFormat_VA, next_number);
+		result = x86_call(crt_sprintf, 0x000124B4u, 3, frame, ScreenshotFileNameFormat_VA, next_number);
 		DoNothing();
 		g_esp = g_esp + 0x100u;
-		return eax;
+		return result;
 	}
 	g_edx = edx;
 	x86_call(crt_sprintf, 0x00012463u, 3, frame, ScreenshotFileNameFormat_VA, screenshot_number);
-	eax = vcFileExists(frame);
-	if (eax != 0u)
+	result = vcFileExists(frame);
+	if (result != 0u)
 	{
 		do
 		{
@@ -761,13 +761,13 @@ uint32_t ScreenshotSave(uint32_t edx)
 			file_name = frame;
 			g_edx = file_name;
 			x86_call(crt_sprintf, 0x00012485u, 3, file_name, ScreenshotFileNameFormat_VA, screenshot_number);
-			eax = vcFileExists(frame);
-		} while (eax != 0u);
+			result = vcFileExists(frame);
+		} while (result != 0u);
 	}
 	ScreenshotNumber = screenshot_number;
 	DoNothing();
 	g_esp = g_esp + 0x100u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -1225,7 +1225,7 @@ uint32_t GameObjectsDestroyAll(void)
 {
 	GameObjectsDestroyAll_Locals *local = NULL;
 	uint16_t entry_index = 0, next_index = 0;
-	uint32_t eax = 0, ebp = 0, entries = 0, entries_left = 0, entry = 0, esi = 0, family_cursor = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pool = 0, pool_cleanup = 0;
+	uint32_t ebp = 0, entries = 0, entries_left = 0, entry = 0, esi = 0, family_cursor = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pool = 0, pool_cleanup = 0, result = 0;
 	uint32_t stack_2C = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -1239,9 +1239,9 @@ uint32_t GameObjectsDestroyAll(void)
 	local->at_0[3] = GameObjectFamilies_VA + 0x4u;
 	do
 	{
-		eax = MEM32(family_cursor);
-		stack_2C = eax + 0x10u;
-		if (eax != ebp)
+		result = MEM32(family_cursor);
+		stack_2C = result + 0x10u;
+		if (result != ebp)
 		{
 			local->at_0[2] = 0x7Fu;
 			do
@@ -1297,9 +1297,9 @@ uint32_t GameObjectsDestroyAll(void)
 						x86_icall(pool_cleanup, 0x0001E2DFu, 0x0001E2E1u, 0);
 				}
 				t3 = local->at_0[2];
-				eax = t3 - 1u;
+				result = t3 - 1u;
 				stack_2C = stack_2C + 4u;
-				local->at_0[2] = eax;
+				local->at_0[2] = result;
 			} while (t3 != 1u);
 			family_cursor = local->at_0[3];
 		}
@@ -1307,7 +1307,7 @@ uint32_t GameObjectsDestroyAll(void)
 		local->at_0[3] = family_cursor;
 	} while ((int32_t)family_cursor < 0x2B5E00);
 	g_esp = g_esp + 0x28u;
-	return eax;
+	return result;
 }
 
 /* Frees every entry of every type, alive or free (GameObjectEntryDestruct), and every pool, and forgets
@@ -1588,7 +1588,7 @@ uint32_t SoundShutdown(uint32_t ecx)
 uint32_t GameFrameProcess(void)
 {
 	uint8_t draw_flags = 0;
-	uint32_t attached_handle = 0, camera = 0, eax = 0, ecx = 0, entry_count = 0, handle = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, node_kind = 0, player_handle = 0, pool = 0, screen = 0, screen_2 = 0, screen_handle = 0;
+	uint32_t attached_handle = 0, camera = 0, ecx = 0, entry_count = 0, handle = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, node_kind = 0, player_handle = 0, pool = 0, result = 0, screen = 0, screen_2 = 0, screen_handle = 0;
 	uint32_t entry_count_2 = 0, attached_handle_2 = 0;
 
 	screen_handle = GameRootScreen;
@@ -1610,8 +1610,8 @@ uint32_t GameFrameProcess(void)
 	player_handle = Players(0);
 	if (player_handle != 0u)
 	{
-		PlayerRenderView(player_handle, &eax, &ignored_2, &ignored_4);
-		return eax;
+		PlayerRenderView(player_handle, &result, &ignored_2, &ignored_4);
+		return result;
 	}
 	if ((uint32_t)CameraNodeActive != 0u)
 	{
@@ -1658,8 +1658,8 @@ uint32_t GameFrameProcess(void)
 	TextObjectDrawPendingAligned(ignored_3, ecx);
 	RenderStatesGetPrevious();
 	DoNothingStub();
-	ScreenShow(&eax, &ignored_2);
-	return eax;
+	ScreenShow(&result, &ignored_2);
+	return result;
 }
 
 /* Runs the game on the root screen it is given: keeps its handle in GameRootScreen, clears GameRunResult
@@ -1668,7 +1668,7 @@ uint32_t GameFrameProcess(void)
    is on, clears GameRootScreen and returns GameRunResult. */
 uint32_t GameRun(uint32_t screen_handle)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_on = 0, screen_handle_2 = 0;
+	uint32_t edi = 0, edx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_on = 0, result = 0, screen_handle_2 = 0;
 
 	screen_handle_2 = screen_handle;
 	if (screen_handle_2 != GameObjectLastHandle)
@@ -1685,9 +1685,9 @@ uint32_t GameRun(uint32_t screen_handle)
 	level_on = GameplayLevelIsOn();
 	if (level_on != 0u)
 		edi = GameSessionShutdown(edx, edi);
-	eax = GameRunResult;
+	result = GameRunResult;
 	GameRootScreen = edi;
-	return eax;
+	return result;
 }
 
 /* Sets the global at 0x1B09B4 to whether the passed object's +4 word equals 3 and, when it does, sends
@@ -2017,37 +2017,37 @@ uint32_t StringTableFormatEntry(uint32_t edx)
    makes one of that name, and hands it to StringTableSet. Hands back 0 if it has none. */
 uint32_t StringTableInit(uint32_t edx)
 {
-	uint32_t eax = 0, edx_2 = 0, string_table = 0, text = 0;
+	uint32_t edx_2 = 0, result = 0, string_table = 0, text = 0;
 
 	if (StringTable != 0u)
 		return 1u;
 	text = StringTableFormatEntry(edx);
-	eax = x86_call(vcObjectGet_entry, 0x0002484Bu, 3, 0x12u, text, StringTableBaseName_VA);
-	StringTable = eax;
-	if (eax == 0u)
+	result = x86_call(vcObjectGet_entry, 0x0002484Bu, 3, 0x12u, text, StringTableBaseName_VA);
+	StringTable = result;
+	if (result == 0u)
 	{
 		string_table = vcObjectCreate(0x12u);
 		edx_2 = g_edx;
 		StringTable = string_table;
 		text = StringTableFormatEntry(edx_2);
 		vcObjectSetName(StringTable, text);
-		eax = StringTable;
-		if (eax == 0u)
-			return eax;
+		result = StringTable;
+		if (result == 0u)
+			return result;
 	}
-	StringTableSet(eax);
+	StringTableSet(result);
 	return 1u;
 }
 
 /* Lets go of StringTable (vcObjectRelease). */
 uint32_t StringTableRelease(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = StringTable;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	return eax;
+	result = StringTable;
+	g_eax = result;
+	result = vcObjectRelease(result);
+	return result;
 }
 
 /* The game's string table, StringTable: what vcStringManagerGetText is handed with a text's number. */
@@ -2293,14 +2293,14 @@ void GameSettingsSetVibrationKept(uint32_t kept)
 uint32_t GameLoopSetMaxTicksPerFrame(uint32_t paused)
 {
 	uint32_t carry = 0;
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = paused;
-	carry = eax != 0u;
-	eax = 0u - eax;
-	eax = ((eax - eax - carry) & ~2u) + 4u;
-	GameLoopMaxTicksPerFrame = eax;
-	return eax;
+	result = paused;
+	carry = result != 0u;
+	result = 0u - result;
+	result = ((result - result - carry) & ~2u) + 4u;
+	GameLoopMaxTicksPerFrame = result;
+	return result;
 }
 
 /* Stores the requested number of catch-up ticks in 0x23A484 for the main loop to consume. */

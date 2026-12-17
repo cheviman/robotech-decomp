@@ -2570,19 +2570,19 @@ typedef volatile struct
 uint32_t PathNodeCreatePointNode(uint32_t handle, uint32_t node, uint32_t index)
 {
 	PathNodeCreatePointNode_Locals *local = NULL;
-	uint32_t edx = 0, frame = 0, ignored = 0, index_2 = 0, object_handle = 0, object_handle_3 = 0, point = 0, point_name = 0, point_offset = 0, points = 0;
+	uint32_t frame = 0, ignored = 0, index_2 = 0, object_handle = 0, object_handle_3 = 0, point = 0, point_name = 0, point_offset = 0, points = 0, result = 0;
 	uint32_t node_2 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (PathNodeCreatePointNode_Locals *)XBOX_PTR(frame);
 	node_2 = node;
-	edx = node;
-	if (edx != 0u && EditorModeOn != 0u)
+	result = node;
+	if (result != 0u && EditorModeOn != 0u)
 	{
 		index_2 = index;
 		x86_rep_stos32(frame, 0u, 0x20u);
-		points = MEM32(edx + 0xD8u);
+		points = MEM32(result + 0xD8u);
 		local->handle = handle;
 		local->at_44[3] = 0x3F800000u;
 		local->at_44[4] = 0u;
@@ -2600,17 +2600,17 @@ uint32_t PathNodeCreatePointNode(uint32_t handle, uint32_t node, uint32_t index)
 		local->at_44[2] = MEM32(point + 8u);
 		point_name = x86_call(vcFormat_entry, 0x0003BC8Cu, 2, PathNodeControlPointFormat_VA, index_2 + 1u);
 		x86_call(crt_strncpy, 0x0003BC9Au, 3, frame, point_name, 0x40u);
-		GameObjectCreate(0xBu, 0xAu, frame, 0x80u, &object_handle, &ignored, &edx);
+		GameObjectCreate(0xBu, 0xAu, frame, 0x80u, &object_handle, &ignored, &result);
 		object_handle_3 = object_handle;
-		edx = PointNodeSetPathPoint(edx, object_handle_3, index_2);
+		result = PointNodeSetPathPoint(result, object_handle_3, index_2);
 		if (object_handle_3 != 0u)
 		{
-			edx = GameObjectMoveTo(edx, object_handle_3, MEM32(node_2 + 0xD8u) + point_offset);
-			edx = PathNodeNamePoint(edx, object_handle_3, index_2);
+			result = GameObjectMoveTo(result, object_handle_3, MEM32(node_2 + 0xD8u) + point_offset);
+			result = PathNodeNamePoint(result, object_handle_3, index_2);
 		}
 	}
 	g_esp = g_esp + 0x84u;
-	return edx;
+	return result;
 }
 
 /* Makes the PointNodes of all of a path's points, in the editor or for a path hung under a player's or

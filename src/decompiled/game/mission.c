@@ -73,15 +73,15 @@ uint32_t AwardGrant(uint32_t award, uint32_t paint_design, uint32_t level)
 uint32_t AwardCheckUnlocks(void)
 {
 	uint16_t completed_count_2 = 0, level_completed_count = 0, rank_2 = 0, rank_3 = 0, tier_award = 0, tier_rank = 0, value = 0;
-	uint32_t completed_count = 0, earned = 0, eax = 0, ebx = 0, edi = 0, esi = 0, granted = 0, incremented = 0, level = 0, level_index = 0, mission_unlock_offset = 0, new_completed_count = 0, open = 0, raised = 0, raised_award = 0, rank = 0, rank_step = 0, stat_value = 0, unlock_count = 0, unlock_level = 0, unlocked = 0, veritech_choice = 0;
+	uint32_t completed_count = 0, earned = 0, ebx = 0, edi = 0, esi = 0, granted = 0, incremented = 0, level = 0, level_index = 0, mission_unlock_offset = 0, new_completed_count = 0, open = 0, raised = 0, raised_award = 0, rank = 0, rank_step = 0, result = 0, stat_value = 0, unlock_count = 0, unlock_level = 0, unlocked = 0, veritech_choice = 0;
 	uint32_t level_4 = 0, paint_design = 0, award_2 = 0;
 	uint32_t jump_target = 0;
 
-	eax = MissionCompleted;
+	result = MissionCompleted;
 	ebx = 0u;
 	MissionUnlockCount = 0u;
-	if (eax == 0u)
-		return eax;
+	if (result == 0u)
+		return result;
 	level = LevelGetCurrent();
 	new_completed_count = LevelGroupCompletedCountIncrement(level);
 	level_completed_count = (uint16_t)new_completed_count;
@@ -329,24 +329,24 @@ uint32_t AwardCheckUnlocks(void)
 	}
 	rank = AwardRank(0x10u);
 	rank_2 = (uint16_t)rank;
-	eax = StatsGetValue(0xFu);
-	if ((int32_t)(((int16_t)rank_2 + 1u) * 0x32u) <= (int32_t)eax)
+	result = StatsGetValue(0xFu);
+	if ((int32_t)(((int16_t)rank_2 + 1u) * 0x32u) <= (int32_t)result)
 	{
-		eax = AwardRankIncrement(0x10u);
-		if (eax != 0u)
+		result = AwardRankIncrement(0x10u);
+		if (result != 0u)
 		{
 			unlock_count = MissionUnlockCount;
 			if (unlock_count != 8u)
 			{
-				eax = (unlock_count * 3u) << 2;
-				MEM32(eax + MissionUnlocks_VA) = 0x10u;
-				MEM32(eax + UnlockEntry_paint_design_VA(MissionUnlocks_VA)) = edi;
-				MEM32(eax + UnlockEntry_level_VA(MissionUnlocks_VA)) = edi;
+				result = (unlock_count * 3u) << 2;
+				MEM32(result + MissionUnlocks_VA) = 0x10u;
+				MEM32(result + UnlockEntry_paint_design_VA(MissionUnlocks_VA)) = edi;
+				MEM32(result + UnlockEntry_level_VA(MissionUnlocks_VA)) = edi;
 				MissionUnlockCount = unlock_count + 1u;
 			}
 		}
 	}
-	return eax;
+	return result;
 }
 
 /* A message of the mission, by its text's number: adds the text to the mission log (MissionLogAddText);
@@ -1165,12 +1165,12 @@ uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
 uint32_t MissionMenuCursorMove(uint32_t own_handle, uint32_t level_select, uint32_t left, uint32_t right, uint32_t up, uint32_t down)
 {
 	bool L_0A2732 = false, L_0A2757 = false;
-	uint32_t candidate_level = 0, chapter = 0, chapter_level = 0, down_neighbour = 0, eax = 0, fallback_cell = 0, ignored = 0, ignored_2 = 0, index = 0, left_neighbour = 0, level_select_chapter_range_offset = 0, level_select_screen = 0, mission_menu_cursor_neighbour_index = 0, neighbour_cell = 0, neighbour_level = 0, neighbour_level_2 = 0, open = 0, right_2 = 0, right_neighbour = 0, selected = 0, up_neighbour = 0;
+	uint32_t candidate_level = 0, chapter = 0, chapter_level = 0, down_neighbour = 0, fallback_cell = 0, ignored = 0, ignored_2 = 0, index = 0, left_neighbour = 0, level_select_chapter_range_offset = 0, level_select_screen = 0, mission_menu_cursor_neighbour_index = 0, neighbour_cell = 0, neighbour_level = 0, neighbour_level_2 = 0, open = 0, result = 0, right_2 = 0, right_neighbour = 0, selected = 0, up_neighbour = 0;
 	uint32_t visible = 0, select_prompt = 0, chapter_level_2 = 0, own_handle_2 = 0;
 
 	own_handle_2 = own_handle;
 	level_select_screen = level_select;
-	eax = x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * 0.5));
+	result = x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * 0.5));
 	if (right == 0u)
 	{
 		if (left == 0u)
@@ -1178,29 +1178,29 @@ uint32_t MissionMenuCursorMove(uint32_t own_handle, uint32_t level_select, uint3
 			if (up == 0u)
 			{
 				if (down == 0u)
-					return eax;
-				eax = eax << 4;
-				neighbour_cell = MEM32(eax + LevelSelectCellNeighbours_down_VA(MissionMenuCursorNeighbours_VA));
+					return result;
+				result = result << 4;
+				neighbour_cell = MEM32(result + LevelSelectCellNeighbours_down_VA(MissionMenuCursorNeighbours_VA));
 			}
 			else
 			{
-				eax = eax << 4;
-				neighbour_cell = MEM32(eax + MissionMenuCursorNeighbours_VA);
+				result = result << 4;
+				neighbour_cell = MEM32(result + MissionMenuCursorNeighbours_VA);
 			}
 		}
 		else
 		{
-			eax = eax << 4;
-			neighbour_cell = MEM32(eax + LevelSelectCellNeighbours_left_VA(MissionMenuCursorNeighbours_VA));
+			result = result << 4;
+			neighbour_cell = MEM32(result + LevelSelectCellNeighbours_left_VA(MissionMenuCursorNeighbours_VA));
 		}
 	}
 	else
 	{
-		eax = eax << 4;
-		neighbour_cell = MEM32(eax + LevelSelectCellNeighbours_right_VA(MissionMenuCursorNeighbours_VA));
+		result = result << 4;
+		neighbour_cell = MEM32(result + LevelSelectCellNeighbours_right_VA(MissionMenuCursorNeighbours_VA));
 	}
 	if (neighbour_cell == 0xFFFFFFFFu)
-		return eax;
+		return result;
 	selected = MissionMenuItemIsSelected(LevelSelectScreen_cells(level_select_screen)[(int32_t)neighbour_cell]);
 	chapter_level = selected + neighbour_cell * 2u;
 	level_select_chapter_range_offset = (uint32_t)LevelSelectScreen_chapter(level_select_screen) << 3;
@@ -1472,17 +1472,17 @@ uint32_t MissionMenuCursorMove(uint32_t own_handle, uint32_t level_select, uint3
 						}
 					}
 				}
-				eax = (uint32_t)LevelSelectScreen_chapter(level_select_screen) << 3;
+				result = (uint32_t)LevelSelectScreen_chapter(level_select_screen) << 3;
 				chapter_level = neighbour_cell * 2u;
-				neighbour_level_2 = MEM32(eax + LevelSelectChapterRanges_VA) + chapter_level;
+				neighbour_level_2 = MEM32(result + LevelSelectChapterRanges_VA) + chapter_level;
 			}
-			if (L_0A2732 || (int32_t)chapter_level < (int32_t)MEM32(eax + ChapterLevelRange_level_count_VA(LevelSelectChapterRanges_VA)))
+			if (L_0A2732 || (int32_t)chapter_level < (int32_t)MEM32(result + ChapterLevelRange_level_count_VA(LevelSelectChapterRanges_VA)))
 			{
 				if (!L_0A2732)
 				{
-					eax = LevelIsOpen(neighbour_level_2);
-					if (eax == 0u)
-						return eax;
+					result = LevelIsOpen(neighbour_level_2);
+					if (result == 0u)
+						return result;
 				}
 				selected = MissionMenuItemIsSelected(LevelSelectScreen_cells(level_select_screen)[(int32_t)neighbour_cell]);
 				chapter_level += selected;
@@ -1491,15 +1491,15 @@ uint32_t MissionMenuCursorMove(uint32_t own_handle, uint32_t level_select, uint3
 				L_0A2757 = true;
 			}
 			if (!L_0A2757)
-				return eax;
+				return result;
 		}
 	}
 	if (L_0A2757)
 	{
 		if ((int32_t)chapter_level <= -1 || chapter_level == (uint32_t)LevelSelectScreen_selected(level_select_screen))
 		{
-			eax = MissionMenuElementStartPulse(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)chapter_level_2 * -0.5))))]);
-			return eax;
+			result = MissionMenuElementStartPulse(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)chapter_level_2 * -0.5))))]);
+			return result;
 		}
 		index = chapter_level;
 		MenuListSetSelectedIndex(level_select_screen, own_handle_2, index);
@@ -1518,15 +1518,15 @@ uint32_t MissionMenuCursorMove(uint32_t own_handle, uint32_t level_select, uint3
 				visible = 0u;
 				select_prompt = LevelSelectScreen_select_prompt(level_select_screen);
 				ScreenElementSetVisible(select_prompt, visible, &ignored, &ignored_2);
-				eax = MissionMenuElementStartPulse(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)chapter_level_2 * -0.5))))]);
-				return eax;
+				result = MissionMenuElementStartPulse(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)chapter_level_2 * -0.5))))]);
+				return result;
 			}
 			visible = 1u;
 			select_prompt = LevelSelectScreen_select_prompt(level_select_screen);
 		}
 		ScreenElementSetVisible(select_prompt, visible, &ignored, &ignored_2);
-		eax = MissionMenuElementStartPulse(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)chapter_level_2 * -0.5))))]);
-		return eax;
+		result = MissionMenuElementStartPulse(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)chapter_level_2 * -0.5))))]);
+		return result;
 	}
 }
 
@@ -2264,7 +2264,7 @@ void MissionMenuItemUpdateScrollOffsets(uint32_t menu_item)
 uint32_t MissionMenuScreenElementUpdate(uint32_t object, uint32_t time)
 {
 	uint8_t pulse = 0;
-	uint32_t eax = 0, ebx = 0, edx = 0, first_scroll_step = 0, mission_menu_element = 0, time_2 = 0, time_3 = 0;
+	uint32_t ebx = 0, edx = 0, first_scroll_step = 0, mission_menu_element = 0, result = 0, time_2 = 0, time_3 = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double first_offset_x = 0, first_offset_y = 0, second_offset_x = 0, second_offset_y = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -2315,10 +2315,10 @@ uint32_t MissionMenuScreenElementUpdate(uint32_t object, uint32_t time)
 			MissionMenuElement_first_scroll_step(mission_menu_element) = ebx;
 		}
 	}
-	eax = MissionMenuElement_second_scroll_step(mission_menu_element);
-	if (eax != ebx)
+	result = MissionMenuElement_second_scroll_step(mission_menu_element);
+	if (result != ebx)
 	{
-		t2 = MissionMenuElement_second_scroll(mission_menu_element) + eax;
+		t2 = MissionMenuElement_second_scroll(mission_menu_element) + result;
 		MissionMenuElement_second_scroll(mission_menu_element) = t2;
 		if ((int32_t)t2 < 0)
 		{
@@ -2332,7 +2332,7 @@ uint32_t MissionMenuScreenElementUpdate(uint32_t object, uint32_t time)
 		}
 	}
 	if (MissionMenuElement_second_shown(mission_menu_element) == ebx)
-		return eax;
+		return result;
 	if ((MEM8(ScreenElement_flags_VA(mission_menu_element)) & 1u) == 0u)
 	{
 		first_offset_x = (double)MissionMenuElement_first_offset_x(mission_menu_element);
@@ -2353,45 +2353,45 @@ uint32_t MissionMenuScreenElementUpdate(uint32_t object, uint32_t time)
 			MissionMenuElement_second_offset_y(mission_menu_element) = (float)x87_round((double)MissionMenuElement_second_offset_y(mission_menu_element) - 1.0);
 		second_offset_y = (double)MissionMenuElement_second_offset_y(mission_menu_element);
 		t3 = 0.0f;
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(second_offset_y, t3, 0u);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(second_offset_y, t3, 0u);
 		if (!(second_offset_y < t3))
-			return eax;
+			return result;
 		second_offset_y = x87_round((double)MissionMenuElement_second_offset_y(mission_menu_element) + 1.0);
 		MissionMenuElement_second_offset_y(mission_menu_element) = (float)second_offset_y;
-		return eax;
+		return result;
 	}
-	eax = (eax & ~0xFFu) | MissionMenuElement_toggled(mission_menu_element);
-	if ((uint8_t)eax != ebx)
+	result = (result & ~0xFFu) | MissionMenuElement_toggled(mission_menu_element);
+	if ((uint8_t)result != ebx)
 	{
-		if ((uint8_t)eax != 1u)
-			return eax;
+		if ((uint8_t)result != 1u)
+			return result;
 		edx = 0x40800000u;
-		eax = 1u;
+		result = 1u;
 		if (MissionMenuElement_first_offset_x_BITS(mission_menu_element) != 0x40800000u)
 		{
-			eax = 0u;
+			result = 0u;
 			MissionMenuElement_first_offset_x(mission_menu_element) = (float)x87_round((double)MissionMenuElement_first_offset_x(mission_menu_element) + 1.0);
 		}
 		if (MissionMenuElement_first_offset_y_BITS(mission_menu_element) != edx)
 		{
-			eax = 0u;
+			result = 0u;
 			MissionMenuElement_first_offset_y(mission_menu_element) = (float)x87_round((double)MissionMenuElement_first_offset_y(mission_menu_element) + 1.0);
 		}
 		edx = 0xC0800000u;
 		if (MissionMenuElement_second_offset_x_BITS(mission_menu_element) != 0xC0800000u)
 		{
-			eax = 0u;
+			result = 0u;
 			MissionMenuElement_second_offset_x(mission_menu_element) = (float)x87_round((double)MissionMenuElement_second_offset_x(mission_menu_element) - 1.0);
 		}
 		if (MissionMenuElement_second_offset_y_BITS(mission_menu_element) != edx)
 		{
 			MissionMenuElement_second_offset_y(mission_menu_element) = (float)x87_round((double)MissionMenuElement_second_offset_y(mission_menu_element) - 1.0);
-			return eax;
+			return result;
 		}
-		if (eax != 1u)
-			return eax;
+		if (result != 1u)
+			return result;
 		MissionMenuElement_toggled(mission_menu_element) = ebx;
-		return eax;
+		return result;
 	}
 	if ((double)MissionMenuElement_first_offset_x(mission_menu_element) > -6.0)
 	{
@@ -2419,20 +2419,20 @@ uint32_t MissionMenuScreenElementUpdate(uint32_t object, uint32_t time)
 	}
 	second_offset_y = (double)MissionMenuElement_second_offset_y(mission_menu_element);
 	t4 = 6.0;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(second_offset_y, t4, 0u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(second_offset_y, t4, 0u);
 	if (!(second_offset_y < t4))
-		return eax;
+		return result;
 	second_offset_y = x87_round((double)MissionMenuElement_second_offset_y(mission_menu_element) + 1.0);
 	t5 = 6.0;
 	MissionMenuElement_second_offset_y(mission_menu_element) = (float)second_offset_y;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(second_offset_y, t5, 1u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(second_offset_y, t5, 1u);
 	if (!(second_offset_y < t5))
 	{
 		MissionMenuElement_second_offset_y(mission_menu_element) = (float)6.0;
-		return eax;
+		return result;
 	}
 	MissionMenuElement_second_offset_y(mission_menu_element) = (float)second_offset_y;
-	return eax;
+	return result;
 }
 
 /* Initializes a MissionMenuScreenElement by calling ScreenElementInitialize, zeroing its fields, storing
@@ -2476,7 +2476,7 @@ void MissionMenuScreenElementConstruct(uint32_t handle, uint32_t mission_menu_el
 uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t edi)
 {
 	bool L_0E6F04 = false, L_0E713A = false, L_0E7144 = false, L_0E7148 = false, L_0E71C4 = false, L_0E7240 = false, L_0E74F0 = false;
-	uint32_t eax = 0, first_picture = 0, first_x_bits = 0, first_x_bits_2 = 0, first_y_bits = 0, first_y_bits_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pulse_bits = 0, rect_left = 0, rect_top = 0, second_picture = 0, second_x_bits = 0, second_y_bits = 0, selected = 0;
+	uint32_t first_picture = 0, first_x_bits = 0, first_x_bits_2 = 0, first_y_bits = 0, first_y_bits_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pulse_bits = 0, rect_left = 0, rect_top = 0, result = 0, second_picture = 0, second_x_bits = 0, second_y_bits = 0, selected = 0;
 	uint32_t stack_20 = 0, stack_2C = 0, saved_edi = 0;
 	float stack = 0, stack_10 = 0, stack_14 = 0, stack_1C = 0, stack_24 = 0, stack_28 = 0;
 	uint64_t t1 = 0, t2 = 0;
@@ -2530,20 +2530,20 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
 				QuadDrawClipped(MissionMenuElementPictureSprite_VA, MEM32(frame), MEM32(frame + 4u), &ignored, &ignored_2, &edx);
 			}
 		}
-		eax = MissionMenuElement_second_shown(object);
-		if (eax != 0u)
+		result = MissionMenuElement_second_shown(object);
+		if (result != 0u)
 		{
-			eax = MissionMenuElement_second_picture(object);
-			if (eax == 0u)
+			result = MissionMenuElement_second_picture(object);
+			if (result == 0u)
 			{
 				g_esp = g_esp + 8u;
-				return eax;
+				return result;
 			}
 			second_y_bits = float_to_bits(stack);
 			second_x_bits = float_to_bits(stack_10);
 			MEM32(frame + 4u) = second_y_bits;
 			MEM32(frame) = second_x_bits;
-			QuadDrawClipped(eax, MEM32(frame), MEM32(frame + 4u), &ignored, &ignored_2, &edx);
+			QuadDrawClipped(result, MEM32(frame), MEM32(frame + 4u), &ignored, &ignored_2, &edx);
 			if ((uint32_t)MenuHighlightOn == 0u || (MEM8(ScreenElement_flags_VA(object)) & 1u) == 0u)
 				MEM32(frame + 4u) = MissionMenuElement_second_colour(object);
 			else
@@ -2599,8 +2599,8 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
 			L_0E74F0 = (MEM8(ScreenElement_flags_VA(object)) & 1u) == 0u;
 			if (!L_0E74F0)
 			{
-				eax = MenuHighlightOn;
-				L_0E74F0 = eax == 0u;
+				result = MenuHighlightOn;
+				L_0E74F0 = result == 0u;
 			}
 			if (L_0E74F0)
 			{
@@ -2608,16 +2608,16 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
 				MEM32(frame) = MissionMenuElementGUIMainMenuSprite_VA;
 				UiElementSetColor(MEM32(frame), MEM32(frame + 4u));
 				QuadDrawClipped(MissionMenuElementGUIMainMenuSprite_VA, second_x_bits, second_y_bits, &ignored, &ignored_2, &ignored_3);
-				eax = MissionMenuElement_second_mark(object);
-				if (eax != 0u)
+				result = MissionMenuElement_second_mark(object);
+				if (result != 0u)
 				{
 					MEM32(frame + 4u) = 0xFFFFFFFFu;
 					MEM32(frame) = MissionMenuElementPictureSprite_VA;
-					eax = UiElementSetColor(MEM32(frame), MEM32(frame + 4u));
+					result = UiElementSetColor(MEM32(frame), MEM32(frame + 4u));
 					MEMF(frame + 4u) = (float)x87_round(stack + 3.0);
 					f0 = stack_10;
 					MEMF(frame) = (float)x87_round(f0 + 3.0);
-					QuadDrawClipped(MissionMenuElementPictureSprite_VA, MEM32(frame), MEM32(frame + 4u), &eax, &ignored_2, &ignored_3);
+					QuadDrawClipped(MissionMenuElementPictureSprite_VA, MEM32(frame), MEM32(frame + 4u), &result, &ignored_2, &ignored_3);
 				}
 			}
 		}
@@ -2730,18 +2730,18 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
 		}
 		if ((MEM8(ScreenElement_flags_VA(object)) & 1u) != 0u)
 		{
-			eax = MenuHighlightOn;
-			if (eax != 0u)
+			result = MenuHighlightOn;
+			if (result != 0u)
 			{
 				g_esp = g_esp + 8u;
-				return eax;
+				return result;
 			}
 		}
 		L_0E71C4 = MissionMenuElement_first_picture(object) != 0u;
 		if (!L_0E71C4)
 		{
-			eax = MissionMenuElement_blank_quad(object);
-			L_0E71C4 = eax != 0u;
+			result = MissionMenuElement_blank_quad(object);
+			L_0E71C4 = result != 0u;
 		}
 		if (L_0E71C4)
 		{
@@ -2749,23 +2749,23 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
 			MEM32(frame) = MissionMenuElementGUIMainMenuSprite_VA;
 			UiElementSetColor(MEM32(frame), MEM32(frame + 4u));
 			QuadDrawClipped(MissionMenuElementGUIMainMenuSprite_VA, first_x_bits, first_y_bits_2, &ignored, &ignored_2, &ignored_3);
-			eax = MissionMenuElement_first_mark(object);
-			if (eax != 0u)
+			result = MissionMenuElement_first_mark(object);
+			if (result != 0u)
 			{
 				MEM32(frame + 4u) = 0xFFFFFFFFu;
 				MEM32(frame) = MissionMenuElementPictureSprite_VA;
-				eax = UiElementSetColor(MEM32(frame), MEM32(frame + 4u));
+				result = UiElementSetColor(MEM32(frame), MEM32(frame + 4u));
 				MEMF(frame + 4u) = (float)x87_round(stack_14 + 3.0);
 				f0 = stack_1C;
 				MEMF(frame) = (float)x87_round(f0 + 3.0);
-				QuadDrawClipped(MissionMenuElementPictureSprite_VA, MEM32(frame), MEM32(frame + 4u), &eax, &ignored_2, &ignored_3);
+				QuadDrawClipped(MissionMenuElementPictureSprite_VA, MEM32(frame), MEM32(frame + 4u), &result, &ignored_2, &ignored_3);
 				g_esp = g_esp + 8u;
-				return eax;
+				return result;
 			}
 		}
 	}
 	g_esp = g_esp + 8u;
-	return eax;
+	return result;
 }
 
 /* Resolves the handle, toggles the +0x34 selected flag when +0x38 is set, marks +0x5C, and calls

@@ -5406,24 +5406,24 @@ void MissionCompleteScreenCountSections(uint32_t screen)
 uint32_t MissionCompleteScreenDrawSectionLines(uint32_t screen)
 {
 	uint32_t zero = 0;
-	uint32_t drawn = 0, eax = 0, ebx = 0, edi = 0, entries_left = 0, entry_kind = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, level = 0, line_color = 0, line_text = 0, line_y = 0, mission_complete_screen = 0, mission_complete_screen_section_count = 0, mission_unlock_count = 0, text = 0, unlock_entry = 0;
-	uint32_t stack = 0, stack_18 = 0, stack_1C = 0, mission_complete_screen_section_count_2 = 0, screen_2 = 0;
+	uint32_t drawn = 0, ebx = 0, edi = 0, entries_left = 0, entry_kind = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, level = 0, line_color = 0, line_text = 0, line_y = 0, mission_complete_screen = 0, mission_complete_screen_section_count = 0, mission_unlock_count = 0, result = 0, text = 0, unlock_entry = 0;
+	uint32_t stack = 0, stack_18 = 0, result_2 = 0, mission_complete_screen_section_count_2 = 0, screen_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double ignored64 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
 	screen_2 = screen;
-	eax = MissionCompleteScreenSectionCursors(3);
+	result = MissionCompleteScreenSectionCursors(3);
 	esi = 0u;
 	drawn = 0u;
 	stack = 0u;
 	stack_18 = 0u;
-	stack_1C = 0u;
-	if (eax == 0xFFFFFF9Bu || (uint32_t)LevelWasFinished != esi || (uint32_t)MissionCompleted == esi)
+	result_2 = 0u;
+	if (result == 0xFFFFFF9Bu || (uint32_t)LevelWasFinished != esi || (uint32_t)MissionCompleted == esi)
 	{
 		g_esp = g_esp + 0x10u;
-		return eax;
+		return result;
 	}
 	line_y = x87_ftol((double)MissionCompleteScreenLineY);
 	vcRectSet(frame, x87_ftol((double)MissionCompleteScreenLineX), line_y, vcRect_right(vcScreenRect_VA) - 5u, line_y + 0x12u);
@@ -5496,7 +5496,7 @@ uint32_t MissionCompleteScreenDrawSectionLines(uint32_t screen)
 		if ((uint32_t)MissionCompleteScreenFadeAlpha == 0u && (uint32_t)MissionCompleteScreenFadeHold == 0u && (uint32_t)MissionCompleteScreenSectionCursors(3) != ebx)
 		{
 			MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFCu;
-			stack_1C = 1u;
+			result_2 = 1u;
 		}
 	}
 	if (stack_18 != 0u)
@@ -5513,20 +5513,20 @@ uint32_t MissionCompleteScreenDrawSectionLines(uint32_t screen)
 		if ((uint32_t)MissionCompleteScreenFadeAlpha == 0u && (uint32_t)MissionCompleteScreenFadeHold == 0u && (uint32_t)MissionCompleteScreenSectionCursors(3) != ebx)
 		{
 			MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFCu;
-			stack_1C = 1u;
+			result_2 = 1u;
 		}
 	}
 	t2 = stack;
-	eax = MissionCompleteScreenSectionCursors(3);
+	result = MissionCompleteScreenSectionCursors(3);
 	if (t2 == 0u)
 	{
-		zero = eax + 4u == 0u;
+		zero = result + 4u == 0u;
 		if (zero)
 			MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFFu;
 	}
 	else
 	{
-		if (eax != ebx)
+		if (result != ebx)
 			MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFCu;
 		ignored64 = vcTextSetSize(0x41600000u);
 		if ((uint32_t)MissionCompleteScreenSectionCursors(3) == ebx)
@@ -5535,28 +5535,28 @@ uint32_t MissionCompleteScreenDrawSectionLines(uint32_t screen)
 			esi = ((uint32_t)MissionCompleteScreenFadeAlpha << 24) | 0x92BAE2u;
 		vcStringManagerGetTextById(0x35Eu, &text, &ignored, &ignored_3);
 		vcTextDrawInRect(frame, esi, text, 3u, 0u);
-		eax = MissionCompleteScreenFadeAlpha;
-		if (eax == 0u)
+		result = MissionCompleteScreenFadeAlpha;
+		if (result == 0u)
 		{
-			eax = MissionCompleteScreenFadeHold;
-			if (eax != 0u || (uint32_t)MissionCompleteScreenSectionCursors(3) == ebx)
+			result = MissionCompleteScreenFadeHold;
+			if (result != 0u || (uint32_t)MissionCompleteScreenSectionCursors(3) == ebx)
 			{
 				MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 22.0);
 				g_esp = g_esp + 0x10u;
-				return eax;
+				return result;
 			}
-			eax = stack_1C;
-			zero = eax == 0u;
+			result = result_2;
+			zero = result == 0u;
 			if (zero)
 				MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFFu;
 			MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 22.0);
 			g_esp = g_esp + 0x10u;
-			return eax;
+			return result;
 		}
 	}
 	MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 22.0);
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 /* Counts the entries of the array at 0x2B5E00 whose first field is at most 0x12, stores the count in
@@ -6190,18 +6190,18 @@ uint32_t MissionCompleteScreen_Startup(void)
    share. */
 uint32_t MissionCompleteScreen_Shutdown(void)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ignored = 0, ignored_2 = 0, result = 0;
 
 	vcObjectReleaseField(MissionCompleteScreenGUIHeadingsMissioncompleteSprite_VA, &ignored, &ignored_2);
 	GameObjectTypeRelease(0xCu, 2u, &ignored, &ignored_2);
 	GameObjectTypeRelease(0xCu, 1u, &ignored, &ignored_2);
 	GameObjectTypeRelease(0xCu, 3u, &ignored, &ignored_2);
-	eax = MissionCompleteScreenCancelBackSSound;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	g_eax = eax;
-	eax = vcObjectRelease(MissionCompleteScreenCursorSound);
-	return eax;
+	result = MissionCompleteScreenCancelBackSSound;
+	g_eax = result;
+	result = vcObjectRelease(result);
+	g_eax = result;
+	result = vcObjectRelease(MissionCompleteScreenCursorSound);
+	return result;
 }
 
 /* Hands back the mission complete screen's result (+0x14C): 0 for CONTINUE, -1 for QUIT; the game's main
@@ -6804,7 +6804,7 @@ void PadConfirmFlagSet(uint32_t screen)
 /* The ChapterLoadingScreen type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ChapterLoadingScreen_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
+	uint32_t frame = 0, ignored = 0, result = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
@@ -6832,9 +6832,9 @@ uint32_t ChapterLoadingScreen_Startup(void)
 	vcSprite_texture(ChapterLoadingScreenDiskBSprite_VA) = texture;
 	vcRectSet(frame, 0x46u, 0x46u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, ChapterLoadingScreenDiskBSprite_VA, vcSprite_texture(ChapterLoadingScreenDiskBSprite_VA), frame, 0u, 0u);
-	eax = QuadCenterOrigin(ChapterLoadingScreenDiskBSprite_VA);
+	result = QuadCenterOrigin(ChapterLoadingScreenDiskBSprite_VA);
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 /* The ChapterLoadingScreen type's last release (GameObjectTypeRelease): lets go of what its objects
@@ -7491,15 +7491,15 @@ uint32_t MainMenuEnterCode(uint32_t ebp, uint32_t code)
    caller's flag to ModelNodeSetVisible for each, probably showing or hiding the background texts. */
 uint32_t GuiBkgdTextsSetFlag(uint32_t visible)
 {
-	uint32_t eax = 0, node_handle = 0;
+	uint32_t node_handle = 0, result = 0;
 
 	node_handle = NodeFindByName(GuiBkgdRdfText_VA);
 	if (node_handle != 0u)
 		ModelNodeSetVisible(node_handle, visible);
-	eax = NodeFindByName(GuiBkgdTitleText_VA);
-	if (eax != 0u)
-		eax = ModelNodeSetVisible(eax, visible);
-	return eax;
+	result = NodeFindByName(GuiBkgdTitleText_VA);
+	if (result != 0u)
+		result = ModelNodeSetVisible(result, visible);
+	return result;
 }
 
 /* Sets or cycles the menu veritech variant (global 0x1EAB38, -1 advances it mod 3) and, for each object
@@ -8284,7 +8284,7 @@ typedef volatile struct
 void VeritechChoiceScreenInit(uint32_t start, uint32_t time, uint32_t screen, uint32_t game_object_entry, uint32_t screen_handle)
 {
 	VeritechChoiceScreenInit_Locals *local = NULL;
-	uint32_t choice = 0, choice_2 = 0, ebx = 0, frame = 0, game_mode = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, level = 0, level_number = 0, object_handle = 0, object_handle_2 = 0, player = 0, player_2 = 0, port = 0, row_y = 0, screen_left = 0, screen_start = 0, veritech_choice_offset = 0, veritech_choice_screen_handle = 0;
+	uint32_t choice = 0, choice_2 = 0, ebx = 0, frame = 0, game_mode = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, level = 0, level_number = 0, object_handle = 0, object_handle_2 = 0, open = 0, player = 0, player_2 = 0, port = 0, row_y = 0, screen_left = 0, screen_start = 0, veritech_choice_offset = 0, veritech_choice_screen_handle = 0;
 	uint32_t stack_94 = 0, down = 0, text_number = 0, element_handle = 0, game_object_entry_2 = 0;
 	float stack = 0;
 	double arrow_height = 0, arrow_width = 0, f0 = 0, f1 = 0, f2 = 0, ignored64 = 0, text_width = 0;
@@ -8337,8 +8337,8 @@ void VeritechChoiceScreenInit(uint32_t start, uint32_t time, uint32_t screen, ui
 	else
 		PlayerChosenPacks((uint32_t)VeritechChoiceScreen_player(screen)) = ebx;
 	is_open = VeritechChoiceScreen_choice(screen);
-	is_open = VeritechChoiceIsOpen(is_open);
-	if (is_open == 0u)
+	open = VeritechChoiceIsOpen(is_open);
+	if (open == 0u)
 	{
 		do
 		{
@@ -8347,8 +8347,8 @@ void VeritechChoiceScreenInit(uint32_t start, uint32_t time, uint32_t screen, ui
 			if ((int32_t)choice_2 >= 0x10)
 				VeritechChoiceScreen_choice(screen) = ebx;
 			is_open = VeritechChoiceScreen_choice(screen);
-			is_open = VeritechChoiceIsOpen(is_open);
-		} while (is_open == 0u);
+			open = VeritechChoiceIsOpen(is_open);
+		} while (open == 0u);
 	}
 	veritech_choice_offset = (uint32_t)VeritechChoiceScreen_choice(screen) << 4;
 	SlotSelectCurrent(MEM32(veritech_choice_offset + VeritechChoice_model_VA(VeritechChoices_VA)), MEM32(veritech_choice_offset + VeritechChoice_requires_also_VA(VeritechChoices_VA)), &ignored, &veritech_choice_screen_handle);
@@ -9479,16 +9479,16 @@ uint32_t MenuCursorSoundGet(void)
 /* Releases the cached cursor sound object with vcObjectRelease and clears 0x20F78C. */
 uint32_t MenuCursorSoundRelease(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = MenuCursorSound;
-	if (eax != 0u)
+	result = MenuCursorSound;
+	if (result != 0u)
 	{
-		g_eax = eax;
-		eax = vcObjectRelease(eax);
+		g_eax = result;
+		result = vcObjectRelease(result);
 	}
 	MenuCursorSound = 0u;
-	return eax;
+	return result;
 }
 
 /* draws a clipped quad with QuadDrawClipped, called from PauseScreenDrawSprites. */
@@ -12555,12 +12555,12 @@ uint32_t SubtitlesScreen_Startup(void)
 /* The SubtitlesScreen type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t SubtitlesScreen_Shutdown(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = SubtitlesScreenCursorSound;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	return eax;
+	result = SubtitlesScreenCursorSound;
+	g_eax = result;
+	result = vcObjectRelease(result);
+	return result;
 }
 
 /* Registers the SubtitlesScreen type (Screen 32), its texts Subtitles, On and Off, a player: fills its
@@ -13750,16 +13750,16 @@ uint32_t SoundSettingsScreen_Startup(void)
    share. */
 uint32_t SoundSettingsScreen_Shutdown(void)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ignored = 0, ignored_2 = 0, result = 0;
 
 	vcObjectReleaseField(SoundSettingsScreenVolumePlusSprite_VA, &ignored, &ignored_2);
 	vcObjectReleaseField(SoundSettingsScreenVolumeMinusSprite_VA, &ignored, &ignored_2);
 	vcObjectReleaseField(SoundSettingsScreenVolumeEmptySprite_VA, &ignored, &ignored_2);
 	vcObjectReleaseField(SoundSettingsScreenVolumeFillSprite_VA, &ignored, &ignored_2);
-	eax = SoundSettingsScreenCursorSound;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	return eax;
+	result = SoundSettingsScreenCursorSound;
+	g_eax = result;
+	result = vcObjectRelease(result);
+	return result;
 }
 
 /* Registers the SoundSettingsScreen type (Screen 33), the settings' SOUND: its texts Music Volume and
@@ -13832,7 +13832,7 @@ uint32_t MusicSetVolume(uint32_t volume)
 uint32_t SoundSetVolume(uint32_t volume)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t eax = 0, ignored = 0, volume_2 = 0;
+	uint32_t ignored = 0, result = 0, volume_2 = 0;
 	double ignored64 = 0;
 
 	volume_2 = volume;
@@ -13840,8 +13840,8 @@ uint32_t SoundSetVolume(uint32_t volume)
 	zero = volume_2 == 0u;
 	negative = volume_2 >> 31;
 	SoundVolume = volume_2;
-	SoundMasterVolumeSet(float_to_bits((float)x87_round((double)(int32_t)((((negative ^ overflow) | zero) - 1u) & volume_2) * 0.071428575f)), &eax, &ignored, &ignored64);
-	return eax;
+	SoundMasterVolumeSet(float_to_bits((float)x87_round((double)(int32_t)((((negative ^ overflow) | zero) - 1u) & volume_2) * 0.071428575f)), &result, &ignored, &ignored64);
+	return result;
 }
 
 /* Clears a SoundSettingsScreen's two results, cancelled (+0x140) and accepted (+0x144):
@@ -15095,12 +15095,12 @@ uint32_t ControlSetupScreen_Startup(void)
 /* The ControlSetupScreen type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t ControlSetupScreen_Shutdown(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = ControlSetupScreenCursorSound;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	return eax;
+	result = ControlSetupScreenCursorSound;
+	g_eax = result;
+	result = vcObjectRelease(result);
+	return result;
 }
 
 /* Registers the ControlSetupScreen type (Screen 31), the settings' CONTROL SETUP: its texts Vibration,
@@ -15916,7 +15916,7 @@ uint32_t AwardsScreen_Shutdown(void)
    MedalsScreenSetAward to refresh. */
 uint32_t AwardsScreenUpdateSelection(uint32_t screen_handle, uint32_t screen)
 {
-	uint32_t awards_screen = 0, awards_screen_handle = 0, eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, medals = 0;
+	uint32_t awards_screen = 0, awards_screen_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, medals = 0, result = 0;
 
 	awards_screen = screen;
 	list = AwardsScreen_list(awards_screen);
@@ -15925,14 +15925,14 @@ uint32_t AwardsScreenUpdateSelection(uint32_t screen_handle, uint32_t screen)
 		awards_screen_handle = screen_handle;
 		GameObjectSendMessage(0x32CBu, awards_screen_handle, list, 0u, 0u, 0u, &ignored, &ignored_2, &ignored_3);
 	}
-	eax = MenuListScreenGetSelected(AwardsScreen_list(awards_screen));
-	if (eax != (uint32_t)AwardsScreen_selected(awards_screen))
+	result = MenuListScreenGetSelected(AwardsScreen_list(awards_screen));
+	if (result != (uint32_t)AwardsScreen_selected(awards_screen))
 	{
 		medals = AwardsScreen_medals(awards_screen);
-		AwardsScreen_selected(awards_screen) = eax;
-		eax = MedalsScreenSetAward(medals, eax);
+		AwardsScreen_selected(awards_screen) = result;
+		result = MedalsScreenSetAward(medals, result);
 	}
-	return eax;
+	return result;
 }
 
 /* Whether the screen (+0x140) raised its done flag: the list menus and the sound settings set it when A
@@ -18674,7 +18674,7 @@ uint32_t ChapterSwitchScreen_StateMachine(uint32_t entry, uint32_t object, uint3
 /* The ChapterSwitchScreen type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ChapterSwitchScreen_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
+	uint32_t frame = 0, ignored = 0, result = 0, texture = 0;
 	float height = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -18707,9 +18707,9 @@ uint32_t ChapterSwitchScreen_Startup(void)
 	vcSprite_height(ChapterSwitchScreenScrollRightSprite_VA) = height;
 	vcSprite_height(ChapterSwitchScreenScrollLeftActiveSprite_VA) = height;
 	vcSprite_height(ChapterSwitchScreenScrollRightActiveSprite_VA) = height;
-	eax = vcObjectListCreate(ChapterSwitchScreenSwitchSounds_VA, 2u, ChapterSwitchScreenChapterswitchWavText_VA, 0x43FA0000u, 0x447A0000u);
+	result = vcObjectListCreate(ChapterSwitchScreenSwitchSounds_VA, 2u, ChapterSwitchScreenChapterswitchWavText_VA, 0x43FA0000u, 0x447A0000u);
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 /* The ChapterSwitchScreen type's last release (GameObjectTypeRelease): lets go of what its objects
@@ -19430,16 +19430,16 @@ uint32_t SettingsScreen_Startup(void)
 /* The SettingsScreen type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t SettingsScreen_Shutdown(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = SettingsScreenConfirmSound;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	g_eax = eax;
-	eax = vcObjectRelease(SettingsScreenCancelSound);
-	g_eax = eax;
-	eax = vcObjectRelease(SettingsScreenCursorSound);
-	return eax;
+	result = SettingsScreenConfirmSound;
+	g_eax = result;
+	result = vcObjectRelease(result);
+	g_eax = result;
+	result = vcObjectRelease(SettingsScreenCancelSound);
+	g_eax = result;
+	result = vcObjectRelease(SettingsScreenCursorSound);
+	return result;
 }
 
 /* Registers the SettingsScreen type (Screen 23), its title "Settings" and the list CONTROL SETUP, SOUND,
@@ -20148,7 +20148,7 @@ uint32_t LoadGameScreenConfirmSelection(uint32_t screen_handle, uint32_t screen,
 uint32_t LoadGameScreenRefreshList(uint32_t screen)
 {
 	uint32_t carry = 0;
-	uint32_t eax = 0, ignored = 0, screen_copy = 0;
+	uint32_t ignored = 0, result = 0, screen_copy = 0;
 
 	StringTableGet();
 	screen_copy = screen;
@@ -20157,13 +20157,13 @@ uint32_t LoadGameScreenRefreshList(uint32_t screen)
 		SavedGamesShowBusyMessage(0u);
 		SavedGamesListRefresh(&ignored, &screen_copy);
 	}
-	eax = SavedGamesGetDeviceStatus(LoadGameScreen_device(screen_copy));
-	eax--;
-	carry = eax != 0u;
-	eax = 0u - eax;
-	eax = 0u - (eax - eax - carry);
-	LoadGameScreenDevicePresent = eax;
-	return eax;
+	result = SavedGamesGetDeviceStatus(LoadGameScreen_device(screen_copy));
+	result--;
+	carry = result != 0u;
+	result = 0u - result;
+	result = 0u - (result - result - carry);
+	LoadGameScreenDevicePresent = result;
+	return result;
 }
 
 typedef volatile struct
@@ -20813,16 +20813,16 @@ uint32_t LoadGameScreenIsCancelled(uint32_t screen_handle)
    confirm dialog its answer (ScreenSetModalResult) so the message goes away. */
 uint32_t SaveGameScreenNoRoomMessageAfterPresent(void)
 {
-	uint32_t confirm_dialog_screen_handle = 0, eax = 0;
+	uint32_t confirm_dialog_screen_handle = 0, result = 0;
 
 	SavedGamesTaskUpdate();
-	eax = SavedGamesGetDeviceStatus(SaveGameScreenDevice);
-	if (eax != 3u)
+	result = SavedGamesGetDeviceStatus(SaveGameScreenDevice);
+	if (result != 3u)
 	{
 		confirm_dialog_screen_handle = ConfirmDialogScreenGetOpenHandle();
-		eax = ScreenSetModalResult(confirm_dialog_screen_handle, 1u);
+		result = ScreenSetModalResult(confirm_dialog_screen_handle, 1u);
 	}
-	return eax;
+	return result;
 }
 
 /* The after-present function SaveGameScreenReadPad and SaveGameScreenSave set while their No Memory Unit
@@ -20831,16 +20831,16 @@ uint32_t SaveGameScreenNoRoomMessageAfterPresent(void)
    is 1 from the start and set to 1 by every storage event, so as built the message waits for the player. */
 uint32_t SaveGameScreenNoMemoryUnitMessageAfterPresent(void)
 {
-	uint32_t confirm_dialog_screen_handle = 0, eax = 0;
+	uint32_t confirm_dialog_screen_handle = 0, result = 0;
 
 	SavedGamesTaskUpdate();
-	eax = SavedGamesEventSeen;
-	if (eax == 0u)
+	result = SavedGamesEventSeen;
+	if (result == 0u)
 	{
 		confirm_dialog_screen_handle = ConfirmDialogScreenGetOpenHandle();
-		eax = ScreenSetModalResult(confirm_dialog_screen_handle, 1u);
+		result = ScreenSetModalResult(confirm_dialog_screen_handle, 1u);
 	}
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -21319,7 +21319,7 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 uint32_t SaveGameScreenRefreshList(uint32_t screen)
 {
 	uint32_t carry = 0;
-	uint32_t eax = 0, save_game_screen = 0;
+	uint32_t result = 0, save_game_screen = 0;
 
 	StringTableGet();
 	save_game_screen = screen;
@@ -21328,13 +21328,13 @@ uint32_t SaveGameScreenRefreshList(uint32_t screen)
 		SavedGamesShowBusyMessage(1u);
 		SaveGameScreenRebuildList(save_game_screen);
 	}
-	eax = SavedGamesGetDeviceStatus(SaveGameScreen_device(save_game_screen));
-	eax--;
-	carry = eax != 0u;
-	eax = 0u - eax;
-	eax = 0u - (eax - eax - carry);
-	SaveGameScreenDevicePresent = eax;
-	return eax;
+	result = SavedGamesGetDeviceStatus(SaveGameScreen_device(save_game_screen));
+	result--;
+	carry = result != 0u;
+	result = 0u - result;
+	result = 0u - (result - result - carry);
+	SaveGameScreenDevicePresent = result;
+	return result;
 }
 
 typedef volatile struct

@@ -1252,7 +1252,7 @@ void TriggerInitializeTargetHandles(uint32_t data, uint32_t trigger, uint32_t en
    otherwise. */
 void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 {
-	uint32_t eax = 0, has_los_trigger = 0, i = 0, ignored = 0, ignored_2 = 0, member_cursor = 0, member_entity = 0, member_handle = 0, own_part = 0, own_part_2 = 0, watcher = 0, watcher_2 = 0, watcher_entity = 0, watcher_family = 0;
+	uint32_t can_see = 0, has_los_trigger = 0, i = 0, ignored = 0, ignored_2 = 0, member_cursor = 0, member_entity = 0, member_handle = 0, own_part = 0, own_part_2 = 0, seen = 0, watcher = 0, watcher_2 = 0, watcher_entity = 0, watcher_family = 0;
 
 	has_los_trigger = trigger;
 	TriggerStateReply_state(data) = Trigger_state(has_los_trigger);
@@ -1308,9 +1308,9 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 					if (member_entity != 0u && MEM32(member_entity + 0x1A0u) != 0u && MEM16(member_entity + 0x1A4u) != 0u)
 					{
 						watcher_2 = member_entity;
-						eax = HasLOSTrigger_seen(has_los_trigger);
-						eax = EntityOrChildrenTestAgainstObject(eax, watcher_2);
-						if (eax != 0u)
+						seen = HasLOSTrigger_seen(has_los_trigger);
+						can_see = EntityOrChildrenTestAgainstObject(seen, watcher_2);
+						if (can_see != 0u)
 						{
 							if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) != 0u)
 								return;
@@ -1338,9 +1338,9 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 		return;
 	}
 	watcher_2 = watcher_entity;
-	eax = HasLOSTrigger_seen(has_los_trigger);
-	eax = EntityOrChildrenTestAgainstObject(eax, watcher_2);
-	if (eax == i)
+	seen = HasLOSTrigger_seen(has_los_trigger);
+	can_see = EntityOrChildrenTestAgainstObject(seen, watcher_2);
+	if (can_see == i)
 	{
 		if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
 			return;

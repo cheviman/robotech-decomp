@@ -15,28 +15,28 @@
    quadtree). */
 uint32_t vcLight_Create(uint32_t edx)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
 	g_edx = edx;
 	x86_call(crt_malloc, 0x00127FD7u, 1, 0x40u);
-	eax = g_eax;
-	MEM32(eax) = 0x3F000000u;
-	MEM32(eax + 4u) = 0x3F000000u;
-	MEM32(eax + 8u) = 0x3F000000u;
-	MEM32(eax + 0xCu) = 0u;
-	MEM32(eax + 0x10u) = 0u;
-	MEM32(eax + 0x14u) = 0u;
-	MEM32(eax + 0x18u) = 0u;
-	MEM32(eax + 0x1Cu) = 0x3F800000u;
-	MEM32(eax + 0x20u) = 0u;
-	MEM32(eax + 0x24u) = 4u;
-	MEM32(eax + 0x28u) = 1u;
-	MEM32(eax + 0x2Cu) = 0u;
-	MEM32(eax + 0x30u) = 0u;
-	MEM32(eax + 0x34u) = 0u;
-	MEM32(eax + 0x38u) = 0u;
-	MEM32(eax + 0x3Cu) = 0u;
-	return eax;
+	result = g_eax;
+	MEM32(result) = 0x3F000000u;
+	MEM32(result + 4u) = 0x3F000000u;
+	MEM32(result + 8u) = 0x3F000000u;
+	MEM32(result + 0xCu) = 0u;
+	MEM32(result + 0x10u) = 0u;
+	MEM32(result + 0x14u) = 0u;
+	MEM32(result + 0x18u) = 0u;
+	MEM32(result + 0x1Cu) = 0x3F800000u;
+	MEM32(result + 0x20u) = 0u;
+	MEM32(result + 0x24u) = 4u;
+	MEM32(result + 0x28u) = 1u;
+	MEM32(result + 0x2Cu) = 0u;
+	MEM32(result + 0x30u) = 0u;
+	MEM32(result + 0x34u) = 0u;
+	MEM32(result + 0x38u) = 0u;
+	MEM32(result + 0x3Cu) = 0u;
+	return result;
 }
 
 /* The destroy callback of vcLight: takes its entry (+0x3C) out of the lights' quadtree and frees it. */
@@ -157,7 +157,7 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
    SceneBoundsTreeGiveLight. */
 uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, light = 0, new_position = 0, vc_class = 0, vc_light_handle = 0, vc_quadtree_entry = 0;
+	uint32_t ignored = 0, ignored_2 = 0, light = 0, new_position = 0, result = 0, vc_class = 0, vc_light_handle = 0, vc_quadtree_entry = 0;
 	uint32_t radius_3 = 0;
 
 	radius_3 = radius;
@@ -176,9 +176,9 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 	}
 	else
 		light = vcObjectCacheData;
-	eax = vcLight_enabled(light);
-	if (eax == 0u)
-		return eax;
+	result = vcLight_enabled(light);
+	if (result == 0u)
+		return result;
 	new_position = position;
 	if (new_position == 0u)
 		new_position = light + 0xCu;
@@ -193,8 +193,8 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 		vcLight_position(light)[1] = MEMF(new_position + 4u);
 		vcLight_position(light)[2] = MEMF(new_position + 8u);
 		vcLight_radius_BITS(light) = radius_3;
-		eax = SceneBoundsTreeGiveLight(vc_light_handle);
-		return eax;
+		result = SceneBoundsTreeGiveLight(vc_light_handle);
+		return result;
 	}
 	vcQuadtreeInsert(vcLightQuadtree, new_position, radius_3, vc_light_handle, &vc_quadtree_entry, &ignored);
 	vcLight_quadtree_entry(light) = vc_quadtree_entry;

@@ -4844,7 +4844,7 @@ typedef volatile struct
 uint32_t TurnToPointSteeringUpdateTurn(uint32_t entry, uint32_t object, uint32_t time, uint32_t arg3, uint32_t arg4, uint32_t arg5)
 {
 	TurnToPointSteeringUpdateTurn_Locals *local = NULL;
-	uint32_t alert = 0, entity_3 = 0, entry_2 = 0, flags = 0, frame = 0, goal_point = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, on_pitch = 0, on_yaw = 0, on_yaw_2 = 0, position = 0, result = 0, spec = 0, time_2 = 0, to_goal = 0, turn_to_point_steering = 0;
+	uint32_t alert = 0, entity_3 = 0, entity_spec = 0, entry_2 = 0, flags = 0, frame = 0, goal_point = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, on_pitch = 0, on_yaw = 0, on_yaw_2 = 0, position = 0, result = 0, spec = 0, time_2 = 0, to_goal = 0, turn_to_point_steering = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f1 = 0, length = 0, t1 = 0, t2 = 0;
 
@@ -4894,8 +4894,8 @@ uint32_t TurnToPointSteeringUpdateTurn(uint32_t entry, uint32_t object, uint32_t
 	MEMF(to_goal + 8u) = (float)t1;
 	VectorNormalize(frame + 0x1Cu, &ignored_3, &length);
 	local->at_C.f = (float)length;
-	result = spec;
-	result = TurnToPointSteeringCheckArrived(result, entity_3, turn_to_point_steering, local->steering_handle, local->at_C.u);
+	entity_spec = spec;
+	result = TurnToPointSteeringCheckArrived(entity_spec, entity_3, turn_to_point_steering, local->steering_handle, local->at_C.u);
 	if (result != 0u)
 	{
 		g_esp = g_esp + 0x44u;
@@ -4949,7 +4949,7 @@ uint32_t TurnToPointSteeringUpdateTurn(uint32_t entry, uint32_t object, uint32_t
    (TurnToPointSteeringCheckArrived), and an alert AI strafes meanwhile. */
 uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint32_t time)
 {
-	uint32_t alert = 0, entity_2 = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, now = 0, pitch_rate = 0, point = 0, position = 0, result = 0, spec = 0, spec_2 = 0, to_goal = 0, turn_to_point_steering = 0, yaw_rate = 0;
+	uint32_t alert = 0, entity_2 = 0, entity_spec = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, now = 0, pitch_rate = 0, point = 0, position = 0, result = 0, spec = 0, spec_2 = 0, to_goal = 0, turn_to_point_steering = 0, yaw_rate = 0;
 	uint32_t steering_handle = 0, time_2 = 0, entry_2 = 0;
 	float stack_1FFFFC = 0;
 	uint32_t t3 = 0;
@@ -4987,8 +4987,8 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 			MEMF(to_goal + 8u) = (float)t1;
 			VectorNormalize(frame, &ignored_3, &length);
 			stack_1FFFFC = (float)length;
-			result = spec_2;
-			result = TurnToPointSteeringCheckArrived(result, entity_2, turn_to_point_steering, steering_handle, float_to_bits(stack_1FFFFC));
+			entity_spec = spec_2;
+			result = TurnToPointSteeringCheckArrived(entity_spec, entity_2, turn_to_point_steering, steering_handle, float_to_bits(stack_1FFFFC));
 			if (result != 0u)
 			{
 				g_esp = g_esp + 0xCu;
@@ -5060,7 +5060,7 @@ typedef volatile struct
 uint32_t TurnToPointSteeringUpdateHold(uint32_t entry, uint32_t object, uint32_t time, uint32_t arg3, uint32_t arg4, uint32_t arg5)
 {
 	TurnToPointSteeringUpdateHold_Locals *local = NULL;
-	uint32_t alert = 0, entity_3 = 0, frame = 0, goal_point = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, on_pitch = 0, on_yaw = 0, on_yaw_2 = 0, position = 0, result = 0, spec = 0, time_2 = 0, to_goal = 0, turn_to_point_steering = 0;
+	uint32_t alert = 0, entity_3 = 0, entity_spec = 0, frame = 0, goal_point = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, on_pitch = 0, on_yaw = 0, on_yaw_2 = 0, position = 0, result = 0, spec = 0, time_2 = 0, to_goal = 0, turn_to_point_steering = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f1 = 0, length = 0, t1 = 0, t2 = 0;
 
@@ -5104,8 +5104,8 @@ uint32_t TurnToPointSteeringUpdateHold(uint32_t entry, uint32_t object, uint32_t
 			MEMF(to_goal + 8u) = (float)t1;
 			VectorNormalize(frame + 0x18u, &ignored_3, &length);
 			local->at_8.f = (float)length;
-			result = spec;
-			result = TurnToPointSteeringCheckArrived(result, entity_3, turn_to_point_steering, local->steering_handle, local->at_8.u);
+			entity_spec = spec;
+			result = TurnToPointSteeringCheckArrived(entity_spec, entity_3, turn_to_point_steering, local->steering_handle, local->at_8.u);
 			if (result != 0u)
 			{
 				g_esp = g_esp + 0x40u;

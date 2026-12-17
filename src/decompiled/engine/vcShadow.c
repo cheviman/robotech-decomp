@@ -497,22 +497,22 @@ uint32_t ShadowFillMaterialRelease(uint32_t edx)
    marking 0x248DC4 initialized. */
 uint32_t ShadowFillMaterialCreate(uint32_t edx)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, fill_record = 0, ignored = 0, material_handle = 0, name_text = 0, object_handle = 0, texture_record = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, fill_record = 0, ignored = 0, material_handle = 0, name_text = 0, object_handle = 0, result = 0, texture_record = 0;
 
 	edi = 0u;
 	ShadowMaterialsMade = 0u;
 	g_edx = edx;
-	eax = x86_call(D3DDevice_CreateTexture2, 0x0013E412u, 7, 0x200u, 0x200u, 1u, 1u, 1u, 6u, 3u);
-	ShadowRenderTexture = eax;
-	if (eax != 0u)
+	result = x86_call(D3DDevice_CreateTexture2, 0x0013E412u, 7, 0x200u, 0x200u, 1u, 1u, 1u, 6u, 3u);
+	ShadowRenderTexture = result;
+	if (result != 0u)
 	{
-		eax = vcObjectCreate(2u);
-		material_handle = eax;
+		result = vcObjectCreate(2u);
+		material_handle = result;
 		ShadowFillMaterial = material_handle;
 		if (material_handle != edi)
 		{
-			vcObjectCacheResolve(&eax, &ignored);
-			fill_record = eax;
+			vcObjectCacheResolve(&result, &ignored);
+			fill_record = result;
 			vcObjectSetName(material_handle, ShadowFillMaterialText_VA);
 			ebx = 0x3F800000u;
 			MEM32(fill_record) = edi;
@@ -543,11 +543,11 @@ uint32_t ShadowFillMaterialCreate(uint32_t edx)
 			MEM32(texture_record + 0x14u) = 1u;
 			MEM32(texture_record + 0x24u) = ShadowRenderTexture;
 			MEM32(texture_record + 0x10u) = edi;
-			eax = vcObjectCreate(2u);
-			ShadowDrawMaterial = eax;
-			if (eax != edi)
+			result = vcObjectCreate(2u);
+			ShadowDrawMaterial = result;
+			if (result != edi)
 			{
-				vcObjectSetName(eax, ShadowDrawMaterialText_VA);
+				vcObjectSetName(result, ShadowDrawMaterialText_VA);
 				eax = ShadowDrawMaterial;
 				vcObjectCacheResolve(&eax, &ignored);
 				object_handle = ShadowTextureObject;
@@ -564,12 +564,12 @@ uint32_t ShadowFillMaterialCreate(uint32_t edx)
 				MEM32(eax + 0x3Cu) = edi;
 				MEM32(eax + 0x40u) = edi;
 				MEM32(eax + 0x44u) = 4u;
-				eax = vcMaterialSetTexture(ShadowDrawMaterial, edi, object_handle);
+				result = vcMaterialSetTexture(ShadowDrawMaterial, edi, object_handle);
 				ShadowMaterialsMade = 1u;
 			}
 		}
 	}
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -595,7 +595,7 @@ typedef volatile struct
 uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 {
 	vcShadowDraw_Locals *local = NULL;
-	uint32_t box_max = 0, box_min = 0, cached_handle = 0, camera_2 = 0, camera_3 = 0, caster = 0, centre = 0, d3_d_dirty_flags = 0, delta = 0, draw_material = 0, eax = 0, extent = 0, fade_duration = 0, fade_left = 0, frame = 0, ignored = 0, ignored_2 = 0, light_offset = 0, light_position = 0, point = 0, record = 0, shadow = 0, shadow_handle = 0, shadow_position = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t box_max = 0, box_min = 0, cached_handle = 0, camera_2 = 0, camera_3 = 0, caster = 0, centre = 0, d3_d_dirty_flags = 0, delta = 0, draw_material = 0, eax = 0, extent = 0, fade_duration = 0, fade_left = 0, frame = 0, ignored = 0, ignored_2 = 0, light_offset = 0, light_position = 0, point = 0, record = 0, result = 0, shadow = 0, shadow_handle = 0, shadow_position = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t item_2 = 0, camera_5 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -664,11 +664,11 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 	f0_2 = x87_round(f0_2 * (double)Camera_field_of_view(camera_3));
 	local->at_34 = (float)f0_2;
 	t2 = FLOAT_AT(shadow + 0xCCu);
-	eax = (delta & ~0xFFFFu) | (uint16_t)x87_status(f0_2, t2, 0u);
+	result = (delta & ~0xFFFFu) | (uint16_t)x87_status(f0_2, t2, 0u);
 	if (f0_2 > t2)
 	{
 		g_esp = g_esp + 0x134u;
-		return eax;
+		return result;
 	}
 	f0 = x87_round(FLOAT_AT(shadow + 0xC4u) + FLOAT_AT(shadow + 0xBCu));
 	local->at_8[1] = frame + 0x18u;
@@ -768,9 +768,9 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 		vcRenderTextureStageStates(28) = eax;
 		x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0013EB69u, 2, 0u, eax);
 	}
-	eax = TerrainDrawTilesInBox(MEM32(shadow + 0xD8u), frame + 0x38u);
+	result = TerrainDrawTilesInBox(MEM32(shadow + 0xD8u), frame + 0x38u);
 	g_esp = g_esp + 0x134u;
-	return eax;
+	return result;
 }
 
 void vcShadow_Create_entry(void)

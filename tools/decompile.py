@@ -1139,7 +1139,7 @@ def analysis_key(for_build, refused):
     tools = os.path.dirname(os.path.abspath(__file__))
     writing = {os.path.join(tools, "console", "x86", "emit.py"), os.path.join(tools, "core", "decompiler", "emit.py"),
                os.path.join(tools, "core", "decompiler", "cprint.py"),
-               os.path.join(tools, "console", "x86", "worked_out.py")}
+               os.path.join(tools, "console", "x86", "worked_out.py"), os.path.join(tools, "console", "x86", "webs.py")}
     # of this file, what the analysis is made of: all of it down to where the writing of the C starts
     own = open(os.path.abspath(__file__), encoding="utf-8").read()
     digest.update(own[:own.index("\ndef pointer_fields(")].encode())

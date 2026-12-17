@@ -24,7 +24,7 @@ uint32_t vcPak_Create(uint32_t edx)
 /* The destroy callback of vcPak: lets go of every object it holds and frees their list and the record. */
 uint32_t vcPak_Destroy(uint32_t pak)
 {
-	uint32_t eax = 0, edx = 0, i = 0, vc_pak = 0;
+	uint32_t edx = 0, i = 0, result = 0, vc_pak = 0;
 
 	vc_pak = pak;
 	i = 0u;
@@ -42,8 +42,8 @@ uint32_t vcPak_Destroy(uint32_t pak)
 	edx = g_edx;
 	g_edx = edx;
 	x86_call(crt_free, 0x00112B75u, 1, vc_pak);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The collect callback of vcPak: collects every object it holds (vcObjectCollectChanged) and hands back

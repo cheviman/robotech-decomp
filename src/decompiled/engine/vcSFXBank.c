@@ -13,7 +13,7 @@
 /* The vcSFXBank class destroy: frees the bank sound data (+0x104) if it has some, then the bank. */
 uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, sound_data = 0, vc_sfx_bank = 0;
+	uint32_t result = 0, sound_data = 0, vc_sfx_bank = 0;
 
 	vc_sfx_bank = object;
 	DoNothing();
@@ -26,8 +26,8 @@ uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
 	}
 	g_edx = edx;
 	x86_call(crt_free, 0x0013CD7Cu, 1, vc_sfx_bank);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The vcSFXBank class load: frees the sound data it had, reads the bank three sizes (+0x100, +0x108,
@@ -106,15 +106,15 @@ uint32_t StringTableFindIndex(uint32_t bank, uint32_t name)
 uint32_t StringTableAddString(uint32_t bank, uint32_t name, uint32_t bank_handle)
 {
 	uint8_t character = 0, copy_low_byte = 0;
-	uint32_t copy_count = 0, eax = 0, edi = 0, edx = 0, growth_bytes = 0, sound_data = 0, sound_data_2 = 0, sound_data_3 = 0, sound_data_size = 0, source_ptr = 0, table_count = 0;
+	uint32_t copy_count = 0, eax = 0, edi = 0, edx = 0, growth_bytes = 0, result = 0, sound_data = 0, sound_data_2 = 0, sound_data_3 = 0, sound_data_size = 0, source_ptr = 0, table_count = 0;
 	uint32_t table_count_2 = 0, saved_edi = 0, bank_handle_2 = 0, name_2 = 0;
 
 	name_2 = name;
 	bank_handle_2 = bank_handle;
 	source_ptr = name;
-	eax = StringTableFindIndex(bank, source_ptr);
-	if ((int32_t)eax >= 0)
-		return eax;
+	result = StringTableFindIndex(bank, source_ptr);
+	if ((int32_t)result >= 0)
+		return result;
 	eax = source_ptr;
 	edx = eax + 1u;
 	do
@@ -141,8 +141,8 @@ uint32_t StringTableAddString(uint32_t bank, uint32_t name, uint32_t bank_handle
 		x86_rep_movs8(edi + copy_count * 4u, source_ptr + copy_count * 4u, copy_low_byte & 3u);
 		vcSFXBank_sound_data_read(bank) += saved_edi;
 		vcObjectMarkChanged(bank_handle_2);
-		eax = table_count_2;
-		return eax;
+		result = table_count_2;
+		return result;
 	}
 	sound_data = vcSFXBank_sound_data(bank);
 	growth_bytes = (uint32_t)((int32_t)(edi + 0x7Fu) >> 7) << 7;
@@ -172,8 +172,8 @@ uint32_t StringTableAddString(uint32_t bank, uint32_t name, uint32_t bank_handle
 	x86_rep_movs8(edi + copy_count * 4u, source_ptr + copy_count * 4u, copy_low_byte & 3u);
 	vcSFXBank_sound_data_read(bank) += saved_edi;
 	vcObjectMarkChanged(bank_handle_2);
-	eax = table_count_2;
-	return eax;
+	result = table_count_2;
+	return result;
 }
 
 /* The vcSFXBank class create: a bank of 0x110 bytes with no sound data, whose string table starts with

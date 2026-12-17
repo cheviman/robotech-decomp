@@ -136,7 +136,7 @@ uint32_t SavedGamesFreeTail(uint32_t block, uint32_t edx)
    double from PerformanceCounterGetSeconds at 0x1B09C0. */
 uint32_t SavedGamesTaskStart(void)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t ignored = 0, result = 0;
 	double saved_games_task_start_time = 0;
 
 	StorageDevicesEnumerate();
@@ -144,9 +144,9 @@ uint32_t SavedGamesTaskStart(void)
 	SavedGamesTask = 2u;
 	MemoryUnitUpdateDeviceChanges();
 	SavedGamesTaskTicks = 0u;
-	PerformanceCounterGetSeconds(&eax, &ignored, &saved_games_task_start_time);
+	PerformanceCounterGetSeconds(&result, &ignored, &saved_games_task_start_time);
 	MEMD(SavedGamesTaskStartTime_VA) = saved_games_task_start_time;
-	return eax;
+	return result;
 }
 
 /* Jumps to the engine's function that unmounts each memory unit still mounted (XUnmountMU), clears its
@@ -976,13 +976,13 @@ uint32_t PaintDesignIsEarned(uint32_t design)
    every one under WHERESMAX's cheat (Cheats' 0x2000). */
 uint32_t AwardRank(uint32_t award)
 {
-	uint32_t award_rank_index = 0, eax = 0;
+	uint32_t award_rank_index = 0, rank = 0, result = 0;
 
-	eax = Cheats;
-	if (((eax >> 8) & 0x20u) != 0u)
+	result = Cheats;
+	if (((result >> 8) & 0x20u) != 0u)
 	{
-		eax = (eax & ~0xFFFFu) | 3u;
-		return eax;
+		result = (result & ~0xFFFFu) | 3u;
+		return result;
 	}
 	award_rank_index = award;
 	if ((int32_t)award_rank_index < 0 || (int32_t)award_rank_index >= 0x13)
@@ -990,8 +990,8 @@ uint32_t AwardRank(uint32_t award)
 		award_rank_index &= ~0xFFFFu;
 		return award_rank_index;
 	}
-	eax = (award_rank_index & ~0xFFFFu) | (uint16_t)AwardRanks(award_rank_index);
-	return eax;
+	rank = (award_rank_index & ~0xFFFFu) | (uint16_t)AwardRanks(award_rank_index);
+	return rank;
 }
 
 /* Increments AwardRanks for the given award slot when its value is below 3 and returns 1, otherwise
@@ -1235,18 +1235,18 @@ void SavedGamesShowBusyMessage(uint32_t checking)
    ScreenSetModalResult with that handle and 1. */
 uint32_t SavedGamesCheckDeviceAndContinue(void)
 {
-	uint32_t confirm_dialog_screen_handle = 0, eax = 0;
-	uint32_t result = 0;
+	uint32_t confirm_dialog_screen_handle = 0, result = 0;
+	uint32_t result_3 = 0;
 
 	SavedGamesTaskUpdate();
-	eax = SavedGamesGetDeviceStatus(0u);
-	if (eax == 1u)
+	result = SavedGamesGetDeviceStatus(0u);
+	if (result == 1u)
 	{
-		result = eax;
+		result_3 = result;
 		confirm_dialog_screen_handle = ConfirmDialogScreenGetOpenHandle();
-		eax = ScreenSetModalResult(confirm_dialog_screen_handle, result);
+		result = ScreenSetModalResult(confirm_dialog_screen_handle, result_3);
 	}
-	return eax;
+	return result;
 }
 
 typedef volatile struct

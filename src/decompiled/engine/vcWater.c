@@ -115,8 +115,8 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	WaterQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t camera_2 = 0, draw_record = 0, draw_record_2 = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, material_object = 0, vc_class = 0, vc_class_2 = 0, vc_water = 0, vc_water_handle = 0;
-	uint32_t stack_7C = 0, list_index = 0;
+	uint32_t camera_2 = 0, draw_record = 0, draw_record_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, material_object = 0, result = 0, vc_class = 0, vc_class_2 = 0, vc_water = 0, vc_water_handle = 0;
+	uint32_t result_2 = 0, list_index = 0;
 	double dot_product = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -138,40 +138,40 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 	else
 		vc_water = vcObjectCacheData;
 	camera_2 = camera;
-	stack_7C = 0x7Fu;
+	result_2 = 0x7Fu;
 	if (skip_cull == 0u)
 	{
 		PlaneSetTransformInverse(frame + 0x18u, camera_2 + 0x90u, vc_water, vc_water + 0x24u);
-		BoxClassifyAgainstPlanes(frame + 0x18u, vc_water + 0x60u, &eax, &ignored_2);
-		if (eax == 0u)
+		BoxClassifyAgainstPlanes(frame + 0x18u, vc_water + 0x60u, &result, &ignored_2);
+		if (result == 0u)
 		{
 			g_esp = g_esp + 0x78u;
-			return eax;
+			return result;
 		}
-		zero = eax - 2u == 0u;
-		stack_7C = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+		zero = result - 2u == 0u;
+		result_2 = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	BoxGetCornersByDirection(vc_water + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &vc_class);
-	eax = vcWater_material(vc_water);
-	if (eax != vcObjectCacheHandle)
+	result = vcWater_material(vc_water);
+	if (result != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (result == 0u || (result & ~0xFFFFFFu) != 0u)
 		{
 			g_esp = g_esp + 0x78u;
-			return eax;
+			return result;
 		}
-		vcObjectCacheHandle = eax;
-		vc_class = vcClassByType(eax >> 16);
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-		vcObjectCacheData = eax;
-		material_object = eax;
+		vcObjectCacheHandle = result;
+		vc_class = vcClassByType(result >> 16);
+		result = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+		vcObjectCacheData = result;
+		material_object = result;
 	}
 	else
 		material_object = vcObjectCacheData;
 	if (material_object == 0u)
 	{
 		g_esp = g_esp + 0x78u;
-		return eax;
+		return result;
 	}
 	if (vcMaterial_draw_list(material_object) != 1u)
 		list_index = 0u;
@@ -199,13 +199,13 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 	Matrix4x4_zw(DrawRecord_transform_VA(draw_record)) = 0.0f;
 	Matrix4x4_translation_x(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(vc_water)[0];
 	Matrix4x4_translation_y(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(vc_water)[1];
-	eax = stack_7C;
+	result = result_2;
 	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(vc_water)[2];
 	Matrix4x4_translation_w(DrawRecord_transform_VA(draw_record)) = 1.0;
 	DrawRecord_sort_handle(draw_record) = vcWater_material(vc_water);
-	MEM32(draw_record + 0x54u) = eax;
+	MEM32(draw_record + 0x54u) = result;
 	g_esp = g_esp + 0x78u;
-	return eax;
+	return result;
 }
 
 /* Sets the material a water draws with (vcWater.material), moving the references. */
@@ -372,7 +372,7 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
    particle of its ripple system there (vcParticleSystemEmitParticle). */
 uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_velocity)
 {
-	uint32_t cached_handle = 0, eax = 0, position_2 = 0, primary_scene_object = 0, vc_class = 0, vc_water = 0, vc_water_handle = 0, velocity = 0;
+	uint32_t cached_handle = 0, position_2 = 0, primary_scene_object = 0, result = 0, vc_class = 0, vc_water = 0, vc_water_handle = 0, velocity = 0;
 
 	vc_water_handle = handle;
 	cached_handle = vcObjectCacheHandle;
@@ -380,7 +380,7 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
 	{
 		if (vc_water_handle == 0u || (vc_water_handle & ~0xFFFFFFu) != 0u)
 		{
-			eax = vcObjectCacheData;
+			result = vcObjectCacheData;
 			vc_water = 0u;
 		}
 		else
@@ -388,44 +388,44 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
 			cached_handle = vc_water_handle;
 			vc_class = vcClassByType(vc_water_handle >> 16);
 			vcObjectCacheHandle = cached_handle;
-			eax = MEM32((vc_water_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-			vcObjectCacheData = eax;
-			vc_water = eax;
+			result = MEM32((vc_water_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = result;
+			vc_water = result;
 		}
 	}
 	else
 	{
-		eax = vcObjectCacheData;
-		vc_water = eax;
+		result = vcObjectCacheData;
+		vc_water = result;
 	}
 	primary_scene_object = vcWater_primary_scene_object(vc_water);
 	if (primary_scene_object == 0u)
-		return eax;
+		return result;
 	if (primary_scene_object == cached_handle)
 	{
 		position_2 = position;
 		MEMF(position_2 + 4u) = (float)x87_round(x87_round((double)vcWater_wave_height(vc_water) + (double)vcSceneObject_position(vc_water)[1]) + 0.01f);
 		velocity = particle_velocity;
-		eax = vcParticleSystemEmitParticle(vcWater_primary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
-		return eax;
+		result = vcParticleSystemEmitParticle(vcWater_primary_scene_object(vc_water), position_2, velocity, MEM32(result + 0x108u));
+		return result;
 	}
 	if ((primary_scene_object & ~0xFFFFFFu) != 0u)
 	{
-		eax = 0u;
+		result = 0u;
 		position_2 = position;
 		MEMF(position_2 + 4u) = (float)x87_round(x87_round((double)vcWater_wave_height(vc_water) + (double)vcSceneObject_position(vc_water)[1]) + 0.01f);
 		velocity = particle_velocity;
-		eax = vcParticleSystemEmitParticle(vcWater_primary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
-		return eax;
+		result = vcParticleSystemEmitParticle(vcWater_primary_scene_object(vc_water), position_2, velocity, MEM32(result + 0x108u));
+		return result;
 	}
 	vcObjectCacheHandle = primary_scene_object;
-	eax = MEM32((primary_scene_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(primary_scene_object >> 16)));
-	vcObjectCacheData = eax;
+	result = MEM32((primary_scene_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(primary_scene_object >> 16)));
+	vcObjectCacheData = result;
 	position_2 = position;
 	MEMF(position_2 + 4u) = (float)x87_round(x87_round((double)vcWater_wave_height(vc_water) + (double)vcSceneObject_position(vc_water)[1]) + 0.01f);
 	velocity = particle_velocity;
-	eax = vcParticleSystemEmitParticle(vcWater_primary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
-	return eax;
+	result = vcParticleSystemEmitParticle(vcWater_primary_scene_object(vc_water), position_2, velocity, MEM32(result + 0x108u));
+	return result;
 }
 
 /* Gives a water the particle system of its splashes (vcWater.secondary_scene_object): shown in the
@@ -487,7 +487,7 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
    size and emits one particle of its splash system there (vcParticleSystemEmitParticle). */
 uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_velocity)
 {
-	uint32_t cached_handle = 0, eax = 0, position_2 = 0, secondary_scene_object = 0, vc_class = 0, vc_water = 0, vc_water_handle = 0, velocity = 0;
+	uint32_t cached_handle = 0, position_2 = 0, result = 0, secondary_scene_object = 0, vc_class = 0, vc_water = 0, vc_water_handle = 0, velocity = 0;
 
 	vc_water_handle = handle;
 	cached_handle = vcObjectCacheHandle;
@@ -495,7 +495,7 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
 	{
 		if (vc_water_handle == 0u || (vc_water_handle & ~0xFFFFFFu) != 0u)
 		{
-			eax = vcObjectCacheData;
+			result = vcObjectCacheData;
 			vc_water = 0u;
 		}
 		else
@@ -503,44 +503,44 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
 			cached_handle = vc_water_handle;
 			vc_class = vcClassByType(vc_water_handle >> 16);
 			vcObjectCacheHandle = cached_handle;
-			eax = MEM32((vc_water_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-			vcObjectCacheData = eax;
-			vc_water = eax;
+			result = MEM32((vc_water_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = result;
+			vc_water = result;
 		}
 	}
 	else
 	{
-		eax = vcObjectCacheData;
-		vc_water = eax;
+		result = vcObjectCacheData;
+		vc_water = result;
 	}
 	secondary_scene_object = vcWater_secondary_scene_object(vc_water);
 	if (secondary_scene_object == 0u)
-		return eax;
+		return result;
 	if (secondary_scene_object == cached_handle)
 	{
 		position_2 = position;
-		MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)vcSceneObject_position(vc_water)[1]);
+		MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(result + 0x10Cu) + FLOAT_AT(result + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)vcSceneObject_position(vc_water)[1]);
 		velocity = particle_velocity;
-		eax = vcParticleSystemEmitParticle(vcWater_secondary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
-		return eax;
+		result = vcParticleSystemEmitParticle(vcWater_secondary_scene_object(vc_water), position_2, velocity, MEM32(result + 0x108u));
+		return result;
 	}
 	if ((secondary_scene_object & ~0xFFFFFFu) != 0u)
 	{
-		eax = 0u;
+		result = 0u;
 		position_2 = position;
-		MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)vcSceneObject_position(vc_water)[1]);
+		MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(result + 0x10Cu) + FLOAT_AT(result + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)vcSceneObject_position(vc_water)[1]);
 		velocity = particle_velocity;
-		eax = vcParticleSystemEmitParticle(vcWater_secondary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
-		return eax;
+		result = vcParticleSystemEmitParticle(vcWater_secondary_scene_object(vc_water), position_2, velocity, MEM32(result + 0x108u));
+		return result;
 	}
 	vcObjectCacheHandle = secondary_scene_object;
-	eax = MEM32((secondary_scene_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(secondary_scene_object >> 16)));
-	vcObjectCacheData = eax;
+	result = MEM32((secondary_scene_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(secondary_scene_object >> 16)));
+	vcObjectCacheData = result;
 	position_2 = position;
-	MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)vcSceneObject_position(vc_water)[1]);
+	MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(result + 0x10Cu) + FLOAT_AT(result + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)vcSceneObject_position(vc_water)[1]);
 	velocity = particle_velocity;
-	eax = vcParticleSystemEmitParticle(vcWater_secondary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
-	return eax;
+	result = vcParticleSystemEmitParticle(vcWater_secondary_scene_object(vc_water), position_2, velocity, MEM32(result + 0x108u));
+	return result;
 }
 
 /* The load callback of vcWater (version 2 or later, else 0): reads the object it refers to (+0xBC), the

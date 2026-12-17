@@ -863,7 +863,7 @@ uint32_t BuildingTypeFindOrAddIndex(uint32_t type_name)
 {
 	uint32_t carry = 0;
 	uint8_t copied_char = 0, searched_byte = 0, searched_char = 0, searched_next_byte = 0, searched_next_char = 0;
-	uint32_t copy_offset = 0, eax = 0, i = 0, model_count = 0, model_record = 0, name_comparison = 0, name_cursor = 0, new_model_count = 0, record_name_cursor = 0, source_cursor = 0;
+	uint32_t copy_offset = 0, i = 0, model_count = 0, model_record = 0, name_comparison = 0, name_cursor = 0, new_model_count = 0, record_name_cursor = 0, result = 0, source_cursor = 0;
 	uint8_t t1 = 0, t3 = 0;
 	uint32_t t2 = 0;
 
@@ -927,10 +927,10 @@ uint32_t BuildingTypeFindOrAddIndex(uint32_t type_name)
 		MEM8(copy_offset + source_cursor) = copied_char;
 		source_cursor++;
 	} while (copied_char != 0u);
-	eax = new_model_count;
-	BuildingModelCount = eax;
-	eax--;
-	return eax;
+	result = new_model_count;
+	BuildingModelCount = result;
+	result--;
+	return result;
 }
 
 /* Copies 0x30 bytes of a building definition from ecx into eax, stores time at +0x30, copies

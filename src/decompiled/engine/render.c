@@ -29,14 +29,14 @@ uint32_t D3DBeginPushBlock(uint32_t vertex_count, uint32_t vertex_size, uint32_t
    zero, then calls D3DDevice_EndPush. */
 uint32_t D3DEndPushBlock(uint32_t push_pointer)
 {
-	uint32_t eax = 0, push_pointer_2 = 0;
+	uint32_t push_pointer_2 = 0, result = 0;
 
 	push_pointer_2 = push_pointer;
 	MEM32(push_pointer_2) = 0x417FCu;
 	MEM32(push_pointer_2 + 4u) = 0u;
 	x86_call(D3DDevice_EndPush, 0x0010CF8Au, 1, push_pointer_2 + 8u);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* Empties the two object lists of a screen's scene before a frame is rendered: zeroes their counts
@@ -804,7 +804,7 @@ uint32_t RenderDeviceStateClear(uint32_t edx)
    the index array at 0x23D370 through TextureStageBind. */
 uint32_t RenderStatesSetForDrawing(void)
 {
-	uint32_t d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, texture_stage_bound_index = 0;
+	uint32_t d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, result = 0, texture_stage_bound_index = 0;
 
 	RenderStateCacheReset();
 	LightsDisableAll();
@@ -991,8 +991,8 @@ uint32_t RenderStatesSetForDrawing(void)
 	vcRenderSetTextureStageState(1u, 3u, edi);
 	vcRenderSetTextureStageState(1u, esi, edi);
 	x86_call(vcRenderSetTextureStageState_entry, 0x00117D2Au, 3, 1u, 5u, edi);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 typedef volatile struct
@@ -2237,11 +2237,11 @@ uint32_t VertexBufferCreateGlobal(uint32_t edx)
    global. */
 uint32_t VertexBufferReleaseGlobal(uint32_t edx)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	D3DResourceReleaseIfSet(VertexBufferGlobal, &eax, &edx);
+	D3DResourceReleaseIfSet(VertexBufferGlobal, &result, &edx);
 	VertexBufferGlobal = 0u;
-	return eax;
+	return result;
 }
 
 /* Pops the render-state stack at 0x1B9CAC through vcRenderSetState and the texture-stage-state stack at
@@ -3883,7 +3883,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 	vcBeamParticleSystemDraw_Locals *local = NULL;
 	bool L_14463D = false;
 	uint8_t edx = 0, system_flags = 0;
-	uint32_t age = 0, atlas_columns = 0, atlas_columns_2 = 0, atlas_rows = 0, axis = 0, axis_2 = 0, camera_2 = 0, camera_3 = 0, camera_5 = 0, clipped_point = 0, color = 0, color_2 = 0, column = 0, corner = 0, eax = 0, ebx = 0, fade_frames = 0, fade_in_frames = 0, fade_out_frames = 0, far_z = 0, far_z_2 = 0, frame = 0, frame_count = 0, frame_count_2 = 0, frame_index = 0, frames_left = 0, from_camera = 0, from_camera_2 = 0, ignored = 0, ignored_2 = 0, near_z = 0, near_z_2 = 0, particle = 0, particle_system = 0, perpendicular = 0, perpendicular_2 = 0, perpendicular_3 = 0, point_y = 0, point_z = 0, position = 0, segment = 0, segment_2 = 0, side = 0, side_2 = 0, tail_position = 0, triangle_count = 0, triangle_count_2 = 0, u0 = 0, u0_2 = 0, u0_3 = 0, u1 = 0, u1_2 = 0, v0 = 0, v0_2 = 0, v1 = 0, v1_2 = 0, vertex_count = 0, vertex_count_2 = 0, vertex_cursor = 0, vertices = 0, view_end = 0, view_end_2 = 0, view_rotation = 0, view_rotation_2 = 0, view_start = 0, view_start_2 = 0, view_start_3 = 0, view_z = 0;
+	uint32_t age = 0, atlas_columns = 0, atlas_columns_2 = 0, atlas_rows = 0, axis = 0, axis_2 = 0, camera_2 = 0, camera_3 = 0, camera_5 = 0, clipped_point = 0, color = 0, color_2 = 0, column = 0, corner = 0, eax = 0, ebx = 0, fade_frames = 0, fade_in_frames = 0, fade_out_frames = 0, far_z = 0, far_z_2 = 0, frame = 0, frame_count = 0, frame_count_2 = 0, frame_index = 0, frames_left = 0, from_camera = 0, from_camera_2 = 0, ignored = 0, ignored_2 = 0, near_z = 0, near_z_2 = 0, particle = 0, particle_system = 0, perpendicular = 0, perpendicular_2 = 0, perpendicular_3 = 0, point_y = 0, point_z = 0, position = 0, result = 0, segment = 0, segment_2 = 0, side = 0, side_2 = 0, tail_position = 0, triangle_count = 0, triangle_count_2 = 0, u0 = 0, u0_2 = 0, u0_3 = 0, u1 = 0, u1_2 = 0, v0 = 0, v0_2 = 0, v1 = 0, v1_2 = 0, vertex_count = 0, vertex_count_2 = 0, vertex_cursor = 0, vertices = 0, view_end = 0, view_end_2 = 0, view_rotation = 0, view_rotation_2 = 0, view_start = 0, view_start_2 = 0, view_start_3 = 0, view_z = 0;
 	uint32_t camera_6 = 0;
 	uint8_t t9 = 0;
 	uint32_t t1 = 0, t7 = 0, t8 = 0;
@@ -3893,18 +3893,18 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 	frame = g_esp;
 	local = (vcBeamParticleSystemDraw_Locals *)XBOX_PTR(frame);
 	camera_6 = camera;
-	eax = DrawRecord_object(item);
+	result = DrawRecord_object(item);
 	ebx = 0u;
-	if (eax != vcObjectCacheHandle)
+	if (result != vcObjectCacheHandle)
 	{
-		if (eax == ebx || (eax & ~0xFFFFFFu) != 0u)
+		if (result == ebx || (result & ~0xFFFFFFu) != 0u)
 			local->at_50[0] = ebx;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
-			vcObjectCacheData = eax;
-			local->at_50[0] = eax;
+			vcObjectCacheHandle = result;
+			result = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(result >> 16)));
+			vcObjectCacheData = result;
+			local->at_50[0] = result;
 		}
 		particle_system = local->at_50[0];
 	}
@@ -3919,7 +3919,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 	if (t1 == ebx)
 	{
 		g_esp = g_esp + 0x228u;
-		return eax;
+		return result;
 	}
 	fade_out_frames = MEM32(particle_system + 0x118u);
 	local->at_C8[0] = fade_out_frames;
@@ -4464,11 +4464,11 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		ebx = 0u;
 	}
 	DoNothing();
-	eax = local->at_88[0];
-	if ((int32_t)eax <= (int32_t)ebx)
+	result = local->at_88[0];
+	if ((int32_t)result <= (int32_t)ebx)
 	{
 		g_esp = g_esp + 0x228u;
-		return eax;
+		return result;
 	}
 	camera_5 = camera_6;
 	RenderMaterialBind(particle_system + 0xC8u, camera_5, &ignored, &ignored_2);
@@ -4488,9 +4488,9 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		vcRenderStates(147) = eax;
 		x86_call(D3DDevice_SetRenderState_CullMode, 0x00144FBBu, 1, eax);
 	}
-	eax = WorldTransformSet(camera_5 + 0x150u);
+	result = WorldTransformSet(camera_5 + 0x150u);
 	g_esp = g_esp + 0x228u;
-	return eax;
+	return result;
 }
 
 void D3DBeginPushBlock_entry(void)
