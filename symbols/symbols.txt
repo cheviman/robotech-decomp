@@ -34248,3 +34248,404 @@ ret  vcTextureGetFrame                            eax                     =frame
 ret  vcTextureGetFrameData                        eax                     =frame_data               # the data of the frame at a time
 ret  vcTextureGetHeight                           eax                     =height                   # the texture's height field
 ret  vcTextureGetWidth                            eax                     =width                    # the texture's width field
+
+# ======== section e-core (16-12-2026): entities.c, functions in build/tanda-1216/entities/e-core.txt ========
+# -- structures and fields (shared with the other lanes of entities.c: see build/tanda-1216/e-core/report.md)
+field Entity 20C wanted_direction f32[3]  # MoveToPointSteeringSeekForce normalizes the way it wants into it; TurnToTargetSteering's flag 0x10 aims along it; EntityInitialize sets (0, 0, 1)
+field Entity 220 hit_triggers u32[8] @OnWeaponHitTrigger  # WeaponHitTriggerTargetListAdd puts the handles in; EntityTakeDamage hands each to OnWeaponHitTriggerCountHit
+field Entity 244 marker_hidden u32        # EntityInitialize copies EntityStart +0x50 into it; BuildingSetMarkerHidden stores the carrier's last word; RadarElementDrawBlips draws no marker if set
+field EntityStart 50 marker_hidden u32    # EntityInitialize copies it into the entity's +0x244
+field Player 3B0 next_aim_time u32        # PlayerUpdateAiming: the time (vcGameTime + 25) before which it does not aim again
+struct EntityLockOn 3C                    # the lock-on state at an entity's +0x1A0 (ai.c hands entity + 0x1A0 to EntityDropTargetOutOfRange)
+field EntityLockOn 00 enabled u32         # EntitySetLockOnEnabled: the entity's +0x1A0
+field EntityLockOn 04 count s16           # the entity's +0x1A4, lock_count
+field EntityLockOn 08 targets u32[4] @Entity  # the entity's +0x1A8, lock_targets
+field EntityLockOn 28 own_handle u32 @Entity  # the entity's +0x1C8: the unit itself
+field EntityLockOn 2C target_handle u32 @Entity  # the entity's +0x1CC
+field EntityLockOn 30 target_hold_end u32  # the entity's +0x1D0: when the held target lapses
+# -- parameters
+param EntityDropTargetOutOfRange arg0 tracker EntityLockOn  # the entity's +0x1A0: its handle, the held target and the time it lapses
+param EntityAcquireTarget arg0 player Player  # +0x50 its view's camera: the screen the targets are projected on
+param AimTargetSelectNearest arg0 player Player  # +0x50 its view's camera: the screen the targets are projected on
+param EntityReadFromFile arg0 file vcFile  # handed to vcFileReadU32 and GameObjectLoad
+param Entity_Load arg0 file vcFile  # handed to vcFileReadU32 and GameObjectLoad
+param ChatterPlayRandomLine arg1 speaker Veritech  # +0x268 is its chatter table (voice_bank)
+param IsPointInViewCone arg2 point Vector3  # the point taken from the entity's place
+param EntityIsTargetInViewCone arg1 target Entity  # +8 its place
+param AIAlertNearPoint arg2 position Vector3  # where the noise was
+param VeritechGuardianSetGunsOut arg0 veritech Veritech
+param VeritechGuardianSetGunsAway arg0 veritech Veritech
+param VeritechSetGunsOut arg0 veritech Veritech
+param VeritechSetGunsAway arg0 veritech Veritech
+param Veritech_StateMachine arg0 entry GameObjectEntry  # a state machine: its standard shape
+param Veritech_StateMachine arg1 object Veritech  # the object's own record
+param Veritech_StateMachine arg2 state  # compared with 0x7FFF
+param Veritech_StateMachine arg3 message GameObjectMessage  # its id at +0, its sender at +4
+param Veritech_StateMachine arg4 data  # the message's data
+param Veritech_StateMachine arg5 time  # the time of the message
+param VeritechSniperUpdate arg0 entry GameObjectEntry  # an update callback: entry, object, time, elapsed, seconds
+param VeritechSniperUpdate arg1 entity Veritech
+param VeritechSniperUpdate arg2 time
+param VeritechSniperUpdate arg3 elapsed
+param VeritechSniperUpdate arg4 seconds
+param VeritechBattloidToSniperUpdate arg0 entry GameObjectEntry  # an update callback: entry, object, time, elapsed, seconds
+param VeritechBattloidToSniperUpdate arg1 entity Veritech
+param VeritechBattloidToSniperUpdate arg2 time
+param VeritechBattloidToSniperUpdate arg3 elapsed
+param VeritechBattloidToSniperUpdate arg4 seconds
+param VeritechFighterToBattloidUpdate arg0 entry GameObjectEntry  # an update callback: entry, object, time, elapsed, seconds
+param VeritechFighterToBattloidUpdate arg1 entity Veritech
+param VeritechFighterToBattloidUpdate arg2 time
+param VeritechFighterToBattloidUpdate arg3 elapsed
+param VeritechFighterToBattloidUpdate arg4 seconds
+param VeritechFighterToGuardianUpdate arg0 entry GameObjectEntry  # an update callback: entry, object, time, elapsed, seconds
+param VeritechFighterToGuardianUpdate arg1 entity Veritech
+param VeritechFighterToGuardianUpdate arg2 time
+param VeritechFighterToGuardianUpdate arg3 elapsed
+param VeritechFighterToGuardianUpdate arg4 seconds
+param VeritechSniperSpecialAction arg1 after_move  # EntityUpdate calls special_action with 0 before the entity moves and 1 after
+param VeritechBattloidSpecialAction arg1 after_move  # as VeritechSniperSpecialAction's
+# EntityHitSceneObject takes the SceneSweep record by value (arg1..arg26 = its words 0x00..0x64; EntityCollideAlongMove copies 0x1A words and passes the velocity last)
+param EntityHitSceneObject arg1 position_x
+param EntityHitSceneObject arg2 position_y
+param EntityHitSceneObject arg3 position_z
+param EntityHitSceneObject arg4 radius
+param EntityHitSceneObject arg5 movement_x
+param EntityHitSceneObject arg6 movement_y
+param EntityHitSceneObject arg7 movement_z
+param EntityHitSceneObject arg8 ignored_object
+param EntityHitSceneObject arg9 groups_mask
+param EntityHitSceneObject arg10 skip_face
+param EntityHitSceneObject arg11 skip_object
+param EntityHitSceneObject arg12 hit_object
+param EntityHitSceneObject arg13 direction_x
+param EntityHitSceneObject arg14 direction_y
+param EntityHitSceneObject arg15 direction_z
+param EntityHitSceneObject arg16 movement_length
+param EntityHitSceneObject arg17 hit_distance
+param EntityHitSceneObject arg18 hit_point_x
+param EntityHitSceneObject arg19 hit_point_y
+param EntityHitSceneObject arg20 hit_point_z
+param EntityHitSceneObject arg21 started_inside
+param EntityHitSceneObject arg22 overlap_depth
+param EntityHitSceneObject arg23 push_x
+param EntityHitSceneObject arg24 push_y
+param EntityHitSceneObject arg25 push_z
+param EntityHitSceneObject arg26 hit_face
+param EntityHitSceneObject arg27 velocity Vector3  # the velocity EntityCollideAlongMove moves by; its length decides the effects
+# VeritechModelLoad points the mode record's first words at the aim limits of a bone: BoneWaistLimits (battloid), BoneArmRightForeLimits (guardian); each reads as AimNodeLimits' heading_min, heading_max
+field VeritechMode 00 waist_heading_min u32  # the Battloid's: points at BoneWaistLimits[0] (VeritechModelLoad)
+field VeritechMode 04 waist_heading_max u32  # the Battloid's: BoneWaistLimits[1], the angle VectorAngleLessThan allows (VeritechBattloidAim, EntityAimNodeAtTarget)
+field VeritechMode 08 arm_heading_min u32    # the Guardian's: points at BoneArmRightForeLimits[0] (VeritechModelLoad)
+field VeritechMode 0C arm_heading_max u32    # the Guardian's: BoneArmRightForeLimits[1], the angle ObjectUpdateTargetAngleTimedEffect allows
+param ObjectUpdateTargetAngleTimedEffect arg0 entity_handle @Veritech  # the Guardian's aim function (Entity.aim): it takes the gun out with VeritechGuardianGunsOut
+# VeritechInitialize stores into the fixed specs the address of the matching word of the veritech's constants
+field EntitySpec 20 unused_after_boost u32          # points at VeritechConstants.unused_after_boost
+field EntitySpec C8 unused_after_camera_back u32    # points at VeritechConstants.unused_after_camera_back
+# the register webs named from what the code does with them (a register that holds one constant, and the merged returns, are left)
+local PlayerUpdateAiming 000178B0,000178D1,00017903 ecx last_handle  # GameObjectLastHandle read once and compared with the handles resolved after it
+local PlayerUpdateAiming 000178C1,000178D7,00017909,00017921 esi player_object  # the Player the handle resolves to: +0x44 its unit, +0x3B0/+0x3B4 its aim timers
+local PlayerUpdateAiming 000178E5,00017912 edi entity  # Player_entity_handle's object: LockOnIsEnabled, flags +4, +0x1A4 lock count
+local EntityDestroyed 00018AA5,00018AEB esi steering_slots  # entity +0xA0: the two steering handles (move_steering, turn_steering), walked a second time
+local EntityDestroyed 00018AAB,00018AC1 ebx steering_slot  # walks entity +0xA0 by 4 destroying each handle
+local EntityDestroyed 00018AAD,00018AC4 ebp steerings_left  # counts the two handles of the first walk down
+local EntityDestroyed 00018ADA,00018AEE ebx steerings_left_again  # counts the two handles of the second walk down
+local EntityDestroyed 00018AB2 eax steering_handle  # MEM32(steering_slot): destroyed when not 0
+local EntityDestroyed 00018B01,00018B46 edx stage_effect_count_ptr  # death_record + 0x12, +0xC a stage: the s16 count of effects of each death stage
+local EntityDestroyed 00018B04,00018B49 ebx stage_effect_slots  # entity +0xD0 (damage_effects), +0x10 a stage: where its effect handles are kept
+local EntityDestroyed 00018B14 eax effect_count  # the stage's s16 count of effect handles
+local EntityDestroyed 00018B1B,00018B35 esi effect_slot  # walks the stage's effect handles by 4
+local EntityDestroyed 00018B1D,00018B38 edi effects_left  # counts the stage's effects down
+local EntityDestroyed 00018B20 eax effect_handle  # MEM32(effect_slot): destroyed and cleared when not 0
+local EntitySetController 00018B96 ebx own_handle  # the entity's handle (arg0): the sender of message 0x3E8 and the one resolved
+local EntitySetController 00018BA0,00018BB1 edi entity  # own_handle's object: +0x18C controller gets the player's handle
+local EntitySetController 00018BBF,00018BD0 edx player  # player_handle's object: its +0x50 view (0xD4 words) is cleared
+local EntityStartDeath 00018E80 eax steering_handle  # MEM32(steering_slot) of entity +0xA0: destroyed when not 0
+local EntityStartDeath 00018E6E,00018E94 ebp steering_slot  # walks entity +0xA0 (the move and turn steering handles)
+local EntityStartDeath 00018FA9 eax air_motion  # DeathMotion_motion of the death record's air_motions picked at random
+local EntityStartDeath 0001901A eax ground_motion  # DeathMotion_motion of the death record's ground_motions picked at random
+local ChatterPlayRandomLine 000198B3,000198DB ebx candidate_count  # lines whose mask has every asked bit and whose played is below its limit: stored in the frame list, counted up
+local ChatterPlayRandomLine 000198B5,000198E2 edi line_index  # the index of the line walked in the speaker's table, stored in the candidate list
+local ChatterPlayRandomLine 000198BB ecx wanted_mask  # (uint8_t)mask: every bit of it must be in a line's byte 0xD
+local ChatterPlayRandomLine 000198C2,000198E5 esi line  # the chatter line walked (voice_bank, 0x11 bytes a line): its +0xD mask, +0xE limit, +0xF played
+local ChatterPlayRandomLine 0001990B,0001992C esi least_played_count  # how many candidates have the least played count: written to the second list
+local ChatterPlayRandomLine 00019953 esi line_offset  # the picked candidate's index times 0x11: its offset in the voice bank
+local ChatterPlayRandomLine 000197E2 edx chance_roll  # vcRandom modulo 100: the line is said when it is not above the line's chance byte
+local ChatterPlayRandomLine 000198DC edx next_file_byte  # the first byte of the next line's file name: 0 ends the table
+local ChatterPlayRandomLine 000198ED,00019904 edx least_played  # the lowest played byte among the candidates, from 10000 down
+local ChatterPlayRandomLine 00019956 edx line_chance  # the picked line's +0x10 chance byte
+local ChatterPlayRandomLine 00019970 ecx played_count  # the picked line's +0xF played byte, one more is stored
+local ChatterLinesResetPlayed 000199A0,000199B0 eax line  # the line walked, 0x11 bytes a line, up to the one with an empty file
+local ChatterLinesResetPlayed 000199AC,000199B8 ecx current_line  # the same line pointer, whose +0xF played is cleared
+local EntityInitialize 00019BE8,00019BF8 eax incoming_since_slot  # entity +0x1EC (incoming_since) walked by 4; 0x10 below it is incoming_missiles' slot: both cleared
+local EntityInitialize 00019BEE,00019BFB ecx slots_left  # counts the four incoming-missile slots down
+local EntityInitialize 00019C7D,00019CAA ebx target_point  # entity +0xB8: where the model's target_node is
+local EntityInitialize 00019CB2 eax target_offset  # entity +0xC4: target_point minus the entity's position
+local EntityInitialize 00019B6A edi own_handle  # the entity's handle (arg0): PairTableAddObject, LockOnInitialize, vcSceneObjectSetUser, its type bits choose the collision groups
+local EntityUpdate 0001A6A8,0001A6BF eax knock_back  # entity +0x78 (knock_back): each component halved by 0.5
+local EntityUpdate 0001A6BB ebx knock_back_vector  # the same address read as the vector scaled by 0.5
+local EntityTakeDamage 0001A891,0001A9F9 esi death_stage  # death_record + 0xC, +0xC a stage: the EntityDeathStage tested against the hit-point fraction (+4 type, +6 count, +8 node)
+local EntityTakeDamage 0001AA18,0001AA46 esi hit_trigger_slot  # entity +0x220 (hit_triggers) walked by 4: each OnWeaponHitTrigger handle counts the hit
+local EntityTakeDamage 0001AA80,0001ACC2 esi own_handle  # the entity's handle (arg0): GameObjectDestroy(it), the type bits of it index the stats
+local EntityTakeDamage 0001AA29,0001AA49 ebx triggers_left  # counts the eight hit trigger slots down
+local EntityTakeDamage 0001A9A4,0001A9E0 edi effect_slot  # entity +0xD0 walked by 4: where EffectCreateInstance's handle of each of the stage's effects is stored
+local EntityTakeDamage 0001AA30 eax hit_trigger  # MEM32(hit_trigger_slot): counted with the damage's flags when not 0
+local EntityTakeDamage 0001A9FC eax next_stage  # the stage number plus one, compared with the death record's stage_count
+local EntityTakeDamage 0001AACB,0001AAD3 eax attacker_object  # DamageData_attacker resolved by GameObjectFromHandle (or GameObjectLastObject)
+local EntityTakeDamage 0001AB48,0001AB50 eax attacker_object  # DamageData_attacker resolved by GameObjectFromHandle (or GameObjectLastObject)
+local EntityTakeDamage 0001AB6D,0001AB75 eax attacker_object  # DamageData_attacker resolved by GameObjectFromHandle (or GameObjectLastObject)
+local EntityTakeDamage 0001AE9F,0001AEA7 eax attacker_object  # DamageData_attacker resolved by GameObjectFromHandle (or GameObjectLastObject)
+local EntityTakeDamage 0001AB1F eax entity_type  # (handle >> 11) & 0x7F: the object type bits of the handle, 0x29 and 0x37 counted for the stats
+local EntityTakeDamage 0001AB9A eax entity_type  # (handle >> 11) & 0x7F: the object type bits of the handle, 0x29 and 0x37 counted for the stats
+local EntityTakeDamage 0001AF95 eax damage_kind_index  # the damage's flags minus 4: the index of the knock-back jump table
+local EntityTakeDamage 0001B15A eax knock_back_vector  # entity +0x78 (knock_back) written as the direction scaled by 15000
+local AIAlertNearPoint 0001B251,0001B259 eax source_object  # source_handle resolved (GameObjectFromHandle or LastObject): its side +0x184 is compared, its +8 position taken
+local AIAlertNearPoint 0001B34F ebx source_position  # source_object + 8: the position the event is sent with
+local AIAlertNearPoint 0001B353 ecx enemy_position  # the walked entity's position (entity + 8) whose distance to the point is tested
+local AIAlertNearPoint 0001B375 ecx distance_squared_bits  # Vector3DistanceSquared's result as the float bits EventDataCreate takes
+local AIAlertNearPoint 0001B384 eax ai_state  # AIGetState(entity_ai): the state put in the event
+local EntityHitSceneObject 0001BAC7,0001BADA edi hit_hostile  # 1 when the entity is a player's and the hit scene object's user is a hostile unit (SidesAreHostile), else 0
+local EntityHitSceneObject 0001BCD4 edi impact_strength_bits  # the speed past 55 as float bits: the strength of the impact effects
+local EntityHitSceneObject 0001BA71,0001BA79 eax user_object  # the hit scene object's user handle resolved: its side +0x184 is tested against the entity's
+local EntityHitSceneObject 0001BA9D,0001BAA5 eax user_object  # the hit scene object's user handle resolved: its side +0x184 is tested against the entity's
+local EntityHitSceneObject 0001BBEA,0001BBF9 eax knock_back_limit  # EntitySpec_knock_back_limit: Vector3Clamp keeps the knock-back within plus or minus it
+local EntityHitSceneObject 0001BCAA eax scene_object_user  # the hit scene object's +0x98: its user handle, tested for family and type bits
+local EntityHitSceneObject 0001BD49 ebx user_handle  # the hit scene object's user (vcSceneObjectGetUser): receives message 0xF001 with the impact
+local EntityUpdateDustAndSplash 0001C07E,0001C174 ebp moving_vertically  # 1 when the velocity's dot with the entity's up column (orientation 1, 4, 7) is above 5
+local EntityUpdateDustAndSplash 0001C34A esi moving_fast  # 1 when the forward or sideways speed is above 0.9 of the spec's
+local EntityUpdateDustAndSplash 0001C332,0001C378,0001C37F,0001C442 ebx splash_count  # 1, 2 or 3 by how fast it moves: counts the ripples and splashes emitted down
+local EntityUpdateDustAndSplash 0001C222 edi water_object  # WaterNodeFindObjectAtPoint's object: its ripples and splashes are emitted
+local EntitySelectTarget 0001EF4F edi object_type  # GameObjectFamilies(2)'s type for the AI's target_type: its +0x28 count and +0x24 entry table are walked
+local EntitySelectTarget 0001EE91 edi object_type  # GameObjectFamilies(2)'s type for the AI's target_type: its +0x28 count and +0x24 entry table are walked
+local EntitySelectTarget 0001EF53 ebp entry_count  # the object type's number of entries (+0x28): the loop's bound
+local EntitySelectTarget 0001EE95 eax entry_count  # the object type's number of entries (+0x28): the loop's bound
+local EntitySelectTarget 0001EF6B esi candidate_handle  # the handle of the type's entry walked (stride MEM32(type) + 0x1C)
+local EntitySelectTarget 0001EEB1 esi candidate_handle  # the handle of the type's entry walked (stride MEM32(type) + 0x1C)
+local EntitySelectTarget 0001EF80,0001EF88 eax candidate_object  # candidate_handle resolved: its side +0x184 is tested with SidesAreHostile
+local EntitySelectTarget 0001EEC6,0001EEE0 eax candidate_object  # candidate_handle resolved: its side +0x184 is tested with SidesAreHostile
+local EntitySelectTarget 0001EE4C,0001EE54 eax candidate_object  # candidate_handle resolved: its side +0x184 is tested with SidesAreHostile
+local EntitySelectTarget 0001EFBB eax candidate_slot  # the number of candidates kept so far: where the next handle goes in the frame list
+local EntitySelectTarget 0001EF0F eax candidate_slot  # the number of candidates kept so far: where the next handle goes in the frame list
+local EntitySelectTarget 0001EFCD esi candidate_count  # the candidates kept: vcRandom modulo it picks the target
+local EntitySelectTarget 0001EF25 esi candidate_count  # the candidates kept: vcRandom modulo it picks the target
+local EntitySelectTarget 0001EE23,0001EE7E edi lock_target_slot  # entity +0x1A8 (lock_targets) walked by 4
+local EntitySelectTarget 0001EE30 eax lock_target  # MEM32(lock_target_slot): taken when its type is the AI's target_type and its side is hostile
+local EntityLineOfSightClear 0001F111 eax hit_found  # SceneHitTreeRaycast's answer: something is on the line
+local PlayerViewUpdateIntoSniper 000223D3,000223FC ecx last_handle  # GameObjectLastHandle read once and compared with the handles resolved after it
+local PlayerViewUpdateIntoSniper 00022527 edx elapsed_time  # vcGameTime minus the view's +0x33C start: the blend into the sniper view
+local AimTargetSelectNearest 0002B257 ecx viewport_width  # Camera_viewport(camera)[2]: the screen's width; half of it is the centre the lock-on aims at
+local AimTargetSelectNearest 0002B3A1 eax viewport_width  # Camera_viewport(camera)[2]: the screen's width; half of it is the centre the lock-on aims at
+local AimTargetSelectNearest 0002B3EB eax viewport_width  # Camera_viewport(camera)[2]: the screen's width; half of it is the centre the lock-on aims at
+local AimTargetSelectNearest 0002B423 eax viewport_width  # Camera_viewport(camera)[2]: the screen's width; half of it is the centre the lock-on aims at
+local AimTargetSelectNearest 0002B266 eax viewport_height  # Camera_viewport(camera)[3]: the screen's height
+local AimTargetSelectNearest 0002B3B0,0002B432 eax viewport_height  # Camera_viewport(camera)[3]: the screen's height
+local AimTargetSelectNearest 0002B263 edx width_squared  # viewport_width squared: with the height's, the limit on the distance from the centre
+local AimTargetSelectNearest 0002B26E ecx height_squared  # viewport_height squared
+local AimTargetSelectNearest 0002B271 eax cinema_playing  # CinemaPlaying: no target is kept while a cinema plays
+local AimTargetSelectNearest 0002B3F6,0002B4CF ecx screen_x  # where CameraProjectToScreen put the current target, or the centre
+local AimTargetSelectNearest 0002B3FC,0002B405,0002B4D3 eax screen_y  # the same, vertical
+local AimTargetSelectNearest 0002B385 edx list_count  # TargetListPositiveCount or TargetListNegativeCount: how many handles the list walked has
+local AimTargetSelectNearest 0002B371 ecx list_count  # TargetListPositiveCount or TargetListNegativeCount: how many handles the list walked has
+local AimTargetSelectNearest 0002B44E eax list_count  # TargetListPositiveCount or TargetListNegativeCount: how many handles the list walked has
+local AimTargetSelectNearest 0002B470 ebp target_list  # TargetListPositive or TargetListNegative: the handles of the other side
+local AimTargetSelectNearest 0002B474 eax candidate_handle  # the list entry walked: the best one so far is kept as its handle
+local AimTargetSelectNearest 0002B495 eax candidate_handle  # the list entry walked: the best one so far is kept as its handle
+local AimTargetSelectNearest 0002B6A5 ecx candidate_handle  # the list entry walked: the best one so far is kept as its handle
+local AimTargetSelectNearest 0002B5CE edx candidate_handle  # the list entry walked: the best one so far is kept as its handle
+local AimTargetSelectNearest 0002B670 edx candidate_handle  # the list entry walked: the best one so far is kept as its handle
+local AimTargetSelectNearest 0002B4A1,0002B4F8 edi candidate  # candidate_handle resolved: its +8 position is projected, its +0x1D8 targeted_time cleared when off screen
+local AimTargetSelectNearest 0002B716 edi best_handle  # the nearest candidate's handle: becomes lock target 0
+local AimTargetSelectNearest 0002B722,0002B72A,0002B765 eax best_object  # best_handle resolved: its targeted_time is stamped with vcGameTime
+local AimTargetSelectNearest 0002B579 eax candidate_x  # the candidate's projected screen x
+local AimTargetSelectNearest 0002B588 ecx candidate_y  # the candidate's projected screen y
+local AimTargetSelectNearest 0002B5BA eax best_distance  # the distance of the nearest candidate so far (0 for none)
+local AimTargetSelectNearest 0002B695 eax best_distance  # the distance of the nearest candidate so far (0 for none)
+local EntityAcquireTarget 0002AE38 esi camera  # MEM32(player + 0x50): the player's view camera, whose +0x2C8/+0x2CC are the viewport width and height
+local EntityAcquireTarget 0002B0C6 ebp camera  # MEM32(player + 0x50): the player's view camera, whose +0x2C8/+0x2CC are the viewport width and height
+local EntityAcquireTarget 0002AE3B ecx viewport_width  # camera +0x2C8: the screen's width, half of it is the centre
+local EntityAcquireTarget 0002AF67 eax viewport_width  # camera +0x2C8: the screen's width, half of it is the centre
+local EntityAcquireTarget 0002AE41 eax viewport_height  # camera +0x2CC: the screen's height
+local EntityAcquireTarget 0002AF76 eax viewport_height  # camera +0x2CC: the screen's height
+local EntityAcquireTarget 0002AE51 edx viewport_size_squared  # width squared plus height squared: the largest distance from the centre
+local EntityAcquireTarget 0002AF44 ecx screen_x  # where CameraProjectToScreen put the first lock target, or the centre
+local EntityAcquireTarget 0002AF4F eax screen_y  # the same, vertical
+local EntityAcquireTarget 0002AED3 eax list_count  # TargetListPositiveCount or TargetListNegativeCount: the handles of the other side's list
+local EntityAcquireTarget 0002AEBF edx list_count  # TargetListPositiveCount or TargetListNegativeCount: the handles of the other side's list
+local EntityAcquireTarget 0002AF85 ecx list_count  # TargetListPositiveCount or TargetListNegativeCount: the handles of the other side's list
+local EntityAcquireTarget 0002B1C2 ecx list_count  # TargetListPositiveCount or TargetListNegativeCount: the handles of the other side's list
+local EntityAcquireTarget 0002AFBB,0002AFD9 esi candidate  # the list entry resolved: its +0x1D8 targeted_time is cleared when it is off screen
+local EntityAcquireTarget 0002B13E esi candidate_handle  # the entry of the target list walked
+local EntityAcquireTarget 0002B18D esi candidate_handle  # the entry of the target list walked
+local EntityAcquireTarget 0002AFA4 eax candidate_handle  # the entry of the target list walked
+local EntityAcquireTarget 0002AFE3 ebp candidate_position  # candidate + 8: its position
+local EntityAcquireTarget 0002B06A ebx list_index  # the index of the list entry walked
+local EntityAcquireTarget 0002B0D0 eax candidate_x  # the candidate's projected screen x
+local EntityAcquireTarget 0002B0DF ecx candidate_y  # the candidate's projected screen y
+local EntityAcquireTarget 0002B1D3 edx best_handle  # the nearest candidate not already a lock target: added to the lock targets
+local VeritechPaintSelectUpdate 0004AEEA edx choice_group  # choice / 5 (the 0x66666667 multiply): stored as VeritechChoiceScreen_choice_group, the row of five choices it is in
+local VeritechPaintSelectUpdate 0004BE45 edx choice_group  # choice / 5 (the 0x66666667 multiply): stored as VeritechChoiceScreen_choice_group, the row of five choices it is in
+local VeritechPaintSelectUpdate 0004B717 edx entity_type  # VeritechChoiceEntityTypes(choice): the entity type the choice stands for, stored in PlayerChosenEntityTypes
+local VeritechPaintSelectUpdate 0004BB6A eax choice_label  # VeritechChoiceScreen_widgets(screen)[11]: the text label widget whose text is set to the choice's number
+local VeritechPaintSelectUpdate 0004BD08 edx choice_label  # VeritechChoiceScreen_widgets(screen)[11]: the text label widget whose text is set to the choice's number
+local VeritechPaintSelectUpdate 0004BDB8,0004BDDB eax x_pressed  # vcPad_pressed_x(pad): whether the pad's X button was pressed
+local VeritechPaintSelectUpdate 0004C1C1 edx pad0_left_y_pressed  # vcPad_pressed_left_y(vcPads(0)): pad 0's stick pressed along y (read with vcPad_left_y(vcPads(0)) for the sign)
+local VeritechPaintSelectUpdate 0004B77A edx pad0_left_y_pressed  # vcPad_pressed_left_y(vcPads(0)): pad 0's stick pressed along y (read with vcPad_left_y(vcPads(0)) for the sign)
+local VeritechPaintSelectUpdate 0004C1BB esi pad1_left_y_pressed  # vcPad_pressed_left_y(vcPads(1))
+local VeritechPaintSelectUpdate 0004B774 esi pad1_left_y_pressed  # vcPad_pressed_left_y(vcPads(1))
+local VeritechPaintSelectUpdate 0004C1B5 edi pad2_left_y_pressed  # vcPad_pressed_left_y(vcPads(2))
+local VeritechPaintSelectUpdate 0004B76E edi pad2_left_y_pressed  # vcPad_pressed_left_y(vcPads(2))
+local VeritechPaintSelectUpdate 0004C1AF ebx pad3_left_y_pressed  # vcPad_pressed_left_y(vcPads(3))
+local VeritechPaintSelectUpdate 0004B988 edx pad0_left_x_pressed  # vcPad_pressed_left_x(vcPads(0)): read with vcPad_left_x(vcPads(0)) for the sign
+local VeritechPaintSelectUpdate 0004B982 esi pad1_left_x_pressed  # vcPad_pressed_left_x(vcPads(1))
+local VeritechPaintSelectUpdate 0004B97C edi pad2_left_x_pressed  # vcPad_pressed_left_x(vcPads(2))
+local VeritechPaintSelectUpdate 0004B976 ebx pad3_left_x_pressed  # vcPad_pressed_left_x(vcPads(3))
+local VeritechUpdate 00045EA2,00045F48 ecx entity_handle  # GameObjectEntry_handle(entry): the veritech's own handle, handed to EntityUpdate and GameObjectDestroy
+local VeritechUpdate 00046228,0004624B edi thrust_boost  # the speed above the normal one over the boost's extra speed (EntitySpec_boost * speed_forward): what ThrustEffectSetBoost and ArmourPackWeaponSetThrustBoost are given
+local VeritechInitialize 00046FC4 edi entity_type  # (handle >> 11) & 0x7F: the type number in the entity's handle (read again as type_4), passed to SkinTextApplyToObject
+local VeritechInitialize 00046FEB ebp paint  # PlayerChosenPaints(0): the paint player 0 chose, passed to SkinTextApplyToObject
+local VF1Shutdown 00049832,0004984C edi battloid_ground_motions  # veritech_model + 0x2E0 (VeritechModel.battloid_death_ground_motions): the (motion, times) pairs whose motions are released
+local VF1Shutdown 0004985F,00049879 edi battloid_air_motions  # veritech_model + 0x2F0 (battloid_death_air_motions)
+local VF1Shutdown 0004988C,000498A6 edi guardian_ground_motions  # veritech_model + 0x710 (guardian_death_ground_motions)
+local VF1Shutdown 000498B9,000498D4 edi guardian_air_motions  # veritech_model + 0x720 (guardian_death_air_motions)
+local VF1Shutdown 000498E7,00049904 edi fighter_ground_motions  # veritech_model + 0x8D4 (fighter_death_ground_motions)
+local VF1Shutdown 00049917,00049934 edi fighter_air_motions  # veritech_model + 0x8E4 (fighter_death_air_motions)
+local VeritechBattloidUpdateThrustEffects 000410B6 ebx new_motion_flags  # (motion_flags ^ last_motion_flags) & motion_flags: the motion bits that turned on this update, tested with 0xA
+local VeritechFindMissile 00045C56 edi family_list  # GameObjectFamilies(2)[n]: the list read for its count (+0x28) and its handles (+0x24, stride from its first word + 0x1C)
+local VeritechFindMissile 00045C7B esi candidate_handle  # the handle of the list's index-th entry: tested for validity (& 0x7F800000) then resolved
+local VeritechFindMissile 00045C94,00045C9C eax candidate  # candidate_handle resolved: its +0x2AC side is compared with the veritech's, its +8 is the position measured
+local VeritechFindMissile 00045C5C,00045DD5 ecx index  # the loop index over the list's entries (0, then + 1 until the count)
+local VeritechFindMissile 00045DCF eax family_count  # the list's count (+0x28) reread at the loop's end
+local VeritechFindMissile 00045DC0 ecx best_distance  # the distance (at_84) of the nearest candidate in the cone so far: stored as the new search range
+local VeritechFindMissile 00045D98 edx best_distance  # the distance (at_84) of the nearest candidate in the cone so far: stored as the new search range
+local SkinTextApplyToObject 00044613,00044647,00044652 ebp scene_object  # the object's scene object from the handle cache (vcObjectCacheData): +0x47C.. its six element ids, +0xC8 its part count, +0xCC its parts
+local SkinTextApplyToObject 00044609,00044798 ebx object_handle  # object, kept in ebx for MultiSubObjectCollectElementIds
+local SkinTextApplyToObject 00044664 ecx current_element_id  # MEM32(scene_object + 0x47C/0x4A0/0x4E8/0x50C): element ids kept at at_18 to be matched against each part's elements
+local SkinTextApplyToObject 0004466A edx current_element_id  # MEM32(scene_object + 0x47C/0x4A0/0x4E8/0x50C): element ids kept at at_18 to be matched against each part's elements
+local SkinTextApplyToObject 00044686 ecx current_element_id  # MEM32(scene_object + 0x47C/0x4A0/0x4E8/0x50C): element ids kept at at_18 to be matched against each part's elements
+local SkinTextApplyToObject 00044690 edx current_element_id  # MEM32(scene_object + 0x47C/0x4A0/0x4E8/0x50C): element ids kept at at_18 to be matched against each part's elements
+local SkinTextApplyToObject 0004472B,000447A7 edi part_offset  # byte offset of the part's record in the parts array (0, then + 0x138 for each of +0xC8 parts)
+local SkinTextApplyToObject 00044740,00044786 eax parts  # MEM32(scene_object + 0xCC): the parts array, read for each part's element count and elements
+local SkinTextApplyToObject 00044750,00044791 ebx element_offset  # byte offset of the part's element in its record (0, then + 0x24)
+local SkinTextApplyToObject 00044755 eax element_id  # the id of the part's element (+0x10): compared with the six current ones
+local VeritechBattloidAim 00044E08 ecx missile_y  # MEM32(missile + 0xBC): the missile's y, copied with +0xB8 and +0xC0 into the aim point's frame copy
+local VeritechBattloidAim 00044E0E edx missile_z  # MEM32(missile + 0xC0): the missile's z
+local VeritechBattloidAim 00044E18 eax flags_low  # MEM8(Entity_flags): the flags' low byte, its bit 7 tested as a sign
+local VeritechBattloidAim 00044FDA ecx forward_y  # element [5] of the veritech's orientation (read at at_88): the y of the third axis, the direction VectorScaleAdd moves along
+local VeritechBattloidAim 00044FE1 edx forward_z  # element [8] of the orientation (at_94): the z of that axis
+local VeritechBattloidAim 00044EB0 ecx aim_y  # at_14[1]: the y of the aim point WeaponComputeInterceptAimPoint left, copied to at_20
+local VeritechBattloidAim 00044EB4 edx aim_z  # at_14[2]: the z of that aim point
+local VeritechSetPack 000448B4,00044965,0004496B,00044975,0004497F edi mode  # which of the four specs of a pack group (model_constants + 4, +0x300, ...) is the veritech's current Entity_spec (0..3, found by the compare loop): picks the new spec in the new pack's group
+local VeritechIsInMode 0002D27B edx family_list  # GameObjectFamilies(type)[index]: the family list the entity's handle points into (count at +0x28, records at +0x24, stride its first word + 0x1C)
+local VeritechIsInMode 0002D28D eax object_record  # the record of the entity in the list (index * stride + records): 0 for a free slot, which makes the answer 0
+local VeritechIsInMode 0002D2A1 eax state  # MEM16(record + 0xC): the entity's state, compared with the states of the mode asked about
+local VeritechIsInMode 0002D2B7 eax state  # MEM16(record + 0xC): the entity's state, compared with the states of the mode asked about
+local VeritechIsInMode 0002D2CD eax state  # MEM16(record + 0xC): the entity's state, compared with the states of the mode asked about
+local VeritechGuardianCanPutDown 0003EAE4 eax hit  # SceneHitTreeRaycast(...): whether the ray down from the item pickup node hit anything
+local VeritechFighterToBattloidUpdate 00047E10 eax result  # what EntityUpdate (or MatrixSetHeadingPitch) returned, handed back
+local VeritechFighterToBattloidUpdate 00047E94 eax result  # what EntityUpdate (or MatrixSetHeadingPitch) returned, handed back
+local VeritechFighterToBattloidUpdate 00047F39 eax result  # what EntityUpdate (or MatrixSetHeadingPitch) returned, handed back
+local VeritechFighterToBattloidUpdate 00047E72 ecx pitch  # local->at_28: the pitch MatrixGetHeadingPitch gave plus the transform's pitch step
+local VeritechFighterToBattloidUpdate 00047E76 edx heading  # local->at_2C: the heading MatrixGetHeadingPitch gave
+local VeritechFighterToGuardianUpdate 00047FB9 eax result  # what EntityUpdate (or MatrixSetHeadingPitch) returned, handed back
+local VeritechFighterToGuardianUpdate 0004803F eax result  # what EntityUpdate (or MatrixSetHeadingPitch) returned, handed back
+local VeritechFighterToGuardianUpdate 000480D6 eax result  # what EntityUpdate (or MatrixSetHeadingPitch) returned, handed back
+local VeritechFighterToGuardianUpdate 0004801B edx pitch  # local->at_28: the pitch MatrixGetHeadingPitch gave plus the transform's pitch step
+local VeritechDestroyChildObjects 00041E53,00041E71 esi weapon_slot  # the pointer into the veritech's seven weapon handles (+0x288 gun_pod .. +0x2A0 decoy_launcher), moved 4 at a time
+local VeritechDestroyChildObjects 00041E77,00041E93 esi effect_slot  # the pointer into the veritech's seven effect handles (+0x26C jetpack_effect, contrails, thrusts ...), moved 4 at a time
+local VeritechDestroyChildObjects 00041E60 eax child_handle  # the handle in the slot: destroyed and the slot cleared when not 0
+local VeritechDestroyChildObjects 00041E82 eax child_handle  # the handle in the slot: destroyed and the slot cleared when not 0
+local VeritechEnterBattloid 00047175 ecx veritech_level_flags  # MEM8(VeritechLevelFlags_VA): bit 1 (no terrain) picks the specs, bit 2 the exhaust effects
+local VeritechSniperUpdate 000473F8 ebp entity_handle  # MEM32(entry): the entry's handle, handed to EntityUpdate
+local VeritechSniperUpdate 0004753A eax result  # what EntityUpdate returned, handed back
+local Entity_Load 00019541 ebp version  # family_version: each field is read from the file only when the file's version is past its number
+local Entity_Load 000195C6,000195D7 edi entity  # the record of the object GameObjectCreateInFile made: +0x240, +0x260 and +0x244 are read into it
+local Entity_Load 0001965B,00019663,0001967F eax entity  # the object resolved again after EntityReadFromFile: its AI is set from its spec
+local Entity_Load 0001966B ecx spec  # MEM32(entity): the entity's spec, whose +0xFC is the kind of AI handed to EntityAISetKind
+local Entity_Load 0001963F eax read_ok  # EntityReadFromFile's result: 0 returns at once
+local VeritechSetPackAll 00034F02,00034F7D edi entity_name  # the pointer over VeritechEntityNames (0x23 bytes each): the node name of each veritech type, looked up with NodeFindByName
+local VeritechSetPackAll 00034F2E eax entity_type  # (handle >> 11) & 0x7F of the carried object: 0 or 0x1A..0x1D for the veritech types the pack goes on
+local VeritechSetPackAll 00034F58,00034F60 eax carried_entity  # carried_object resolved: its +0x2A4 is the pack weapon
+local VeritechSetPackAll 00034F68 eax pack_weapon  # MEM32(carried_entity + 0x2A4): the pack weapon, made invisible
+local EntityIsTargetInViewCone 0002ABC7 ebx target_position  # target + 8: the target's position, subtracted from the entity's to get the direction compared with the view cone
+local EntityFindBestTarget 0002ACCA,0002ACDB edi target_list  # TargetListPositive or TargetListNegative (by the entity's side): the handles of the other side that are looked through
+local EntityFindBestTarget 0002AD14,0002AD25 ebp candidate  # the list entry resolved: its distance, view cone and visibility are tested
+local EntityFindBestTarget 0002AC8C eax candidate_handle  # MEM32(target_list + i * 4): the entry of the list walked, resolved
+local EntityReadFromFile 00019333 ebp version  # version (the file's): each field is read only when the version is past its number
+local VeritechBattloidChangeMode 00041FD9,00041FF6 edx sound_list  # Veritech_model_constants + 0x15FC or + 0x14DC: the sounds for going to sniper or to guardian, one taken with vcObjectListGetNext
+local VeritechSniperFire 00045443 eax charge  # sniper_charge / the gun pod weapon's cost: how much of a full shot is fired, handed twice to WeaponFire
+local ObjectUpdateTargetAngleTimedEffect 000455A7 eax scene_flags  # MEM8(scene_object + 0x2D4): the model's flags, bit 0 tested to put the guns away
+local ObjectSetMotion 00019794 esi new_motion  # motion: the motion put on the list, kept as ObjectMotionLast
+local ObjectSetMotion 00019760 eax last_motion  # ObjectMotionLast: the motion playing before, which is faded out first
+local VeritechGuardianUpdateThrust 00041661 eax changed_motion_flags  # (motion_flags ^ last_motion_flags) & 0xFF: the motion bits that changed since the last update
+local VeritechGuardianUpdateThrust 00041667 ecx stopped_motion_flags  # changed_motion_flags & last_motion_flags: the bits that turned off, bit 8 tested
+local VeritechChoicesReset 0004AE0F eax entity_type  # VeritechChoiceEntityTypes(1): the entity type chosen for both players at the start
+local SkinTextCacheShutdown 000444D6 eax skin_object  # MEM32(veritech_skin_object_entry): the cached skin object, released
+local SkinTextCacheShutdown 00044500,00044507 eax unused_skin_object  # MEM32(veritech_skin_objects_unused_entry): the cached unused skin object, released
+local EntitySetTargetOrRemoveInvalidTargets 0002B8B0 esi entity_handle  # entity_handle: compared with each player's entity handle to see whose lock-on it is
+local EntitySetTarget 0002ADE6 edi best_handle  # EntityFindBestTarget(entity): the handle of the best target, stamped and made lock target 0
+local EntityRequestMode 0002D216 esi entity_handle  # local->at_0: the entity's handle, resolved then the message 0x3ED is sent to it
+local EntityReplaceTurnToTargetSteering 0002CF1F,0002CF24,0002CF29 eax turn_flags  # EntityAI_turn_flags: or-ed with 2 and 0x10 and written back
+local EntityDelayRetarget 0002A560 ecx now  # vcGameTime
+local EntityDelayRetarget 0002A578,0002A58A edx hold_remaining  # target_hold_end - now, or 0: the time the lock target is still held, added to the retarget delay
+local VeritechChoiceScreenDrawStatBar 00049C87,00049CF7 ebx bar_y  # y_3: the bar's y, given to each QuadDrawClipped of the colour bar
+local VeritechChoiceIsAvailable 00049AF6 eax requires_also  # MEM32(choice + VeritechChoice_requires_also): the second requirement, -1 for none, -4 for the level check
+local SkinTextCacheEnsure 00044595,000445BF esi object_offset  # byte offset into VeritechSkinObjects (0, then + 4 up to 0x2C): the skin object of each of the eleven skins is loaded when its slot is empty
+local HandleIsValidTarget 0002A5C9,0002A5DA edi target  # the object of the handle: its AI and its model's flags decide whether it is a valid target
+local EntityHoldTarget 0002A524 ecx now  # vcGameTime: the lock holds until frames * 0x21 later
+local EntityComputeForward 0002D654,0002D6DA esi entity  # entity kept in esi: its orientation's elements are copied into the matrix the forward is taken from
+local VeritechEnterSniper 0004759F ecx game_object_entry  # local->at_0[0]: the entry, whose +8 (update) is set to VeritechSniperUpdate
+local VeritechGuardianSpecialAction 0004189D,000418B1,00041978 eax pack_drop_wait  # Veritech_pack_drop_wait: counted down by 0x21 a frame while the pack is being put down
+local VeritechModelLoad 000438A3 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 000438D4 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00043903 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 000439B9 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 000439E8 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00043A1B edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00043A7F edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00043AB1 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00043AE4 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00042EA2 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00042ED1 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00042F07 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00042FB4 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00042FE5 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00043014 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 00043081 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 000430B2 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 000430E1 edi death_stage  # the next EntityDeathStage (3 words) of the record: record + (stage_count + 1) * 12; its effect, count and node (+4, +6, +8) are filled in
+local VeritechModelLoad 000438C7 edx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 000438FC edx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 000439DD ecx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 00043A0E edx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 00043AA6 ecx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 00043AD7 edx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 00042EC6 ecx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 00042FD8 edx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 0004300D edx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 000430A5 edx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 000430DA edx stage_count  # the record's stage_count plus 1: stored back after a stage is added
+local VeritechModelLoad 0004392B edx ground_count  # the record's ground_count (+4), or it plus 1 after a ground motion is added
+local VeritechModelLoad 00043953 edx ground_count  # the record's ground_count (+4), or it plus 1 after a ground motion is added
+local VeritechModelLoad 00043A41 eax ground_count  # the record's ground_count (+4), or it plus 1 after a ground motion is added
+local VeritechModelLoad 00043B0A eax ground_count  # the record's ground_count (+4), or it plus 1 after a ground motion is added
+local VeritechModelLoad 00042F2D eax ground_count  # the record's ground_count (+4), or it plus 1 after a ground motion is added
+local VeritechModelLoad 00042F52 edx ground_count  # the record's ground_count (+4), or it plus 1 after a ground motion is added
+local VeritechModelLoad 0004303C edx ground_count  # the record's ground_count (+4), or it plus 1 after a ground motion is added
+local VeritechModelLoad 00043109 edx ground_count  # the record's ground_count (+4), or it plus 1 after a ground motion is added
+local VeritechModelLoad 0004395E edi ground_index  # the ground_count just stored: the index of the ground motion pair being filled
+local VeritechModelLoad 00042F5D edi ground_index  # the ground_count just stored: the index of the ground motion pair being filled
+local VeritechModelLoad 0004397A eax air_count  # the record's air_count (+8): the index of the air motion pair being filled
+local VeritechModelLoad 0004393B edi ground_motion  # record + ground_count * 8 + 0x84: the (motion, times) pair of the next ground motion
+local VeritechModelLoad 00043A4E edi ground_motion  # record + ground_count * 8 + 0x84: the (motion, times) pair of the next ground motion
+local VeritechModelLoad 00043B17 edi ground_motion  # record + ground_count * 8 + 0x84: the (motion, times) pair of the next ground motion
+local VeritechModelLoad 00042F3A edi ground_motion  # record + ground_count * 8 + 0x84: the (motion, times) pair of the next ground motion
+local VeritechModelLoad 00043049 edi ground_motion  # record + ground_count * 8 + 0x84: the (motion, times) pair of the next ground motion
+local VeritechModelLoad 00043116 edi ground_motion  # record + ground_count * 8 + 0x84: the (motion, times) pair of the next ground motion
+local VeritechModelLoad 00043988 edi air_motion  # record + air_count * 8 + 0x94: the (motion, times) pair of the next air motion
+local VeritechModelLoad 00042F7C edi air_motion  # record + air_count * 8 + 0x94: the (motion, times) pair of the next air motion
+local VeritechModelLoad 000438F2 ecx model  # model_2 kept in the frame: the model whose "target" node is found for each death stage
+local VeritechModelLoad 000439E4 eax model  # model_2 kept in the frame: the model whose "target" node is found for each death stage
+local VeritechModelLoad 00043AAD eax model  # model_2 kept in the frame: the model whose "target" node is found for each death stage
+local VeritechModelLoad 00042ECD eax model  # model_2 kept in the frame: the model whose "target" node is found for each death stage
+local VeritechModelLoad 00043003 ecx model  # model_2 kept in the frame: the model whose "target" node is found for each death stage
+local VeritechModelLoad 000430D0 ecx model  # model_2 kept in the frame: the model whose "target" node is found for each death stage
