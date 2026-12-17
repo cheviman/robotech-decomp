@@ -3275,11 +3275,11 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 		FollowPathSteering_steps(follow_path_steering) = FollowPathSteeringStart_steps(follow_path_steering_start);
 		FollowPathSteering_direction(follow_path_steering) = FollowPathSteeringStart_direction(follow_path_steering_start);
 		FollowPathSteering_linked_object(follow_path_steering) = FollowPathSteeringStart_linked_object(follow_path_steering_start);
-		MEM32(follow_path_steering + 0x38u) = MEM32(follow_path_steering_start + 0x8u);
+		FollowPathSteering_move_start_word_2(follow_path_steering) = MEM32(follow_path_steering_start + 0x8u);
 		FollowPathSteering_avoidance_weight(follow_path_steering) = FollowPathSteeringStart_avoidance_weight(follow_path_steering_start);
-		MEM32(follow_path_steering + 0x40u) = MEM32(follow_path_steering_start + 0x10u);
-		MEM32(follow_path_steering + 0x44u) = MEM32(follow_path_steering_start + 0x14u);
-		MEM32(follow_path_steering + 0x4Cu) = MEM32(follow_path_steering_start + 0x30u);
+		FollowPathSteering_move_start_word_4(follow_path_steering) = MEM32(follow_path_steering_start + 0x10u);
+		FollowPathSteering_move_start_word_5(follow_path_steering) = MEM32(follow_path_steering_start + 0x14u);
+		FollowPathSteering_move_start_word_11(follow_path_steering) = MEM32(follow_path_steering_start + 0x30u);
 		FollowPathSteering_speed(follow_path_steering) = FollowPathSteeringStart_speed(follow_path_steering_start);
 		if (((FollowPathSteering_flags(follow_path_steering) >> 8) & 0x40u) == 0u)
 			local->at_10[0] = 0u;

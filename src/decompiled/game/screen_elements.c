@@ -9303,7 +9303,7 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 					GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 				else
 					player = GameObjectLastObject;
-				stack_4C = (float)x87_round(stack_4C + FLOAT_AT(player + 0x388u));
+				stack_4C = (float)x87_round(stack_4C + (double)PlayerView_turn_around_angle(Player_view_VA(player)));
 				Matrix3x3Identity(frame + 0x18u, &ignored_3, &ignored_2);
 				MatrixSetHeadingPitch(frame + 0x18u, float_to_bits(stack_4C), 0u, &ignored_3, &ignored);
 				eax = frame;
@@ -9421,7 +9421,7 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = GameObjectLastObject;
-		MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round(stack_4C + FLOAT_AT(player + 0x388u))), 0u, 0u);
+		MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round(stack_4C + (double)PlayerView_turn_around_angle(Player_view_VA(player)))), 0u, 0u);
 		Matrix3x3MultiplyVectorTransposed(frame, frame + 0x24u, frame + 0xCu, &ignored_3, &ignored);
 		local->at_0[1] = 0u;
 		VectorNormalize(frame, &ignored_3, &ignored64);
@@ -9555,7 +9555,7 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = GameObjectLastObject;
-		MatrixSetEulerAngles(frame + 0x2Cu, float_to_bits((float)x87_round(stack + FLOAT_AT(player + 0x388u))), 0u, 0u);
+		MatrixSetEulerAngles(frame + 0x2Cu, float_to_bits((float)x87_round(stack + (double)PlayerView_turn_around_angle(Player_view_VA(player)))), 0u, 0u);
 		Matrix3x3MultiplyVectorTransposed(frame, frame + 0x2Cu, frame + 0xCu, &ignored_3, &ignored);
 		local->at_0[1] = 0u;
 		VectorNormalize(frame, &ignored_3, &ignored64);

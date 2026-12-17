@@ -3363,7 +3363,7 @@ uint32_t PlayerStandInEntityNode_Collect(uint32_t node_handle, uint32_t changed)
    a component; keeps its handle in object. */
 void PlayerStandInEntityNodeCreateObjectByKind(uint32_t node_handle, uint32_t kind, uint32_t entity_type)
 {
-	uint32_t arg4 = 0, eax = 0, ecx = 0, edx = 0, entity_type_2 = 0, ignored = 0, ignored_2 = 0, object = 0, pack = 0, player_stand_in_entity_node = 0, player_stand_in_entity_node_2 = 0, player_stand_in_entity_node_handle = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, entity_type_2 = 0, fixed_specs = 0, ignored = 0, ignored_2 = 0, object = 0, pack = 0, player_stand_in_entity_node = 0, player_stand_in_entity_node_2 = 0, player_stand_in_entity_node_handle = 0;
 
 	player_stand_in_entity_node_handle = node_handle;
 	if (player_stand_in_entity_node_handle != GameObjectLastHandle)
@@ -3386,10 +3386,10 @@ void PlayerStandInEntityNodeCreateObjectByKind(uint32_t node_handle, uint32_t ki
 		PlayerStandInEntityNode_object(player_stand_in_entity_node_2) = eax;
 		return;
 	case 1:
-		arg4 = edx;
+		fixed_specs = edx;
 		pack = edx;
 		entity_type_2 = entity_type;
-		object = GameObjectCreatePlacedAtSourceTransform(0u, entity_type_2, player_stand_in_entity_node_handle, pack, arg4);
+		object = GameObjectCreatePlacedAtSourceTransform(0u, entity_type_2, player_stand_in_entity_node_handle, pack, fixed_specs);
 		PlayerStandInEntityNode_object(player_stand_in_entity_node_2) = object;
 		return;
 	case 0:

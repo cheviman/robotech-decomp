@@ -990,14 +990,14 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 		}
 	}
 	if ((uint32_t)PlayerView_mode(player_view) == 3u)
-		MEM32(player_view + 0x18u) = ebx;
+		PlayerView_history_count(player_view) = ebx;
 	PlayerView_mode(player_view) = mode_2;
 	camera = PlayerView_camera(player_view);
-	MEM32(player_view + 0x304u) = ebx;
-	MEM32(player_view + 0x300u) = ebx;
-	MEM32(player_view + 0xCu) = ebx;
-	MEM32(player_view + 0x10u) = ebx;
-	MEM32(player_view + 0x14u) = ebx;
+	PlayerView_orbit_pitch(player_view) = 0.0f;
+	PlayerView_orbit_yaw(player_view) = 0.0f;
+	PlayerView_camera_back_offset(player_view) = 0.0f;
+	PlayerView_camera_height_offset(player_view) = 0.0f;
+	PlayerView_look_ahead_offset(player_view) = 0.0f;
 	PlayerView_gun_tilt(player_view) = 0.0f;
 	level_far_plane = LevelFarPlane;
 	level_near_plane = LevelNearPlane;
@@ -1172,7 +1172,7 @@ uint32_t PlayerCameraUpdate(uint32_t view)
 		return eax;
 	}
 	camera_4 = PlayerView_camera(player_view);
-	MEM32(player_view + 0x18u) = 0u;
+	PlayerView_history_count(player_view) = 0;
 	CameraSetProjection(camera_4, LevelNearPlane_BITS, LevelFarPlane_BITS, 0x42820000u);
 	CameraBuildViewProjectionMatrices(PlayerView_camera(player_view), CameraTransform_rotation_00_VA(CameraNodeTransform_VA), CameraNodeTransform_VA);
 	vcSoundSetListener(CameraTransform_rotation_00_VA(CameraNodeTransform_VA), CameraNodeTransform_VA, 0u, &eax, &ignored);
@@ -1923,14 +1923,14 @@ void PlayerViewStartSniperTurn(uint32_t player)
 		entity = GameObjectLastObject;
 	if ((uint32_t)PlayerView_gun_text_slot(Player_view_VA(player)) != 0xFFFFFFFFu)
 	{
-		MEM32(Player_view_VA(player) + 0x33Cu) = vcGameTime;
-		MEM32(Player_view_VA(player) + 0x340u) = 0x1F4u;
+		PlayerView_transition_start(Player_view_VA(player)) = vcGameTime;
+		PlayerView_transition_duration(Player_view_VA(player)) = 0x1F4;
 		return;
 	}
 	gun_text_slot = ObjectFindEmbeddedChildIndex(Entity_model(entity), GunEffectsText_VA);
 	PlayerView_gun_text_slot(Player_view_VA(player)) = gun_text_slot;
-	MEM32(Player_view_VA(player) + 0x33Cu) = vcGameTime;
-	MEM32(Player_view_VA(player) + 0x340u) = 0x1F4u;
+	PlayerView_transition_start(Player_view_VA(player)) = vcGameTime;
+	PlayerView_transition_duration(Player_view_VA(player)) = 0x1F4;
 }
 
 /* Writes the 22 just-pressed flags of a pad (vcPad.pressed_left_x to pressed_back) into stats 0x46 to

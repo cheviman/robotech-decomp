@@ -1249,7 +1249,7 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 	vcSceneObjectSetUser(Entity_model(entity), edi);
 	MEM32(entity + 0x20Cu) = ebp;
 	MEM32(entity + 0x210u) = ebp;
-	MEM32(entity + 0x218u) = ebp;
+	Entity_pitch_flipped(entity) = ebp;
 	MEM32(entity + 0x214u) = 0x3F800000u;
 	x86_rep_stos32(entity + 0x220u, 0u, 8u);
 	Entity_targeted_time(entity) = ebp;
@@ -3082,7 +3082,7 @@ typedef volatile struct
 void PlayerViewUpdateIntoSniper(uint32_t player_view, uint32_t matrix, uint32_t position)
 {
 	PlayerViewUpdateIntoSniper_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix3x3 = 0, player = 0, player_handle = 0, vector3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix3x3 = 0, player = 0, player_handle = 0, transition_duration = 0, vector3 = 0;
 	uint32_t stack = 0, position_4 = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
@@ -3123,10 +3123,10 @@ void PlayerViewUpdateIntoSniper(uint32_t player_view, uint32_t matrix, uint32_t 
 	ecx = local->at_74;
 	edx = local->at_80;
 	local->at_0[0] = local->at_68;
-	eax = MEM32(player_view + 0x340u);
+	transition_duration = PlayerView_transition_duration(player_view);
 	local->at_0[1] = ecx;
 	local->at_0[2] = edx;
-	if (eax == 0u)
+	if (transition_duration == 0u)
 	{
 		OrthonormalBasisBuildFromDirection(matrix3x3, frame, &ignored_3, &ignored);
 		g_esp = g_esp + 0x84u;
@@ -3146,12 +3146,12 @@ void PlayerViewUpdateIntoSniper(uint32_t player_view, uint32_t matrix, uint32_t 
 	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(0xC1100000u)) + FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)t1;
 	MEMF(eax + 4u) = (float)t2;
-	edx = vcGameTime - MEM32(player_view + 0x33Cu);
+	edx = vcGameTime - PlayerView_transition_start(player_view);
 	f0 = (double)(int32_t)edx;
 	if ((int32_t)edx < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	f1 = (double)(int32_t)MEM32(player_view + 0x340u);
-	if ((int32_t)MEM32(player_view + 0x340u) < 0)
+	f1 = (double)(int32_t)PlayerView_transition_duration(player_view);
+	if (PlayerView_transition_duration(player_view) < 0)
 		f1 = x87_round(f1 + 4.2949673e+09f);
 	f0 = x87_round(f0 / f1);
 	stack = float_to_bits((float)f0);
@@ -22846,13 +22846,13 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 	{
 		stack = frame + 0x1Cu;
 		matrix = missile_2 + 0x30u;
-		ecx = MEM32(Player_view_VA(player_2) + 0x144u);
+		ecx = PlayerView_history_BITS(Player_view_VA(player_2))[74];
 		slot = MissileLauncher_tube_nodes(missile_launcher_2)[(int32_t)eax];
 	}
 	SceneObjectGetAttachedTransform(ecx, slot, matrix, stack, &ignored_3, &ignored);
 	orientation = missile_2 + 0x30u;
 	Matrix3x3MultiplyVector(frame + 0x10u, orientation, ((MissileLaunch_tube(Missile_launch_VA(missile_2)) * 3u) << 4) + missile_launcher_2 + 0x1CCu);
-	t1 = fabs(FLOAT_AT(player_2 + 0x5Cu));
+	t1 = fabs((double)PlayerView_camera_back_offset(Player_view_VA(player_2)));
 	t2 = fabs(x87_round(FLOAT_AT(MEM32(MEM32(player_2) + 0xBCu)) * FLOAT_AT(player_2 + 0x68u)));
 	if (x87_round(t1 * 0.9f) < t2)
 	{
@@ -22884,16 +22884,16 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax) = (float)f0;
 		VectorNormalize(frame + 0x34u, &ignored_3, &length);
-		if (!(FLOAT_AT(player_2 + 0x5Cu) > 0.0001f))
+		if (!((double)PlayerView_camera_back_offset(Player_view_VA(player_2)) > 0.0001f))
 		{
-			if (!(FLOAT_AT(player_2 + 0x5Cu) < -0.0001f))
+			if (!((double)PlayerView_camera_back_offset(Player_view_VA(player_2)) < -0.0001f))
 				f1 = 0.0f;
 			else
 				f1 = -1.0;
 		}
 		else
 			f1 = 1.0;
-		f2 = x87_round(fabs(FLOAT_AT(player_2 + 0x5Cu)) * 0.017453292f);
+		f2 = x87_round(fabs((double)PlayerView_camera_back_offset(Player_view_VA(player_2))) * 0.017453292f);
 		local->at_C = frame + 0x34u;
 		local->at_0[0] = frame + 0x10u;
 		local->at_0[1] = frame + 0x10u;
@@ -66263,7 +66263,7 @@ typedef volatile struct
 void AngularVelocityIntegrateOrientation(uint32_t entity, uint32_t entity_handle, uint32_t spec, uint32_t arg2, uint32_t turn_force, uint32_t mass, uint32_t matrix, uint32_t inverse_matrix, uint32_t turn_rates, uint32_t roll)
 {
 	AngularVelocityIntegrateOrientation_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, matrix_2 = 0, turn_force_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entity_2 = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, matrix_2 = 0, pitch_flipped = 0, turn_force_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x44u;
@@ -66321,7 +66321,7 @@ void AngularVelocityIntegrateOrientation(uint32_t entity, uint32_t entity_handle
 		f1 = x87_float(local->at_0[0].u);
 	else
 	{
-		edx = 1u;
+		pitch_flipped = 1u;
 		if (!((double)Entity_control_boost(entity_2) > 0.0f) || !(x87_round(89.0 - x87_float(local->at_30.u)) < 0.0001f) || !(x87_round(x87_round(FLOAT_AT(edi) * 0.033f) + x87_float(local->at_30.u)) > 89.0))
 			f1 = x87_float(local->at_0[0].u);
 		else
@@ -66329,7 +66329,7 @@ void AngularVelocityIntegrateOrientation(uint32_t entity, uint32_t entity_handle
 			f0 = x87_round(f0 + 1.8e+02);
 			f1 = x87_round(x87_float(local->at_0[0].u) + 1.8e+02);
 			Entity_flags(entity_2) |= ebx;
-			MEM32(entity_2 + 0x218u) = edx;
+			Entity_pitch_flipped(entity_2) = pitch_flipped;
 		}
 		flags = Entity_flags(entity_2);
 		if ((ebx & flags) != 0u && x87_round(-89.0 - x87_float(local->at_30.u)) < 0.0001f && x87_round(x87_float(local->at_30.u) - x87_round(FLOAT_AT(edi) * 0.033f)) < -89.0)
@@ -66338,7 +66338,7 @@ void AngularVelocityIntegrateOrientation(uint32_t entity, uint32_t entity_handle
 			Entity_flags(entity_2) = flags & ~0x800u;
 			t6 = x87_round(f0 + 1.8e+02);
 			f0 = t6;
-			MEM32(entity_2 + 0x218u) = edx;
+			Entity_pitch_flipped(entity_2) = pitch_flipped;
 			f1 = x87_round(t5 + 1.8e+02);
 		}
 	}
@@ -67006,7 +67006,7 @@ typedef volatile struct
 void VeritechIntegrateOrientation(uint32_t entity, uint32_t entity_handle, uint32_t spec, uint32_t arg2, uint32_t turn_force, uint32_t mass, uint32_t matrix, uint32_t inverse_matrix, uint32_t turn_rates, uint32_t roll)
 {
 	VeritechIntegrateOrientation_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, matrix_2 = 0, turn_force_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entity_2 = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, matrix_2 = 0, pitch_flipped = 0, turn_force_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x44u;
@@ -67064,7 +67064,7 @@ void VeritechIntegrateOrientation(uint32_t entity, uint32_t entity_handle, uint3
 		f1 = x87_float(local->at_0[0].u);
 	else
 	{
-		edx = 1u;
+		pitch_flipped = 1u;
 		if (!((double)Entity_control_boost(entity_2) > 0.0f) || !(x87_round(89.0 - x87_float(local->at_30.u)) < 0.0001f) || !(x87_round(x87_round(FLOAT_AT(edi) * 0.033f) + x87_float(local->at_30.u)) > 89.0))
 			f1 = x87_float(local->at_0[0].u);
 		else
@@ -67072,7 +67072,7 @@ void VeritechIntegrateOrientation(uint32_t entity, uint32_t entity_handle, uint3
 			f0 = x87_round(f0 + 1.8e+02);
 			f1 = x87_round(x87_float(local->at_0[0].u) + 1.8e+02);
 			Entity_flags(entity_2) |= ebx;
-			MEM32(entity_2 + 0x218u) = edx;
+			Entity_pitch_flipped(entity_2) = pitch_flipped;
 		}
 		flags = Entity_flags(entity_2);
 		if ((ebx & flags) != 0u && x87_round(-89.0 - x87_float(local->at_30.u)) < 0.0001f && x87_round(x87_float(local->at_30.u) - x87_round(FLOAT_AT(edi) * 0.033f)) < -89.0)
@@ -67081,7 +67081,7 @@ void VeritechIntegrateOrientation(uint32_t entity, uint32_t entity_handle, uint3
 			Entity_flags(entity_2) = flags & ~0x800u;
 			t6 = x87_round(f0 + 1.8e+02);
 			f0 = t6;
-			MEM32(entity_2 + 0x218u) = edx;
+			Entity_pitch_flipped(entity_2) = pitch_flipped;
 			f1 = x87_round(t5 + 1.8e+02);
 		}
 	}

@@ -7875,15 +7875,15 @@ uint32_t MainMenuScreenClose(uint32_t screen_handle, uint32_t edx, uint32_t scre
 uint32_t MainMenuScreenSendToChildren(uint32_t screen_handle, uint32_t arg1, uint32_t arg5)
 {
 	uint32_t answered = 0, eax = 0, ignored = 0, ignored_3 = 0;
-	uint32_t saved_arg5 = 0, saved_arg1 = 0;
+	uint32_t unused_word = 0, saved_arg1 = 0;
 
 	saved_arg1 = arg1;
-	saved_arg5 = arg5;
+	unused_word = arg5;
 	ScreenDrawElementsUnderScene(screen_handle);
 	eax = MEM32(saved_arg1 + 0x128u);
 	if (eax == 0u)
 		return eax;
-	GameObjectSendMessage(0x32C8u, screen_handle, eax, 0u, 0u, saved_arg5, &answered, &ignored, &ignored_3);
+	GameObjectSendMessage(0x32C8u, screen_handle, eax, 0u, 0u, unused_word, &answered, &ignored, &ignored_3);
 	return answered;
 }
 
@@ -7892,15 +7892,15 @@ uint32_t MainMenuScreenSendToChildren(uint32_t screen_handle, uint32_t arg1, uin
 uint32_t MainMenuScreenBroadcastToChildren(uint32_t screen_handle, uint32_t arg1, uint32_t arg5)
 {
 	uint32_t answered = 0, eax = 0, ignored = 0, ignored_3 = 0;
-	uint32_t saved_arg5 = 0, saved_arg1 = 0;
+	uint32_t unused_word = 0, saved_arg1 = 0;
 
 	saved_arg1 = arg1;
-	saved_arg5 = arg5;
+	unused_word = arg5;
 	ScreenDrawElementsOverScene(screen_handle);
 	eax = MEM32(saved_arg1 + 0x128u);
 	if (eax == 0u)
 		return eax;
-	GameObjectSendMessage(0x32C9u, screen_handle, eax, 0u, 0u, saved_arg5, &answered, &ignored, &ignored_3);
+	GameObjectSendMessage(0x32C9u, screen_handle, eax, 0u, 0u, unused_word, &answered, &ignored, &ignored_3);
 	return answered;
 }
 
@@ -7909,15 +7909,15 @@ uint32_t MainMenuScreenBroadcastToChildren(uint32_t screen_handle, uint32_t arg1
 uint32_t MainMenuScreenDraw(uint32_t screen_handle, uint32_t arg1, uint32_t arg5)
 {
 	uint32_t answered = 0, eax = 0, ignored = 0, ignored_3 = 0;
-	uint32_t saved_arg5 = 0, saved_arg1 = 0;
+	uint32_t unused_word = 0, saved_arg1 = 0;
 
 	saved_arg1 = arg1;
-	saved_arg5 = arg5;
+	unused_word = arg5;
 	ScreenDrawElements(screen_handle, 0u);
 	eax = MEM32(saved_arg1 + 0x128u);
 	if (eax == 0u)
 		return eax;
-	GameObjectSendMessage(0x32CAu, screen_handle, eax, 0u, 0u, saved_arg5, &answered, &ignored, &ignored_3);
+	GameObjectSendMessage(0x32CAu, screen_handle, eax, 0u, 0u, unused_word, &answered, &ignored, &ignored_3);
 	return answered;
 }
 
