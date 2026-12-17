@@ -20064,7 +20064,7 @@ field   EntityAI  2A0  start_mode        s32        # the theme's sixteenth word
 field   EntityAI  2BC  unused_after_formation_time  u32  # unused: only zeroed (EntityAIInit, EntityStartFollowAtOffset) and copied by EntityAICopy; no AI function reads it
 field   EntityAI   2CC  weapon_choice  s32              # was detection: AIChooseWeapon's result (1 missiles, 0 gun, -1 none), the row of the fire steps AIFireStepsRunNext walks
 field   EntityAI   2D0  weapon_step    s32              # was detection_step: the next step of that row
-field   EntityAI  2E8  unused_before_approach  u32  # unused: only zeroed by EntityAIInit and copied by EntityAICopy; no AI function reads it
+field   EntityAI  2E8  strikes_called          s32  # the call-strike actions compare it with AIGetStrikeLimitBySkill and count it up; zeroed by EntityAIInit, copied by EntityAICopy
 field   EntityAI  2F0  next_update       u32        # GameObjectTime when EntityUpdate runs AIUpdate next: then it sets (AIGetUpdateInterval + update_stagger) frames of 33 ms ahead
 field   EntityAI  2F4  update_stagger    s32        # number modulo 25 (EntityAIPoolAdd): frames added to each AI's wait so the 38 do not all update at once
 field   AIGroup  60   unused_words       u32[4]     # unused: +0x60 to +0x6C are only zeroed by AIGroupReset; no AIGroup function reads or writes them otherwise (decompiled C and Ghidra checked)
@@ -21054,7 +21054,7 @@ ret  MenuListScreenGetRect  vcRect  # the resolved MenuListScreen + 0x364, its f
 ret  PathNodeFindByObjectAndIndex  PathGraphNode  # PathNodes(i), PathNodes is PathGraphNode[1000] (stride 0x54 in the scan); reads 40
 ret  TimedEventFindFirstDue  TimedEvent  =timed_event  # TimedEvents(row*0x32 + i), TimedEvents is TimedEvent[1900]; tests +0x1C in_use, +8 due_time, +0x14 delivered; TimedEventsDeliverDueTo reads 4 target
 ret  StatsAllocSlotByHandle  StatEntry  # Stats + (i+0x60)*0xC after the bounds check; reads 8 count
-ret  EntityAIPoolGet  EntityAI  # #2: *p_eax = n*0x300 + pool for n in 0..0x25 (EntityAIs, EntityAI[38]); AIGroupRefreshNearby/ByGroupId read 2C group_limit, 44 owner, 4C, 2A4, 2E4
+ret  EntityAIPoolGet  EntityAI  =entity_ai  # #2: *p_eax = n*0x300 + pool for n in 0..0x25 (EntityAIs, EntityAI[38]); AIGroupRefreshNearby/ByGroupId read 2C group_limit, 44 owner, 4C, 2A4, 2E4
 
 # ======== the project by subject, guns, missiles, launchers, hits and blasts (build/sessions17/weapons/, 08-12-2026) ========
 00028380  file  game/weapons  # WaterBulletHitPlaySound: every caller is a weapon's or a warhead's hit
@@ -34248,3 +34248,941 @@ ret  vcTextureGetFrame                            eax                     =frame
 ret  vcTextureGetFrameData                        eax                     =frame_data               # the data of the frame at a time
 ret  vcTextureGetHeight                           eax                     =height                   # the texture's height field
 ret  vcTextureGetWidth                            eax                     =width                    # the texture's width field
+
+# ======== section s-ai (16-12-2026): game/ai.c game/steering.c ========
+# ---- parameters: what they point at ----
+param  AIRuleConditionsHold  arg1  entity  Entity   # the ai's entity, handed on to the conditions and actions
+param  AIScheduleRule  arg1  entity  Entity   # MEM32(entity+8..0x10) is its position, copied into the event
+param  AIRunRule  arg1  entity  Entity   # handed to AIRuleConditionsHold and to the rule's action as the entity
+param  AIRunRulesOfClass  arg1  entity  Entity   # handed to AIRunRule, AIRuleConditionsHold and the actions
+param  AIRunStateRules  arg1  entity  Entity   # handed to AIRunRulesOfClass as the entity
+param  AIStartStateRules  arg1  owner  Entity   # the ai's entity, handed to AIRunStateRules and AIScheduleStateStart
+param  AIAnswerStateRequest  arg0  ai  EntityAI   # the AI whose state request is answered
+param  AIAnswerStateRequest  arg1  entity  Entity   # its entity
+param  AICallStrikeOnNearestSpawnGroup  arg1  object  Entity   # +8 is its position: distances to the spawn groups are from it
+param  TeamCountWithinRadius  arg1  entity  Entity   # the entity the radius is measured from
+param  AIGroupJoin  arg0  ai_group  AIGroup   # the group the member is added to
+param  AIGroupFindNearestMember  arg0  group  AIGroup   # its members are searched
+param  AIGroupSortNearestFirst  arg0  group  AIGroup   # its members are sorted
+param  EntityAISetSlotTail  arg0  ai  EntityAI   # the record whose figure kind and slot are set
+param  AIConditionAssignedTargetInBattleRange  arg0  ai  EntityAI   # +0x70 assigned_target and +0x28 battle_range are read
+param  AIConditionAssignedTargetInBattleRange  arg1  entity  Entity   # +8 its position, +0xAC its gun's spec
+param  HoldInputSteeringUpdate  arg1  object  HoldInputSteering   # its entity handle and +0x14 buttons are read
+param  TurnToTargetSteeringUpdate  arg0  entry  GameObjectEntry   # the update's object entry: MEM32 of it is the steering's handle
+param  TurnToTargetSteeringUpdate  arg1  object  TurnToTargetSteering   # the steering record it updates
+param  TurnToTargetSteeringUpdate  arg2  time
+param  TurnToPointSteeringUpdateTurn  arg0  entry  GameObjectEntry   # its +0xE next_state and +0x10 flags are set
+param  TurnToPointSteeringUpdateTurn  arg1  object  TurnToPointSteering   # the steering record: +0x1C alert, +0xC point, +0x24 next_change
+param  TurnToPointSteeringUpdateTurn  arg2  time   # compared with next_change, added to it by RollStrafe
+param  TurnToPointSteeringUpdateHold  arg0  entry  GameObjectEntry   # as UpdateTurn's
+param  TurnToPointSteeringUpdateHold  arg1  object  TurnToPointSteering   # as UpdateTurn's
+param  TurnToPointSteeringUpdateHold  arg2  time   # as UpdateTurn's
+param  FollowAtOffsetSteeringUpdate  arg1  steering  FollowAtOffsetSteering   # +8 move, +0xC flags, +0x10 other, +0x14 offset
+param  FollowAtOffsetSteeringInit  arg2  object  FollowAtOffsetSteering
+param  FollowAtOffsetSteering_StateMachine  arg1  object  FollowAtOffsetSteering
+param  MaintainDistSteeringCheckArrived  arg1  object  MaintainDistSteering
+param  MaintainDistSteeringUpdate  arg1  object  MaintainDistSteering
+param  AttachToObjectSteeringUpdate  arg1  steering  AttachToObjectSteering
+param  AttachToObjectSteering_StateMachine  arg1  object  AttachToObjectSteering
+param  TurnToHeadingSteeringUpdate  arg1  steering  TurnToHeadingSteering
+param  SteeringFinish  arg1  object  Steering   # its redirect +4, else its entity handle +0, is sent the done message
+param  FaceObjectSteeringInit  esi  data  FaceObjectSteeringStart
+param  ObjectPointAtOffset  arg0  own_frame   # nonzero rotates the offset by the entity's orientation before adding it
+param  ObjectPointAtOffset  arg1  keep_in_level   # nonzero keeps the point inside the level's bounds
+param  ObjectPointAtOffset  arg2  entity  Entity   # +8 its position, +0x30 its orientation
+param  ObjectPointAtOffset  arg3  offset  Vector3
+param  ObjectPointAtOffset  arg4  point_out  Vector3   # where the point is written
+param  MoveToPointSteeringSetControls  ecx  orientation   # the entity's orientation (entity + 0x30): its rows are dotted with the force
+param  MoveToPointSteeringSetControls  arg0  force   # the blended force MoveToPointSteeringBlendForces wrote
+param  AIMoveTowardTarget  arg0  ai_data  EntityAI   # +0 flags, +0x44 owner, +0x58 destination: the AI record (typed Entity before; its Entity reads were these)
+# ---- handles the objects of which are read ----
+param  MoveToPointSteeringReplace  arg0  steering_handle  @MoveToPointSteering
+param  MoveToPointSteeringGetArrivalRadius  arg0  steering_handle  @MoveToPointSteering
+param  MoveToPointSteeringSetFlags  arg0  steering_handle  @MoveToPointSteering
+param  MoveToPointSteeringSetControls  eax  handle  @MoveToPointSteering
+param  StrafeAttackSteeringCreateOrUpdate  arg0  steering_handle  @StrafeAttackSteering
+param  StrafeAttackSteeringCreateOrUpdate  arg1  entity_handle  @Entity
+param  StrafeAttackSteeringCreateOrUpdate  arg3  target_handle  @Entity
+param  TurnToTargetSteeringReplace  arg0  steering_handle  @TurnToTargetSteering
+param  TurnToTargetSteeringSetAimTarget  arg1  target_handle  @Entity
+param  FollowAtOffsetSteeringReplace  arg0  steering_handle  @FollowAtOffsetSteering
+param  MaintainDistSteeringSet  arg0  steering_handle  @MaintainDistSteering
+param  MaintainDistSteeringSet  arg1  entity_handle  @Entity
+param  MaintainDistSteeringSet  arg3  target_handle  @Entity
+param  FollowPathSteeringReplace  arg0  old_handle  @FollowPathSteering
+param  LandingSteeringReplace  arg0  steering_handle  @LandingSteering
+param  SteeringFaceTarget  arg0  entity_handle  @Entity
+param  AIStartMaintainDist  arg0  entity_handle  @Entity
+param  AIStartMaintainDist  arg2  target_handle  @Entity
+param  AIMoveTowardTarget  arg1  target_handle  @Entity
+param  AIApproachTarget  arg1  target_handle  @Entity
+param  AIMoveTowardTargetIfBeyond  arg2  target_handle  @Entity
+param  ObjectIsInFrontCone  arg1  entity_handle  @Entity
+param  LookAroundSteeringRandomizePattern  eax  result
+param  LookAroundSteeringAdvanceStep  eax  result
+# ---- the eax functions are entered with and hand back ----
+param  ObjectPairIsVisibleByHandleTail  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AICallResetBehaviourReturn  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIDeliverEvent  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIScheduleRule  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIScheduleStateStart  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIRunRule  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIRunRulesOfClass  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIRunStateRules  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIStartStateRules  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIEnterNextState  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIUpdateDistances  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIRefreshAndStartRules  eax  result   # the eax it is entered with, handed back where it does nothing
+param  EntityAISetKind  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIStartMaintainDist  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIRequestState  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIGroupClear  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIGroupDestroy  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIChangeState  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIConditionCopyTail  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIFollowAtRandomOffset  eax  result   # the eax it is entered with, handed back where it does nothing
+param  MovementPatternFigureWorldPointApply  eax  result   # the eax it is entered with, handed back where it does nothing
+param  MovementPatternFigure1WorldPointApply  eax  result   # the eax it is entered with, handed back where it does nothing
+param  MovementPatternFigure2WorldPointApply  eax  result   # the eax it is entered with, handed back where it does nothing
+param  ObjectTargetMovementPatternFigureApply  eax  result   # the eax it is entered with, handed back where it does nothing
+param  ObjectTargetMovementPatternFigure1Apply  eax  result   # the eax it is entered with, handed back where it does nothing
+param  ObjectTargetMovementPatternFigure2Apply  eax  result   # the eax it is entered with, handed back where it does nothing
+param  ObjectApplyMovementPatternFigure1WorldPoint  eax  result   # the eax it is entered with, handed back where it does nothing
+param  ObjectApplyMovementPatternFigure2WorldPoint  eax  result   # the eax it is entered with, handed back where it does nothing
+param  ObjectApplyMovementPatternFigureWorldPoint  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionMoveWithinRange  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionMoveTowardsTarget  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionFindOverrideTarget  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionDropTarget  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionFireOnTarget  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionReturnToOrigin  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoState11  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionStop  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionAlertCallStrike  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionCallStrike  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionStrafeAttack  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionApproachTarget  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoPreviousState  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionTurnTowardsSound  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionFleeReversePath  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionMaintainDist  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoIdle  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoAlert  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoAttack  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoPursue  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoSearch  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoReturn  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoState4  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoState5  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoState10  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionGoState12  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionStartMovementPatternNextNode  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionSetTransform  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIActionMovementPatternByMode  eax  result   # the eax it is entered with, handed back where it does nothing
+param  AIGroupPlaceInFormation  eax  result   # the eax it is entered with, handed back where it does nothing
+param  TurnToPointSteeringApplyStrafe  eax  result   # the eax it is entered with, handed back where it does nothing
+param  TurnToPointSteeringRollStrafe  eax  result   # the eax it is entered with, handed back where it does nothing
+param  ObjectPairMeasure  eax  other_index   # the pair's other slot: ObjectPairCache(larger_index * 0x3A + it)
+param  EntityAISetSlotTail  ecx  figure_slot   # indexes MovementPatternFigure2SlotUsers, below 6
+param  LevelBoundsSteering_StateMachineTail  ecx  state   # the state machine's state: 0x7FFF for messages, else 0 or 1
+# ---- fields ----
+field  EntityAI  30  unused_after_group_limit  s32   # read from the level file, the theme and the spawn node, copied; nothing reads it
+param  SteeringFinish  arg3  reached   # second word of the 0xF005 data: 1 from the arrival paths, 0 where the entity or target is gone or the point is outside the level
+param  AIActionAlertCallStrike  arg0  ai  EntityAI   # the actions are called with (ai, entity, rule's parameter); +0x2E8 strikes called, +4 flags, +0x44 owner
+param  AIActionAlertCallStrike  arg1  entity  Entity
+param  AIActionAlertCallStrike  arg2  parameter
+param  AIActionCallStrike  arg0  ai  EntityAI   # as AIActionAlertCallStrike's
+param  AIActionCallStrike  arg1  entity  Entity   # handed to AICallStrikeOnNearestSpawnGroup: the distances are from it
+param  AIActionCallStrike  arg2  parameter
+field  MoveToPointSteering  098  forward_limit        f32               # start +0x2C: MoveToPointSteeringUpdate keeps the forward control within -it and it
+field  MoveToPointSteering  0A8  braking              u32               # set once stopping would overshoot (mass, brake, speed): the force is then the velocity reversed; 0 on arrival
+field  MoveToPointSteering  0B0  destination_average  WeightedAverage   # WeightedAverageInit(+0xB0, 1, 0, 0, 0x5A); with flag 0x20 the destination is pushed and read back through it
+field  MoveToPointSteeringStart  02C  forward_limit   f32               # copied to MoveToPointSteering +0x98
+field  MoveToPointSteeringStart  030  velocity        f32[3]            # copied to the velocity, +0x9C
+field  MoveToPointSteeringStart  03C  average_seconds f32               # the destination average's duration; times 33, clamped 1 to 0x5A, its length
+field  MoveToPointSteeringStart  040  average_decay   f32               # the destination average's decay
+field  HoldInputSteering  08  direction   f32[3]   # start +8; Update builds a basis from it and takes its heading
+field  HoldInputSteeringStart  08  direction   f32[3]   # copied to HoldInputSteering +8
+
+# local names, by the address that defines the value
+local  AICanSeeObject  0001E930  edi  object   # the two objects handed to ObjectPairIsVisible: the target's and the AI owner's
+local  AICanSeeObject  0001E952  eax  viewer   # the two objects handed to ObjectPairIsVisible: the target's and the AI owner's
+local  AICanSeeObject  0001E947  eax  owner_handle   # the two objects handed to ObjectPairIsVisible: the target's and the AI owner's
+local  ObjectPairIsVisibleByHandle  0001970C  eax  object_b   # the object of handle_b
+local  ObjectPairIsVisibleByHandle  00019728  eax  object_b   # the object of handle_b
+local  EntityAIPoolInitialize  0001E8A5  eax  result   # what EntityAIPoolReset hands back, returned
+local  EntityAIPoolUpdate  0001E9BF  eax  result   # pool_index and the enemy side are compared with -1
+local  AIAnswerStateRequest  0001EAE9  eax  answer_state_request   # the AI's +0x28C callback, called
+local  AIRuleConditionsHold  0001EB55  eax  condition_index   # the loop's index and the condition's answer
+local  AIRuleConditionsHold  0001EB4F  ebx  condition_count_done   # the loop's index and the condition's answer
+local  AIRuleConditionsHold  0001EB71  eax  condition_result   # the loop's index and the condition's answer
+local  AIScheduleRule  0001EC12  eax  delay   # delay_ms plus the detail's slack; time + delay
+local  AIScheduleRule  0001EC34  edi  due_time   # delay_ms plus the detail's slack; time + delay
+local  AIScheduleRule  0001EBCA  ecx  event_x   # delay_ms plus the detail's slack; time + delay
+local  AIScheduleRule  0001EBCD  edx  event_y   # delay_ms plus the detail's slack; time + delay
+local  AIScheduleStateStart  0001ECE9  eax  detail   # the AI's detail level, then the delay it adds
+local  AIScheduleStateStart  0001ECC8  eax  event_z   # the AI's detail level, then the delay it adds
+local  AIScheduleStateStart  0001ECC5  edx  event_y   # the AI's detail level, then the delay it adds
+local  AIScheduleStateStart  0001ED31  edi  due_time   # the AI's detail level, then the delay it adds
+local  SceneRaycastIsClear  0001F21D  eax  hit   # end minus start, then the ray's start copied; the raycast's answer
+local  SceneRaycastIsClear  0001F193  eax  direction   # end minus start, then the ray's start copied; the raycast's answer
+local  SceneRaycastIsClear  0001F1D1  ebx  direction_2   # end minus start, then the ray's start copied; the raycast's answer
+local  SceneRaycastIsClear  0001F1B5  ecx  start_x   # end minus start, then the ray's start copied; the raycast's answer
+local  SceneRaycastIsClear  0001F1B7  edx  start_y   # end minus start, then the ray's start copied; the raycast's answer
+local  SceneRaycastIsClear  0001F1BA  eax  start_z   # end minus start, then the ray's start copied; the raycast's answer
+local  AIInitialize  0001F344  ecx  target_family   # bits 18..22 of a handle are its family
+local  AIInitialize  0001F37D  eax  target_object   # bits 18..22 of a handle are its family
+local  AIInitialize  0001F354  eax  target_object   # bits 18..22 of a handle are its family
+local  AIsInitialize  0001F515  eax  count   # EntityAICount, the loop's bound, returned
+local  AIRunRulesOfClass  0001F665  eax  unscheduled   # AIRule.unscheduled
+local  AIUpdateDistances  0001F94B  edi  owner_position   # owner + 8
+local  AIUpdate  0001FC45  eax  alive   # ObjectHandleIsAlive's answer (also handed on as the callees' eax)
+local  AIChannelActionSetEnabled  0001FDEC  eax  owner_handle   # the pool's owners and their entities
+local  AIChannelActionSetEnabled  0001FDF6  esi  entity   # the pool's owners and their entities
+local  AIChannelActionSetEnabled  0001FDC6  eax  channel_mask   # the pool's owners and their entities
+local  AIChannelActionSetEnabled  0001FE14  ebx  entity_ai   # the pool's owners and their entities
+local  TargetListBuild  0002AA54  ebp  object_type   # family 2's types and their live objects
+local  TargetListBuild  0002AA5F  edx  object_count   # family 2's types and their live objects
+local  TargetListBuild  0002AA62  ecx  index   # family 2's types and their live objects
+local  TargetListBuild  0002AA80  esi  object_handle   # family 2's types and their live objects
+local  TargetListBuild  0002AA99  ebx  entity   # family 2's types and their live objects
+local  TargetListBuild  0002AABF  edi  is_player   # family 2's types and their live objects
+local  TargetListBuild  0002AB6E  ecx  type_index   # family 2's types and their live objects
+local  PairTableAddObject  0002D500  edx  slot   # ObjectPairNextFree and the search from it
+local  PairTableAddObject  0002D510  esi  next_slot   # ObjectPairNextFree and the search from it
+local  PairTableAddObject  0002D516  ebx  first_slot   # ObjectPairNextFree and the search from it
+local  ObjectPairGetCachedDistance  0002D614  ecx  slot   # the two entities' pair slots
+local  ObjectPairGetCachedDistance  0002D620  eax  other_slot   # the two entities' pair slots
+local  AICallStrikeOnNearestSpawnGroup  0002D753  eax  result   # family 11's type 15: the spawn group nodes
+local  AICallStrikeOnNearestSpawnGroup  0002D774  edi  spawn_group_type   # family 11's type 15: the spawn group nodes
+local  AICallStrikeOnNearestSpawnGroup  0002D793  esi  node_handle   # family 11's type 15: the spawn group nodes
+local  AICallStrikeOnNearestSpawnGroup  0002D7E6  ebx  object_position   # family 11's type 15: the spawn group nodes
+local  AICallStrikeOnNearestSpawnGroup  0002D7EA  ecx  group_position   # family 11's type 15: the spawn group nodes
+local  ObjectIsInFrontCone  0002D8BA  ebx  target_position   # target - entity, normalized, dotted with the entity's forward
+local  ObjectIsInFrontCone  0002D8C2  eax  direction   # target - entity, normalized, dotted with the entity's forward
+local  ObjectIsInFrontCone  0002D90B  ebx  direction_2   # target - entity, normalized, dotted with the entity's forward
+local  ObjectIsInFrontCone  0002D90F  ecx  forward   # target - entity, normalized, dotted with the entity's forward
+local  ObjectPairLineOfSightClear  0002DA22  esi  position_a   # +0xB8 of both, the ray between them, the raycast's answer
+local  ObjectPairLineOfSightClear  0002DA3A  ebx  position_b   # +0xB8 of both, the ray between them, the raycast's answer
+local  ObjectPairLineOfSightClear  0002DA3E  ecx  position_a_2   # +0xB8 of both, the ray between them, the raycast's answer
+local  ObjectPairLineOfSightClear  0002DA42  eax  direction   # +0xB8 of both, the ray between them, the raycast's answer
+local  ObjectPairLineOfSightClear  0002DA62  eax  start_y   # +0xB8 of both, the ray between them, the raycast's answer
+local  ObjectPairLineOfSightClear  0002DA6C  ecx  start_z   # +0xB8 of both, the ray between them, the raycast's answer
+local  ObjectPairLineOfSightClear  0002DAA7  eax  hit   # +0xB8 of both, the ray between them, the raycast's answer
+local  ObjectPairIsVisible  0002DD46  edi  slot   # ObjectPairCache holds when the answer expires
+local  ObjectPairIsVisible  0002DD4E  eax  other_slot   # ObjectPairCache holds when the answer expires
+local  ObjectPairIsVisible  0002DD6B  ecx  expiry   # ObjectPairCache holds when the answer expires
+local  ObjectPairIsVisible  0002DD73  ebx  now   # ObjectPairCache holds when the answer expires
+local  AIBehavioursClear  0002F519  esi  i   # each behaviour, 0xB8 apart, zeroed
+local  AIBehavioursClear  0002F51F  eax  index   # each behaviour, 0xB8 apart, zeroed
+local  AIBehavioursClear  0002F52C  edx  behaviour   # each behaviour, 0xB8 apart, zeroed
+local  AIBehaviourCopy  0002F5C9  ecx  source_name   # the name copied by bytes, then 14 words from +0x78
+local  AIBehaviourCopy  0002F5D2  edi  name_offset   # the name copied by bytes, then 14 words from +0x78
+local  AIBehaviourCopy  0002F5D5  edx  character   # the name copied by bytes, then 14 words from +0x78
+local  AIBehaviourCopy  0002F5E1  ecx  destination_word   # the name copied by bytes, then 14 words from +0x78
+local  AIBehaviourCopy  0002F5E4  edx  source_offset   # the name copied by bytes, then 14 words from +0x78
+local  AIBehaviourCopy  0002F5E6  edi  words_left   # the name copied by bytes, then 14 words from +0x78
+local  AIGetBehaviourInstance  0002F618  eax  behaviour_instance   # the index, then the record 0xB8 apart
+local  AISetActivity  0002F658  eax  behaviour_instance   # AIGetBehaviourInstance inlined
+local  AIDataRelease  0002F690  eax  ai_data   # AIData, then what vcObjectRelease hands back
+local  gcAIDataReadBehaviours  0002F70C  ebp  behaviours_left   # the file's chunk tags (0x191..0x199)
+local  gcAIDataReadBehaviours  0002F738  eax  state   # the file's chunk tags (0x191..0x199)
+local  gcAIDataReadBehaviours  0002F75A  esi  stream   # the file's chunk tags (0x191..0x199)
+local  gcAIDataReadBehaviours  0002F790  eax  tag   # the file's chunk tags (0x191..0x199)
+local  gcAIDataReadBehaviours  0002F7BB  eax  tag   # the file's chunk tags (0x191..0x199)
+local  gcAIDataReadBehaviours  0002F88A  ecx  state_number   # the file's chunk tags (0x191..0x199)
+local  AIGetPreviousState  0002F948  eax  behaviour_instance   # AIGetBehaviourInstance inlined
+local  AIBehaviourInstanceAllocate  0002F980  edx  index   # the first of 0x26 not in use
+local  AIBehaviourInstanceAllocate  0002F9C9  ecx  instance_count   # the first of 0x26 not in use
+local  AIBehaviourInstanceRelease  0002F9F8  eax  behaviour_instance   # AIGetBehaviourInstance inlined
+local  AIGetStateCategory  0002FAA8  eax  behaviour_instance   # AIGetBehaviourInstance inlined; its +0 is the state
+local  AIGetStateCategory  0002FAD2  eax  state   # AIGetBehaviourInstance inlined; its +0 is the state
+local  AIGetState  0002FB28  eax  behaviour_instance   # AIGetBehaviourInstance inlined
+local  AIGetActivity  0002FB68  eax  behaviour_instance   # AIGetBehaviourInstance inlined
+local  AICanStartActivity  0002FC4D  eax  behaviour_instance   # AIGetBehaviourInstance inlined; its +0xC is the activity
+local  AICanStartActivity  0002FC89  esi  current_activity   # AIGetBehaviourInstance inlined; its +0xC is the activity
+local  gcAIDataReadRules  0002FE36  edi  rule_read   # flags set once a rule or condition is read; the chunk tags
+local  gcAIDataReadRules  0002FE38  ebx  condition_read   # flags set once a rule or condition is read; the chunk tags
+local  gcAIDataReadRules  0002FE3F  esi  stream   # flags set once a rule or condition is read; the chunk tags
+local  gcAIDataReadRules  0002FE56  eax  tag   # flags set once a rule or condition is read; the chunk tags
+local  gcAIDataReadRules  0002FFA9  eax  expected   # flags set once a rule or condition is read; the chunk tags
+local  gcAIDataReadStates  00030086  ebx  state_read   # 0x1E states cleared; the chunk tags
+local  gcAIDataReadStates  00030094  edi  name_buffer   # 0x1E states cleared; the chunk tags
+local  gcAIDataReadStates  000300A5  esi  states_left   # 0x1E states cleared; the chunk tags
+local  gcAIDataReadStates  00030100  eax  tag   # 0x1E states cleared; the chunk tags
+local  gcAIDataReadStates  0003012B  eax  tag   # 0x1E states cleared; the chunk tags
+local  AIStatesClear  00030278  esi  states_left   # each state cleared
+local  AIStatesShutdown  000302D0  eax  ai_state   # rules_ptr - 4 is the state
+local  EntityAIPoolReset  0009B4B4  eax  owner_ptr   # each of the 0x26 slots' +0x4C (the owner) set to -1
+local  EntityAIPoolReset  0009B4B7  ecx  slots_left   # each of the 0x26 slots' +0x4C (the owner) set to -1
+local  EntityAIPoolGet  0009B520  eax  found_ai   # pool + number * 0x300, or 0
+local  EntityAIPoolGet  0009B53E  eax  found_ai   # pool + number * 0x300, or 0
+local  EntityAIPoolFindNextActive  0009B558  eax  current   # the slot walked, then its address
+local  EntityAIPoolFindNextActive  0009B579  ecx  owner_ptr   # the slot walked, then its address
+local  EntityAIPoolReleaseCurrent  0009B617  esi  entity_ai
+local  EntityAIPoolReleaseCurrent  0009B638  eax  group_destroy_callback
+local  AIFireStepsRunNext  0009B7F8  eax  step_callback
+local  EntityAIPoolAdd  0009BFF6  ebx  slot_ai   # the free slot taken, its address
+local  EntityAIPoolAdd  0009BFC9  eax  owner_ptr   # the free slot taken, its address
+local  AIThemeCopy  0009C1C4  eax  source_name   # the theme's name copied by bytes
+local  AIThemeCopy  0009C1C6  edx  name_offset   # the theme's name copied by bytes
+local  AIThemeCopy  0009C1C8  ecx  character   # the theme's name copied by bytes
+local  AIThemesAdd  0009C20C  edi  theme_index   # the first free slot, its number
+local  AIThemesAdd  0009C248  eax  theme_count   # the first free slot, its number
+local  AIThemeRead  0009C401  eax  behaviour_number   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C4CE  eax  name_source   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C4D2  edx  name_offset   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C4D4  ecx  character   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C413  edx  skill   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C41A  ecx  attention_radius   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C421  edx  unused_value   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C428  ecx  flags   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C42D  edx  start_mode   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C434  eax  group_limit   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C441  edx  lock_on_flag   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C448  eax  kind   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C44E  ecx  transform   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C456  eax  activity_radius   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C460  ecx  battle_range   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C48A  ecx  group_spacing   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AIThemeRead  0009C494  eax  team   # each is named by the AI field it is stored in (AISetTheme reads them back)
+local  AISetTheme  0009C554  edi  ai_theme   # AIThemes[theme_number] or 0
+local  gcAIDataReadThemes  0009C684  esi  stream
+local  AIGroupAddMember  0009D313  ecx  member_ptr   # walks AIGroup.members
+local  AIGroupGetFirstMember  0009D36A  ecx  member_ptr
+local  AIGroupGetNextMember  0009D3A4  ecx  member_ptr
+local  AIGroupRemoveMember  0009D3E1  eax  result   # 0, then 1 once removed
+local  AIGroupRemoveMember  0009D3E9  edx  member_ptr   # 0, then 1 once removed
+local  AIGroupClear  0009D44D  esi  member_ptr
+local  AIGroupCopyLeaderState  0009D565  esi  leader   # the first member
+local  AIGroupCopyLeaderState  0009D54D  ecx  member_ptr   # the first member
+local  AIGroupSetMemberTargets  0009D649  esi  targets   # the leader's object + 0x1A0 is its target list: a count at +4, handles from +8
+local  AIGroupSetMemberTargets  0009D606  ebp  target_index   # the leader's object + 0x1A0 is its target list: a count at +4, handles from +8
+local  AIGroupSetMemberTargets  0009D61D  ecx  member_ptr   # the leader's object + 0x1A0 is its target list: a count at +4, handles from +8
+local  AIGroupSetMemberTargets  0009D636  edi  leader   # the leader's object + 0x1A0 is its target list: a count at +4, handles from +8
+local  AIGroupSetMemberTargets  0009D63E  eax  owner_handle   # the leader's object + 0x1A0 is its target list: a count at +4, handles from +8
+local  AIGroupSetMemberTargets  0009D686  ecx  target_count   # the leader's object + 0x1A0 is its target list: a count at +4, handles from +8
+local  AIGroupSetMemberTargets  0009D699  ecx  target_handle   # the leader's object + 0x1A0 is its target list: a count at +4, handles from +8
+local  AIGroupAssignRoles  0009D711  ecx  member_ptr   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D72C  ecx  member_ptr   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D754  ecx  role   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D77F  ecx  member_ptr   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D7AE  ecx  member_ptr   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D7D0  ecx  member_ptr   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D849  ecx  member_ptr   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D721  esi  leader   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D74C  eax  member   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D764  eax  role_count_ptr   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D7EB  eax  member   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRoles  0009D7FB  esi  role_three_count   # EntityAI +0x2A8 is the role; frame[role] counts them
+local  AIGroupAssignRolesSecondary  0009D8A2  ecx  member_ptr   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D8BD  ecx  member_ptr   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D8E5  ecx  role   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D910  ecx  member_ptr   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D940  ecx  member_ptr   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D962  ecx  member_ptr   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D9BB  ecx  member_ptr   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D8B2  esi  leader   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D8DD  eax  member   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D8F5  eax  role_count_ptr   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D92F  ebx  role_one_count   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAssignRolesSecondary  0009D97E  eax  member   # as AIGroupAssignRoles; the rest get role 7
+local  AIGroupAllocate  0009DA41  esi  index   # the first of 0x26 groups not in use
+local  AIGroupSetFormation  0009DB00  ecx  formation_index
+local  AIGroupRemoveMemberByHandle  0009DBA5  ebx  found
+local  AIGroupRemoveMemberByHandle  0009DBB1  edx  member_ptr
+local  AIGroupRemoveMemberByHandle  0009DBD1  edx  member_ptr
+local  AIGroupRemoveMemberByHandle  0009DC23  edx  member_ptr
+local  AIGroupRemoveMemberByHandle  0009DBE9  eax  member
+local  AIGroupRebuild  0009DC70  ebp  member_ptr   # members from the second on are taken out and joined again
+local  AIGroupRebuild  0009DC7F  edi  member   # members from the second on are taken out and joined again
+local  AIGroupUpdate  0009DD5D  ecx  member_ptr   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DD6E  eax  leader   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DD8A  edi  member_ptr   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DD90  esi  member   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DDD5  esi  target_handle   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DDE0  esi  leader_copy   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DDFA  eax  member_ptr   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DE02  ecx  member   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DE2C  ebp  leader_ai   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DE4A  eax  role_handler   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DE56  eax  owner_handle   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DE66  eax  owner_object   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DE89  esi  member_ptr   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DE8C  edi  members_left   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DE91  eax  member   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009E0D0  edx  member_ptr   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009E0DF  ecx  member   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DEBC  eax  now   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DEDB  eax  formation_index   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DEEC  ebp  owner_handle   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DEF7  eax  leader_object   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DF07  edx  member_ptr   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DF0A  esi  members_left   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DF14  ecx  member   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DFAA  esi  member_ptr   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DFAD  edi  members_left   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DFB2  eax  member   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DFBE  eax  owner_handle   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DFC9  eax  member_object   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DFD9  ecx  member   # walks of AIGroup.members, the leader first
+local  AIGroupUpdate  0009DF31  esi  member_ptr   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009DF34  edi  members_left   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009DF40  eax  member   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009DF46  eax  owner_handle   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009DF51  eax  member_object   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009DF6D  eax  member_object   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E005  eax  member_ptr   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E00D  ebp  place   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E013  esi  member   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E03F  eax  owner_handle   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E04A  ebp  member_object   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E060  eax  move_flags   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E063  ecx  owner_handle   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E06E  edi  destination   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E103  ebp  member_ptr   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E111  esi  member   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E12E  eax  role_handler   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E13A  eax  owner_handle   # as above; the place in the formation counts up
+local  AIGroupUpdate  0009E14A  eax  member_object   # as above; the place in the formation counts up
+local  AIGroupSortNearestFirst  0009E245  eax  sort_entry   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupSortNearestFirst  0009E249  ecx  entries_left   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupSortNearestFirst  0009E267  ebp  member_ptr   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupSortNearestFirst  0009E26B  edi  leader   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupSortNearestFirst  0009E26E  eax  leader_handle   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupSortNearestFirst  0009E279  eax  leader_object   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupSortNearestFirst  0009E2A0  ebx  member   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupSortNearestFirst  0009E2B5  eax  leader_handle   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupSortNearestFirst  0009E2C0  eax  leader_object_again   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupSortNearestFirst  0009E2F2  ebx  other_position   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupSortNearestFirst  0009E2F6  ecx  leader_position   # 0x14 entries of (distance, index), qsorted; the second object read is the leader's again
+local  AIGroupFindNearestMember  0009E398  eax  result   # the member nearest the reference member's object
+local  AIGroupFindNearestMember  0009E3C0  eax  owner_handle   # the member nearest the reference member's object
+local  AIGroupFindNearestMember  0009E3C7  eax  reference_object   # the member nearest the reference member's object
+local  AIGroupFindNearestMember  0009E405  esi  member   # the member nearest the reference member's object
+local  AIGroupFindNearestMember  0009E411  eax  owner_handle   # the member nearest the reference member's object
+local  AIGroupFindNearestMember  0009E41C  eax  member_object   # the member nearest the reference member's object
+local  AIGroupFindNearestMember  0009E44E  ebx  member_position   # the member nearest the reference member's object
+local  AIGroupFindNearestMember  0009E452  ecx  reference_position   # the member nearest the reference member's object
+local  AIGroupFindNearestMember  0009E49F  eax  next_index   # the member nearest the reference member's object
+local  AIGroupRefreshNearby  0009E59F  ebp  walks   # EntitySpec.walks of the leader; members too far or not walking alike are dropped
+local  AIGroupRefreshNearby  0009E5B5  esi  member   # EntitySpec.walks of the leader; members too far or not walking alike are dropped
+local  AIGroupRefreshNearby  0009E5C2  eax  owner_handle   # EntitySpec.walks of the leader; members too far or not walking alike are dropped
+local  AIGroupRefreshNearby  0009E5CD  ebx  member_object   # EntitySpec.walks of the leader; members too far or not walking alike are dropped
+local  AIGroupRefreshNearby  0009E63F  ebx  leader_position   # EntitySpec.walks of the leader; members too far or not walking alike are dropped
+local  AIGroupRefreshNearby  0009E643  ecx  member_position   # EntitySpec.walks of the leader; members too far or not walking alike are dropped
+local  AIGroupRefreshNearby  0009E68E  ecx  member_ptr   # EntitySpec.walks of the leader; members too far or not walking alike are dropped
+local  AIGroupRefreshByGroupId  0009E873  esi  member
+local  AIGroupRefreshByGroupId  0009E880  eax  owner_handle
+local  AIGroupRefreshByGroupId  0009E8D8  ecx  member_ptr
+local  AIGroupRefreshByGroupId  0009E8FA  edx  pool_number
+local  AIGroupCreate  0009EB3F  eax  mode_minus_one
+local  AIRollSkillChance  000A57C6  esi  threshold   # true when vcRandom() % 100 is under the threshold
+local  AIRollSkillChance  000A57DD  edx  roll   # true when vcRandom() % 100 is under the threshold
+local  AIRollSkillChance  000A57ED  eax  difficulty   # true when vcRandom() % 100 is under the threshold
+local  AIRollSkillChance  000A57F2  eax  difficulty_minus_one   # true when vcRandom() % 100 is under the threshold
+local  AIRollSkillChance  000A580B  eax  skill_minus_one   # true when vcRandom() % 100 is under the threshold
+local  AIRandomDelayBySkill  000A5972  eax  skill_minus_one
+local  AIRandomDelayBySkill  000A5991  edx  delay_ms
+local  AIScaleBySkill  000A5A62  eax  skill_minus_one
+local  AIRandomLookPauseBySkill  000A5ACF  eax  skill_minus_one
+local  AIRandomLookPauseBySkill  000A5AEE  edx  pause_ms
+local  AIRandomLookPauseBySkill  000A5B19  edx  pause_ms
+local  AIRandomLookPauseBySkill  000A5B44  edx  pause_ms
+local  AIRandomLookPauseBySkill  000A5B6B  edx  pause_ms
+local  AIRandomLookPauseBySkill  000A5B92  edx  pause_ms
+local  AIGetStrikeLimitBySkill  000A5BDC  eax  skill_minus_one
+local  AISetAimScatterFromSkill  000A5C37  eax  skill_minus_one
+local  AISetAimScatterFromSkill  000A5C95  eax  difficulty
+local  AIUpdateAlert  000A5D06  ebp  alert   # the alert bit 0x2000 it sets; the x87 status of the range compare
+local  AIUpdateAlert  000A5D41  eax  state_flags   # the alert bit 0x2000 it sets; the x87 status of the range compare
+local  AIUpdateAlert  000A5DCE  eax  compare_status   # the alert bit 0x2000 it sets; the x87 status of the range compare
+local  EntityAIReactToEventSource  000A5E86  ebp  has_target   # it has a live target already; the state, then its category
+local  EntityAIReactToEventSource  000A5EF4  eax  source_object   # it has a live target already; the state, then its category
+local  EntityAIReactToEventSource  000A5F9A  eax  state   # it has a live target already; the state, then its category
+local  AIFireStepsInit  000A6001  esi  row   # each of AIFireStepRows, 0x2C apart
+local  AIDataInitFireSteps  000A6DF1  esi  row
+local  AIPullGunTrigger  000A67F0  eax  result   # the AI, its owner, the object, the compare and the flags; returned
+local  AIPullMissileTrigger  000A6860  eax  result
+local  AIChooseWeapon  000A68E9  ebp  enough_missiles   # -1 none, 0 the gun, 1 the missiles
+local  AIChooseWeapon  000A6ACE  eax  choice   # -1 none, 0 the gun, 1 the missiles
+local  AIChooseWeapon  000A6A29  eax  skill_tier_minus_one   # -1 none, 0 the gun, 1 the missiles
+local  AIChooseWeapon  000A6A0F  edi  has_launcher   # -1 none, 0 the gun, 1 the missiles
+local  AIOnEvent  000A6B2C  eax  kind_minus_two   # EventData.kind - 2, the switch
+local  AIConditionHasAssignedTarget  000A6EDD  eax  alive
+local  AIConditionHasTarget  000A7330  eax  alive
+local  TeamCountWithinRadius  000A751B  ebp  handles
+local  TeamCountWithinRadius  000A7565  ebx  target_position
+local  TeamCountWithinRadius  000A7569  ecx  entity_position
+local  AIConditionNoTeammateNearby  000A75D9  eax  result
+local  AIConditionOutnumbered  000A7638  eax  target_object
+local  AIConditionPathLeadsToTarget  000A76BC  ebp  lock_target_ptr
+local  AIConditionPathLeadsToTarget  000A76F6  ecx  lock_position
+local  AIConditionPathLeadsToTarget  000A779B  ebx  node_position
+local  AIConditionPathLeadsToTarget  000A779F  ecx  target_position
+local  AIConditionAssignedTargetInBattleRange  000A78DD  eax  compare_status   # x87 status of the distance against the range
+local  AIConditionNearDestination  000A7900  ecx  entity_ai   # EntityAI.destination against the entity's position
+local  AIConditionNearDestination  000A790B  eax  entity_2   # EntityAI.destination against the entity's position
+local  AIConditionNearDestination  000A7922  ebx  destination   # EntityAI.destination against the entity's position
+local  AIConditionNearDestination  000A7926  ecx  entity_position   # EntityAI.destination against the entity's position
+local  AIConditionTargetInAttentionRadius  000A79C4  ecx  position_x
+local  AIConditionTargetInAttentionRadius  000A79E6  edx  position_y
+local  AIConditionTargetInAttentionRadius  000A7A2E  ebx  entity_position
+local  AIConditionTargetInAttentionRadius  000A7A32  ecx  target_position
+local  AIStartFollowPath  000A7C08  eax  result
+local  MovementPatternFigureAdvancePoint  000A84AC  ecx  figure_kind
+local  MovementPatternFigureAdvancePoint  000A84B1  ecx  figure_kind_minus_one
+local  MovementPatternFigureNodesDestroy  000A8500  eax  result
+local  EntityAISetSlot  000A8574  eax  old_figure_kind   # the old slot's count taken down, the new one's up
+local  EntityAISetSlot  000A8579  eax  old_kind_minus_one   # the old slot's count taken down, the new one's up
+local  EntityAISetSlot  000A85E3  eax  users   # the old slot's count taken down, the new one's up
+local  EntityAISetSlot  000A85BB  eax  users   # the old slot's count taken down, the new one's up
+local  EntityAISetSlot  000A8593  eax  users   # the old slot's count taken down, the new one's up
+local  EntityAISetSlot  000A85FF  ecx  figure_kind   # the old slot's count taken down, the new one's up
+local  EntityAISetSlot  000A8604  ecx  kind_minus_one   # the old slot's count taken down, the new one's up
+local  EntityAISetSlotTail  000A8593  eax  users   # as EntityAISetSlot, whose tail this is
+local  EntityAISetSlotTail  000A85F5  edx  kind   # as EntityAISetSlot, whose tail this is
+local  EntityAISetSlotTail  000A85F9  eax  slot   # as EntityAISetSlot, whose tail this is
+local  EntityAISetSlotTail  000A85FF  ecx  figure_kind   # as EntityAISetSlot, whose tail this is
+local  EntityAISetSlotTail  000A8604  ecx  kind_minus_one   # as EntityAISetSlot, whose tail this is
+local  EntityAISetSlotTail  000A865C  ecx  entity_ai   # as EntityAISetSlot, whose tail this is
+local  EntityAISetSlotTail  000A863B  ecx  entity_ai   # as EntityAISetSlot, whose tail this is
+local  EntityAISetSlotTail  000A861A  ecx  entity_ai   # as EntityAISetSlot, whose tail this is
+local  AIFollowAtRandomOffset  000A8FEB  edi  offset_distance   # a point 0x258 to 0x384 from the target along the entity's direction
+local  AIFollowAtRandomOffset  000A9030  ebx  target_position   # a point 0x258 to 0x384 from the target along the entity's direction
+local  AIFollowAtRandomOffset  000A9034  ecx  entity_position   # a point 0x258 to 0x384 from the target along the entity's direction
+local  AIFollowAtRandomOffset  000A9038  eax  direction   # a point 0x258 to 0x384 from the target along the entity's direction
+local  AIFollowAtRandomOffset  000A90A1  ebx  target_position_2   # a point 0x258 to 0x384 from the target along the entity's direction
+local  AIFollowAtRandomOffset  000A90A5  ecx  offset   # a point 0x258 to 0x384 from the target along the entity's direction
+local  AIFollowAtRandomOffset  000A90A9  eax  destination_point   # a point 0x258 to 0x384 from the target along the entity's direction
+local  AIFollowAtRandomOffset  000A90CB  ecx  destination_x   # a point 0x258 to 0x384 from the target along the entity's direction
+local  AIFollowTargetAtRandomOffset  000A918B  eax  result
+local  AIFollowAssignedTargetAtOffset  000A920D  eax  result
+local  AIFollowAssignedTargetAtRandomOffset  000A926B  eax  result
+local  MovementPatternFigureGetWorldPoint  000A92C0  eax  slot_number   # the figure's node and the slot's angles
+local  MovementPatternFigureGetWorldPoint  000A92E1  ecx  figure_kind   # the figure's node and the slot's angles
+local  MovementPatternFigureGetWorldPoint  000A92EA  ecx  figure_kind_minus_one   # the figure's node and the slot's angles
+local  MovementPatternFigureGetWorldPoint  000A9306  esi  node_handle   # the figure's node and the slot's angles
+local  MovementPatternFigureGetWorldPoint  000A938B  ecx  angle_index   # the figure's node and the slot's angles
+local  MovementPatternFigureGetWorldPoint  000A93C4  ebx  node_object   # the figure's node and the slot's angles
+local  MovementPatternFigureAssignLeastUsedSlot  000A9451  eax  least_users   # the slot with fewest users of 6
+local  MovementPatternFigureAssignLeastUsedSlot  000A947A  ecx  users   # the slot with fewest users of 6
+local  MovementPatternFigureAssignLeastUsedSlot  000A948C  ecx  users   # the slot with fewest users of 6
+local  MovementPatternFigureAssignLeastUsedSlot  000A949D  ecx  users   # the slot with fewest users of 6
+local  MovementPatternFigureAssignLeastUsedSlot  000A94AE  ecx  users   # the slot with fewest users of 6
+local  MovementPatternFigureAssignLeastUsedSlot  000A94BF  ecx  users   # the slot with fewest users of 6
+local  MovementPatternFigure1AssignLeastUsedSlot  000A9531  ecx  least_users
+local  MovementPatternFigure1AssignLeastUsedSlot  000A959A  eax  users
+local  MovementPatternFigure1AssignLeastUsedSlot  000A955A  eax  users
+local  MovementPatternFigure1AssignLeastUsedSlot  000A956A  eax  users
+local  MovementPatternFigure1AssignLeastUsedSlot  000A957A  eax  users
+local  MovementPatternFigure1AssignLeastUsedSlot  000A958A  eax  users
+local  MovementPatternFigure2AssignLeastUsedSlot  000A9611  ecx  least_users
+local  MovementPatternFigure2AssignLeastUsedSlot  000A963A  eax  users
+local  MovementPatternFigure2AssignLeastUsedSlot  000A964A  eax  users
+local  MovementPatternFigure2AssignLeastUsedSlot  000A965A  eax  users
+local  MovementPatternFigure2AssignLeastUsedSlot  000A966A  eax  users
+local  MovementPatternFigure2AssignLeastUsedSlot  000A967A  eax  users
+local  AIMoveTowardTarget  000AAB35  ebx  target_position
+local  AIMoveTowardTarget  000AAB3D  eax  direction
+local  AIMoveTowardTarget  000AABA2  ebx  direction_2
+local  AIMoveTowardTarget  000AABAA  eax  point
+local  AIMoveTowardTarget  000AAC04  ecx  point_y
+local  AIMoveTowardTarget  000AAC08  edx  point_z
+local  AIApproachTarget  000AAC5F  eax  result
+local  AIApproachTarget  000AAC73  eax  result
+local  AIStartLanding  000AAD29  eax  flags
+local  AIStartLanding  000AAD2B  edi  landing_point
+local  AIStartTakeOff  000AAE02  ebx  take_off_point
+local  AIStartTakeOff  000AAE0D  eax  flags
+local  AIActionMoveTowardsTarget  000AB029  ecx  min_range   # WeaponSpec +4, a pointer to the float the range is compared with
+local  AIActionLookAround  000AB1F0  eax  result
+local  AIActionReturnToOrigin  000AB264  ecx  origin_x
+local  AIActionStop  000AB32D  ecx  position_x
+local  AIActionStop  000AB34E  edx  position_y
+local  AITakeLinkedTarget  000AB570  eax  assigned_object
+local  AITakeLinkedTarget  000AB586  eax  target_handle
+local  AITakeLinkedTarget  000AB59D  eax  assigned_object
+local  AIActionStrafeAttack  000AB6EF  eax  result
+local  AIRuleFindByName  000AB826  esi  rule_number
+local  AIRuleFindByName  000AB840  eax  compare
+local  AIRulesClear  000AB880  eax  ai_rule
+local  AIRulesClear  000AB887  edi  rule_ptr
+local  AIActionFindNearestTarget  000AB9B5  edi  node_type   # family 11's type 22, its live nodes
+local  AIActionFindNearestTarget  000AB9B8  ebp  node_count   # family 11's type 22, its live nodes
+local  AIActionFindNearestTarget  000AB9D1  esi  node_handle   # family 11's type 22, its live nodes
+local  AIActionMovementPatternByMode  000ABE33  eax  mode_minus_one
+local  AIActionMovementPatternByMode  000ABE3A  eax  mode_minus_two
+local  AIActionFollowMovementPattern  000ABED0  eax  entity_2
+local  AIActionFollowMovementPattern  000ABED6  edi  entity_ai
+local  AIActionFollowMovementPattern  000ABEDA  ecx  owner_handle
+local  AIActionFollowMovementPattern  000ABEE7  eax  result
+local  AIActionFollowMovementPattern  000ABF29  eax  mode_minus_one
+local  AIActionFollowMovementPattern  000ABF30  eax  mode_minus_two
+local  AIActionFollowMovementPattern  000ABFB1  eax  result
+local  FormationTemplateGet  000F5BB0  ecx  formation_index   # formation - 1, the group's count - 2
+local  FormationTemplateGet  000F5BC4  eax  count_index   # formation - 1, the group's count - 2
+local  FormationTemplateGet  000F5CAB  eax  count_index   # formation - 1, the group's count - 2
+local  AIGroupMemberAlignWithLeader  000F5DD4  esi  ai_group
+local  AIGroupMemberAlignWithLeader  000F5E96  ecx  heading
+local  AIGroupMemberKeepSpacing  000F5ED9  esi  member   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5EDD  eax  owner_handle   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5EEC  eax  member_object   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5F22  ecx  member_position   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5F26  eax  offset   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5F9D  ecx  offset_2   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5FF0  ebx  offset_in   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5FF4  eax  offset_out   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5FB4  ebx  offset_in   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5FB8  eax  offset_out   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5F6F  ebx  offset_in   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F5F73  eax  offset_out   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F602A  eax  push   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F603B  ebx  push_in   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberKeepSpacing  000F603F  ecx  direction   # the offset from the member's position to the point, scaled and added to EntityAI.push
+local  AIGroupMemberSteerToCentre  000F6102  ebx  centre_point   # the unit direction to the centre added to EntityAI.push
+local  AIGroupMemberSteerToCentre  000F6106  ecx  member_position   # the unit direction to the centre added to EntityAI.push
+local  AIGroupMemberSteerToCentre  000F610A  eax  direction   # the unit direction to the centre added to EntityAI.push
+local  AIGroupMemberSteerToCentre  000F613C  eax  push   # the unit direction to the centre added to EntityAI.push
+local  AIGroupMemberSteerToCentre  000F614D  ebx  push_in   # the unit direction to the centre added to EntityAI.push
+local  AIGroupMemberSteerToCentre  000F6151  ecx  direction_2   # the unit direction to the centre added to EntityAI.push
+local  AIGroupPlaceInFormation  000F6267  ebx  heading   # the slot's template point is 0xC apart
+local  AIGroupPlaceInFormation  000F626B  eax  heading_out   # the slot's template point is 0xC apart
+local  AIGroupPlaceInFormation  000F6297  eax  slot_offset   # the slot's template point is 0xC apart
+local  AIGroupPlaceInFormation  000F62CF  ebx  offset   # the slot's template point is 0xC apart
+local  AIGroupPlaceInFormation  000F62D3  eax  offset_out   # the slot's template point is 0xC apart
+local  AIGroupPlaceWedge  000F6320  eax  result
+local  AIGroupPlaceColumn  000F6350  eax  result
+local  AIGroupPlaceBlock  000F6380  eax  result
+local  AIGroupPlaceInvertedWedge  000F63B0  eax  result
+local  AIGroupSpreadMembers  000F6476  ebx  sum   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F6479  ecx  position   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F647C  eax  sum_out   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F649F  eax  member_count   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F64F1  eax  nearest_index   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F6586  eax  position_x   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F6589  ecx  position_y   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F658C  edx  position_z   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F6550  ebx  nearest_position   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F6553  ecx  member_position   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F659F  ecx  distance   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F65E5  ebx  push_in   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F663C  eax  leader_handle   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F6647  eax  leader_object   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F6675  ebx  push_2   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F6678  eax  push_out   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F66AF  ebx  leader_position   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F66B2  ecx  push_3   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F66B5  eax  destination   # sum of positions, then each member's push
+local  AIGroupSpreadMembers  000F66E1  eax  member_count   # sum of positions, then each member's push
+local  AITargetTriggerContainsEntity  00102F59  ebx  contains
+local  AITargetTriggerContainsEntity  00102F67  esi  target
+local  AITargetTriggerContainsEntity  00102FAA  eax  handle_ptr
+local  AITargetTriggerContainsEntity  00102FAF  edi  member_count
+local  AITargetTriggerContainsEntity  00102FCB  ecx  member_handle
+local  AITargetTriggerResolveTargetHandles  0010302E  ecx  family   # bits 18..22 of the carried handle
+local  AITargetTriggerResolveTargetHandles  001030A1  ecx  family   # bits 18..22 of the carried handle
+local  AITargetTriggerResolveTargetHandles  001030B4  eax  carried   # bits 18..22 of the carried handle
+local  AITargetTriggerEvaluate  0010313C  eax  family
+local  AITargetTriggerEvaluate  0010322E  ebp  handle_ptr
+local  AITargetTriggerEvaluate  0010323B  eax  member_handle
+local  AITargetTriggerEvaluate  0010324A  edi  member
+local  AITargetTriggerEvaluate  001032B3  edi  member_target
+local  AITargetTriggerEvaluate  0010318B  edi  target
+local  MovementPatternFiguresCreate  000A7E9C  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A7ED2  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A7F23  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A7F46  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A7F9D  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A810B  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A812E  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A8185  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A81A8  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A82F2  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A832F  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A8352  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A83A9  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A83CC  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  MovementPatternFiguresCreate  000A8423  edx  last_point   # what GameObjectCreate and PathNodeAddPoint hand back, handed on as the next point's eax
+local  AIStateFindByName  00030240  eax  compare
+local  AIStateFindByName  00030226  esi  index
+local  AITargetTriggerResolveTargetHandles  00103041  eax  carried
+local  AITargetTriggerEvaluate  00103294  eax  index   # the loop over the node's members
+local  ObjectPointAtOffset  000AC6DC  ecx  position_y   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC6DF  edx  position_z   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC6E6  eax  in_level   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC91E  ecx  base_point   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC945  ebx  base_point_2   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC73C  ebx  bounds_max   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC740  ecx  bounds_min   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC744  eax  size   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC77A  ebx  size_2   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC77E  eax  half_size   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC7B8  ebx  bounds_min_2   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC7BC  ecx  half_size_2   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC7C0  eax  bounds_centre   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC81E  ebx  position_2   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC822  ecx  bounds_centre_2   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC826  eax  from_centre   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC8F2  ebx  bounds_centre_3   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC8F6  ecx  from_centre_2   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  ObjectPointAtOffset  000AC8FA  eax  clamped   # the level bounds' half size less the margin, the position's offset from the centre clamped to it
+local  MoveToPointSteeringClearForces  000D34A8  eax  force_ptr   # 4 SteeringForce records of 0x1C
+local  MoveToPointSteeringClearForces  000D34C1  edx  forces_left   # 4 SteeringForce records of 0x1C
+local  MoveToPointSteeringSetControls  000D401E  ecx  forward_y   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D4025  eax  forward_z   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D402C  ecx  right_x   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D4032  eax  right_y   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D4039  ecx  right_z   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D4040  eax  up_x   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D4047  ecx  up_y   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D404E  eax  up_z   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D4069  ebx  forward   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D4097  ebx  right   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D40C5  ebx  up   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D40EF  ebx  forward_2   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D40F3  ecx  force_3   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D4125  ebx  right_2   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D4129  ecx  force_4   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D415B  ebx  up_2   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D415F  ecx  force_5   # the orientation's columns: velocity and force dotted with forward, right and up give the forward, sideways and jetpack controls
+local  MoveToPointSteeringSetControls  000D419D  esi  speed_limit   # the entity spec's forward speed, or its backward one when the force points back
+local  MoveToPointSteeringCheckArrived  000D42E3  eax  to_destination
+local  MoveToPointSteeringCheckArrived  000D437A  edx  passed
+local  MoveToPointSteeringCheckArrived  000D43A0  eax  from_destination
+local  MoveToPointSteeringCheckArrived  000D43D0  ebx  from_destination_2
+local  MoveToPointSteeringUpdate  000D468E  ebx  steering_handle
+local  MoveToPointSteeringUpdate  000D4695  eax  result
+local  MoveToPointSteeringUpdate  000D47AD  eax  blocked
+local  MoveToPointSteeringUpdate  000D47A7  ebp  now
+local  MoveToPointSteeringUpdate  000D4839  eax  to_destination
+local  MoveToPointSteeringUpdate  000D487D  ebx  forward
+local  MoveToPointSteeringUpdate  000D4881  ecx  to_destination_2
+local  MoveToPointSteeringUpdate  000D4928  ecx  destination_y
+local  MoveToPointSteeringUpdate  000D492E  edx  destination_z
+local  StrafeAttackSteeringAdvanceStep  000D4C4A  eax  strafe_attack_steering   # +0x18 is the pattern (1 to 8), +0x14 the step within it
+local  StrafeAttackSteeringAdvanceStep  000D4C65  ecx  pattern_index   # +0x18 is the pattern (1 to 8), +0x14 the step within it
+local  StrafeAttackSteeringAdvanceStep  000D4C76  ecx  step   # +0x18 is the pattern (1 to 8), +0x14 the step within it
+local  StrafeAttackSteeringAdvanceStep  000D4C89  ecx  step   # +0x18 is the pattern (1 to 8), +0x14 the step within it
+local  StrafeAttackSteeringAdvanceStep  000D4C9C  ecx  step   # +0x18 is the pattern (1 to 8), +0x14 the step within it
+local  StrafeAttackSteeringAdvanceStep  000D4CB7  ecx  step   # +0x18 is the pattern (1 to 8), +0x14 the step within it
+local  StrafeAttackSteeringAdvanceStep  000D4CCA  ecx  step   # +0x18 is the pattern (1 to 8), +0x14 the step within it
+local  StrafeAttackSteeringAdvanceStep  000D4CD9  ecx  step   # +0x18 is the pattern (1 to 8), +0x14 the step within it
+local  StrafeAttackSteeringAdvanceStep  000D4D03  ecx  step   # +0x18 is the pattern (1 to 8), +0x14 the step within it
+local  StrafeAttackSteeringAdvanceStep  000D4D12  ecx  step   # +0x18 is the pattern (1 to 8), +0x14 the step within it
+local  SteeringFamilyRegister  000AC0AC  eax  result
+local  SteeringDestroy  000AC0E1  eax  result
+local  SteeringFinish  000AC62E  esi  receiver   # the steering's redirect, or else its entity
+local  MoveToPointSteeringInit  000D49EA  ecx  velocity_z
+local  MoveToPointSteering_StateMachine  000D4B10  eax  average
+local  StrafeAttackSteeringRandomizePattern  000D4BF5  eax  kind
+local  StrafeAttackSteeringRandomizePattern  000D4BFD  eax  random_number
+local  StrafeAttackSteeringUpdateStrafeLeft  000D4ED2  eax  result
+local  StrafeAttackSteeringUpdateTurnPositive  000D4F52  eax  result
+local  StrafeAttackSteeringUpdateHold  000D4FD4  eax  result
+local  StrafeAttackSteeringInit  000D508D  eax  kind_left
+local  StrafeAttackSteeringInit  000D5094  eax  random_number
+local  LookAroundSteeringAdvanceStep  000D54B5  ecx  pattern_index   # +0xC is the pattern (1 to 6), +8 the step within it
+local  LookAroundSteeringAdvanceStep  000D54C6  ecx  step   # +0xC is the pattern (1 to 6), +8 the step within it
+local  LookAroundSteeringAdvanceStep  000D54D9  ecx  step   # +0xC is the pattern (1 to 6), +8 the step within it
+local  LookAroundSteeringAdvanceStep  000D54EC  ecx  step   # +0xC is the pattern (1 to 6), +8 the step within it
+local  LookAroundSteeringAdvanceStep  000D5516  ecx  step   # +0xC is the pattern (1 to 6), +8 the step within it
+local  LookAroundSteeringAdvanceStep  000D553F  ecx  step   # +0xC is the pattern (1 to 6), +8 the step within it
+local  LookAroundSteeringCheckSides  000D57EC  ebp  blocked_sides   # two raycasts along the orientation's right axis and its negation
+local  LookAroundSteeringCheckSides  000D5802  edx  right_z   # two raycasts along the orientation's right axis and its negation
+local  LookAroundSteeringCheckSides  000D5808  ecx  right_y   # two raycasts along the orientation's right axis and its negation
+local  LookAroundSteeringCheckSides  000D580F  eax  position_x   # two raycasts along the orientation's right axis and its negation
+local  LookAroundSteeringCheckSides  000D5816  edx  position_z   # two raycasts along the orientation's right axis and its negation
+local  LookAroundSteeringCheckSides  000D582A  ecx  position_y   # two raycasts along the orientation's right axis and its negation
+local  LookAroundSteeringCheckSides  000D5878  eax  hit   # two raycasts along the orientation's right axis and its negation
+local  LookAroundSteeringCheckSides  000D58EF  ebx  direction_in   # two raycasts along the orientation's right axis and its negation
+local  LookAroundSteeringCheckSides  000D58F3  eax  direction_out   # two raycasts along the orientation's right axis and its negation
+local  LookAroundSteeringCheckSides  000D5929  eax  hit   # two raycasts along the orientation's right axis and its negation
+local  LookAroundSteering_StateMachine  000D5AA4  eax  message_id
+local  LookAroundSteering_StateMachine  000D5A42  eax  message_id
+local  LookAroundSteering_StateMachine  000D59E4  eax  message_id
+local  LookAroundSteering_StateMachine  000D5B89  edx  random_wait
+local  LookAroundSteering_StateMachine  000D5A5E  edx  random_wait
+local  LookAroundSteering_StateMachine  000D5A00  edx  random_wait
+local  LookAroundSteering_StateMachine  000D5B43  eax  blocked_sides
+local  HoldInputSteeringUpdate  000D5C10  ecx  last_handle
+local  HoldInputSteeringUpdate  000D5C1B  edi  hold_input
+local  HoldInputSteeringUpdate  000D5C1F  eax  result
+local  HoldInputSteeringUpdate  000D5C25  esi  entity_2
+local  HoldInputSteeringUpdate  000D5C40  eax  buttons
+local  HoldInputSteeringUpdate  000D5C64  eax  basis_right
+local  HoldInputSteeringUpdate  000D5C69  ecx  basis_up
+local  HoldInputSteeringUpdate  000D5C74  edx  basis_forward
+local  TurnToTargetSteeringUpdate  000D5EEE  ebp  steering_handle
+local  TurnToTargetSteeringUpdate  000D5EF6  eax  result
+local  TurnToTargetSteeringUpdate  000D5FDB  ecx  direction_y
+local  TurnToTargetSteeringUpdate  000D5FDE  edx  direction_z
+local  TurnToTargetSteeringUpdate  000D5F86  eax  target_object
+local  TurnToTargetSteeringUpdate  000D6023  ebx  aim_in
+local  TurnToTargetSteeringUpdate  000D6027  eax  aim_out
+local  TurnToTargetSteeringUpdate  000D60AA  eax  off_aim
+local  TurnToTargetSteeringUpdate  000D60B7  ecx  aligned
+local  TurnToTargetSteeringUpdate  000D6183  eax  finished
+local  FollowAtOffsetSteeringUpdate  000D638E  ebx  steering_handle
+local  FollowAtOffsetSteeringUpdate  000D63BA  eax  other_object
+local  FollowAtOffsetSteeringUpdate  000D63FD  eax  result
+local  FollowAtOffsetSteeringUpdate  000D6427  ebx  goal_point
+local  FollowAtOffsetSteeringUpdate  000D642F  eax  to_goal
+local  FollowAtOffsetSteeringUpdate  000D647F  ebx  to_goal_2
+local  FollowAtOffsetSteeringUpdate  000D6483  eax  pass_direction
+local  FollowAtOffsetSteeringUpdate  000D64AE  eax  result
+local  FollowAtOffsetSteeringInit  000D65CC  ebx  goal_point   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D65D4  eax  to_goal   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D661E  ebx  to_goal_2   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D6622  eax  velocity_ptr   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D665E  eax  goal_x   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D6666  edx  goal_z   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D666E  eax  velocity_x   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D6676  ecx  goal_y   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D667E  edx  velocity_z   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D668D  ecx  velocity_y   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D6686  eax  forward_limit   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D669C  eax  average_seconds   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D6695  edx  average_decay   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D66AA  edx  avoidance_weight   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteeringInit  000D66B8  ecx  seek_weight   # the MoveToPointSteeringStart built in the frame at +0x18
+local  FollowAtOffsetSteering_StateMachine  000D67BA  eax  reached
+local  MaintainDistSteeringUpdate  000D6CEE  ebp  steering_handle
+local  MaintainDistSteeringUpdate  000D6CF6  eax  result
+local  MaintainDistSteeringUpdate  000D6D36  eax  to_point
+local  MaintainDistSteeringUpdate  000D6DC9  ebx  forward
+local  MaintainDistSteeringUpdate  000D6DFB  ebx  forward_2
+local  MaintainDistSteeringUpdate  000D6DFF  ecx  to_point_2
+local  FollowPathSteeringInit  000F3895  ecx  last_handle   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F38A6  eax  linked   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F395F  edx  point_ptr   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F399E  ebx  next_position   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F39A2  ecx  position   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F39A6  eax  segment_vector   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F39C4  ebx  segment_vector_2   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F39E8  eax  segments_left   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F3A22  ecx  last_position   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F3A26  eax  closing_vector   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F3A4C  ebx  closing_vector_2   # walks PathPoints of 0x20, each length written after its position
+local  FollowPathSteeringInit  000F3AF1  ecx  end_segment   # walks PathPoints of 0x20, each length written after its position
+local  LandingSteeringCheckTargetReached  000F5613  eax  to_target
+local  LandingSteeringUpdate  000F5714  edi  steering_handle
+local  LandingSteeringUpdate  000F5716  eax  result
+local  LandingSteeringUpdate  000F576A  eax  to_target
+local  LandingSteeringUpdate  000F57CD  ebx  direction
+local  LandingSteeringUpdate  000F57D1  eax  wanted_velocity
+local  LandingSteeringUpdate  000F58BD  ebx  forward
+local  LandingSteeringUpdate  000F58EB  ebx  right
+local  LandingSteeringUpdate  000F5919  ebx  up
+local  AttachToObjectSteeringUpdate  000FE0B3  ebp  steering_handle
+local  AttachToObjectSteeringUpdate  000FE0DB  esi  other_object
+local  AttachToObjectSteeringUpdate  000FE12A  ebx  other_position
+local  AttachToObjectSteeringUpdate  000FE12E  ecx  world_offset
+local  AttachToObjectSteeringUpdate  000FE132  eax  goal_point
+local  AttachToObjectSteeringUpdate  000FE167  ebx  goal_point_2
+local  AttachToObjectSteeringUpdate  000FE16F  eax  to_goal
+local  AttachToObjectSteeringUpdate  000FE1A4  ebx  to_goal_2
+local  AttachToObjectSteeringInit  000FE21F  ebx  other_object
+local  AttachToObjectSteeringInit  000FE2B4  ecx  world_offset
+local  AttachToObjectSteeringInit  000FE2B8  eax  goal_point
+local  AttachToObjectSteeringInit  000FE30B  ebx  goal_point_2
+local  AttachToObjectSteeringInit  000FE313  eax  to_goal
+local  AttachToObjectSteeringInit  000FE35D  ebx  to_goal_2
+local  AttachToObjectSteeringInit  000FE361  eax  velocity_ptr
+local  AttachToObjectSteering_StateMachine  000FE449  edx  reached
+local  FollowWithinRangeSteeringUpdate  000FE592  eax  to_other
+local  FollowWithinRangeSteeringUpdate  000FE5DE  ebx  direction
+local  FollowWithinRangeSteeringUpdate  000FE5E6  eax  goal_point
+local  FollowWithinRangeSteeringUpdate  000FE66C  edx  goal_y
+local  FollowWithinRangeSteeringUpdate  000FE670  ecx  goal_x
+local  FollowWithinRangeSteeringUpdate  000FE67A  eax  goal_z
+local  StayAtOffsetSteeringUpdate  000FE8F4  eax  goal_point
+local  StayAtOffsetSteeringUpdate  000FE929  ebx  goal_point_2
+local  StayAtOffsetSteeringUpdate  000FE931  eax  goal_moved
+local  StayAtOffsetSteeringUpdate  000FE96B  ebx  goal_moved_2
+local  StayAtOffsetSteeringUpdate  000FE96F  ecx  goal_moved_3
+local  StayAtOffsetSteeringUpdate  000FE9BD  ecx  goal_x
+local  StayAtOffsetSteeringUpdate  000FE9C1  edx  goal_y
+local  StayAtOffsetSteeringUpdate  000FE9C8  eax  goal_z
+local  SteeringFaceTarget  000FEB81  eax  result
+local  SteeringFaceTarget  000FEBB8  ebx  target_position
+local  SteeringFaceTarget  000FEBC0  eax  to_target
+local  TurnToHeadingSteeringUpdate  000FEE0F  ebp  steering_handle
+local  TurnToHeadingSteeringUpdate  000FEE16  eax  result
+local  TurnToPointSteeringApplyStrafe  000FEFA6  ecx  turn_side
+local  TurnToPointSteeringApplyStrafe  000FEFAB  ecx  side_minus_one
+local  TurnToPointSteeringRollStrafe  000FEFE0  eax  turn_side
+local  TurnToPointSteeringRollStrafe  000FEFE5  eax  side_minus_one
+local  TurnToPointSteeringRollStrafe  000FF05B  edx  random_wait
+local  TurnToPointSteeringUpdateTurn  000FF1BE  eax  result
+local  TurnToPointSteeringUpdateTurn  000FF222  ebx  goal_point
+local  TurnToPointSteeringUpdateTurn  000FF226  ecx  position
+local  TurnToPointSteeringUpdateTurn  000FF22A  eax  to_goal
+local  TurnToPointSteeringUpdatePullAway  000FF35E  eax  result
+local  TurnToPointSteeringUpdatePullAway  000FF3CA  eax  to_goal
+local  TurnToPointSteeringUpdatePullAway  000FF465  eax  result
+local  TurnToPointSteeringUpdatePullAway  000FF46C  ecx  flags
+local  TurnToPointSteeringUpdatePullAway  000FF490  edi  now
+local  TurnToPointSteeringUpdateHold  000FF4DE  eax  result
+local  TurnToPointSteeringUpdateHold  000FF542  ebx  goal_point
+local  TurnToPointSteeringUpdateHold  000FF546  ecx  position
+local  TurnToPointSteeringUpdateHold  000FF54A  eax  to_goal
+local  TurnToPointSteeringActivate  000FF6F8  ebx  forward
+local  LevelBoundsSteeringApplyStrafe  000FF8C6  ecx  mode_value
+local  LevelBoundsSteeringApplyStrafe  000FF8CB  ecx  mode_minus_one
+local  LevelBoundsSteeringRollStrafe  000FF900  eax  mode_value
+local  LevelBoundsSteeringRollStrafe  000FF905  eax  mode_minus_one
+local  LevelBoundsSteeringUpdateTurn  000FFB16  eax  result
+local  LevelBoundsSteeringUpdateTurn  000FFB5C  eax  to_goal
+local  LevelBoundsSteeringUpdateTurn  000FFC17  ecx  flags
+local  LevelBoundsSteeringUpdateTurnInPlace  000FFC46  eax  result
+local  LevelBoundsSteeringUpdateTurnInPlace  000FFC8D  eax  to_goal
+local  LevelBoundsSteeringUpdateTurnInPlace  000FFD12  ecx  flags
+local  LevelBoundsSteeringUpdateDrive  000FFD44  edi  steering_handle
+local  LevelBoundsSteeringUpdateDrive  000FFD46  eax  result
+local  LevelBoundsSteeringUpdateDrive  000FFDAA  eax  to_goal
+local  LevelBoundsSteeringUpdateDrive  000FFE1D  ebx  forward
+local  LevelBoundsSteeringUpdateDrive  000FFE4F  ebx  forward_2
+local  LevelBoundsSteeringUpdateDrive  000FFE53  ecx  to_goal_2
+local  LevelBoundsSteeringUpdateDrive  000FFE8C  eax  on_forward
+local  LevelBoundsSteeringUpdateDrive  000FFEF0  ebx  now
+local  LevelBoundsSteeringActivate  000FFFC2  ebx  forward
+local  LevelBoundsSteering_StateMachineTail  0010004A  eax  message_ptr
+local  LevelBoundsSteering_StateMachineTail  0010004F  ebx  entry
+local  LevelBoundsSteering_StateMachineTail  001000C3  eax  message_id
+local  LevelBoundsSteering_StateMachineTail  0010005C  eax  message_id
+local  LevelBoundsSteering_StateMachineTail  001000CC  eax  data_word
+local  LevelBoundsSteering_StateMachineTail  001000D0  ecx  data_word_2
+local  LevelBoundsSteeringSet  001002B6  eax  to_goal
+local  LevelBoundsSteeringSet  001002E4  ebx  to_goal_2
+local  LevelBoundsSteeringSet  001002E8  ecx  to_goal_3
+local  WeightedAverageInit  00104DDF  edx  length_high
+local  WeightedAverageInit  00104DFD  eax  average_mode
+local  WeightedAveragePush  00104EAE  ecx  average_mode
+local  WeightedAverageComputeFloat  00104F0F  edx  sample_count
+local  WeightedAverageComputeFloat  00104F25  eax  sample_index
+local  WeightedAverageComputeFloat  00104F32  esi  last_index
+local  WeightedAverageComputeFloat  00104F39  ebx  taken
+local  WeightedAverageComputeFloat  00104F45  edi  unrolled
+local  WeightedAverageComputeFloat  00104F54  eax  sample_index
+local  WeightedAverageComputeFloat  00104F7B  eax  sample_index
+local  WeightedAverageComputeVector  0010508A  edx  sample_index
+local  WeightedAverageComputeVector  001050A0  ebp  samples_left
+local  WeightedAverageComputeVector  001050B7  ebx  sample_ptr
+local  WeightedAverageComputeVector  001050BB  ecx  sum_in
+local  WeightedAverageComputeVector  001050BF  eax  sum_out
+local  WeightedAverageComputeVector  00105127  ebx  sum_ptr
+local  WeightedAverageComputeVector  00105073  ecx  newest_ptr
+local  WeightedAverageComputeVector  00105052  edi  sample_count
+local  WeightedAverageComputeVector  00105061  edi  sample_count
+local  WeightedAverageGet  00105167  eax  average_mode
+
+# what these hand back
+ret     EntityAIPoolGet  ecx  =entity_ai_pool
+ret     TargetListBuild  eax  =game_object_family
+ret     TargetListBuild  edx  =type_count
+local  AIAnswerStateRequest  0001EAD0  ecx  entity_ai
+local  AIAnswerStateRequest  0001EAD8  edx  owner_entity
+param   ObjectPairMeasure  ecx  distance_initial   # the frame word the distance is measured into starts as this
+param   AIGroupSortNearestFirst  edi  passthrough   # saved and handed back untouched
+param   WeightedAverageFree  edx  passthrough   # kept across the two frees and handed back

@@ -8858,7 +8858,7 @@ uint32_t MoveToPointSteeringSeekForce(uint32_t steering_handle)
 		}
 		else
 		{
-			if (MEM32(move_to_point_steering_2 + 0xA8u) != 0u)
+			if (MoveToPointSteering_braking(move_to_point_steering_2) != 0u)
 			{
 				VectorScale(move_to_point_steering_2 + 0x10u, entity_2 + 0x14u, 0xBF800000u);
 				g_esp = g_esp + 0x24u;
@@ -8881,7 +8881,7 @@ uint32_t MoveToPointSteeringSeekForce(uint32_t steering_handle)
 					local->at_0[0] = 0u;
 					local->at_0[1] = 0u;
 					local->at_0[2] = 0u;
-					MEM32(move_to_point_steering_2 + 0xA8u) = 1u;
+					MoveToPointSteering_braking(move_to_point_steering_2) = 1u;
 				}
 			}
 		}
@@ -11547,14 +11547,14 @@ void FollowPathSteeringMoveToPoint(uint32_t segment, uint32_t follow_handle, uin
 	FollowPathSteeringMoveToPoint_Locals *local = NULL;
 	uint32_t carry = 0;
 	uint32_t direction = 0, direction_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, linked_object = 0, new_steering_handle = 0, path = 0, point_count = 0, points = 0, steps = 0;
-	uint32_t b = 0, a_2 = 0, stack = 0, entity_2 = 0, follow_handle_2 = 0;
+	uint32_t b = 0, a_2 = 0, stack = 0, entity_3 = 0, follow_handle_2 = 0;
 	double ignored64 = 0;
 
 	g_esp = g_esp - 0x44u;
 	frame = g_esp;
 	local = (FollowPathSteeringMoveToPoint_Locals *)XBOX_PTR(frame);
 	follow_handle_2 = follow_handle;
-	entity_2 = entity;
+	entity_3 = entity;
 	ebx = segment;
 	follow_path_steering_handle = follow_handle;
 	if (follow_path_steering_handle != GameObjectLastHandle)
@@ -11654,7 +11654,7 @@ void FollowPathSteeringMoveToPoint(uint32_t segment, uint32_t follow_handle, uin
 			}
 			else
 			{
-				b = entity_2 + 8u;
+				b = entity_3 + 8u;
 				a_2 = edi;
 				stack = frame + 0x30u;
 			}
@@ -11715,14 +11715,14 @@ void FollowPathSteeringRetargetPoint(uint32_t next_segment, uint32_t steering_ha
 	FollowPathSteeringRetargetPoint_Locals *local = NULL;
 	uint32_t carry = 0;
 	uint32_t direction = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, linked_object = 0, path = 0, point_count = 0, points = 0, steps = 0;
-	uint32_t b = 0, a_2 = 0, stack = 0, entity_2 = 0, steering_handle_2 = 0;
+	uint32_t b = 0, a_2 = 0, stack = 0, entity_3 = 0, steering_handle_2 = 0;
 	double ignored64 = 0;
 
 	g_esp = g_esp - 0x44u;
 	frame = g_esp;
 	local = (FollowPathSteeringRetargetPoint_Locals *)XBOX_PTR(frame);
 	steering_handle_2 = steering_handle;
-	entity_2 = entity;
+	entity_3 = entity;
 	ebx = next_segment;
 	follow_path_steering_handle = steering_handle;
 	if (follow_path_steering_handle != GameObjectLastHandle)
@@ -11805,7 +11805,7 @@ void FollowPathSteeringRetargetPoint(uint32_t next_segment, uint32_t steering_ha
 			}
 			else
 			{
-				b = entity_2 + 8u;
+				b = entity_3 + 8u;
 				a_2 = edi;
 				stack = frame + 0x30u;
 			}

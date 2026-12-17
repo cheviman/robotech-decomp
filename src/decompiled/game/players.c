@@ -175,7 +175,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 {
 	PlayerSetupUnit_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t carried_object = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_on = 0, object = 0, object_handle = 0, player = 0, player_handle = 0, player_stand_in_entity_node = 0, player_stand_in_entity_node_2 = 0, player_stand_in_entity_node_handle = 0, type = 0;
+	uint32_t carried_object = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_on = 0, object = 0, object_handle = 0, player = 0, player_handle = 0, player_stand_in_entity_node = 0, player_stand_in_entity_node_2 = 0, player_stand_in_entity_node_handle = 0, type = 0, type_count = 0;
 	uint32_t stack_7C = 0, entity_handle = 0, player_handle_4 = 0, two_players_2 = 0, stack = 0;
 	uint32_t jump_target = 0, jump_target_2 = 0, jump_target_3 = 0;
 	double f0 = 0, height = 0, start_speed = 0;
@@ -393,11 +393,11 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	}
 	EntitySetLockOnEnabled(edi, 1u);
 	GameObjectSendMessage(0x3EEu, Players(ebx), esi, 0u, 0u, 0u, &ignored, &ignored_2, &ignored_3);
-	TargetListBuild(&ignored, &edx);
+	TargetListBuild(&ignored, &type_count);
 	eax = stack;
 	if (eax != 0u)
 		PlayerUnitObjects(ebx) = eax;
-	PlayerCameraCreate(edx, Players(ebx), 0u);
+	PlayerCameraCreate(type_count, Players(ebx), 0u);
 	player_handle = Players(ebx);
 	if (player_handle != GameObjectLastHandle)
 		GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored_3);

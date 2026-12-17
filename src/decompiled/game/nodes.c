@@ -5023,7 +5023,7 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 				EntityAI_battle_range(entity_ai_3) = 0x3E8;
 			eax = MEM32(frame + 4u);
 			EntityAI_group_limit(entity_ai_3) = MEM32(eax + 0x14u);
-			MEM32(entity_ai_3 + 0x30u) = MEM32(spawn_group_node_2 + 0x434u);
+			EntityAI_unused_after_group_limit(entity_ai_3) = MEM32(spawn_group_node_2 + 0x434u);
 			EntityAI_behaviour(entity_ai_3) = MEM32(eax + 8u);
 			EntityAI_origin(entity_ai_3)[0] = MEMF(frame + 8u);
 			EntityAI_origin(entity_ai_3)[1] = MEMF(frame + 0xCu);
