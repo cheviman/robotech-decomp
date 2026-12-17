@@ -278,15 +278,15 @@ uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t h
 {
 	uint32_t zero = 0;
 	uint32_t child = 0, current_node = 0, eax = 0, entry = 0, first_entry = 0, intersection = 0, light_handle = 0, node_inside = 0, object = 0, sphere_2 = 0, take_light = 0, take_light_2 = 0, vc_scene_object_type = 0;
-	uint32_t first_entry_2 = 0, stack_1FFFF4 = 0, handle_2 = 0, current_node_2 = 0;
+	uint32_t first_entry_2 = 0, inside_2 = 0, handle_2 = 0, current_node_2 = 0;
 
 	current_node_2 = node;
 	handle_2 = handle;
-	stack_1FFFF4 = inside;
+	inside_2 = inside;
 	sphere_2 = sphere;
 	for (;;)
 	{
-		node_inside = stack_1FFFF4;
+		node_inside = inside_2;
 		current_node = current_node_2;
 		if (node_inside == 0u)
 		{
@@ -295,7 +295,7 @@ uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t h
 				break;
 			if (eax == 2u)
 			{
-				stack_1FFFF4 = 1u;
+				inside_2 = 1u;
 				node_inside = 1u;
 			}
 		}
@@ -310,7 +310,7 @@ uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t h
 				vc_scene_object_type = MEM16(object + 0x9Eu) * 5u * 8u + vcSceneObjectTypes_VA;
 				if ((~(MEM32(object + 0x90u) >> 1) & 1u) != 0u)
 				{
-					if (stack_1FFFF4 != 0u)
+					if (inside_2 != 0u)
 					{
 						take_light = vcSceneObjectType_take_light(vc_scene_object_type);
 						if (take_light != 0u)
@@ -332,7 +332,7 @@ uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t h
 				}
 				entry = MEM32(entry + 0x14u);
 			} while (entry != first_entry_2);
-			node_inside = stack_1FFFF4;
+			node_inside = inside_2;
 			current_node = current_node_2;
 		}
 		eax = MEM32(current_node + 0xCu);
@@ -502,21 +502,21 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 void SceneHitTreeNodeSweepSphere(uint32_t node, uint32_t query, uint32_t sphere, uint32_t inside)
 {
 	uint32_t child = 0, child_inside = 0, current_node = 0, entry = 0, first_entry = 0, intersection = 0, object = 0, object_handle = 0, scene_sweep = 0, sphere_3 = 0, sweep_hit = 0, vc_scene_object_type = 0;
-	uint32_t first_entry_2 = 0, stack_1FFFF4 = 0, sphere_4 = 0, stack = 0;
+	uint32_t first_entry_2 = 0, inside_2 = 0, sphere_4 = 0, stack = 0;
 
 	stack = node;
 	sphere_4 = sphere;
-	stack_1FFFF4 = inside;
+	inside_2 = inside;
 	scene_sweep = query;
 	for (;;)
 	{
-		if (stack_1FFFF4 == 0u)
+		if (inside_2 == 0u)
 		{
 			intersection = SphereIntersectClassify(sphere_4, stack + 0x1Cu);
 			if (intersection == 0u)
 				break;
 			if (intersection == 2u)
-				stack_1FFFF4 = 1u;
+				inside_2 = 1u;
 		}
 		current_node = stack;
 		first_entry = MEM32(current_node);
@@ -533,7 +533,7 @@ void SceneHitTreeNodeSweepSphere(uint32_t node, uint32_t query, uint32_t sphere,
 					vc_scene_object_type = MEM16(object + 0x9Eu) * 5u * 8u + vcSceneObjectTypes_VA;
 					if ((~(MEM32(object + 0x90u) >> 4) & 1u) != 0u && (~SceneSweep_groups_mask(scene_sweep) & MEM32(object + 0x94u)) != 0u)
 					{
-						if (stack_1FFFF4 != 0u)
+						if (inside_2 != 0u)
 						{
 							sweep_hit = vcSceneObjectType_sweep_hit(vc_scene_object_type);
 							if (sweep_hit != 0u)
@@ -562,7 +562,7 @@ void SceneHitTreeNodeSweepSphere(uint32_t node, uint32_t query, uint32_t sphere,
 		if (child == 0u)
 			break;
 		sphere_3 = sphere_4;
-		child_inside = stack_1FFFF4;
+		child_inside = inside_2;
 		if (MEM32(child + 4u) != 0u)
 			SceneHitTreeNodeSweepSphere(child, scene_sweep, sphere_3, child_inside);
 		child = MEM32(current_node + 0x10u);

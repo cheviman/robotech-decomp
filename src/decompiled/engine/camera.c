@@ -96,7 +96,7 @@ void CameraCopy(uint32_t camera, uint32_t source)
 uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
 {
 	uint32_t array_2 = 0, boundary_record = 0, high_2 = 0, low_2 = 0, lower = 0, moved_record = 0, moved_record_2 = 0, pivot = 0, pivot_order = 0, record = 0, scan_slot = 0, sort_order = 0, swap_slot = 0, top_record = 0, upper = 0;
-	uint32_t stack = 0, stack_8 = 0, high_3 = 0, low_3 = 0;
+	uint32_t pivot_2 = 0, low_4 = 0, high_3 = 0, low_3 = 0;
 
 	low_3 = low;
 	high_3 = high;
@@ -108,8 +108,8 @@ uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
 	do
 	{
 		upper = high_2 + 1u;
-		stack = MEM32(array_2 + ((int32_t)(low_2 + high_2) >> 1) * 4u);
-		stack_8 = low_2;
+		pivot_2 = MEM32(array_2 + ((int32_t)(low_2 + high_2) >> 1) * 4u);
+		low_4 = low_2;
 		lower = low_2 - 1u;
 		if ((int32_t)low_2 < (int32_t)upper)
 		{
@@ -118,14 +118,14 @@ uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
 			{
 				record = MEM32(scan_slot);
 				sort_order = MEM32(record + 0x4Cu);
-				pivot_order = MEM32(stack + 0x4Cu);
+				pivot_order = MEM32(pivot_2 + 0x4Cu);
 				if (sort_order < pivot_order)
 				{
 					boundary_record = MEM32(array_2 + lower * 4u + 4u);
 					swap_slot = scan_slot;
 					scan_slot += 4u;
 					lower++;
-					stack_8 = stack_8 + 1u;
+					low_4 = low_4 + 1u;
 					moved_record_2 = MEM32(swap_slot);
 					MEM32(swap_slot) = boundary_record;
 					MEM32(array_2 + lower * 4u) = moved_record_2;
@@ -140,7 +140,7 @@ uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
 				}
 				else
 				{
-					pivot = stack;
+					pivot = pivot_2;
 					if (FLOAT_AT(record + 0x50u) < FLOAT_AT(pivot + 0x50u))
 					{
 						top_record = MEM32(array_2 + upper * 4u - 4u);
@@ -151,7 +151,7 @@ uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
 					}
 					else if (!(FLOAT_AT(record + 0x50u) > FLOAT_AT(pivot + 0x50u)))
 					{
-						stack_8 = stack_8 + 1u;
+						low_4 = low_4 + 1u;
 						scan_slot += 4u;
 					}
 					else
@@ -160,13 +160,13 @@ uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
 						swap_slot = scan_slot;
 						scan_slot += 4u;
 						lower++;
-						stack_8 = stack_8 + 1u;
+						low_4 = low_4 + 1u;
 						moved_record_2 = MEM32(swap_slot);
 						MEM32(swap_slot) = boundary_record;
 						MEM32(array_2 + lower * 4u) = moved_record_2;
 					}
 				}
-			} while ((int32_t)stack_8 < (int32_t)upper);
+			} while ((int32_t)low_4 < (int32_t)upper);
 			low_2 = low_3;
 			high_2 = high_3;
 		}
@@ -185,7 +185,7 @@ uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_
 {
 	uint32_t camera_2 = 0, depth_scale = 0, eax = 0, frame = 0, projection_matrix = 0, viewport_height = 0;
 	uint32_t stack_1FFFF4 = 0, far_plane_2 = 0, near_plane_2 = 0;
-	float stack = 0, stack_48 = 0, stack_200000 = 0;
+	float half_width_2 = 0, half_height_2 = 0, stack = 0;
 	double f0 = 0, f1 = 0, f2 = 0, field_of_view = 0, half_height = 0, half_width = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x40u;
@@ -200,13 +200,13 @@ uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_
 	viewport_height = (uint32_t)Camera_viewport(camera_2)[3] - Camera_viewport(camera_2)[1];
 	Camera_near_plane_BITS(camera_2) = near_plane;
 	Camera_far_plane_BITS(camera_2) = far_plane;
-	stack_200000 = (float)f0;
+	stack = (float)f0;
 	f0 = atan2(x87_round(x87_round(x87_round(f0 * x87_float(near_plane)) / x87_round((double)(int32_t)stack_1FFFF4 / (double)(int32_t)viewport_height)) / x87_float(near_plane)), 1.0);
 	f0 = x87_round(f0 + f0);
 	f1 = x87_float(near_plane);
 	f1 = x87_round(f1 + f1);
-	f2 = x87_round(stack_200000 * f1);
-	stack_200000 = (float)x87_round(x87_tan(x87_round(f0 * 0.5)) * f1);
+	f2 = x87_round(stack * f1);
+	stack = (float)x87_round(x87_tan(x87_round(f0 * 0.5)) * f1);
 	stack_1FFFF4 = float_to_bits((float)x87_round(x87_float(far_plane) / x87_round(x87_float(far_plane) - x87_float(near_plane))));
 	t1 = f2;
 	field_of_view = f0;
@@ -215,25 +215,25 @@ uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_
 	depth_scale = stack_1FFFF4;
 	half_width = x87_round(0.5 * f0);
 	Camera_projection_matrix_BITS(camera_2)[10] = depth_scale;
-	stack = (float)half_width;
+	half_width_2 = (float)half_width;
 	Camera_half_width(camera_2) = (float)half_width;
-	half_height = x87_round(stack_200000 * 0.5);
-	stack_48 = (float)half_height;
+	half_height = x87_round(stack * 0.5);
+	half_height_2 = (float)half_height;
 	Camera_half_height(camera_2) = (float)half_height;
 	f0 = x87_round(1.0 / f0);
-	Camera_aspect(camera_2) = (float)x87_round(stack_200000 * f0);
+	Camera_aspect(camera_2) = (float)x87_round(stack * f0);
 	t2 = f1;
 	f1 = f0;
 	f0 = t2;
 	MEMF(projection_matrix) = (float)x87_round(f1 * f0);
-	Camera_projection_matrix(camera_2)[5] = (float)x87_round(f0 / stack_200000);
+	Camera_projection_matrix(camera_2)[5] = (float)x87_round(f0 / stack);
 	f0 = -x87_round(x87_float(stack_1FFFF4) * x87_float(near_plane));
 	Camera_projection_matrix(camera_2)[14] = (float)f0;
 	Camera_projection_matrix(camera_2)[11] = 1.0;
 	Matrix4x4Invert(depth_scale, frame, projection_matrix);
 	Matrix4x4Multiply(camera_2 + 0x210u, camera_2 + 0x150u, projection_matrix);
 	Matrix4x4Multiply(camera_2 + 0x250u, frame, camera_2 + 0x190u);
-	eax = ProjectionFrustumBuild(camera_2 + 0x30u, near_plane_2, far_plane_2, float_to_bits(-stack), float_to_bits(stack), float_to_bits(stack_48), float_to_bits(-stack_48));
+	eax = ProjectionFrustumBuild(camera_2 + 0x30u, near_plane_2, far_plane_2, float_to_bits(-half_width_2), float_to_bits(half_width_2), float_to_bits(half_height_2), float_to_bits(-half_height_2));
 	g_esp = g_esp + 0x40u;
 	return eax;
 }
@@ -509,7 +509,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 {
 	bool L_113BB7 = false;
 	uint32_t array_2 = 0, boundary_record = 0, eax = 0, high_2 = 0, ignored = 0, low_2 = 0, lower = 0, moved_record = 0, moved_record_2 = 0, object_key = 0, pivot_key = 0, pivot_order = 0, record = 0, record_object = 0, scan_slot = 0, sort_order = 0, swap_slot = 0, top_record = 0, upper = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
-	uint32_t stack = 0, upper_2 = 0, stack_C = 0, high_3 = 0, low_3 = 0;
+	uint32_t stack = 0, upper_2 = 0, low_4 = 0, high_3 = 0, low_3 = 0;
 
 	low_3 = low;
 	high_3 = high;
@@ -521,7 +521,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 	for (;;)
 	{
 		upper = high_2 + 1u;
-		stack_C = low_2;
+		low_4 = low_2;
 		stack = MEM32(array_2 + ((int32_t)(low_2 + high_2) >> 1) * 4u);
 		lower = low_2 - 1u;
 		upper_2 = upper;
@@ -539,7 +539,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 					swap_slot = scan_slot;
 					scan_slot += 4u;
 					lower++;
-					stack_C = stack_C + 1u;
+					low_4 = low_4 + 1u;
 					moved_record_2 = MEM32(swap_slot);
 					MEM32(swap_slot) = boundary_record;
 					MEM32(array_2 + lower * 4u) = moved_record_2;
@@ -558,7 +558,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 					vc_object_cache_handle = MEM32(record + 0x44u);
 					if (vc_object_cache_handle == MEM32(stack + 0x44u))
 					{
-						stack_C = stack_C + 1u;
+						low_4 = low_4 + 1u;
 						scan_slot += 4u;
 					}
 					else
@@ -574,7 +574,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 							swap_slot = scan_slot;
 							scan_slot += 4u;
 							lower++;
-							stack_C = stack_C + 1u;
+							low_4 = low_4 + 1u;
 							moved_record_2 = MEM32(swap_slot);
 							MEM32(swap_slot) = boundary_record;
 							MEM32(array_2 + lower * 4u) = moved_record_2;
@@ -596,7 +596,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 								swap_slot = scan_slot;
 								scan_slot += 4u;
 								lower++;
-								stack_C = stack_C + 1u;
+								low_4 = low_4 + 1u;
 								moved_record_2 = MEM32(swap_slot);
 								MEM32(swap_slot) = boundary_record;
 								MEM32(array_2 + lower * 4u) = moved_record_2;
@@ -626,7 +626,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 										swap_slot = scan_slot;
 										scan_slot += 4u;
 										lower++;
-										stack_C = stack_C + 1u;
+										low_4 = low_4 + 1u;
 										moved_record_2 = MEM32(swap_slot);
 										MEM32(swap_slot) = boundary_record;
 										MEM32(array_2 + lower * 4u) = moved_record_2;
@@ -644,7 +644,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 									else
 									{
 										upper = upper_2;
-										stack_C = stack_C + 1u;
+										low_4 = low_4 + 1u;
 										scan_slot += 4u;
 									}
 								}
@@ -652,7 +652,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 						}
 					}
 				}
-			} while ((int32_t)stack_C < (int32_t)upper);
+			} while ((int32_t)low_4 < (int32_t)upper);
 			low_2 = low_3;
 		}
 		DrawListSortByState(array_2, low_2, lower);

@@ -1831,7 +1831,7 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 {
 	BuildingStateMachineInitialize_Locals *local = NULL;
 	uint32_t blast_box_max = 0, blast_box_min = 0, blast_variant_less_one = 0, blast_variant_less_two = 0, building_2 = 0, building_3 = 0, building_4 = 0, building_model = 0, building_rotation = 0, cached_handle = 0, chunk_variant_less_one = 0, chunk_variant_less_two = 0, ecx = 0, frame = 0, game_object_entry = 0, group_node_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_bias = 0, kept_scene_group = 0, local_normal = 0, local_point = 0, main_multi_sub = 0, model_box_max = 0, model_box_min = 0, model_nodes = 0, rotation = 0, scene = 0, smoke_variant_less_one = 0, smoke_variant_less_two = 0, stage_offset = 0, vc_class = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vector_offset = 0, world_direction = 0, world_point = 0;
-	uint32_t main_multi_sub_2 = 0, count = 0, stack_CC = 0, stack_D0 = 0, stack_E8 = 0, stack_EC = 0, building_5 = 0, entry_2 = 0;
+	uint32_t main_multi_sub_2 = 0, count = 0, stack_CC = 0, stack_D0 = 0, matrix = 0, position = 0, building_5 = 0, entry_2 = 0;
 	uint32_t t3 = 0, t4 = 0, t5 = 0, t6 = 0, t9 = 0, t10 = 0;
 	float rotation_yy = 0, rotation_zy = 0;
 	double f1 = 0, random_spread = 0, t1 = 0, t2 = 0, t7 = 0, t8 = 0;
@@ -2016,9 +2016,9 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 		if (t9 == 1u)
 		{
 			EffectCreateInstance(0x49u, 0u, 0xFFFFFFFFu, 0u, frame + 0xCu, frame + 0x34u, 0u, &ignored, &ignored_2);
-			stack_E8 = frame + 0x34u;
-			stack_EC = frame + 0xCu;
-			EffectCreateInstance(0x53u, 0u, 0xFFFFFFFFu, 0u, stack_EC, stack_E8, 0u, &ignored, &ignored_2);
+			matrix = frame + 0x34u;
+			position = frame + 0xCu;
+			EffectCreateInstance(0x53u, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored, &ignored_2);
 		}
 		else
 		{
@@ -2027,16 +2027,16 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 			if (t10 == 1u)
 			{
 				EffectCreateInstance(0x4Au, 0u, 0xFFFFFFFFu, 0u, frame + 0xCu, frame + 0x34u, 0u, &ignored, &ignored_2);
-				stack_E8 = frame + 0x34u;
-				stack_EC = frame + 0xCu;
-				EffectCreateInstance(0x53u, 0u, 0xFFFFFFFFu, 0u, stack_EC, stack_E8, 0u, &ignored, &ignored_2);
+				matrix = frame + 0x34u;
+				position = frame + 0xCu;
+				EffectCreateInstance(0x53u, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored, &ignored_2);
 			}
 			else if (smoke_variant_less_two == 1u)
 			{
 				EffectCreateInstance(0x4Bu, 0u, 0xFFFFFFFFu, 0u, frame + 0xCu, frame + 0x34u, 0u, &ignored, &ignored_2);
-				stack_E8 = frame + 0x34u;
-				stack_EC = frame + 0xCu;
-				EffectCreateInstance(0x53u, 0u, 0xFFFFFFFFu, 0u, stack_EC, stack_E8, 0u, &ignored, &ignored_2);
+				matrix = frame + 0x34u;
+				position = frame + 0xCu;
+				EffectCreateInstance(0x53u, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored, &ignored_2);
 			}
 		}
 		vector_offset += 0xCu;
@@ -2061,7 +2061,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 {
 	Building_SpawnModelNodeObjects_Locals *local = NULL;
 	uint32_t blast_variant_less_one = 0, blast_variant_less_two = 0, building_2 = 0, building_3 = 0, cached_handle = 0, flags = 0, frame = 0, group_node = 0, group_node_index = 0, main_multi_sub = 0, main_object = 0, node_offset = 0, node_position = 0, scene = 0, vc_class = 0, vc_multi_sub_object = 0;
-	uint32_t count_2 = 0, stack = 0, stack_28 = 0;
+	uint32_t count_2 = 0, box_max = 0, box_min = 0;
 	uint32_t t2 = 0, t3 = 0;
 	double f1 = 0, t1 = 0;
 
@@ -2134,9 +2134,9 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 	if (t2 == 1u)
 	{
 		count_2 = 3u;
-		stack = frame;
-		stack_28 = frame;
-		BuildingCreateBlasts(stack_28, stack, count_2);
+		box_max = frame;
+		box_min = frame;
+		BuildingCreateBlasts(box_min, box_max, count_2);
 		GameObjectEntry_timer(entry) = 0xFA;
 		g_esp = g_esp + 0xCu;
 		return;
@@ -2146,9 +2146,9 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 	if (t3 == 1u)
 	{
 		count_2 = 6u;
-		stack = frame;
-		stack_28 = frame;
-		BuildingCreateBlasts(stack_28, stack, count_2);
+		box_max = frame;
+		box_min = frame;
+		BuildingCreateBlasts(box_min, box_max, count_2);
 		GameObjectEntry_timer(entry) = 0xFA;
 		g_esp = g_esp + 0xCu;
 		return;
@@ -2160,9 +2160,9 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 		return;
 	}
 	count_2 = 9u;
-	stack = frame;
-	stack_28 = frame;
-	BuildingCreateBlasts(stack_28, stack, count_2);
+	box_max = frame;
+	box_min = frame;
+	BuildingCreateBlasts(box_min, box_max, count_2);
 	GameObjectEntry_timer(entry) = 0xFA;
 	g_esp = g_esp + 0xCu;
 }

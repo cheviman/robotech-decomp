@@ -16,7 +16,7 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 {
 	uint32_t zero = 0;
 	uint32_t ecx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad3_pressed = 0, pad3_start = 0, pressed_2 = 0, pressed_3 = 0, vc_pad_pressed_a_ptr = 0, vc_pad_pressed_start_ptr = 0;
-	uint32_t stack = 0;
+	uint32_t port = 0;
 
 	pad3_start = vcPad_pressed_start(vcPads(3));
 	if (any_button == 0u)
@@ -54,7 +54,7 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 	pad3_pressed = vcPad_pressed_right_thumb(vcPads(3));
 	pressed_2 = vcPad_pressed_left_thumb(vcPads(3));
 	pressed_3 = vcPad_pressed_right_trigger(vcPads(3));
-	stack = 0u;
+	port = 0u;
 	vc_pad_pressed_a_ptr = vcPad_pressed_a_VA(vcPads_VA);
 	for (;;)
 	{
@@ -73,11 +73,11 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 		if (zero == 0u)
 			break;
 		vc_pad_pressed_a_ptr += 0x210u;
-		stack = stack + 1u;
+		port = port + 1u;
 		if ((int32_t)vc_pad_pressed_a_ptr >= 0x2BEA1C)
 			return 0u;
 	}
-	vcPadClearPresses(stack, &ignored, &ignored_2, &ignored_3);
+	vcPadClearPresses(port, &ignored, &ignored_2, &ignored_3);
 	return 1u;
 }
 

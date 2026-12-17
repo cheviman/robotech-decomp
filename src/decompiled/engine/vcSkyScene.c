@@ -16,16 +16,16 @@
 uint32_t vcSkySceneBuildDomeVertex(uint32_t out, uint32_t grid_x, uint32_t grid_y)
 {
 	uint32_t eax = 0;
-	float stack = 0, stack_8 = 0, stack_C = 0, stack_1FFFFC = 0, stack_200000 = 0;
+	float stack = 0, stack_8 = 0, z = 0, stack_1FFFFC = 0, x = 0;
 	double f0 = 0;
 
 	f0 = (double)(int32_t)grid_y;
-	stack_C = (float)x87_round(x87_round(5e+01 * f0) - 225.0);
+	z = (float)x87_round(x87_round(5e+01 * f0) - 225.0);
 	stack = (float)x87_round(f0 * 0.11111111f);
 	f0 = (double)(int32_t)grid_x;
-	stack_200000 = (float)x87_round(x87_round(5e+01 * f0) - 225.0);
+	x = (float)x87_round(x87_round(5e+01 * f0) - 225.0);
 	stack_8 = (float)x87_round(f0 * 0.11111111f);
-	f0 = x87_round(sqrt(x87_round(x87_round((double)stack_200000 * stack_200000) + x87_round((double)stack_C * stack_C))));
+	f0 = x87_round(sqrt(x87_round(x87_round((double)x * x) + x87_round((double)z * z))));
 	stack_1FFFFC = (float)f0;
 	if (!(f0 > 225.0))
 	{
@@ -37,7 +37,7 @@ uint32_t vcSkySceneBuildDomeVertex(uint32_t out, uint32_t grid_x, uint32_t grid_
 	else
 		f0 = 0.0f;
 	MEM32(out + 0xCu) = (x87_ftol(x87_round(f0 * 255.0)) << 24) | 0xFFFFFFu;
-	Vector3Set(out, float_to_bits(stack_200000), 0xC14B3333u, float_to_bits(stack_C));
+	Vector3Set(out, float_to_bits(x), 0xC14B3333u, float_to_bits(z));
 	eax = float_to_bits(stack);
 	MEMF(out + 0x10u) = stack_8;
 	MEM32(out + 0x14u) = eax;
@@ -120,7 +120,7 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	vcSkySceneDraw_Locals *local = NULL;
 	uint32_t camera_2 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, material_record = 0, object = 0, sky = 0, turned = 0, vc_object_cache_data = 0, vc_sky_scene = 0, vc_sky_scene_handle = 0;
 	uint32_t z = 0, out = 0;
-	float stack = 0, y = 0, stack_B4 = 0;
+	float stack = 0, y = 0, x = 0;
 	float position = 0, position_2 = 0, position_3 = 0;
 	double f0 = 0;
 
@@ -181,17 +181,17 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 				{
 					z = float_to_bits(stack);
 					y = (float)f0;
-					stack_B4 = (float)x87_round(1.0 - x87_round((double)local->at_0[0] * stack));
+					x = (float)x87_round(1.0 - x87_round((double)local->at_0[0] * stack));
 					out = material_record + 0x70u;
 				}
 				else
 				{
 					z = float_to_bits(stack);
 					y = (float)f0;
-					stack_B4 = (float)x87_round((double)local->at_0[0] * stack);
+					x = (float)x87_round((double)local->at_0[0] * stack);
 					out = material_record + 0x70u;
 				}
-				Vector3Set(out, float_to_bits(stack_B4), float_to_bits(y), z);
+				Vector3Set(out, float_to_bits(x), float_to_bits(y), z);
 				MEM32(material_record + 0x60u) = MEM32(material_record + 0x60u) | 0x6000000u;
 				local->at_C[0] = vcSkyScene_object(sky);
 				RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
@@ -208,17 +208,17 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 			{
 				z = float_to_bits(stack);
 				y = (float)f0;
-				stack_B4 = (float)x87_round(1.0 - x87_round((double)local->at_0[0] * stack));
+				x = (float)x87_round(1.0 - x87_round((double)local->at_0[0] * stack));
 				out = material_record + 0x70u;
 			}
 			else
 			{
 				z = float_to_bits(stack);
 				y = (float)f0;
-				stack_B4 = (float)x87_round((double)local->at_0[0] * stack);
+				x = (float)x87_round((double)local->at_0[0] * stack);
 				out = material_record + 0x70u;
 			}
-			Vector3Set(out, float_to_bits(stack_B4), float_to_bits(y), z);
+			Vector3Set(out, float_to_bits(x), float_to_bits(y), z);
 			MEM32(material_record + 0x60u) = MEM32(material_record + 0x60u) | 0x6000000u;
 			local->at_C[0] = vcSkyScene_object(sky);
 			RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);

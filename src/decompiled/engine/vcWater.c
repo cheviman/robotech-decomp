@@ -761,7 +761,7 @@ void WaterBuildGridVertices(uint32_t texture_coords, uint32_t vc_water, uint32_t
 {
 	uint32_t zero = 0;
 	uint32_t column_count = 0, columns = 0, coords_ptr = 0, height_ptr = 0, i = 0, i_2 = 0, j = 0, j_2 = 0, position_ptr = 0, raised = 0, row_start = 0, rows = 0;
-	uint32_t stack = 0;
+	uint32_t raised_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, t1 = 0, t2 = 0;
 
 	f0 = (double)(int32_t)vcWater_columns(vc_water);
@@ -809,13 +809,13 @@ void WaterBuildGridVertices(uint32_t texture_coords, uint32_t vc_water, uint32_t
 		i++;
 	} while (i <= rows);
 	i_2 = 1u;
-	stack = 0u;
+	raised_2 = 0u;
 	if (rows <= 1u)
 		return;
 	do
 	{
 		columns = vcWater_columns(vc_water);
-		raised = stack;
+		raised = raised_2;
 		j_2 = 1u;
 		row_start = (columns + 1u) * i_2;
 		if (columns > 1u)
@@ -836,9 +836,9 @@ void WaterBuildGridVertices(uint32_t texture_coords, uint32_t vc_water, uint32_t
 				j_2++;
 			} while (j_2 < (uint32_t)vcWater_columns(vc_water));
 		}
-		zero = stack == 0u;
+		zero = raised_2 == 0u;
 		i_2++;
-		stack = zero;
+		raised_2 = zero;
 	} while (i_2 < (uint32_t)vcWater_rows(vc_water));
 }
 

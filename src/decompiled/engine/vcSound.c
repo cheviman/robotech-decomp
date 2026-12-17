@@ -2327,7 +2327,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	QuadtreeRefreshObjects_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, sound_audible_count = 0, sound_audible_handle_index = 0, sound_audible_handle_index_2 = 0, sound_pending_handle_index = 0, sound_record = 0, vc_class = 0, vc_class_by_type_index = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_quadtree = 0, vc_quadtree_entry = 0;
 	uint32_t stack = 0, vc_object_cache_handle_2 = 0;
-	float stack_154 = 0;
+	float distance_squared_2 = 0;
 	uint32_t t1 = 0;
 	float sound_listener_position = 0, sound_listener_position_2 = 0;
 	double distance_squared = 0, f1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
@@ -2433,9 +2433,9 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t3;
 			distance_squared = Vector3DistanceSquared(SoundListenerPosition_VA, frame);
-			stack_154 = (float)distance_squared;
+			distance_squared_2 = (float)distance_squared;
 			distance_squared = Vector3DistanceSquared(SoundListenerPosition_VA, frame + 0x18u);
-			if (!(distance_squared < stack_154))
+			if (!(distance_squared < distance_squared_2))
 			{
 				eax = frame + 0xCu;
 				ecx = frame;
@@ -2599,7 +2599,7 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 {
 	SoundQueueAtPoint_Locals *local = NULL;
 	uint32_t cached_record = 0, cached_record_2 = 0, eax = 0, edx = 0, frame = 0, held_2 = 0, i = 0, snd = 0, sound_pending_handle_index = 0, vc_class = 0, vc_object_cache_handle = 0, vc_quadtree = 0, vc_sound = 0, vector3 = 0;
-	uint32_t saved_eax = 0, sound_handle_2 = 0;
+	uint32_t queue_time = 0, sound_handle_2 = 0;
 	float x = 0, y = 0, z = 0;
 
 	g_esp = g_esp - 0xB8u;
@@ -2611,7 +2611,7 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 	x = Vector3_x(vector3);
 	local->y = Vector3_y(vector3);
 	edx = SoundPendingCount;
-	saved_eax = eax;
+	queue_time = eax;
 	eax = Vector3_z_BITS(vector3);
 	local->at_0 = x;
 	local->at_8[0] = eax;
@@ -2710,7 +2710,7 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 				eax = cached_record_2;
 			if (MEM32(eax) == vcSound_snd(vc_sound))
 			{
-				eax = MEM32(eax + 8u) - saved_eax;
+				eax = MEM32(eax + 8u) - queue_time;
 				if (eax < 0x64u)
 				{
 					g_esp = g_esp + 0xB8u;
@@ -2726,7 +2726,7 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 	vcSound_position(vc_sound)[1] = Vector3_y(vector3);
 	held_2 = held;
 	vcSound_position(vc_sound)[2] = Vector3_z(vector3);
-	vcSound_queue_time(vc_sound) = saved_eax;
+	vcSound_queue_time(vc_sound) = queue_time;
 	snd = vcSound_snd(vc_sound);
 	vcSound_held(vc_sound) = held_2;
 	if (snd == vcObjectCacheHandle)
