@@ -9384,7 +9384,7 @@ uint32_t ItemStartMotion(uint32_t object)
 		if (MotionListEntry_motion(motion_list_entry) == ecx)
 		{
 			MotionListEntry_speed(motion_list_entry) = 1.0;
-			MEM32(motion_list_entry + 0x18u) = 0u;
+			MotionListEntry_blend(motion_list_entry) = 0.0f;
 			return LinkedObjectUnload(Item_scene(item));
 		}
 		saved_ecx = ecx;
@@ -9392,7 +9392,7 @@ uint32_t ItemStartMotion(uint32_t object)
 		scene = Item_scene(item);
 		motion_list_entry = ObjectMotionStart(scene, motion_handle, saved_ecx, 0xFAu, 0x25u, 0u);
 		MotionListEntry_speed(motion_list_entry) = 1.0;
-		MEM32(motion_list_entry + 0x18u) = 0u;
+		MotionListEntry_blend(motion_list_entry) = 0.0f;
 		return LinkedObjectUnload(Item_scene(item));
 	}
 	motion = MotionListEntry_motion(motion_list_entry);
@@ -9405,7 +9405,7 @@ uint32_t ItemStartMotion(uint32_t object)
 	if (motion == ecx)
 	{
 		MotionListEntry_speed(motion_list_entry) = 1.0;
-		MEM32(motion_list_entry + 0x18u) = 0u;
+		MotionListEntry_blend(motion_list_entry) = 0.0f;
 		return LinkedObjectUnload(Item_scene(item));
 	}
 	saved_ecx = ecx;
@@ -9413,7 +9413,7 @@ uint32_t ItemStartMotion(uint32_t object)
 	scene = Item_scene(item);
 	motion_list_entry = ObjectMotionStart(scene, motion_handle, saved_ecx, 0xFAu, 0x25u, 0u);
 	MotionListEntry_speed(motion_list_entry) = 1.0;
-	MEM32(motion_list_entry + 0x18u) = 0u;
+	MotionListEntry_blend(motion_list_entry) = 0.0f;
 	return LinkedObjectUnload(Item_scene(item));
 }
 
