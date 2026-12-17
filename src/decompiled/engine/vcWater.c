@@ -668,9 +668,7 @@ typedef volatile struct
 	uint32_t at_1C[2];
 	uint8_t gap_24[4];
 	uint32_t at_28;
-	uint32_t name_chars;
-	uint32_t name_chars_4;
-	uint8_t gap_34[24];
+	uint8_t gap_2C[32];
 	uint32_t at_4C[2];
 	uint8_t gap_54[4];
 	uint32_t at_58[6];
@@ -685,14 +683,12 @@ typedef volatile struct
 uint32_t vcWater_Register(void)
 {
 	vcWater_Register_Locals *local = NULL;
-	uint32_t class_desc = 0, frame = 0, name_chars = 0, name_chars_4 = 0;
+	uint32_t class_desc = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcWater_Register_Locals *)XBOX_PTR(frame);
 	x86_rep_stos32(frame + 0x28u, 0u, 0x17u);
-	name_chars = MEM32(VcWaterText_VA);
-	name_chars_4 = MEM32(VcWaterText_VA + 0x4u);
 	class_desc = frame + 0x28u;
 	local->at_58[0] = 4u;
 	local->at_58[3] = MultiSubObjectCollectChanged_VA;
@@ -703,8 +699,7 @@ uint32_t vcWater_Register(void)
 	local->at_58[4] = vcWater_Load_VA;
 	local->at_58[5] = vcWater_Reload_VA;
 	local->at_28 = 0x13u;
-	local->name_chars = name_chars;
-	local->name_chars_4 = name_chars_4;
+	x86_rep_movs8(frame + 0x2Cu, VcWaterText_VA, 8u);
 	local->at_4C[0] = 0x746177u;
 	local->at_4C[1] = 6u;
 	vcRegisterClass(class_desc, 0x40u);

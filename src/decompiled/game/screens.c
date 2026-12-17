@@ -21061,7 +21061,7 @@ void TimeFormat12HourString(uint32_t edx, uint32_t buffer, uint32_t datetime)
 		text_scan_2++;
 	} while (text_char != 0u);
 	datetime_2 = datetime;
-	MEM16(text_scan_2) = MEM16(NewlineText_VA);
+	x86_rep_movs8(text_scan_2, NewlineText_VA, 2u);
 	StringAppendNumber(text_scan, MEM8(datetime_2 + 5u), &edx, &text_scan);
 	text_scan_2 = text_scan - 1u;
 	do
@@ -21070,7 +21070,7 @@ void TimeFormat12HourString(uint32_t edx, uint32_t buffer, uint32_t datetime)
 		text_scan_2++;
 	} while (text_char != 0u);
 	edx = (edx & ~0xFFFFu) | MEM16(TimeFormatDashText_VA);
-	MEM16(text_scan_2) = edx;
+	x86_rep_movs8(text_scan_2, TimeFormatDashText_VA, 2u);
 	StringAppendNumber(text_scan, MEM8(datetime_2 + 4u), &edx, &text_scan);
 	text_scan_2 = text_scan - 1u;
 	do
@@ -21078,7 +21078,7 @@ void TimeFormat12HourString(uint32_t edx, uint32_t buffer, uint32_t datetime)
 		text_char = MEM8(text_scan_2 + 1u);
 		text_scan_2++;
 	} while (text_char != 0u);
-	MEM16(text_scan_2) = MEM16(TimeFormatDashText_VA);
+	x86_rep_movs8(text_scan_2, TimeFormatDashText_VA, 2u);
 	number = MEM16(datetime_2 + 6u);
 	StringAppendNumber(text_scan, number, &number, &text_scan);
 	text_scan_2 = text_scan - 1u;
@@ -21087,7 +21087,7 @@ void TimeFormat12HourString(uint32_t edx, uint32_t buffer, uint32_t datetime)
 		text_char = MEM8(text_scan_2 + 1u);
 		text_scan_2++;
 	} while (text_char != 0u);
-	MEM16(text_scan_2) = MEM16(TimeFormatSpaceText_VA);
+	x86_rep_movs8(text_scan_2, TimeFormatSpaceText_VA, 2u);
 	hour = MEM8(datetime_2 + 3u);
 	if ((int32_t)hour <= 0xC)
 	{
@@ -21106,7 +21106,7 @@ void TimeFormat12HourString(uint32_t edx, uint32_t buffer, uint32_t datetime)
 		text_char = MEM8(text_scan_2 + 1u);
 		text_scan_2++;
 	} while (text_char != 0u);
-	MEM16(text_scan_2) = MEM16(TimeFormatColonText_VA);
+	x86_rep_movs8(text_scan_2, TimeFormatColonText_VA, 2u);
 	number = MEM8(datetime_2 + 2u);
 	StringAppendNumber(text_scan, number, &number, &text_scan);
 	text_scan--;
@@ -21118,8 +21118,7 @@ void TimeFormat12HourString(uint32_t edx, uint32_t buffer, uint32_t datetime)
 			text_scan++;
 		} while (text_char != 0u);
 		suffix_at = text_scan;
-		MEM16(suffix_at) = MEM16(TimeFormatAmText_VA);
-		MEM8(suffix_at + 2u) = MEM8(TimeFormatAmText_VA + 0x2u);
+		x86_rep_movs8(suffix_at, TimeFormatAmText_VA, 3u);
 		return;
 	}
 	do
@@ -21128,8 +21127,7 @@ void TimeFormat12HourString(uint32_t edx, uint32_t buffer, uint32_t datetime)
 		text_scan++;
 	} while (text_char != 0u);
 	suffix_at = text_scan;
-	MEM16(suffix_at) = MEM16(TimeFormatPmText_VA);
-	MEM8(suffix_at + 2u) = MEM8(TimeFormatPmText_VA + 0x2u);
+	x86_rep_movs8(suffix_at, TimeFormatPmText_VA, 3u);
 }
 
 typedef volatile struct
@@ -21760,7 +21758,7 @@ uint32_t LocalizedTextFormatPair(uint32_t buffer)
 		text_char = MEM8(text_scan_2 + 1u);
 		text_scan_2++;
 	} while (text_char != 0u);
-	MEM16(text_scan_2) = MEM16(NewlineText_VA);
+	x86_rep_movs8(text_scan_2, NewlineText_VA, 2u);
 	vcStringManagerGetText(string_table_2, 0x4D1u, &text_scan, &ignored, &ignored_2);
 	text_after_first = text_scan;
 	do
@@ -23698,7 +23696,7 @@ void TextEntryScreenInit(uint32_t data, uint32_t time, uint32_t screen, uint32_t
 	x86_rep_stos32(frame, 0u, 7u);
 	TextEntryScreen_confirmed(screen) = 0u;
 	TextEntryScreen_grid_shown(screen) = 0u;
-	MEM8(TextEntryScreen_text_VA(screen)) = 0u;
+	TextEntryScreen_text(screen)[0] = 0u;
 	TextEntryScreen_cursor_row(screen) = 4;
 	TextEntryScreen_cursor_column(screen) = 9;
 	MEM32(screen + 0x348u) = 0u;
@@ -24923,12 +24921,12 @@ void TextEntryScreenReset(uint32_t screen_handle)
 	{
 		GameObjectFromHandle(text_entry_screen_handle, &text_entry_screen, &ignored, &ignored_2);
 		TextEntryScreen_confirmed(text_entry_screen) = 0u;
-		MEM8(TextEntryScreen_text_VA(text_entry_screen)) = 0u;
+		TextEntryScreen_text(text_entry_screen)[0] = 0u;
 		return;
 	}
 	text_entry_screen = GameObjectLastObject;
 	TextEntryScreen_confirmed(text_entry_screen) = 0u;
-	MEM8(TextEntryScreen_text_VA(text_entry_screen)) = 0u;
+	TextEntryScreen_text(text_entry_screen)[0] = 0u;
 }
 
 /* Initializes a screen element with ScreenInitialize, copies vcScreenRect_VA into its rect with

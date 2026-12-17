@@ -208,7 +208,7 @@ uint32_t StorageDeviceMount(uint32_t ecx, uint32_t storage_device)
 	}
 	drive_letter = MEM8(frame + 3u);
 	drive_letter_2 = (uint8_t)drive_letter;
-	MEM8(vcStorageDevice_drive_letter_VA(storage_device)) = drive_letter;
+	vcStorageDevice_drive_letter(storage_device) = drive_letter;
 	root_path = storage_device + 1u;
 	x86_call(xapi_lstrcpyA, 0x0012DAFCu, 2, root_path, StorageDriveRootTemplate);
 	MEM8(root_path) = drive_letter_2;
@@ -575,7 +575,7 @@ void StorageDeviceGetDriveLetterName(uint32_t device, uint32_t name)
 			g_esp = g_esp + 0x40u;
 			return;
 		}
-		x86_call(XMUNameFromDriveLetter, 0x0012E040u, 3, (int8_t)MEM8(vcStorageDevice_drive_letter_VA(eax)), frame, 0x20u);
+		x86_call(XMUNameFromDriveLetter, 0x0012E040u, 3, (int8_t)((uint8_t)vcStorageDevice_drive_letter(eax)), frame, 0x20u);
 		StringUtf16ToAnsi(frame, name_2);
 		g_esp = g_esp + 0x40u;
 		return;

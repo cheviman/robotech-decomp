@@ -137,8 +137,7 @@ void ObjectStringTableReserve(uint32_t extra_bytes, uint32_t string_manager, uin
 			{
 				MEM32(buffer_ptr_2 + 0x10u) = 0xFFFFFFFFu;
 				buffer_ptr = buffer_ptr_2;
-				MEM16(buffer_ptr) = MEM16(StringTableEmptyEntryName_VA);
-				MEM8(buffer_ptr + 2u) = MEM8(StringTableEmptyEntryName_VA + 0x2u);
+				x86_rep_movs8(buffer_ptr, StringTableEmptyEntryName_VA, 3u);
 				i++;
 				buffer_ptr_2 += 0x14u;
 			} while (i < vcStringManager_entry_count(string_manager) + added_entries);
@@ -234,11 +233,10 @@ void StringManagerInit(uint32_t edx, uint32_t entry_count, uint32_t vc_string_ma
 		MEM32(block_ptr_2 + 0x10u) = 0xFFFFFFFFu;
 		edx_2 = (edx_2 & ~0xFFFFu) | MEM16(StringTableEmptyEntryName_VA);
 		block_ptr_3 = block_ptr_2;
-		MEM16(block_ptr_3) = edx_2;
-		edx_2 = (edx_2 & ~0xFFu) | MEM8(StringTableEmptyEntryName_VA + 0x2u);
+		x86_rep_movs8(block_ptr_3, StringTableEmptyEntryName_VA, 3u);
+		edx_2 = (edx_2 & ~0xFFu) | ((uint8_t)StringTableEmptyEntryName(2));
 		t1 = edi;
 		edi = t1 - 1u;
-		MEM8(block_ptr_3 + 2u) = edx_2;
 		block_ptr_2 += 0x14u;
 	} while (t1 != 1u);
 	entries = vcStringManager_entries(vc_string_manager);

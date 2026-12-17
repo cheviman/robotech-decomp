@@ -527,13 +527,10 @@ uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
-	uint32_t name_word;
-	uint32_t descriptor_word;
-	uint32_t at_10;
-	uint8_t gap_14[16];
+	uint32_t at_0;
+	uint8_t gap_4[32];
 	uint16_t file_tag;
-	uint8_t descriptor_word_2;
+	uint8_t descriptor_word;
 	uint8_t gap_27[1];
 	uint32_t at_28;
 	uint8_t gap_2C[4];
@@ -554,21 +551,17 @@ uint32_t vcGeometryTrail_Register(void)
 {
 	vcGeometryTrail_Register_Locals *local = NULL;
 	uint16_t file_tag = 0;
-	uint32_t descriptor_word = 0, frame = 0, name_word = 0;
+	uint32_t descriptor_word = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcGeometryTrail_Register_Locals *)XBOX_PTR(frame);
 	descriptor_word = MEM32(VcGeometryTrailText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	name_word = MEM32(VcGeometryTrailText_VA + 0x4u);
 	local->at_30[0] = 0u;
-	local->at_0[1] = MEM32(VcGeometryTrailText_VA);
-	local->at_10 = MEM32(VcGeometryTrailText_VA + 0xCu);
-	local->name_word = name_word;
+	x86_rep_movs8(frame + 4u, VcGeometryTrailText_VA, 0x10u);
 	file_tag = MEM16(vcGeometryTrailFileTag_VA);
-	local->descriptor_word = descriptor_word;
-	descriptor_word = (descriptor_word & ~0xFFu) | MEM8(vcGeometryTrailFileTag_VA + 0x2u);
+	descriptor_word = (descriptor_word & ~0xFFu) | ((uint8_t)vcGeometryTrailFileTag(2));
 	local->at_30[3] = MultiSubObjectCollectChanged_VA;
 	local->at_4C[2] = vcGeometryTrail_GetSize_VA;
 	local->at_30[1] = vcGeometryTrail_Create_VA;
@@ -576,9 +569,9 @@ uint32_t vcGeometryTrail_Register(void)
 	local->at_30[2] = vcGeometryTrail_Destroy_VA;
 	local->at_30[4] = vcDefault_ReturnOne_VA;
 	local->at_4C[1] = vcGeometryTrail_InUse_VA;
-	local->at_0[0] = 0xDu;
+	local->at_0 = 0xDu;
 	local->file_tag = file_tag;
-	local->descriptor_word_2 = descriptor_word;
+	local->descriptor_word = descriptor_word;
 	local->at_28 = 1u;
 	vcRegisterClass(frame, 0x100u);
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);

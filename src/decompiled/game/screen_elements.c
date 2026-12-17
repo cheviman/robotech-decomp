@@ -2238,7 +2238,7 @@ uint32_t TimerElement_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 	ScreenElementInitialize(handle, screen_element_start, 0u);
 	ecx = ScreenElementStart_own(screen_element_start);
 	timer_element = object_2;
-	MEM8(TimerElement_text_VA(timer_element)) = 0u;
+	TimerElement_text(timer_element)[0] = 0u;
 	TimerElement_colour(timer_element) = 0u;
 	TimerElement_size(timer_element) = 0.0f;
 	TimerElement_visible(timer_element) = 0u;
@@ -3647,7 +3647,7 @@ uint32_t PackArmorBarElement_Startup(void)
 	vcSprite_texture(PackArmorBarFrameBodySprite_VA) = texture;
 	vcRectSet(frame, 8u, 0x28u, 0x1Au, 0x87u);
 	UiElementSetBoundsFromObject(ignored, PackArmorBarFrameBodySprite_VA, vcSprite_texture(PackArmorBarFrameBodySprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(PackArmorBarFrameBodySprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(PackArmorBarFrameBodySprite_VA) >> 24));
 	green = (uint8_t)PackArmorBarColours_frame_green(PackArmorBarColours_VA);
 	red = PackArmorBarZeroColours(5) & 0xFFu;
 	PackArmorBarAlphaScratch(0) = alpha;
@@ -3656,7 +3656,7 @@ uint32_t PackArmorBarElement_Startup(void)
 	vcSprite_texture(PackArmorBarFrameStretchSprite_VA) = texture;
 	vcRectSet(frame, 8u, 0x10u, 0x16u, 0x18u);
 	UiElementSetBoundsFromObject(ignored, PackArmorBarFrameStretchSprite_VA, vcSprite_texture(PackArmorBarFrameStretchSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(PackArmorBarFrameStretchSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(PackArmorBarFrameStretchSprite_VA) >> 24));
 	green = (uint8_t)PackArmorBarColours_frame_green(PackArmorBarColours_VA);
 	red = PackArmorBarZeroColours(5) & 0xFFu;
 	PackArmorBarAlphaScratch(0) = alpha;
@@ -3667,7 +3667,7 @@ uint32_t PackArmorBarElement_Startup(void)
 	vcSprite_texture(PackArmorBarFrameCapSprite_VA) = texture;
 	vcRectSet(frame, 8u, 4u, 0x16u, 7u);
 	UiElementSetBoundsFromObject(ignored, PackArmorBarFrameCapSprite_VA, vcSprite_texture(PackArmorBarFrameCapSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(PackArmorBarFrameCapSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(PackArmorBarFrameCapSprite_VA) >> 24));
 	green = (uint8_t)PackArmorBarColours_frame_green(PackArmorBarColours_VA);
 	red = PackArmorBarZeroColours(5) & 0xFFu;
 	PackArmorBarAlphaScratch(0) = alpha;
@@ -3676,7 +3676,7 @@ uint32_t PackArmorBarElement_Startup(void)
 	vcSprite_texture(PackArmorBarFillBodySprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x9Au, 0x1Du, 0xF9u);
 	UiElementSetBoundsFromObject(ignored, PackArmorBarFillBodySprite_VA, vcSprite_texture(PackArmorBarFillBodySprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(PackArmorBarFillBodySprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(PackArmorBarFillBodySprite_VA) >> 24));
 	green = (uint8_t)PackArmorBarZeroColours(3);
 	red = PackArmorBarZeroColours(4) & 0xFFu;
 	PackArmorBarAlphaScratch(1) = alpha;
@@ -3685,7 +3685,7 @@ uint32_t PackArmorBarElement_Startup(void)
 	vcSprite_texture(PackArmorBarFillStretchSprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x10u, 0x18u, 0x93u);
 	UiElementSetBoundsFromObject(ignored, PackArmorBarFillStretchSprite_VA, vcSprite_texture(PackArmorBarFillStretchSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(PackArmorBarFillStretchSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(PackArmorBarFillStretchSprite_VA) >> 24));
 	green = (uint8_t)PackArmorBarZeroColours(3);
 	red = PackArmorBarZeroColours(4) & 0xFFu;
 	PackArmorBarAlphaScratch(1) = alpha;
@@ -5000,7 +5000,7 @@ uint32_t MissionMenuElement_Startup(void)
 	vcSprite_texture(MissionMenuElementGUIMainMenuSprite_VA) = texture;
 	vcRectSet(frame, 0x10u, 0x62u, 0x20u, 0x72u);
 	UiElementSetBoundsFromObject(ignored, MissionMenuElementGUIMainMenuSprite_VA, vcSprite_texture(MissionMenuElementGUIMainMenuSprite_VA), frame, 0u, 0u);
-	MissionMenuElementColourRed = MEM8(vcSprite_colour_top_left_VA(MissionMenuElementGUIMainMenuSprite_VA) + 0x2u);
+	MissionMenuElementColourRed = ((uint8_t)(vcSprite_colour_top_left(MissionMenuElementGUIMainMenuSprite_VA) >> 16));
 	colour_low = (uint16_t)vcSprite_colour_top_left(MissionMenuElementGUIMainMenuSprite_VA);
 	vcSprite_height(MissionMenuElementGUIMainMenuSprite_VA) = 66.0;
 	vcSprite_width(MissionMenuElementGUIMainMenuSprite_VA) = 88.0;
@@ -7456,7 +7456,7 @@ uint32_t EnemyTargetElement_Startup(void)
 	vcSprite_texture(EnemyTargetFrameBodySprite_VA) = texture;
 	vcRectSet(frame, 0x8Bu, 0x7Du, 0xB7u, 0x8Fu);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetFrameBodySprite_VA, vcSprite_texture(EnemyTargetFrameBodySprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(EnemyTargetFrameBodySprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(EnemyTargetFrameBodySprite_VA) >> 24));
 	green = (uint8_t)EnemyTargetZeroColours(4);
 	red = LagBarColours_frame_red(EnemyTargetColours_VA) & 0xFFu;
 	EnemyTargetAlphaScratch(0) = alpha;
@@ -7465,7 +7465,7 @@ uint32_t EnemyTargetElement_Startup(void)
 	vcSprite_texture(EnemyTargetFrameStretchSprite_VA) = texture;
 	vcRectSet(frame, 8u, 0x10u, 0x16u, 0x18u);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetFrameStretchSprite_VA, vcSprite_texture(EnemyTargetFrameStretchSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(EnemyTargetFrameStretchSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(EnemyTargetFrameStretchSprite_VA) >> 24));
 	green = (uint8_t)EnemyTargetZeroColours(4);
 	red = LagBarColours_frame_red(EnemyTargetColours_VA) & 0xFFu;
 	EnemyTargetAlphaScratch(0) = alpha;
@@ -7476,7 +7476,7 @@ uint32_t EnemyTargetElement_Startup(void)
 	vcSprite_texture(EnemyTargetFrameCapSprite_VA) = texture;
 	vcRectSet(frame, 8u, 4u, 0x16u, 7u);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetFrameCapSprite_VA, vcSprite_texture(EnemyTargetFrameCapSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(EnemyTargetFrameCapSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(EnemyTargetFrameCapSprite_VA) >> 24));
 	green = (uint8_t)EnemyTargetZeroColours(4);
 	red = LagBarColours_frame_red(EnemyTargetColours_VA) & 0xFFu;
 	EnemyTargetAlphaScratch(0) = alpha;
@@ -7485,7 +7485,7 @@ uint32_t EnemyTargetElement_Startup(void)
 	vcSprite_texture(EnemyTargetFillBodySprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x9Au, 0x1Du, 0xC6u);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetFillBodySprite_VA, vcSprite_texture(EnemyTargetFillBodySprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(EnemyTargetFillBodySprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(EnemyTargetFillBodySprite_VA) >> 24));
 	green = (uint8_t)EnemyTargetZeroColours(3);
 	red = LagBarColours_fill_red(EnemyTargetColours_VA) & 0xFFu;
 	EnemyTargetAlphaScratch(1) = alpha;
@@ -7494,7 +7494,7 @@ uint32_t EnemyTargetElement_Startup(void)
 	vcSprite_texture(EnemyTargetFillStretchSprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x10u, 0x18u, 0x93u);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetFillStretchSprite_VA, vcSprite_texture(EnemyTargetFillStretchSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(EnemyTargetFillStretchSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(EnemyTargetFillStretchSprite_VA) >> 24));
 	green = (uint8_t)EnemyTargetZeroColours(3);
 	red = LagBarColours_fill_red(EnemyTargetColours_VA) & 0xFFu;
 	EnemyTargetAlphaScratch(1) = alpha;
@@ -7864,7 +7864,7 @@ uint32_t HealthBarElement_Startup(void)
 	vcSprite_texture(HealthBarFrameBodySprite_VA) = texture;
 	vcRectSet(frame, 8u, 0x28u, 0x1Au, 0x87u);
 	UiElementSetBoundsFromObject(ignored, HealthBarFrameBodySprite_VA, vcSprite_texture(HealthBarFrameBodySprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(HealthBarFrameBodySprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(HealthBarFrameBodySprite_VA) >> 24));
 	green = (uint8_t)HealthBarZeroColours(4);
 	red = LagBarColours_frame_red(HealthBarColours_VA) & 0xFFu;
 	HealthBarAlphaScratch(0) = alpha;
@@ -7873,7 +7873,7 @@ uint32_t HealthBarElement_Startup(void)
 	vcSprite_texture(HealthBarFrameStretchSprite_VA) = texture;
 	vcRectSet(frame, 8u, 0x10u, 0x16u, 0x18u);
 	UiElementSetBoundsFromObject(ignored, HealthBarFrameStretchSprite_VA, vcSprite_texture(HealthBarFrameStretchSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(HealthBarFrameStretchSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(HealthBarFrameStretchSprite_VA) >> 24));
 	green = (uint8_t)HealthBarZeroColours(4);
 	red = LagBarColours_frame_red(HealthBarColours_VA) & 0xFFu;
 	HealthBarAlphaScratch(0) = alpha;
@@ -7884,7 +7884,7 @@ uint32_t HealthBarElement_Startup(void)
 	vcSprite_texture(HealthBarFrameCapSprite_VA) = texture;
 	vcRectSet(frame, 8u, 4u, 0x16u, 7u);
 	UiElementSetBoundsFromObject(ignored, HealthBarFrameCapSprite_VA, vcSprite_texture(HealthBarFrameCapSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(HealthBarFrameCapSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(HealthBarFrameCapSprite_VA) >> 24));
 	green = (uint8_t)HealthBarZeroColours(4);
 	red = LagBarColours_frame_red(HealthBarColours_VA) & 0xFFu;
 	HealthBarAlphaScratch(0) = alpha;
@@ -7893,7 +7893,7 @@ uint32_t HealthBarElement_Startup(void)
 	vcSprite_texture(HealthBarFillBodySprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x9Au, 0x1Du, 0xF9u);
 	UiElementSetBoundsFromObject(ignored, HealthBarFillBodySprite_VA, vcSprite_texture(HealthBarFillBodySprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(HealthBarFillBodySprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(HealthBarFillBodySprite_VA) >> 24));
 	green = (uint8_t)HealthBarZeroColours(3);
 	red = LagBarColours_fill_red(HealthBarColours_VA) & 0xFFu;
 	HealthBarAlphaScratch(1) = alpha;
@@ -7902,7 +7902,7 @@ uint32_t HealthBarElement_Startup(void)
 	vcSprite_texture(HealthBarFillStretchSprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x10u, 0x18u, 0x93u);
 	UiElementSetBoundsFromObject(ignored, HealthBarFillStretchSprite_VA, vcSprite_texture(HealthBarFillStretchSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(HealthBarFillStretchSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(HealthBarFillStretchSprite_VA) >> 24));
 	green = (uint8_t)HealthBarZeroColours(3);
 	red = LagBarColours_fill_red(HealthBarColours_VA) & 0xFFu;
 	HealthBarAlphaScratch(1) = alpha;
@@ -8153,7 +8153,7 @@ uint32_t SniperChargeGaugeElement_Startup(void)
 	vcSprite_texture(SniperChargeGaugeFrameBodySprite_VA) = texture;
 	vcRectSet(frame, 0x1Eu, 0x28u, 0x2Eu, 0x69u);
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeFrameBodySprite_VA, vcSprite_texture(SniperChargeGaugeFrameBodySprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(SniperChargeGaugeFrameBodySprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(SniperChargeGaugeFrameBodySprite_VA) >> 24));
 	green = (uint8_t)HudColourBGR_green(SniperChargeGaugeColours(2));
 	red_2 = HudColourBGR_red(SniperChargeGaugeColours(2)) & 0xFFu;
 	SniperChargeGaugeAlphaScratch(0) = alpha;
@@ -8162,7 +8162,7 @@ uint32_t SniperChargeGaugeElement_Startup(void)
 	vcSprite_texture(SniperChargeGaugeFrameStretchSprite_VA) = texture;
 	vcRectSet(frame, 0x18u, 0x10u, 0x28u, 0x18u);
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeFrameStretchSprite_VA, vcSprite_texture(SniperChargeGaugeFrameStretchSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(SniperChargeGaugeFrameStretchSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(SniperChargeGaugeFrameStretchSprite_VA) >> 24));
 	green = (uint8_t)HudColourBGR_green(SniperChargeGaugeColours(2));
 	red_2 = HudColourBGR_red(SniperChargeGaugeColours(2)) & 0xFFu;
 	SniperChargeGaugeAlphaScratch(0) = alpha;
@@ -8173,7 +8173,7 @@ uint32_t SniperChargeGaugeElement_Startup(void)
 	vcSprite_texture(SniperChargeGaugeFrameCapSprite_VA) = texture;
 	vcRectSet(frame, 0x18u, 4u, 0x28u, 7u);
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeFrameCapSprite_VA, vcSprite_texture(SniperChargeGaugeFrameCapSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(SniperChargeGaugeFrameCapSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(SniperChargeGaugeFrameCapSprite_VA) >> 24));
 	green = (uint8_t)HudColourBGR_green(SniperChargeGaugeColours(2));
 	red_2 = HudColourBGR_red(SniperChargeGaugeColours(2)) & 0xFFu;
 	SniperChargeGaugeAlphaScratch(0) = alpha;
@@ -8182,7 +8182,7 @@ uint32_t SniperChargeGaugeElement_Startup(void)
 	vcSprite_texture(SniperChargeGaugeChargeBodySprite_VA) = texture;
 	vcRectSet(frame, 0x26u, 0x96u, 0x32u, 0xD7u);
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeChargeBodySprite_VA, vcSprite_texture(SniperChargeGaugeChargeBodySprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(SniperChargeGaugeChargeBodySprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(SniperChargeGaugeChargeBodySprite_VA) >> 24));
 	green = (uint8_t)HudColourBGR_green(SniperChargeGaugeColours(1));
 	red_2 = HudColourBGR_red(SniperChargeGaugeColours(1)) & 0xFFu;
 	SniperChargeGaugeAlphaScratch(1) = alpha;
@@ -8193,7 +8193,7 @@ uint32_t SniperChargeGaugeElement_Startup(void)
 	vcSprite_texture(SniperChargeGaugeChargeStretchSprite_VA) = texture;
 	vcRectSet(frame, 0x26u, 0x10u, 0x32u, 0x93u);
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeChargeStretchSprite_VA, vcSprite_texture(SniperChargeGaugeChargeStretchSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(SniperChargeGaugeChargeStretchSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(SniperChargeGaugeChargeStretchSprite_VA) >> 24));
 	blue = (uint8_t)HudColourBGR_blue(SniperChargeGaugeColours(1));
 	red = HudColourBGR_red(SniperChargeGaugeColours(1)) & 0xFFu;
 	SniperChargeGaugeAlphaScratch(1) = alpha;
@@ -8410,7 +8410,7 @@ uint32_t GunAmmoGaugeElement_Startup(void)
 	vcSprite_texture(GunAmmoGaugeFrameBodySprite_VA) = texture;
 	vcRectSet(frame, 0x1Eu, 0x28u, 0x2Eu, 0x69u);
 	UiElementSetBoundsFromObject(ignored, GunAmmoGaugeFrameBodySprite_VA, vcSprite_texture(GunAmmoGaugeFrameBodySprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(GunAmmoGaugeFrameBodySprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(GunAmmoGaugeFrameBodySprite_VA) >> 24));
 	green = (uint8_t)HudColourBGR_green(GunAmmoGaugeColours(1));
 	red = HudColourBGR_red(GunAmmoGaugeColours(1)) & 0xFFu;
 	GunAmmoGaugeAlphaScratch(0) = alpha;
@@ -8419,7 +8419,7 @@ uint32_t GunAmmoGaugeElement_Startup(void)
 	vcSprite_texture(GunAmmoGaugeFrameStretchSprite_VA) = texture;
 	vcRectSet(frame, 0x18u, 0x10u, 0x28u, 0x18u);
 	UiElementSetBoundsFromObject(ignored, GunAmmoGaugeFrameStretchSprite_VA, vcSprite_texture(GunAmmoGaugeFrameStretchSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(GunAmmoGaugeFrameStretchSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(GunAmmoGaugeFrameStretchSprite_VA) >> 24));
 	green = (uint8_t)HudColourBGR_green(GunAmmoGaugeColours(1));
 	red = HudColourBGR_red(GunAmmoGaugeColours(1)) & 0xFFu;
 	GunAmmoGaugeAlphaScratch(0) = alpha;
@@ -8430,7 +8430,7 @@ uint32_t GunAmmoGaugeElement_Startup(void)
 	vcSprite_texture(GunAmmoGaugeFrameCapSprite_VA) = texture;
 	vcRectSet(frame, 0x18u, 4u, 0x28u, 7u);
 	UiElementSetBoundsFromObject(ignored, GunAmmoGaugeFrameCapSprite_VA, vcSprite_texture(GunAmmoGaugeFrameCapSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(GunAmmoGaugeFrameCapSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(GunAmmoGaugeFrameCapSprite_VA) >> 24));
 	green = (uint8_t)HudColourBGR_green(GunAmmoGaugeColours(1));
 	red = HudColourBGR_red(GunAmmoGaugeColours(1)) & 0xFFu;
 	GunAmmoGaugeAlphaScratch(0) = alpha;
@@ -8439,7 +8439,7 @@ uint32_t GunAmmoGaugeElement_Startup(void)
 	vcSprite_texture(GunAmmoGaugeFillBodySprite_VA) = texture;
 	vcRectSet(frame, 0x26u, 0x96u, 0x32u, 0xD7u);
 	UiElementSetBoundsFromObject(ignored, GunAmmoGaugeFillBodySprite_VA, vcSprite_texture(GunAmmoGaugeFillBodySprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(GunAmmoGaugeFillBodySprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(GunAmmoGaugeFillBodySprite_VA) >> 24));
 	green = (uint8_t)HudColourBGR_green(GunAmmoGaugeColours(0));
 	red = HudColourBGR_red(GunAmmoGaugeColours(0)) & 0xFFu;
 	GunAmmoGaugeAlphaScratch(1) = alpha;
@@ -8448,7 +8448,7 @@ uint32_t GunAmmoGaugeElement_Startup(void)
 	vcSprite_texture(GunAmmoGaugeFillStretchSprite_VA) = texture;
 	vcRectSet(frame, 0x26u, 0x10u, 0x32u, 0x93u);
 	UiElementSetBoundsFromObject(ignored, GunAmmoGaugeFillStretchSprite_VA, vcSprite_texture(GunAmmoGaugeFillStretchSprite_VA), frame, 0u, 0u);
-	alpha = MEM8(vcSprite_colour_top_left_VA(GunAmmoGaugeFillStretchSprite_VA) + 0x3u);
+	alpha = ((uint8_t)(vcSprite_colour_top_left(GunAmmoGaugeFillStretchSprite_VA) >> 24));
 	green = (uint8_t)HudColourBGR_green(GunAmmoGaugeColours(0));
 	red = HudColourBGR_red(GunAmmoGaugeColours(0)) & 0xFFu;
 	GunAmmoGaugeAlphaScratch(1) = alpha;

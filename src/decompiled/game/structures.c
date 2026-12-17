@@ -238,12 +238,12 @@ void SceneObjectModelInit(uint32_t object, uint32_t data, uint32_t entry)
 	ObjectSwapStructure_hit_points(object) = StructureStart_hit_points(data);
 	ObjectSwapStructure_part_hit_points(object) = StructureStart_part_hit_points(data);
 	MEM32(object + 0x40u) = 0u;
-	MEM8(ObjectSwapStructure_primary_model_name_VA(object)) = 0u;
+	ObjectSwapStructure_primary_model_name(object)[0] = 0u;
 	ObjectSwapStructure_primary_model(object) = 0u;
-	MEM8(ObjectSwapStructure_secondary_model_name_VA(object)) = 0u;
+	ObjectSwapStructure_secondary_model_name(object)[0] = 0u;
 	ObjectSwapStructure_secondary_model(object) = 0u;
-	MEM8(ObjectSwapStructure_effect_name_VA(object)) = 0u;
-	MEM8(ObjectSwapStructure_swap_effect_name_VA(object)) = 0u;
+	ObjectSwapStructure_effect_name(object)[0] = 0u;
+	ObjectSwapStructure_swap_effect_name(object)[0] = 0u;
 	MEM32(object + 0x3Cu) = 1u;
 	ObjectSwapStructure_effect_timer(object) = 0x3E8;
 	ObjectSwapStructure_swap_effect_timer(object) = 0x3E8;
@@ -284,22 +284,22 @@ void SceneObjectModelClear(uint32_t object)
 	{
 		vcObjectRelease(primary_model);
 		ObjectSwapStructure_primary_model(swap_structure_cursor) = ebx;
-		MEM8(ObjectSwapStructure_primary_model_name_VA(swap_structure_cursor)) = ebx;
+		ObjectSwapStructure_primary_model_name(swap_structure_cursor)[0] = ebx;
 	}
 	secondary_model = ObjectSwapStructure_secondary_model(swap_structure_cursor);
 	if (secondary_model != ebx)
 	{
 		vcObjectRelease(secondary_model);
 		ObjectSwapStructure_secondary_model(swap_structure_cursor) = ebx;
-		MEM8(ObjectSwapStructure_secondary_model_name_VA(swap_structure_cursor)) = ebx;
+		ObjectSwapStructure_secondary_model_name(swap_structure_cursor)[0] = ebx;
 	}
 	effect_name = swap_structure_cursor + 0xD0u;
-	if (MEM8(ObjectSwapStructure_effect_name_VA(swap_structure_cursor)) != ebx)
+	if (((uint8_t)ObjectSwapStructure_effect_name(swap_structure_cursor)[0]) != ebx)
 	{
 		NamedObjectPoolRelease(effect_name);
 		MEM8(effect_name) = ebx;
 	}
-	swap_effect_first_char = MEM8(ObjectSwapStructure_swap_effect_name_VA(swap_structure_cursor));
+	swap_effect_first_char = ((uint8_t)ObjectSwapStructure_swap_effect_name(swap_structure_cursor)[0]);
 	swap_structure_cursor += 0x110u;
 	if (swap_effect_first_char != ebx)
 	{

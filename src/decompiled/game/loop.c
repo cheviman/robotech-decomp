@@ -1971,16 +1971,12 @@ uint32_t GameIsPaused(void)
    by MEM32(0x1E62D8), and returns that buffer; called from StringTableInit. */
 uint32_t StringTableFormatEntry(uint32_t edx)
 {
-	uint32_t ecx = 0, edx_2 = 0, language_index = 0;
+	uint32_t language_index = 0;
 
 	language_index = StringTableLanguage - 1u;
 	if (language_index > 5u)
 	{
-		ecx = MEM32(StringTableBaseName_VA + 0x4u);
-		edx_2 = MEM32(StringTableBaseName_VA + 0x8u);
-		MEM32(StringTableEntryName_VA) = MEM32(StringTableBaseName_VA);
-		MEM32(StringTableEntryName_VA + 0x4u) = ecx;
-		MEM32(StringTableEntryName_VA + 0x8u) = edx_2;
+		x86_rep_movs8(StringTableEntryName_VA, StringTableBaseName_VA, 0xCu);
 		return StringTableEntryName_VA;
 	}
 	switch (language_index)
@@ -2387,7 +2383,7 @@ void GameInitializePlatform(void)
 	x86_call(xapi_QueryPerformanceFrequency, 0x00112A8Au, 1, PerformanceCounterFrequency_VA);
 	arg1 = PerformanceCounterFrequency(1);
 	arg0 = PerformanceCounterFrequency(0);
-	MEMD(PerformanceSecondsPerTick_VA) = x87_round(1.0 / (double)(int64_t)MEM64(PerformanceCounterFrequency_VA));
+	PerformanceSecondsPerTick = x87_round(1.0 / (double)(int64_t)MEM64(PerformanceCounterFrequency_VA));
 	x86_call(crt_aulldiv, 0x00112AB5u, 4, arg0, arg1, 0x3E8u, 0u);
 	eax = g_eax;
 	edx = g_edx;
@@ -2431,7 +2427,7 @@ void PerformanceCounterGetSeconds(uint32_t *p_eax, uint32_t *p_edx, double *p_se
 	x86_call(xapi_QueryPerformanceCounter, 0x00112B0Du, 1, frame);
 	*p_eax = g_eax;
 	*p_edx = g_edx;
-	*p_seconds = x87_round((double)(int64_t)local->at_0 * MEMD(PerformanceSecondsPerTick_VA));
+	*p_seconds = x87_round((double)(int64_t)local->at_0 * PerformanceSecondsPerTick);
 	g_esp = g_esp + 8u;
 }
 

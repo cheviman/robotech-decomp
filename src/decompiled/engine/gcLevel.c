@@ -420,9 +420,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 typedef volatile struct
 {
 	uint32_t at_0;
-	uint32_t name_chars;
-	uint32_t name_chars_4;
-	uint8_t gap_C[24];
+	uint8_t gap_4[32];
 	uint32_t at_24[2];
 	uint8_t gap_2C[4];
 	uint32_t at_30[5];
@@ -436,14 +434,12 @@ typedef volatile struct
 void gcLevel_Register(void)
 {
 	gcLevel_Register_Locals *local = NULL;
-	uint32_t class_desc = 0, frame = 0, level_bounds_face_entry = 0, name_chars = 0, name_chars_4 = 0, object_handle = 0;
+	uint32_t class_desc = 0, frame = 0, level_bounds_face_entry = 0, object_handle = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	frame = g_esp;
 	local = (gcLevel_Register_Locals *)XBOX_PTR(frame);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	name_chars = MEM32(gcLevelClassName_VA);
-	name_chars_4 = MEM32(gcLevelClassName_VA + 0x4u);
 	class_desc = frame;
 	local->at_30[0] = 9u;
 	local->at_30[3] = gcLevel_Collect_VA;
@@ -454,8 +450,7 @@ void gcLevel_Register(void)
 	local->at_30[4] = gcLevel_Load_VA;
 	local->at_4C[1] = vcDefault_ReturnZero_VA;
 	local->at_0 = 0x20u;
-	local->name_chars = name_chars;
-	local->name_chars_4 = name_chars_4;
+	x86_rep_movs8(frame + 4u, gcLevelClassName_VA, 8u);
 	local->at_24[0] = 0x6C766Cu;
 	local->at_24[1] = 0xFu;
 	vcRegisterClass(class_desc, 4u);

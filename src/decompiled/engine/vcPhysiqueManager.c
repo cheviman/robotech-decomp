@@ -155,12 +155,7 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 typedef volatile struct
 {
 	uint32_t at_0;
-	uint32_t name_first;
-	uint32_t name_second;
-	uint32_t name_third;
-	uint32_t name_fourth;
-	uint16_t name_end;
-	uint8_t gap_16[18];
+	uint8_t gap_4[36];
 	uint32_t at_28;
 	uint8_t gap_2C[4];
 	uint32_t at_30[5];
@@ -179,21 +174,13 @@ typedef volatile struct
 uint32_t vcPhysiqueManager_Register(void)
 {
 	vcPhysiqueManager_Register_Locals *local = NULL;
-	uint16_t name_end = 0;
-	uint32_t class_record = 0, frame = 0, name_first = 0, name_fourth = 0, name_second = 0, name_third = 0;
+	uint32_t class_record = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcPhysiqueManager_Register_Locals *)XBOX_PTR(frame);
-	name_third = MEM32(VcPhysiqueManagerText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	name_first = MEM32(VcPhysiqueManagerText_VA);
-	name_second = MEM32(VcPhysiqueManagerText_VA + 0x4u);
-	local->name_third = name_third;
-	local->name_first = name_first;
-	name_fourth = MEM32(VcPhysiqueManagerText_VA + 0xCu);
-	local->name_second = name_second;
-	name_end = MEM16(VcPhysiqueManagerText_VA + 0x10u);
+	x86_rep_movs8(frame + 4u, VcPhysiqueManagerText_VA, 0x12u);
 	class_record = frame;
 	local->at_30[0] = 4u;
 	local->at_30[3] = vcPhysiqueManager_Collect_VA;
@@ -203,8 +190,6 @@ uint32_t vcPhysiqueManager_Register(void)
 	local->at_30[2] = vcPhysiqueManager_Destroy_VA;
 	local->at_30[4] = vcDefault_ReturnOne_VA;
 	local->at_0 = 0x30u;
-	local->name_fourth = name_fourth;
-	local->name_end = name_end;
 	local->at_28 = 1u;
 	vcRegisterClass(class_record, 8u);
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);

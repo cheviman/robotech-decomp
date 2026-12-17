@@ -163,12 +163,7 @@ uint32_t ObjectCacheGetData(uint32_t handle)
 typedef volatile struct
 {
 	uint32_t at_0;
-	uint32_t name_chars;
-	uint32_t name_chars_4;
-	uint32_t name_chars_8;
-	uint16_t name_chars_12;
-	uint8_t at_12;
-	uint8_t gap_13[21];
+	uint8_t gap_4[36];
 	uint32_t at_28;
 	uint8_t gap_2C[4];
 	uint32_t at_30[5];
@@ -187,22 +182,13 @@ typedef volatile struct
 uint32_t vcVolumeObject_Register(void)
 {
 	vcVolumeObject_Register_Locals *local = NULL;
-	uint8_t ecx = 0;
-	uint16_t name_chars_12 = 0;
-	uint32_t class_desc = 0, frame = 0, name_chars = 0, name_chars_4 = 0, name_chars_8 = 0;
+	uint32_t class_desc = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcVolumeObject_Register_Locals *)XBOX_PTR(frame);
-	name_chars_8 = MEM32(VcVolumeObjectText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	name_chars = MEM32(VcVolumeObjectText_VA);
-	name_chars_4 = MEM32(VcVolumeObjectText_VA + 0x4u);
-	local->name_chars_8 = name_chars_8;
-	local->name_chars = name_chars;
-	name_chars_12 = MEM16(VcVolumeObjectText_VA + 0xCu);
-	local->name_chars_4 = name_chars_4;
-	ecx = MEM8(VcVolumeObjectText_VA + 0xEu);
+	x86_rep_movs8(frame + 4u, VcVolumeObjectText_VA, 0xFu);
 	class_desc = frame;
 	local->at_30[0] = 4u;
 	local->at_30[3] = vcDefault_ReturnArg3_VA;
@@ -212,8 +198,6 @@ uint32_t vcVolumeObject_Register(void)
 	local->at_30[2] = vcVolumeObject_Destroy_VA;
 	local->at_30[4] = vcVolumeObject_Load_VA;
 	local->at_0 = 0x1Au;
-	local->name_chars_12 = name_chars_12;
-	local->at_12 = ecx;
 	local->at_28 = 1u;
 	vcRegisterClass(class_desc, 0x80u);
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);

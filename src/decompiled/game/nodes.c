@@ -3707,10 +3707,7 @@ void PlayerStandInEntityNode_Initialize(uint32_t data, uint32_t handle, uint32_t
 	if ((int32_t)argument <= 0)
 	{
 		name_ptr = node;
-		x86_rep_movs32(name_ptr, PlayerStandInEntityText_VA, 5u);
-		name_ptr += 0x14u;
-		MEM16(name_ptr) = MEM16(PlayerStandInEntityText_VA + 0x14u);
-		MEM8(name_ptr + 2u) = MEM8(PlayerStandInEntityText_VA + 0x16u);
+		x86_rep_movs8(name_ptr, PlayerStandInEntityText_VA, 0x17u);
 		PlayerStandInEntityNode_object(node) = ebp;
 	}
 	else
@@ -10715,7 +10712,7 @@ void AnimationNodeInit(uint32_t handle, uint32_t data, uint32_t node)
 
 	NodeInitFromStart(handle, data);
 	AnimationNode_object(node) = 0u;
-	if (MEM8(NodeStart_name_VA(data)) != 0u)
+	if (((uint8_t)NodeStart_name(data)[0]) != 0u)
 	{
 		object = vcObjectGet(9u, data);
 		AnimationNode_object(node) = object;
@@ -11268,7 +11265,7 @@ void PlayerStandInMSONodeInitialize(uint32_t data, uint32_t node, uint32_t entry
 	NodeInitFromStart(player_stand_in_mso_node_handle, node_start);
 	esi = 0u;
 	PlayerStandInMSONode_object(node) = 0u;
-	if (MEM8(NodeStart_name_VA(node_start)) == 0u)
+	if (((uint8_t)NodeStart_name(node_start)[0]) == 0u)
 	{
 		x86_rep_movs32(node, PlayerStandInMSOText_VA, 5u);
 		PlayerStandInMSONode_scene_object(node) = 0u;

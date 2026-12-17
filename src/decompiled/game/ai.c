@@ -1867,7 +1867,7 @@ void AIBehavioursClear(uint32_t behaviours, uint32_t count)
 		AIBehaviour_previous_state(behaviour) = ebx;
 		AIBehaviour_activity(behaviour) = ebx;
 		AIBehaviour_number(behaviour) = -1;
-		MEM8(AIBehaviour_name_VA(behaviour)) = ebx;
+		AIBehaviour_name(behaviour)[0] = ebx;
 		AIBehaviour_in_use(behaviour) = ebx;
 		i++;
 		x86_rep_stos32(behaviour + 0x78u, 0u, 0xEu);
@@ -3430,7 +3430,7 @@ void AIThemeRead(uint32_t theme, uint32_t arg1, uint32_t file)
 		EntityAIInit(ai);
 		AITheme_number(ai_theme) = -1;
 		file_3 = file;
-		MEM8(AITheme_name_VA(ai_theme)) = ebx;
+		AITheme_name(ai_theme)[0] = ebx;
 		vcFileReadU32(file_3, frame + 0x44u);
 		vcFileReadBytes(file_3, frame + 0x48u, 0x100u);
 		vcFileReadU32(file_3, frame + 4u);
@@ -11302,10 +11302,7 @@ void AITargetTriggerReset(uint32_t data, uint32_t object, uint32_t entry, uint32
 		trigger_handle_2 = trigger_handle;
 		TriggerInitialize(trigger_handle_2, object, data_2);
 		on_ai_target_trigger = object;
-		MEM32(Trigger_name_VA(on_ai_target_trigger)) = MEM32(OnAITargetText_VA);
-		MEM32(Trigger_name_VA(on_ai_target_trigger) + 0x4u) = MEM32(OnAITargetText_VA + 0x4u);
-		MEM32(Trigger_name_VA(on_ai_target_trigger) + 0x8u) = MEM32(OnAITargetText_VA + 0x8u);
-		MEM8(Trigger_name_VA(on_ai_target_trigger) + 0xCu) = MEM8(OnAITargetText_VA + 0xCu);
+		x86_rep_movs8(Trigger_name_VA(on_ai_target_trigger), OnAITargetText_VA, 0xDu);
 		OnAITargetTrigger_watched(object) = 0u;
 		OnAITargetTrigger_target(object) = 0u;
 		OnAITargetTrigger_resolved(object) = 0u;

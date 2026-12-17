@@ -2926,7 +2926,7 @@ uint32_t BuildingSmoulderEffect_Startup(void)
 		AttachedRecord_life(BuildingSmoulderEffectRecord_VA) = life;
 		return life;
 	}
-	vc_class = vcClassByType(MEM16(AttachedRecord_scene_VA(BuildingSmoulderEffectRecord_VA) + 0x2u));
+	vc_class = vcClassByType(((uint16_t)(AttachedRecord_scene(BuildingSmoulderEffectRecord_VA) >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
@@ -3040,7 +3040,7 @@ uint32_t BuildingExplosion03Effect_Startup(void)
 		AttachedRecord_life(BuildingExplosion03EffectRecord_VA) = life;
 		return life;
 	}
-	vc_class = vcClassByType(MEM16(AttachedRecord_scene_VA(BuildingExplosion03EffectRecord_VA) + 0x2u));
+	vc_class = vcClassByType(((uint16_t)(AttachedRecord_scene(BuildingExplosion03EffectRecord_VA) >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
@@ -3105,7 +3105,7 @@ uint32_t BuildingExplosion02Effect_Startup(void)
 		AttachedRecord_life(BuildingExplosion02EffectRecord_VA) = life;
 		return life;
 	}
-	vc_class = vcClassByType(MEM16(AttachedRecord_scene_VA(BuildingExplosion02EffectRecord_VA) + 0x2u));
+	vc_class = vcClassByType(((uint16_t)(AttachedRecord_scene(BuildingExplosion02EffectRecord_VA) >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
@@ -3170,7 +3170,7 @@ uint32_t BuildingExplosion01Effect_Startup(void)
 		AttachedRecord_life(BuildingExplosion01EffectRecord_VA) = life;
 		return life;
 	}
-	vc_class = vcClassByType(MEM16(AttachedRecord_scene_VA(BuildingExplosion01EffectRecord_VA) + 0x2u));
+	vc_class = vcClassByType(((uint16_t)(AttachedRecord_scene(BuildingExplosion01EffectRecord_VA) >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
@@ -3235,7 +3235,7 @@ uint32_t BuildingGlass03Effect_Startup(void)
 		AttachedRecord_life(BuildingGlass03EffectRecord_VA) = life;
 		return life;
 	}
-	vc_class = vcClassByType(MEM16(AttachedRecord_scene_VA(BuildingGlass03EffectRecord_VA) + 0x2u));
+	vc_class = vcClassByType(((uint16_t)(AttachedRecord_scene(BuildingGlass03EffectRecord_VA) >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
@@ -3300,7 +3300,7 @@ uint32_t BuildingGlass02Effect_Startup(void)
 		AttachedRecord_life(BuildingGlass02EffectRecord_VA) = life;
 		return life;
 	}
-	vc_class = vcClassByType(MEM16(AttachedRecord_scene_VA(BuildingGlass02EffectRecord_VA) + 0x2u));
+	vc_class = vcClassByType(((uint16_t)(AttachedRecord_scene(BuildingGlass02EffectRecord_VA) >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
@@ -3365,7 +3365,7 @@ uint32_t BuildingGlass01Effect_Startup(void)
 		AttachedRecord_life(BuildingGlass01EffectRecord_VA) = life;
 		return life;
 	}
-	vc_class = vcClassByType(MEM16(AttachedRecord_scene_VA(BuildingGlass01EffectRecord_VA) + 0x2u));
+	vc_class = vcClassByType(((uint16_t)(AttachedRecord_scene(BuildingGlass01EffectRecord_VA) >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
@@ -3430,7 +3430,7 @@ uint32_t BuildingSmoke03Effect_Startup(void)
 		AttachedRecord_life(BuildingSmoke03EffectRecord_VA) = life;
 		return life;
 	}
-	vc_class = vcClassByType(MEM16(AttachedRecord_scene_VA(BuildingSmoke03EffectRecord_VA) + 0x2u));
+	vc_class = vcClassByType(((uint16_t)(AttachedRecord_scene(BuildingSmoke03EffectRecord_VA) >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
@@ -3495,7 +3495,7 @@ uint32_t BuildingSmoke02Effect_Startup(void)
 		AttachedRecord_life(BuildingSmoke02EffectRecord_VA) = life;
 		return life;
 	}
-	vc_class = vcClassByType(MEM16(AttachedRecord_scene_VA(BuildingSmoke02EffectRecord_VA) + 0x2u));
+	vc_class = vcClassByType(((uint16_t)(AttachedRecord_scene(BuildingSmoke02EffectRecord_VA) >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
@@ -3560,7 +3560,7 @@ uint32_t BuildingSmoke01Effect_Startup(void)
 		AttachedRecord_life(BuildingSmoke01EffectRecord_VA) = life;
 		return life;
 	}
-	vc_class = vcClassByType(MEM16(AttachedRecord_scene_VA(BuildingSmoke01EffectRecord_VA) + 0x2u));
+	vc_class = vcClassByType(((uint16_t)(AttachedRecord_scene(BuildingSmoke01EffectRecord_VA) >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
@@ -3957,7 +3957,7 @@ uint32_t DustFlybyEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(DustFlybyEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(DustFlybyEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4035,7 +4035,7 @@ uint32_t VeritechBulletsEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(VeritechBulletsEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(VeritechBulletsEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4113,7 +4113,7 @@ uint32_t CrateExplosionEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(CrateExplosionEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(CrateExplosionEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4191,7 +4191,7 @@ uint32_t CyclopsExplosionEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(CyclopsExplosionEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(CyclopsExplosionEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4269,7 +4269,7 @@ uint32_t Explosion01LargeEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(Explosion01LargeEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(Explosion01LargeEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4347,7 +4347,7 @@ uint32_t Explosion01MedEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(Explosion01MedEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(Explosion01MedEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4424,7 +4424,7 @@ uint32_t Explosion01Effect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(Explosion01EffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(Explosion01EffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4498,7 +4498,7 @@ uint32_t FootDustEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(FootDustEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(FootDustEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4572,7 +4572,7 @@ uint32_t SmokeLightEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(SmokeLightEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(SmokeLightEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4649,7 +4649,7 @@ uint32_t RockChunksEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(RockChunksEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(RockChunksEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4726,7 +4726,7 @@ uint32_t WaterSplashEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(WaterSplashEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(WaterSplashEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4803,7 +4803,7 @@ uint32_t DustLaserHitEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(DustLaserHitEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(DustLaserHitEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4880,7 +4880,7 @@ uint32_t HitSpotBlueEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(HitSpotBlueEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(HitSpotBlueEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
@@ -4957,7 +4957,7 @@ uint32_t HitSpotRedEffect_Startup(void)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
-		vc_class = vcClassByType(MEM16(BurstRecord_scene_VA(HitSpotRedEffectRecord_VA) + 0x2u));
+		vc_class = vcClassByType(((uint16_t)(BurstRecord_scene(HitSpotRedEffectRecord_VA) >> 16)));
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;

@@ -3054,8 +3054,8 @@ uint32_t vcSound_Load(uint32_t handle, uint32_t sound_file, uint32_t sound)
 typedef volatile struct
 {
 	uint32_t at_0[4];
-	uint32_t at_10[3];
-	uint8_t gap_1C[28];
+	uint32_t at_10;
+	uint8_t gap_14[36];
 	uint32_t at_38;
 	uint8_t gap_3C[4];
 	uint32_t at_40[5];
@@ -3068,7 +3068,7 @@ typedef volatile struct
 void vcSound_Register(void)
 {
 	vcSound_Register_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0, sound_quadtree = 0;
+	uint32_t ecx = 0, edx = 0, frame = 0, sound_quadtree = 0;
 
 	g_esp = g_esp - 0x6Cu;
 	frame = g_esp;
@@ -3079,7 +3079,6 @@ void vcSound_Register(void)
 	edx = frame;
 	local->at_38 = 0u;
 	local->at_40[0] = 0u;
-	eax = MEM32(VcSoundText_VA);
 	local->at_40[3] = vcDefault_CollectFirstChild_VA;
 	local->at_5C[2] = vcSound_GetSize_VA;
 	local->at_40[1] = vcSound_Create_VA;
@@ -3087,9 +3086,8 @@ void vcSound_Register(void)
 	local->at_40[2] = vcSound_Destroy_VA;
 	local->at_40[4] = vcSound_Load_VA;
 	local->at_5C[1] = vcSound_InUse_VA;
-	local->at_10[0] = 0x1Du;
-	local->at_10[1] = eax;
-	local->at_10[2] = ecx;
+	local->at_10 = 0x1Du;
+	x86_rep_movs8(frame + 0x14u, VcSoundText_VA, 8u);
 	local->at_0[0] = 0u;
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;

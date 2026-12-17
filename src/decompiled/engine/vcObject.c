@@ -1412,9 +1412,8 @@ typedef volatile struct
 	uint8_t gap_0[8];
 	uint32_t at_8[7];
 	uint8_t gap_24[4];
-	uint32_t at_28[3];
-	uint8_t at_34;
-	uint8_t gap_35[27];
+	uint32_t at_28;
+	uint8_t gap_2C[36];
 	uint32_t at_50;
 	uint8_t gap_54[4];
 	uint32_t at_58[6];
@@ -1429,15 +1428,14 @@ typedef volatile struct
 void vcObject_Register(uint32_t edx)
 {
 	vcObject_Register_Locals *local = NULL;
-	uint32_t ecx = 0, frame = 0;
+	uint32_t frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcObject_Register_Locals *)XBOX_PTR(frame);
-	edx = (edx & ~0xFFu) | MEM8(VcObjectText_VA + 0x8u);
+	edx = (edx & ~0xFFu) | ((uint8_t)VcObjectText(8));
 	x86_rep_stos32(frame + 0x28u, 0u, 0x17u);
-	ecx = MEM32(VcObjectText_VA + 0x4u);
-	local->at_28[1] = MEM32(VcObjectText_VA);
+	x86_rep_movs8(frame + 0x2Cu, VcObjectText_VA, 9u);
 	local->at_58[0] = 4u;
 	local->at_58[3] = vcObject_Collect_VA;
 	local->at_7C = vcObject_GetSize_VA;
@@ -1446,9 +1444,7 @@ void vcObject_Register(uint32_t edx)
 	local->at_58[2] = vcObject_Destroy_VA;
 	local->at_58[4] = vcObject_Load_VA;
 	local->at_58[5] = vcObject_Reload_VA;
-	local->at_28[0] = 7u;
-	local->at_28[2] = ecx;
-	local->at_34 = edx;
+	local->at_28 = 7u;
 	local->at_50 = 9u;
 	vcRegisterClass(frame + 0x28u, 0x400u);
 	x86_rep_stos32(frame, 0u, 0xAu);

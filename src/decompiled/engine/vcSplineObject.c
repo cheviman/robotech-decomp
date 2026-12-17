@@ -427,12 +427,7 @@ uint32_t vcSplineObject_Load(uint32_t handle, uint32_t file, uint32_t version, u
 typedef volatile struct
 {
 	uint32_t at_0;
-	uint32_t name_word;
-	uint32_t name_word_2;
-	uint32_t name_word_3;
-	uint16_t name_halfword;
-	uint8_t name_byte;
-	uint8_t gap_13[21];
+	uint8_t gap_4[36];
 	uint32_t at_28;
 	uint8_t gap_2C[4];
 	uint32_t at_30[6];
@@ -451,22 +446,13 @@ typedef volatile struct
 uint32_t vcSplineObject_Register(void)
 {
 	vcSplineObject_Register_Locals *local = NULL;
-	uint8_t name_byte = 0;
-	uint16_t name_halfword = 0;
-	uint32_t class_info = 0, frame = 0, name_word = 0, name_word_2 = 0, name_word_3 = 0;
+	uint32_t class_info = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcSplineObject_Register_Locals *)XBOX_PTR(frame);
-	name_word = MEM32(VcSplineObjectText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	name_word_2 = MEM32(VcSplineObjectText_VA);
-	name_word_3 = MEM32(VcSplineObjectText_VA + 0x4u);
-	local->name_word_3 = name_word;
-	local->name_word = name_word_2;
-	name_halfword = MEM16(VcSplineObjectText_VA + 0xCu);
-	local->name_word_2 = name_word_3;
-	name_byte = MEM8(VcSplineObjectText_VA + 0xEu);
+	x86_rep_movs8(frame + 4u, VcSplineObjectText_VA, 0xFu);
 	class_info = frame;
 	local->at_30[0] = 4u;
 	local->at_30[3] = MultiSubObjectCollectChanged_VA;
@@ -477,8 +463,6 @@ uint32_t vcSplineObject_Register(void)
 	local->at_30[4] = vcSplineObject_Load_VA;
 	local->at_30[5] = vcSplineObject_Reload_VA;
 	local->at_0 = 5u;
-	local->name_halfword = name_halfword;
-	local->name_byte = name_byte;
 	local->at_28 = 2u;
 	vcRegisterClass(class_info, 0x20u);
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);

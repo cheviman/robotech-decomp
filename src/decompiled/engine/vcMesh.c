@@ -890,10 +890,7 @@ uint32_t vcMesh_Create(uint32_t edx)
 typedef volatile struct
 {
 	uint32_t at_0;
-	uint32_t name_head;
-	uint16_t name_tail;
-	uint8_t at_A;
-	uint8_t gap_B[25];
+	uint8_t gap_4[32];
 	uint32_t at_24[2];
 	uint32_t version;
 	uint32_t at_30[5];
@@ -908,16 +905,13 @@ typedef volatile struct
 uint32_t vcMesh_Register(uint32_t edx)
 {
 	vcMesh_Register_Locals *local = NULL;
-	uint16_t name_tail = 0;
-	uint32_t frame = 0, name_head = 0, version = 0;
+	uint32_t frame = 0, version = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	frame = g_esp;
 	local = (vcMesh_Register_Locals *)XBOX_PTR(frame);
-	edx = (edx & ~0xFFu) | MEM8(VcMeshText_VA + 0x6u);
+	edx = (edx & ~0xFFu) | ((uint8_t)VcMeshText(6));
 	x86_rep_stos32(frame, 0u, 0x17u);
-	name_head = MEM32(VcMeshText_VA);
-	name_tail = MEM16(VcMeshText_VA + 0x4u);
 	local->at_30[0] = 1u;
 	local->at_30[3] = vcDefault_ReturnArg3_VA;
 	local->at_54 = vcMesh_GetSize_VA;
@@ -926,9 +920,7 @@ uint32_t vcMesh_Register(uint32_t edx)
 	local->at_30[2] = vcMesh_Destroy_VA;
 	local->at_30[4] = vcMesh_Load_VA;
 	local->at_0 = 6u;
-	local->name_head = name_head;
-	local->name_tail = name_tail;
-	local->at_A = edx;
+	x86_rep_movs8(frame + 4u, VcMeshText_VA, 7u);
 	local->at_24[0] = 0x68736Du;
 	local->at_24[1] = 0x12u;
 	version = vcMesh_GetChunkVersion();

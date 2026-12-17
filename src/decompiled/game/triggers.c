@@ -76,11 +76,7 @@ void PlayerProximityTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry,
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, data_2);
 		player_proximity_trigger = trigger;
-		MEM32(Trigger_name_VA(player_proximity_trigger)) = MEM32(PlayerProximityTriggerNameText_VA);
-		MEM32(Trigger_name_VA(player_proximity_trigger) + 0x4u) = MEM32(PlayerProximityTriggerNameText_VA + 0x4u);
-		MEM32(Trigger_name_VA(player_proximity_trigger) + 0x8u) = MEM32(PlayerProximityTriggerNameText_VA + 0x8u);
-		MEM32(Trigger_name_VA(player_proximity_trigger) + 0xCu) = MEM32(PlayerProximityTriggerNameText_VA + 0xCu);
-		MEM8(Trigger_name_VA(player_proximity_trigger) + 0x10u) = MEM8(PlayerProximityTriggerNameText_VA + 0x10u);
+		x86_rep_movs8(Trigger_name_VA(player_proximity_trigger), PlayerProximityTriggerNameText_VA, 0x11u);
 		PlayerProximityTrigger_point(trigger)[0] = 0.0f;
 		PlayerProximityTrigger_point(trigger)[1] = 0.0f;
 		PlayerProximityTrigger_point(trigger)[2] = 0.0f;
@@ -421,11 +417,7 @@ void EntityProximityTrigger_Init(uint32_t data, uint32_t trigger, uint32_t entry
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, data_2);
 		entity_proximity_trigger = trigger;
-		MEM32(Trigger_name_VA(entity_proximity_trigger)) = MEM32(EntityProximityTriggerNameText_VA);
-		MEM32(Trigger_name_VA(entity_proximity_trigger) + 0x4u) = MEM32(EntityProximityTriggerNameText_VA + 0x4u);
-		MEM32(Trigger_name_VA(entity_proximity_trigger) + 0x8u) = MEM32(EntityProximityTriggerNameText_VA + 0x8u);
-		MEM32(Trigger_name_VA(entity_proximity_trigger) + 0xCu) = MEM32(EntityProximityTriggerNameText_VA + 0xCu);
-		MEM8(Trigger_name_VA(entity_proximity_trigger) + 0x10u) = MEM8(EntityProximityTriggerNameText_VA + 0x10u);
+		x86_rep_movs8(Trigger_name_VA(entity_proximity_trigger), EntityProximityTriggerNameText_VA, 0x11u);
 		EntityProximityTrigger_point(trigger)[0] = 0.0f;
 		EntityProximityTrigger_point(trigger)[1] = 0.0f;
 		EntityProximityTrigger_point(trigger)[2] = 0.0f;
@@ -1237,8 +1229,7 @@ void TriggerInitializeTargetHandles(uint32_t data, uint32_t trigger, uint32_t en
 		data_2 = data;
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, data_2);
-		MEM32(Trigger_name_VA(trigger)) = MEM32(HasLOSTriggerNameText_VA);
-		MEM32(Trigger_name_VA(trigger) + 0x4u) = MEM32(HasLOSTriggerNameText_VA + 0x4u);
+		x86_rep_movs8(Trigger_name_VA(trigger), HasLOSTriggerNameText_VA, 8u);
 		HasLOSTrigger_watcher(trigger) = 0u;
 		HasLOSTrigger_seen(trigger) = 0u;
 		HasLOSTrigger_resolved(trigger) = 0u;
@@ -1450,10 +1441,7 @@ void OnRandomValueTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry, u
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, data_2);
 		on_random_value_trigger = trigger;
-		MEM32(Trigger_name_VA(on_random_value_trigger)) = MEM32(OnRandomValueTriggerNameText_VA);
-		MEM32(Trigger_name_VA(on_random_value_trigger) + 0x4u) = MEM32(OnRandomValueTriggerNameText_VA + 0x4u);
-		MEM32(Trigger_name_VA(on_random_value_trigger) + 0x8u) = MEM32(OnRandomValueTriggerNameText_VA + 0x8u);
-		MEM32(Trigger_name_VA(on_random_value_trigger) + 0xCu) = MEM32(OnRandomValueTriggerNameText_VA + 0xCu);
+		x86_rep_movs8(Trigger_name_VA(on_random_value_trigger), OnRandomValueTriggerNameText_VA, 0x10u);
 		OnRandomValueTrigger_percent(trigger) = 0;
 		GameObjectEntry_timer(entry_2) = -1;
 	}
@@ -1564,10 +1552,7 @@ void EntityToEntityProximityTriggerInit(uint32_t data, uint32_t trigger, uint32_
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, data_2);
 		name_cursor = trigger;
-		x86_rep_movs32(name_cursor, EntityToEntityProximityText_VA, 6u);
-		name_cursor += 0x18u;
-		MEM16(name_cursor) = MEM16(EntityToEntityProximityText_VA + 0x18u);
-		MEM8(name_cursor + 2u) = MEM8(EntityToEntityProximityText_VA + 0x1Au);
+		x86_rep_movs8(name_cursor, EntityToEntityProximityText_VA, 0x1Bu);
 		EntityToEntityProximityTrigger_first(trigger) = 0u;
 		EntityToEntityProximityTrigger_second(trigger) = 0u;
 		EntityToEntityProximityTrigger_distance(trigger) = 5e+02;
@@ -2087,11 +2072,7 @@ void KeyValCompareTriggerConstruct(uint32_t data, uint32_t trigger, uint32_t ent
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, data_2);
 		key_val_compare_trigger = trigger;
-		MEM32(Trigger_name_VA(key_val_compare_trigger)) = MEM32(KeyValCompareTriggerNameText_VA);
-		MEM32(Trigger_name_VA(key_val_compare_trigger) + 0x4u) = MEM32(KeyValCompareTriggerNameText_VA + 0x4u);
-		MEM32(Trigger_name_VA(key_val_compare_trigger) + 0x8u) = MEM32(KeyValCompareTriggerNameText_VA + 0x8u);
-		MEM16(Trigger_name_VA(key_val_compare_trigger) + 0xCu) = MEM16(KeyValCompareTriggerNameText_VA + 0xCu);
-		MEM8(Trigger_name_VA(key_val_compare_trigger) + 0xEu) = MEM8(KeyValCompareTriggerNameText_VA + 0xEu);
+		x86_rep_movs8(Trigger_name_VA(key_val_compare_trigger), KeyValCompareTriggerNameText_VA, 0xFu);
 		KeyValCompareTrigger_counter(trigger) = 0;
 		KeyValCompareTrigger_other(trigger) = 0;
 		KeyValCompareTrigger_comparison(trigger) = 0;
@@ -2340,11 +2321,7 @@ void SpawnLevelQuotaTriggerConstruct(uint32_t data, uint32_t trigger, uint32_t e
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, data_2);
 		spawn_level_quota_trigger = trigger;
-		MEM32(Trigger_name_VA(spawn_level_quota_trigger)) = MEM32(SpawnLevelQuotaTriggerNameText_VA);
-		MEM32(Trigger_name_VA(spawn_level_quota_trigger) + 0x4u) = MEM32(SpawnLevelQuotaTriggerNameText_VA + 0x4u);
-		MEM32(Trigger_name_VA(spawn_level_quota_trigger) + 0x8u) = MEM32(SpawnLevelQuotaTriggerNameText_VA + 0x8u);
-		MEM32(Trigger_name_VA(spawn_level_quota_trigger) + 0xCu) = MEM32(SpawnLevelQuotaTriggerNameText_VA + 0xCu);
-		MEM16(Trigger_name_VA(spawn_level_quota_trigger) + 0x10u) = MEM16(SpawnLevelQuotaTriggerNameText_VA + 0x10u);
+		x86_rep_movs8(Trigger_name_VA(spawn_level_quota_trigger), SpawnLevelQuotaTriggerNameText_VA, 0x12u);
 		SpawnLevelQuotaTrigger_node(trigger) = 0u;
 		SpawnLevelQuotaTrigger_count(trigger) = 0;
 		GameObjectEntry_timer(entry_2) = -1;
@@ -2477,9 +2454,7 @@ void ItemHeldTriggerConstruct(uint32_t data, uint32_t handle, uint32_t trigger, 
 	entry_2 = entry;
 	TriggerInitialize(handle, trigger, data);
 	item_held_trigger = trigger;
-	MEM32(Trigger_name_VA(item_held_trigger)) = MEM32(ItemHeldTriggerNameText_VA);
-	MEM32(Trigger_name_VA(item_held_trigger) + 0x4u) = MEM32(ItemHeldTriggerNameText_VA + 0x4u);
-	MEM16(Trigger_name_VA(item_held_trigger) + 0x8u) = MEM16(ItemHeldTriggerNameText_VA + 0x8u);
+	x86_rep_movs8(Trigger_name_VA(item_held_trigger), ItemHeldTriggerNameText_VA, 0xAu);
 	ItemHeldTrigger_item_handle(trigger) = 0u;
 	GameObjectEntry_timer(entry_2) = -1;
 }
@@ -2639,10 +2614,7 @@ void BooleanORTriggerStateInit(uint32_t data, uint32_t handle, uint32_t trigger,
 
 	entry_2 = entry;
 	TriggerInitialize(handle, trigger, data);
-	MEM32(Trigger_name_VA(trigger)) = MEM32(BooleanORTriggerNameText_VA);
-	MEM32(Trigger_name_VA(trigger) + 0x4u) = MEM32(BooleanORTriggerNameText_VA + 0x4u);
-	MEM16(Trigger_name_VA(trigger) + 0x8u) = MEM16(BooleanORTriggerNameText_VA + 0x8u);
-	MEM8(Trigger_name_VA(trigger) + 0xAu) = MEM8(BooleanORTriggerNameText_VA + 0xAu);
+	x86_rep_movs8(Trigger_name_VA(trigger), BooleanORTriggerNameText_VA, 0xBu);
 	GameObjectEntry_timer(entry_2) = -1;
 }
 
@@ -2792,10 +2764,7 @@ void EntityHealthTriggerStateInit(uint32_t data, uint32_t trigger, uint32_t entr
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, data_2);
 		entity_health_trigger = trigger;
-		MEM32(Trigger_name_VA(entity_health_trigger)) = MEM32(EntityHealthTriggerNameText_VA);
-		MEM32(Trigger_name_VA(entity_health_trigger) + 0x4u) = MEM32(EntityHealthTriggerNameText_VA + 0x4u);
-		MEM32(Trigger_name_VA(entity_health_trigger) + 0x8u) = MEM32(EntityHealthTriggerNameText_VA + 0x8u);
-		MEM16(Trigger_name_VA(entity_health_trigger) + 0xCu) = MEM16(EntityHealthTriggerNameText_VA + 0xCu);
+		x86_rep_movs8(Trigger_name_VA(entity_health_trigger), EntityHealthTriggerNameText_VA, 0xEu);
 		EntityHealthTrigger_percent(trigger) = 0x32;
 		EntityHealthTrigger_below(trigger) = 1u;
 		GameObjectEntry_timer(entry_2) = -1;
@@ -3679,9 +3648,7 @@ void SpawnStateTriggerInitialize(uint32_t data, uint32_t trigger, uint32_t entry
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, trigger_start);
 		spawn_state_trigger = trigger;
-		MEM32(Trigger_name_VA(spawn_state_trigger)) = MEM32(SpawnStateTriggerNameText_VA);
-		MEM32(Trigger_name_VA(spawn_state_trigger) + 0x4u) = MEM32(SpawnStateTriggerNameText_VA + 0x4u);
-		MEM32(Trigger_name_VA(spawn_state_trigger) + 0x8u) = MEM32(SpawnStateTriggerNameText_VA + 0x8u);
+		x86_rep_movs8(Trigger_name_VA(spawn_state_trigger), SpawnStateTriggerNameText_VA, 0xCu);
 		SpawnStateTrigger_spawn_group(trigger) = 0u;
 		SpawnStateTrigger_condition(trigger) = 1;
 		SpawnStateTrigger_count(trigger) = 0;
@@ -3874,8 +3841,7 @@ void OnTimeTrigger_Init(uint32_t data, uint32_t trigger, uint32_t entry, uint32_
 		data_2 = data;
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, data_2);
-		MEM32(Trigger_name_VA(trigger)) = MEM32(OnTimeTriggerNameText_VA);
-		MEM32(Trigger_name_VA(trigger) + 0x4u) = MEM32(OnTimeTriggerNameText_VA + 0x4u);
+		x86_rep_movs8(Trigger_name_VA(trigger), OnTimeTriggerNameText_VA, 8u);
 		OnTimeTrigger_timer(trigger) = 0;
 		OnTimeTrigger_time(trigger) = 0;
 		OnTimeTrigger_at_least(trigger) = 1u;
@@ -4049,10 +4015,7 @@ void ObjectiveStateTrigger_Init(uint32_t data, uint32_t trigger, uint32_t entry,
 		handle_2 = handle;
 		TriggerInitialize(handle_2, trigger, data_2);
 		objective_state_trigger = trigger;
-		MEM32(Trigger_name_VA(objective_state_trigger)) = MEM32(ObjectiveStateTriggerNameText_VA);
-		MEM32(Trigger_name_VA(objective_state_trigger) + 0x4u) = MEM32(ObjectiveStateTriggerNameText_VA + 0x4u);
-		MEM32(Trigger_name_VA(objective_state_trigger) + 0x8u) = MEM32(ObjectiveStateTriggerNameText_VA + 0x8u);
-		MEM32(Trigger_name_VA(objective_state_trigger) + 0xCu) = MEM32(ObjectiveStateTriggerNameText_VA + 0xCu);
+		x86_rep_movs8(Trigger_name_VA(objective_state_trigger), ObjectiveStateTriggerNameText_VA, 0x10u);
 		ObjectiveStateTrigger_objective(trigger) = 0;
 		ObjectiveStateTrigger_succeeded(trigger) = 1u;
 		ObjectiveStateTrigger_state(trigger) = 0;
@@ -4277,9 +4240,7 @@ uint32_t BooleanANDTrigger_StateMachine(uint32_t entry, uint32_t object, uint32_
 	}
 	trigger = object;
 	TriggerInitialize(handle, trigger, data);
-	MEM32(Trigger_name_VA(trigger)) = MEM32(BooleanANDTriggerNameText_VA);
-	MEM32(Trigger_name_VA(trigger) + 0x4u) = MEM32(BooleanANDTriggerNameText_VA + 0x4u);
-	MEM32(Trigger_name_VA(trigger) + 0x8u) = MEM32(BooleanANDTriggerNameText_VA + 0x8u);
+	x86_rep_movs8(Trigger_name_VA(trigger), BooleanANDTriggerNameText_VA, 0xCu);
 	GameObjectEntry_timer(game_object_entry) = -1;
 	return 1u;
 }

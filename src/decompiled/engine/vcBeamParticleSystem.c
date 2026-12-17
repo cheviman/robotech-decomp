@@ -1531,8 +1531,7 @@ void vcBeamParticleSystem_Register(uint32_t edx)
 	local->at_4C[1] = vcBeamParticleSystem_InUse_VA;
 	local->at_0 = 0x1Eu;
 	class_name = frame + 4u;
-	x86_rep_movs32(class_name, VcBeamParticleSystemText_VA, 5u);
-	MEM8(class_name + 0x14u) = MEM8(VcBeamParticleSystemText_VA + 0x14u);
+	x86_rep_movs8(class_name, VcBeamParticleSystemText_VA, 0x15u);
 	local->at_24[0] = 0x737062u;
 	local->at_24[1] = 0u;
 	vcRegisterClass(frame, 0x80u);

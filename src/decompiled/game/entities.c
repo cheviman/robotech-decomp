@@ -988,7 +988,7 @@ uint32_t ChatterPlayRandomLine(uint32_t speaker_handle, uint32_t speaker, uint8_
 					}
 				}
 				chatter_line = Veritech_voice_bank(speaker);
-				eax = (eax & ~0xFFu) | MEM8(ChatterLine_file_VA(chatter_line));
+				eax = (eax & ~0xFFu) | ((uint8_t)ChatterLine_file(chatter_line)[0]);
 				candidate_count = 0u;
 				line_index = 0u;
 				if ((uint8_t)eax != 0u)
@@ -6696,7 +6696,7 @@ uint32_t VeritechModelLoad(uint32_t model)
 	ChatterLinesResetPlayed(VeritechChatterLines_VA);
 	veritech_model = model_6;
 	ebp = 0u;
-	if ((MEM8(VeritechLevelFlags_VA) & 8u) == 0u || VeritechModel_has_weapons(veritech_model) != ebp)
+	if ((((uint8_t)VeritechLevelFlags) & 8u) == 0u || VeritechModel_has_weapons(veritech_model) != ebp)
 	{
 		MenuVeritechBattloidWalkMotion = 0u;
 		MenuVeritechGuardianHoverMotion = 0u;
@@ -9775,7 +9775,7 @@ void VeritechInitialize(uint32_t handle, uint32_t veritech, uint32_t entry, uint
 	}
 	vcShadowSetVisible(Veritech_shadow(veritech), ~(Entity_flags(veritech) >> 15) & eax);
 	model_constants = Veritech_model_constants(veritech);
-	if (VeritechModel_has_weapons(model_constants) != ebp || (MEM8(VeritechLevelFlags_VA) & 8u) == 0u)
+	if (VeritechModel_has_weapons(model_constants) != ebp || (((uint8_t)VeritechLevelFlags) & 8u) == 0u)
 	{
 		gun_ammo_ptr = veritech + 0xA8u;
 		weapon_handle = WeaponCreate(ebp, handle, Entity_model(veritech), VeritechModel_gun_node(model_constants), VeritechModel_shell_node(model_constants), gun_ammo_ptr);
@@ -9988,7 +9988,7 @@ void VeritechEnterBattloid(uint32_t ecx, uint32_t entity, uint32_t entry, uint32
 	local->at_0 = ecx;
 	if (Veritech_reentering(entity) == 0u)
 		VeritechGuardianGunsAway(entity, entity);
-	veritech_level_flags = MEM8(VeritechLevelFlags_VA);
+	veritech_level_flags = ((uint8_t)VeritechLevelFlags);
 	fixed_specs = Veritech_fixed_specs(entity);
 	if ((veritech_level_flags & 1u) == 0u)
 	{
@@ -11889,7 +11889,7 @@ uint32_t VF1Shutdown(uint32_t veritech_model)
 
 	ebp = 0u;
 	veritech_model_2 = veritech_model;
-	if ((MEM8(VeritechLevelFlags_VA) & 8u) == 0u || VeritechModel_has_weapons(veritech_model_2) != ebp)
+	if ((((uint8_t)VeritechLevelFlags) & 8u) == 0u || VeritechModel_has_weapons(veritech_model_2) != ebp)
 	{
 		DustEffectTypesRelease();
 		vcObjectRelease(VeritechModel_battloid_slide_back_motion(veritech_model_2));
