@@ -15161,11 +15161,11 @@ field   vcSnd  08  format       WaveFormatEx         # the wave's 0x12-byte form
 field   vcSnd  1C  data_size    u32            # the bytes of its data
 field   vcSnd  20  data         u32            # its data, from malloc: the buffer SoundVoicePlayOnce gives the voice (vcSndFreeData frees it)
 struct  vcSound  48                            # a vcSound's record (vcSound_GetSize 0x48): a sound the game plays or places in the world
-field   vcSound  00  snd           u32         # its vcSnd's handle (SoundSlotSetObject); vcSound_Destroy lets go of it
+field   vcSound  00  snd           u32 @vcSnd  # its vcSnd's handle (SoundSlotSetObject); vcSound_Destroy lets go of it
 field   vcSound  04  flags         u32         # bit 0: placed in the world (its position and range are read, it is in SoundQuadtree)
 field   vcSound  0C  expire_time   u32         # the game time after which a placed sound is not in use any more, -1 for never (vcSound_InUse)
 field   vcSound  10  voice         u32         # the voice it plays on: play_count << 8 | index in SoundVoices (SoundChannelStopBuffer)
-field   vcSound  18  position      f32[3]      # where a placed sound is (vcSound_Load reads it; SoundObjectSetRange moves its quadtree entry to it)
+field   vcSound  18  position      Vector3      # where a placed sound is (vcSound_Load reads it; SoundObjectSetRange moves its quadtree entry to it)
 field   vcSound  30  min_range     f32         # the distance up to which it is at full volume (SoundObjectSetRange)
 field   vcSound  34  max_range     f32         # the distance past which it is not heard
 field   vcSound  38  range_scale   f32         # 1 / (max_range - min_range): SoundObjectSetRange keeps it
@@ -15272,7 +15272,7 @@ field   vcTerrain  10308  texture_indices  u8[66080]  # the texture index of eac
 field   vcTerrain  263E8  objects   u32[64]    # the handles of the objects it holds, object_count of them
 field   vcTerrain  2651C  mesh_count  s32      # how many meshes (vcObjectSetObjectCount)
 field   vcTerrain  26524  cell_count  s32      # how many cell records (vcObjectSetEntryCount)
-field   vcTerrain  264F8  origin     f32[3]    # the terrain's origin the cell corners are scaled around (TerrainGridCellInitWorldCorners)
+field   vcTerrain  264F8  origin     Vector3    # the terrain's origin the cell corners are scaled around (TerrainGridCellInitWorldCorners)
 field   vcTerrain  2A528  meshes     u32[64]   # the handles of its meshes, mesh_count of them (TerrainMeshWriteVertexColors takes one by its index)
 field   vcTerrain  2A628  index_lists  u32[64] # for each of the 64 kinds of cell, the list of vertex indices (TerrainBuildIndexLists): Destroy frees each
 field   vcTerrain  2A7A8  cells      u32       # the cell records, cell_count x 0x10 bytes, from calloc (a corner and a word each)
@@ -15301,9 +15301,9 @@ struct  vcMultiSubObject  6C0  vcSceneObject   # a vcMultiSubObject's record (vc
 field   vcMultiSubObject  BC  main_object  u32  @vcMultiSub  # its main object: the vcMultiSub whose attach_points and hit_nodes the object's functions read
 field   vcMultiSubObject  C8  group_count  s32 # how many groups
 field   vcMultiSubObject  CC  groups  u32 vcMultiSubGroup  # the groups, group_count of them, from malloc
-field   vcObject  BC   model        u32        # its model's handle (vcObject_Destroy lets go of it; no model, no size)
-field   vcObject  C0   child_object u32        # its first child's object; the others follow every 0x24 bytes, child_count of them
-field   vcObject  1E4  child_count  s32        # how many children
+field   vcObject  BC   model        u32 @vcMesh # its model's handle (vcObject_Destroy lets go of it; no model, no size)
+field   vcObject  C0   materials    MaterialInstance[8]  # one per part of its model (the model's lod_range_count, at most 8): ObjectDrawIndexed binds the part's, vcObjectQueueDraw sets its flags and alpha; was child_object u32
+field   vcObject  1E4  material_count  s32     # how many of materials are used: the model's lod_range_count, at most 8 (SceneObjectCopyBoundsAndChildCount); was child_count
 field   vcShadow  BC   radius       f32        # the shadow's half size (ShadowBoundsInitialize)
 field   vcShadow  D8   terrain      u32        # the terrain it falls on (vcShadow_Destroy lets go of it)
 
@@ -44950,3 +44950,342 @@ field FollowAtOffsetSteeringStart 34 average_seconds f32  # copied to that MoveT
 field FollowAtOffsetSteeringStart 38 average_decay f32  # copied to that MoveToPointSteeringStart's average_decay
 field MoveToPointSteeringStart 08 seek_weight f32  # the weight of its seek force (forces[0], MoveToPointSteeringSeekForce), 0.0001 at least (MoveToPointSteeringInit)
 field TurnToTargetSteering 10 facing u32  # 1 once it faces its target: TurnToTargetSteeringUpdate sends the finish (SteeringFinish) only as it goes from 0 to 1, and sets 0 again while it turns
+
+
+# ======== typing ty-e-world (17-12-2026): engine/vcTerrain.c, vcSound.c, geometry.c, vcObject.c, pad.c, vector.c, objects.c, vcMusic.c, vcWater.c, vcStringManager.c, storage.c, gcLevel.c, quadtree.c, vcSceneExport.c, vcSFXBank.c, vcVolumeObject.c, vcPak.c, movie.c, list.c, vcSnd.c, files.c, gcComponent.c ========
+
+# -- engine/vcSound.c: a sound's handle resolves to its vcSound, its snd to a vcSnd, a voice number to SoundVoices' record
+param SoundPlayPositional arg1 sound_handle @vcSound  # resolved inline: its snd (+0), voice (+0x10), flags (+0x14) and range (+0x30, +0x34) read
+param SoundSlotPlayBuffer arg0 sound_handle @vcSound  # resolved inline: its flags and voice read
+param SoundSlotPlayObject arg0 sound_handle @vcSound  # resolved inline: its voice read
+param SoundSlotPlayVoice arg0 sound_handle @vcSound  # resolved inline: its flags and voice read
+param SoundSlotSetObject arg0 sound_handle @vcSound  # resolved inline: its snd (+0), flags (+4) and +0x44 written
+param vcSoundPlayAtPoint arg0 sound_handle @vcSound  # resolved inline: its flags read
+param vcSoundPlayAtPointHeld arg0 sound_handle @vcSound  # resolved inline: its flags read
+param ObjectStopSoundChannelBuffer arg0 object_handle @vcSound  # resolved inline: its flags (+4) read, its voice stopped
+param vcSound_Copy arg0 handle @vcSound  # the new sound, resolved inline: its snd written
+local SoundVoicePlayOnce 0010D28C esi voice_ptr SoundVoice  # lea esi, [esi*8 + SoundVoices]: the voice's record (0010D282 holds index * 5)
+local SoundVoicePlayLooped 0010D3EC esi voice_ptr SoundVoice  # lea esi, [esi*8 + SoundVoices]: the voice's record
+local SoundChannelStopBuffer 0010CC0E esi voice_ptr SoundVoice  # lea esi, [esi*8 + SoundVoices]: the voice's record
+local SoundPlayPositional 0010DADA esi voice_ptr SoundVoice  # lea esi, [esi*8 + SoundVoices]: the voice it plays on (0010DACD holds voice * 5)
+local SoundSystemUpdate 0010D58E,0010D782 esi voice_ptr SoundVoice  # lea esi, [esi*8 + SoundVoices]: an ended sound's voice, then a started one's
+local SoundSystemUpdate 0010D919 edx voice_ptr SoundVoice  # lea edx, [edx*8 + SoundVoices]: an audible sound's voice, its buffer moved
+local SoundSystemUpdate 0010D53F,0010D56D,0010D577 eax ended_sound vcSound  # the record of an ended handle (vcObjectCacheData, resolved, or 0): its voice at +0x10
+local SoundSystemUpdate 0010D5F7,0010D62E,0010D632 edi started_sound vcSound  # the record of a started handle: its snd, range, position and flags read, its voice written
+local SoundSystemUpdate 0010D691,0010D6BF,0010D6C9 eax snd_record vcSnd  # the started sound's snd resolved: its flags' bit 0 chooses the voices
+local SoundSystemUpdate 0010D770 eax snd_record vcSnd  # the same record kept on the stack: its data and data_size go to SetBufferData
+local SoundSystemUpdate 0010D8CA,0010D8F8,0010D902 eax audible_sound vcSound  # the record of an audible handle: its voice and position read
+local SoundObjectSetRange 0010F3BC,0010F3EA,0010F3F4 eax vc_sound vcSound  # the sound's record
+local SoundObjectGetRange 0010F44C,0010F47A,0010F484 eax vc_sound vcSound  # the sound's record
+local ObjectRemoveFromQuadtree 0010F2B2,0010F2E9,0010F2ED esi vc_sound vcSound  # the sound object's record
+local ObjectStopSoundChannelBuffer 0010E8CC,0010E8FA eax vc_sound vcSound  # the object's record
+local vcSound_Copy 0010F4BF,0010F4F1,0010F4FC ebx copy_record vcSound  # the destination sound's record
+local SoundPlayPositional 0010D9E8,0010DA1E,0010DA27 edi vc_sound vcSound  # the record of sound_handle
+local SoundSlotSetObject 0010E69E,0010E6D5,0010E6D9 edi vc_sound vcSound  # the record of sound_handle
+local SoundSlotPlayBuffer 0010E786,0010E7B8 esi vc_sound vcSound  # the record of sound_handle
+local SoundSlotPlayObject 0010E7F6,0010E828 esi vc_sound vcSound  # the record of sound_handle
+local SoundSlotPlayVoice 0010E85D,0010E88F esi vc_sound vcSound  # the record of sound_handle
+local vcSoundPlayAtPoint 0010F1BC,0010F1EE,0010F1F9 ecx vc_sound vcSound  # the record of sound_handle
+local vcSoundPlayAtPointHeld 0010F23C,0010F26E,0010F279 ecx vc_sound vcSound  # the record of sound_handle
+local QuadtreeRefreshObjects 0010EB3F,0010EB76,0010EB7A,0010ED2F,0010ED61,0010ED6C esi sound_record vcSound  # the record of a pending handle: its flags, position, range and quadtree entry
+local SpatialTreeCollectNearPoint 0010E967,0010EA61 edi tree_node vcQuadtreeNode  # the node visited, then its last child (+0x18)
+local SpatialTreeCollectNearPoint 0010E9BD,0010EA16 edx item vcQuadtreeEntry  # an entry of the node's ring: its centre, radius, object and next read
+local SpatialTreeCollectNearPoint 0010EA21,0010EA39,0010EA4D eax child vcQuadtreeNode  # one of the node's first three children: its entry_count tested
+
+# -- engine/vcMusic.c: a music's handle resolves to its vcMusic
+param MusicPlayPart arg0 handle @vcMusic  # resolved inline: its loading, playing, current part, chunks and buffers read
+param MusicPause arg0 handle @vcMusic  # resolved inline
+param MusicResume arg0 handle @vcMusic  # resolved inline
+param MusicRelease arg0 handle @vcMusic  # resolved inline
+param MusicSetBufferVolumes arg0 handle @vcMusic  # resolved inline: its buffers' volume set, kept at +0xE0
+local MusicPlayPart 0012984D,00129884,00129888 esi vc_music vcMusic  # the record of handle
+local MusicPause 0012997D,001299B4,001299B8 esi vc_music vcMusic  # the record of handle
+local MusicResume 00129A0D,00129A44,00129A48 esi vc_music vcMusic  # the record of handle
+local MusicRelease 00129ABD,00129AF4,00129AF8 esi vc_music vcMusic  # the record of handle
+local MusicSetBufferVolumes 00129B7F,00129BB6,00129BBA edi buffer_ptr vcMusic  # the record of handle (00129BFF and 00129C10 then walk its part buffers from +4)
+local MusicBufferDestroy 001293C1 esi buffer_ptr vcMusic  # object, the record (00129425 and 0012945B then walk its part buffers from +4)
+
+# -- engine/vcStringManager.c and the string lookups of engine/objects.c: a manager's handle resolves to its vcStringManager
+param ObjectAddString arg0 object_handle @vcStringManager  # resolved inline: its text, entries, free_index and sizes read and written
+param vcStringManagerGetText arg0 manager @vcStringManager  # resolved inline: its text and entries read
+param vcStringManager_Copy arg0 handle @vcStringManager  # the new manager, resolved inline
+param vcObjectCacheFindStringEntryIndex arg0 object_handle @vcStringManager  # resolved inline: its entries' text offsets into its text
+param vcObjectCacheFindNamedEntryIndex arg0 object_handle @vcStringManager  # resolved inline: its entries (+0xC, entry_count of them) walked by name
+local ObjectAddString 00111E10,00111E44,00111E4F ebx record vcStringManager  # the record of object_handle
+local vcStringManagerGetText 00111D07,00111D41,00111D47 ebx record vcStringManager  # the record of manager, 0 for none
+local vcStringManager_Copy 00111C68 ebx dest_record vcStringManager  # the record copied into
+local vcObjectCacheFindStringEntryIndex 001120A0,001120D7,001120DB edi vc_string_manager vcStringManager  # the record of object_handle
+local vcStringManager_Create 00111934 eax vc_string_manager vcStringManager  # crt_calloc(1, 0x18): the new record, cleared
+
+# -- engine/gcLevel.c
+local gcLevel_Create 00026D73 esi gc_level gcLevel  # crt_calloc(1, 0x1E4): the new level, its defaults written
+local SoundQueueAtPoint 0010EFC9,0010F006,0010F057,0010F091,0010F0CD ecx cached_record vcSound  # a pending sound's handle (SoundPendingHandles) resolved: snd +0, position +0x18, +0x34 read
+
+# -- engine/vcObject.c: a vcObject's handle resolves to its vcObject, its model (+0xBC) to a vcMesh; +0xC0 is one MaterialInstance per part of the model
+field   vcObject  1E0  object_flags     u32       # vcObject_Load reads it from the file; 4 and 8 tested by vcObjectQueueDraw and EffectInstanceOrientFromPosition; 0x10: fading (EffectPiecesActivate sets it, EffectPiecesDeactivate clears it)
+field   vcObject  1E8  second_lights    u32[3]    # light handles: SceneGraphCollectObjectsWithTransform's second list (vcLightQuadtree), ObjectAddRefSlot adds one, vcObject_Destroy lets go of them
+field   vcObject  1F4  lights           u32[3]    # light handles: SceneGraphCollectObjectsWithTransform's first list (vcLightQuadtree); ObjectCacheResolve hands their address
+field   vcObject  214  fade_start_time  u32       # vcGameTime when EffectPiecesActivate began the fade
+field   vcObject  218  fade_duration    u32       # EffectPiecesActivate's duration_ms: vcObjectQueueDraw gives each material the alpha (start + duration - now) / duration
+param vcObject_Copy arg0 handle @vcObject  # vcObject_Copy resolves it through the object cache (copy_record)
+param SceneObjectCopyBoundsAndChildCount arg0 handle @vcObject  # resolved to vc_object
+param SceneObjectCopyBoundsAndChildCount arg1 model_handle @vcMesh  # resolved to model_record, whose bounds and hit_bounds are copied to the object's
+param SceneObjectSetChild arg0 handle @vcObject  # resolved to the record whose material_count and materials it reads
+param EffectPieceReset arg0 handle @vcObject  # resolved through the object cache
+param EffectPiecesActivate arg0 handle @vcObject  # resolved to vc_object, whose object_flags, fade_start_time and fade_duration it sets
+param EffectPiecesDeactivate arg0 handle @vcObject  # resolved; clears object_flags 0x10
+param vcObjectSetMorphStartTime arg0 handle @vcObject  # resolved; stores morph_start_time
+param vcObjectSetMorphMode arg0 handle @vcObject  # resolved; stores morph_mode
+param vcObjectSetMorphBlend arg0 handle @vcObject  # resolved to vc_object; stores morph_frame_a, morph_frame_b, morph_blend
+param vcObjectQueueDraw arg0 handle @vcObject  # resolved to record
+param RayIntersectObjectHierarchy arg0 handle @vcObject  # resolved to cached_record, then its model
+param CollisionSweepObjectHierarchy arg0 handle @vcObject  # resolved to cached_record, then its model
+param ObjectAddRefSlot arg0 handle @vcObject  # resolved to vc_object, whose second_lights it fills
+param ObjectGetRefSlotArray arg0 handle @vcObject  # resolved; hands the address of its second_lights
+param ObjectCacheResolve arg0 handle @vcObject  # resolved; hands the address of its lights
+local vcObject_Destroy 0013A762,0013A77A edi handle_ptr MaterialInstance  # lea edi,[ebx+0xC0] / add edi,0x24: the materials (the +0x1E8 and +0x1F4 walks stay u32)
+local vcObject_Collect 0013A80E,0013A82D edi child_ptr MaterialInstance  # lea edi,[ebx+0xC0] / add edi,0x24
+local vcObject_GetSize 0013A952,0013A971 ebx child_ptr MaterialInstance  # lea ebx,[ebp+0xC0] / add ebx,0x24
+local vcObject_GetSize 0013A8E5,0013A913,0013A91F,0013A979,0013A97F eax vc_model vcMesh  # the model (+0xBC) resolved through the object cache
+local vcObject_Reload 0013A9A7,0013A9D5,0013A9DF,0013AA3A eax model_record vcMesh  # the model (+0xBC) resolved through the object cache
+local vcObject_Reload 0013A997 ebx object_ptr vcObject  # mov ebx,[esp+0x14]: arg3 object
+local vcObject_Reload 0013AA19,0013AA31 ebx object_ptr MaterialInstance  # add ebx,0xC0 / add ebx,0x24: the materials
+local SceneObjectCopyBoundsAndChildCount 0013B232,0013B26C,0013B270 esi vc_object vcObject  # mov esi,[vcObjectCacheData] / the instance table / 0
+local SceneObjectCopyBoundsAndChildCount 0013B356,0013B384,0013B38F edi model_record vcMesh  # the model resolved; +4 lod_range_count is the material count, +0x28..+0x54 the bounds copied
+local SceneObjectCopyBoundsAndChildCount 0013B2DC,0013B2F4,0013B3AD,0013B3CB ebx child_ptr MaterialInstance  # lea ebx,[esi+0xC0] / add ebx,0x24
+local vcObject_Copy 0013B7A0,0013B7D3,0013B7DE ebx copy_record vcObject  # the destination resolved through the object cache
+local vcObject_Copy 0013B807,0013B81D ecx child_ptr MaterialInstance  # lea ecx,[ebx+0xC0] / add ecx,0x24
+local vcObject_Copy 0013B840,0013B85E edi source_child_ptr MaterialInstance  # lea edi,[ebp+0xC0] / add edi,0x24
+local vcObject_Load 0013B92C,0013B943 ebp child_ptr MaterialInstance  # lea ebp,[edi+0xC0] / add ebp,0x24
+local EffectPiecesActivate 0013B6CC,0013B6FA,0013B704 eax vc_object vcObject  # the record of handle
+local vcObjectSetMorphBlend 0013B65C,0013B68A,0013B694 eax vc_object vcObject  # the record of handle
+local ObjectAddRefSlot 0013AF04,0013AF3A,0013AF43 edi vc_object vcObject  # the record of handle
+local vcObjectQueueDraw 0013B9F8,0013BA27,0013BA32 esi record vcObject  # the record of handle
+local vcObjectQueueDraw 0013BA41,0013BA6E,0013BAA5 ebp model_record vcMesh  # the model (+0xBC) resolved
+local RayIntersectObjectHierarchy 0013AA69,0013AAA0,0013AAAD esi cached_record vcObject  # the record of handle
+local RayIntersectObjectHierarchy 0013AAF2,0013AAF6 esi cached_record vcMesh  # mov esi,eax / xor esi,esi: its model's record (sub_objects +0x58, data_records +0x5C)
+local CollisionSweepObjectHierarchy 0013ACC9,0013AD00,0013AD0D edi cached_record vcObject  # the record of handle
+local CollisionSweepObjectHierarchy 0013AD52,0013AD56 edi cached_record vcMesh  # mov edi,ecx / xor edi,edi: its model's record
+local RayIntersectObjectHierarchy 0013AA6F,0013AAA9,0013AAB3 eax vc_object vcObject  # mov eax,esi / xor eax,eax: a copy of the record of handle
+local CollisionSweepObjectHierarchy 0013ACCF,0013AD09,0013AD13 eax vc_object vcObject  # mov eax,edi / xor eax,eax: a copy of the record of handle
+
+# -- engine/quadtree.c, vcWater.c, vcSFXBank.c, vcSceneExport.c, list.c, gcLevel.c: the records their functions make or walk
+local vcQuadtreeCreate 0013CA33 esi quadtree_record vcQuadtree  # mov esi,eax after crt_calloc(1, 0x14): vcQuadtree's size
+local vcQuadtreeCreate 0013CA85 eax new_entries vcQuadtreeEntry  # crt_calloc of entry_total x 0x20: vcQuadtreeEntry's size
+local vcWater_Create 00121EAD esi vc_water vcWater  # mov esi,eax after crt_calloc(1, 0x12C): vcWater's size
+local WaterDraw 0014256E,001425A5,001425A9 edi vc_water vcWater  # the record of handle (vcObjectCacheData / the instance table / 0)
+local vcSFXBank_Create 0013CFC2 ebx bank vcSFXBank  # the 0x110 bytes crt_calloc hands back: vcSFXBank's size
+local vcSceneExport_Copy 00133E33 esi source_entry vcSceneExportEntry  # lea esi,[source entries + index*8]: an entry, 8 bytes each
+local vcSceneExport_Copy 00133E35 edi new_entry vcSceneExportEntry  # the new record's entry at the same index
+local vcSceneExport_Load 00133EC0,00133EE8 esi export_entry vcSceneExportEntry  # walks the entries, 8 bytes each
+local ListAppend 00118D03 eax new_node ContainerEntry  # crt_malloc(12): ContainerEntry's size, its value, next and previous written
+local gcLevel_Load 00027947,0002798E esi object_type GameObjectType  # a GameObjectType of the Node family: entries_made read from it
+
+# -- engine/objects.c: the object functions whose handle resolves to a known record
+local vcObjectSetObjectCount 00125640,00125673,0012567E esi record vcTerrain  # mesh_count (+0x2651C) and the handles at +0x2A528 it walks: vcTerrain's
+local vcObjectSetEntryCount 0012571E,00125755,00125759 esi record vcTerrain  # cell_count (+0x26524) and cells (+0x2A7A8): vcTerrain's
+local vcObjectTransformPoint 001255AC,001255DA,001255E4 eax record vcTerrain  # origin (+0x264F8) scaled by TerrainGridCellSize: vcTerrain's
+local vcObjectTransformPoint 001255F9 edx position_ptr Vector3  # record + 0x264F8: vcTerrain's origin, three floats
+local vcObjectSetReferenceArray 00133C5F,00133C96,00133C9A esi record vcSceneExport  # object_count (+0x104) and objects (+0x108), 8-byte entries: vcSceneExport's
+local vcObjectSetReferenceArray 00133CA3 eax references vcSceneExportEntry  # crt_calloc of count 8-byte entries, stored as objects
+local vcObjectGetFirstReference 00133D10,00133D3E,00133D48,00133D81 eax record vcSceneExport  # object_count (+0x104), objects (+0x108)
+local vcObjectCacheResolveFields 000270EC,0002711A eax record gcLevel  # bounds_inset_a (+0x114) and bounds_inset_b (+0x118), the defaults LevelBoundsInsetA/B
+local vcObjectEntryAllocBuffers 0014150F esi sub_object_ptr vcMultiSubGroup  # add esi,edi: groups + index * 0x138 (001414FF is the index * 0x138 alone)
+local vcObjectEntryAllocBuffers 00141517,0014154E,00141552 edi vc_model vcMesh  # the group's object resolved: flags (+0) and vertex_count (+0x6C)
+local vcObjectDraw 00141280,00141293 ebx sub_object_ptr vcMultiSubGroup  # mov ebx,[record+0xCC] / add ebx,index*0x138: a group (bone +4, element_count +8)
+
+# -- engine/storage.c, vcPak.c, gcComponent.c
+local StorageDevicesApplyChanges 0012DBC5,0012DBE6,0012DC0F esi storage_device vcStorageDevice  # lea esi,[devices + unit_offset + 0x3DC40]: a memory unit's record (present +0xC, mounted +0x10, port +0x14, slot +0x18)
+field   vcPak  04  loaded_object_count  s32  # vcPak_Load copies object_count here once read; nothing in the C reads it
+local gcComponent_Create 000D6F74 eax component gcComponent  # crt_calloc'ed 4 bytes: gcComponent's size, its object_handle zeroed
+
+# -- engine/geometry.c, vector.c, vcTerrain.c: the pointers every access of which is a float at +0, +4, +8
+local CachedObjectLineSweepTest 00124480,001244CD,00124522,0012456E eax vector_out Vector3
+local TerrainVertexComputeNormal 0012C0E9,0012C13C,0012C19F,0012C206,0012C269,0012C2B9,0012C2FA ebx sum_ptr Vector3
+local HeightmapSweepFindClosestHit 00124A75,00124AC8,00124B1B,00124B6E ebx point_ptr Vector3
+local HeightmapSweepFindClosestHit 00124A7E,00124AD1,00124B24,00124B77 edx grid_origin_ptr Vector3
+local HeightmapSweepFindClosestHit 00124A82,00124AD5,00124B28,00124B7B eax world_ptr Vector3
+local TerrainVertexComputeNormal 0012C0ED,0012C140,0012C1A3,0012C20A,0012C26D,0012C2BD ecx triangle_normal_ptr Vector3
+local TerrainVertexComputeNormal 0012C0F1,0012C144,0012C1A7,0012C20E,0012C271,0012C2C1 eax sum_out_ptr Vector3
+local SphereSweepAgainstTriangles 0011BD45 ebx centre_ptr Vector3
+local SphereSweepAgainstTriangles 0011BDFE,0011C004,0011C116 ecx centre_ptr Vector3
+local TerrainGridSampleHeightAndNormal 00123854,00123892,001238C8 ebx first_ptr Vector3
+local TerrainGridSampleHeightAndNormal 00123858,00123896,001238CC ecx second_ptr Vector3
+local gcLevel_Load 00027566,0002758E,000275B6 ebx corner Vector3
+local RayTransformToLocalSpace 00119B7E eax offset_ptr Vector3
+local RayTransformToLocalSpace 00119BAC ecx offset_ptr Vector3
+local SphereSweepAgainstBox 0011B067 ecx sweep_direction_ptr Vector3
+local RayIntersectTransformedBox 0011B5F4,0011B632 ebx centre_ptr Vector3
+local RayIntersectTransformedBox 0011B80D ecx normal_ptr Vector3
+local SphereSweepAgainstTriangles 0011BEA2,0011BF0A eax contact_ptr Vector3
+local RayIntersectTriangleListNearest 0011C63A ecx normal_ptr Vector3
+local RayIntersectsBox 0012A527,0012A55D ebx centre_ptr Vector3
+local RayClipToBox 0012ADF8,0012AE2E ebx centre_ptr Vector3
+local BoundingBoxTransformToLocal 0012B488 ecx relative_ptr Vector3
+local BoundingBoxTransformToLocal 0012B45F eax relative_ptr Vector3
+local EffectInstanceOrientFromPosition 0013B0FB,0013B159,0013B1BA ebx cross_a_ptr Vector3
+local CachedObjectLineSweepTest 00124477,00124519 ecx terrain_origin_ptr Vector3
+local CachedObjectLineSweepTest 00124515,00124566 ebx end_ptr Vector3
+local TerrainBoxCoversDrawnTile 00125248,00125298 ecx origin_ptr Vector3
+local TerrainBoxCoversDrawnTile 00125251,001252A1 eax vector_out Vector3
+local TerrainMeshBuildVertexBuffer 0012C644,0012C7B1 edx origin_ptr Vector3
+local TerrainMeshBuildVertexBuffer 0012C648,0012C7B5 eax vector_out Vector3
+local TerrainDrawTilesInBox 0012D817,0012D867 ecx origin_ptr Vector3
+local Vector3ResolveAxisLimits 000C7B00,000C7B30,000C7B67 ecx velocity_ptr_2 Vector3
+local CollisionTriangleClosestEdgePoint 0011BAA7,0011BADD,0011BB13 ecx edge_point_ptr Vector3
+local EffectInstanceOrientFromPosition 0013B103,0013B161,0013B1C2 eax cross_out_ptr Vector3
+local HeightmapSweepFindClosestHit 0012479C,001247E9 ebx corner_ptr Vector3
+local HeightmapSweepFindClosestHit 00124A55 esi origin_ptr Vector3
+local HeightmapSweepFindClosestHit 0012477B ebp origin_ptr Vector3
+local HeightmapSweepFindClosestHit 001247A0,001247ED ecx origin_ptr Vector3
+local HeightmapSweepFindClosestHit 001247A9,001247F6 eax grid_ptr Vector3
+local MatrixBuildOrthonormalBasis 0003CD6C,0003CDB9,0003CE1A eax cross_out_ptr Vector3
+local RaySphereIntersect 0011AF54 eax offset_ptr Vector3
+local RaySphereIntersect 0011AF7A,0011AFA2 ebx offset_ptr Vector3
+local SphereSweepAgainstBox 0011B354,0011B435 ecx centre_ptr Vector3
+local SphereSweepAgainstBox 0011B358,0011B439 eax offset_ptr Vector3
+local SphereSweepAgainstBox 0011B46A ebx offset_ptr Vector3
+local SphereSweepAgainstTriangles 0011C000,0011C112 ebx closest_ptr Vector3
+local SphereSweepAgainstTriangles 0011C008,0011C11A eax difference_ptr Vector3
+local SphereSweepAgainstTriangles 0011C039 ebx difference_ptr Vector3
+local RayIntersectSphere 0012A733,0012A765 ebx offset_ptr Vector3
+local RayIntersectSphere 0012A769 ecx offset_ptr Vector3
+local RayIntersectSphere 0012A702 eax offset_ptr Vector3
+local TerrainGridSampleHeightAndNormal 0012385C,0012389A eax difference_ptr Vector3
+local TriangleComputeNormal 0012BF04,0012BF32 eax edge_ptr Vector3
+local OrthonormalBasisBuildFromDirection 0011587D,001158D6 eax cross_out_ptr Vector3
+local VectorComputeCrossAndDot 001304F9,00130527 eax difference_ptr Vector3
+local CollisionTransformSegmentToLocalSpace 00119CC5 eax offset_ptr Vector3
+local SphereSweepAgainstBox 0011B05C eax local_direction_ptr Vector3
+local SphereSweepAgainstBox 0011B227 ebx direction_ptr Vector3
+local SphereSweepAgainstBox 0011B46E ecx direction_ptr Vector3
+local SphereSweepAgainstBox 0011B22B ecx start_ptr Vector3
+local SphereSweepAgainstBox 0011B22F eax point_ptr Vector3
+local SphereSweepAgainstBox 0011B350,0011B431 ebx point_ptr Vector3
+local SphereSweepAgainstBox 0011B544 ecx local_point_ptr Vector3
+local RayIntersectTransformedBox 0011B5FC eax offset_ptr Vector3
+local RayIntersectTransformedBox 0011B636 ecx local_ray_ptr Vector3
+local RayIntersectTransformedBox 0011B63A eax centre_offset_ptr Vector3
+local CollisionTriangleClosestEdgePoint 0011BAAB,0011BAE1,0011BB17 eax difference_ptr Vector3
+local CollisionTriangleClosestEdgePoint 0011BB45,0011BB77,0011BBA9 ebx difference_ptr Vector3
+local CollisionTriangleClosestEdgePoint 0011BB49,0011BB7B,0011BBAD ecx difference_ptr Vector3
+local SphereSweepAgainstTriangles 0011BDFA,0011BE9A ebx normal_ptr Vector3
+local SphereSweepAgainstTriangles 0011BD49,0011BD8F,0011BE40 ecx normal_ptr Vector3
+local SphereSweepAgainstTriangles 0011BE02 eax point_ptr Vector3
+local SphereSweepAgainstTriangles 0011BE3C ebx point_ptr Vector3
+local SphereSweepAgainstTriangles 0011BE9E,0011BF06 ecx point_ptr Vector3
+local SphereSweepAgainstTriangles 0011C21C ecx local_point_ptr Vector3
+local RayIntersectTriangleListNearest 0011C372 eax edge1_ptr Vector3
+local RayIntersectTriangleListNearest 0011C409 ebx edge1_ptr Vector3
+local RayIntersectTriangleListNearest 0011C464 ecx edge1_ptr Vector3
+local RayIntersectTriangleListNearest 0011C3A5,0011C57A eax edge2_ptr Vector3
+local RayIntersectTriangleListNearest 0011C586 ebx edge2_ptr Vector3
+local RayIntersectTriangleListNearest 0011C3CD ecx edge2_ptr Vector3
+local RayIntersectTriangleListNearest 0011C3D4 eax cross_ptr Vector3
+local RayIntersectTriangleListNearest 0011C410,0011C4C9 ecx cross_ptr Vector3
+local RayIntersectTriangleListNearest 0011C431 ebx origin_ptr Vector3
+local RayIntersectTriangleListNearest 0011C43F,0011C4B9 eax offset_ptr Vector3
+local RayIntersectTriangleListNearest 0011C460,0011C4C5 ebx offset_ptr Vector3
+local RayIntersectTriangleListNearest 0011C46B eax offset_cross_ptr Vector3
+local RayIntersectTriangleListNearest 0011C523,0011C58A ecx offset_cross_ptr Vector3
+local RayIntersectTriangleListNearest 0011C6A8 ebx ray_direction_ptr Vector3
+local SphereSweepAgainstSphere 0011C862 ebx normal_ptr Vector3
+local RayIntersectsBox 0012A52F eax half_extent_ptr Vector3
+local RayIntersectsBox 0012A565 eax offset_ptr Vector3
+local RayIntersectSphere 0012A83F ebx direction_ptr Vector3
+local RayClipToBox 0012AE00 eax half_extent_ptr Vector3
+local RayClipToBox 0012AE36 eax offset_ptr Vector3
+local BoundingBoxTransformByMatrix 0012B2A4 eax transformed_ptr Vector3
+local EffectInstanceOrientFromPosition 0013B15D,0013B1BE ecx cross_b_ptr Vector3
+local SpatialTreeCollectNearPoint 0010E977,0010E9C3 ebx point_ptr Vector3
+local GridLineSweepTest 001240CE ebx direction_ptr Vector3
+local GridLineSweepTest 001240D2 ecx origin_ptr Vector3
+local GridLineSweepTest 001240D6 eax end_ptr Vector3
+local CachedObjectLineSweepTest 0012456A ecx local_origin_ptr Vector3
+local HeightmapSweepFindClosestHit 0012469B eax end_ptr Vector3
+local TerrainBoxCoversDrawnTile 00125294 ebx box_max_ptr Vector3
+local TerrainGetHeightAtPoint 00125466 ecx terrain_origin_ptr Vector3
+local TerrainGetHeightAtPoint 0012546F eax vector_out Vector3
+local TerrainWorldToGrid 00125564 ecx origin_ptr Vector3
+local TriangleComputeNormal 0012BF60 ebx first_edge_ptr Vector3
+local TriangleComputeNormal 0012BF64 ecx second_edge_ptr Vector3
+local TerrainMeshBuildVertexBuffer 0012C63B ebx grid_ptr Vector3
+local TerrainBuildRenderTree 0012CD34 ebx corner_ptr Vector3
+local TerrainBuildRenderTree 0012CD38 ecx camera_ptr Vector3
+local TerrainDrawTilesInBox 0012D820 eax cell_min_ptr Vector3
+local TerrainDrawTilesInBox 0012D863 ebx box_max_ptr Vector3
+local TerrainDrawCellObjects 00135CC6 ebx offset_ptr Vector3
+local TerrainDrawCellObjects 00135CCE eax position_ptr Vector3
+local VectorAngleLessThan 0001BF04 eax difference_ptr Vector3
+local MatrixBuildOrthonormalBasis 0003CDB1,0003CE12 ebx cross_a_ptr Vector3
+local MatrixBuildOrthonormalBasis 0003CDB5,0003CE16 ecx cross_b_ptr Vector3
+local Vector3Distance 001155E4 eax difference_ptr Vector3
+local Vector3DistanceSquared 00115654 eax difference_ptr Vector3
+local OrthonormalBasisBuildFromDirection 00115875 ebx cross_a_ptr Vector3
+local OrthonormalBasisBuildFromDirection 001158D2 ecx cross_b_ptr Vector3
+local VectorClosestPointOnSegment 0011B944 eax difference_ptr Vector3
+local VectorComputeCrossAndDot 00130555 ebx cross_a_ptr Vector3
+local VectorComputeCrossAndDot 00130559 ecx cross_b_ptr Vector3
+local SphereIntersectClassify 0012B154 eax difference_ptr Vector3
+local SphereIntersectClassify 0012B182 ebx difference_ptr Vector3
+local SphereIntersectClassify 0012B186 ecx difference_ptr Vector3
+local BoxTestPlanes 0012BBDE,0012BC1C ecx corner_ptr Vector3
+local TerrainDrawCellObjects 00135CEC ebx forward_ptr Vector3
+local TerrainDrawCellObjects 00135CF0 ecx point_ptr Vector3
+local VectorClosestPointOnSegment 0011B96E ecx dot_ptr Vector3
+local SphereSweepAgainstTriangles 0011BD8B,0011BF02 ebx direction_ptr Vector3
+local SphereSweepAgainstTriangles 0011C03D ecx direction_ptr Vector3
+local SphereSweepAgainstSphere 0011C7C5 ebx difference_ptr Vector3
+local SphereSweepAgainstSphere 0011C74E,0011C7C9 ecx difference_ptr Vector3
+local SphereSweepAgainstSphere 0011C719,0011C7B5 eax difference_ptr Vector3
+local SphereSweepAgainstSphere 0011C97D ebx travel_ptr Vector3
+local SphereSweepAgainstSphere 0011C981 ecx travel_ptr Vector3
+local SphereSweepAgainstSphere 0011C94B,0011C971 eax travel_ptr Vector3
+local SphereOverlapTest 00128474 eax difference_ptr Vector3
+local SphereOverlapTest 001284A2 ebx difference_ptr Vector3
+local SphereOverlapTest 001284A6 ecx difference_ptr Vector3
+local BoxClassifyAgainstPlanes 0012BCB0,0012BCE8 ecx corner_ptr Vector3
+local SpatialNodeFindLeafAtPoint 0013C819 ebx delta Vector3
+local SpatialNodeFindLeafAtPoint 0013C81D ecx delta Vector3
+local vcQuadtreeMove 0013CBB5 eax delta Vector3
+local vcQuadtreeMove 0013CBE7 ecx delta Vector3
+local VectorAngleLessThan 0001BF5D ebx dot_a_ptr Vector3
+local VectorAngleLessThan 0001BF61 ecx dot_b_ptr Vector3
+local Vector3Distance 00115612 ebx dot_a_ptr Vector3
+local Vector3Distance 00115616 ecx dot_b_ptr Vector3
+local Vector3DistanceSquared 00115682 ebx dot_a_ptr Vector3
+local Vector3DistanceSquared 00115686 ecx dot_b_ptr Vector3
+
+# -- Vector3 pointers reloaded from the frame: every access is a float at +0, +4, +8
+local CachedObjectLineSweepTest 001244C2 ebx direction Vector3  # mov ebx,[esp+n]: three floats read at +0, +4, +8
+local HeightmapSweepFindClosestHit 00124697 ecx movement Vector3  # mov ecx,[esp+n]: three floats read at +0, +4, +8
+local RayClipToBox 0012AFBE ebx direction Vector3  # mov ebx,[esp+n]: three floats read at +0, +4, +8
+local RayIntersectSphere 0012A737 ecx direction Vector3  # mov ecx,[esp+n]: three floats read at +0, +4, +8
+local RayIntersectTransformedBox 0011B805 eax hit_normal Vector3  # mov eax,[esp+n]: three floats read at +0, +4, +8
+local RayIntersectTriangleListNearest 0011C62F eax hit_normal Vector3  # mov eax,[esp+n]: three floats read at +0, +4, +8
+local SphereSweepAgainstSphere 0011C74A,0011C793,0011C947 ebx movement Vector3  # mov ebx,[esp+n]: three floats read at +0, +4, +8
+local SphereSweepAgainstSphere 0011C797 ecx movement Vector3  # mov ecx,[esp+n]: three floats read at +0, +4, +8
+local TerrainBoundingSphereSetFromBox 0012BE19 ebx max_x_ptr Vector3  # mov ebx,[esp+n]: three floats read at +0, +4, +8
+local TerrainGetHeightAtPoint 00125462 ebx point Vector3  # mov ebx,[esp+n]: three floats read at +0, +4, +8
+local TerrainGridCellInitWorldCorners 001236C0 eax max_x_ptr Vector3  # mov eax,[esp+n]: three floats read at +0, +4, +8
+local TerrainGridCellInitWorldCorners 001236B3 ebx max_x_ptr Vector3  # mov ebx,[esp+n]: three floats read at +0, +4, +8
+local TerrainMeshBoundingSphereSetFromBox 00123269 ebx max_x_ptr Vector3  # mov ebx,[esp+n]: three floats read at +0, +4, +8
+local TerrainTileVertexSet 0012CB50 ebx max_x_ptr Vector3  # mov ebx,[esp+n]: three floats read at +0, +4, +8
+local TerrainTileVertexSet 0012CB5D eax max_x_ptr Vector3  # mov eax,[esp+n]: three floats read at +0, +4, +8
+local TerrainTileVertexSet 0012CB14,0012CB59 edx origin Vector3  # mov edx,[esp+n]: three floats read at +0, +4, +8
+local Vector3ResolveAxisLimits 000C7B63,000C7D9B,000C7DE6 ebx yx_ptr Vector3  # mov ebx,[esp+n]: three floats read at +0, +4, +8
+local Vector3ResolveAxisLimits 000C7AFC,000C7C03,000C7C45 ebx zx_ptr Vector3  # mov ebx,[esp+n]: three floats read at +0, +4, +8
+
+# -- second pass: the rest of the frame-reloaded vectors, the vertex walk of BoxAddVertices, three records
+local BoundingBoxTransformToLocal 0012B454 ebx corner_ptr Vector3  # corner_ptr_2 in the C: reloaded from the frame, three floats read at +0, +4, +8
+local RayIntersectTriangleListNearest 0011C3C6,0011C51F ebx direction_ptr Vector3  # direction_ptr_2 in the C: reloaded from the frame, three floats read at +0, +4, +8
+local TerrainDrawCellObjects 00135CCA ecx placement_ptr Vector3  # placement_ptr_2 in the C: reloaded from the frame, three floats read at +0, +4, +8
+local TerrainGridCellInitWorldCorners 00123677,001236BC edx origin Vector3  # origin_2 in the C: reloaded from the frame, three floats read at +0, +4, +8
+local vcPadRumbleUpdate 0010FABC,0010FB56 ebp rumble_step_ptr RumbleStep  # lea ebp,[effect_steps + step*12]: a RumbleStep of the slot's effect (+4 left_motor, +8 frames read)
+local BoxAddVertices 00129FA4,0012A033,0012A0A2,0012A111,0012A180,0012A200 ecx vertex_ptr Vector3  # mov ecx,vertices / add ecx,stride: each vertex's first three floats, compared with the box's min and max x, y, z
+local vcTerrain_Create 00122D50 esi vc_terrain vcTerrain  # mov esi,eax after crt_calloc(1, 0x2A7B0): vcTerrain's size; decal_manager (+0x2A7AC) set through it
+local vcQuadtreeInsert 0013CB29,0013CB38 eax vc_quadtree_entry vcQuadtreeEntry  # mov eax,[quadtree+8] / xor eax,eax: the free list's first entry (centre, radius, object, next, previous, node written)
+param WaterEmitRipple arg1 position Vector3  # its y set to the water's height, then vcParticleSystemEmitParticle copies it into the particle's position
+param WaterEmitSplash arg1 position Vector3  # the same
+local WaterEmitRipple 001226EB ecx position Vector3  # mov ecx,[esp+0xC]: arg1 reloaded
+local WaterEmitSplash 001228EB ecx position Vector3  # mov ecx,[esp+0xC]: arg1 reloaded
