@@ -2875,7 +2875,7 @@ void GameObjectSetTextAndLayout(uint32_t screen_handle, uint32_t text)
 	GameObjectSetTextAndLayout_Locals *local = NULL;
 	uint8_t character = 0;
 	uint32_t back_prompt = 0, box = 0, box_bottom = 0, box_height = 0, box_top = 0, button_prompt_element = 0, button_prompt_element_2 = 0, chars_per_line = 0, confirm_dialog_screen = 0, confirm_dialog_screen_2 = 0, confirm_dialog_screen_handle = 0, confirm_prompt = 0, eax = 0, frame = 0, half_height = 0, ignored = 0, ignored_2 = 0, new_top = 0, text_2 = 0, text_width = 0, visible_lines = 0;
-	uint32_t saved_eax = 0, stack_1FFFFC = 0;
+	uint32_t saved_eax = 0, stack_1FFFFC = 0, new_top_2 = 0;
 	float stack = 0;
 	double f0 = 0;
 
@@ -2936,12 +2936,12 @@ void GameObjectSetTextAndLayout(uint32_t screen_handle, uint32_t text)
 	ConfirmDialogScreen_box_rect(confirm_dialog_screen_2)[3] = x87_ftol(x87_round(stack + f0));
 	new_top = x87_ftol(x87_round(stack - f0));
 	f0 = (double)(int32_t)ConfirmDialogScreen_box_rect(confirm_dialog_screen_2)[0];
-	stack_1FFFFC = new_top;
+	new_top_2 = new_top;
 	ConfirmDialogScreen_box_rect(confirm_dialog_screen_2)[1] = new_top;
 	box = ConfirmDialogScreen_box(confirm_dialog_screen_2);
 	local->at_0 = (float)f0;
 	local->at_4 = 0u;
-	local->at_8 = (float)(double)(int32_t)stack_1FFFFC;
+	local->at_8 = (float)(double)(int32_t)new_top_2;
 	ScreenElementSetPosition(box, frame);
 	confirm_prompt = ConfirmDialogScreen_confirm_prompt(confirm_dialog_screen_2);
 	if (confirm_prompt != 0u)
@@ -7449,10 +7449,11 @@ uint32_t AISetPathNode(uint32_t object, uint32_t table, uint32_t slot)
 uint32_t AIAssignPath(uint32_t ai_data, uint32_t target_node, uint32_t direction, uint32_t attach_flags)
 {
 	uint32_t attach_flags_2 = 0, eax = 0, ebp = 0, entity_ai = 0, flag_value = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, line_clear = 0, next_index = 0, node_count = 0, node_offset = 0, node_ptr = 0, own_part = 0, own_part_2 = 0, own_position_ptr = 0, own_position_ptr_2 = 0, owner = 0, path_direction = 0, state_flags = 0, state_flags_ptr = 0;
-	uint32_t own_position_ptr_3 = 0, stack = 0, stack_14 = 0, next_index_2 = 0, direction_2 = 0, stack_1FFFFC = 0, stack_200000 = 0;
+	uint32_t own_position_ptr_3 = 0, stack = 0, stack_14 = 0, next_index_2 = 0, direction_2 = 0, target_node_2 = 0, saved_eax = 0, stack_200000 = 0;
+	float stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
-	stack_1FFFFC = target_node;
+	target_node_2 = target_node;
 	direction_2 = direction;
 	entity_ai = ai_data;
 	owner = EntityAI_owner(entity_ai);
@@ -7461,7 +7462,7 @@ uint32_t AIAssignPath(uint32_t ai_data, uint32_t target_node, uint32_t direction
 	else
 		eax = GameObjectLastObject;
 	attach_flags_2 = attach_flags;
-	stack_200000 = eax;
+	saved_eax = eax;
 	if (EntityAI_path(entity_ai) == target_node)
 	{
 		eax = direction;
@@ -7507,13 +7508,13 @@ uint32_t AIAssignPath(uint32_t ai_data, uint32_t target_node, uint32_t direction
 	AIActionStop(eax, entity_ai);
 	if (EntityAI_path(entity_ai) != 0u)
 		AILeavePath(entity_ai);
-	eax = stack_1FFFFC;
+	eax = target_node_2;
 	if (eax == ebp)
 		return eax;
 	own_part = NodeGetOwnPart(eax);
 	own_part_2 = own_part;
 	path_direction = direction_2;
-	EntityAI_path(entity_ai) = stack_1FFFFC;
+	EntityAI_path(entity_ai) = target_node_2;
 	if (path_direction != 1u)
 	{
 		if (path_direction == 0xFFFFFFFFu)
@@ -7553,7 +7554,7 @@ uint32_t AIAssignPath(uint32_t ai_data, uint32_t target_node, uint32_t direction
 			MEM32(state_flags_ptr) = MEM32(state_flags_ptr) | 0x100u;
 		return eax;
 	}
-	own_position_ptr = stack_200000 + 8u;
+	own_position_ptr = saved_eax + 8u;
 	own_position_ptr_3 = own_position_ptr;
 	stack_200000 = eax;
 	for (;;)
@@ -7563,11 +7564,11 @@ uint32_t AIAssignPath(uint32_t ai_data, uint32_t target_node, uint32_t direction
 		f0 = x87_round(FLOAT_AT(node_ptr) - FLOAT_AT(own_position_ptr_2));
 		f1 = x87_round(FLOAT_AT(node_ptr + 4u) - FLOAT_AT(own_position_ptr_2 + 4u));
 		f2 = x87_round(FLOAT_AT(node_ptr + 8u) - FLOAT_AT(own_position_ptr_2 + 8u));
-		stack_1FFFFC = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
-		EntityLineOfSightClear(own_position_ptr, MEM32(own_part_2 + 8u) + eax, MEM32(entity_ai + 0x44u), 0u, float_to_bits((float)x87_round(x87_float(stack_1FFFFC) + 1.0)), 0u, &line_clear, &ignored_4, &entity_ai);
-		if (line_clear != 0u && x87_float(stack_1FFFFC) < x87_float(stack_14))
+		stack_1FFFFC = (float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
+		EntityLineOfSightClear(own_position_ptr, MEM32(own_part_2 + 8u) + eax, MEM32(entity_ai + 0x44u), 0u, float_to_bits((float)x87_round(stack_1FFFFC + 1.0)), 0u, &line_clear, &ignored_4, &entity_ai);
+		if (line_clear != 0u && stack_1FFFFC < x87_float(stack_14))
 		{
-			stack_14 = stack_1FFFFC;
+			stack_14 = float_to_bits(stack_1FFFFC);
 			stack = next_index_2;
 		}
 		node_count = MEM32(own_part_2);
@@ -8336,7 +8337,8 @@ void LightNodeDraw(uint32_t light_node, uint32_t data, uint32_t draw_data)
 {
 	LightNodeDraw_Locals *local = NULL;
 	uint32_t direction_ptr = 0, end_ptr = 0, frame = 0, ignored = 0, ignored_2 = 0, light = 0, light_node_2 = 0, light_record = 0, origin_ptr = 0, origin_ptr_2 = 0, out_ptr = 0, packed_color = 0, radius = 0, spoke_ptr = 0, spoke_y = 0, spoke_z = 0, start_ptr = 0, turn_matrix_ptr = 0, vc_light = 0;
-	uint32_t center = 0, stack = 0, turn_matrix_ptr_2 = 0, out_ptr_2 = 0, stack_80 = 0, draw_data_2 = 0;
+	uint32_t center = 0, turn_matrix_ptr_2 = 0, out_ptr_2 = 0, draw_data_2 = 0, spoke_ptr_2 = 0, stack_80_2 = 0;
+	float stack = 0, stack_80 = 0;
 	uint32_t t2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
@@ -8368,16 +8370,16 @@ void LightNodeDraw(uint32_t light_node, uint32_t data, uint32_t draw_data)
 		local->at_0[1] = 0x3F800000u;
 		local->spoke_z = 0u;
 		MatrixSetEulerAngles(frame + 0x48u, 0u, 0x42480000u, 0u);
-		stack = frame;
+		spoke_ptr_2 = frame;
 		turn_matrix_ptr_2 = frame + 0x48u;
 		out_ptr_2 = frame + 0xCu;
 		center = light_node_2 + 0x7Cu;
-		stack_80 = 4u;
+		stack_80_2 = 4u;
 		do
 		{
 			out_ptr = out_ptr_2;
 			turn_matrix_ptr = turn_matrix_ptr_2;
-			spoke_ptr = stack;
+			spoke_ptr = spoke_ptr_2;
 			f1 = x87_round(x87_round(FLOAT_AT(turn_matrix_ptr + 0x14u) * FLOAT_AT(spoke_ptr + 8u)) + x87_round(x87_round(FLOAT_AT(turn_matrix_ptr + 0x10u) * FLOAT_AT(spoke_ptr + 4u)) + x87_round(FLOAT_AT(turn_matrix_ptr + 0xCu) * FLOAT_AT(spoke_ptr))));
 			t1 = x87_round(x87_round(FLOAT_AT(turn_matrix_ptr + 0x20u) * FLOAT_AT(spoke_ptr + 8u)) + x87_round(x87_round(FLOAT_AT(turn_matrix_ptr + 0x1Cu) * FLOAT_AT(spoke_ptr + 4u)) + x87_round(FLOAT_AT(turn_matrix_ptr + 0x18u) * FLOAT_AT(spoke_ptr))));
 			MEMF(out_ptr) = (float)x87_round(x87_round(FLOAT_AT(turn_matrix_ptr + 8u) * FLOAT_AT(spoke_ptr + 8u)) + x87_round(x87_round(FLOAT_AT(turn_matrix_ptr + 4u) * FLOAT_AT(spoke_ptr + 4u)) + x87_round(FLOAT_AT(turn_matrix_ptr) * FLOAT_AT(spoke_ptr))));
@@ -8390,30 +8392,30 @@ void LightNodeDraw(uint32_t light_node, uint32_t data, uint32_t draw_data)
 			radius = vcLight_radius_BITS(light_record);
 			local->spoke_z = spoke_z;
 			NodeDrawCircle(draw_data_2, center, radius, packed_color, frame, &ignored, &ignored_2);
-			t2 = stack_80;
-			stack_80 = t2 - 1u;
+			t2 = stack_80_2;
+			stack_80_2 = t2 - 1u;
 		} while (t2 != 1u);
 		g_esp = g_esp + 0x6Cu;
 		return;
 	}
 	origin_ptr = data + 4u;
 	light_record += 0xCu;
-	stack_80 = float_to_bits((float)x87_round(FLOAT_AT(data + 0x10u) * 0.33333334f));
+	stack_80 = (float)x87_round(FLOAT_AT(data + 0x10u) * 0.33333334f);
 	direction_ptr = light_record;
 	origin_ptr_2 = origin_ptr;
 	end_ptr = frame + 0xCu;
-	t3 = x87_round(x87_round(FLOAT_AT(direction_ptr) * x87_float(stack_80)) + FLOAT_AT(origin_ptr_2));
-	t4 = x87_round(x87_round(FLOAT_AT(direction_ptr + 4u) * x87_float(stack_80)) + FLOAT_AT(origin_ptr_2 + 4u));
-	MEMF(end_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(direction_ptr + 8u) * x87_float(stack_80)) + FLOAT_AT(origin_ptr_2 + 8u));
+	t3 = x87_round(x87_round(FLOAT_AT(direction_ptr) * stack_80) + FLOAT_AT(origin_ptr_2));
+	t4 = x87_round(x87_round(FLOAT_AT(direction_ptr + 4u) * stack_80) + FLOAT_AT(origin_ptr_2 + 4u));
+	MEMF(end_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(direction_ptr + 8u) * stack_80) + FLOAT_AT(origin_ptr_2 + 8u));
 	MEMF(end_ptr) = (float)t3;
 	MEMF(end_ptr + 4u) = (float)t4;
-	stack = float_to_bits((float)x87_round(FLOAT_AT(data + 0x10u) * -0.33333334f));
+	stack = (float)x87_round(FLOAT_AT(data + 0x10u) * -0.33333334f);
 	direction_ptr = light_record;
 	origin_ptr_2 = origin_ptr;
 	start_ptr = frame;
-	t5 = x87_round(x87_round(FLOAT_AT(direction_ptr) * x87_float(stack)) + FLOAT_AT(origin_ptr_2));
-	t6 = x87_round(x87_round(FLOAT_AT(direction_ptr + 4u) * x87_float(stack)) + FLOAT_AT(origin_ptr_2 + 4u));
-	MEMF(start_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(direction_ptr + 8u) * x87_float(stack)) + FLOAT_AT(origin_ptr_2 + 8u));
+	t5 = x87_round(x87_round(FLOAT_AT(direction_ptr) * stack) + FLOAT_AT(origin_ptr_2));
+	t6 = x87_round(x87_round(FLOAT_AT(direction_ptr + 4u) * stack) + FLOAT_AT(origin_ptr_2 + 4u));
+	MEMF(start_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(direction_ptr + 8u) * stack) + FLOAT_AT(origin_ptr_2 + 8u));
 	MEMF(start_ptr) = (float)t5;
 	MEMF(start_ptr + 4u) = (float)t6;
 	LineVerticesDrawTransformed(frame + 0xCu, frame, packed_color, 0u, 0u, &ignored, &ignored_2);
@@ -10195,7 +10197,7 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 {
 	PointNodeDraw_Locals *local = NULL;
 	uint32_t contains = 0, frame = 0, handle_2 = 0, has_position = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_text = 0, kind = 0, kind_2 = 0, lane = 0, name_text = 0, neighbour_count = 0, node_name = 0, own_part = 0, owner_handle = 0, path_graph_node = 0, path_graph_node_2 = 0, path_node = 0, point_node = 0, point_ptr = 0, position = 0, rotation = 0, sender_2 = 0, spline_data_ref = 0, spline_object_ptr = 0, spline_ref = 0, tangent_y = 0, tangent_z = 0, translation_ptr = 0;
-	uint32_t target_index = 0, stack_A0 = 0, screen_x = 0, position_4 = 0, camera = 0;
+	uint32_t target_index = 0, screen_y = 0, screen_x = 0, position_4 = 0, camera = 0, target_index_2 = 0;
 	double half_distance = 0, ignored64 = 0;
 
 	g_esp = g_esp - 0x84u;
@@ -10270,9 +10272,9 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 					g_esp = g_esp + 0x84u;
 					return;
 				}
-				stack_A0 = PointNode_target_index(point_node);
+				target_index_2 = PointNode_target_index(point_node);
 				owner_handle = PointNodeGetOwner(handle_2);
-				lane = CiviliansNodeGetLane(owner_handle, stack_A0, frame + 0x6Cu, frame + 0x14u, frame);
+				lane = CiviliansNodeGetLane(owner_handle, target_index_2, frame + 0x6Cu, frame + 0x14u, frame);
 				if (lane == 0u || local->at_14 == 0u)
 				{
 					g_esp = g_esp + 0x84u;
@@ -10384,7 +10386,7 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 			x86_call(vcTextSetScale_entry, 0x000DC649u, 1, 0x3F800000u);
 			x87_pop();
 			ignored64 = vcTextSetSize(0x41800000u);
-			stack_A0 = frame + 0x10u;
+			screen_y = frame + 0x10u;
 			screen_x = frame + 0xCu;
 			position_4 = position;
 			camera = MEM32(data);
@@ -10399,12 +10401,12 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 			x86_call(vcTextSetScale_entry, 0x000DC5BCu, 1, 0x3F800000u);
 			x87_pop();
 			ignored64 = vcTextSetSize(0x41800000u);
-			stack_A0 = frame + 0x10u;
+			screen_y = frame + 0x10u;
 			screen_x = frame + 0xCu;
 			position_4 = position;
 			camera = MEM32(data);
 		}
-		CameraProjectToScreen(camera, position_4, screen_x, stack_A0);
+		CameraProjectToScreen(camera, position_4, screen_x, screen_y);
 		node_name = NodeGetName(handle_2);
 		name_text = x86_call(vcFormat_entry, 0x000DC67Bu, 2, StringFormat_VA, node_name);
 		vcTextDraw(float_to_bits((float)x87_round((double)(int32_t)local->at_C + 4.0)), float_to_bits((float)x87_round((double)(int32_t)local->at_10 + 3.0)), 0xFF373737u, name_text);
@@ -10456,7 +10458,7 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 void GameObjectDispatchStateTargetAction(uint32_t handle, uint32_t object)
 {
 	uint32_t kind = 0, owner_handle = 0;
-	uint32_t target_index = 0, stack = 0, target_index_2 = 0, handle_2 = 0;
+	uint32_t target_index = 0, handle_2 = 0, target_index_2 = 0, handle_3 = 0, handle_side = 0;
 
 	kind = PointNode_kind(object);
 	if (kind > 6u)
@@ -10465,40 +10467,40 @@ void GameObjectDispatchStateTargetAction(uint32_t handle, uint32_t object)
 	{
 	case 0:
 		target_index = PointNode_target_index(object);
-		stack = handle;
-		owner_handle = PointNodeGetOwner(handle);
-		SplineNodeMovePoint(owner_handle, stack, target_index);
-		return;
-	case 1:
-		stack = PointNode_handle_side(object);
-		target_index_2 = PointNode_target_index(object);
 		handle_2 = handle;
 		owner_handle = PointNodeGetOwner(handle);
-		GameObjectTargetActionApplyTransform(owner_handle, handle_2, target_index_2, stack);
+		SplineNodeMovePoint(owner_handle, handle_2, target_index);
+		return;
+	case 1:
+		handle_side = PointNode_handle_side(object);
+		target_index_2 = PointNode_target_index(object);
+		handle_3 = handle;
+		owner_handle = PointNodeGetOwner(handle);
+		GameObjectTargetActionApplyTransform(owner_handle, handle_3, target_index_2, handle_side);
 		return;
 	case 2:
 		target_index = PointNode_target_index(object);
-		stack = handle;
+		handle_2 = handle;
 		owner_handle = PointNodeGetOwner(handle);
-		PathNodeMovePoint(owner_handle, stack, target_index);
+		PathNodeMovePoint(owner_handle, handle_2, target_index);
 		return;
 	case 3:
 		target_index = PointNode_target_index(object);
-		stack = handle;
+		handle_2 = handle;
 		owner_handle = PointNodeGetOwner(handle);
-		SpawnGroupNodeMovePoint(owner_handle, stack, target_index);
+		SpawnGroupNodeMovePoint(owner_handle, handle_2, target_index);
 		return;
 	case 4:
 		target_index = PointNode_target_index(object);
-		stack = handle;
+		handle_2 = handle;
 		owner_handle = PointNodeGetOwner(handle);
-		BoxVolumeNodeCornerMoved(owner_handle, stack, target_index);
+		BoxVolumeNodeCornerMoved(owner_handle, handle_2, target_index);
 		return;
 	case 6:
 		target_index = PointNode_target_index(object);
-		stack = handle;
+		handle_2 = handle;
 		owner_handle = PointNodeGetOwner(handle);
-		CiviliansNodeUpdateEntryBounds(owner_handle, stack, target_index);
+		CiviliansNodeUpdateEntryBounds(owner_handle, handle_2, target_index);
 		return;
 	case 5:
 		return;
@@ -10530,7 +10532,7 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 {
 	uint32_t zero = 0;
 	uint32_t entity = 0, entity_handle = 0, flags = 0, frame = 0, game_object_family = 0, handle = 0, handle_3 = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, last_handle = 0, line_color = 0, line_color_2 = 0, made_count = 0, marker_model = 0, marker_model_2 = 0, next_type = 0, object = 0, object_2 = 0, object_type = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, side = 0, type_record = 0, type_record_2 = 0, valid_target = 0;
-	uint32_t stack = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, player_2 = 0, stack_4C = 0, proximity_3 = 0, above_3 = 0, element_handle_2 = 0;
+	uint32_t made_count_3 = 0, type_record_3 = 0, next_type_2 = 0, i_4 = 0, stack = 0, player_2 = 0, stack_4C = 0, proximity_3 = 0, above_3 = 0, element_handle_2 = 0, type_record_4 = 0, made_count_2 = 0, i_3 = 0, next_type_3 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -10575,20 +10577,20 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 		return;
 	}
 	game_object_family = GameObjectFamilies(2);
-	stack_3C = 0u;
+	next_type_2 = 0u;
 	if (GameObjectFamily_type_count(game_object_family) > 0)
 	{
-		stack_44 = 0x10u;
+		stack = 0x10u;
 		do
 		{
-			type_record = MEM32(stack_44 + game_object_family);
-			stack_38 = type_record;
+			type_record = MEM32(stack + game_object_family);
+			type_record_3 = type_record;
 			if (type_record != 0u)
 			{
 				made_count = MEM32(type_record + 0x28u);
 				i = 0u;
-				stack = made_count;
-				stack_40 = 0u;
+				made_count_3 = made_count;
+				i_4 = 0u;
 				if ((int32_t)made_count > 0)
 				{
 					do
@@ -10625,40 +10627,40 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 									entity_handle = ObjectGetTargetHandle(stack_4C);
 									zero = handle_3 - entity_handle == 0u;
 									GameObjectDrawRadarMarker(object_2 + 8u, element_handle_2, marker_model, (((zero == 0u) - 1u) & 0xAu) - 1u, line_color, above_3, proximity_3);
-									i = stack_40;
-									type_record = stack_38;
+									i = i_4;
+									type_record = type_record_3;
 								}
 							}
 						}
 						i++;
-						stack_40 = i;
-					} while ((int32_t)i < (int32_t)stack);
+						i_4 = i;
+					} while ((int32_t)i < (int32_t)made_count_3);
 					game_object_family = GameObjectFamilies(2);
 				}
 			}
-			next_type = stack_3C + 1u;
-			stack_3C = next_type;
-			stack_44 = stack_44 + 4u;
+			next_type = next_type_2 + 1u;
+			next_type_2 = next_type;
+			stack = stack + 4u;
 		} while ((int32_t)next_type < GameObjectFamily_type_count(game_object_family));
 	}
 	game_object_family = GameObjectFamilies(6);
-	stack_40 = 0u;
+	next_type_3 = 0u;
 	if (GameObjectFamily_type_count(game_object_family) <= 0)
 	{
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	stack_44 = 0x10u;
+	stack = 0x10u;
 	do
 	{
-		type_record_2 = MEM32(stack_44 + game_object_family);
-		stack = type_record_2;
+		type_record_2 = MEM32(stack + game_object_family);
+		type_record_4 = type_record_2;
 		if (type_record_2 != 0u)
 		{
 			made_count = MEM32(type_record_2 + 0x28u);
 			i_2 = 0u;
-			stack_38 = made_count;
-			stack_3C = 0u;
+			made_count_2 = made_count;
+			i_3 = 0u;
 			if ((int32_t)made_count > 0)
 			{
 				do
@@ -10687,20 +10689,20 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 								}
 								vcSceneObjectGetTransform(MEM32(object_2 + 0x54u), frame + 0xCu, frame);
 								GameObjectDrawRadarMarker(frame, element_handle_2, marker_model_2, 0xFFFFFFFFu, line_color_2, above_3, proximity_3);
-								i_2 = stack_3C;
-								type_record_2 = stack;
+								i_2 = i_3;
+								type_record_2 = type_record_4;
 							}
 						}
 					}
 					i_2++;
-					stack_3C = i_2;
-				} while ((int32_t)i_2 < (int32_t)stack_38);
+					i_3 = i_2;
+				} while ((int32_t)i_2 < (int32_t)made_count_2);
 				game_object_family = GameObjectFamilies(6);
 			}
 		}
-		next_type = stack_40 + 1u;
-		stack_40 = next_type;
-		stack_44 = stack_44 + 4u;
+		next_type = next_type_3 + 1u;
+		next_type_3 = next_type;
+		stack = stack + 4u;
 	} while ((int32_t)next_type < GameObjectFamily_type_count(game_object_family));
 	g_esp = g_esp + 0x30u;
 }
@@ -10712,7 +10714,7 @@ void EntityComputeFlyingTurnAcceleration(uint32_t entity, uint32_t spec, uint32_
 	uint8_t motion_flags = 0;
 	uint32_t limit_ptr = 0, yaw_rate = 0;
 	uint32_t stack = 0;
-	float stack_8 = 0, stack_C = 0;
+	float stack_8 = 0, stack_C = 0, stack_4 = 0;
 	double f0 = 0, y = 0;
 
 	Vector3_z(vector3) = 0.0f;
@@ -10749,25 +10751,25 @@ void EntityComputeFlyingTurnAcceleration(uint32_t entity, uint32_t spec, uint32_
 		y = x87_round(x87_round(x87_round(x87_round(x87_float(stack) * (double)Entity_turn(entity)) - (double)Entity_yaw_speed(entity)) * x87_float(mass)) * 30.30303f);
 		if (!(x87_round(y * (double)Entity_yaw_speed(entity)) >= 0.0f))
 		{
-			stack = float_to_bits(-stack_8);
-			if (!(y < x87_float(stack)))
+			stack_4 = -stack_8;
+			if (!(y < stack_4))
 			{
 				if (y > stack_8)
 					y = stack_8;
 			}
 			else
-				y = x87_float(stack);
+				y = stack_4;
 		}
 		else
 		{
-			stack = float_to_bits(-stack_C);
-			if (!(y < x87_float(stack)))
+			stack_4 = -stack_C;
+			if (!(y < stack_4))
 			{
 				if (y > stack_C)
 					y = stack_C;
 			}
 			else
-				y = x87_float(stack);
+				y = stack_4;
 		}
 		Vector3_y(vector3) = (float)y;
 	}
@@ -10780,10 +10782,10 @@ void EntityComputeFlyingTurnAcceleration(uint32_t entity, uint32_t spec, uint32_
 	if (!(x87_round(f0 * (double)Entity_pitch_speed(entity)) >= 0.0f))
 	{
 		limit_ptr = EntitySpec_pitch_brake(spec);
-		stack = float_to_bits((float)-FLOAT_AT(limit_ptr));
-		if (f0 < x87_float(stack))
+		stack_4 = (float)-FLOAT_AT(limit_ptr);
+		if (f0 < stack_4)
 		{
-			Vector3_x(vector3) = (float)x87_float(stack);
+			Vector3_x(vector3) = stack_4;
 			return;
 		}
 		if (f0 > FLOAT_AT(limit_ptr))
@@ -10792,10 +10794,10 @@ void EntityComputeFlyingTurnAcceleration(uint32_t entity, uint32_t spec, uint32_
 		return;
 	}
 	limit_ptr = EntitySpec_pitch_thrust(spec);
-	stack = float_to_bits((float)-FLOAT_AT(limit_ptr));
-	if (f0 < x87_float(stack))
+	stack_4 = (float)-FLOAT_AT(limit_ptr);
+	if (f0 < stack_4)
 	{
-		Vector3_x(vector3) = (float)x87_float(stack);
+		Vector3_x(vector3) = stack_4;
 		return;
 	}
 	if (f0 > FLOAT_AT(limit_ptr))
@@ -10810,7 +10812,7 @@ void VeritechComputeFighterTurnAcceleration(uint32_t spec, uint32_t entity_handl
 	uint8_t motion_flags = 0;
 	uint32_t entity_spec = 0, limit_ptr = 0, mass_2 = 0, yaw_rate = 0;
 	uint32_t stack = 0, mass_3 = 0;
-	float stack_8 = 0, stack_C = 0;
+	float stack_8 = 0, stack_C = 0, stack_4 = 0;
 	double f0 = 0, y = 0, z = 0;
 
 	mass_3 = mass;
@@ -10852,25 +10854,25 @@ void VeritechComputeFighterTurnAcceleration(uint32_t spec, uint32_t entity_handl
 		y = x87_round(x87_round(x87_round(x87_round(x87_float(stack) * (double)Entity_turn(entity)) - (double)Entity_yaw_speed(entity)) * x87_float(mass_3)) * 30.30303f);
 		if (!(x87_round(y * (double)Entity_yaw_speed(entity)) >= 0.0f))
 		{
-			stack = float_to_bits(-stack_8);
-			if (!(y < x87_float(stack)))
+			stack_4 = -stack_8;
+			if (!(y < stack_4))
 			{
 				if (y > stack_8)
 					y = stack_8;
 			}
 			else
-				y = x87_float(stack);
+				y = stack_4;
 		}
 		else
 		{
-			stack = float_to_bits(-stack_C);
-			if (!(y < x87_float(stack)))
+			stack_4 = -stack_C;
+			if (!(y < stack_4))
 			{
 				if (y > stack_C)
 					y = stack_C;
 			}
 			else
-				y = x87_float(stack);
+				y = stack_4;
 		}
 		Vector3_y(turn_change) = (float)y;
 	}
@@ -10883,10 +10885,10 @@ void VeritechComputeFighterTurnAcceleration(uint32_t spec, uint32_t entity_handl
 	if (!(x87_round(f0 * (double)Entity_pitch_speed(entity)) >= 0.0f))
 	{
 		limit_ptr = EntitySpec_pitch_brake(entity_spec);
-		stack = float_to_bits((float)-FLOAT_AT(limit_ptr));
-		if (f0 < x87_float(stack))
+		stack_4 = (float)-FLOAT_AT(limit_ptr);
+		if (f0 < stack_4)
 		{
-			Vector3_x(turn_change) = (float)x87_float(stack);
+			Vector3_x(turn_change) = stack_4;
 			return;
 		}
 		if (f0 > FLOAT_AT(limit_ptr))
@@ -10895,10 +10897,10 @@ void VeritechComputeFighterTurnAcceleration(uint32_t spec, uint32_t entity_handl
 		return;
 	}
 	limit_ptr = EntitySpec_pitch_thrust(entity_spec);
-	stack = float_to_bits((float)-FLOAT_AT(limit_ptr));
-	if (f0 < x87_float(stack))
+	stack_4 = (float)-FLOAT_AT(limit_ptr);
+	if (f0 < stack_4)
 	{
-		Vector3_x(turn_change) = (float)x87_float(stack);
+		Vector3_x(turn_change) = stack_4;
 		return;
 	}
 	if (f0 > FLOAT_AT(limit_ptr))

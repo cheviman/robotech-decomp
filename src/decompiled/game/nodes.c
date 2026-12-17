@@ -2877,7 +2877,7 @@ uint32_t PathNode_StateMachineTail(uint32_t eax)
 uint32_t PathNode_Load(uint32_t file, uint32_t type, uint32_t version)
 {
 	uint32_t capacity_ptr = 0, count_ptr = 0, edx = 0, file_2 = 0, handle_3 = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, new_points = 0, node_handle = 0, object = 0, old_points = 0, path_node = 0, point_count = 0, point_offset = 0, point_offset_2 = 0, version_2 = 0;
-	uint32_t node_handle_2 = 0, stack = 0, version_3 = 0;
+	uint32_t node_handle_2 = 0, i_3 = 0, version_3 = 0, index_2 = 0;
 
 	version_3 = version;
 	file_2 = file;
@@ -2911,12 +2911,12 @@ uint32_t PathNode_Load(uint32_t file, uint32_t type, uint32_t version)
 	i_2 = 0u;
 	if ((int32_t)MEM32(count_ptr) > 0)
 	{
-		stack = i_2;
+		i_3 = i_2;
 		do
 		{
-			FileReadTriples(file_2, MEM32(path_node + 0xD8u) + stack, 1u, &ignored_3, &ignored_2);
+			FileReadTriples(file_2, MEM32(path_node + 0xD8u) + i_3, 1u, &ignored_3, &ignored_2);
 			i_2++;
-			stack = stack + 0x20u;
+			i_3 = i_3 + 0x20u;
 		} while ((int32_t)i_2 < (int32_t)MEM32(count_ptr));
 	}
 	vcFileReadU32(file_2, path_node + 0xDCu);
@@ -2961,7 +2961,7 @@ uint32_t PathNode_Load(uint32_t file, uint32_t type, uint32_t version)
 	{
 		vcFileReadU32(file_2, path_node + 0x104u);
 		point_offset_2 = 0u;
-		stack = 0u;
+		index_2 = 0u;
 		if ((int32_t)MEM32(count_ptr) > 0)
 		{
 			do
@@ -2969,8 +2969,8 @@ uint32_t PathNode_Load(uint32_t file, uint32_t type, uint32_t version)
 				vcFileReadU32(file_2, point_offset_2 + MEM32(path_node + 0xD8u) + 0xCu);
 				vcFileReadU32(file_2, point_offset_2 + MEM32(path_node + 0xD8u) + 0x10u);
 				point_offset_2 += 0x20u;
-				index = stack + 1u;
-				stack = index;
+				index = index_2 + 1u;
+				index_2 = index;
 			} while ((int32_t)index < (int32_t)MEM32(count_ptr));
 		}
 		version_2 = version_3;
@@ -6500,7 +6500,7 @@ void PathNodeGraphBuild(void)
 	PathNodeGraphBuild_Locals *local = NULL;
 	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t family_count = 0, frame = 0, from = 0, i = 0, i_2 = 0, is_clear = 0, j = 0, j_2 = 0, link_range = 0, own_part = 0, own_part_2 = 0, path_family = 0, path_handle = 0, path_node_index = 0, point = 0, point_count = 0, point_offset = 0, point_y = 0, point_z = 0, position_a = 0, position_b = 0, to = 0;
-	uint32_t family_count_2 = 0, stack = 0;
+	uint32_t family_count_2 = 0, i_3 = 0, position_a_2 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
@@ -6525,7 +6525,7 @@ void PathNodeGraphBuild(void)
 	family_count = MEM32(path_family + 0x28u);
 	path_node_index = PathNodeCount;
 	family_count_2 = family_count;
-	stack = 0u;
+	i_3 = 0u;
 	if ((int32_t)family_count > 0)
 	{
 		do
@@ -6575,12 +6575,12 @@ void PathNodeGraphBuild(void)
 							j++;
 							point_offset += 0x20u;
 						} while ((int32_t)j < (int32_t)MEM32(own_part_2));
-						i = stack;
+						i = i_3;
 					}
 				}
 			}
 			i++;
-			stack = i;
+			i_3 = i;
 		} while ((int32_t)i < (int32_t)family_count_2);
 		i = 0u;
 	}
@@ -6591,7 +6591,7 @@ void PathNodeGraphBuild(void)
 		return;
 	}
 	position_a = PathGraphNode_position_VA(PathNodes_VA);
-	stack = PathGraphNode_position_VA(PathNodes_VA);
+	position_a_2 = PathGraphNode_position_VA(PathNodes_VA);
 	do
 	{
 		if ((int32_t)position_a >= 0x26E268)
@@ -6616,7 +6616,7 @@ void PathNodeGraphBuild(void)
 						is_clear = SceneRaycastIsClear(position_a, position_b);
 						if (is_clear != 0u)
 							PathGraphNodeAddNeighbour(i_2, j_2);
-						position_a = stack;
+						position_a = position_a_2;
 					}
 					path_node_index = PathNodeCount;
 				}
@@ -6626,7 +6626,7 @@ void PathNodeGraphBuild(void)
 		}
 		i_2++;
 		position_a += 0x54u;
-		stack = position_a;
+		position_a_2 = position_a;
 	} while ((int32_t)i_2 < (int32_t)path_node_index);
 	g_esp = g_esp + 0x54u;
 }
@@ -8228,7 +8228,7 @@ uint32_t CosmeticUnitSpawn(uint32_t lane_index, uint32_t count, uint32_t node, u
 	CosmeticUnitSpawn_Locals *local = NULL;
 	uint8_t speed_index = 0;
 	uint32_t box_max_ptr = 0, direction_y = 0, direction_z = 0, frame = 0, ignored = 0, lane = 0, lane_number = 0, lane_speed = 0, max_z = 0, min_z = 0, model_index = 0, model_number = 0, node_2 = 0, random_number = 0, rotation = 0, swatch_index = 0, unit = 0;
-	uint32_t box_max_ptr_2 = 0, stack = 0, lane_index_2 = 0, stack_4C = 0, stack_50 = 0, motion_index_2 = 0, node_3 = 0;
+	uint32_t box_max_ptr_2 = 0, stack = 0, lane_index_2 = 0, stack_4C = 0, stack_50 = 0, motion_index_2 = 0, node_3 = 0, max_z_2 = 0, min_z_2 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f0_2 = 0, random_unit = 0;
 
@@ -8263,12 +8263,12 @@ uint32_t CosmeticUnitSpawn(uint32_t lane_index, uint32_t count, uint32_t node, u
 		max_z = MEM32(lane + 0xECu);
 		f0 = x87_round(f0 * x87_round(x87_float(stack_4C) - x87_float(stack_50)));
 		local->at_10 = MEM32(lane + 0xDCu);
-		stack_4C = max_z;
+		max_z_2 = max_z;
 		f0 = x87_round(f0 + x87_float(stack_50));
-		stack_50 = min_z;
+		min_z_2 = min_z;
 		local->at_C = (float)f0;
 		random_unit = vcRandomCosmeticUnit();
-		local->at_14 = (float)x87_round(x87_round(random_unit * x87_round(x87_float(stack_4C) - x87_float(stack_50))) + x87_float(stack_50));
+		local->at_14 = (float)x87_round(x87_round(random_unit * x87_round(x87_float(max_z_2) - x87_float(min_z_2))) + x87_float(min_z_2));
 		random_unit = vcRandomCosmeticUnit();
 		if ((int32_t)x87_ftol(x87_round(random_unit * 4.0)) >= 3)
 			model_number = 3u;
@@ -8453,7 +8453,8 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 	bool L_0D9630 = false;
 	uint8_t lane_flags = 0, state = 0;
 	uint32_t civilians_node = 0, cosmetic_unit = 0, cosmetic_unit_2 = 0, current = 0, dead_unit = 0, difference = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, intersects = 0, lane_ptr = 0, lane_then_spawned = 0, live_count = 0, next_lane = 0, now = 0, object = 0, player = 0, player_handle = 0, position = 0, position_from = 0, position_ptr = 0, quotient_high = 0, rest = 0, result = 0, scene_object = 0, spawned = 0, step = 0, target = 0, third = 0, to_spawn = 0, unit_lane = 0;
-	uint32_t stack_2C = 0, stack = 0, node_2 = 0, scene_object_3 = 0, time_2 = 0, stack_1FFFFC = 0;
+	uint32_t stack_2C = 0, lane_ptr_2 = 0, node_2 = 0, scene_object_3 = 0, time_2 = 0, stack_1FFFFC = 0, dead_unit_2 = 0;
+	float stack = 0, stack_1FFFFC_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, random_unit = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0x1Cu;
@@ -8496,7 +8497,7 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 		local->range = CiviliansNode_range(civilians_node);
 		CiviliansNode_shortfall(civilians_node) = esi;
 		lane_ptr = civilians_node + 0xD8u;
-		stack = lane_ptr;
+		lane_ptr_2 = lane_ptr;
 		if (object != GameObjectLastHandle)
 			GameObjectFromHandle(object, &result, &ignored, &ignored_2);
 		else
@@ -8542,7 +8543,7 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 						}
 						lane_then_spawned = stack_1FFFFC;
 						lane_then_spawned = CosmeticUnitSpawn(lane_then_spawned, to_spawn, civilians_node, 1u);
-						lane_ptr = stack;
+						lane_ptr = lane_ptr_2;
 						spawned += lane_then_spawned;
 						if ((int32_t)spawned < (int32_t)to_spawn)
 							CiviliansNode_shortfall(civilians_node) += to_spawn - spawned;
@@ -8555,14 +8556,14 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 			lane_ptr += 0x4Cu;
 			stack_1FFFFC = next_lane;
 			stack_2C = stack_2C + 0x4Cu;
-			stack = lane_ptr;
+			lane_ptr_2 = lane_ptr;
 		} while ((int32_t)next_lane < 0x10);
 		ecx = time_2 + 0x64u;
 		CiviliansNode_next_spawn_time(civilians_node) = ecx;
 	}
 	vcPhysiqueManagerGetFirstUnit(CiviliansNode_scene_object(civilians_node), &cosmetic_unit, &ecx);
 	cosmetic_unit_2 = cosmetic_unit;
-	stack_2C = 0u;
+	dead_unit_2 = 0u;
 	if (cosmetic_unit_2 == 0u)
 	{
 		result = CiviliansUpdateBoundingBox(CiviliansNode_scene_object(civilians_node));
@@ -8588,7 +8589,7 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 				CiviliansNode_shortfall(civilians_node)--;
 				scene_object_3 = scene_object;
 				ecx = CiviliansFreeUnit(scene_object_3, node_2);
-				stack_2C = 0u;
+				dead_unit_2 = 0u;
 			}
 		}
 		if (L_0D9630)
@@ -8601,7 +8602,7 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 					if (state != 2u)
 					{
 						if (state == 3u && CosmeticUnit_state_time(cosmetic_unit_2) < vcGameTime)
-							stack_2C = cosmetic_unit_2;
+							dead_unit_2 = cosmetic_unit_2;
 					}
 					else
 					{
@@ -8609,12 +8610,12 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 						local->at_4.f = CosmeticUnit_rotation(cosmetic_unit_2)[5];
 						local->at_8 = CosmeticUnit_rotation(cosmetic_unit_2)[8];
 						position_ptr = cosmetic_unit_2 + 0x24u;
-						stack_1FFFFC = float_to_bits((float)FLOAT_AT(((CosmeticUnit_lane_speed(cosmetic_unit_2) >> 4) & 0xFu) * 4u + CiviliansFastSpeeds_VA));
+						stack_1FFFFC_2 = (float)FLOAT_AT(((CosmeticUnit_lane_speed(cosmetic_unit_2) >> 4) & 0xFu) * 4u + CiviliansFastSpeeds_VA);
 						step = frame;
 						position_from = position_ptr;
-						t1 = x87_round(x87_round(FLOAT_AT(step) * x87_float(stack_1FFFFC)) + FLOAT_AT(position_from));
-						t2 = x87_round(x87_round(FLOAT_AT(step + 4u) * x87_float(stack_1FFFFC)) + FLOAT_AT(position_from + 4u));
-						MEMF(position_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(step + 8u) * x87_float(stack_1FFFFC)) + FLOAT_AT(position_from + 8u));
+						t1 = x87_round(x87_round(FLOAT_AT(step) * stack_1FFFFC_2) + FLOAT_AT(position_from));
+						t2 = x87_round(x87_round(FLOAT_AT(step + 4u) * stack_1FFFFC_2) + FLOAT_AT(position_from + 4u));
+						MEMF(position_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(step + 8u) * stack_1FFFFC_2) + FLOAT_AT(position_from + 8u));
 						MEMF(position_ptr) = (float)t1;
 						MEMF(position_ptr + 4u) = (float)t2;
 						now = vcGameTime;
@@ -8635,12 +8636,12 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 					local->at_4.f = CosmeticUnit_rotation(cosmetic_unit_2)[5];
 					local->at_8 = CosmeticUnit_rotation(cosmetic_unit_2)[8];
 					position_ptr = cosmetic_unit_2 + 0x24u;
-					stack_1FFFFC = float_to_bits((float)FLOAT_AT(((CosmeticUnit_lane_speed(cosmetic_unit_2) >> 4) & 0xFu) * 4u + CiviliansSlowSpeeds_VA));
+					stack_1FFFFC_2 = (float)FLOAT_AT(((CosmeticUnit_lane_speed(cosmetic_unit_2) >> 4) & 0xFu) * 4u + CiviliansSlowSpeeds_VA);
 					step = frame;
 					position_from = position_ptr;
-					t3 = x87_round(x87_round(FLOAT_AT(step) * x87_float(stack_1FFFFC)) + FLOAT_AT(position_from));
-					t4 = x87_round(x87_round(FLOAT_AT(step + 4u) * x87_float(stack_1FFFFC)) + FLOAT_AT(position_from + 4u));
-					MEMF(position_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(step + 8u) * x87_float(stack_1FFFFC)) + FLOAT_AT(position_from + 8u));
+					t3 = x87_round(x87_round(FLOAT_AT(step) * stack_1FFFFC_2) + FLOAT_AT(position_from));
+					t4 = x87_round(x87_round(FLOAT_AT(step + 4u) * stack_1FFFFC_2) + FLOAT_AT(position_from + 4u));
+					MEMF(position_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(step + 8u) * stack_1FFFFC_2) + FLOAT_AT(position_from + 8u));
 					MEMF(position_ptr) = (float)t3;
 					MEMF(position_ptr + 4u) = (float)t4;
 					if (CosmeticUnit_state_time(cosmetic_unit_2) < vcGameTime)
@@ -8701,8 +8702,8 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 				if (state != 0u && state != 3u)
 				{
 					lane_flags = (uint8_t)MEM32(unit_lane + 0x18u);
-					stack_1FFFFC = float_to_bits((float)x87_round(x87_round(FLOAT_AT(unit_lane + 0xCu) - FLOAT_AT(unit_lane)) * 0.5));
-					stack = float_to_bits((float)x87_round(x87_round(FLOAT_AT(unit_lane + 0x14u) - FLOAT_AT(unit_lane + 8u)) * 0.5));
+					stack_1FFFFC_2 = (float)x87_round(x87_round(FLOAT_AT(unit_lane + 0xCu) - FLOAT_AT(unit_lane)) * 0.5);
+					stack = (float)x87_round(x87_round(FLOAT_AT(unit_lane + 0x14u) - FLOAT_AT(unit_lane + 8u)) * 0.5);
 					if ((lane_flags & 4u) == 0u)
 					{
 						if ((lane_flags & 1u) != 0u)
@@ -8724,33 +8725,33 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 									if (!(random_unit < 0.75))
 									{
 										f0_2 = vcRandomCosmeticUnit();
-										f0_2 = x87_round((double)local->at_0 - x87_round(f0_2 * x87_float(stack_1FFFFC)));
+										f0_2 = x87_round((double)local->at_0 - x87_round(f0_2 * stack_1FFFFC_2));
 									}
 									else
 									{
 										f0_2 = vcRandomCosmeticUnit();
-										f0_2 = x87_round(x87_round(f0_2 * x87_float(stack_1FFFFC)) + (double)local->at_0);
+										f0_2 = x87_round(x87_round(f0_2 * stack_1FFFFC_2) + (double)local->at_0);
 									}
 									local->at_0 = (float)f0_2;
 									f0_2 = vcRandomCosmeticUnit();
-									f0_2 = x87_round((double)local->at_8 - x87_round(f0_2 * x87_float(stack)));
+									f0_2 = x87_round((double)local->at_8 - x87_round(f0_2 * stack));
 								}
 								else
 								{
 									f0_2 = vcRandomCosmeticUnit();
-									f0_2 = x87_round((double)local->at_0 - x87_round(f0_2 * x87_float(stack_1FFFFC)));
+									f0_2 = x87_round((double)local->at_0 - x87_round(f0_2 * stack_1FFFFC_2));
 									local->at_0 = (float)f0_2;
 									f0_2 = vcRandomCosmeticUnit();
-									f0_2 = x87_round(x87_round(f0_2 * x87_float(stack)) + (double)local->at_8);
+									f0_2 = x87_round(x87_round(f0_2 * stack) + (double)local->at_8);
 								}
 							}
 							else
 							{
 								f0_2 = vcRandomCosmeticUnit();
-								f0_2 = x87_round(x87_round(f0_2 * x87_float(stack_1FFFFC)) + (double)local->at_0);
+								f0_2 = x87_round(x87_round(f0_2 * stack_1FFFFC_2) + (double)local->at_0);
 								local->at_0 = (float)f0_2;
 								f0_2 = vcRandomCosmeticUnit();
-								f0_2 = x87_round(x87_round(f0_2 * x87_float(stack)) + (double)local->at_8);
+								f0_2 = x87_round(x87_round(f0_2 * stack) + (double)local->at_8);
 							}
 							local->at_8 = (float)f0_2;
 							local->at_4.u = 0u;
@@ -8770,7 +8771,7 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 					}
 				}
 			}
-			dead_unit = stack_2C;
+			dead_unit = dead_unit_2;
 			cosmetic_unit_2 = CosmeticUnit_next(cosmetic_unit_2);
 			if (dead_unit != 0u)
 			{
@@ -8778,7 +8779,7 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 				MEM32(unit_lane + 0x48u) = MEM32(unit_lane + 0x48u) - 1u;
 				scene_object_3 = CiviliansNode_scene_object(civilians_node);
 				ecx = CiviliansFreeUnit(scene_object_3, node_2);
-				stack_2C = 0u;
+				dead_unit_2 = 0u;
 			}
 		}
 	} while (cosmetic_unit_2 != 0u);

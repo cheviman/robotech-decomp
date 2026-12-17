@@ -993,7 +993,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 	uint32_t zero = 0;
 	uint16_t time_part = 0;
 	uint32_t data_ptr = 0, data_size = 0, device_2 = 0, edx = 0, esi = 0, file_handle = 0, frame = 0, i = 0, name_2 = 0, result = 0, result_2 = 0;
-	uint32_t stack = 0, stack_44C = 0, buffer = 0, size_3 = 0, data_3 = 0;
+	uint32_t stack = 0, format = 0, buffer = 0, size_3 = 0, data_3 = 0, time_part_2 = 0, source = 0, destination = 0;
 
 	g_esp = g_esp - 0x434u;
 	frame = g_esp;
@@ -1028,52 +1028,52 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		if (time_part <= 0xCu)
 		{
 			stack = time_part - 0xCu;
-			stack_44C = SavedGameNameNumberFormat_VA;
+			format = SavedGameNameNumberFormat_VA;
 			buffer = frame + 0x12Cu;
 		}
 		else
 		{
 			stack = time_part - 0xCu;
-			stack_44C = SavedGameNameNumberFormat_VA;
+			format = SavedGameNameNumberFormat_VA;
 			buffer = frame + 0x12Cu;
 		}
 	}
 	else
 	{
 		stack = time_part;
-		stack_44C = SavedGameNameSmallNumberFormat_VA;
+		format = SavedGameNameSmallNumberFormat_VA;
 		buffer = frame + 0x12Cu;
 	}
 	g_ebx = ebx;
-	x86_call(xapi_wsprintfW, 0x0012E6C2u, 3, buffer, stack_44C, stack);
+	x86_call(xapi_wsprintfW, 0x0012E6C2u, 3, buffer, format, stack);
 	x86_call(crt_wcscat, 0x0012E6D7u, 2, frame + 0x2Cu, frame + 0x12Cu);
 	time_part = local->at_C[1];
 	if (time_part >= 0xAu)
 	{
-		stack = time_part;
-		stack_44C = SavedGameNameNumberFormat_VA;
+		time_part_2 = time_part;
+		format = SavedGameNameNumberFormat_VA;
 		buffer = frame + 0x12Cu;
 	}
 	else
 	{
-		stack = time_part;
-		stack_44C = SavedGameNameSmallNumberFormat_VA;
+		time_part_2 = time_part;
+		format = SavedGameNameSmallNumberFormat_VA;
 		buffer = frame + 0x12Cu;
 	}
 	g_ebx = ebx;
-	x86_call(xapi_wsprintfW, 0x0012E70Eu, 3, buffer, stack_44C, stack);
+	x86_call(xapi_wsprintfW, 0x0012E70Eu, 3, buffer, format, time_part_2);
 	x86_call(crt_wcscat, 0x0012E723u, 2, frame + 0x2Cu, frame + 0x12Cu);
 	if (local->at_C[0] <= 0xCu)
 	{
-		stack = SavedGameNameAmText_VA;
-		stack_44C = frame + 0x2Cu;
+		source = SavedGameNameAmText_VA;
+		destination = frame + 0x2Cu;
 	}
 	else
 	{
-		stack = SavedGameNamePmText_VA;
-		stack_44C = frame + 0x2Cu;
+		source = SavedGameNamePmText_VA;
+		destination = frame + 0x2Cu;
 	}
-	x86_call(crt_wcscat, 0x0012E749u, 2, stack_44C, stack);
+	x86_call(crt_wcscat, 0x0012E749u, 2, destination, source);
 	i = 0u;
 	if ((int32_t)MEM32(esi + 0x38u) > 0)
 	{

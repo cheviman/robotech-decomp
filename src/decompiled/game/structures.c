@@ -1261,7 +1261,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	BuildingTakeDamage_Locals *local = NULL;
 	uint8_t mask = 0;
 	uint32_t attacker = 0, attacker_handle = 0, bone_matrix = 0, broken_stage = 0, building_2 = 0, building_3 = 0, building_model = 0, chatter_damage_record = 0, chunk_variant_less_one = 0, chunk_variant_less_two = 0, damage_record = 0, edi = 0, explosion_variant_less_one = 0, explosion_variant_less_two = 0, explosion_vector = 0, flags = 0, frame = 0, game_object_entry_2 = 0, game_object_family = 0, glass_made = 0, glass_variant_less_one = 0, glass_variant_less_two = 0, groups = 0, groups_2 = 0, hit_flag_bits = 0, hit_group_flags = 0, hitter = 0, hitter_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, local_normal = 0, local_point = 0, main_multi_sub = 0, main_object_ref = 0, model_node = 0, model_point = 0, next_flag_bits = 0, next_group_flags = 0, next_index = 0, next_node = 0, next_stage = 0, node_count = 0, node_index = 0, node_vectors = 0, player = 0, player_handle = 0, rotation = 0, rotation_for_direction = 0, rotation_for_point = 0, scene = 0, smoke_variant_less_one = 0, smoke_variant_less_two = 0, smoke_vector = 0, source_model_point = 0, stage = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, world_direction = 0, world_point = 0;
-	uint32_t stack_F8 = 0, stack_FC = 0, stack = 0, stack_104 = 0, stack_11C = 0, stack_120 = 0, type = 0, data_2 = 0, building_5 = 0;
+	uint32_t node_vectors_3 = 0, stack_FC = 0, model_node_2 = 0, stack_104 = 0, start_data = 0, type = 0, type_4 = 0, data_2 = 0, building_5 = 0, stack_F8 = 0, node_vectors_2 = 0, matrix = 0, position = 0, stack = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t11 = 0, t12 = 0, t13 = 0;
 	double f0 = 0, f1 = 0, hit_points = 0, t8 = 0, t9 = 0, t10 = 0;
 
@@ -1375,7 +1375,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		}
 	}
 	next_index = MEM8(stage);
-	stack = model_node;
+	model_node_2 = model_node;
 	local->at_18[0] = stage;
 	local->at_18[1] = node_index;
 	MEM8(stage + 3u) = 0u;
@@ -1408,9 +1408,9 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	local->at_88[8] = (float)FLOAT_AT(MEM32(main_multi_sub + 0x14u) + node_index + 0x68u);
 	if (t1 == 1u)
 	{
-		stack_11C = frame + 0x7Cu;
-		stack_120 = 7u;
-		GameObjectCreate(4u, stack_120, stack_11C, 0x54u, &ignored_3, &ignored_2, &ignored);
+		start_data = frame + 0x7Cu;
+		type = 7u;
+		GameObjectCreate(4u, type, start_data, 0x54u, &ignored_3, &ignored_2, &ignored);
 	}
 	else
 	{
@@ -1418,39 +1418,39 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		chunk_variant_less_two = t2 - 1u;
 		if (t2 == 1u)
 		{
-			stack_11C = frame + 0x7Cu;
-			stack_120 = 8u;
-			GameObjectCreate(4u, stack_120, stack_11C, 0x54u, &ignored_3, &ignored_2, &ignored);
+			start_data = frame + 0x7Cu;
+			type = 8u;
+			GameObjectCreate(4u, type, start_data, 0x54u, &ignored_3, &ignored_2, &ignored);
 		}
 		else if (chunk_variant_less_two == 1u)
 		{
-			stack_11C = frame + 0x7Cu;
-			stack_120 = 9u;
-			GameObjectCreate(4u, stack_120, stack_11C, 0x54u, &ignored_3, &ignored_2, &ignored);
+			start_data = frame + 0x7Cu;
+			type = 9u;
+			GameObjectCreate(4u, type, start_data, 0x54u, &ignored_3, &ignored_2, &ignored);
 		}
 	}
-	node_vectors = stack + 8u;
+	node_vectors = model_node_2 + 8u;
 	stack_104 = edi;
-	stack_F8 = node_vectors;
-	stack = node_vectors;
+	node_vectors_3 = node_vectors;
+	node_vectors_2 = node_vectors;
 	do
 	{
 		game_object_family = GameObjectFamilies(4);
 		if ((int32_t)(MEM32(GameObjectFamily_types(game_object_family)[78] + 0x34u) + MEM32(GameObjectFamily_types(game_object_family)[77] + 0x34u) + MEM32(GameObjectFamily_types(game_object_family)[76] + 0x34u)) > 8)
 			break;
-		MatrixTransformPoint(frame + 0x20u, stack + 0x60u, MEM32(main_multi_sub + 0x14u) + node_index + 0x40u);
+		MatrixTransformPoint(frame + 0x20u, node_vectors_2 + 0x60u, MEM32(main_multi_sub + 0x14u) + node_index + 0x40u);
 		rotation = building_2 + 0xCu;
 		vcTransformPoint(frame, rotation, frame + 0x20u, building_2);
-		Matrix3x3MultiplyVector(frame + 0xCu, rotation, stack);
+		Matrix3x3MultiplyVector(frame + 0xCu, rotation, node_vectors_2);
 		OrthonormalBasisBuildFromDirection(frame + 0x50u, frame + 0xCu, &ignored_3, &ignored_2);
 		t3 = (int8_t)Building_variants(building_2)[2];
 		glass_variant_less_one = t3 - 1u;
 		if (t3 == 1u)
 		{
-			stack_11C = frame + 0x50u;
-			stack_120 = frame;
-			type = 0x4Cu;
-			EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+			matrix = frame + 0x50u;
+			position = frame;
+			type_4 = 0x4Cu;
+			EffectCreateInstance(type_4, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored_3, &ignored_2);
 		}
 		else
 		{
@@ -1458,24 +1458,24 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 			glass_variant_less_two = t4 - 1u;
 			if (t4 == 1u)
 			{
-				stack_11C = frame + 0x50u;
-				stack_120 = frame;
-				type = 0x4Du;
-				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+				matrix = frame + 0x50u;
+				position = frame;
+				type_4 = 0x4Du;
+				EffectCreateInstance(type_4, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored_3, &ignored_2);
 			}
 			else if (glass_variant_less_two == 1u)
 			{
-				stack_11C = frame + 0x50u;
-				stack_120 = frame;
-				type = 0x4Eu;
-				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+				matrix = frame + 0x50u;
+				position = frame;
+				type_4 = 0x4Eu;
+				EffectCreateInstance(type_4, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored_3, &ignored_2);
 			}
 		}
 		glass_made = stack_104 + 1u;
 		stack_104 = glass_made;
-		stack = stack + 0xCu;
+		node_vectors_2 = node_vectors_2 + 0xCu;
 	} while ((int32_t)glass_made < 4);
-	explosion_vector = stack_F8;
+	explosion_vector = node_vectors_3;
 	stack = building_2 + 0xCu;
 	stack_104 = 4u;
 	do
@@ -1488,10 +1488,10 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		explosion_variant_less_one = t5 - 1u;
 		if (t5 == 1u)
 		{
-			stack_11C = frame + 0x50u;
-			stack_120 = frame;
-			type = 0x4Fu;
-			EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+			matrix = frame + 0x50u;
+			position = frame;
+			type_4 = 0x4Fu;
+			EffectCreateInstance(type_4, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored_3, &ignored_2);
 		}
 		else
 		{
@@ -1499,17 +1499,17 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 			explosion_variant_less_two = t6 - 1u;
 			if (t6 == 1u)
 			{
-				stack_11C = frame + 0x50u;
-				stack_120 = frame;
-				type = 0x50u;
-				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+				matrix = frame + 0x50u;
+				position = frame;
+				type_4 = 0x50u;
+				EffectCreateInstance(type_4, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored_3, &ignored_2);
 			}
 			else if (explosion_variant_less_two == 1u)
 			{
-				stack_11C = frame + 0x50u;
-				stack_120 = frame;
-				type = 0x51u;
-				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+				matrix = frame + 0x50u;
+				position = frame;
+				type_4 = 0x51u;
+				EffectCreateInstance(type_4, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored_3, &ignored_2);
 			}
 		}
 		t7 = stack_104;
@@ -1518,7 +1518,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	} while (t7 != 1u);
 	if (stack_FC == 0u)
 	{
-		smoke_vector = stack_F8;
+		smoke_vector = node_vectors_3;
 		local->at_3C[1] = frame + 0x20u;
 		local->at_3C[4] = frame + 0x20u;
 		local->at_74[1] = frame + 0xCu;
@@ -1557,10 +1557,10 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 			smoke_variant_less_one = t11 - 1u;
 			if (t11 == 1u)
 			{
-				stack_11C = frame + 0x50u;
-				stack_120 = frame + 0xCu;
-				type = 0x49u;
-				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+				matrix = frame + 0x50u;
+				position = frame + 0xCu;
+				type_4 = 0x49u;
+				EffectCreateInstance(type_4, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored_3, &ignored_2);
 			}
 			else
 			{
@@ -1568,17 +1568,17 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 				smoke_variant_less_two = t12 - 1u;
 				if (t12 == 1u)
 				{
-					stack_11C = frame + 0x50u;
-					stack_120 = frame + 0xCu;
-					type = 0x4Au;
-					EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+					matrix = frame + 0x50u;
+					position = frame + 0xCu;
+					type_4 = 0x4Au;
+					EffectCreateInstance(type_4, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored_3, &ignored_2);
 				}
 				else if (smoke_variant_less_two == 1u)
 				{
-					stack_11C = frame + 0x50u;
-					stack_120 = frame + 0xCu;
-					type = 0x4Bu;
-					EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+					matrix = frame + 0x50u;
+					position = frame + 0xCu;
+					type_4 = 0x4Bu;
+					EffectCreateInstance(type_4, 0u, 0xFFFFFFFFu, 0u, position, matrix, 0u, &ignored_3, &ignored_2);
 				}
 			}
 			t13 = stack_F8;
@@ -1835,7 +1835,7 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 {
 	BuildingStateMachineInitialize_Locals *local = NULL;
 	uint32_t blast_box_max = 0, blast_box_min = 0, blast_variant_less_one = 0, blast_variant_less_two = 0, building_2 = 0, building_3 = 0, building_4 = 0, building_model = 0, building_rotation = 0, cached_handle = 0, chunk_variant_less_one = 0, chunk_variant_less_two = 0, ecx = 0, frame = 0, game_object_entry = 0, group_node_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_bias = 0, kept_scene_group = 0, local_normal = 0, local_point = 0, main_multi_sub = 0, model_box_max = 0, model_box_min = 0, model_nodes = 0, rotation = 0, scene = 0, smoke_variant_less_one = 0, smoke_variant_less_two = 0, stage_offset = 0, vc_class = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vector_offset = 0, world_direction = 0, world_point = 0;
-	uint32_t main_multi_sub_2 = 0, count = 0, stack_CC = 0, stack_D0 = 0, matrix = 0, position = 0, building_5 = 0, entry_2 = 0;
+	uint32_t main_multi_sub_2 = 0, count = 0, start_data = 0, type = 0, matrix = 0, position = 0, building_5 = 0, entry_2 = 0, box_max = 0, box_min = 0;
 	uint32_t t3 = 0, t4 = 0, t5 = 0, t6 = 0, t9 = 0, t10 = 0;
 	float rotation_yy = 0, rotation_zy = 0;
 	double f1 = 0, random_spread = 0, t1 = 0, t2 = 0, t7 = 0, t8 = 0;
@@ -1941,9 +1941,9 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 	chunk_variant_less_one = t3 - 1u;
 	if (t3 == 1u)
 	{
-		stack_CC = frame + 0x58u;
-		stack_D0 = 7u;
-		GameObjectCreate(4u, stack_D0, stack_CC, 0x54u, &ignored, &ignored_2, &ignored_3);
+		start_data = frame + 0x58u;
+		type = 7u;
+		GameObjectCreate(4u, type, start_data, 0x54u, &ignored, &ignored_2, &ignored_3);
 	}
 	else
 	{
@@ -1951,15 +1951,15 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 		chunk_variant_less_two = t4 - 1u;
 		if (t4 == 1u)
 		{
-			stack_CC = frame + 0x58u;
-			stack_D0 = 8u;
-			GameObjectCreate(4u, stack_D0, stack_CC, 0x54u, &ignored, &ignored_2, &ignored_3);
+			start_data = frame + 0x58u;
+			type = 8u;
+			GameObjectCreate(4u, type, start_data, 0x54u, &ignored, &ignored_2, &ignored_3);
 		}
 		else if (chunk_variant_less_two == 1u)
 		{
-			stack_CC = frame + 0x58u;
-			stack_D0 = 9u;
-			GameObjectCreate(4u, stack_D0, stack_CC, 0x54u, &ignored, &ignored_2, &ignored_3);
+			start_data = frame + 0x58u;
+			type = 9u;
+			GameObjectCreate(4u, type, start_data, 0x54u, &ignored, &ignored_2, &ignored_3);
 		}
 	}
 	t5 = (int8_t)Building_variants(building_2)[3];
@@ -1967,9 +1967,9 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 	if (t5 == 1u)
 	{
 		count = 3u;
-		stack_CC = frame + 0x98u;
-		stack_D0 = frame + 0x8Cu;
-		BuildingCreateBlasts(stack_D0, stack_CC, count);
+		box_max = frame + 0x98u;
+		box_min = frame + 0x8Cu;
+		BuildingCreateBlasts(box_min, box_max, count);
 	}
 	else
 	{
@@ -1978,16 +1978,16 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 		if (t6 == 1u)
 		{
 			count = 6u;
-			stack_CC = frame + 0x98u;
-			stack_D0 = frame + 0x8Cu;
-			BuildingCreateBlasts(stack_D0, stack_CC, count);
+			box_max = frame + 0x98u;
+			box_min = frame + 0x8Cu;
+			BuildingCreateBlasts(box_min, box_max, count);
 		}
 		else if (blast_variant_less_two == 1u)
 		{
 			count = 9u;
-			stack_CC = frame + 0x98u;
-			stack_D0 = frame + 0x8Cu;
-			BuildingCreateBlasts(stack_D0, stack_CC, count);
+			box_max = frame + 0x98u;
+			box_min = frame + 0x8Cu;
+			BuildingCreateBlasts(box_min, box_max, count);
 		}
 	}
 	local->at_2C[1] = frame + 0xCu;

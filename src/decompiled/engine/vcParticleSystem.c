@@ -812,8 +812,8 @@ void vcParticleSystemComputeBounds(uint32_t *p_handle, uint32_t *p_edx)
 {
 	uint32_t handle = *p_handle;
 	uint32_t axis_offset = 0, ebx = 0, emitter_max = 0, emitter_min = 0, emitter_size = 0, frame = 0, ignored = 0, ignored_2 = 0, longest_life_ms = 0, result = 0, vc_particle_system = 0, vc_particle_system_2 = 0;
-	uint32_t stack_74 = 0, stack_78 = 0, stack_84 = 0, stack_88 = 0, stack_8C = 0;
-	float spread_angle = 0, stack = 0, stack_7C = 0, stack_80 = 0, stack_90 = 0;
+	uint32_t stack_74 = 0, stack_78 = 0, stack_84 = 0, stack_88 = 0, emitter_size_2 = 0;
+	float spread_angle = 0, stack = 0, stack_7C = 0, stack_80 = 0, stack_90 = 0, stack_8C = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x68u;
@@ -834,7 +834,7 @@ void vcParticleSystemComputeBounds(uint32_t *p_handle, uint32_t *p_edx)
 		vc_particle_system = vcObjectCacheData;
 	result = vcParticleSystem_particles(vc_particle_system);
 	*p_edx = vc_particle_system + 0xF4u;
-	stack_8C = *p_edx;
+	emitter_size_2 = *p_edx;
 	if (result == 0u)
 	{
 		g_esp = g_esp + 0x68u;
@@ -852,14 +852,14 @@ void vcParticleSystemComputeBounds(uint32_t *p_handle, uint32_t *p_edx)
 	else
 		spread_angle = vcParticleSystem_spread_angle(vc_particle_system);
 	Matrix3x3MultiplyVectorTransposed(frame + 0x1Cu, vc_particle_system, vc_particle_system + 0xBCu, &ignored, &ignored_2);
-	emitter_size = stack_8C;
+	emitter_size = emitter_size_2;
 	emitter_min = frame + 0x28u;
 	f1 = x87_round(FLOAT_AT(emitter_size + 4u) * x87_float(0xBF000000u));
 	t1 = x87_round(FLOAT_AT(emitter_size + 8u) * x87_float(0xBF000000u));
 	MEMF(emitter_min) = (float)x87_round(FLOAT_AT(emitter_size) * x87_float(0xBF000000u));
 	MEMF(emitter_min + 4u) = (float)f1;
 	MEMF(emitter_min + 8u) = (float)t1;
-	ebx = stack_8C;
+	ebx = emitter_size_2;
 	emitter_max = frame + 0x40u;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x3F000000u));
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x3F000000u));
@@ -902,7 +902,7 @@ void vcParticleSystemComputeBounds(uint32_t *p_handle, uint32_t *p_edx)
 				MEMF(frame + 0x58u) = (float)x87_round(FLOAT_AT(frame + 0x34u) * f3);
 				do
 				{
-					stack_8C = float_to_bits((float)x87_round(x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x18u) * FLOAT_AT(frame + 0x1Cu + axis_offset)) * 0.5) + FLOAT_AT(frame + 0x50u + axis_offset)) * FLOAT_AT(frame + 0x18u)));
+					stack_8C = (float)x87_round(x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x18u) * FLOAT_AT(frame + 0x1Cu + axis_offset)) * 0.5) + FLOAT_AT(frame + 0x50u + axis_offset)) * FLOAT_AT(frame + 0x18u));
 					f4 = 0.0f;
 					if (FLOAT_AT(frame + 0x1Cu + axis_offset) > 0.0001f || FLOAT_AT(frame + 0x1Cu + axis_offset) < -0.0001f)
 					{
@@ -911,17 +911,17 @@ void vcParticleSystemComputeBounds(uint32_t *p_handle, uint32_t *p_edx)
 						if (f5 > 0.0f && stack_90 < FLOAT_AT(frame + 0x18u))
 							f4 = x87_round(x87_round(x87_round(x87_round(stack_90 * FLOAT_AT(frame + 0x1Cu + axis_offset)) * 0.5) + FLOAT_AT(frame + 0x50u + axis_offset)) * stack_90);
 					}
-					if (!(x87_float(stack_8C) < f4))
+					if (!(stack_8C < f4))
 						f5 = f4;
 					else
-						f5 = x87_float(stack_8C);
+						f5 = stack_8C;
 					MEMF(frame + 0xCu + axis_offset) = (float)f5;
 					f6 = x87_round(f5 + FLOAT_AT(frame + 0x28u + axis_offset));
 					stack_90 = (float)f6;
 					if (f6 < f5)
 						MEMF(frame + 0xCu + axis_offset) = stack_90;
-					if (x87_float(stack_8C) > f4)
-						f4 = x87_float(stack_8C);
+					if (stack_8C > f4)
+						f4 = stack_8C;
 					MEMF(frame + axis_offset) = (float)f4;
 					f5 = x87_round(f4 + FLOAT_AT(frame + 0x40u + axis_offset));
 					stack_90 = (float)f5;
@@ -1484,18 +1484,19 @@ uint32_t vcParticleSystem_Collect(uint32_t object, uint32_t changed, uint32_t li
 void vcBeamParticleSystemNewParticle(uint32_t vc_beam_particle_system, uint32_t velocity, uint32_t scale, uint32_t *p_particle, uint32_t *p_ecx)
 {
 	uint32_t color = 0, color_count = 0, free_particle = 0, ignored = 0, ignored_2 = 0, life_ms = 0, vc_beam_particle = 0, vector3 = 0, vector3_2 = 0;
-	uint32_t stack = 0;
+	uint32_t saved_ecx = 0;
+	float random_spread_2 = 0;
 	float velocity_y = 0;
 	double f0 = 0, f1 = 0, random_spread = 0, random_unit = 0, turn_cos = 0, turn_cos_2 = 0;
 
-	stack = *p_ecx;
+	saved_ecx = *p_ecx;
 	vector3 = velocity;
 	free_particle = vcBeamParticleSystem_free_particle(vc_beam_particle_system);
 	vector3_2 = *p_particle;
 	if (free_particle == 0u)
 	{
 		*p_particle = 0u;
-		*p_ecx = stack;
+		*p_ecx = saved_ecx;
 		return;
 	}
 	vc_beam_particle = vcBeamParticleSystem_particles(vc_beam_particle_system);
@@ -1549,22 +1550,22 @@ void vcBeamParticleSystemNewParticle(uint32_t vc_beam_particle_system, uint32_t 
 	turn_cos = vcRandomSpread();
 	vcBeamParticle_turn_cos(free_particle) = (float)turn_cos;
 	random_spread = vcRandomSpread();
-	stack = float_to_bits((float)random_spread);
+	random_spread_2 = (float)random_spread;
 	turn_cos_2 = (double)vcBeamParticle_turn_cos(free_particle);
-	vcBeamParticle_turn_sin_BITS(free_particle) = stack;
-	if ((!(turn_cos_2 < 0.0001f) || !((double)vcBeamParticle_turn_cos(free_particle) > -0.0001f)) && (!(x87_float(stack) < 0.0001f) || !(x87_float(stack) > -0.0001f)))
+	vcBeamParticle_turn_sin(free_particle) = random_spread_2;
+	if ((!(turn_cos_2 < 0.0001f) || !((double)vcBeamParticle_turn_cos(free_particle) > -0.0001f)) && (!(random_spread_2 < 0.0001f) || !(random_spread_2 > -0.0001f)))
 	{
 		f0 = (double)vcBeamParticle_turn_cos(free_particle);
-		f0 = x87_round(1.0 / x87_round(sqrt(x87_round(x87_round(x87_float(stack) * x87_float(stack)) + x87_round(f0 * f0)))));
+		f0 = x87_round(1.0 / x87_round(sqrt(x87_round(x87_round((double)random_spread_2 * random_spread_2) + x87_round(f0 * f0)))));
 		vcBeamParticle_turn_cos(free_particle) = (float)x87_round(f0 * (double)vcBeamParticle_turn_cos(free_particle));
-		vcBeamParticle_turn_sin(free_particle) = (float)x87_round(x87_float(stack) * f0);
+		vcBeamParticle_turn_sin(free_particle) = (float)x87_round(random_spread_2 * f0);
 	}
 	vcBeamParticle_length(free_particle) = 0.0f;
 	vcBeamParticle_grown_length(free_particle) = 0.0f;
 	if ((MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 2u) != 0u)
 		vcBeamParticle_flags(free_particle) |= 4u;
 	*p_particle = free_particle;
-	*p_ecx = stack;
+	*p_ecx = float_to_bits(random_spread_2);
 }
 
 typedef volatile struct

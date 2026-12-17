@@ -1044,11 +1044,11 @@ void SoundSystemUpdate(uint32_t listener, uint32_t ended_count, uint32_t ended_h
 {
 	bool L_10D70E = false, L_10D76D = false;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, ended_count_copy = 0, esi = 0, i = 0, i_2 = 0, i_3 = 0, i_4 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
-	uint32_t stack = 0, stack_8 = 0, i_5 = 0, min_distance = 0, started_handles_2 = 0, started_count_2 = 0, ended_handles_2 = 0, stack_1FFFFC = 0, listener_2 = 0;
+	uint32_t stack = 0, stack_8 = 0, i_5 = 0, min_distance = 0, started_handles_2 = 0, started_count_2 = 0, ended_handles_2 = 0, ended_count_2 = 0, listener_2 = 0, stack_1FFFFC = 0;
 	uint32_t t1 = 0;
 
 	listener_2 = listener;
-	stack_1FFFFC = ended_count;
+	ended_count_2 = ended_count;
 	ended_handles_2 = ended_handles;
 	started_count_2 = started_count;
 	started_handles_2 = started_handles;
@@ -1057,7 +1057,7 @@ void SoundSystemUpdate(uint32_t listener, uint32_t ended_count, uint32_t ended_h
 	x86_call(IDirectSound_SetPosition, 0x0010D4EEu, 5, DirectSound, Vector3_x_BITS(SoundListener_position_VA(esi)), Vector3_y_BITS(SoundListener_position_VA(esi)), Vector3_z_BITS(SoundListener_position_VA(esi)), 1u);
 	x86_call(IDirectSound_SetOrientation, 0x0010D514u, 8, DirectSound, Matrix3x3_xz_BITS(SoundListener_axes_VA(esi)), Matrix3x3_yz_BITS(SoundListener_axes_VA(esi)), Matrix3x3_zz_BITS(SoundListener_axes_VA(esi)), Matrix3x3_xy_BITS(SoundListener_axes_VA(esi)), Matrix3x3_yy_BITS(SoundListener_axes_VA(esi)), Matrix3x3_zy_BITS(SoundListener_axes_VA(esi)), 1u);
 	x86_call(IDirectSound_CommitDeferredSettings, 0x0010D51Fu, 1, DirectSound);
-	ended_count_copy = stack_1FFFFC;
+	ended_count_copy = ended_count_2;
 	edx = 0u;
 	i_3 = 0u;
 	if ((int32_t)ended_count_copy > 0)
@@ -1374,7 +1374,7 @@ void SoundSystemReleaseAllBuffers(uint32_t edx)
 void SoundPlayPositional(uint32_t sound_handle, uint32_t position)
 {
 	uint32_t buffer = 0, eax = 0, edx = 0, esi = 0, game_time = 0, handle = 0, sound = 0, sound_handle_2 = 0, sound_voice_start_time_ptr = 0, time = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_sound = 0, vector3 = 0, voice = 0, voice_2 = 0;
-	uint32_t game_time_2 = 0, min_distance = 0, position_2 = 0, stack_1FFFFC = 0;
+	uint32_t game_time_2 = 0, min_distance = 0, position_2 = 0, stack_1FFFFC = 0, play_flags = 0;
 
 	position_2 = position;
 	sound_handle_2 = sound_handle;
@@ -1456,7 +1456,7 @@ void SoundPlayPositional(uint32_t sound_handle, uint32_t position)
 		eax = g_eax;
 		if (eax != 0u)
 			return;
-		stack_1FFFFC = MEM8(vc_sound + 0x14u) & 1u;
+		play_flags = MEM8(vc_sound + 0x14u) & 1u;
 		if (FLOAT_AT(vc_sound + 0x30u) < 5.0)
 			MEM32(vc_sound + 0x30u) = 0x40A00000u;
 		if (FLOAT_AT(vc_sound + 0x30u) != FLOAT_AT(esi + 0x1Cu) || FLOAT_AT(vc_sound + 0x34u) != FLOAT_AT(esi + 0x20u))
@@ -1486,7 +1486,7 @@ void SoundPlayPositional(uint32_t sound_handle, uint32_t position)
 		MEM32(esi + 0x20u) = MEM32(vc_sound + 0x34u);
 		MEM32(esi + 0x1Cu) = MEM32(vc_sound + 0x30u);
 		x86_call(IDirectSoundBuffer_SetPosition, 0x0010DBF0u, 5, buffer, Vector3_x_BITS(vector3), Vector3_y_BITS(vector3), Vector3_z_BITS(vector3), 1u);
-		x86_call(IDirectSoundBuffer_Play, 0x0010DBFFu, 4, buffer, 0u, 0u, stack_1FFFFC);
+		x86_call(IDirectSoundBuffer_Play, 0x0010DBFFu, 4, buffer, 0u, 0u, play_flags);
 		MEM32(esi + 4u) = 0u;
 		MEM32(esi + 0xCu) = MEM32(vc_sound);
 		MEM32(esi) = MEM32(esi) + 1u;
@@ -2339,7 +2339,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	QuadtreeRefreshObjects_Locals *local = NULL;
 	uint16_t vc_class_by_type_index = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, sound_audible_count = 0, sound_audible_handle_index = 0, sound_audible_handle_index_2 = 0, sound_pending_handle_index = 0, sound_record = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_quadtree = 0, vc_quadtree_entry = 0;
-	uint32_t stack = 0, vc_object_cache_handle_2 = 0;
+	uint32_t stack = 0, vc_object_cache_handle_2 = 0, started_count = 0;
 	float distance_squared_2 = 0;
 	uint32_t t1 = 0;
 	float sound_listener_position = 0, sound_listener_position_2 = 0;
@@ -2484,7 +2484,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	ebx = SoundAudibleCount;
 	sound_audible_count = local->at_30[0];
 	sound_audible_handle_index_2 = 0u;
-	stack = ebp;
+	started_count = ebp;
 	if ((int32_t)ebp < (int32_t)ebx)
 	{
 		ebp = vcObjectCacheHandle;
@@ -2568,9 +2568,9 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 			sound_audible_handle_index = 0u;
 			if ((int32_t)ebx <= (int32_t)ebp)
 			{
-				eax = stack;
+				eax = started_count;
 				MEM32(frame + 0xC4u + eax * 4u) = MEM32(frame + 0x44u + i * 4u);
-				stack = eax + 1u;
+				started_count = eax + 1u;
 			}
 			else
 			{
@@ -2580,9 +2580,9 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 					sound_audible_handle_index++;
 					if ((int32_t)ebx <= (int32_t)sound_audible_handle_index)
 					{
-						eax = stack;
+						eax = started_count;
 						MEM32(frame + 0xC4u + eax * 4u) = MEM32(frame + 0x44u + i * 4u);
-						stack = eax + 1u;
+						started_count = eax + 1u;
 						break;
 					}
 				}
@@ -2592,7 +2592,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	}
 	SoundAudibleCount = sound_audible_count;
 	x86_rep_movs32(SoundAudibleHandles_VA, frame + 0x44u, sound_audible_count);
-	SoundSystemUpdate(SoundPlayerCount_VA, SoundEndedCount, SoundEndedHandles_VA, stack, frame + 0xC4u, &eax, &edx);
+	SoundSystemUpdate(SoundPlayerCount_VA, SoundEndedCount, SoundEndedHandles_VA, started_count, frame + 0xC4u, &eax, &edx);
 	SoundEndedCount = ebp;
 	g_esp = g_esp + 0x144u;
 	*p_eax = eax;

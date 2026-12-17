@@ -427,12 +427,12 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
 	vcMultiSub_Load_Locals *local = NULL;
 	uint32_t attach_count = 0, bone_offset = 0, edx = 0, file_2 = 0, frame = 0, hit_node_count = 0, i = 0, list_count = 0, list_count_ptr = 0, list_slot = 0, next_bone = 0, next_entry = 0, node_ptr = 0, object_count_ptr = 0, object_handle = 0, vc_class = 0, vc_class_2 = 0, vc_multi_sub = 0, vc_multi_sub_3 = 0, vc_multi_sub_4 = 0, vc_multi_sub_handle = 0;
-	uint32_t stack_1FFFF4 = 0, stack = 0;
+	uint32_t stack_1FFFF4 = 0, handle_2 = 0, next_entry_2 = 0, stack = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (vcMultiSub_Load_Locals *)XBOX_PTR(frame);
-	stack = handle;
+	handle_2 = handle;
 	vc_multi_sub = object;
 	file_2 = file;
 	vcFileReadU32(file_2, vc_multi_sub);
@@ -440,7 +440,7 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 	vcFileReadU32(file_2, object_count_ptr);
 	vcFileReadU32(file_2, vc_multi_sub + 8u);
 	vcFileReadU32(file_2, vc_multi_sub + 0xCu);
-	vc_multi_sub_handle = stack;
+	vc_multi_sub_handle = handle_2;
 	edx = vcMultiSubSetRawArray(vc_multi_sub_handle, vcMultiSub_raw_count(vc_multi_sub), 0u);
 	vcMultiSubSetObjectArray(edx, vc_multi_sub_handle, MEM32(object_count_ptr), 0u);
 	attach_count = vcMultiSub_attach_count(vc_multi_sub);
@@ -502,7 +502,7 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 		} while ((int32_t)next_bone < vcMultiSub_raw_count(vc_multi_sub));
 	}
 	list_count_ptr = vcMultiSub_object_entries(vc_multi_sub);
-	stack_1FFFF4 = 0u;
+	next_entry_2 = 0u;
 	if (vcMultiSub_object_count(vc_multi_sub) > 0)
 	{
 		list_count_ptr += 8u;
@@ -512,7 +512,7 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 			local->at_0 = object_handle;
 			vcFileReadU32(file_2, list_count_ptr - 4u);
 			vcFileReadU32(file_2, frame + 4u);
-			vcMultiSubSetObjectEntry(vc_multi_sub_handle, stack_1FFFF4, MEM32(list_count_ptr - 4u), local->at_4, local->at_0);
+			vcMultiSubSetObjectEntry(vc_multi_sub_handle, next_entry_2, MEM32(list_count_ptr - 4u), local->at_4, local->at_0);
 			vcObjectRelease(local->at_0);
 			i = 0u;
 			if ((int32_t)MEM32(list_count_ptr) > 0)
@@ -529,11 +529,11 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 				} while ((int32_t)i < (int32_t)list_count);
 			}
 			list_count_ptr += 0x2Cu;
-			next_entry = stack_1FFFF4 + 1u;
-			stack_1FFFF4 = next_entry;
+			next_entry = next_entry_2 + 1u;
+			next_entry_2 = next_entry;
 			if (vcMultiSub_object_count(vc_multi_sub) <= (int32_t)next_entry)
 				break;
-			vc_multi_sub_handle = stack;
+			vc_multi_sub_handle = handle_2;
 		}
 	}
 	i = 0u;

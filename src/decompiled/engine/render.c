@@ -1131,7 +1131,7 @@ void RenderMaterialSetTextureFactor(uint32_t *p_material, uint32_t *p_material_i
 	uint32_t material_instance = *p_material_instance;
 	uint16_t flags = 0;
 	uint32_t blue = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, green = 0, texture_factor = 0;
-	uint32_t stack_8 = 0, stack_C = 0, stack_10 = 0, blue_2 = 0;
+	uint32_t stack_8 = 0, stack_C = 0, stack_10 = 0, blue_2 = 0, texture_factor_3 = 0, green_2 = 0;
 	float stack = 0;
 	double alpha = 0;
 
@@ -1147,12 +1147,12 @@ void RenderMaterialSetTextureFactor(uint32_t *p_material, uint32_t *p_material_i
 		alpha = (double)MaterialInstance_alpha(material_instance);
 		if (material == 0u)
 		{
-			stack_8 = x87_fist((float)x87_round(alpha * 255.0), 0x20u);
+			texture_factor_3 = x87_fist((float)x87_round(alpha * 255.0), 0x20u);
 			stack_C = x87_fist(x87_float(0x437F0000u), 0x20u);
-			stack_10 = x87_fist(x87_float(0x437F0000u), 0x20u);
+			green_2 = x87_fist(x87_float(0x437F0000u), 0x20u);
 			blue_2 = x87_fist(x87_float(0x437F0000u), 0x20u);
-			texture_factor = stack_8;
-			green = stack_10;
+			texture_factor = texture_factor_3;
+			green = green_2;
 			blue = blue_2;
 		}
 		else
@@ -1164,22 +1164,22 @@ void RenderMaterialSetTextureFactor(uint32_t *p_material, uint32_t *p_material_i
 				stack = (float)x87_round(alpha * 255.0);
 				if ((ebx & MEM8(vcMaterial_white_VA(material))) == 0u)
 				{
-					stack_8 = x87_fist(stack, 0x20u);
+					texture_factor_3 = x87_fist(stack, 0x20u);
 					stack_C = x87_fist((float)x87_round((double)ColorRGB_red(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
-					stack_10 = x87_fist((float)x87_round((double)ColorRGB_green(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
+					green_2 = x87_fist((float)x87_round((double)ColorRGB_green(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
 					blue_2 = x87_fist((float)x87_round((double)ColorRGB_blue(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
-					texture_factor = stack_8;
-					green = stack_10;
+					texture_factor = texture_factor_3;
+					green = green_2;
 					blue = blue_2;
 				}
 				else
 				{
-					stack_8 = x87_fist(stack, 0x20u);
+					texture_factor_3 = x87_fist(stack, 0x20u);
 					stack_C = x87_fist(x87_float(0x437F0000u), 0x20u);
-					stack_10 = x87_fist(x87_float(0x437F0000u), 0x20u);
+					green_2 = x87_fist(x87_float(0x437F0000u), 0x20u);
 					blue_2 = x87_fist(x87_float(0x437F0000u), 0x20u);
-					texture_factor = stack_8;
-					green = stack_10;
+					texture_factor = texture_factor_3;
+					green = green_2;
 					blue = blue_2;
 				}
 			}
@@ -2910,7 +2910,7 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 {
 	VertexBufferFillPositionColorUv_Locals *local = NULL;
 	uint32_t batch_count = 0, batch_count_2 = 0, batch_count_3 = 0, batch_end = 0, colour_cursor = 0, eax = 0, first_vertex = 0, frame = 0, ignored = 0, ignored_2 = 0, position_cursor = 0, remaining_count = 0, uv_cursor = 0, uv_cursor_2 = 0, vertex_cursor = 0, vertex_stream_current = 0, vertices = 0;
-	uint32_t uv_cursor_3 = 0, positions_2 = 0, stack = 0;
+	uint32_t uv_cursor_3 = 0, positions_2 = 0, stack = 0, remaining_count_2 = 0;
 
 	g_esp = g_esp - 0x181Cu;
 	frame = g_esp;
@@ -2952,13 +2952,13 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 							position_cursor += 0xCu;
 						} while (vertex_cursor != batch_end);
 					}
-					stack = remaining_count - local->at_0[1];
+					remaining_count_2 = remaining_count - local->at_0[1];
 					local->at_0[2] = batch_count_2;
 					x86_rep_movs32(local->at_0[0], local->at_0[4], local->at_0[2] >> 2);
 					local->at_0[0] = local->at_0[0] + batch_count_2;
-					if (stack == 0u)
+					if (remaining_count_2 == 0u)
 						break;
-					remaining_count = stack;
+					remaining_count = remaining_count_2;
 				}
 			}
 		}
@@ -3034,13 +3034,13 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 						} while (vertex_cursor - 8u != batch_end);
 						batch_count = local->at_0[3];
 					}
-					stack = remaining_count - local->at_0[1];
+					remaining_count_2 = remaining_count - local->at_0[1];
 					local->at_0[2] = batch_count;
 					x86_rep_movs32(local->at_0[0], local->at_0[4], local->at_0[2] >> 2);
 					local->at_0[0] = local->at_0[0] + local->at_0[3];
-					if (stack == 0u)
+					if (remaining_count_2 == 0u)
 						break;
-					remaining_count = stack;
+					remaining_count = remaining_count_2;
 				}
 			}
 		}
@@ -3077,14 +3077,14 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 					uv_cursor_3 = uv_cursor_2;
 				}
 				eax = local->at_0[3];
-				stack = remaining_count - local->at_0[1];
+				remaining_count_2 = remaining_count - local->at_0[1];
 				local->at_0[2] = eax;
 				x86_rep_movs32(local->at_0[0], local->at_0[4], local->at_0[2] >> 2);
 				local->at_0[0] = local->at_0[0] + eax;
-				if (stack == 0u)
+				if (remaining_count_2 == 0u)
 					break;
 				uv_cursor_2 = uv_cursor_3;
-				remaining_count = stack;
+				remaining_count = remaining_count_2;
 			}
 		}
 	}

@@ -716,8 +716,8 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 {
 	SmokeLight02EffectUpdate_Locals *local = NULL;
 	uint32_t direction = 0, direction_2 = 0, ebx = 0, edi = 0, edx = 0, elapsed = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_data = 0, particles = 0, position = 0, scale = 0, smoke_light02_effect = 0, vc_object_cache_data = 0;
-	uint32_t stack_40 = 0;
-	float stack = 0;
+	uint32_t scale_2 = 0;
+	float stack = 0, stack_40 = 0;
 	float direction_y = 0, direction_z = 0;
 	double f0 = 0, f1 = 0, gravity = 0, random_spread = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -768,31 +768,31 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 	scale = Effect_scale_BITS(effect);
 	local->direction_y = direction_y;
 	local->direction_z = direction_z;
-	stack_40 = scale;
+	scale_2 = scale;
 	direction_2 = frame;
 	direction = frame;
-	f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(stack_40));
-	t1 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(stack_40));
-	MEMF(direction) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(stack_40));
+	f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(scale_2));
+	t1 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(scale_2));
+	MEMF(direction) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(scale_2));
 	MEMF(direction + 4u) = (float)f1;
 	MEMF(direction + 8u) = (float)t1;
 	edi -= Effect_time(effect);
 	f0 = (double)(int32_t)edi;
 	if ((int32_t)edi < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	stack_40 = float_to_bits((float)x87_round(f0 * 0.001f));
+	stack_40 = (float)x87_round(f0 * 0.001f);
 	direction_2 = frame;
 	smoke_light02_effect = effect;
 	position = frame + 0x24u;
-	t2 = x87_round(x87_round(FLOAT_AT(direction_2) * x87_float(stack_40)) + (double)Effect_position(smoke_light02_effect)[0]);
-	t3 = x87_round(x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(stack_40)) + (double)Effect_position(smoke_light02_effect)[1]);
-	MEMF(position + 8u) = (float)x87_round(x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(stack_40)) + (double)Effect_position(smoke_light02_effect)[2]);
+	t2 = x87_round(x87_round(FLOAT_AT(direction_2) * stack_40) + (double)Effect_position(smoke_light02_effect)[0]);
+	t3 = x87_round(x87_round(FLOAT_AT(direction_2 + 4u) * stack_40) + (double)Effect_position(smoke_light02_effect)[1]);
+	MEMF(position + 8u) = (float)x87_round(x87_round(FLOAT_AT(direction_2 + 8u) * stack_40) + (double)Effect_position(smoke_light02_effect)[2]);
 	MEMF(position) = (float)t2;
 	MEMF(position + 4u) = (float)t3;
 	gravity = LevelGravityGet();
 	if (gravity != 0.0f)
 	{
-		stack = (float)x87_round(x87_float(stack_40) * x87_float(stack_40));
+		stack = (float)x87_round((double)stack_40 * stack_40);
 		ebx = frame + 0xCu;
 		smoke_light02_effect = frame + 0x24u;
 		position = frame + 0x24u;
@@ -1004,7 +1004,8 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 {
 	ThrownObjectEffectMove_Locals *local = NULL;
 	uint32_t direction = 0, direction_2 = 0, ecx = 0, frame = 0, gravity_direction = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, position = 0, position_2 = 0, scale = 0, thrown_object_effect = 0, thrown_object_effect_2 = 0;
-	uint32_t stack_1FFFF8 = 0, entry_2 = 0;
+	uint32_t scale_2 = 0, entry_2 = 0;
+	float stack_1FFFF8 = 0;
 	float direction_y = 0, direction_z = 0;
 	double f0 = 0, f1 = 0, gravity = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
@@ -1026,38 +1027,38 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 	local->direction_y = direction_y;
 	scale = Effect_scale_BITS(thrown_object_effect_2);
 	local->direction_z = direction_z;
-	stack_1FFFF8 = scale;
+	scale_2 = scale;
 	direction_2 = frame;
 	direction = frame;
-	f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(stack_1FFFF8));
-	t1 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(stack_1FFFF8));
-	MEMF(direction) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(stack_1FFFF8));
+	f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(scale_2));
+	t1 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(scale_2));
+	MEMF(direction) = (float)x87_round(FLOAT_AT(direction_2) * x87_float(scale_2));
 	MEMF(direction + 4u) = (float)f1;
 	MEMF(direction + 8u) = (float)t1;
 	ecx -= Effect_time(thrown_object_effect_2);
 	f0 = (double)(int32_t)ecx;
 	if ((int32_t)ecx < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	stack_1FFFF8 = float_to_bits((float)x87_round(f0 * 0.001f));
+	stack_1FFFF8 = (float)x87_round(f0 * 0.001f);
 	direction_2 = frame;
 	thrown_object_effect = thrown_object_effect_2;
 	position_2 = frame + 0xCu;
-	t2 = x87_round(FLOAT_AT(direction_2 + 8u) * x87_float(stack_1FFFF8));
-	t3 = x87_round(x87_round(FLOAT_AT(direction_2) * x87_float(stack_1FFFF8)) + (double)Effect_position(thrown_object_effect)[0]);
-	t4 = x87_round(x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(stack_1FFFF8)) + (double)Effect_position(thrown_object_effect)[1]);
+	t2 = x87_round(FLOAT_AT(direction_2 + 8u) * stack_1FFFF8);
+	t3 = x87_round(x87_round(FLOAT_AT(direction_2) * stack_1FFFF8) + (double)Effect_position(thrown_object_effect)[0]);
+	t4 = x87_round(x87_round(FLOAT_AT(direction_2 + 4u) * stack_1FFFF8) + (double)Effect_position(thrown_object_effect)[1]);
 	MEMF(position_2 + 8u) = (float)x87_round(t2 + (double)Effect_position(thrown_object_effect)[2]);
 	MEMF(position_2) = (float)t3;
 	MEMF(position_2 + 4u) = (float)t4;
 	gravity = LevelGravityGet();
 	if (gravity != 0.0f)
 	{
-		stack_1FFFF8 = float_to_bits((float)x87_round(x87_float(stack_1FFFF8) * x87_float(stack_1FFFF8)));
+		stack_1FFFF8 = (float)x87_round((double)stack_1FFFF8 * stack_1FFFF8);
 		gravity_direction = thrown_object_effect_2 + 0x70u;
 		position = frame + 0xCu;
 		position_2 = frame + 0xCu;
-		t5 = x87_round(FLOAT_AT(gravity_direction + 8u) * x87_float(stack_1FFFF8));
-		t6 = x87_round(x87_round(FLOAT_AT(gravity_direction) * x87_float(stack_1FFFF8)) + FLOAT_AT(position));
-		t7 = x87_round(x87_round(FLOAT_AT(gravity_direction + 4u) * x87_float(stack_1FFFF8)) + FLOAT_AT(position + 4u));
+		t5 = x87_round(FLOAT_AT(gravity_direction + 8u) * stack_1FFFF8);
+		t6 = x87_round(x87_round(FLOAT_AT(gravity_direction) * stack_1FFFF8) + FLOAT_AT(position));
+		t7 = x87_round(x87_round(FLOAT_AT(gravity_direction + 4u) * stack_1FFFF8) + FLOAT_AT(position + 4u));
 		MEMF(position_2 + 8u) = (float)x87_round(t5 + FLOAT_AT(position + 8u));
 		MEMF(position_2) = (float)t6;
 		MEMF(position_2 + 4u) = (float)t7;

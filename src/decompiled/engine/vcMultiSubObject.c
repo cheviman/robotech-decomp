@@ -3840,8 +3840,8 @@ uint32_t MotionListUpdate(uint32_t handle)
 {
 	uint16_t fpu_status = 0;
 	uint32_t eax = 0, elapsed_ms = 0, entry_time_ptr = 0, fade_elapsed = 0, fade_in_time = 0, fade_out_time = 0, ignored = 0, main_object = 0, motion_flags = 0, motion_flags_2 = 0, motion_index = 0, motion_index_2 = 0, now = 0, object_flags = 0, object_ptr = 0, remove_index = 0, slot = 0, start_time = 0, time_left = 0, vc_class = 0, vc_motion = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
-	uint32_t stack = 0, stack_10 = 0, handle_2 = 0;
-	float stack_8 = 0, stack_C = 0;
+	uint32_t now_2 = 0, stack_10 = 0, handle_2 = 0;
+	float stack_8 = 0, stack_C = 0, stack = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 	double f0 = 0, f1 = 0;
 
@@ -3869,7 +3869,7 @@ uint32_t MotionListUpdate(uint32_t handle)
 	{
 		eax = MEM32(object_ptr + 0xF0u);
 		now = vcGameTime;
-		stack = now;
+		now_2 = now;
 		if (eax == now)
 			return eax;
 		motion_index = MotionListFindActiveIndex(vc_multi_sub_object_handle);
@@ -3888,7 +3888,7 @@ uint32_t MotionListUpdate(uint32_t handle)
 					if ((MEM8(object_ptr - 4u) & 1u) != 0u && FLOAT_AT(object_ptr) == 0.0f)
 					{
 						MotionListRemoveAt(remove_index, stack_10);
-						now = stack;
+						now = now_2;
 					}
 					remove_index--;
 					object_ptr -= 0x44u;
@@ -3918,7 +3918,7 @@ uint32_t MotionListUpdate(uint32_t handle)
 				if ((int32_t)elapsed_ms < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
 				vc_object_cache_handle = MEM32(entry_time_ptr - 8u);
-				stack = float_to_bits((float)x87_round(x87_round(f0 * FLOAT_AT(entry_time_ptr + 0x14u)) * 0.001f));
+				stack = (float)x87_round(x87_round(f0 * FLOAT_AT(entry_time_ptr + 0x14u)) * 0.001f);
 				if (vc_object_cache_handle != 0u)
 				{
 					if (vc_object_cache_handle != vcObjectCacheHandle)
@@ -3936,7 +3936,7 @@ uint32_t MotionListUpdate(uint32_t handle)
 					else
 						vc_motion = vcObjectCacheData;
 					MEM32(entry_time_ptr + 8u) = MEM32(entry_time_ptr);
-					f0 = x87_round(x87_round(x87_float(stack) * FLOAT_AT(vc_motion + 8u)) + FLOAT_AT(entry_time_ptr));
+					f0 = x87_round(x87_round(stack * FLOAT_AT(vc_motion + 8u)) + FLOAT_AT(entry_time_ptr));
 					stack_C = (float)f0;
 					MEMF(entry_time_ptr) = (float)f0;
 					if (!(FLOAT_AT(vc_motion + 8u) > 0.0f))
@@ -4013,7 +4013,7 @@ uint32_t MotionListUpdate(uint32_t handle)
 						else
 							vc_motion = vcObjectCacheData;
 						MEM32(entry_time_ptr + 0xCu) = MEM32(entry_time_ptr + 4u);
-						f0 = x87_round(x87_round(x87_float(stack) * FLOAT_AT(vc_motion + 8u)) + FLOAT_AT(entry_time_ptr + 4u));
+						f0 = x87_round(x87_round(stack * FLOAT_AT(vc_motion + 8u)) + FLOAT_AT(entry_time_ptr + 4u));
 						stack_C = (float)f0;
 						MEMF(entry_time_ptr + 4u) = (float)f0;
 						if (!(FLOAT_AT(vc_motion + 8u) > 0.0f))

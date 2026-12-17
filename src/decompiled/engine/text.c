@@ -17,7 +17,7 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 	uint8_t character = 0, character_byte = 0;
 	uint32_t chunk_end = 0, drawn = 0, eax = 0, ebp = 0, glyph = 0, glyph_vertices = 0, ignored = 0, index = 0, length = 0, push_cursor = 0, text_next = 0, vertex = 0, vertex_colour = 0, vertex_words = 0;
 	uint32_t stack_8 = 0, chunk_end_2 = 0, length_2 = 0, stack_18 = 0, y_2 = 0, stack_200000 = 0;
-	float stack = 0, stack_C = 0;
+	float stack = 0, stack_C = 0, stack_18_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0;
 
 	stack_200000 = x;
@@ -87,8 +87,8 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 					index++;
 					glyph_vertices += 0x70u;
 					vertex += 0x70u;
-					stack_18 = float_to_bits((float)x87_round((double)(int32_t)(int8_t)((int8_t)character >> 4) * 0.0625));
-					MEM32(vertex - 0xB4u) = stack_18;
+					stack_18_2 = (float)x87_round((double)(int32_t)(int8_t)((int8_t)character >> 4) * 0.0625);
+					MEMF(vertex - 0xB4u) = stack_18_2;
 					MEMF(glyph_vertices - 0x70u) = (float)f1;
 					f2 = x87_round(stack + 0.0078f);
 					MEMF(vertex - 0xB8u) = (float)f2;
@@ -98,7 +98,7 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 					MEM32(vertex - 0xA4u) = ebp;
 					MEM32(vertex - 0xA0u) = vertex_colour;
 					MEMF(vertex - 0xB0u) = (float)f3;
-					MEM32(vertex - 0x98u) = stack_18;
+					MEMF(vertex - 0x98u) = stack_18_2;
 					f4 = x87_round(stack + 0.0625);
 					MEMF(vertex - 0x9Cu) = (float)f4;
 					MEM32(vertex - 0x8Cu) = 0u;
@@ -107,7 +107,7 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 					MEM32(vertex - 0x84u) = vertex_colour;
 					MEMF(vertex - 0x90u) = (float)f0;
 					MEMF(vertex - 0x80u) = (float)f4;
-					f3 = x87_round(x87_float(stack_18) + 0.0625);
+					f3 = x87_round(stack_18_2 + 0.0625);
 					MEMF(vertex - 0x7Cu) = (float)f3;
 					MEM32(vertex - 0x70u) = 0u;
 					MEMF(vertex - 0x78u) = (float)f1;
@@ -149,14 +149,14 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 					f2 = x87_round((double)(int32_t)(character_byte >> 4) * 0.0625);
 					vertex += 0x70u;
 					index++;
-					stack_18 = float_to_bits((float)f2);
+					stack_18_2 = (float)f2;
 					stack = (float)x87_round(stack * 0.0039f);
 					MEMF(vertex - 0xB8u) = (float)f1;
 					MEMF(vertex - 0xB4u) = (float)f2;
 					MEM32(vertex - 0xACu) = y_2;
 					f2 = x87_round(stack_C + x87_float(stack_200000));
 					MEM32(vertex - 0xA8u) = 0u;
-					MEM32(vertex - 0x98u) = stack_18;
+					MEMF(vertex - 0x98u) = stack_18_2;
 					MEM32(vertex - 0xA4u) = 0x3F800000u;
 					MEMF(vertex - 0xB0u) = (float)f2;
 					MEM32(vertex - 0xA0u) = vertex_colour;
@@ -168,7 +168,7 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 					MEM32(vertex - 0x84u) = vertex_colour;
 					MEMF(vertex - 0x90u) = (float)f0;
 					MEMF(vertex - 0x80u) = (float)f3;
-					f3 = x87_round(x87_float(stack_18) + 0.0625);
+					f3 = x87_round(stack_18_2 + 0.0625);
 					MEMF(vertex - 0x7Cu) = (float)f3;
 					MEM32(vertex - 0x70u) = 0u;
 					MEMF(vertex - 0x74u) = (float)f0;

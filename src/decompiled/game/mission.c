@@ -1544,7 +1544,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 	bool L_0A2A9D = false, L_0A2B94 = false, L_0A2C25 = false;
 	uint32_t zero = 0;
 	uint32_t cell_first_level = 0, chapter_switch = 0, eax = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_select_screen_2 = 0, move_left = 0, move_right = 0, move_up = 0, object_handle = 0, open = 0, opened = 0, own_handle_2 = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_y_pressed = 0, pad2_left_x_pressed = 0, pad2_left_y_pressed = 0, pad3_left_x_pressed = 0, pad3_left_y_pressed = 0, pad_port = 0, port = 0, port_2 = 0, pressed = 0, selected = 0, start_port = 0, time_2 = 0, vc_pad_offset = 0, x_pressed = 0, y_pressed = 0;
-	uint32_t port_3 = 0, stack_C = 0, move_left_2 = 0, stack = 0, select_prompt = 0, time_3 = 0, own_handle_4 = 0;
+	uint32_t port_3 = 0, stack_C = 0, move_left_2 = 0, pressed_2 = 0, select_prompt = 0, time_3 = 0, own_handle_4 = 0, visible = 0, camera = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 4u;
@@ -1945,16 +1945,16 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 							if (chapter_switch != 0u)
 							{
 								pressed = ChapterSwitchScreenGetRightTrigger(chapter_switch);
-								stack = pressed;
+								pressed_2 = pressed;
 								opened = ScreenGetOpenedFlag(LevelSelectScreen_chapter_switch(level_select_screen_2));
-								LevelCycleUntilOpen(own_handle_4, level_select_screen_2, opened, stack);
+								LevelCycleUntilOpen(own_handle_4, level_select_screen_2, opened, pressed_2);
 							}
 							MissionMenuCursorMove(own_handle_4, level_select_screen_2, move_left, move_right, stack_C, move_left_2);
 							cell_first_level = ((uint32_t)ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(level_select_screen_2))) + LevelSelectScreen_selected(level_select_screen_2)) & ~1u;
 							open = LevelIsOpen(cell_first_level);
 							if (open == 0u)
 							{
-								stack = 0u;
+								visible = 0u;
 								select_prompt = LevelSelectScreen_select_prompt(level_select_screen_2);
 							}
 							else
@@ -1962,16 +1962,16 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 								open = LevelIsOpen(cell_first_level + 1u);
 								if (open == 0u)
 								{
-									stack = 0u;
+									visible = 0u;
 									select_prompt = LevelSelectScreen_select_prompt(level_select_screen_2);
 								}
 								else
 								{
-									stack = 1u;
+									visible = 1u;
 									select_prompt = LevelSelectScreen_select_prompt(level_select_screen_2);
 								}
 							}
-							ScreenElementSetVisible(select_prompt, stack, &ignored, &ignored_3);
+							ScreenElementSetVisible(select_prompt, visible, &ignored, &ignored_3);
 							port = Screen_port(level_select_screen_2);
 							if ((int32_t)port < 0)
 							{
@@ -1980,9 +1980,9 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 									MissionMenuItemToggleSelected(Screen_rect(level_select_screen_2)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen_2) * -0.5))))]);
 									selected = MissionMenuItemIsSelected(Screen_rect(level_select_screen_2)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen_2) * -0.5))))]);
 									MenuListSetSelectedIndex(level_select_screen_2, own_handle_4, selected - (x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen_2) * -0.5)) << 1));
-									stack = Screen_camera(level_select_screen_2);
+									camera = Screen_camera(level_select_screen_2);
 									object_handle = vcObjectListGetNext(LevelSelectScreenToggleSounds_VA);
-									vcSoundPlayAtPoint(object_handle, stack);
+									vcSoundPlayAtPoint(object_handle, camera);
 									g_esp = g_esp + 4u;
 									return;
 								}
@@ -2030,9 +2030,9 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 							MissionMenuItemToggleSelected(Screen_rect(level_select_screen_2)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen_2) * -0.5))))]);
 							selected = MissionMenuItemIsSelected(Screen_rect(level_select_screen_2)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen_2) * -0.5))))]);
 							MenuListSetSelectedIndex(level_select_screen_2, own_handle_4, selected - (x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen_2) * -0.5)) << 1));
-							stack = Screen_camera(level_select_screen_2);
+							camera = Screen_camera(level_select_screen_2);
 							object_handle = vcObjectListGetNext(LevelSelectScreenToggleSounds_VA);
-							vcSoundPlayAtPoint(object_handle, stack);
+							vcSoundPlayAtPoint(object_handle, camera);
 							g_esp = g_esp + 4u;
 							return;
 						}

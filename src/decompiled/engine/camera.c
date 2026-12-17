@@ -186,7 +186,7 @@ uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_
 {
 	uint32_t camera_2 = 0, depth_scale = 0, eax = 0, frame = 0, projection_matrix = 0, viewport_height = 0;
 	uint32_t stack_1FFFF4 = 0, far_plane_2 = 0, near_plane_2 = 0;
-	float half_width_2 = 0, half_height_2 = 0, stack = 0;
+	float half_width_2 = 0, half_height_2 = 0, stack = 0, depth_scale_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, field_of_view = 0, half_height = 0, half_width = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x40u;
@@ -208,12 +208,12 @@ uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_
 	f1 = x87_round(f1 + f1);
 	f2 = x87_round(stack * f1);
 	stack = (float)x87_round(x87_tan(x87_round(f0 * 0.5)) * f1);
-	stack_1FFFF4 = float_to_bits((float)x87_round(x87_float(far_plane) / x87_round(x87_float(far_plane) - x87_float(near_plane))));
+	depth_scale_2 = (float)x87_round(x87_float(far_plane) / x87_round(x87_float(far_plane) - x87_float(near_plane)));
 	t1 = f2;
 	field_of_view = f0;
 	f0 = t1;
 	Camera_field_of_view(camera_2) = (float)field_of_view;
-	depth_scale = stack_1FFFF4;
+	depth_scale = float_to_bits(depth_scale_2);
 	half_width = x87_round(0.5 * f0);
 	Camera_projection_matrix_BITS(camera_2)[10] = depth_scale;
 	half_width_2 = (float)half_width;
@@ -228,7 +228,7 @@ uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_
 	f0 = t2;
 	MEMF(projection_matrix) = (float)x87_round(f1 * f0);
 	Camera_projection_matrix(camera_2)[5] = (float)x87_round(f0 / stack);
-	f0 = -x87_round(x87_float(stack_1FFFF4) * x87_float(near_plane));
+	f0 = -x87_round(depth_scale_2 * x87_float(near_plane));
 	Camera_projection_matrix(camera_2)[14] = (float)f0;
 	Camera_projection_matrix(camera_2)[11] = 1.0;
 	Matrix4x4Invert(depth_scale, frame, projection_matrix);
