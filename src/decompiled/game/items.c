@@ -15,8 +15,6 @@
    with GameObjectRegisterFamily. */
 void ItemFamilyRegister(void)
 {
-	uint32_t ignored = 0, ignored_2 = 0;
-
 	x86_rep_stos32(ItemFamily_VA, 0u, 0x86u);
 	GameObjectFamily_name(ItemFamily_VA) = ItemText_VA;
 	GameObjectFamily_startup(ItemFamily_VA) = 0u;
@@ -29,7 +27,7 @@ void ItemFamilyRegister(void)
 	ZenCratesMunitionsPickup_Register(ItemFamily_VA);
 	PunyHumanPickup_Register(ItemFamily_VA);
 	TrainingBeacon_Register(ItemFamily_VA);
-	GameObjectRegisterFamily(6u, ItemFamily_VA, &ignored, &ignored_2);
+	GameObjectRegisterFamily(6u, ItemFamily_VA);
 }
 
 /* The Item family's shutdown: one call of DoNothing for each of its six types' shutdowns, all of them
@@ -54,7 +52,7 @@ typedef volatile struct
 uint32_t Item_Load(uint32_t file, uint32_t type)
 {
 	Item_Load_Locals *local = NULL;
-	uint32_t file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle = 0;
+	uint32_t file_2 = 0, frame = 0, object_handle = 0;
 	uint32_t type_3 = 0;
 
 	g_esp = g_esp - 0x1Cu;
@@ -63,8 +61,8 @@ uint32_t Item_Load(uint32_t file, uint32_t type)
 	type_3 = type;
 	file_2 = file;
 	x86_rep_stos32(frame, 0u, 7u);
-	FileReadTriples(file_2, frame, 1u, &ignored, &ignored_2);
-	FileReadTriples(file_2, frame + 0xCu, 1u, &ignored, &ignored_2);
+	FileReadTriples(file_2, frame, 1u);
+	FileReadTriples(file_2, frame + 0xCu, 1u);
 	local->at_18 = 0u;
 	object_handle = GameObjectCreateInFile(file_2, 6u, type_3, frame, 0x1Cu);
 	g_esp = g_esp + 0x1Cu;
@@ -262,7 +260,7 @@ void PunyHumanPickupInitialize(uint32_t data, uint32_t object, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_3 = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, state_2 = 0;
+	uint32_t data_3 = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
@@ -285,7 +283,7 @@ uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 				}
 				if (id != 0xFFFBu)
 					return 0u;
-				GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+				GameObjectDestroy(handle, &ignored, &ignored_2);
 				return 1u;
 			}
 			id = GameObjectMessage_id(game_object_message);
@@ -407,12 +405,12 @@ uint32_t PunyHumanPickup_Shutdown(void)
 void PilotTextSetText(uint32_t object_handle, uint32_t name)
 {
 	uint8_t character = 0;
-	uint32_t copy_offset = 0, ignored = 0, ignored_2 = 0, multi_sub_object_handle = 0, multi_sub_object_handle_2 = 0, name_3 = 0, puny_human_pickup = 0, puny_human_pickup_2 = 0, puny_human_pickup_handle = 0, scene_2 = 0, source = 0;
+	uint32_t copy_offset = 0, ignored = 0, multi_sub_object_handle = 0, multi_sub_object_handle_2 = 0, name_3 = 0, puny_human_pickup = 0, puny_human_pickup_2 = 0, puny_human_pickup_handle = 0, scene_2 = 0, source = 0;
 
 	puny_human_pickup_handle = object_handle;
 	if (puny_human_pickup_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(puny_human_pickup_handle, &puny_human_pickup, &ignored, &ignored_2);
+		GameObjectFromHandle(puny_human_pickup_handle, &puny_human_pickup, &ignored);
 		puny_human_pickup_2 = puny_human_pickup;
 	}
 	else
@@ -443,7 +441,7 @@ void PilotTextSetText(uint32_t object_handle, uint32_t name)
 /* Reads an object of the PunyHumanPickup type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t PunyHumanPickup_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, model_name = 0, object_handle = 0, object_handle_3 = 0, puny_human_pickup = 0, version_2 = 0;
+	uint32_t file_2 = 0, ignored = 0, model_name = 0, object_handle = 0, object_handle_3 = 0, puny_human_pickup = 0, version_2 = 0;
 
 	file_2 = file;
 	version_2 = version;
@@ -452,7 +450,7 @@ uint32_t PunyHumanPickup_Load(uint32_t file, uint32_t type, uint32_t version)
 	if (version_2 == 0u)
 		return object_handle_3;
 	if (object_handle_3 != GameObjectLastHandle)
-		GameObjectFromHandle(object_handle_3, &puny_human_pickup, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_3, &puny_human_pickup, &ignored);
 	else
 		puny_human_pickup = GameObjectLastObject;
 	model_name = puny_human_pickup + 0x5Cu;
@@ -504,12 +502,9 @@ uint32_t ZenCratesMunitionsPickup_Startup(void)
    share. */
 uint32_t ZenCratesMunitionsPickup_Shutdown(void)
 {
-	uint32_t eax = 0, ignored = 0;
-
 	vcObjectRelease(ZenCratesMunitionsPickupModel);
 	ZenCratesMunitionsPickupModel = 0u;
-	GameObjectTypeRelease(4u, 4u, &eax, &ignored);
-	return eax;
+	return GameObjectTypeRelease(4u, 4u);
 }
 
 /* Calls ItemInitialize, sets the pickup's visible flag at edi+0xE and edi+0x10 from MEM32(esi+0x4C),
@@ -558,7 +553,7 @@ void ZenCratesMunitionsPickupUpdateState(uint32_t start, uint32_t pickup, uint32
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, eax = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, scene_3 = 0, scene_4 = 0, state_2 = 0;
+	uint32_t data_2 = 0, eax = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, scene_3 = 0, scene_4 = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
@@ -577,7 +572,7 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, 
 				{
 					if (id != 0xFFFBu)
 						return 0u;
-					GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+					GameObjectDestroy(handle, &ignored, &ignored_2);
 					return 1u;
 				}
 				item_2 = object;

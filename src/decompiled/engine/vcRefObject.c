@@ -42,7 +42,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 {
 	ModelDrawIndexed_Locals *local = NULL;
 	uint32_t bounds = 0, cached_handle = 0, camera_2 = 0, entry_ptr = 0, frame = 0, ignored = 0, ignored_2 = 0, index_ranges = 0, model = 0, next_entry = 0, plane_mask = 0, range_offset = 0, triangle_indices = 0, vc_class = 0, vc_mesh = 0, vc_ref_object = 0, vc_ref_object_2 = 0, vc_ref_object_handle = 0, vector3 = 0, world_center = 0;
-	uint32_t stack = 0, orientation_2 = 0, camera_3 = 0, stack_200000 = 0;
+	uint32_t next_entry_2 = 0, orientation_2 = 0, camera_3 = 0, stack = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x50u;
@@ -85,12 +85,12 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 		vcObjectCacheHandle = model;
 		vc_mesh = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
 		vcObjectCacheData = vc_mesh;
-		stack_200000 = vc_mesh;
+		stack = vc_mesh;
 	}
 	else
-		stack_200000 = vc_ref_object;
+		stack = vc_ref_object;
 	range_offset = 0u;
-	if (stack_200000 != 0u && (uint32_t)vcRefObject_vertex_buffer_set(vc_ref_object_2) != 0xFFFFFFFFu)
+	if (stack != 0u && (uint32_t)vcRefObject_vertex_buffer_set(vc_ref_object_2) != 0xFFFFFFFFu)
 	{
 		local->at_C = Sphere_radius(vcRefObject_bounds_VA(vc_ref_object_2));
 		bounds = vc_ref_object_2 + 0x12Cu;
@@ -109,7 +109,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 			TransformSetOrDefault(frame + 0x10u);
 			VertexBufferSetStream(vcRefObject_vertex_buffer_set(vc_ref_object_2));
 			LightEnableFromObjectLists(0u, 0u, 0u);
-			stack = 0u;
+			next_entry_2 = 0u;
 			if (vcRefObject_entry_count(vc_ref_object_2) <= 0)
 			{
 				g_esp = g_esp + 0x50u;
@@ -118,7 +118,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 			entry_ptr = vc_ref_object_2 + 0xCu;
 			do
 			{
-				index_ranges = MEM32(stack_200000 + 0x7Cu);
+				index_ranges = MEM32(stack + 0x7Cu);
 				triangle_indices = MEM32(index_ranges + range_offset + 0xCu);
 				index_ranges += range_offset;
 				if (triangle_indices != 0u)
@@ -128,9 +128,9 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 					x86_call(D3DDevice_DrawIndexedVertices, 0x00136050u, 3, 5u, MEM32(index_ranges + 0x10u), MEM32(index_ranges + 0x14u));
 				}
 				entry_ptr += 0x24u;
-				next_entry = stack + 1u;
+				next_entry = next_entry_2 + 1u;
 				range_offset += 0x18u;
-				stack = next_entry;
+				next_entry_2 = next_entry;
 			} while ((int32_t)next_entry < vcRefObject_entry_count(vc_ref_object_2));
 		}
 	}

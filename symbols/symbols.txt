@@ -8271,7 +8271,6 @@ param  SoundNode_StateMachine  arg1  object  SoundNode   # state machine shape
 param  SoundNode_StateMachine                       arg2  state   # compared with 0x7FFF
 param  SoundNode_StateMachine  arg3  message  GameObjectMessage   # first word is the id
 param  SoundNode_StateMachine                       arg4  data   # message data
-param  SoundNode_StateMachine                       arg5  time   # state machine shape: time last
 param  SoundNode_Register  arg0  family  GameObjectFamily   # arg0+0x5C gets the type
 param  EffectNodeInitialize  eax  handle  @EffectNode  # the entry's handle, to NodeInitFromStart; its own handle goes to NodeInitFromStart(object_handle @Node), which fills the node's name, flags and position
 param  EffectNodeInitialize  esi  node  EffectNode   # the effect node's own record (+0xD0 effect)
@@ -10144,7 +10143,6 @@ param  MissionFailedScreen_StateMachine  arg1  object  MissionFailedScreen   # i
 param  MissionFailedScreen_StateMachine             arg2  state   # compared with 0x7FFF
 param  MissionFailedScreen_StateMachine  arg3  message  GameObjectMessage   # MEM32(message) is the id
 param  MissionFailedScreen_StateMachine             arg4  data   # passed on
-param  MissionFailedScreen_StateMachine             arg5  time   # GameObjectDeliver's sixth argument, GameObjectTime
 param  MissionFailedScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
 param  HUDScreenPlaceFrame  eax  screen  HUDScreen  # the four frame rects at +0x180..+0x1B0; a pointer: its four frame rects are esi + 0x180, 0x190, 0x1A0, 0x1B0 (HUDScreen.frame_rects) set with vcRectSet and vcRectOffset; the callers are HUDScreen_CreateWidgets and HUDScreenPlaceElements
 param  HUDScreenPlaceFrame                          arg0  x   # vcRectOffset's dx (+3, +7, +0x50, +0x53)
@@ -10156,7 +10154,6 @@ param  HUDScreen_StateMachine  arg1  object  HUDScreen   # its record, the HUDSc
 param  HUDScreen_StateMachine                       arg2  state   # compared with 0x7FFF
 param  HUDScreen_StateMachine  arg3  message  GameObjectMessage   # MEM32(message) is the id
 param  HUDScreen_StateMachine                       arg4  data   # passed on
-param  HUDScreen_StateMachine                       arg5  time   # GameObjectDeliver's sixth argument, GameObjectTime
 param  HUDScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
 param  HUDScreenShowMessagePortrait  arg0  screen_handle  @HUDScreen  # GameObjectFromHandle, its message portrait at +0x148; a handle of a HUDScreen, resolved with GameObjectFromHandle; symbols.txt said: GameObjectFromHandle, its message portrait at +0x148; +148 read are named fields of HUDScreen
 param  HUDScreenShowMessagePortrait                 arg1  picture   # MessagePortraitShow's arg1: nonzero is the texture of the bounds
@@ -10171,7 +10168,6 @@ param  MissionCompleteScreen_StateMachine  arg1  object  MissionCompleteScreen  
 param  MissionCompleteScreen_StateMachine           arg2  state   # compared with 0x7FFF
 param  MissionCompleteScreen_StateMachine  arg3  message  GameObjectMessage   # MEM32(message) is the id
 param  MissionCompleteScreen_StateMachine           arg4  data   # passed on
-param  MissionCompleteScreen_StateMachine           arg5  time   # GameObjectDeliver's sixth argument, GameObjectTime
 param  MissionCompleteScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
 param  TextDrawInRectAdvance                        esi   y   # added to the lines drawn times the text's size and handed back
 param  TextDrawInRectAdvance                        edi   text   # nothing drawn when 0; vcTextDrawInRect's text
@@ -10190,7 +10186,6 @@ param  ChapterLoadingScreen_StateMachine  arg1  object  ChapterLoadingScreen   #
 param  ChapterLoadingScreen_StateMachine            arg2  state   # compared with 0x7FFF
 param  ChapterLoadingScreen_StateMachine  arg3  message  GameObjectMessage   # MEM32(message) is the id
 param  ChapterLoadingScreen_StateMachine            arg4  data   # passed on
-param  ChapterLoadingScreen_StateMachine            arg5  time   # GameObjectDeliver's sixth argument, GameObjectTime
 param  ChapterLoadingScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
 param  MainMenuEnterCode                            arg2  code   # the text compared (crt_stricmp) with each cheat word
 param  GuiBkgdTextsSetFlag                          esi   visible   # ModelNodeSetVisible's flag
@@ -10327,7 +10322,6 @@ param  MedalsScreen_StateMachine                  arg1  object  MedalsScreen  # 
 param  MedalsScreen_StateMachine                    arg2  state   # compared with 0x7FFF
 param  MedalsScreen_StateMachine  arg3  message  GameObjectMessage   # MEM32(message) is the id
 param  MedalsScreen_StateMachine                    arg4  data   # passed on
-param  MedalsScreen_StateMachine                    arg5  time   # GameObjectDeliver sixth argument, GameObjectTime
 param  MedalsScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
 param  AwardsScreenDrawSelection  eax  screen_handle  @AwardsScreen  # the sender of 0x32CA and given to ScreenDrawElements; its own handle (the screen it works on); symbols.txt said: the sender of 0x32CA and given to ScreenDrawElements
 param  AwardsScreenDrawSelection  edi  screen  AwardsScreen   # its elements at +0x128, +0x12C, +0x130
@@ -10594,7 +10588,6 @@ param  PauseScreen_StateMachine                   arg1  object  PauseScreen  # i
 param  PauseScreen_StateMachine                     arg2  state   # compared with 0x7FFF
 param  PauseScreen_StateMachine  arg3  message  GameObjectMessage   # MEM32(message) is the id
 param  PauseScreen_StateMachine                     arg4  data   # passed on
-param  PauseScreen_StateMachine                     arg5  time   # GameObjectDeliver sixth argument, GameObjectTime
 param  PauseScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
 param  SniperScreen_StateMachine  arg0  entry  GameObjectEntry   # MEM32(entry) is the handle
 param  SniperScreen_StateMachine  arg1  object  SniperScreen   # its record, passed on
@@ -22283,7 +22276,6 @@ param  LevelSelectDestroy                              eax   level_select_screen
 param  MissionSelectMenuUpdate                         eax   level_select_screen  # read: level_select_screen=1
 param  MissionSelectMenuUpdate                         arg3  time  # all 1 known calls pass time
 param  MissionMenuScrollBarCreate                      eax   data  # all 1 known calls pass data
-param  MissionMenuScrollBarCreate                      edx   time  # all 1 known calls pass time
 param  MissionMenuScrollBarCreate                      esi   chapter_switch_screen  # all 1 known calls pass chapter_switch_screen
 param  MissionMenuScrollBarDraw                        esi   chapter_switch_screen  # all 1 known calls pass chapter_switch_screen
 param  MissionMenuScreenElementConstruct               eax   handle  # all 1 known calls pass handle
@@ -22399,63 +22391,38 @@ param  SniperChargeGaugeInit                           eax   handle  # all 1 kno
 param  GunAmmoGaugeElementInit                         eax   handle  # all 1 known calls pass handle
 param  RadarElementInit                                arg2  time  # all 1 known calls pass time
 param  RadarElementInit                                arg3  sender  # all 1 known calls pass sender
-param  TimedTextScreenStart                            edx   game_object_entry  # all 1 known calls pass game_object_entry
 param  TimedTextScreenStart                            arg0  game_object_entry_2  # all 1 known calls pass game_object_entry
-param  ConfirmDialogScreenInit                         edx   handle  # all 1 known calls pass handle
 param  MissionFailedScreenInit                         eax   data  # all 1 known calls pass data
-param  MissionFailedScreenInit                         edx   sender  # all 1 known calls pass sender
 param  HUDScreen_CreateWidgets                         eax   data  # all 1 known calls pass data
-param  HUDScreen_CreateWidgets                         edx   time  # all 1 known calls pass time
 param  HUDScreenDraw                                   arg1  handle  # all 1 known calls pass handle
 param  MissionCompleteScreenInit                       eax   data  # all 1 known calls pass data
-param  MissionCompleteScreenInit                       edx   sender  # all 1 known calls pass sender
 param  MissionCompleteScreenInit                       ebx   handle  # all 1 known calls pass handle
 param  LoadingScreenBuild                              eax   screen_start  # symbols.txt's structure for it: ScreenStart
-param  VeritechChoiceScreenInit                        edx   time  # all 1 known calls pass time
 param  VeritechChoiceScreenInit                        arg0  game_object_entry  # all 1 known calls pass game_object_entry
 param  LevelSelectScreenShowLevel                      arg0  level_select_screen_handle  # read: calls pass level_select_screen_handle=2
 param  LevelSelectScreenInit                           eax   data  # all 1 known calls pass data
-param  LevelSelectScreenInit                           edx   id  # all 1 known calls pass id
 param  MissionLogScreenReadPad                         esi   handle  # all 1 known calls pass handle
-param  VersusSetupScreenBuildElements                  edx   data  # all 1 known calls pass data
 param  VersusSetupScreenBuildElements                  arg0  game_object_entry  # all 1 known calls pass game_object_entry
 param  InterviewsScreenInit                            eax   start  # read: start=1
-param  DifficultyScreenCreate                          edx   data  # all 1 known calls pass data
-param  SubtitlesScreenCreateElements                   edx   data  # all 1 known calls pass data
 param  SubtitlesScreenReadPad                          eax   time  # all 1 known calls pass time
-param  SoundOptionsCreate                              edx   handle  # all 1 known calls pass handle
 param  SoundSettingsScreenReadPad                      eax   time  # all 1 known calls pass time
 param  ControlSetupScreenReadPad                       eax   time  # all 1 known calls pass time
-param  MedalsScreenInit                                edx   sender  # all 1 known calls pass sender
 param  AwardsScreenInit                                eax   data  # all 1 known calls pass data
-param  AwardsScreenInit                                edx   game_object_entry  # all 1 known calls pass game_object_entry
 param  CreditsScreenInitElements                       arg0  game_object_entry  # all 1 known calls pass game_object_entry
-param  VideoModeDialogScreenCreate                     edx   game_object_entry  # all 1 known calls pass game_object_entry
 param  ScreenCreateWidgets                             eax   handle  # all 1 known calls pass handle
-param  ScreenCreateWidgets                             edx   data  # all 1 known calls pass data
-param  ControllerScreenInit                            edx   game_object_entry  # all 1 known calls pass game_object_entry
-param  LoadGameScreenInit                              edx   data  # all 1 known calls pass data
 param  LoadGameScreenInit                              ebx   handle  # all 1 known calls pass handle
 param  LoadGameScreenInit                              arg0  game_object_entry  # all 1 known calls pass game_object_entry
 param  LoadGameScreenInit                              arg1  data_2  # all 1 known calls pass data
 param  LoadGameScreenDraw                              ebx   handle  # all 1 known calls pass handle
-param  SaveGameScreenInit                              edx   data  # all 1 known calls pass data
 param  SaveGameScreenInit                              ebx   handle  # all 1 known calls pass handle
 param  SaveGameScreenInit                              arg0  game_object_entry  # all 1 known calls pass game_object_entry
 param  SaveGameScreenInit                              arg1  data_2  # all 1 known calls pass data
-param  SaveGameScreenSave                              edx   new_save_entry  # all 1 known calls pass new_save_entry
 param  SaveGameScreenSave                              arg0  save_game_screen_handle  # all 1 known calls pass save_game_screen_handle
 param  SaveGameScreenSave                              arg1  name  # read: name=1
-param  MenuListScreenInitLayout                        edx   id  # all 1 known calls pass id
 param  TextEntryScreenInit                             ecx   data  # all 1 known calls pass data
-param  TextEntryScreenInit                             edx   time  # all 1 known calls pass time
 param  TextEntryScreenInit                             arg0  game_object_entry  # all 1 known calls pass game_object_entry
 param  TextEntryScreenRegisterTail                     eax   flags  # read: flags=1
-param  SplashScreenElementInit                         edx   game_object_entry  # all 1 known calls pass game_object_entry
-param  GameModeMenuScreenCreate                        edx   data  # all 1 known calls pass data
-param  StoryModeMenuScreenInit                         edx   game_object_entry  # all 1 known calls pass game_object_entry
 param  PauseScreenInit                                 eax   data  # all 1 known calls pass data
-param  PauseScreenInit                                 edx   sender  # all 1 known calls pass sender
 param  PauseScreenReadPad                              ecx   handle  # all 1 known calls pass handle
 param  MoveToPointSteeringSetControls                  eax   handle  # read: handle=1
 param  TurnToTargetSteeringInit                        eax   object  # all 1 known calls pass object
@@ -33862,7 +33829,6 @@ ret  GameObjectDeliver                            eax                     =answe
 ret  GameObjectDestroy                            eax                     =entry                    # GameObjectEntryDestroy's eax: the entry destroyed
 ret  GameObjectFromHandle                         eax                     =object                   # the object a handle names (entry + 0x1C), 0 if none
 ret  GameObjectFromHandle                         ecx                     =looked_up_handle                   # the handle looked up, on both ways out
-ret  GameObjectFromHandle                         edx                     =type_record              # the family's record of the handle's type
 ret  GameObjectGetAttachedObject                  eax                     =attached_handle          # the handle a node keeps at +0xD4
 ret  GameObjectGetFlagState                       eax                     =flag_state               # 1, 2 or 0 from the two low bits
 ret  GameObjectHandleGetHitPoints                 f0                      =hit_points               # the hit points the object has now
@@ -34953,8 +34919,6 @@ local ObjectArrayFilterValidObjects 00129083,001290AD,001290B7 eax light
 local ObjectArrayFilterValidObjects 0012905A,001290FE ebx kept_count
 local D3DResourceReleaseIfSet 0013D750,0013D759 eax result
 local ProjectionSetup 00113DE3 eax result
-ret LevelAmbientColorGet ecx =green
-ret LevelAmbientColorGet edx =blue
 ret vcRenderRestoreStateStacks eax =stack_top
 ret VertexShaderDeleteAll eax =shader_handle
 local vcBeamParticleSystemDraw 00144197 eax fade_out_frames
@@ -35445,7 +35409,6 @@ local  vcMeshSubmitGeometry  00145F46  esi  last_frame
 local  vcMeshSubmitGeometry  00146026,0014602E  esi  next_vertex
 # MeshDrawIndexedGeometry: arg1 is the mesh's stream fields (the mesh + 0x60)
 param  MeshDrawIndexedGeometry  arg1  mesh_stream
-param  MeshDrawIndexedGeometry  edx  carried_camera
 local  MeshDrawIndexedGeometry  00146321  eax  saved_render_state
 local  MeshDrawIndexedGeometry  00146392  eax  result
 local  MeshDrawIndexedGeometry  00146235  ebx  stream_fields
@@ -36144,8 +36107,6 @@ param TerrainTileVertexSet ecx level  # the level of detail: picks the tile's ve
 param RayIntersectTriangleListNearest arg0 count  # tested with <= 0 and decremented per triangle
 param RayIntersectTriangleListNearest arg6 flags  # bit 0 keeps looking after the first hit
 ret BoxGetCornersByDirection eax =corner_z_bits  # corner_a's z, as the word last moved
-ret BoxGetCornersByDirection edx =corner_a_ptr  # the pointer to the first corner
-ret BoxClassifyAgainstPlanes edx =corner_a_ptr  # BoxGetCornersByDirection's answer, passed on
 # -- values named after registers: engine/vcTerrain.c
 # -- engine/vcTerrain.c
 local TerrainBuildIndexLists 00122C84,00122C8A eax tile_total  # tiles_across squared, the tiles the lists are built for
@@ -38454,7 +38415,6 @@ param  GameObjectDrawRadarMarker                        arg3  marker_color  # Li
 param  GameObjectDrawRadarMarker                        arg4  above  # 0 draws only a marker below the radar's plane, else only one above it
 param  GameObjectDrawRadarMarker                        arg5  proximity  # the marker's model is drawn with 1.0 less it
 ret MessageBoxElementIsShowing eax =showing
-ret MessagePortraitShow edx =game_time
 ret ScreenElementSetVisible eax =screen_element
 ret TextLabelElementSetText eax =label_element
 # locals
@@ -41363,12 +41323,10 @@ local  WeightedAverageGet  00105167  eax  average_mode
 # what these hand back
 ret     EntityAIPoolGet  ecx  =entity_ai_pool
 ret     TargetListBuild  eax  =game_object_family
-ret     TargetListBuild  edx  =type_count
 local  AIAnswerStateRequest  0001EAD0  ecx  entity_ai
 local  AIAnswerStateRequest  0001EAD8  edx  owner_entity
 param   ObjectPairMeasure  ecx  distance_initial   # the frame word the distance is measured into starts as this
 param   AIGroupSortNearestFirst  edi  passthrough   # saved and handed back untouched
-param   WeightedAverageFree  edx  passthrough   # kept across the two frees and handed back
 # ======== section s-players (16-12-2026): game/players.c, game/loop.c, game/components.c ========
 param  GameMainLoopStep  eax  paused   # GameIsPaused()'s result, passed in eax by the update step that falls into this one: a non-zero value ends the step (as GameUpdate does)
 # locals

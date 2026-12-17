@@ -14,36 +14,36 @@
    fields at +0x1C..+0x38 (allocated with D3DBeginPushBlock after
    vcObjectCacheResolve/TextureStageBind/VertexShaderSetCurrent setup) but only when the scaled quad
    falls inside the viewport rectangle at vcViewportRect_VA and the bounds at 0x23D2F0/0x23D2F4/0x23D2EC. */
-void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
+void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t eax = *p_eax;
-	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, texture_record = 0, vc_sprite = 0, vertex = 0, vertices = 0;
+	uint32_t texture_record = 0, vc_sprite = 0, vertex = 0, vertices = 0;
 	uint32_t stage = 0, texture = 0;
-	float stack = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0, stack_200000 = 0;
+	float stack = 0, stack_1FFFF8 = 0, x_2 = 0, y_2 = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	vc_sprite = element;
-	stack_1FFFFC = (float)x87_round(x87_round((double)vcSprite_offset_x(vc_sprite) * (double)vcSprite_scale(vc_sprite)) + x87_float(x));
-	stack_200000 = (float)x87_round(x87_round((double)vcSprite_offset_y(vc_sprite) * (double)vcSprite_scale(vc_sprite)) + x87_float(y));
+	x_2 = (float)x87_round(x87_round((double)vcSprite_offset_x(vc_sprite) * (double)vcSprite_scale(vc_sprite)) + x87_float(x));
+	y_2 = (float)x87_round(x87_round((double)vcSprite_offset_y(vc_sprite) * (double)vcSprite_scale(vc_sprite)) + x87_float(y));
 	stack_1FFFF8 = (float)x87_round((double)vcSprite_width(vc_sprite) * (double)vcSprite_scale(vc_sprite));
 	stack = (float)x87_round((double)vcSprite_height(vc_sprite) * (double)vcSprite_scale(vc_sprite));
 	f0 = (double)(int32_t)vcRect_right(vcViewportRect_VA);
-	t1 = stack_1FFFFC;
+	t1 = x_2;
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 	if (!(f0 < t1))
 	{
 		f0 = x87_round((double)(int32_t)vcRect_left(vcViewportRect_VA) - stack_1FFFF8);
-		t2 = stack_1FFFFC;
+		t2 = x_2;
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 		if (!(f0 > t2))
 		{
 			f0 = (double)(int32_t)vcRect_bottom(vcViewportRect_VA);
-			t3 = stack_200000;
+			t3 = y_2;
 			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
 			if (!(f0 < t3))
 			{
 				f0 = x87_round((double)(int32_t)vcRect_top(vcViewportRect_VA) - stack);
-				t4 = stack_200000;
+				t4 = y_2;
 				eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 				if (f0 > t4)
 				{
@@ -52,25 +52,25 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
 					return;
 				}
 				texture_record = vcSprite_texture(vc_sprite);
-				vcObjectCacheResolve(&texture_record, &ignored);
+				texture_record = vcObjectCacheResolve(texture_record);
 				stage = 0u;
 				if (texture_record != 0u)
 					texture = texture_record;
 				else
 					texture = 0u;
-				TextureStageBind(ignored, texture, stage);
-				VertexShaderSetCurrent(0x144u, &ignored_2, &ignored_3);
+				TextureStageBind(texture, stage);
+				VertexShaderSetCurrent(0x144u);
 				vertices = D3DBeginPushBlock(4u, 0x1Cu, 8u);
-				f0 = x87_round((double)stack_1FFFF8 + stack_1FFFFC);
-				ScreenVertex_y(vertices) = stack_200000;
-				ScreenVertex_x(vertices) = stack_1FFFFC;
+				f0 = x87_round((double)stack_1FFFF8 + x_2);
+				ScreenVertex_y(vertices) = y_2;
+				ScreenVertex_x(vertices) = x_2;
 				ScreenVertex_z(vertices) = 0.0f;
 				ScreenVertex_rhw(vertices) = 1.0;
 				ScreenVertex_colour(vertices) = vcSprite_colour_top_left(vc_sprite);
 				ScreenVertex_u(vertices) = vcSprite_u_left(vc_sprite);
 				ScreenVertex_v(vertices) = vcSprite_v_top(vc_sprite);
 				MEMF(vertices + 0x1Cu) = (float)f0;
-				MEMF(vertices + 0x20u) = stack_200000;
+				MEMF(vertices + 0x20u) = y_2;
 				MEM32(vertices + 0x24u) = 0u;
 				MEM32(vertices + 0x28u) = 0x3F800000u;
 				MEM32(vertices + 0x2Cu) = vcSprite_colour_top_right(vc_sprite);
@@ -80,7 +80,7 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
 				MEMF(vertex + 0x1Cu) = (float)f0;
 				vertex += 0x1Cu;
 				MEM32(vertex + 8u) = 0u;
-				f0 = x87_round((double)stack + stack_200000);
+				f0 = x87_round((double)stack + y_2);
 				MEM32(vertex + 0xCu) = 0x3F800000u;
 				vertex += 0x1Cu;
 				MEMF(vertex - 0x18u) = (float)f0;
@@ -88,13 +88,12 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
 				MEMF(vertex - 8u) = vcSprite_u_right(vc_sprite);
 				MEMF(vertex - 4u) = vcSprite_v_bottom(vc_sprite);
 				MEMF(vertex + 4u) = (float)f0;
-				MEMF(vertex) = stack_1FFFFC;
+				MEMF(vertex) = x_2;
 				MEM32(vertex + 8u) = 0u;
 				MEM32(vertex + 0xCu) = 0x3F800000u;
 				MEM32(vertex + 0x10u) = vcSprite_colour_bottom_left(vc_sprite);
 				MEMF(vertex + 0x14u) = vcSprite_u_left(vc_sprite);
-				*p_edx = vcSprite_v_bottom_BITS(vc_sprite);
-				MEM32(vertex + 0x18u) = *p_edx;
+				MEMF(vertex + 0x18u) = vcSprite_v_bottom(vc_sprite);
 				eax = D3DEndPushBlock(vertices + 0x70u);
 			}
 		}
@@ -108,7 +107,7 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
    TextureStageBind/VertexShaderSetCurrent and the vcObjectCacheHandle lookup. */
 void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t ignored = 0, ignored_3 = 0, texture = 0, texture_record = 0, vc_sprite = 0, vertex = 0, vertices = 0;
+	uint32_t texture = 0, texture_record = 0, vc_sprite = 0, vertex = 0, vertices = 0;
 	uint32_t stage = 0, texture_3 = 0;
 	float stack_C = 0, stack = 0, stack_1C = 0, stack_20 = 0, stack_2C = 0, stack_30 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, stack_48 = 0, stack_4C = 0, stack_1FFFF4 = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0;
@@ -178,8 +177,8 @@ void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees,
 			texture_3 = 0u;
 		}
 	}
-	TextureStageBind(0u, texture_3, stage);
-	VertexShaderSetCurrent(0x144u, &ignored, &ignored_3);
+	TextureStageBind(texture_3, stage);
+	VertexShaderSetCurrent(0x144u);
 	vertices = x86_call(D3DDevice_BeginPush_4, 0x00126B60u, 1, 0x21u);
 	MEM32(vertices) = 0x417FCu;
 	MEM32(vertices + 4u) = 8u;
@@ -358,15 +357,13 @@ void QuadDrawClipped_entry(void)
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	uint32_t edx_out = g_edx;
-	QuadDrawClipped(ARG32(0), ARG32(1), ARG32(2), &eax_out, &ecx_out, &edx_out);
+	QuadDrawClipped(ARG32(0), ARG32(1), ARG32(2), &eax_out, &ecx_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ecx = ecx_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 

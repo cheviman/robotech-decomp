@@ -12,13 +12,12 @@
 
 /* The vcBeamParticleSystem class create: a scene object of 0x1A0 bytes with its settings at their starts
    (+0x160 0.05, +0x164 1.0, +0x170 the 0x32 particles it has room for) and its object (+0xC8) empty. */
-uint32_t vcBeamParticleSystem_Create(uint32_t edx, uint32_t handle)
+uint32_t vcBeamParticleSystem_Create(uint32_t handle)
 {
 	uint32_t allocation = 0, vc_beam_particle_system = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x00137B2Eu, 2, 1u, 0x1A0u);
 	allocation = g_eax;
 	vc_beam_particle_system = allocation;
@@ -39,19 +38,16 @@ uint32_t vcBeamParticleSystem_Create(uint32_t edx, uint32_t handle)
 
 /* The vcBeamParticleSystem class destroy: lets go of the object it draws with (+0xC8), frees its
    particle array (+0x178), takes it out of the scene and frees it. */
-uint32_t vcBeamParticleSystem_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
+uint32_t vcBeamParticleSystem_Destroy(uint32_t handle, uint32_t object)
 {
-	uint32_t result = 0, system_handle = 0, vc_beam_particle_system = 0;
+	uint32_t result = 0, vc_beam_particle_system = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
 	vc_beam_particle_system = object;
 	vcObjectRelease(vcBeamParticleSystem_object(vc_beam_particle_system));
-	g_edx = edx;
 	x86_call(crt_free, 0x00137BCDu, 1, vcBeamParticleSystem_particles(vc_beam_particle_system));
-	system_handle = handle_2;
-	vcSceneObjectRemove(system_handle, vc_beam_particle_system);
-	g_edx = system_handle;
+	vcSceneObjectRemove(handle_2, vc_beam_particle_system);
 	x86_call(crt_free, 0x00137BDEu, 1, vc_beam_particle_system);
 	result = g_eax;
 	return result;
@@ -307,7 +303,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 {
 	vcBeamParticleSystem_InUse_Locals *local = NULL;
 	uint8_t flags_3 = 0;
-	uint32_t age_ms = 0, back_direction = 0, back_direction_2 = 0, direction = 0, direction_x = 0, direction_y = 0, direction_z = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, emit_duration_ms = 0, emit_duration_ms_2 = 0, emitter_velocity = 0, end_position = 0, flags = 0, flags_2 = 0, frame = 0, from_y = 0, from_z = 0, hit = 0, hit_callback = 0, hit_layers = 0, i = 0, ignore_object = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_position = 0, life_left_ms = 0, life_left_ms_2 = 0, live_count = 0, new_particle = 0, new_start = 0, next = 0, normal = 0, normal_y = 0, normal_z = 0, particle_position = 0, position = 0, position_2 = 0, position_3 = 0, position_4 = 0, position_5 = 0, position_6 = 0, previous_position = 0, reach = 0, since_spawn_ms = 0, spawn_count = 0, start_point = 0, system_flags = 0, time_2 = 0, vc_beam_particle = 0, vc_beam_particle_2 = 0, vc_beam_particle_system = 0, vc_beam_particle_system_2 = 0, velocity = 0, velocity_2 = 0, velocity_3 = 0, velocity_4 = 0, velocity_5 = 0, velocity_step = 0, velocity_step_2 = 0;
+	uint32_t age_ms = 0, back_direction = 0, back_direction_2 = 0, direction = 0, direction_x = 0, direction_y = 0, direction_z = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, emit_duration_ms = 0, emit_duration_ms_2 = 0, emitter_velocity = 0, end_position = 0, flags = 0, flags_2 = 0, frame = 0, from_y = 0, from_z = 0, hit = 0, hit_callback = 0, hit_layers = 0, i = 0, ignore_object = 0, ignored = 0, ignored_2 = 0, last_position = 0, life_left_ms = 0, life_left_ms_2 = 0, live_count = 0, new_particle = 0, new_start = 0, next = 0, normal = 0, normal_y = 0, normal_z = 0, particle_position = 0, position = 0, position_2 = 0, position_3 = 0, position_4 = 0, position_5 = 0, position_6 = 0, previous_position = 0, reach = 0, since_spawn_ms = 0, spawn_count = 0, start_point = 0, system_flags = 0, time_2 = 0, vc_beam_particle = 0, vc_beam_particle_2 = 0, vc_beam_particle_system = 0, vc_beam_particle_system_2 = 0, velocity = 0, velocity_2 = 0, velocity_3 = 0, velocity_4 = 0, velocity_5 = 0, velocity_step = 0, velocity_step_2 = 0;
 	uint32_t saved_ecx = 0, stack_178 = 0, time_3 = 0, handle_2 = 0;
 	float stack = 0;
 	uint8_t t1 = 0, t21 = 0;
@@ -800,7 +796,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 		MEMF(eax + 8u) = (float)t23;
 		position_5 = vc_beam_particle_system + 0x24u;
 		BoundingBoxTransformToLocal(vc_beam_particle_system + 0x60u, frame + 0x68u, vc_beam_particle_system, position_5);
-		SceneObjectInsertBoundsAndHitBounds(vc_beam_particle_system, vc_beam_particle_system, position_5, &ignored_2, &ignored_3);
+		SceneObjectInsertBoundsAndHitBounds(ignored_2, vc_beam_particle_system, vc_beam_particle_system, position_5);
 	}
 	system_position_y = vcSceneObject_position(vc_beam_particle_system)[1];
 	position_3 = vc_beam_particle_system + 0x24u;
@@ -826,7 +822,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 	vcSceneObject_bounds_max(vc_beam_particle_system)[0] = -3.4028235e+38f;
 	vcSceneObject_bounds_max(vc_beam_particle_system)[1] = -3.4028235e+38f;
 	vcSceneObject_bounds_max(vc_beam_particle_system)[2] = -3.4028235e+38f;
-	SceneObjectInsertBoundsAndHitBounds(vc_beam_particle_system, vc_beam_particle_system, position_3, &ignored_2, &ignored_3);
+	SceneObjectInsertBoundsAndHitBounds(position_3, vc_beam_particle_system, vc_beam_particle_system, position_3);
 	g_esp = g_esp + 0x16Cu;
 	return 0u;
 }
@@ -842,8 +838,7 @@ typedef volatile struct
 uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	vcBeamParticleSystemQueueDraw_Locals *local = NULL;
-	uint32_t zero = 0;
-	uint32_t box_corner = 0, camera_2 = 0, draw_record = 0, draw_record_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, layer = 0, object_record = 0, vc_beam_particle_system = 0, vc_beam_particle_system_handle = 0, vc_class = 0, vc_instance = 0, view_direction = 0;
+	uint32_t box_corner = 0, camera_2 = 0, draw_record = 0, draw_record_2 = 0, frame = 0, object_record = 0, vc_beam_particle_system = 0, vc_beam_particle_system_handle = 0, vc_class = 0, vc_instance = 0, view_direction = 0;
 	uint32_t stack = 0, skip_cull_2 = 0;
 	double depth = 0;
 
@@ -878,17 +873,16 @@ uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_
 	PlaneSetTransformInverse(frame + 0x18u, camera_2 + 0x90u, vc_beam_particle_system, vc_beam_particle_system + 0x24u);
 	if (skip_cull_2 == 0u)
 	{
-		BoxClassifyAgainstPlanes(frame + 0x18u, vc_beam_particle_system + 0x60u, &vc_instance, &ignored_2);
+		vc_instance = BoxClassifyAgainstPlanes(frame + 0x18u, vc_beam_particle_system + 0x60u);
 		if (vc_instance == 0u)
 		{
 			g_esp = g_esp + 0x78u;
 			return vc_instance;
 		}
-		zero = vc_instance - 2u == 0u;
-		stack = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+		stack = (((vc_instance != 2u) - 1u) & 0x1Fu) + 0x60u;
 	}
-	BoxGetCornersByDirection(vc_beam_particle_system + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &layer);
-	draw_record = ArrayAppendSlot(layer, camera_2, 1u);
+	BoxGetCornersByDirection(vc_beam_particle_system + 0x60u, frame + 0x18u, frame, frame + 0xCu);
+	draw_record = ArrayAppendSlot(camera_2, 1u);
 	draw_record_2 = draw_record;
 	DrawRecord_draw(draw_record_2) = vcBeamParticleSystemDraw_VA;
 	DrawRecord_object(draw_record_2) = vc_beam_particle_system_handle;
@@ -914,7 +908,7 @@ uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_
 	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
 	Matrix4x4_translation_w(DrawRecord_transform_VA(draw_record_2)) = 1.0;
 	object_record = vcBeamParticleSystem_object(vc_beam_particle_system);
-	vcObjectCacheResolve(&object_record, &ignored_2);
+	object_record = vcObjectCacheResolve(object_record);
 	if (object_record == 0u)
 		DrawRecord_sort_order(draw_record_2) = 0x32;
 	else
@@ -930,7 +924,7 @@ uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_
    and acceleration, and puts it in the scene. */
 uint32_t vcBeamParticleSystemComputeBounds(uint32_t vc_object_cache_handle)
 {
-	uint32_t axis_offset = 0, ebx = 0, emitter_max = 0, emitter_min = 0, emitter_size = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, longest_life_ms = 0, result = 0, vc_beam_particle_system = 0, vc_beam_particle_system_2 = 0;
+	uint32_t axis_offset = 0, ebx = 0, emitter_max = 0, emitter_min = 0, emitter_size = 0, frame = 0, ignored = 0, ignored_2 = 0, longest_life_ms = 0, result = 0, vc_beam_particle_system = 0, vc_beam_particle_system_2 = 0;
 	uint32_t stack_74 = 0, stack_84 = 0, stack_88 = 0, stack_8C = 0;
 	float spread_angle = 0, stack = 0, stack_78 = 0, stack_7C = 0, stack_80 = 0, stack_90 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, t1 = 0, t2 = 0, t3 = 0;
@@ -1091,7 +1085,7 @@ uint32_t vcBeamParticleSystemComputeBounds(uint32_t vc_object_cache_handle)
 	vcSceneObject_bounds_max_BITS(vc_beam_particle_system)[2] = result;
 	vcSceneObject_bounds_min(vc_beam_particle_system)[0] = (float)x87_round(x87_float(stack_88) - f0);
 	vcSceneObject_bounds_min(vc_beam_particle_system)[1] = (float)t3;
-	SceneObjectInsertBoundsAndHitBounds(vc_beam_particle_system, vc_beam_particle_system, vc_beam_particle_system + 0x24u, &result, &ignored_3);
+	result = SceneObjectInsertBoundsAndHitBounds(result, vc_beam_particle_system, vc_beam_particle_system, vc_beam_particle_system + 0x24u);
 	g_esp = g_esp + 0x68u;
 	return result;
 }
@@ -1125,9 +1119,9 @@ void SceneObjectSetRefCountedObject(uint32_t handle, uint32_t object_handle)
 
 /* Gives a beam particle system room for a number of beams (particle_capacity, a new array only when it
    changes), with every one free and its age at 0. */
-void vcBeamParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
+void vcBeamParticleSystemSetCount(uint32_t handle, uint32_t count)
 {
-	uint32_t count_2 = 0, old_particles = 0, particles = 0, vc_beam_particle_system = 0, vc_beam_particle_system_2 = 0, vc_beam_particle_system_handle = 0;
+	uint32_t count_2 = 0, particles = 0, vc_beam_particle_system = 0, vc_beam_particle_system_2 = 0, vc_beam_particle_system_handle = 0;
 
 	vc_beam_particle_system_handle = handle;
 	if (vc_beam_particle_system_handle != vcObjectCacheHandle)
@@ -1137,8 +1131,7 @@ void vcBeamParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
 		else
 		{
 			vcObjectCacheHandle = vc_beam_particle_system_handle;
-			edx = vcClassByType(vc_beam_particle_system_handle >> 16);
-			vc_beam_particle_system = MEM32((vc_beam_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
+			vc_beam_particle_system = MEM32((vc_beam_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_beam_particle_system_handle >> 16)));
 			vcObjectCacheData = vc_beam_particle_system;
 			vc_beam_particle_system_2 = vc_beam_particle_system;
 		}
@@ -1148,11 +1141,7 @@ void vcBeamParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
 	count_2 = count;
 	if ((uint32_t)vcBeamParticleSystem_particle_capacity(vc_beam_particle_system_2) != count_2)
 	{
-		old_particles = vcBeamParticleSystem_particles(vc_beam_particle_system_2);
-		g_edx = old_particles;
-		x86_call(crt_free, 0x001397E3u, 1, old_particles);
-		old_particles = g_edx;
-		g_edx = old_particles;
+		x86_call(crt_free, 0x001397E3u, 1, vcBeamParticleSystem_particles(vc_beam_particle_system_2));
 		x86_call(crt_calloc, 0x001397EEu, 2, count_2 + 1u, 0x4Cu);
 		particles = g_eax;
 		vcBeamParticleSystem_particle_capacity(vc_beam_particle_system_2) = count_2;
@@ -1163,7 +1152,6 @@ void vcBeamParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
 	}
 	if (vcBeamParticleSystem_particles(vc_beam_particle_system_2) == 0u)
 	{
-		g_edx = edx;
 		x86_call(crt_calloc, 0x0013980Cu, 2, count_2 + 1u, 0x4Cu);
 		particles = g_eax;
 		vcBeamParticleSystem_particles(vc_beam_particle_system_2) = particles;
@@ -1176,7 +1164,7 @@ void vcBeamParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
    unless it keeps a fixed box and puts it in the update queue. */
 void SceneObjectDeactivate(uint32_t handle)
 {
-	uint32_t flags = 0, game_time = 0, vc_beam_particle_system = 0, vc_beam_particle_system_handle = 0, vc_class = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, flags = 0, game_time = 0, vc_beam_particle_system_handle = 0, vc_class = 0;
 	uint8_t t1 = 0;
 	float position_y = 0;
 
@@ -1184,56 +1172,56 @@ void SceneObjectDeactivate(uint32_t handle)
 	if (vc_beam_particle_system_handle != vcObjectCacheHandle)
 	{
 		if (vc_beam_particle_system_handle == 0u || (vc_beam_particle_system_handle & ~0xFFFFFFu) != 0u)
-			vc_beam_particle_system = 0u;
+			eax = 0u;
 		else
 		{
 			vc_class = vcClassByType(vc_beam_particle_system_handle >> 16);
 			vcObjectCacheHandle = vc_beam_particle_system_handle;
-			vc_beam_particle_system = MEM32((vc_beam_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-			vcObjectCacheData = vc_beam_particle_system;
+			eax = MEM32((vc_beam_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = eax;
 		}
 	}
 	else
-		vc_beam_particle_system = vcObjectCacheData;
+		eax = vcObjectCacheData;
 	game_time = vcGameTime;
-	flags = vcBeamParticleSystem_flags(vc_beam_particle_system) & ~0x20u;
-	vcBeamParticleSystem_flags(vc_beam_particle_system) = flags;
+	flags = vcBeamParticleSystem_flags(eax) & ~0x20u;
+	vcBeamParticleSystem_flags(eax) = flags;
 	if ((flags & 8u) == 0u)
 	{
-		vcBeamParticleSystem_age_ms(vc_beam_particle_system) = 0u;
-		vcBeamParticleSystem_last_update(vc_beam_particle_system) = game_time;
-		vcBeamParticleSystem_last_spawn(vc_beam_particle_system) = game_time;
+		vcBeamParticleSystem_age_ms(eax) = 0u;
+		vcBeamParticleSystem_last_update(eax) = game_time;
+		vcBeamParticleSystem_last_spawn(eax) = game_time;
 	}
 	else
 	{
-		vcBeamParticleSystem_flags(vc_beam_particle_system) = flags | 0x1000u;
-		if (vcBeamParticleSystem_age_ms(vc_beam_particle_system) == 0u)
+		vcBeamParticleSystem_flags(eax) = flags | 0x1000u;
+		if (vcBeamParticleSystem_age_ms(eax) == 0u)
 		{
-			vcBeamParticleSystem_last_update(vc_beam_particle_system) = game_time;
-			vcBeamParticleSystem_last_spawn(vc_beam_particle_system) = game_time;
-			position_y = vcSceneObject_position(vc_beam_particle_system)[1];
-			vcBeamParticleSystem_last_position(vc_beam_particle_system)[0] = vcSceneObject_position(vc_beam_particle_system)[0];
-			vcBeamParticleSystem_last_position(vc_beam_particle_system)[2] = vcSceneObject_position(vc_beam_particle_system)[2];
-			t1 = ((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 1u;
-			vcBeamParticleSystem_last_position(vc_beam_particle_system)[1] = position_y;
+			vcBeamParticleSystem_last_update(eax) = game_time;
+			vcBeamParticleSystem_last_spawn(eax) = game_time;
+			position_y = vcSceneObject_position(eax)[1];
+			vcBeamParticleSystem_last_position(eax)[0] = vcSceneObject_position(eax)[0];
+			vcBeamParticleSystem_last_position(eax)[2] = vcSceneObject_position(eax)[2];
+			t1 = ((uint8_t)vcBeamParticleSystem_flags(eax)) & 1u;
+			vcBeamParticleSystem_last_position(eax)[1] = position_y;
 			if (t1 == 0u)
 			{
-				vc_object_cache_handle = vc_beam_particle_system_handle;
-				vcBeamParticleSystemComputeBounds(vc_object_cache_handle);
+				eax = vc_beam_particle_system_handle;
+				vcBeamParticleSystemComputeBounds(eax);
 			}
 			vcObjectReleaseLater(vc_beam_particle_system_handle, 0u);
 			return;
 		}
 	}
-	position_y = vcSceneObject_position(vc_beam_particle_system)[1];
-	vcBeamParticleSystem_last_position(vc_beam_particle_system)[0] = vcSceneObject_position(vc_beam_particle_system)[0];
-	vcBeamParticleSystem_last_position(vc_beam_particle_system)[2] = vcSceneObject_position(vc_beam_particle_system)[2];
-	t1 = ((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 1u;
-	vcBeamParticleSystem_last_position(vc_beam_particle_system)[1] = position_y;
+	position_y = vcSceneObject_position(eax)[1];
+	vcBeamParticleSystem_last_position(eax)[0] = vcSceneObject_position(eax)[0];
+	vcBeamParticleSystem_last_position(eax)[2] = vcSceneObject_position(eax)[2];
+	t1 = ((uint8_t)vcBeamParticleSystem_flags(eax)) & 1u;
+	vcBeamParticleSystem_last_position(eax)[1] = position_y;
 	if (t1 == 0u)
 	{
-		vc_object_cache_handle = vc_beam_particle_system_handle;
-		vcBeamParticleSystemComputeBounds(vc_object_cache_handle);
+		eax = vc_beam_particle_system_handle;
+		vcBeamParticleSystemComputeBounds(eax);
 	}
 	vcObjectReleaseLater(vc_beam_particle_system_handle, 0u);
 }
@@ -1263,7 +1251,7 @@ void vcBeamParticleSystemStop(uint32_t handle)
 
 /* Restarts a beam particle system: frees every beam (vcBeamParticleSystemSetCount with the same
    capacity) and starts it (SceneObjectDeactivate). The weapons' set-up calls it. */
-void SceneObjectRebuildBounds(uint32_t edx, uint32_t handle)
+void SceneObjectRebuildBounds(uint32_t handle)
 {
 	uint32_t vc_beam_particle_system = 0, vc_beam_particle_system_handle = 0, vc_class = 0;
 
@@ -1275,15 +1263,14 @@ void SceneObjectRebuildBounds(uint32_t edx, uint32_t handle)
 		else
 		{
 			vc_class = vcClassByType(vc_beam_particle_system_handle >> 16);
-			edx = (vc_beam_particle_system_handle & 0xFFFFu) * 0x4Cu;
 			vcObjectCacheHandle = vc_beam_particle_system_handle;
-			vc_beam_particle_system = MEM32(edx + vcClass_instances(vc_class));
+			vc_beam_particle_system = MEM32((vc_beam_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = vc_beam_particle_system;
 		}
 	}
 	else
 		vc_beam_particle_system = vcObjectCacheData;
-	vcBeamParticleSystemSetCount(edx, vc_beam_particle_system_handle, vcBeamParticleSystem_particle_capacity(vc_beam_particle_system));
+	vcBeamParticleSystemSetCount(vc_beam_particle_system_handle, vcBeamParticleSystem_particle_capacity(vc_beam_particle_system));
 	SceneObjectDeactivate(vc_beam_particle_system_handle);
 }
 
@@ -1347,7 +1334,7 @@ uint32_t vcBeamParticleSystemEmitParticle(uint32_t handle, uint32_t position, ui
    (vcBeamParticleSystemSetCount), then copies the scene object part. */
 uint32_t vcBeamParticleSystem_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t particle_capacity = 0, vc_beam_particle_system = 0, vc_beam_particle_system_3 = 0, vc_beam_particle_system_handle = 0, vc_class = 0;
+	uint32_t vc_beam_particle_system = 0, vc_beam_particle_system_3 = 0, vc_beam_particle_system_handle = 0, vc_class = 0;
 
 	vc_beam_particle_system_handle = handle;
 	if (vc_beam_particle_system_handle != vcObjectCacheHandle)
@@ -1374,8 +1361,7 @@ uint32_t vcBeamParticleSystem_Copy(uint32_t handle, uint32_t source)
 	vcBeamParticleSystem_particle_capacity(vc_beam_particle_system) = 0;
 	vcBeamParticleSystem_live_count(vc_beam_particle_system) = 0;
 	vcBeamParticleSystem_age_ms(vc_beam_particle_system) = 0u;
-	particle_capacity = vcBeamParticleSystem_particle_capacity(vc_beam_particle_system_3);
-	vcBeamParticleSystemSetCount(particle_capacity, vc_beam_particle_system_handle, particle_capacity);
+	vcBeamParticleSystemSetCount(vc_beam_particle_system_handle, vcBeamParticleSystem_particle_capacity(vc_beam_particle_system_3));
 	vcSceneObjectCopy(vc_beam_particle_system_handle, vc_beam_particle_system_3);
 	return vc_beam_particle_system;
 }
@@ -1395,7 +1381,7 @@ typedef volatile struct
 uint32_t vcBeamParticleSystem_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcBeamParticleSystem_Load_Locals *local = NULL;
-	uint32_t edx = 0, emission = 0, emitter_size = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, object_2 = 0, vc_beam_particle_system = 0;
+	uint32_t emission = 0, emitter_size = 0, file_2 = 0, frame = 0, object_2 = 0, vc_beam_particle_system = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
@@ -1411,13 +1397,13 @@ uint32_t vcBeamParticleSystem_Load(uint32_t handle, uint32_t file, uint32_t vers
 	file_2 = local->file;
 	emitter_size = vc_beam_particle_system + 0xF4u;
 	emission = vc_beam_particle_system + 0x108u;
-	FileReadTriples(file_2, vc_beam_particle_system + 0xBCu, 1u, &ignored, &ignored_2);
+	FileReadTriples(file_2, vc_beam_particle_system + 0xBCu, 1u);
 	object_2 = vcObjectLoad(file_2);
 	vcBeamParticleSystem_object(vc_beam_particle_system) = object_2;
 	vcFileReadU32(file_2, frame + 0xCu);
 	vcFileReadU32(file_2, vc_beam_particle_system + 0xECu);
 	vcFileReadU32(file_2, vc_beam_particle_system + 0xF0u);
-	FileReadTriples(file_2, emitter_size, 1u, &ignored, &ignored_2);
+	FileReadTriples(file_2, emitter_size, 1u);
 	vcFileReadU32(file_2, emitter_size + 0xCu);
 	vcFileReadU32(file_2, emitter_size + 0x10u);
 	vcFileReadU32(file_2, emission);
@@ -1436,8 +1422,7 @@ uint32_t vcBeamParticleSystem_Load(uint32_t handle, uint32_t file, uint32_t vers
 	vcFileReadU32(file_2, emission + 0x58u);
 	vcFileReadU32(file_2, emission + 0x5Cu);
 	vcFileReadU32(file_2, emission + 0x14u);
-	edx = g_edx;
-	vcBeamParticleSystemSetCount(edx, local->handle, local->at_C[0]);
+	vcBeamParticleSystemSetCount(local->handle, local->at_C[0]);
 	g_esp = g_esp + 0x1Cu;
 	return 1u;
 }
@@ -1446,7 +1431,7 @@ uint32_t vcBeamParticleSystem_Load(uint32_t handle, uint32_t file, uint32_t vers
    draws with (+0xC8) and sizes its particle array again. Hands back 1. */
 uint32_t vcBeamParticleSystem_Reload(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t file_2 = 0, vc_beam_particle_system = 0, vc_beam_particle_system_handle = 0;
+	uint32_t file_2 = 0, vc_beam_particle_system = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
@@ -1454,8 +1439,7 @@ uint32_t vcBeamParticleSystem_Reload(uint32_t handle, uint32_t file, uint32_t ob
 	vcFileSkip(file_2, 0xCu);
 	vc_beam_particle_system = object;
 	vcObjectReload(file_2, vcBeamParticleSystem_object(vc_beam_particle_system));
-	vc_beam_particle_system_handle = handle_2;
-	vcBeamParticleSystemSetCount(vc_beam_particle_system_handle, vc_beam_particle_system_handle, vcBeamParticleSystem_particle_capacity(vc_beam_particle_system));
+	vcBeamParticleSystemSetCount(handle_2, vcBeamParticleSystem_particle_capacity(vc_beam_particle_system));
 	return 1u;
 }
 
@@ -1545,7 +1529,7 @@ void vcBeamParticleSystem_Register(uint32_t edx)
 void vcBeamParticleSystem_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcBeamParticleSystem_Create(g_edx, ARG32(0));
+	g_eax = vcBeamParticleSystem_Create(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1556,7 +1540,7 @@ void vcBeamParticleSystem_Create_entry(void)
 void vcBeamParticleSystem_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcBeamParticleSystem_Destroy(g_edx, ARG32(0), ARG32(1));
+	g_eax = vcBeamParticleSystem_Destroy(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1634,7 +1618,7 @@ void SceneObjectSetRefCountedObject_entry(void)
 void vcBeamParticleSystemSetCount_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	vcBeamParticleSystemSetCount(g_edx, ARG32(0), ARG32(1));
+	vcBeamParticleSystemSetCount(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1662,7 +1646,7 @@ void vcBeamParticleSystemStop_entry(void)
 void SceneObjectRebuildBounds_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SceneObjectRebuildBounds(g_edx, ARG32(0));
+	SceneObjectRebuildBounds(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

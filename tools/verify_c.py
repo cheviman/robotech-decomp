@@ -2,9 +2,9 @@
 Name:        verify_c.py
 Description: checks functions' C, written by hand or by the decompiler, against the game's own machine code, with
              xboxrecomp's conformance harness
-Version:     0.11.0
+Version:     0.12.0
 Created:     25-10-2026
-Modified:    01-12-2026
+Modified:    17-12-2026
 Author:      Sebastian Toyos
 
     py -3 tools/verify_c.py                 # the functions written by hand (src/game/)
@@ -40,8 +40,12 @@ there or let by one that is. Now the registers' names are no macros there.
 
 A function written by hand is checked when it is cdecl, hands eax or nothing
 back, and its original calls nothing that is not written by hand too (read
-from its machine code). One of the decompiler's is checked when it takes no
-register and reads no argument past the twelve it is handed. The vectors have
+from its machine code). One of the decompiler's is checked when it reads no
+argument past the twelve it is handed, and takes no register but eax, ecx, edx,
+ebx, esi and edi: both sides start with those at 0 (the native call clears them
+as it enters), so one it takes is the same on both, as an in/out *p_eax always
+was. One that takes ebp is not checked: the native side is called with the
+harness's own. The vectors have
 four values, and the ones past the fourth are the same four again. The
 decompiler's have some vectors more, whose memory is all zero or all pointers
 into itself, which get more functions past their first pointer.
@@ -133,6 +137,7 @@ FILLED = 0x4000                 # the bytes of stack under the arguments that ar
 ENDS = 3                        # how many vectors of a function may end the harness before the rest are left
 HUNG = 77                       # the harness's exit code when a vector does not come back
 REGISTERS = ("eax", "ecx", "edx", "ebx", "esi", "edi")
+ZEROED = {"g_" + register for register in REGISTERS}  # what both sides start at 0: a function may take them
 KINDS = REGISTERS + ("st0", "scratch", "sections")     # what can differ; the harness has them in this order
 
 # The decompiler's vectors besides the toolkit's: what the memory has (0 the toolkit's bytes, 1 zero, 2 every
@@ -761,7 +766,7 @@ def main():
             if d["entry"] not in entries:
                 sys.exit("%s is not in %s" % (d["entry"], args.source or DECOMPILED_C))
             last = max([int(n) for n in re.findall(r"\bARG32\((\d+)\)", entries[d["entry"]])] or [-1])
-            why = ("takes a register" if d["registers"] else
+            why = ("takes ebp" if set(d["registers"]) - ZEROED else
                    "reads past the %d arguments it is handed" % ARGUMENTS if last >= ARGUMENTS else None)
             if why:
                 left[why] = left.get(why, 0) + 1

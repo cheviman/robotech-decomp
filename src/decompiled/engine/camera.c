@@ -11,13 +11,12 @@
 #include "decompiled.h"
 
 /* Allocates a zeroed Camera with an identity rotation and the time it was made. */
-uint32_t CameraCreate(uint32_t edx)
+uint32_t CameraCreate(void)
 {
 	uint32_t eax = 0;
 
 	if ((uint32_t)CameraNotYetCreated != 0u)
 		CameraNotYetCreated = 0u;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x00112DCEu, 2, 1u, 0x2F0u);
 	eax = g_eax;
 	MEM32(eax) = 0u;
@@ -39,32 +38,21 @@ uint32_t CameraCreate(uint32_t edx)
 }
 
 /* Frees a camera and the buffers of its two draw lists. */
-void CameraFree(uint32_t camera, uint32_t *p_eax, uint32_t *p_edx)
+uint32_t CameraFree(uint32_t eax, uint32_t camera)
 {
-	uint32_t edx = *p_edx;
 	uint32_t camera_2 = 0;
 
 	camera_2 = camera;
 	if (camera_2 != 0u)
 	{
-		g_edx = edx;
 		x86_call(crt_free, 0x00112E35u, 1, Camera_first_list_records(camera_2));
-		edx = g_edx;
-		g_edx = edx;
 		x86_call(crt_free, 0x00112E41u, 1, Camera_second_list_records(camera_2));
-		edx = Camera_first_list_sorted(camera_2);
-		g_edx = edx;
-		x86_call(crt_free, 0x00112E4Du, 1, edx);
-		edx = g_edx;
-		g_edx = edx;
+		x86_call(crt_free, 0x00112E4Du, 1, Camera_first_list_sorted(camera_2));
 		x86_call(crt_free, 0x00112E59u, 1, Camera_second_list_sorted(camera_2));
-		edx = g_edx;
-		g_edx = edx;
 		x86_call(crt_free, 0x00112E5Fu, 1, camera_2);
-		*p_eax = g_eax;
-		edx = g_edx;
+		eax = g_eax;
 	}
-	*p_edx = edx;
+	return eax;
 }
 
 /* Copies a camera's position, rotation, projection matrix and frustum planes to another; GameFrameRender
@@ -508,7 +496,7 @@ uint32_t CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t s
 void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 {
 	bool L_113BB7 = false;
-	uint32_t array_2 = 0, boundary_record = 0, eax = 0, high_2 = 0, ignored = 0, low_2 = 0, lower = 0, moved_record = 0, moved_record_2 = 0, object_key = 0, pivot_key = 0, pivot_order = 0, record = 0, record_object = 0, scan_slot = 0, sort_order = 0, swap_slot = 0, top_record = 0, upper = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t array_2 = 0, boundary_record = 0, eax = 0, high_2 = 0, low_2 = 0, lower = 0, moved_record = 0, moved_record_2 = 0, object_key = 0, pivot_key = 0, pivot_order = 0, record = 0, record_object = 0, scan_slot = 0, sort_order = 0, swap_slot = 0, top_record = 0, upper = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0, upper_2 = 0, low_4 = 0, high_3 = 0, low_3 = 0;
 
 	low_3 = low;
@@ -604,7 +592,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 							else
 							{
 								eax = MEM32(stack + 0x44u);
-								vcObjectCacheResolve(&eax, &ignored);
+								eax = vcObjectCacheResolve(eax);
 								if (eax == 0u)
 								{
 									upper = upper_2;
@@ -669,7 +657,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
    given, or the whole screen). */
 uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t width, uint32_t height, uint32_t rect)
 {
-	uint32_t camera_2 = 0, eax = 0, projection_matrix = 0, result = 0, screen_rect = 0;
+	uint32_t camera_2 = 0, projection_matrix = 0, result = 0, screen_rect = 0;
 	uint32_t rect_3 = 0;
 	float stack = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
@@ -723,8 +711,7 @@ uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plan
 		result = vcScreenGetRect(camera_2);
 		return result;
 	}
-	eax = vcRectCopy(camera_2, screen_rect);
-	return eax;
+	return vcRectCopy(camera_2, screen_rect);
 }
 
 /* Sets a camera's rectangle on the screen (the whole screen with none) and its projection from its near
@@ -882,7 +869,7 @@ uint32_t ProjectionFrustumBuild(uint32_t frustum, uint32_t near_distance, uint32
 void CameraCreate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CameraCreate(g_edx);
+	g_eax = CameraCreate();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -893,15 +880,11 @@ void CameraCreate_entry(void)
 void CameraFree_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	CameraFree(ARG32(0), &eax_out, &edx_out);
+	g_eax = CameraFree(g_eax, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 

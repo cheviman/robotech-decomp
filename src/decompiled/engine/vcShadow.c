@@ -12,13 +12,12 @@
 
 /* The vcShadow class create: a zeroed scene object of 0x194 bytes (vcSceneObjectInit) with no texture
    (+0xBC) and no object it casts from (+0xD8). */
-uint32_t vcShadow_Create(uint32_t edx, uint32_t handle)
+uint32_t vcShadow_Create(uint32_t handle)
 {
 	uint32_t allocated = 0, vc_shadow = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0012F69Du, 2, 1u, 0x194u);
 	allocated = g_eax;
 	vc_shadow = allocated;
@@ -30,7 +29,7 @@ uint32_t vcShadow_Create(uint32_t edx, uint32_t handle)
 
 /* The vcShadow class destroy: lets go of the object the shadow is cast from (+0xD8), takes the shadow
    out of the scene (vcSceneObjectRemove) and frees it. */
-uint32_t vcShadow_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
+uint32_t vcShadow_Destroy(uint32_t handle, uint32_t object)
 {
 	uint32_t result = 0, vc_shadow = 0;
 	uint32_t handle_2 = 0;
@@ -39,7 +38,6 @@ uint32_t vcShadow_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 	vc_shadow = object;
 	vcObjectRelease(vcShadow_terrain(vc_shadow));
 	vcSceneObjectRemove(handle_2, vc_shadow);
-	g_edx = edx;
 	x86_call(crt_free, 0x0012F6F2u, 1, vc_shadow);
 	result = g_eax;
 	return result;
@@ -66,7 +64,7 @@ typedef volatile struct
 uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
 	vcShadowQueueDraw_Locals *local = NULL;
-	uint32_t box_max = 0, box_min = 0, camera = 0, centre = 0, corner_a_ptr = 0, draw_record = 0, extent = 0, frame = 0, ignored = 0, ignored_2 = 0, near_corner = 0, near_normal = 0, plane_mask = 0, shadow = 0, shadow_position = 0, shadow_position_2 = 0, vc_class = 0, vc_shadow_handle = 0;
+	uint32_t box_max = 0, box_min = 0, camera = 0, centre = 0, draw_record = 0, extent = 0, frame = 0, near_corner = 0, near_normal = 0, plane_mask = 0, shadow = 0, shadow_position = 0, shadow_position_2 = 0, vc_class = 0, vc_shadow_handle = 0;
 	uint32_t visible_2 = 0, view_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
@@ -122,7 +120,7 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 	PlaneSetTransformInverse(frame + 0x40u, camera + 0x90u, shadow, shadow_position);
 	if (visible_2 == 0u)
 	{
-		BoxClassifyAgainstPlanes(frame + 0x40u, shadow + 0x60u, &draw_record, &ignored_2);
+		draw_record = BoxClassifyAgainstPlanes(frame + 0x40u, shadow + 0x60u);
 		if (draw_record == 0u)
 		{
 			g_esp = g_esp + 0xA0u;
@@ -130,8 +128,8 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 		}
 		local->at_C = (((draw_record != 2u) - 1u) & 0x1Fu) + 0x60u;
 	}
-	BoxGetCornersByDirection(shadow + 0x60u, frame + 0x40u, frame + 0x10u, frame + 0x1Cu, &ignored, &corner_a_ptr);
-	draw_record = ArrayAppendSlot(corner_a_ptr, camera, 1u);
+	BoxGetCornersByDirection(shadow + 0x60u, frame + 0x40u, frame + 0x10u, frame + 0x1Cu);
+	draw_record = ArrayAppendSlot(camera, 1u);
 	DrawRecord_draw(draw_record) = vcShadowDraw_VA;
 	DrawRecord_object(draw_record) = vc_shadow_handle;
 	DrawRecord_part(draw_record) = 0u;
@@ -295,7 +293,7 @@ void vcShadow_Register(uint32_t edx)
    its box (+0x60 to +0x74) to the radius and puts it in the scene (SceneObjectInsertBoundsAndHitBounds). */
 void ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, uint32_t max_height)
 {
-	uint32_t ground_2 = 0, ignored = 0, ignored_3 = 0, old_terrain = 0, shadow = 0, vc_shadow = 0, vc_shadow_handle = 0;
+	uint32_t ground_2 = 0, ignored = 0, old_terrain = 0, shadow = 0, vc_shadow = 0, vc_shadow_handle = 0;
 	float radius_value = 0;
 	double f0 = 0;
 
@@ -330,7 +328,7 @@ void ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, u
 	vcSceneObject_bounds_max(shadow)[0] = radius_value;
 	vcSceneObject_bounds_max(shadow)[1] = 0.0f;
 	vcSceneObject_bounds_max(shadow)[2] = radius_value;
-	SceneObjectInsertBoundsAndHitBounds(shadow, shadow, shadow + 0x24u, &ignored, &ignored_3);
+	SceneObjectInsertBoundsAndHitBounds(ignored, shadow, shadow, shadow + 0x24u);
 }
 
 typedef volatile struct
@@ -354,7 +352,7 @@ typedef volatile struct
 uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, uint32_t radius, uint32_t height_limit, uint32_t position, uint32_t field_of_view, uint32_t light_distance)
 {
 	ShadowCreateForObject_Locals *local = NULL;
-	uint32_t frame = 0, ground_object_2 = 0, ignored = 0, ignored_3 = 0, light_direction = 0, light_offset = 0, object_handle = 0, object_handle_2 = 0, owner_object = 0, shadow = 0, vc_class = 0;
+	uint32_t frame = 0, ground_object_2 = 0, ignored = 0, ignored_2 = 0, light_direction = 0, light_offset = 0, object_handle = 0, object_handle_2 = 0, owner_object = 0, shadow = 0, vc_class = 0;
 	uint32_t scene_object_2 = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
@@ -430,7 +428,7 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 	local->at_0[1] = 0xBF800000u;
 	local->at_0[2] = 0u;
 	VectorNormalize(frame, &ignored, &ignored64);
-	OrthonormalBasisBuildFromDirection(shadow + 0x160u, frame, &ignored, &ignored_3);
+	OrthonormalBasisBuildFromDirection(shadow + 0x160u, frame, &ignored, &ignored_2);
 	local->at_0[3] = frame;
 	local->at_0[4] = shadow + 0x184u;
 	light_direction = local->at_0[3];
@@ -477,27 +475,24 @@ uint32_t vcShadowSetVisible(uint32_t handle, uint32_t visible)
 
 /* When 0x248DC4 is set, releases the three shadow fill objects at 0x248DC8, 0x248DCC and 0x248DD0
    through vcObjectRelease. */
-uint32_t ShadowFillMaterialRelease(uint32_t edx)
+void ShadowFillMaterialRelease(void)
 {
 	if (ShadowMaterialsMade != 0u)
 	{
 		vcObjectRelease(ShadowFillMaterial);
 		vcObjectRelease(ShadowDrawMaterial);
-		edx = ShadowTextureObject;
-		vcObjectRelease(edx);
+		vcObjectRelease(ShadowTextureObject);
 	}
-	return edx;
 }
 
 /* Creates the 512x512 shadow fill texture with D3DDevice_CreateTexture2 and the
    ShadowFillMaterialText_VA vcObjects, sets their material fields and calls vcMaterialSetTexture before
    marking 0x248DC4 initialized. */
-uint32_t ShadowFillMaterialCreate(uint32_t edx)
+uint32_t ShadowFillMaterialCreate(void)
 {
-	uint32_t eax = 0, fill_record = 0, ignored = 0, material_handle = 0, name_text = 0, object_handle = 0, texture_record = 0;
+	uint32_t eax = 0, fill_record = 0, material_handle = 0, name_text = 0, object_handle = 0, texture_record = 0;
 
 	ShadowMaterialsMade = 0u;
-	g_edx = edx;
 	eax = x86_call(D3DDevice_CreateTexture2, 0x0013E412u, 7, 0x200u, 0x200u, 1u, 1u, 1u, 6u, 3u);
 	ShadowRenderTexture = eax;
 	if (eax != 0u)
@@ -507,7 +502,7 @@ uint32_t ShadowFillMaterialCreate(uint32_t edx)
 		ShadowFillMaterial = material_handle;
 		if (material_handle != 0u)
 		{
-			vcObjectCacheResolve(&eax, &ignored);
+			eax = vcObjectCacheResolve(eax);
 			fill_record = eax;
 			vcObjectSetName(material_handle, ShadowFillMaterialText_VA);
 			MEM32(fill_record) = 0u;
@@ -525,7 +520,7 @@ uint32_t ShadowFillMaterialCreate(uint32_t edx)
 			MEM32(fill_record + 0x44u) = 0u;
 			eax = vcObjectCreate(1u);
 			ShadowTextureObject = eax;
-			vcObjectCacheResolve(&eax, &ignored);
+			eax = vcObjectCacheResolve(eax);
 			texture_record = eax;
 			name_text = x86_call(vcFormat_entry, 0x0013E49Eu, 2, FormatShadowRenderTexture_VA, 0u);
 			vcObjectSetName(ShadowTextureObject, name_text);
@@ -544,7 +539,7 @@ uint32_t ShadowFillMaterialCreate(uint32_t edx)
 			{
 				vcObjectSetName(eax, ShadowDrawMaterialText_VA);
 				eax = ShadowDrawMaterial;
-				vcObjectCacheResolve(&eax, &ignored);
+				eax = vcObjectCacheResolve(eax);
 				object_handle = ShadowTextureObject;
 				MEM32(eax) = 0x3F800000u;
 				MEM32(eax + 4u) = 0x3F800000u;
@@ -769,7 +764,7 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 void vcShadow_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcShadow_Create(g_edx, ARG32(0));
+	g_eax = vcShadow_Create(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -780,7 +775,7 @@ void vcShadow_Create_entry(void)
 void vcShadow_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcShadow_Destroy(g_edx, ARG32(0), ARG32(1));
+	g_eax = vcShadow_Destroy(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -858,7 +853,7 @@ void vcShadowSetVisible_entry(void)
 void ShadowFillMaterialRelease_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = ShadowFillMaterialRelease(g_edx);
+	ShadowFillMaterialRelease();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -869,7 +864,7 @@ void ShadowFillMaterialRelease_entry(void)
 void ShadowFillMaterialCreate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ShadowFillMaterialCreate(g_edx);
+	g_eax = ShadowFillMaterialCreate();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

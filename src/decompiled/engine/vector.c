@@ -14,12 +14,12 @@
 double Vector3DotProduct(uint32_t a, uint32_t b)
 {
 	uint32_t vector3 = 0, vector3_2 = 0;
-	double f0 = 0;
+	double dot = 0;
 
 	vector3 = a;
 	vector3_2 = b;
-	f0 = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3_2)) + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2))));
-	return f0;
+	dot = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3_2)) + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2))));
+	return dot;
 }
 
 /* Writes the cross product of the vectors at a and b into the vector at out. */
@@ -825,15 +825,15 @@ void Vector3ResolveAxisLimits(uint32_t entity, uint32_t spec, uint32_t matrix, u
 double VectorHalfDistance(uint32_t points)
 {
 	uint32_t second_point = 0, vector3 = 0;
-	double f0 = 0, f1 = 0, f2 = 0;
+	double f1 = 0, f2 = 0, half_distance = 0;
 
 	second_point = points + 0xCu;
 	vector3 = points;
-	f0 = x87_round((double)Vector3_x(second_point) - (double)Vector3_x(vector3));
+	half_distance = x87_round((double)Vector3_x(second_point) - (double)Vector3_x(vector3));
 	f1 = x87_round((double)Vector3_y(second_point) - (double)Vector3_y(vector3));
 	f2 = x87_round((double)Vector3_z(second_point) - (double)Vector3_z(vector3));
-	f0 = x87_round((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))) * 0.5);
-	return f0;
+	half_distance = x87_round((float)x87_round(sqrt(x87_round(x87_round(half_distance * half_distance) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))) * 0.5);
+	return half_distance;
 }
 
 /* Returns 1 when any of the three floats at a differs from the matching float at b by more than 0.04,
@@ -901,10 +901,10 @@ uint32_t Vector2Copy(uint32_t out, uint32_t vector)
 /* Returns the dot product of the 3-float vectors at arg0 and arg1. */
 double Vector3Dot(uint32_t a, uint32_t b)
 {
-	double f0 = 0;
+	double dot_product = 0;
 
-	f0 = x87_round(x87_round(x87_round((double)Vector3_z(a) * (double)Vector3_z(b)) + x87_round((double)Vector3_y(a) * (double)Vector3_y(b))) + x87_round((double)Vector3_x(a) * (double)Vector3_x(b)));
-	return f0;
+	dot_product = x87_round(x87_round(x87_round((double)Vector3_z(a) * (double)Vector3_z(b)) + x87_round((double)Vector3_y(a) * (double)Vector3_y(b))) + x87_round((double)Vector3_x(a) * (double)Vector3_x(b)));
+	return dot_product;
 }
 
 /* Writes the cross product of the 3-float vectors arg1 and arg2 into arg0. */
@@ -1728,12 +1728,12 @@ void MatrixToQuaternion(uint32_t quaternion, uint32_t matrix)
    and the quaternion dot product arg1. */
 double QuaternionSlerpEase(uint32_t factor, uint32_t dot)
 {
-	double f0 = 0, f1 = 0;
+	double ease = 0, f1 = 0;
 
-	f0 = x87_round(1.0 - x87_round(x87_float(dot) * 0.8227969f));
+	ease = x87_round(1.0 - x87_round(x87_float(dot) * 0.8227969f));
 	f1 = x87_float(factor);
-	f0 = x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(f1 + f1) - 3.0) * x87_float(factor)) + 1.0) * x87_round(x87_round(f0 * f0) * 0.5854922f)) + 1.0) * x87_float(factor));
-	return f0;
+	ease = x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(f1 + f1) - 3.0) * x87_float(factor)) + 1.0) * x87_round(x87_round(ease * ease) * 0.5854922f)) + 1.0) * x87_float(factor));
+	return ease;
 }
 
 /* Copies the first element of each 12-byte row of the matrix at arg1 (offsets 0, 0xC, 0x18) into the
@@ -1936,7 +1936,7 @@ void Vector3Distance(uint32_t point_a, uint32_t point_b, uint32_t *p_eax, uint32
 double Vector3DistanceSquared(uint32_t point_a, uint32_t point_b)
 {
 	uint32_t difference_ptr = 0, dot_a_ptr = 0, dot_b_ptr = 0, frame = 0, vector3 = 0, vector3_2 = 0;
-	double f0 = 0, f1 = 0, t1 = 0;
+	double distance_squared = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -1950,9 +1950,9 @@ double Vector3DistanceSquared(uint32_t point_a, uint32_t point_b)
 	MEMF(difference_ptr + 8u) = (float)t1;
 	dot_a_ptr = frame;
 	dot_b_ptr = frame;
-	f0 = (float)x87_round(x87_round(FLOAT_AT(dot_a_ptr + 8u) * FLOAT_AT(dot_b_ptr + 8u)) + x87_round(x87_round(FLOAT_AT(dot_a_ptr + 4u) * FLOAT_AT(dot_b_ptr + 4u)) + x87_round(FLOAT_AT(dot_a_ptr) * FLOAT_AT(dot_b_ptr))));
+	distance_squared = (float)x87_round(x87_round(FLOAT_AT(dot_a_ptr + 8u) * FLOAT_AT(dot_b_ptr + 8u)) + x87_round(x87_round(FLOAT_AT(dot_a_ptr + 4u) * FLOAT_AT(dot_b_ptr + 4u)) + x87_round(FLOAT_AT(dot_a_ptr) * FLOAT_AT(dot_b_ptr))));
 	g_esp = g_esp + 0xCu;
-	return f0;
+	return distance_squared;
 }
 
 /* Returns the square root of the three floats at arg0 dotted with themselves, the dot rounded to a float
