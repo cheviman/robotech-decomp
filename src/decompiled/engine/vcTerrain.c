@@ -1392,9 +1392,9 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 	scene_sweep_2 = trace;
 	movement = scene_sweep + 0x10u;
 	end_ptr = frame + 0x20u;
-	f1 = x87_round((double)SceneSweep_position(scene_sweep_2)[1] + FLOAT_AT(movement + 4u));
-	t1 = x87_round((double)SceneSweep_position(scene_sweep_2)[2] + FLOAT_AT(movement + 8u));
-	MEMF(end_ptr) = (float)x87_round((double)SceneSweep_position(scene_sweep_2)[0] + FLOAT_AT(movement));
+	f1 = x87_round((double)SceneSweep_position(scene_sweep_2)[1] + (double)Vector3_y(movement));
+	t1 = x87_round((double)SceneSweep_position(scene_sweep_2)[2] + (double)Vector3_z(movement));
+	MEMF(end_ptr) = (float)x87_round((double)SceneSweep_position(scene_sweep_2)[0] + (double)Vector3_x(movement));
 	MEMF(end_ptr + 4u) = (float)f1;
 	MEMF(end_ptr + 8u) = (float)t1;
 	if (!((double)local->at_20[3] < (double)local->at_20[0]))
@@ -4129,8 +4129,8 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 		MEMF(position_ptr + 8u) = (float)t1;
 		forward_ptr = stack_64;
 		point_ptr = stack_60;
-		t2 = x87_round(FLOAT_AT(forward_ptr + 8u) * FLOAT_AT(point_ptr + 8u));
-		stack_5C = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(forward_ptr + 4u) * FLOAT_AT(point_ptr + 4u)) + x87_round(FLOAT_AT(forward_ptr) * FLOAT_AT(point_ptr))));
+		t2 = x87_round((double)Vector3_z(forward_ptr) * FLOAT_AT(point_ptr + 8u));
+		stack_5C = (float)x87_round(t2 + x87_round(x87_round((double)Vector3_y(forward_ptr) * FLOAT_AT(point_ptr + 4u)) + x87_round((double)Vector3_x(forward_ptr) * FLOAT_AT(point_ptr))));
 		lod_data_3 = lod_data_4;
 		lod_entry = 0u;
 		i = 0u;

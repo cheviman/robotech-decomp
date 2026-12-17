@@ -1042,13 +1042,11 @@ struct  vcSceneObjectType  28                  # the functions an object type re
 field   vcSceneObjectType  20  get     u32  vcSceneObject  # get(handle): the vcSceneObject of an object of the type
 struct  vcSceneObject  BC                      # an object placed in the world
 field   vcSceneObject  00  rotation            f32[9]   # its rotation in the world, three rows
-field   vcSceneObject  24  position            f32[3]   # its position in the world
+field   vcSceneObject  24  position            Vector3   # its position in the world
 field   vcSceneObject  30  rotation_in_parent  f32[9]   # its rotation relative to its parent's, taken when attached (unless flag 0x4000)
-field   vcSceneObject  54  position_in_parent  f32[3]   # its position in its parent's frame, taken when attached (unless flag 0x8000)
-field   vcSceneObject  60  bounds_min          f32[3]   # its bounding box in its own frame: FLT_MAX until it has one
-field   vcSceneObject  6C  bounds_max          f32[3]   # -FLT_MAX until it has one
-field   vcSceneObject  78  hit_bounds_min      f32[3]   # the box the scene's queries (a ray, a line) are tested against, in its own frame: FLT_MAX until it has one
-field   vcSceneObject  84  hit_bounds_max      f32[3]   # -FLT_MAX until it has one
+field   vcSceneObject  54  position_in_parent  Vector3   # its position in its parent's frame, taken when attached (unless flag 0x8000)
+field   vcSceneObject  60  bounds              LevelBox  # its bounding box in its own frame: min FLT_MAX, max -FLT_MAX until it has one (was bounds_min, bounds_max f32[3]: the code hands +0x60 on as one box, MultiSubObjectUpdateBounds, CiviliansUpdateBoundingBox, SceneBoundsTreeInsertObjects)
+field   vcSceneObject  78  hit_bounds          LevelBox  # the box the scene's queries (a ray, a line) are tested against, in its own frame: min FLT_MAX, max -FLT_MAX until it has one (was hit_bounds_min, hit_bounds_max f32[3]: SceneHitTreeInsertObjects, vcSceneObjectInsertHitBounds take +0x78 as one box)
 field   vcSceneObject  90  flags               u32      # 4: out of vcSceneBoundsTree; 0x10: out of vcSceneHitTree; 0x1000, 0x2000, 0x10000: keeps its own 0x10, 4, 2 against its parent's; 0x4000, 0x8000: keeps its rotation, its position as they are when attached
 field   vcSceneObject  98  user                u32      # what the game keeps with it: the entity it belongs to, which a query that hits it is compared with
 field   vcSceneObject  9C  handle              u32      # its own handle
@@ -15116,7 +15114,7 @@ field   Vector2  00  x  f32
 field   Vector2  04  y  f32
 struct  Camera  2F0   # a camera: where it is, its frustum and matrices, its projection, its viewport and the lists of what it draws; the Player's view (PlayerView +0) holds one
 field   Camera  00  position  f32[3]   # where it is (the first 12 of the 0x30 bytes CameraCopy copies; CameraBuildViewProjectionMatrices copies it from its third argument)
-field   Camera  0C  rotation  f32[9]   # its orientation, a Matrix3x3 (identity from CameraCreate)
+field   Camera  0C  rotation  Matrix3x3   # its orientation, a Matrix3x3 (identity from CameraCreate)
 field   Camera  30  frustum_planes  f32[24]   # the six planes (normal and distance, 16 bytes each) of its frustum in its own frame: ProjectionFrustumBuild fills them (ProjectionSetup), CameraCopy hands them to ProjectionFrustumCopy
 field   Camera  90  world_frustum_planes  f32[24]   # the same six planes turned by its orientation and moved to its position (PlaneSetTransform of +0x30)
 field   Camera  F0  relative_frustum_planes  f32[24]   # the world planes with the camera's position taken off their distances (PlaneSetTransformInverse of +0x90 with an identity matrix)
@@ -15125,7 +15123,7 @@ field   Camera  190  world_matrix  f32[16]   # a Matrix4x4: its own place in the
 field   Camera  1D0  projection_matrix  f32[16]   # a Matrix4x4: the perspective ProjectionSetup builds from the near plane, the far plane and the width; ScreenUpdate's ViewTransformSet takes it; CameraCopy copies its sixteen words
 field   Camera  210  view_projection_matrix  f32[16]   # a Matrix4x4: view_matrix times projection_matrix
 field   Camera  250  inverse_view_projection_matrix  f32[16]   # a Matrix4x4: the inverse of projection_matrix times world_matrix (the screen back into the world)
-field   Camera  290  forward  f32[3]   # the direction it looks along: its orientation applied to (0, 0, 1) (CameraBuildViewProjectionMatrices)
+field   Camera  290  forward  Vector3   # the direction it looks along: its orientation applied to (0, 0, 1) (CameraBuildViewProjectionMatrices)
 field   Camera  29C  forward_distance  f32   # a distance with forward (the plane the camera looks along: forward dotted with a point, plus a constant)
 field   Camera  2A0  half_width  f32   # half the width ProjectionSetup was given
 field   Camera  2A4  half_height  f32   # half the height ProjectionSetup was given
@@ -21493,7 +21491,7 @@ field   vcSceneObject  94  collision_groups  u32           # 0x119480 stores its
 struct  SceneSweep  68                                      # the sphere sweep's query: SceneSweepSphere's, built by EntityFlyingCollideWithScene and EntityCollideAlongMove
 field   SceneSweep  00  position        f32[3]              # where the sphere starts (the entity's position)
 field   SceneSweep  0C  radius          f32                 # the sphere's radius, added to each box and sphere it is tried against
-field   SceneSweep  10  movement        f32[3]              # the callers put velocity times 0.033
+field   SceneSweep  10  movement        Vector3              # the callers put velocity times 0.033
 field   SceneSweep  1C  ignore          u32 @vcSceneObject  # the scene object skipped: the callers put the entity's own (+0x194)
 field   SceneSweep  20  groups_mask     u32                 # an object takes part only while a bit of its collision_groups is outside this
 field   SceneSweep  24  skip_face       s32                 # -1 at the start; with skip_object, the face the second pass does not hit again
@@ -23097,7 +23095,7 @@ field vcParticleSystem 1A0 hit_callback u32  # called where a particle hits some
 field vcParticleSystem 1A4 hit_callback_data u32
 struct vcBeamParticle 4C  # a particle of a vcBeamParticleSystem: a segment that flies (particles: particle_capacity of them, 0x4C bytes each)
 field vcBeamParticle 00 flags u32  # 1: it collides; 4: still growing
-field vcBeamParticle 04 position f32[3]  # its start
+field vcBeamParticle 04 position Vector3  # its start
 field vcBeamParticle 10 end_position f32[3]
 field vcBeamParticle 1C velocity f32[3]
 field vcBeamParticle 28 size f32
@@ -34268,16 +34266,16 @@ field   ScreenVertex  18  v        f32
 ret     D3DBeginPushBlock  eax  ScreenVertex        # the only caller (QuadDrawClipped) asks for four vertices of 0x1C bytes
 
 field   vcLight  00  colour        f32[3]           # the three words LightSetFromObject copies into the D3DLIGHT's diffuse; 0.5 each from vcLight_Create
-field   vcLight  0C  position      f32[3]           # QuadtreeObjectInsert and Move copy it: a point light (flags 4) its position, else the D3DLIGHT direction
+field   vcLight  0C  position      Vector3           # QuadtreeObjectInsert and Move copy it: a point light (flags 4) its position, else the D3DLIGHT direction
 field   vcLight  18  radius        f32              # QuadtreeObjectInsert sets 500000.0; QuadtreeObjectMove's radius; the range LightListComputeColor cuts off at
 field   vcLight  28  enabled       u32              # QuadtreeObjectSetEnabled stores its argument; 1 from vcLight_Create
 field   vcLight  2C  list_flags    u32              # bit 0: it goes in the second list of the collect (SceneObjectListAdd, SceneGraphCollectObjects); bit 1: wanted when flagged_only
-field   vcLight  30  local_vector  f32[3]           # +0x0C turned into the collecting object's frame by SceneObjectListAdd; LightListComputeColor reads it (position or direction)
+field   vcLight  30  local_vector  Vector3           # +0x0C turned into the collecting object's frame by SceneObjectListAdd; LightListComputeColor reads it (position or direction)
 
 struct  LightQuery  60                              # the collect record SceneGraphCollectObjectsWithTransform builds on its stack and hands to SceneGraphCollectObjects
 field   LightQuery  00  sphere                  u32 Sphere      # the sphere the nodes are tested against (SphereOverlapTest)
-field   LightQuery  04  rotation                f32[9]          # the box's rotation (arg0 of the transform)
-field   LightQuery  28  position                f32[3]          # its position
+field   LightQuery  04  rotation                Matrix3x3          # the box's rotation (arg0 of the transform)
+field   LightQuery  28  position                Vector3          # its position
 field   LightQuery  34  box                     u32 LevelBox    # the box SphereIntersectsBox tests
 field   LightQuery  38  count                   s32             # how many handles the first list holds
 field   LightQuery  3C  capacity                s32
@@ -44940,3 +44938,208 @@ param LogTextActionUseXboxText ebx text_ptr  # reads MEM32(ebx) as the text numb
 
 # ======== t-memory (17-12-2026): a local line's STRUCT, what the typing follows from where it is written (tools/typed_locals.py) ========
 local EntityUpdateWalkerMotions 0004FB5F ebp motions MechMotions  # EntitySpec.motions of a walking type (the field is of several structures by the type: MechMotions here, a walker's)
+
+# ======== typing ty-e-render (17-12-2026): engine/vcMultiSubObject.c, vcMesh.c, render.c, scene.c, vcLight.c, vcShadow.c, camera.c, text.c, sprite.c, vcMaterial.c, vcPhysiqueManager.c, vcTexture.c, vcMultiSub.c, vcLensFlare.c, vcRefObject.c, vcSpaceScene.c, vcMotionFiles.c, vcSkyScene.c, vcSkybox.c, screen.c ========
+# what the memory lines of these files read through: a local line's STRUCT where a register is loaded with a record's address
+# (a value kept in a stack slot and read back, a call's result, a draw record's object of the draw function's own type);
+# the names are the ones the section lanes gave those locals (s-render, s-meshes), repeated with the STRUCT
+
+# ---- vcMultiSubObject.c ----
+local  MotionListUpdate  00120DEE,00120E90,0012120E  ebx  object_ptr  vcMultiSubObject  # what the handle resolves to, kept at [esp] and read back: +0xF4 motion_count, +0xC0 object_flags, +0xF0 motion_time, the motions from +0xF8
+
+# ---- render.c ----
+local  vcBeamParticleSystemDraw  0014411F  eax  object  @vcBeamParticleSystem  # the draw record's object: this is the vcBeamParticleSystem type's draw (its +0x118 fade_out_ms, +0x158 frames_across, +0x178 particles)
+local  vcBeamParticleSystemDraw  00144131,00144176,00144F16  esi  particle_system  vcBeamParticleSystem
+local  vcBeamParticleSystemDraw  001442A3,001442EC,00144F0F,00144F1D  edi  particle  vcBeamParticle  # +0x28 size, +0x30 life_left_ms, +0x48 next
+local  vcBeamParticleSystemDraw  0014432E  ebx  position  Vector3  # vcBeamParticle +4, kept at [esp+0x20]
+local  vcBeamParticleSystemDraw  00144368,00144421  ebx  view_rotation  Matrix3x3  # Camera +0xC, kept at [esp+0x20]: nine floats read
+local  vcBeamParticleSystemDraw  00144402  eax  view_rotation  Matrix3x3
+local  vcBeamParticleSystemDraw  00144335,001443E4  eax  from_camera  Vector3
+local  vcBeamParticleSystemDraw  0014436C,00144425  ecx  from_camera  Vector3
+local  vcBeamParticleSystemDraw  00144361  eax  view_start  Vector3
+local  vcBeamParticleSystemDraw  0014492F,00144A90  ebx  view_start  Vector3
+local  vcBeamParticleSystemDraw  0014453F,00144580,00144782,001447CA,00144817  ecx  view_start  Vector3
+local  vcBeamParticleSystemDraw  0014441D  eax  view_end  Vector3
+local  vcBeamParticleSystemDraw  0014453B,0014477E,001449A1,00144A1E  ebx  view_end  Vector3
+local  vcBeamParticleSystemDraw  001443DD  ebx  tail_position  Vector3
+local  vcBeamParticleSystemDraw  00144543  eax  segment  Vector3
+local  vcBeamParticleSystemDraw  0014457C  ebx  segment  Vector3
+local  vcBeamParticleSystemDraw  00144584  eax  clipped_point  Vector3
+local  vcBeamParticleSystemDraw  00144786  eax  axis  Vector3
+local  vcBeamParticleSystemDraw  001447C6,00144813,001448BE  ebx  axis  Vector3
+local  vcBeamParticleSystemDraw  0014481B,00144875  eax  perpendicular  Vector3
+local  vcBeamParticleSystemDraw  00144871  ebx  perpendicular  Vector3
+local  vcBeamParticleSystemDraw  001448C2  ecx  perpendicular  Vector3
+local  vcBeamParticleSystemDraw  001448C6  eax  side  Vector3
+local  vcBeamParticleSystemDraw  00144933,001449A5,00144A22,00144A94  ecx  side  Vector3
+local  vcBeamParticleSystemDraw  00144937,001449A9,00144A26,00144A98  eax  corner  Vector3
+
+# ---- vcShadow.c ----
+local  vcShadowDraw  0013E6E4  eax  shadow_handle  @vcShadow  # the draw record's object: this is the vcShadow type's draw (+0xDC casting_object, +0x160 light_rotation, +0x184 light_offset)
+local  vcShadowDraw  0013E7C8,0013E8DA  ebx  point  Vector3
+local  vcShadowDraw  0013E7D3  eax  delta  Vector3
+local  vcShadowDraw  0013E84C,0013E886  ebx  centre  Vector3
+local  vcShadowDraw  0013E850,0013E88A  ecx  extent  Vector3
+local  vcShadowDraw  0013E854  eax  box_min  Vector3
+local  vcShadowDraw  0013E88E  eax  box_max  Vector3
+local  vcShadowDraw  0013E8DE  ecx  light_offset  Vector3
+local  vcShadowDraw  0013E8E2  eax  light_position  Vector3
+local  vcShadowDraw  0013EA61  ecx  caster  vcMultiSubObject  # the shadow's casting_object resolved: its +0x474 fade_start, +0x478 fade_time and +0xC0 object_flags (8 fading out, 0x10 in) are read
+
+# ---- vcMesh.c ----
+local  MeshDrawIndexed  00141AC5  eax  object  @vcMultiSubObject  # the draw record's object: +0x47C materials, +0xC8 group_count, +0xCC groups, +0xD0 bone_matrices are read
+local  MeshDrawIndexed  00141AD1,00141B07,00141B10,00141D8F,00141DAC,00141E41,00141E62  ebp  multi_sub_object  vcMultiSubObject
+local  MeshDrawIndexed  00141C6D  edi  vc_mesh  vcMesh  # +0x60 vertex_buffer_set, +0x7C index_ranges, +0xB0 texture_coordinates
+local  MeshDrawIndexed  00141D43  esi  index_range  MeshIndexRange  # vc_mesh's index_ranges plus range_offset (a multiple of 0x18 worked out apart)
+local  RenderCachedObjectGeometry  001407C6  eax  object  @vcMultiSubObject  # the draw record's object (MeshDrawIndexed hands its record on)
+local  RenderCachedObjectGeometry  001407CF,00140806,00140814  eax  model  vcMultiSubObject
+local  RenderCachedObjectGeometry  001407D4,0014081D,00140A1D,00140E6D  esi  model  vcMultiSubObject
+local  RenderCachedObjectGeometry  00140963,00140E69,00140EA8  ebp  group  vcMultiSubGroup
+local  RenderCachedObjectGeometry  0014099D,001409DE,00140AFE,00140E64  edi  mesh  vcMesh
+local  RenderCachedObjectGeometry  00140A6A  ebp  mesh_part  MeshIndexRange
+
+# ---- camera.c ----
+local  CameraBuildLookAt  00113834  eax  forward  Vector3
+local  CameraBuildLookAt  00113875  ecx  forward  Vector3
+local  CameraBuildLookAt  001138D2  ebx  forward  Vector3
+local  CameraBuildLookAt  00113879  eax  right  Vector3
+local  CameraBuildLookAt  001138D6  ecx  right  Vector3
+local  CameraBuildLookAt  001138DA  eax  up_axis  Vector3
+
+# ---- vcMaterial.c ----
+local  vcMaterial_Load  00140179,001401FF  esi  material_data  vcMaterial  # the material the load fills (its fourth argument), read back from its slot
+# -- batch 2: the skinning, the lights, the ray test, the bezier surface, the fade and the bounds
+local  MeshUpdateSkinning  0011FD83  ebx  position  Vector3  # a sampled position: three floats lerped with blend_position
+local  MeshUpdateSkinning  0011FD86  ecx  blend_position  Vector3
+local  MeshUpdateSkinning  0011FD89  eax  blended_position  Vector3
+local  MeshUpdateSkinning  0011FE09  esi  parent  Matrix4x4  # parent << 6 + bone_matrices: the parent bone's matrix (0011FDE8 is its index, 0011FDFF the 0 of no parent)
+local  MeshUpdateSkinning  0011FDF2,0011FE21  edi  bone_matrix  Matrix4x4  # matrix_cursor - 8: the bone's matrix QuaternionToMatrix and MatrixMultiply4x4 write
+local  MeshUpdateSkinning  0011FE2D,00120313  ecx  aim_node  AimNode  # vcMultiSubObject.aim_nodes, read back from the frame
+local  MeshUpdateSkinning  0011FFC9  esi  aim_node  AimNode
+local  MeshUpdateSkinning  0011FF6D  eax  world_position  Vector3
+local  MeshUpdateSkinning  0011FF73  ecx  bone_position  Vector3
+local  MeshUpdateSkinning  0011FF76  edx  object_position  Vector3  # the object's vcSceneObject.position (+0x24)
+local  MeshUpdateSkinning  0011FFDE  ebx  target  Vector3  # aim_node + 8: AimNode.target
+local  MeshUpdateSkinning  0011FFE1  ecx  world_position  Vector3
+local  MeshUpdateSkinning  0011FFE4  eax  to_target  Vector3
+local  MeshUpdateSkinning  00120007  ebx  to_target  Vector3
+local  MeshUpdateSkinning  00120076  ecx  to_target  Vector3
+local  MeshUpdateSkinning  00120070  eax  local_direction  Vector3
+local  MeshUpdateSkinning  00120073  ebx  parent_rotation  Matrix3x3  # what Matrix3x3Multiply wrote on the stack
+local  SkinMeshVertices  001415D4,0014178C,00141A6F,00141A7F  ecx  skin_range  MeshSkinRange  # vcMesh.skin_ranges + first_range << 4, walked by 0x10
+local  SkinMeshVertices  00141622,0014164E,00141776  edi  rigid_vertex  MeshSkinVertex  # vcMesh.skin_vertices + first_rigid << 5, walked by 0x20
+local  SkinMeshVertices  00141799,00141A59  edi  blend_vertex  MeshBlendVertex  # vcMesh.blend_vertices + first_blend << 6, walked by 0x40
+local  SkinMeshVertices  00141660,001417ED,00141857,001418C8,00141932  eax  position_out  Vector3
+local  SkinMeshVertices  001416CA  eax  normal_out  Vector3
+local  SkinMeshVertices  00141668,001416D2  ecx  vertex_in  Vector3  # the vertex's position, then its normal (rigid_vertex + 0xC)
+local  SkinMeshVertices  001417F5,0014185F,001418D0,0014193A  ecx  vertex_in  Vector3
+local  MeshTransformSkinnedVertices  00145000  edi  skin_range  MeshSkinRange
+local  MeshTransformSkinnedVertices  0014501C,001450F3  edx  rigid_vertex  MeshSkinVertex
+local  MeshTransformSkinnedVertices  00145122,001452C3  edx  blend_vertex  MeshBlendVertex
+local  MeshTransformSkinnedVertices  00145050,0014516D  eax  position_out  Vector3
+local  MeshTransformSkinnedVertices  001451E3  eax  normal_out  Vector3
+local  MeshTransformSkinnedVertices  00145058,00145175,001451EB  ecx  vertex_in  Vector3
+local  MeshTransformSkinnedVertices  001450C9,00145299  eax  vertex_out  MeshVertex  # mesh_vertex + remap * 0x18
+local  LightListComputeColor  00128D20  esi  vc_light  vcLight
+local  LightListComputeColor  00128D3F,00128E07  ecx  light_vector  Vector3  # vc_light + 0x30: vcLight.local_vector
+local  LightListComputeColor  00128D42  eax  offset  Vector3
+local  LightListComputeColor  00128D65  ebx  offset  Vector3
+local  LightListComputeColor  00128DD9  ecx  offset  Vector3
+local  LightListComputeColor  00128E47  ebx  light_colour  ColorRGB  # the light read back from the frame: its colour, the record's first three floats
+local  LightListComputeColor  00128E4A  ecx  colour_sum  ColorRGB
+local  LightListComputeColor  00128E4D,00128F27  eax  colour_sum  ColorRGB
+local  LightListComputeColor  00128F1E  ebx  colour_sum  ColorRGB
+local  LightListComputePackedColor  0012C364  esi  vc_light  vcLight
+local  LightListComputePackedColor  0012C383,0012C44B  ecx  light_vector  Vector3
+local  LightListComputePackedColor  0012C386  eax  offset  Vector3
+local  LightListComputePackedColor  0012C3A9  ebx  offset  Vector3
+local  LightListComputePackedColor  0012C41D  ecx  offset  Vector3
+local  LightListComputePackedColor  0012C48B  ebx  light_colour  ColorRGB
+local  LightListComputePackedColor  0012C48E  ecx  colour_sum  ColorRGB
+local  LightListComputePackedColor  0012C491  eax  colour_sum  ColorRGB
+local  CiviliansUpdateBoundingBox  0013A457,0013A472  eax  bounds_max  Vector3
+local  CiviliansUpdateBoundingBox  0013A46A  ebx  bounds_ptr  Vector3
+local  CiviliansUpdateBoundingBox  0013A46E,0013A4A4  ecx  margin  Vector3
+local  ObjectDrawFade  00121365  ebx  direction  Vector3
+local  ObjectDrawFade  00121369  ecx  corner  Vector3
+local  ObjectDrawFade  00121391  ebx  view_direction  Vector3
+local  ObjectDrawFade  001214DB,0012151A  edi  vc_material  vcMaterial
+local  ObjectDrawFade  001215B2  ecx  groups  vcMultiSubGroup  # vcMultiSubObject.groups: the first group
+local  ObjectDrawFade  001215EC,0012161F,00121623  edx  vc_mesh  vcMesh
+local  ObjectDrawFade  00121684,001216AE,001216B8  eax  vc_mesh  vcMesh
+local  MeshRayIntersect  0012A99C,0012A9CE,0012A9F7,0012AA96  ecx  first_vertex_ptr  Vector3  # vertices + index * 12
+local  MeshRayIntersect  0012A9AA  eax  second_vertex  Vector3
+local  MeshRayIntersect  0012A9BF  edx  third_vertex  Vector3
+local  MeshRayIntersect  0012A9CA,0012A9F3,0012AA2A,0012AA67,0012AABB,0012AB23,0012AB81,0012AC10,0012AC6E,0012ACE2  ebx  left_vector  Vector3
+local  MeshRayIntersect  0012A9D2,0012A9FB,0012AA32,0012AA9A,0012AAC9  eax  vector_out  Vector3
+local  MeshRayIntersect  0012AA2E,0012AA6E,0012AAC2,0012AB27,0012AB85,0012AC14,0012AC72,0012ACE6  ecx  right_vector  Vector3
+local  MeshRayIntersect  0012AA23  edx  ray_direction  Vector3  # the Ray + 0xC
+local  MeshDrawBezierSurface  00142F28,00142F5F,00142F63  esi  spline_object  vcSplineObject
+local  MeshDrawBezierSurface  00142F80,00142FB7,00142FBB,00143462  ebx  spline  vcSpline  # vcSplineObject.spline resolved
+local  MeshDrawBezierSurface  00143105,00143109  ecx  next_point  vcSplineNode  # the node after points + point_offset, or the first when the spline is closed
+local  MeshDrawSkinnedVisibleObjects  0014574B,00145782,00145786  esi  vc_mesh  vcMesh
+local  MeshDrawSkinnedVisibleObjects  0014578C  ebx  index_ranges  MeshIndexRange
+local  MeshDrawSkinnedVisibleObjects  001457A0  eax  texture_coordinates  Vector2
+local  SceneDrawIndexedGeometry  00140F5E,0014110A  edi  object  vcMultiSubObject  # reads position, group_count, groups, bone_matrices
+local  SceneDrawIndexedGeometry  00140F92,00140FA5  ebx  group  vcMultiSubGroup
+local  SceneDrawIndexedGeometry  00140FAB,00140FEA  ebp  mesh  vcMesh
+local  SceneDrawIndexedGeometry  00140FF8,001410FB  esi  mesh_part  MeshIndexRange
+local  ShadowFillMaterialCreate  0013E446  esi  fill_record  vcMaterial  # what vcObjectCreate(2) resolves to: colours 0, alpha 1.0, flags 0x62
+local  ShadowFillMaterialCreate  0013E497  esi  texture_record  vcTexture  # its flags 0x221, width and height 0x200, resource the texture just made
+local  ShadowBoundsUpdate  0012F975,0012F9AC,0012F9B0  esi  shadow  vcShadow
+local  ShadowBoundsUpdate  0012FA0B  eax  rotation_matrix  Matrix3x3
+local  LensFlareDraw  00126271  ebp  camera  Camera
+local  LensFlareDraw  0012629F  ecx  camera_position  Vector3  # the camera again, as its position (Camera +0)
+local  LensFlareDraw  001262E0  ebx  forward  Vector3
+local  MeshWriteVertexColors  0013529D,001355D3  esi  ref_object  vcRefObject
+local  MeshWriteVertexColors  001353AA,001353E9  esi  material  vcMaterial
+local  MeshWriteVertexColors  00135413  eax  index_ranges  MeshIndexRange
+local  DrawListSortByState  00113B50  eax  record  DrawRecord
+local  MultiSubObjectUpdateBounds  0011E401,0011E560  ebp  group  vcMultiSubGroup
+local  MultiSubObjectUpdateBounds  0011E441,0011E471,0011E475  ecx  mesh_data  vcMesh  # the group's object resolved: its flags, then its bounds
+local  ObjectSetNodeEnabled  0011E8BD  esi  aim_node  AimNode
+local  vcMeshSetShaderConstants  00146161,0014618B,00146195  eax  vc_light  vcLight  # the object's +0x1F4 resolved: its flags (+0x24), its position
+local  vcMeshSetShaderConstants  001461BE  ebx  vc_light  vcLight  # read back: its colour
+local  SceneBuildVisibleObjectLists  0014554A  ecx  position_ptr  Vector3
+local  CameraCreate  00112DC9  eax  camera  Camera  # crt_calloc(1, 0x2F0): the record it fills, position 0, rotation the identity
+local  vcLight_Create  00127FD2  eax  vc_light  vcLight  # crt_malloc(0x40): colour 0.5 each, flags 4, enabled 1
+local  vcSkyScene_Create  0013EDAA  esi  sky  vcSkyScene  # crt_calloc(1, 0x14): object 0, scale 10, follow 1.0, flags 0
+local  vcSpaceScene_Create  00134ECA  esi  scene  vcSpaceScene  # crt_calloc(1, 0xC); its material 0
+local  vcTexture_Create  00117F34  eax  vc_texture  vcTexture  # crt_calloc(1, 0x28); frame_rate 1.0
+local  vcMotionFiles_Copy  0011CC2F  ebx  copy  vcMotionFiles  # crt_malloc(0x20), the source's eight words copied in
+local  ModelDrawIndexed  00135F85  eax  world_center  Vector3  # the sphere's centre plus the position
+local  BoundingSphereSetFromBox  00136219  ebx  max_corner  Vector3
+param  TextureStageTransformSet  esi  out  Matrix4x4  # what Matrix4MultiplyAffine writes; then its translation x and y (+0x30, +0x34) set to 0.5
+# -- batch 3: the scene trees, the camera's matrices, the list of lights, the shadow's queue, the mesh's create and lock
+local  SceneObjectGetWorldTransform  00119246  eax  scene_object  vcSceneObject  # what the type's get(handle) hands back: its rotation and position are copied out
+local  CameraBuildViewProjectionMatrices  001134C2  esi  camera  Camera
+local  CameraBuildViewProjectionMatrices  001137DC  ecx  camera  Camera  # read as its position (+0)
+local  CameraBuildViewProjectionMatrices  00113786  ecx  z_axis  Vector3  # (0, 0, 1) on the stack
+local  SceneBoundsTreeInsertObjects  00119D17  esi  object  vcSceneObject  # the entry's object (+0x10): its position, its bounds
+local  SceneBoundsTreeInsertObjects  00119D1D,00119D5D  ecx  box_min  LevelBox  # object + 0x60: vcSceneObject.bounds
+local  SceneBoundsTreeInsertObjects  00119D59  ebx  box_max  Vector3  # the box's greatest corner (+0xC)
+local  SceneHitTreeInsertObjects  00119E37  esi  object  vcSceneObject  # the entry's object: its position, its hit_bounds
+local  SceneHitTreeInsertObjects  00119E3D,00119E7D  ecx  box_min  LevelBox  # object + 0x78: vcSceneObject.hit_bounds
+local  SceneHitTreeInsertObjects  00119E79  ebx  box_max  Vector3
+local  SceneHitTreeNodeFindNearestHit  001197E7  esi  object  vcSceneObject  # the entry's object: its handle (+0x9C)
+local  SceneHitTreeNodeSweepSphere  001199E0  esi  object  vcSceneObject
+local  SceneObjectListAdd  00128967  ebx  light_position  Vector3
+local  SceneObjectListAdd  0012896B  ecx  box_position  Vector3
+local  SceneObjectListAdd  0012896F  eax  offset  Vector3
+local  SceneObjectListAdd  001289A3  eax  local_vector  Vector3
+local  SceneObjectListAdd  001289A7  ebx  box_rotation  Matrix3x3
+local  SceneObjectListAdd  001289AB  ecx  offset  Vector3
+local  vcSceneObjectPlaceInParent  0011A042,0011A0D7  eax  offset  Vector3
+local  vcSceneObjectPlaceInParent  0011A0D3  ecx  parent_position  Vector3
+local  TransformStateBlend  0011F839  ebx  from_position  Vector3
+local  TransformStateBlend  0011F83D  ecx  to_position  Vector3
+local  vcMultiSubObject_Load  00121BC9,00121BE3,00121C05,00121C1C,00121C3E,00121C55,00121C77,00121C91  eax  box_out  Vector3  # a corner of a box, three floats halved
+local  vcMultiSubObject_Load  00121BDF,00121C18,00121C51,00121C8D  ebx  box_in  Vector3
+local  vcShadowQueueDraw  0012F72A,0012F75E,0012F769  esi  shadow  vcShadow  # its position, radius and spread
+local  vcShadowQueueDraw  0012F7A2  ebx  centre  Vector3
+local  vcShadowQueueDraw  0012F7A6,0012F7E0  ecx  extent  Vector3
+local  vcShadowQueueDraw  0012F7AA  eax  box_min  Vector3
+local  vcMesh_Create  0013FF67  eax  vc_mesh  vcMesh  # its bounds and hit_bounds set empty (FLT_MAX, -FLT_MAX)
+local  vcMultiSubObject_Copy  001219F1,00121A3F,00121AFA  esi  object_data  vcMultiSubObject  # hit_radius, lights, taken_lights copied
+local  MeshLockVertexBuffer  0013515D,0013519C  esi  vc_mesh  vcMesh  # its vertex_buffer_set, first_vertex, format_flags
+local  ArrayAppendSlot  00112F14  ebx  camera  Camera  # its list counts, records and sorted arrays (+0x2D0 to +0x2EC)

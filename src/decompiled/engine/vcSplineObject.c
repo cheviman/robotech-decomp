@@ -169,9 +169,9 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
 	Matrix4x4_zy(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(spline_object)[5];
 	Matrix4x4_zz(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(spline_object)[8];
 	Matrix4x4_zw(DrawRecord_transform_VA(draw_record)) = 0.0f;
-	Matrix4x4_translation_x(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(spline_object)[0];
-	Matrix4x4_translation_y(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(spline_object)[1];
-	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(spline_object)[2];
+	Matrix4x4_translation_x(DrawRecord_transform_VA(draw_record)) = Vector3_x(vcSceneObject_position_VA(spline_object));
+	Matrix4x4_translation_y(DrawRecord_transform_VA(draw_record)) = Vector3_y(vcSceneObject_position_VA(spline_object));
+	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record)) = Vector3_z(vcSceneObject_position_VA(spline_object));
 	Matrix4x4_translation_w(DrawRecord_transform_VA(draw_record)) = 1.0;
 	g_esp = g_esp + 0x60u;
 	return draw_record;
@@ -219,21 +219,21 @@ void SplineObjectSetSpline(uint32_t handle, uint32_t spline)
 		}
 		else
 			vc_spline = vcObjectCacheData;
-		vcSceneObject_bounds_min(vc_spline_object_2)[0] = LevelBox_min_x(vcSpline_bounds_VA(vc_spline));
-		vcSceneObject_bounds_min(vc_spline_object_2)[1] = LevelBox_min_y(vcSpline_bounds_VA(vc_spline));
-		vcSceneObject_bounds_min(vc_spline_object_2)[2] = LevelBox_min_z(vcSpline_bounds_VA(vc_spline));
-		vcSceneObject_bounds_max(vc_spline_object_2)[0] = LevelBox_max_x(vcSpline_bounds_VA(vc_spline));
-		vcSceneObject_bounds_max(vc_spline_object_2)[1] = LevelBox_max_y(vcSpline_bounds_VA(vc_spline));
-		vcSceneObject_bounds_max(vc_spline_object_2)[2] = LevelBox_max_z(vcSpline_bounds_VA(vc_spline));
+		LevelBox_min_x(vcSceneObject_bounds_VA(vc_spline_object_2)) = LevelBox_min_x(vcSpline_bounds_VA(vc_spline));
+		LevelBox_min_y(vcSceneObject_bounds_VA(vc_spline_object_2)) = LevelBox_min_y(vcSpline_bounds_VA(vc_spline));
+		LevelBox_min_z(vcSceneObject_bounds_VA(vc_spline_object_2)) = LevelBox_min_z(vcSpline_bounds_VA(vc_spline));
+		LevelBox_max_x(vcSceneObject_bounds_VA(vc_spline_object_2)) = LevelBox_max_x(vcSpline_bounds_VA(vc_spline));
+		LevelBox_max_y(vcSceneObject_bounds_VA(vc_spline_object_2)) = LevelBox_max_y(vcSpline_bounds_VA(vc_spline));
+		LevelBox_max_z(vcSceneObject_bounds_VA(vc_spline_object_2)) = LevelBox_max_z(vcSpline_bounds_VA(vc_spline));
 		SceneObjectInsertBoundsAndHitBounds(vc_spline_object_2, vc_spline_object_2, vc_spline_object_2 + 0x24u, &ignored, &ignored_3);
 		return;
 	}
-	vcSceneObject_bounds_min(vc_spline_object_2)[0] = 3.4028235e+38f;
-	vcSceneObject_bounds_min(vc_spline_object_2)[1] = 3.4028235e+38f;
-	vcSceneObject_bounds_min(vc_spline_object_2)[2] = 3.4028235e+38f;
-	vcSceneObject_bounds_max(vc_spline_object_2)[0] = -3.4028235e+38f;
-	vcSceneObject_bounds_max(vc_spline_object_2)[1] = -3.4028235e+38f;
-	vcSceneObject_bounds_max(vc_spline_object_2)[2] = -3.4028235e+38f;
+	LevelBox_min_x(vcSceneObject_bounds_VA(vc_spline_object_2)) = 3.4028235e+38f;
+	LevelBox_min_y(vcSceneObject_bounds_VA(vc_spline_object_2)) = 3.4028235e+38f;
+	LevelBox_min_z(vcSceneObject_bounds_VA(vc_spline_object_2)) = 3.4028235e+38f;
+	LevelBox_max_x(vcSceneObject_bounds_VA(vc_spline_object_2)) = -3.4028235e+38f;
+	LevelBox_max_y(vcSceneObject_bounds_VA(vc_spline_object_2)) = -3.4028235e+38f;
+	LevelBox_max_z(vcSceneObject_bounds_VA(vc_spline_object_2)) = -3.4028235e+38f;
 	vcObjectRelease(vcSplineObject_spline(vc_spline_object_2));
 	vcSplineObject_spline(vc_spline_object_2) = vc_spline_handle;
 	SceneObjectInsertBoundsAndHitBounds(vc_spline_object_2, vc_spline_object_2, vc_spline_object_2 + 0x24u, &ignored, &ignored_3);
@@ -263,7 +263,7 @@ uint32_t SplineObjectGetSpline(uint32_t handle)
 void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t parameter, uint32_t to_world, uint32_t *p_ebx, uint32_t *p_esi)
 {
 	uint32_t closed = 0, edx = 0, frame = 0, next_node = 0, next_node_2 = 0, node = 0, node_2 = 0, nodes = 0, out_position = 0, point = 0, segment = 0, spline = 0, spline_object = 0, spline_object_2 = 0, spline_ref = 0, vc_class = 0, vc_spline_object_handle = 0;
-	uint32_t stack_1FFFF8 = 0, position_3 = 0;
+	uint32_t stack_1FFFF8 = 0, position_2 = 0;
 	float stack = 0;
 	uint32_t t1 = 0, t11 = 0;
 	float point_y = 0, point_z = 0;
@@ -271,7 +271,7 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 
 	g_esp = g_esp - 0x28u;
 	frame = g_esp;
-	position_3 = position;
+	position_2 = position;
 	vc_spline_object_handle = handle;
 	edx = vcObjectCacheHandle;
 	if (vc_spline_object_handle != edx)
@@ -377,7 +377,7 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 	}
 	*p_esi = MEM32(frame + 8u);
 	t11 = to_world;
-	out_position = position_3;
+	out_position = position_2;
 	*p_ebx = MEM32(frame + 0xCu);
 	if (t11 == 0u)
 	{

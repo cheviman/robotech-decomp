@@ -14,7 +14,7 @@
    background is drawn from (SpaceSceneCreateVertexBuffer). */
 uint32_t vcSpaceScene_Create(uint32_t ecx, uint32_t edx)
 {
-	uint32_t allocated = 0, scene = 0, scene_3 = 0;
+	uint32_t allocated = 0, scene = 0, scene_2 = 0;
 
 	g_ecx = ecx;
 	g_edx = edx;
@@ -22,10 +22,10 @@ uint32_t vcSpaceScene_Create(uint32_t ecx, uint32_t edx)
 	allocated = g_eax;
 	ecx = g_ecx;
 	edx = g_edx;
-	scene_3 = allocated;
-	SpaceSceneCreateVertexBuffer(ecx, edx, scene_3);
-	MEM32(scene_3) = 0u;
-	scene = scene_3;
+	scene_2 = allocated;
+	SpaceSceneCreateVertexBuffer(ecx, edx, scene_2);
+	vcSpaceScene_material(scene_2) = 0u;
+	scene = scene_2;
 	return scene;
 }
 

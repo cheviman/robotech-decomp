@@ -54,14 +54,14 @@ uint32_t vcMotionFiles_Copy(uint32_t edx, uint32_t source)
 	vc_motion_files = source;
 	copy = allocated;
 	x86_rep_movs32(copy, vc_motion_files, 8u);
-	if (MEM32(copy + 0x1Cu) != 0u)
+	if (vcMotionFiles_quads(copy) != 0u)
 	{
-		byte_count_2 = (MEM32(copy + 0xCu) * MEM32(copy)) << 5;
+		byte_count_2 = ((uint32_t)vcMotionFiles_motion_count(copy) * vcMotionFiles_frame_count(copy)) << 5;
 		g_edx = edx;
 		x86_call(crt_malloc, 0x0011CC57u, 1, byte_count_2);
 		allocated_quads = g_eax;
 		copy_length = byte_count_2;
-		MEM32(copy + 0x1Cu) = allocated_quads;
+		vcMotionFiles_quads(copy) = allocated_quads;
 		quads = vcMotionFiles_quads(vc_motion_files);
 		quads_copy = allocated_quads;
 		byte_count = (uint8_t)copy_length;

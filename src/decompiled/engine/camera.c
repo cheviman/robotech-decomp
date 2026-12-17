@@ -13,30 +13,30 @@
 /* Allocates a zeroed Camera with an identity rotation and the time it was made. */
 uint32_t CameraCreate(uint32_t edx)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t camera = 0, esi = 0;
 
 	esi = 0u;
 	if ((uint32_t)CameraNotYetCreated != 0u)
 		CameraNotYetCreated = esi;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00112DCEu, 2, 1u, 0x2F0u);
-	eax = g_eax;
-	MEM32(eax) = esi;
-	MEM32(eax + 4u) = esi;
-	MEM32(eax + 8u) = esi;
-	MEM32(eax + 0x10u) = esi;
-	MEM32(eax + 0x14u) = esi;
-	MEM32(eax + 0x18u) = esi;
-	MEM32(eax + 0x20u) = esi;
-	MEM32(eax + 0x24u) = esi;
-	MEM32(eax + 0x28u) = esi;
-	MEM32(eax + 0x2ACu) = esi;
-	MEM32(eax + 0x2B0u) = esi;
-	MEM32(eax + 0xCu) = 0x3F800000u;
-	MEM32(eax + 0x1Cu) = 0x3F800000u;
-	MEM32(eax + 0x2Cu) = 0x3F800000u;
-	MEM32(eax + 0x2B8u) = vcGameTime;
-	return eax;
+	camera = g_eax;
+	Camera_position(camera)[0] = 0.0f;
+	Camera_position(camera)[1] = 0.0f;
+	Camera_position(camera)[2] = 0.0f;
+	Matrix3x3_xy(Camera_rotation_VA(camera)) = 0.0f;
+	Matrix3x3_xz(Camera_rotation_VA(camera)) = 0.0f;
+	Matrix3x3_yx(Camera_rotation_VA(camera)) = 0.0f;
+	Matrix3x3_yz(Camera_rotation_VA(camera)) = 0.0f;
+	Matrix3x3_zx(Camera_rotation_VA(camera)) = 0.0f;
+	Matrix3x3_zy(Camera_rotation_VA(camera)) = 0.0f;
+	Camera_near_plane(camera) = 0.0f;
+	Camera_far_plane(camera) = 0.0f;
+	Matrix3x3_xx(Camera_rotation_VA(camera)) = 1.0;
+	Matrix3x3_yy(Camera_rotation_VA(camera)) = 1.0;
+	Matrix3x3_zz(Camera_rotation_VA(camera)) = 1.0;
+	Camera_time(camera) = vcGameTime;
+	return camera;
 }
 
 /* Frees a camera and the buffers of its two draw lists. */
@@ -79,15 +79,15 @@ void CameraCopy(uint32_t camera, uint32_t source)
 	Camera_position(camera_3)[0] = Camera_position(camera_2)[0];
 	Camera_position(camera_3)[1] = Camera_position(camera_2)[1];
 	Camera_position(camera_3)[2] = Camera_position(camera_2)[2];
-	Camera_rotation(camera_3)[0] = Camera_rotation(camera_2)[0];
-	Camera_rotation(camera_3)[1] = Camera_rotation(camera_2)[1];
-	Camera_rotation(camera_3)[2] = Camera_rotation(camera_2)[2];
-	Camera_rotation(camera_3)[3] = Camera_rotation(camera_2)[3];
-	Camera_rotation(camera_3)[4] = Camera_rotation(camera_2)[4];
-	Camera_rotation(camera_3)[5] = Camera_rotation(camera_2)[5];
-	Camera_rotation(camera_3)[6] = Camera_rotation(camera_2)[6];
-	Camera_rotation(camera_3)[7] = Camera_rotation(camera_2)[7];
-	Camera_rotation(camera_3)[8] = Camera_rotation(camera_2)[8];
+	Matrix3x3_xx(Camera_rotation_VA(camera_3)) = Matrix3x3_xx(Camera_rotation_VA(camera_2));
+	Matrix3x3_xy(Camera_rotation_VA(camera_3)) = Matrix3x3_xy(Camera_rotation_VA(camera_2));
+	Matrix3x3_xz(Camera_rotation_VA(camera_3)) = Matrix3x3_xz(Camera_rotation_VA(camera_2));
+	Matrix3x3_yx(Camera_rotation_VA(camera_3)) = Matrix3x3_yx(Camera_rotation_VA(camera_2));
+	Matrix3x3_yy(Camera_rotation_VA(camera_3)) = Matrix3x3_yy(Camera_rotation_VA(camera_2));
+	Matrix3x3_yz(Camera_rotation_VA(camera_3)) = Matrix3x3_yz(Camera_rotation_VA(camera_2));
+	Matrix3x3_zx(Camera_rotation_VA(camera_3)) = Matrix3x3_zx(Camera_rotation_VA(camera_2));
+	Matrix3x3_zy(Camera_rotation_VA(camera_3)) = Matrix3x3_zy(Camera_rotation_VA(camera_2));
+	Matrix3x3_zz(Camera_rotation_VA(camera_3)) = Matrix3x3_zz(Camera_rotation_VA(camera_2));
 	x86_rep_movs32(camera_3 + 0x1D0u, camera_2 + 0x1D0u, 0x10u);
 	ProjectionFrustumCopy(camera_3 + 0x30u, camera_2 + 0x30u);
 }
@@ -251,74 +251,74 @@ typedef volatile struct
 uint32_t CameraBuildViewProjectionMatrices(uint32_t camera, uint32_t orientation, uint32_t position)
 {
 	CameraBuildViewProjectionMatrices_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, camera_4 = 0, forward_out = 0, frame = 0, matrix3x3 = 0, rotation = 0, rotation_2 = 0, vector3 = 0, z_axis = 0, zy = 0;
-	uint32_t camera_5 = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, forward_out = 0, frame = 0, matrix3x3 = 0, rotation = 0, rotation_2 = 0, vector3 = 0, z_axis = 0, zy = 0;
+	uint32_t camera_4 = 0;
 	float zz = 0;
-	double f0 = 0, f1 = 0, t1 = 0;
+	double f0 = 0, f1 = 0, y = 0, t1 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (CameraBuildViewProjectionMatrices_Locals *)XBOX_PTR(frame);
-	camera_5 = camera;
+	camera_4 = camera;
 	vector3 = position;
-	camera_3 = camera;
-	Camera_position(camera_3)[0] = Vector3_x(vector3);
-	Camera_position(camera_3)[1] = Vector3_y(vector3);
-	Camera_position(camera_3)[2] = Vector3_z(vector3);
+	camera_2 = camera;
+	Camera_position(camera_2)[0] = Vector3_x(vector3);
+	Camera_position(camera_2)[1] = Vector3_y(vector3);
+	Camera_position(camera_2)[2] = Vector3_z(vector3);
 	matrix3x3 = orientation;
-	Camera_rotation(camera_3)[0] = Matrix3x3_xx(matrix3x3);
-	Camera_rotation(camera_3)[1] = Matrix3x3_xy(matrix3x3);
-	Camera_rotation(camera_3)[2] = Matrix3x3_xz(matrix3x3);
-	Camera_rotation(camera_3)[3] = Matrix3x3_yx(matrix3x3);
-	Camera_rotation(camera_3)[4] = Matrix3x3_yy(matrix3x3);
-	Camera_rotation(camera_3)[5] = Matrix3x3_yz(matrix3x3);
-	Camera_rotation(camera_3)[6] = Matrix3x3_zx(matrix3x3);
-	rotation_2 = camera_3 + 0xCu;
-	Camera_rotation(camera_3)[7] = Matrix3x3_zy(matrix3x3);
-	Camera_rotation(camera_3)[8] = Matrix3x3_zz(matrix3x3);
-	Camera_world_matrix(camera_3)[0] = Matrix3x3_xx(matrix3x3);
-	Camera_world_matrix(camera_3)[1] = Matrix3x3_yx(matrix3x3);
-	Camera_world_matrix(camera_3)[2] = Matrix3x3_zx(matrix3x3);
-	Camera_world_matrix(camera_3)[3] = 0.0f;
-	Camera_world_matrix(camera_3)[4] = Matrix3x3_xy(matrix3x3);
-	Camera_world_matrix(camera_3)[5] = Matrix3x3_yy(matrix3x3);
-	Camera_world_matrix(camera_3)[6] = Matrix3x3_zy(matrix3x3);
-	Camera_world_matrix(camera_3)[7] = 0.0f;
-	Camera_world_matrix(camera_3)[8] = Matrix3x3_xz(matrix3x3);
-	Camera_world_matrix(camera_3)[9] = Matrix3x3_yz(matrix3x3);
-	Camera_world_matrix(camera_3)[10] = Matrix3x3_zz(matrix3x3);
-	Camera_world_matrix(camera_3)[11] = 0.0f;
-	Camera_world_matrix(camera_3)[12] = Vector3_x(vector3);
-	Camera_world_matrix(camera_3)[13] = Vector3_y(vector3);
-	Camera_world_matrix(camera_3)[14] = Vector3_z(vector3);
-	Camera_world_matrix(camera_3)[15] = 1.0;
-	Camera_view_matrix(camera_3)[0] = Matrix3x3_xx(matrix3x3);
-	Camera_view_matrix(camera_3)[1] = Matrix3x3_xy(matrix3x3);
-	Camera_view_matrix(camera_3)[2] = Matrix3x3_xz(matrix3x3);
-	Camera_view_matrix(camera_3)[3] = 0.0f;
-	Camera_view_matrix(camera_3)[4] = Matrix3x3_yx(matrix3x3);
-	Camera_view_matrix(camera_3)[5] = Matrix3x3_yy(matrix3x3);
-	Camera_view_matrix(camera_3)[6] = Matrix3x3_yz(matrix3x3);
-	Camera_view_matrix(camera_3)[7] = 0.0f;
-	Camera_view_matrix(camera_3)[8] = Matrix3x3_zx(matrix3x3);
+	Matrix3x3_xx(Camera_rotation_VA(camera_2)) = Matrix3x3_xx(matrix3x3);
+	Matrix3x3_xy(Camera_rotation_VA(camera_2)) = Matrix3x3_xy(matrix3x3);
+	Matrix3x3_xz(Camera_rotation_VA(camera_2)) = Matrix3x3_xz(matrix3x3);
+	Matrix3x3_yx(Camera_rotation_VA(camera_2)) = Matrix3x3_yx(matrix3x3);
+	Matrix3x3_yy(Camera_rotation_VA(camera_2)) = Matrix3x3_yy(matrix3x3);
+	Matrix3x3_yz(Camera_rotation_VA(camera_2)) = Matrix3x3_yz(matrix3x3);
+	Matrix3x3_zx(Camera_rotation_VA(camera_2)) = Matrix3x3_zx(matrix3x3);
+	rotation_2 = camera_2 + 0xCu;
+	Matrix3x3_zy(Camera_rotation_VA(camera_2)) = Matrix3x3_zy(matrix3x3);
+	Matrix3x3_zz(Camera_rotation_VA(camera_2)) = Matrix3x3_zz(matrix3x3);
+	Camera_world_matrix(camera_2)[0] = Matrix3x3_xx(matrix3x3);
+	Camera_world_matrix(camera_2)[1] = Matrix3x3_yx(matrix3x3);
+	Camera_world_matrix(camera_2)[2] = Matrix3x3_zx(matrix3x3);
+	Camera_world_matrix(camera_2)[3] = 0.0f;
+	Camera_world_matrix(camera_2)[4] = Matrix3x3_xy(matrix3x3);
+	Camera_world_matrix(camera_2)[5] = Matrix3x3_yy(matrix3x3);
+	Camera_world_matrix(camera_2)[6] = Matrix3x3_zy(matrix3x3);
+	Camera_world_matrix(camera_2)[7] = 0.0f;
+	Camera_world_matrix(camera_2)[8] = Matrix3x3_xz(matrix3x3);
+	Camera_world_matrix(camera_2)[9] = Matrix3x3_yz(matrix3x3);
+	Camera_world_matrix(camera_2)[10] = Matrix3x3_zz(matrix3x3);
+	Camera_world_matrix(camera_2)[11] = 0.0f;
+	Camera_world_matrix(camera_2)[12] = Vector3_x(vector3);
+	Camera_world_matrix(camera_2)[13] = Vector3_y(vector3);
+	Camera_world_matrix(camera_2)[14] = Vector3_z(vector3);
+	Camera_world_matrix(camera_2)[15] = 1.0;
+	Camera_view_matrix(camera_2)[0] = Matrix3x3_xx(matrix3x3);
+	Camera_view_matrix(camera_2)[1] = Matrix3x3_xy(matrix3x3);
+	Camera_view_matrix(camera_2)[2] = Matrix3x3_xz(matrix3x3);
+	Camera_view_matrix(camera_2)[3] = 0.0f;
+	Camera_view_matrix(camera_2)[4] = Matrix3x3_yx(matrix3x3);
+	Camera_view_matrix(camera_2)[5] = Matrix3x3_yy(matrix3x3);
+	Camera_view_matrix(camera_2)[6] = Matrix3x3_yz(matrix3x3);
+	Camera_view_matrix(camera_2)[7] = 0.0f;
+	Camera_view_matrix(camera_2)[8] = Matrix3x3_zx(matrix3x3);
 	zy = Matrix3x3_zy_BITS(matrix3x3);
 	local->at_0[0] = 0u;
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
-	Camera_view_matrix_BITS(camera_3)[9] = zy;
+	Camera_view_matrix_BITS(camera_2)[9] = zy;
 	zz = Matrix3x3_zz(matrix3x3);
-	Camera_view_matrix(camera_3)[11] = 0.0f;
-	Camera_view_matrix(camera_3)[10] = zz;
-	Camera_view_matrix(camera_3)[12] = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Vector3_z(vector3)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3))) + x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Vector3_y(vector3)));
-	Camera_view_matrix(camera_3)[13] = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Vector3_z(vector3)) + x87_round((double)Vector3_y(vector3) * (double)Matrix3x3_yy(matrix3x3))) + x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_x(vector3)));
+	Camera_view_matrix(camera_2)[11] = 0.0f;
+	Camera_view_matrix(camera_2)[10] = zz;
+	Camera_view_matrix(camera_2)[12] = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Vector3_z(vector3)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3))) + x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Vector3_y(vector3)));
+	Camera_view_matrix(camera_2)[13] = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Vector3_z(vector3)) + x87_round((double)Vector3_y(vector3) * (double)Matrix3x3_yy(matrix3x3))) + x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_x(vector3)));
 	f0 = x87_round(x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_x(vector3)) + x87_round((double)Vector3_y(vector3) * (double)Matrix3x3_yz(matrix3x3)));
 	f1 = x87_round((double)Matrix3x3_zz(matrix3x3) * (double)Vector3_z(vector3));
-	Camera_view_matrix(camera_3)[15] = 1.0;
-	Camera_view_matrix(camera_3)[14] = (float)-x87_round(f0 + f1);
-	Matrix4x4Invert(zy, frame + 0x44u, camera_3 + 0x1D0u);
-	Matrix4x4Multiply(camera_3 + 0x210u, camera_3 + 0x150u, camera_3 + 0x1D0u);
-	Matrix4x4Multiply(camera_3 + 0x250u, frame + 0x44u, camera_3 + 0x190u);
-	PlaneSetTransform(camera_3 + 0x90u, camera_3 + 0x30u, matrix3x3, vector3);
+	Camera_view_matrix(camera_2)[15] = 1.0;
+	Camera_view_matrix(camera_2)[14] = (float)-x87_round(f0 + f1);
+	Matrix4x4Invert(zy, frame + 0x44u, camera_2 + 0x1D0u);
+	Matrix4x4Multiply(camera_2 + 0x210u, camera_2 + 0x150u, camera_2 + 0x1D0u);
+	Matrix4x4Multiply(camera_2 + 0x250u, frame + 0x44u, camera_2 + 0x190u);
+	PlaneSetTransform(camera_2 + 0x90u, camera_2 + 0x30u, matrix3x3, vector3);
 	local->at_20[0] = 0x3F800000u;
 	local->at_20[1] = 0u;
 	local->at_20[2] = 0u;
@@ -328,24 +328,24 @@ uint32_t CameraBuildViewProjectionMatrices(uint32_t camera, uint32_t orientation
 	local->at_20[6] = 0u;
 	local->at_20[7] = 0u;
 	local->at_20[8] = 0x3F800000u;
-	PlaneSetTransformInverse(camera_3 + 0xF0u, camera_3 + 0x90u, frame + 0x20u, frame);
+	PlaneSetTransformInverse(camera_2 + 0xF0u, camera_2 + 0x90u, frame + 0x20u, frame);
 	local->at_C[0] = 0u;
 	local->at_C[1] = 0u;
 	local->at_C[2] = 0x3F800000u;
 	local->at_C[3] = 0u;
 	local->at_C[4] = frame + 0xCu;
-	camera_3 += 0x290u;
-	forward_out = camera_3;
+	camera_2 += 0x290u;
+	forward_out = camera_2;
 	rotation = rotation_2;
 	z_axis = local->at_C[4];
-	f1 = x87_round(x87_round(FLOAT_AT(rotation + 0x14u) * FLOAT_AT(z_axis + 8u)) + x87_round(x87_round(FLOAT_AT(rotation + 0x10u) * FLOAT_AT(z_axis + 4u)) + x87_round(FLOAT_AT(rotation + 0xCu) * FLOAT_AT(z_axis))));
-	t1 = x87_round(x87_round(FLOAT_AT(rotation + 0x20u) * FLOAT_AT(z_axis + 8u)) + x87_round(x87_round(FLOAT_AT(rotation + 0x1Cu) * FLOAT_AT(z_axis + 4u)) + x87_round(FLOAT_AT(rotation + 0x18u) * FLOAT_AT(z_axis))));
-	MEMF(forward_out) = (float)x87_round(x87_round(FLOAT_AT(rotation + 8u) * FLOAT_AT(z_axis + 8u)) + x87_round(x87_round(FLOAT_AT(rotation + 4u) * FLOAT_AT(z_axis + 4u)) + x87_round(FLOAT_AT(rotation) * FLOAT_AT(z_axis))));
-	MEMF(forward_out + 4u) = (float)f1;
-	MEMF(forward_out + 8u) = (float)t1;
-	camera_2 = camera_3;
-	camera_4 = camera_5;
-	MEMF(camera_3 + 0xCu) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(camera_2 + 8u) * (double)Camera_position(camera_4)[2]) + x87_round(x87_round(FLOAT_AT(camera_2 + 4u) * (double)Camera_position(camera_4)[1]) + x87_round(FLOAT_AT(camera_2) * (double)Camera_position(camera_4)[0]))) + x87_float(local->at_C[3]));
+	y = x87_round(x87_round((double)Matrix3x3_yz(rotation) * (double)Vector3_z(z_axis)) + x87_round(x87_round((double)Matrix3x3_yy(rotation) * (double)Vector3_y(z_axis)) + x87_round((double)Matrix3x3_yx(rotation) * (double)Vector3_x(z_axis))));
+	t1 = x87_round(x87_round((double)Matrix3x3_zz(rotation) * (double)Vector3_z(z_axis)) + x87_round(x87_round((double)Matrix3x3_zy(rotation) * (double)Vector3_y(z_axis)) + x87_round((double)Matrix3x3_zx(rotation) * (double)Vector3_x(z_axis))));
+	Vector3_x(forward_out) = (float)x87_round(x87_round((double)Matrix3x3_xz(rotation) * (double)Vector3_z(z_axis)) + x87_round(x87_round((double)Matrix3x3_xy(rotation) * (double)Vector3_y(z_axis)) + x87_round((double)Matrix3x3_xx(rotation) * (double)Vector3_x(z_axis))));
+	Vector3_y(forward_out) = (float)y;
+	Vector3_z(forward_out) = (float)t1;
+	vector3 = camera_2;
+	camera_3 = camera_4;
+	MEMF(camera_2 + 0xCu) = (float)x87_round((float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Camera_position(camera_3)[2]) + x87_round(x87_round((double)Vector3_y(vector3) * (double)Camera_position(camera_3)[1]) + x87_round((double)Vector3_x(vector3) * (double)Camera_position(camera_3)[0]))) + x87_float(local->at_C[3]));
 	g_esp = g_esp + 0x84u;
 	return forward_out;
 }
@@ -373,7 +373,7 @@ void CameraBuildLookAt(uint32_t camera_object, uint32_t eye, uint32_t target, ui
 	CameraBuildLookAt_Locals *local = NULL;
 	uint32_t forward = 0, forward_2 = 0, forward_3 = 0, forward_element = 0, frame = 0, ignored = 0, right = 0, right_2 = 0, right_element = 0, up_axis = 0, up_element = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	uint32_t camera_object_2 = 0;
-	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
+	double ignored64 = 0, x = 0, y = 0, t1 = 0;
 
 	g_esp = g_esp - 0x48u;
 	frame = g_esp;
@@ -382,29 +382,29 @@ void CameraBuildLookAt(uint32_t camera_object, uint32_t eye, uint32_t target, ui
 	vector3 = target;
 	vector3_2 = eye;
 	forward_3 = frame + 0x18u;
-	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
+	y = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
 	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
-	MEMF(forward_3) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
-	MEMF(forward_3 + 4u) = (float)f1;
-	MEMF(forward_3 + 8u) = (float)t1;
+	Vector3_x(forward_3) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
+	Vector3_y(forward_3) = (float)y;
+	Vector3_z(forward_3) = (float)t1;
 	VectorNormalize(frame + 0x18u, &ignored, &ignored64);
 	vector3 = up;
 	forward_2 = frame + 0x18u;
 	right_2 = frame;
-	f0 = x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(forward_2 + 8u)) - x87_round((double)Vector3_z(vector3) * FLOAT_AT(forward_2 + 4u)));
-	f1 = x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(forward_2)) - x87_round((double)Vector3_x(vector3) * FLOAT_AT(forward_2 + 8u)));
-	MEMF(right_2 + 8u) = (float)x87_round(x87_round((double)Vector3_x(vector3) * FLOAT_AT(forward_2 + 4u)) - x87_round((double)Vector3_y(vector3) * FLOAT_AT(forward_2)));
-	MEMF(right_2 + 4u) = (float)f1;
-	MEMF(right_2) = (float)f0;
+	x = x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_z(forward_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(forward_2)));
+	y = x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(forward_2)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(forward_2)));
+	Vector3_z(right_2) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_y(forward_2)) - x87_round((double)Vector3_y(vector3) * (double)Vector3_x(forward_2)));
+	Vector3_y(right_2) = (float)y;
+	Vector3_x(right_2) = (float)x;
 	VectorNormalize(frame, &ignored, &ignored64);
 	forward = frame + 0x18u;
 	right = frame;
 	up_axis = frame + 0xCu;
-	f0 = x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(right + 8u)) - x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(right + 4u)));
-	f1 = x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(right)) - x87_round(FLOAT_AT(forward) * FLOAT_AT(right + 8u)));
-	MEMF(up_axis + 8u) = (float)x87_round(x87_round(FLOAT_AT(forward) * FLOAT_AT(right + 4u)) - x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(right)));
-	MEMF(up_axis + 4u) = (float)f1;
-	MEMF(up_axis) = (float)f0;
+	x = x87_round(x87_round((double)Vector3_y(forward) * (double)Vector3_z(right)) - x87_round((double)Vector3_z(forward) * (double)Vector3_y(right)));
+	y = x87_round(x87_round((double)Vector3_z(forward) * (double)Vector3_x(right)) - x87_round((double)Vector3_x(forward) * (double)Vector3_z(right)));
+	Vector3_z(up_axis) = (float)x87_round(x87_round((double)Vector3_x(forward) * (double)Vector3_y(right)) - x87_round((double)Vector3_y(forward) * (double)Vector3_x(right)));
+	Vector3_y(up_axis) = (float)y;
+	Vector3_x(up_axis) = (float)x;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
 	up_element = local->at_C[0];
 	forward_element = local->at_18[0];
@@ -509,7 +509,7 @@ uint32_t CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t s
 void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 {
 	bool L_113BB7 = false;
-	uint32_t array_2 = 0, boundary_record = 0, eax = 0, high_2 = 0, ignored = 0, low_2 = 0, lower = 0, moved_record = 0, moved_record_2 = 0, object_key = 0, pivot_key = 0, pivot_order = 0, record = 0, record_object = 0, scan_slot = 0, sort_order = 0, swap_slot = 0, top_record = 0, upper = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t array_2 = 0, boundary_record = 0, eax = 0, high_2 = 0, ignored = 0, low_2 = 0, lower = 0, moved_record = 0, moved_record_2 = 0, object_key = 0, pivot_key = 0, pivot_order = 0, record = 0, record_object = 0, scan_slot = 0, sort_handle = 0, sort_order = 0, swap_slot = 0, top_record = 0, upper = 0, vc_object_cache_data = 0;
 	uint32_t stack = 0, upper_2 = 0, stack_C = 0, high_3 = 0, low_3 = 0;
 
 	low_3 = low;
@@ -532,7 +532,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 			do
 			{
 				record = MEM32(scan_slot);
-				sort_order = MEM32(record + 0x4Cu);
+				sort_order = DrawRecord_sort_order(record);
 				pivot_order = MEM32(stack + 0x4Cu);
 				if (sort_order < pivot_order)
 				{
@@ -556,20 +556,20 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 				}
 				else
 				{
-					vc_object_cache_handle = MEM32(record + 0x44u);
-					if (vc_object_cache_handle == MEM32(stack + 0x44u))
+					sort_handle = DrawRecord_sort_handle(record);
+					if (sort_handle == MEM32(stack + 0x44u))
 					{
 						stack_C = stack_C + 1u;
 						scan_slot += 4u;
 					}
 					else
 					{
-						if (vc_object_cache_handle == vcObjectCacheHandle)
+						if (sort_handle == vcObjectCacheHandle)
 						{
 							record_object = vcObjectCacheData;
 							L_113BB7 = true;
 						}
-						if (!L_113BB7 && (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u))
+						if (!L_113BB7 && (sort_handle == 0u || (sort_handle & ~0xFFFFFFu) != 0u))
 						{
 							boundary_record = MEM32(array_2 + lower * 4u + 4u);
 							swap_slot = scan_slot;
@@ -584,8 +584,8 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 						{
 							if (!L_113BB7)
 							{
-								vcObjectCacheHandle = vc_object_cache_handle;
-								vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
+								vcObjectCacheHandle = sort_handle;
+								vc_object_cache_data = MEM32((sort_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(sort_handle >> 16)));
 								vcObjectCacheData = vc_object_cache_data;
 								record_object = vc_object_cache_data;
 							}

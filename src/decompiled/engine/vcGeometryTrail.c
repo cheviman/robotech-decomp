@@ -129,9 +129,9 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 		if (distance > (double)vcGeometryTrail_min_distance(vc_geometry_trail))
 		{
 			newer = vcTrailPoint_newer(vcGeometryTrail_newest_point(vc_geometry_trail));
-			vcTrailPoint_position(newer)[0] = MEMF(position);
-			vcTrailPoint_position(newer)[1] = vcSceneObject_position(vc_geometry_trail)[1];
-			vcTrailPoint_position(newer)[2] = vcSceneObject_position(vc_geometry_trail)[2];
+			vcTrailPoint_position(newer)[0] = Vector3_x(position);
+			vcTrailPoint_position(newer)[1] = Vector3_y(vcSceneObject_position_VA(vc_geometry_trail));
+			vcTrailPoint_position(newer)[2] = Vector3_z(vcSceneObject_position_VA(vc_geometry_trail));
 			BoxAddPoint(eax, newer, frame + 0xCu);
 			vcTrailPoint_time_left_ms(newer) = vcGeometryTrail_life_ms(vc_geometry_trail);
 			vcGeometryTrail_newest_point(vc_geometry_trail) = newer;
@@ -146,9 +146,9 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 		if (x87_round(1.0 / (double)vcGeometryTrail_points_per_second(vc_geometry_trail)) < x87_round(f0 * 0.001f))
 		{
 			newer = vcTrailPoint_newer(vcGeometryTrail_newest_point(vc_geometry_trail));
-			vcTrailPoint_position(newer)[0] = vcSceneObject_position(vc_geometry_trail)[0];
-			vcTrailPoint_position(newer)[1] = vcSceneObject_position(vc_geometry_trail)[1];
-			vcTrailPoint_position(newer)[2] = vcSceneObject_position(vc_geometry_trail)[2];
+			vcTrailPoint_position(newer)[0] = Vector3_x(vcSceneObject_position_VA(vc_geometry_trail));
+			vcTrailPoint_position(newer)[1] = Vector3_y(vcSceneObject_position_VA(vc_geometry_trail));
+			vcTrailPoint_position(newer)[2] = Vector3_z(vcSceneObject_position_VA(vc_geometry_trail));
 			BoxAddPoint(eax, newer, frame + 0xCu);
 			vcTrailPoint_time_left_ms(newer) = vcGeometryTrail_life_ms(vc_geometry_trail);
 			vcGeometryTrail_last_point_time(vc_geometry_trail) = time_2;
@@ -420,9 +420,9 @@ void SceneObjectResetPointList(uint32_t handle)
 		vcGeometryTrail_last_update(vc_geometry_trail) = now;
 		vcGeometryTrail_last_point_time(vc_geometry_trail) = now;
 		vcGeometryTrailSetPointCount(vc_geometry_trail_handle, point_count);
-		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[0] = vcSceneObject_position(vc_geometry_trail)[0];
-		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[1] = vcSceneObject_position(vc_geometry_trail)[1];
-		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[2] = vcSceneObject_position(vc_geometry_trail)[2];
+		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[0] = Vector3_x(vcSceneObject_position_VA(vc_geometry_trail));
+		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[1] = Vector3_y(vcSceneObject_position_VA(vc_geometry_trail));
+		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[2] = Vector3_z(vcSceneObject_position_VA(vc_geometry_trail));
 		vcTrailPoint_time_left_ms(vcGeometryTrail_newest_point(vc_geometry_trail)) = vcGeometryTrail_life_ms(vc_geometry_trail);
 		vcObjectReleaseLater(vc_geometry_trail_handle, 0u);
 		return;
@@ -435,9 +435,9 @@ void SceneObjectResetPointList(uint32_t handle)
 		vcGeometryTrail_last_update(vc_geometry_trail) = now;
 		vcGeometryTrail_last_point_time(vc_geometry_trail) = now;
 		vcGeometryTrailSetPointCount(vc_geometry_trail_handle, point_count);
-		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[0] = vcSceneObject_position(vc_geometry_trail)[0];
-		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[1] = vcSceneObject_position(vc_geometry_trail)[1];
-		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[2] = vcSceneObject_position(vc_geometry_trail)[2];
+		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[0] = Vector3_x(vcSceneObject_position_VA(vc_geometry_trail));
+		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[1] = Vector3_y(vcSceneObject_position_VA(vc_geometry_trail));
+		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[2] = Vector3_z(vcSceneObject_position_VA(vc_geometry_trail));
 		vcTrailPoint_time_left_ms(vcGeometryTrail_newest_point(vc_geometry_trail)) = vcGeometryTrail_life_ms(vc_geometry_trail);
 		vcObjectReleaseLater(vc_geometry_trail_handle, 0u);
 		return;
@@ -451,9 +451,9 @@ void SceneObjectResetPointList(uint32_t handle)
 	vcGeometryTrail_last_update(vc_geometry_trail) = now;
 	vcGeometryTrail_last_point_time(vc_geometry_trail) = now;
 	vcGeometryTrailSetPointCount(vc_geometry_trail_handle, point_count);
-	vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[0] = vcSceneObject_position(vc_geometry_trail)[0];
-	vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[1] = vcSceneObject_position(vc_geometry_trail)[1];
-	vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[2] = vcSceneObject_position(vc_geometry_trail)[2];
+	vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[0] = Vector3_x(vcSceneObject_position_VA(vc_geometry_trail));
+	vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[1] = Vector3_y(vcSceneObject_position_VA(vc_geometry_trail));
+	vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[2] = Vector3_z(vcSceneObject_position_VA(vc_geometry_trail));
 	vcTrailPoint_time_left_ms(vcGeometryTrail_newest_point(vc_geometry_trail)) = vcGeometryTrail_life_ms(vc_geometry_trail);
 	vcObjectReleaseLater(vc_geometry_trail_handle, 0u);
 }
@@ -646,7 +646,7 @@ typedef volatile struct
 uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 {
 	vcGeometryTrailDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, camera_4 = 0, camera_rotation = 0, color = 0, color_2 = 0, color_3 = 0, distance_fade = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, fade_elapsed = 0, fade_elapsed_2 = 0, fade_ms = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, life_ms = 0, live_points = 0, object = 0, point = 0, point_2 = 0, points_left = 0, result = 0, texture_coord = 0, texture_coord_2 = 0, time_left_ms = 0, time_left_ms_2 = 0, trail = 0, vc_object_cache_data = 0, vertex = 0, vertex_2 = 0, vertex_bytes = 0, vertex_count = 0, vertices = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, camera_4 = 0, camera_rotation = 0, color = 0, color_2 = 0, color_3 = 0, distance_fade = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, fade_elapsed = 0, fade_elapsed_2 = 0, fade_ms = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, life_ms = 0, live_points = 0, matrix3x3 = 0, object = 0, point = 0, point_2 = 0, points_left = 0, result = 0, texture_coord = 0, texture_coord_2 = 0, time_left_ms = 0, time_left_ms_2 = 0, trail = 0, vc_object_cache_data = 0, vertex = 0, vertex_2 = 0, vertex_bytes = 0, vertex_count = 0, vertices = 0;
 	uint32_t camera_6 = 0;
 	uint32_t t26 = 0;
 	double f0 = 0, f1 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0;
@@ -934,14 +934,14 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t13;
 			eax = local->at_B8[4];
-			ebx = local->at_B8[2];
+			matrix3x3 = local->at_B8[2];
 			ecx = local->at_B8[0];
-			t14 = x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u));
-			t15 = x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 8u));
-			f1 = x87_round(t15 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx))));
-			t16 = x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u));
-			t17 = x87_round(t16 + x87_round(x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx))));
-			MEMF(eax) = (float)x87_round(t14 + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+			t14 = x87_round((double)Matrix3x3_zx(matrix3x3) * FLOAT_AT(ecx + 8u));
+			t15 = x87_round((double)Matrix3x3_zy(matrix3x3) * FLOAT_AT(ecx + 8u));
+			f1 = x87_round(t15 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(ecx))));
+			t16 = x87_round((double)Matrix3x3_zz(matrix3x3) * FLOAT_AT(ecx + 8u));
+			t17 = x87_round(t16 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(ecx))));
+			MEMF(eax) = (float)x87_round(t14 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(ecx))));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t17;
 			f0 = x87_round(x87_float(local->at_8[1]) - x87_float(local->at_18[1]));

@@ -197,10 +197,10 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 	Matrix4x4_zy(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(vc_water)[5];
 	Matrix4x4_zz(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(vc_water)[8];
 	Matrix4x4_zw(DrawRecord_transform_VA(draw_record)) = 0.0f;
-	Matrix4x4_translation_x(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(vc_water)[0];
-	Matrix4x4_translation_y(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(vc_water)[1];
+	Matrix4x4_translation_x(DrawRecord_transform_VA(draw_record)) = Vector3_x(vcSceneObject_position_VA(vc_water));
+	Matrix4x4_translation_y(DrawRecord_transform_VA(draw_record)) = Vector3_y(vcSceneObject_position_VA(vc_water));
 	eax = stack_7C;
-	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(vc_water)[2];
+	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record)) = Vector3_z(vcSceneObject_position_VA(vc_water));
 	Matrix4x4_translation_w(DrawRecord_transform_VA(draw_record)) = 1.0;
 	DrawRecord_sort_handle(draw_record) = vcWater_material(vc_water);
 	MEM32(draw_record + 0x54u) = eax;
@@ -266,7 +266,7 @@ void WaterSetSecondMaterial(uint32_t handle, uint32_t object_handle, uint32_t va
 void WaterInit(uint32_t handle, uint32_t width, uint32_t depth, uint32_t columns, uint32_t rows, uint32_t height, uint32_t vertex_alpha)
 {
 	uint32_t ecx = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_water = 0, vc_water_handle = 0;
-	double f0 = 0, f1 = 0, f2 = 0;
+	double max_x = 0, max_z = 0, min_x = 0, min_z = 0;
 
 	vc_water_handle = handle;
 	ecx = 0u;
@@ -284,24 +284,24 @@ void WaterInit(uint32_t handle, uint32_t width, uint32_t depth, uint32_t columns
 	}
 	else
 		vc_water = vcObjectCacheData;
-	vcSceneObject_bounds_min(vc_water)[1] = 0.0f;
-	vcSceneObject_bounds_max(vc_water)[1] = 0.0f;
-	vcSceneObject_hit_bounds_min(vc_water)[1] = 0.0f;
-	vcSceneObject_hit_bounds_max(vc_water)[1] = 0.0f;
-	f0 = -x87_round(x87_float(width) * 0.5);
-	f1 = -x87_round(x87_float(depth) * 0.5);
-	vcSceneObject_bounds_min(vc_water)[0] = (float)f0;
-	vcSceneObject_bounds_min(vc_water)[2] = (float)f1;
-	f2 = -f0;
-	vcSceneObject_bounds_max(vc_water)[0] = (float)f2;
-	vcSceneObject_hit_bounds_max(vc_water)[0] = (float)f2;
-	f2 = -f1;
+	LevelBox_min_y(vcSceneObject_bounds_VA(vc_water)) = 0.0f;
+	LevelBox_max_y(vcSceneObject_bounds_VA(vc_water)) = 0.0f;
+	LevelBox_min_y(vcSceneObject_hit_bounds_VA(vc_water)) = 0.0f;
+	LevelBox_max_y(vcSceneObject_hit_bounds_VA(vc_water)) = 0.0f;
+	min_x = -x87_round(x87_float(width) * 0.5);
+	min_z = -x87_round(x87_float(depth) * 0.5);
+	LevelBox_min_x(vcSceneObject_bounds_VA(vc_water)) = (float)min_x;
+	LevelBox_min_z(vcSceneObject_bounds_VA(vc_water)) = (float)min_z;
+	max_x = -min_x;
+	LevelBox_max_x(vcSceneObject_bounds_VA(vc_water)) = (float)max_x;
+	LevelBox_max_x(vcSceneObject_hit_bounds_VA(vc_water)) = (float)max_x;
+	max_z = -min_z;
 	vcWater_columns(vc_water) = columns;
-	vcSceneObject_bounds_max(vc_water)[2] = (float)f2;
-	vcSceneObject_hit_bounds_max(vc_water)[2] = (float)f2;
-	vcSceneObject_hit_bounds_min(vc_water)[0] = (float)f0;
+	LevelBox_max_z(vcSceneObject_bounds_VA(vc_water)) = (float)max_z;
+	LevelBox_max_z(vcSceneObject_hit_bounds_VA(vc_water)) = (float)max_z;
+	LevelBox_min_x(vcSceneObject_hit_bounds_VA(vc_water)) = (float)min_x;
 	vcWater_rows(vc_water) = rows;
-	vcSceneObject_hit_bounds_min(vc_water)[2] = (float)f1;
+	LevelBox_min_z(vcSceneObject_hit_bounds_VA(vc_water)) = (float)min_z;
 	vcWater_width_BITS(vc_water) = width;
 	vcWater_depth_BITS(vc_water) = depth;
 	vcWater_wave_height_BITS(vc_water) = height;
@@ -404,7 +404,7 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
 	if (primary_scene_object == cached_handle)
 	{
 		position_2 = position;
-		MEMF(position_2 + 4u) = (float)x87_round(x87_round((double)vcWater_wave_height(vc_water) + (double)vcSceneObject_position(vc_water)[1]) + 0.01f);
+		MEMF(position_2 + 4u) = (float)x87_round(x87_round((double)vcWater_wave_height(vc_water) + (double)Vector3_y(vcSceneObject_position_VA(vc_water))) + 0.01f);
 		velocity = particle_velocity;
 		eax = vcParticleSystemEmitParticle(vcWater_primary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
 		return eax;
@@ -413,7 +413,7 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
 	{
 		eax = 0u;
 		position_2 = position;
-		MEMF(position_2 + 4u) = (float)x87_round(x87_round((double)vcWater_wave_height(vc_water) + (double)vcSceneObject_position(vc_water)[1]) + 0.01f);
+		MEMF(position_2 + 4u) = (float)x87_round(x87_round((double)vcWater_wave_height(vc_water) + (double)Vector3_y(vcSceneObject_position_VA(vc_water))) + 0.01f);
 		velocity = particle_velocity;
 		eax = vcParticleSystemEmitParticle(vcWater_primary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
 		return eax;
@@ -422,7 +422,7 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
 	eax = MEM32((primary_scene_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(primary_scene_object >> 16)));
 	vcObjectCacheData = eax;
 	position_2 = position;
-	MEMF(position_2 + 4u) = (float)x87_round(x87_round((double)vcWater_wave_height(vc_water) + (double)vcSceneObject_position(vc_water)[1]) + 0.01f);
+	MEMF(position_2 + 4u) = (float)x87_round(x87_round((double)vcWater_wave_height(vc_water) + (double)Vector3_y(vcSceneObject_position_VA(vc_water))) + 0.01f);
 	velocity = particle_velocity;
 	eax = vcParticleSystemEmitParticle(vcWater_primary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
 	return eax;
@@ -519,7 +519,7 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
 	if (secondary_scene_object == cached_handle)
 	{
 		position_2 = position;
-		MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)vcSceneObject_position(vc_water)[1]);
+		MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)Vector3_y(vcSceneObject_position_VA(vc_water)));
 		velocity = particle_velocity;
 		eax = vcParticleSystemEmitParticle(vcWater_secondary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
 		return eax;
@@ -528,7 +528,7 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
 	{
 		eax = 0u;
 		position_2 = position;
-		MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)vcSceneObject_position(vc_water)[1]);
+		MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)Vector3_y(vcSceneObject_position_VA(vc_water)));
 		velocity = particle_velocity;
 		eax = vcParticleSystemEmitParticle(vcWater_secondary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
 		return eax;
@@ -537,7 +537,7 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
 	eax = MEM32((secondary_scene_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(secondary_scene_object >> 16)));
 	vcObjectCacheData = eax;
 	position_2 = position;
-	MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)vcSceneObject_position(vc_water)[1]);
+	MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + (double)vcWater_wave_height(vc_water)) + (double)Vector3_y(vcSceneObject_position_VA(vc_water)));
 	velocity = particle_velocity;
 	eax = vcParticleSystemEmitParticle(vcWater_secondary_scene_object(vc_water), position_2, velocity, MEM32(eax + 0x108u));
 	return eax;

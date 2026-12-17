@@ -43,7 +43,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 	ModelDrawIndexed_Locals *local = NULL;
 	uint32_t bounds = 0, cached_handle = 0, camera_2 = 0, entry_ptr = 0, frame = 0, ignored = 0, ignored_2 = 0, index_ranges = 0, model = 0, next_entry = 0, plane_mask = 0, range_offset = 0, triangle_indices = 0, vc_class = 0, vc_mesh = 0, vc_ref_object = 0, vc_ref_object_2 = 0, vc_ref_object_handle = 0, vector3 = 0, world_center = 0;
 	uint32_t stack = 0, orientation_2 = 0, camera_3 = 0, stack_200000 = 0;
-	double f1 = 0, t1 = 0;
+	double y = 0, t1 = 0;
 
 	g_esp = g_esp - 0x50u;
 	frame = g_esp;
@@ -96,11 +96,11 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 		bounds = vc_ref_object_2 + 0x12Cu;
 		vector3 = position;
 		world_center = frame;
-		f1 = x87_round((double)Sphere_centre(bounds)[1] + (double)Vector3_y(vector3));
+		y = x87_round((double)Sphere_centre(bounds)[1] + (double)Vector3_y(vector3));
 		t1 = x87_round((double)Sphere_centre(bounds)[2] + (double)Vector3_z(vector3));
-		MEMF(world_center) = (float)x87_round((double)Sphere_centre(bounds)[0] + (double)Vector3_x(vector3));
-		MEMF(world_center + 4u) = (float)f1;
-		MEMF(world_center + 8u) = (float)t1;
+		Vector3_x(world_center) = (float)x87_round((double)Sphere_centre(bounds)[0] + (double)Vector3_x(vector3));
+		Vector3_y(world_center) = (float)y;
+		Vector3_z(world_center) = (float)t1;
 		camera_2 = camera;
 		plane_mask = PlaneSetClassifySphere(camera_2 + 0x90u, frame, 0x40u);
 		if (plane_mask != 0u)
@@ -265,18 +265,18 @@ uint32_t vcRefObject_Reload(uint32_t file, uint32_t object)
    radius at offset 0xC. */
 void BoundingSphereSetFromBox(uint32_t sphere, uint32_t box)
 {
-	uint32_t level_box = 0, level_box_3 = 0, max_x_ptr = 0;
+	uint32_t level_box = 0, level_box_3 = 0, max_corner = 0;
 	uint32_t box_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	box_2 = box;
 	level_box = box;
 	vcBoxCenter(level_box, sphere);
-	max_x_ptr = level_box + 0xCu;
+	max_corner = level_box + 0xCu;
 	level_box_3 = box_2;
-	f0 = x87_round(FLOAT_AT(max_x_ptr) - (double)LevelBox_min_x(level_box_3));
-	f1 = x87_round(FLOAT_AT(max_x_ptr + 4u) - (double)LevelBox_min_y(level_box_3));
-	f2 = x87_round(FLOAT_AT(max_x_ptr + 8u) - (double)LevelBox_min_z(level_box_3));
+	f0 = x87_round((double)Vector3_x(max_corner) - (double)LevelBox_min_x(level_box_3));
+	f1 = x87_round((double)Vector3_y(max_corner) - (double)LevelBox_min_y(level_box_3));
+	f2 = x87_round((double)Vector3_z(max_corner) - (double)LevelBox_min_z(level_box_3));
 	Sphere_radius(sphere) = (float)x87_round((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))) * 0.5);
 }
 

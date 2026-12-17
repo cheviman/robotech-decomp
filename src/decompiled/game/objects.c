@@ -2319,15 +2319,15 @@ void PlayerViewUpdateWinner(uint32_t view, uint32_t matrix, uint32_t position)
 		Vector3_y(vector3) = (float)t3;
 		CameraBuildLookAt(PlayerView_camera(player_view), vector3_2, position_3, frame + 0xCu);
 		matrix3x3 = matrix_2;
-		Matrix3x3_xx(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[0];
-		Matrix3x3_xy(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[1];
-		Matrix3x3_xz(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[2];
-		Matrix3x3_yx(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[3];
-		Matrix3x3_yy(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[4];
-		Matrix3x3_yz(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[5];
-		Matrix3x3_zx(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[6];
-		Matrix3x3_zy(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[7];
-		Matrix3x3_zz(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[8];
+		Matrix3x3_xx(matrix3x3) = Matrix3x3_xx(Camera_rotation_VA(PlayerView_camera(player_view)));
+		Matrix3x3_xy(matrix3x3) = Matrix3x3_xy(Camera_rotation_VA(PlayerView_camera(player_view)));
+		Matrix3x3_xz(matrix3x3) = Matrix3x3_xz(Camera_rotation_VA(PlayerView_camera(player_view)));
+		Matrix3x3_yx(matrix3x3) = Matrix3x3_yx(Camera_rotation_VA(PlayerView_camera(player_view)));
+		Matrix3x3_yy(matrix3x3) = Matrix3x3_yy(Camera_rotation_VA(PlayerView_camera(player_view)));
+		Matrix3x3_yz(matrix3x3) = Matrix3x3_yz(Camera_rotation_VA(PlayerView_camera(player_view)));
+		Matrix3x3_zx(matrix3x3) = Matrix3x3_zx(Camera_rotation_VA(PlayerView_camera(player_view)));
+		Matrix3x3_zy(matrix3x3) = Matrix3x3_zy(Camera_rotation_VA(PlayerView_camera(player_view)));
+		Matrix3x3_zz(matrix3x3) = Matrix3x3_zz(Camera_rotation_VA(PlayerView_camera(player_view)));
 	}
 	g_esp = g_esp + 0x18u;
 }
@@ -2721,15 +2721,15 @@ void PlayerViewUpdateSniper(uint32_t view, uint32_t matrix, uint32_t position)
 		MEMF(far_point_ptr) = (float)t3;
 		MEMF(far_point_ptr + 4u) = (float)t4;
 		CameraBuildLookAt(PlayerView_camera(view), vector3_2, frame + 0xCu, frame + 0x18u);
-		Matrix3x3_xx(matrix3x3) = Camera_rotation(PlayerView_camera(view))[0];
-		Matrix3x3_xy(matrix3x3) = Camera_rotation(PlayerView_camera(view))[1];
-		Matrix3x3_xz(matrix3x3) = Camera_rotation(PlayerView_camera(view))[2];
-		Matrix3x3_yx(matrix3x3) = Camera_rotation(PlayerView_camera(view))[3];
-		Matrix3x3_yy(matrix3x3) = Camera_rotation(PlayerView_camera(view))[4];
-		Matrix3x3_yz(matrix3x3) = Camera_rotation(PlayerView_camera(view))[5];
-		Matrix3x3_zx(matrix3x3) = Camera_rotation(PlayerView_camera(view))[6];
-		Matrix3x3_zy(matrix3x3) = Camera_rotation(PlayerView_camera(view))[7];
-		Matrix3x3_zz(matrix3x3) = Camera_rotation(PlayerView_camera(view))[8];
+		Matrix3x3_xx(matrix3x3) = Matrix3x3_xx(Camera_rotation_VA(PlayerView_camera(view)));
+		Matrix3x3_xy(matrix3x3) = Matrix3x3_xy(Camera_rotation_VA(PlayerView_camera(view)));
+		Matrix3x3_xz(matrix3x3) = Matrix3x3_xz(Camera_rotation_VA(PlayerView_camera(view)));
+		Matrix3x3_yx(matrix3x3) = Matrix3x3_yx(Camera_rotation_VA(PlayerView_camera(view)));
+		Matrix3x3_yy(matrix3x3) = Matrix3x3_yy(Camera_rotation_VA(PlayerView_camera(view)));
+		Matrix3x3_yz(matrix3x3) = Matrix3x3_yz(Camera_rotation_VA(PlayerView_camera(view)));
+		Matrix3x3_zx(matrix3x3) = Matrix3x3_zx(Camera_rotation_VA(PlayerView_camera(view)));
+		Matrix3x3_zy(matrix3x3) = Matrix3x3_zy(Camera_rotation_VA(PlayerView_camera(view)));
+		Matrix3x3_zz(matrix3x3) = Matrix3x3_zz(Camera_rotation_VA(PlayerView_camera(view)));
 	}
 	g_esp = g_esp + 0x48u;
 }
@@ -5735,9 +5735,9 @@ uint32_t FemalePowerArmorFindTargetInCone(uint32_t entity, uint32_t own_aim)
 			camera = PlayerView_camera(Player_view_VA(player));
 			if (camera != 0u)
 			{
-				local->at_78[0].f = Camera_rotation(camera)[2];
-				local->at_78[1].f = Camera_rotation(camera)[5];
-				aim_z = Camera_rotation(camera)[8];
+				local->at_78[0].f = Matrix3x3_xz(Camera_rotation_VA(camera));
+				local->at_78[1].f = Matrix3x3_yz(Camera_rotation_VA(camera));
+				aim_z = Matrix3x3_zz(Camera_rotation_VA(camera));
 				local->aim_z = aim_z;
 			}
 		}
@@ -8402,18 +8402,18 @@ void LightNodeDraw(uint32_t light_node, uint32_t data, uint32_t draw_data)
 	direction_ptr = light_record;
 	origin_ptr_2 = origin_ptr;
 	end_ptr = frame + 0xCu;
-	t3 = x87_round(x87_round(FLOAT_AT(direction_ptr) * x87_float(stack_80)) + FLOAT_AT(origin_ptr_2));
-	t4 = x87_round(x87_round(FLOAT_AT(direction_ptr + 4u) * x87_float(stack_80)) + FLOAT_AT(origin_ptr_2 + 4u));
-	MEMF(end_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(direction_ptr + 8u) * x87_float(stack_80)) + FLOAT_AT(origin_ptr_2 + 8u));
+	t3 = x87_round(x87_round((double)Vector3_x(direction_ptr) * x87_float(stack_80)) + FLOAT_AT(origin_ptr_2));
+	t4 = x87_round(x87_round((double)Vector3_y(direction_ptr) * x87_float(stack_80)) + FLOAT_AT(origin_ptr_2 + 4u));
+	MEMF(end_ptr + 8u) = (float)x87_round(x87_round((double)Vector3_z(direction_ptr) * x87_float(stack_80)) + FLOAT_AT(origin_ptr_2 + 8u));
 	MEMF(end_ptr) = (float)t3;
 	MEMF(end_ptr + 4u) = (float)t4;
 	stack = float_to_bits((float)x87_round(FLOAT_AT(data + 0x10u) * -0.33333334f));
 	direction_ptr = light_record;
 	origin_ptr_2 = origin_ptr;
 	start_ptr = frame;
-	t5 = x87_round(x87_round(FLOAT_AT(direction_ptr) * x87_float(stack)) + FLOAT_AT(origin_ptr_2));
-	t6 = x87_round(x87_round(FLOAT_AT(direction_ptr + 4u) * x87_float(stack)) + FLOAT_AT(origin_ptr_2 + 4u));
-	MEMF(start_ptr + 8u) = (float)x87_round(x87_round(FLOAT_AT(direction_ptr + 8u) * x87_float(stack)) + FLOAT_AT(origin_ptr_2 + 8u));
+	t5 = x87_round(x87_round((double)Vector3_x(direction_ptr) * x87_float(stack)) + FLOAT_AT(origin_ptr_2));
+	t6 = x87_round(x87_round((double)Vector3_y(direction_ptr) * x87_float(stack)) + FLOAT_AT(origin_ptr_2 + 4u));
+	MEMF(start_ptr + 8u) = (float)x87_round(x87_round((double)Vector3_z(direction_ptr) * x87_float(stack)) + FLOAT_AT(origin_ptr_2 + 8u));
 	MEMF(start_ptr) = (float)t5;
 	MEMF(start_ptr + 4u) = (float)t6;
 	LineVerticesDrawTransformed(frame + 0xCu, frame, packed_color, 0u, 0u, &ignored, &ignored_2);

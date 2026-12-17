@@ -1191,7 +1191,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	vcObjectQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint8_t flags = 0;
-	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, model_record = 0, record = 0, sort_handle = 0, sphere_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, model_record = 0, record = 0, sort_handle = 0, sphere_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0;
 	uint32_t list_index = 0, camera_5 = 0, sphere_3 = 0, skip_cull_2 = 0, camera_4 = 0, handle_3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -1239,10 +1239,10 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 		model_record = vcObjectCacheData;
 	eax = camera_2 + 0x290u;
 	local->at_0[1].u = eax;
-	ebx = local->at_0[1].u;
+	vector3 = local->at_0[1].u;
 	sphere_2 = sphere;
-	t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(sphere_2 + 8u));
-	local->at_0[0].f = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(sphere_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(sphere_2))));
+	t1 = x87_round((double)Vector3_z(vector3) * FLOAT_AT(sphere_2 + 8u));
+	local->at_0[0].f = (float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(sphere_2 + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(sphere_2))));
 	edx = MEM32(model_record + 8u);
 	i_2 = 0u;
 	local->at_0[0].f = (float)x87_round(x87_round(x87_float(local->at_0[0].u) - FLOAT_AT(eax + 0xCu)) * (double)Camera_field_of_view(camera_2));

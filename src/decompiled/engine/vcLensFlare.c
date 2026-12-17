@@ -334,8 +334,8 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	local->at_20.u = frame + 0x40u;
 	forward = local->at_20.u;
 	ecx = local->at_78.u;
-	t2 = x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(ecx + 8u));
-	local->at_1C = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(ecx))));
+	t2 = x87_round((double)Vector3_z(forward) * FLOAT_AT(ecx + 8u));
+	local->at_1C = (float)x87_round(t2 + x87_round(x87_round((double)Vector3_y(forward) * FLOAT_AT(ecx + 4u)) + x87_round((double)Vector3_x(forward) * FLOAT_AT(ecx))));
 	f0 = (double)local->at_1C;
 	t3 = 0.0f;
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);

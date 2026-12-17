@@ -1226,7 +1226,7 @@ uint32_t RayIntersectTriangleListNearest(uint32_t count, uint32_t triangles, uin
    the overlapping branch pushes the sphere apart using the vtable flag at +0x90. */
 uint32_t SphereSweepAgainstSphere(uint32_t sphere, uint32_t object_handle, uint32_t mover, uint32_t trace)
 {
-	uint32_t difference_ptr = 0, difference_ptr_2 = 0, difference_ptr_3 = 0, eax = 0, frame = 0, ignored = 0, movement = 0, movement_2 = 0, movement_3 = 0, normal_ptr = 0, object_handle_2 = 0, object_handle_3 = 0, scene_sweep = 0, sphere_2 = 0, sphere_3 = 0, sphere_4 = 0, sphere_5 = 0, travel_ptr = 0, travel_ptr_2 = 0, travel_ptr_3 = 0;
+	uint32_t difference_ptr = 0, difference_ptr_2 = 0, difference_ptr_3 = 0, eax = 0, frame = 0, ignored = 0, movement = 0, normal_ptr = 0, object_handle_2 = 0, object_handle_3 = 0, scene_sweep = 0, sphere_2 = 0, sphere_3 = 0, sphere_4 = 0, sphere_5 = 0, travel_ptr = 0, travel_ptr_2 = 0, travel_ptr_3 = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack_200000 = 0;
 	float stack = 0, stack_34 = 0, stack_1FFFF4 = 0, stack_1FFFF8 = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
@@ -1246,10 +1246,10 @@ uint32_t SphereSweepAgainstSphere(uint32_t sphere, uint32_t object_handle, uint3
 	MEMF(difference_ptr_3 + 4u) = (float)f1;
 	MEMF(difference_ptr_3 + 8u) = (float)t1;
 	scene_sweep = trace;
-	movement_3 = scene_sweep + 0x10u;
-	movement = movement_3;
+	movement = scene_sweep + 0x10u;
+	vector3 = movement;
 	difference_ptr_2 = frame;
-	stack_1FFFF8 = (float)x87_round(x87_round(FLOAT_AT(movement + 8u) * FLOAT_AT(difference_ptr_2 + 8u)) + x87_round(x87_round(FLOAT_AT(movement + 4u) * FLOAT_AT(difference_ptr_2 + 4u)) + x87_round(FLOAT_AT(movement) * FLOAT_AT(difference_ptr_2))));
+	stack_1FFFF8 = (float)x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(difference_ptr_2 + 8u)) + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(difference_ptr_2 + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(difference_ptr_2))));
 	f0 = stack_1FFFF8;
 	t2 = 0.0f;
 	eax = (difference_ptr_3 & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
@@ -1260,9 +1260,9 @@ uint32_t SphereSweepAgainstSphere(uint32_t sphere, uint32_t object_handle, uint3
 	}
 	f0 = stack_1FFFF8;
 	stack_1FFFF8 = (float)x87_round(f0 + f0);
-	movement = movement_3;
-	movement_2 = movement_3;
-	stack_1FFFF4 = (float)x87_round(x87_round(FLOAT_AT(movement + 8u) * FLOAT_AT(movement_2 + 8u)) + x87_round(x87_round(FLOAT_AT(movement + 4u) * FLOAT_AT(movement_2 + 4u)) + x87_round(FLOAT_AT(movement) * FLOAT_AT(movement_2))));
+	vector3 = movement;
+	vector3_2 = movement;
+	stack_1FFFF4 = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3_2)) + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2))));
 	difference_ptr_3 = frame;
 	difference_ptr = frame;
 	difference_ptr_2 = difference_ptr_3;
@@ -1296,11 +1296,11 @@ uint32_t SphereSweepAgainstSphere(uint32_t sphere, uint32_t object_handle, uint3
 			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
 			if (f0 != t5)
 			{
-				movement = movement_3;
+				vector3 = movement;
 				travel_ptr_3 = frame + 0xCu;
-				f1 = x87_round(FLOAT_AT(movement + 4u) * stack_1FFFF8);
-				t6 = x87_round(FLOAT_AT(movement + 8u) * stack_1FFFF8);
-				MEMF(travel_ptr_3) = (float)x87_round(FLOAT_AT(movement) * stack_1FFFF8);
+				f1 = x87_round((double)Vector3_y(vector3) * stack_1FFFF8);
+				t6 = x87_round((double)Vector3_z(vector3) * stack_1FFFF8);
+				MEMF(travel_ptr_3) = (float)x87_round((double)Vector3_x(vector3) * stack_1FFFF8);
 				MEMF(travel_ptr_3 + 4u) = (float)f1;
 				MEMF(travel_ptr_3 + 8u) = (float)t6;
 				travel_ptr_3 = frame + 0xCu;

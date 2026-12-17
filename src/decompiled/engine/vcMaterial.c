@@ -99,7 +99,8 @@ uint32_t vcMaterial_GetSize(uint32_t object, uint32_t with_children)
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	union { uint32_t u; float f; } at_0[3];
+	float at_C;
 	uint8_t gap_10[4];
 	uint32_t handle;    /* the handle of a vcMaterial */
 	uint32_t file;
@@ -115,8 +116,9 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 	vcMaterial_Load_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint16_t flags = 0;
-	uint32_t diffuse_x = 0, diffuse_z = 0, ebp = 0, file_2 = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, material_data = 0, object_handle = 0, quad_w = 0, quad_y = 0, quad_y_2 = 0, quad_y_3 = 0, quad_z = 0, quad_z_2 = 0, quad_z_3 = 0, result = 0, stage_mode_ptr = 0, stage_texcoord = 0, texture_ptr = 0, textures_left = 0, version_2 = 0;
+	uint32_t ebp = 0, file_2 = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, material_data = 0, object_handle = 0, quad_y = 0, quad_y_3 = 0, quad_z_2 = 0, quad_z_3 = 0, result = 0, stage_mode_ptr = 0, stage_texcoord = 0, texture_ptr = 0, textures_left = 0, version_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
+	float blue = 0, diffuse_x = 0, diffuse_z = 0, green = 0, quad_w = 0, quad_y_2 = 0, quad_z = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -143,31 +145,31 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 	{
 		FileReadQuads(file_2, frame, 1u);
 		material_data = local->at_20[0];
-		quad_y_3 = local->at_0[1];
-		MEMF(material_data) = (float)x87_float(local->at_0[0]);
-		quad_z_2 = local->at_0[2];
-		quad_w = local->at_0[3];
-		MEM32(material_data + 4u) = quad_y_3;
-		MEM32(material_data + 8u) = quad_z_2;
-		MEM32(material_data + 0x30u) = quad_w;
+		green = local->at_0[1].f;
+		ColorRGB_red(vcMaterial_diffuse_VA(material_data)) = (float)x87_float(local->at_0[0].u);
+		blue = local->at_0[2].f;
+		quad_w = local->at_C;
+		ColorRGB_green(vcMaterial_diffuse_VA(material_data)) = green;
+		ColorRGB_blue(vcMaterial_diffuse_VA(material_data)) = blue;
+		vcMaterial_alpha(material_data) = quad_w;
 		FileReadQuads(file_2, frame, 1u);
-		quad_y = local->at_0[1];
-		quad_z_3 = local->at_0[2];
-		MEM32(material_data + 0xCu) = local->at_0[0];
+		quad_y = local->at_0[1].u;
+		quad_z_3 = local->at_0[2].u;
+		MEM32(material_data + 0xCu) = local->at_0[0].u;
 		MEM32(material_data + 0x10u) = quad_y;
 		MEM32(material_data + 0x14u) = quad_z_3;
 		FileReadQuads(file_2, frame, 1u);
-		quad_y_3 = local->at_0[1];
-		quad_z_2 = local->at_0[2];
-		MEM32(material_data + 0x18u) = local->at_0[0];
+		quad_y_3 = local->at_0[1].u;
+		quad_z_2 = local->at_0[2].u;
+		MEM32(material_data + 0x18u) = local->at_0[0].u;
 		MEM32(material_data + 0x1Cu) = quad_y_3;
 		MEM32(material_data + 0x20u) = quad_z_2;
 		FileReadQuads(file_2, frame, 1u);
-		quad_y_2 = local->at_0[1];
-		quad_z = local->at_0[2];
-		MEM32(material_data + 0x24u) = local->at_0[0];
-		MEM32(material_data + 0x28u) = quad_y_2;
-		MEM32(material_data + 0x2Cu) = quad_z;
+		quad_y_2 = local->at_0[1].f;
+		quad_z = local->at_0[2].f;
+		ColorRGB_red(vcMaterial_emissive_VA(material_data)) = local->at_0[0].f;
+		ColorRGB_green(vcMaterial_emissive_VA(material_data)) = quad_y_2;
+		ColorRGB_blue(vcMaterial_emissive_VA(material_data)) = quad_z;
 	}
 	vcFileReadU32(file_2, material_data + 0x34u);
 	if (version_2 > 7u)
@@ -222,24 +224,24 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 		vcFileReadU32s(file_2, material_data + 0xA0u, 4u);
 	if (version_2 < 6u)
 	{
-		zero = MEM32(material_data + 0x50u) == 0u;
-		MEM32(material_data + 0x60u) = (zero == 0u) * 2u + 1u;
-		flags = (uint16_t)MEM32(material_data + 0x34u);
+		zero = vcMaterial_textures(material_data)[0] == 0u;
+		vcMaterial_texture_flags(material_data)[0] = (zero == 0u) * 2u + 1u;
+		flags = (uint16_t)vcMaterial_flags(material_data);
 		if (((flags >> 8) & 2u) == 0u)
 		{
 			if (((flags >> 8) & 4u) != 0u)
-				MEM32(material_data + 0x64u) = 0x80000005u;
+				vcMaterial_texture_flags(material_data)[1] = 0x80000005u;
 		}
 		else
-			MEM32(material_data + 0x64u) = 0x80000004u;
+			vcMaterial_texture_flags(material_data)[1] = 0x80000004u;
 	}
 	if (version_2 < 9u)
 	{
-		diffuse_z = MEM32(material_data + 8u);
-		diffuse_x = MEM32(material_data);
-		MEM32(material_data + 0x10u) = MEM32(material_data + 4u);
-		MEM32(material_data + 0x14u) = diffuse_z;
-		MEM32(material_data + 0xCu) = diffuse_x;
+		diffuse_z = ColorRGB_blue(vcMaterial_diffuse_VA(material_data));
+		diffuse_x = ColorRGB_red(vcMaterial_diffuse_VA(material_data));
+		MEMF(material_data + 0x10u) = ColorRGB_green(vcMaterial_diffuse_VA(material_data));
+		MEMF(material_data + 0x14u) = diffuse_z;
+		MEMF(material_data + 0xCu) = diffuse_x;
 		i = 0u;
 		stage_mode_ptr = material_data + 0xA0u;
 		do
@@ -255,23 +257,23 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 			i++;
 		} while ((int32_t)i < 4);
 	}
-	MEM16(material_data + 0xA0u) = 0u;
-	MEM16(material_data + 0xA4u) = ebp;
-	MEM16(material_data + 0xA8u) = 2u;
-	MEM16(material_data + 0xACu) = 3u;
-	if ((MEM8(material_data + 0x34u) & 1u) == 0u)
+	MEM16(vcMaterial_texture_stages_VA(material_data)) = 0u;
+	MEM16(vcMaterial_texture_stages_VA(material_data) + 0x4u) = ebp;
+	MEM16(vcMaterial_texture_stages_VA(material_data) + 0x8u) = 2u;
+	MEM16(vcMaterial_texture_stages_VA(material_data) + 0xCu) = 3u;
+	if ((((uint8_t)vcMaterial_flags(material_data)) & 1u) == 0u)
 	{
 		result = ebp;
 		g_esp = g_esp + 0x30u;
 		return result;
 	}
 	result = ebp;
-	if (!(FLOAT_AT(material_data + 0x30u) < 1.0))
+	if (!((double)vcMaterial_alpha(material_data) < 1.0))
 	{
 		g_esp = g_esp + 0x30u;
 		return result;
 	}
-	MEM32(material_data + 0x3Cu) = ebp;
+	vcMaterial_draw_list(material_data) = ebp;
 	g_esp = g_esp + 0x30u;
 	return result;
 }

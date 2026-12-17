@@ -142,7 +142,7 @@ uint32_t vcTexture_Create(uint32_t edx)
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00117F39u, 2, 1u, 0x28u);
 	vc_texture = g_eax;
-	MEM32(vc_texture + 0xCu) = 0x3F800000u;
+	vcTexture_frame_rate(vc_texture) = 1.0;
 	return vc_texture;
 }
 
@@ -552,8 +552,8 @@ void TextureStageTransformSet(uint32_t out, uint32_t matrix)
 	local->at_20 = 0xBF000000u;
 	Matrix4x4FromRotationAndTranslation(frame + 0x4Cu, matrix_2, frame);
 	Matrix4MultiplyAffine(out, frame + 0x4Cu, frame + 0xCu);
-	MEM32(out + 0x30u) = 0x3F000000u;
-	MEM32(out + 0x34u) = 0x3F000000u;
+	Matrix4x4_translation_x(out) = 0.5;
+	Matrix4x4_translation_y(out) = 0.5;
 	g_esp = g_esp + 0x8Cu;
 }
 
