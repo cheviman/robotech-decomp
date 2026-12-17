@@ -102,7 +102,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 	}
 	else
 		vc_geometry_trail = vcObjectCacheData;
-	if ((MEM8(vcSceneObject_flags_VA(vc_geometry_trail)) & 4u) != 0u)
+	if ((((uint8_t)vcSceneObject_flags(vc_geometry_trail)) & 4u) != 0u)
 	{
 		g_esp = g_esp + 0x24u;
 		return 0u;
@@ -120,7 +120,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 	local->at_C[3] = 0xFF7FFFFFu;
 	local->at_C[4] = 0xFF7FFFFFu;
 	local->at_C[5] = 0xFF7FFFFFu;
-	t1 = MEM8(vcGeometryTrail_flags_VA(vc_geometry_trail)) & 1u;
+	t1 = ((uint8_t)vcGeometryTrail_flags(vc_geometry_trail)) & 1u;
 	vcGeometryTrail_last_update(vc_geometry_trail) = time_2;
 	if (t1 == 0u)
 	{
@@ -155,7 +155,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 			vcGeometryTrail_newest_point(vc_geometry_trail) = newer;
 		}
 	}
-	if ((MEM8(vcGeometryTrail_flags_VA(vc_geometry_trail)) & 1u) != 0u)
+	if ((((uint8_t)vcGeometryTrail_flags(vc_geometry_trail)) & 1u) != 0u)
 	{
 		f0 = (double)(int32_t)elapsed_ms;
 		if ((int32_t)elapsed_ms < 0)

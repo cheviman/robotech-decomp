@@ -30,7 +30,7 @@ uint32_t vcSnd_LoadChunk(uint32_t file, uint32_t snd)
 	bytes = MEM32(data_size_ptr);
 	MEM32(format + 0x18u) = data;
 	vcFileReadIfOpen(file_2, data, bytes);
-	vcSnd_play_time_ms(vc_snd) = x86_udiv64(0u, MEM32(format + 8u) * 0x3E8u, MEM32(data_size_ptr)) + 0xFAu;
+	vcSnd_play_time_ms(vc_snd) = x86_udiv64(0u, WaveFormatEx_avg_bytes_per_sec(format) * 0x3E8u, MEM32(data_size_ptr)) + 0xFAu;
 	data = 1u;
 	return data;
 }

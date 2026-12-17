@@ -99,7 +99,7 @@ void PlayerProximityTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry,
 		PlayerProximityTrigger_box_center(trigger)[0] = 0.0f;
 		PlayerProximityTrigger_box_center(trigger)[1] = 0.0f;
 		PlayerProximityTrigger_box_center(trigger)[2] = 0.0f;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -210,7 +210,7 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 		radius = (double)PlayerProximityTrigger_radius(trigger);
 		if (!((float)x87_round(x87_round(FLOAT_AT(offset_left + 8u) * FLOAT_AT(offset_right + 8u)) + x87_round(x87_round(FLOAT_AT(offset_left + 4u) * FLOAT_AT(offset_right + 4u)) + x87_round(FLOAT_AT(offset_left) * FLOAT_AT(offset_right)))) < x87_round(radius * radius)) || within_cone == 0u)
 		{
-			if ((MEM8(Trigger_state_VA(trigger)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(trigger)) & 2u) == 0u)
 			{
 				TriggerStateReply_state(data_2) = Trigger_state(trigger);
 				g_esp = g_esp + 0x60u;
@@ -221,7 +221,7 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 			g_esp = g_esp + 0x60u;
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(trigger)) & 2u) != 0u)
 		{
 			TriggerStateReply_state(data_2) = Trigger_state(trigger);
 			g_esp = g_esp + 0x60u;
@@ -274,13 +274,13 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 	}
 	if (!(x87_float(local->at_0[0]) >= (double)PlayerProximityTrigger_box_min(trigger)[0]) || !(x87_float(local->at_0[1]) >= (double)PlayerProximityTrigger_box_min(trigger)[1]) || !(x87_float(local->at_0[2]) >= (double)PlayerProximityTrigger_box_min(trigger)[2]) || !(x87_float(local->at_0[0]) <= (double)PlayerProximityTrigger_box_max(trigger)[0]) || !(x87_float(local->at_0[1]) <= (double)PlayerProximityTrigger_box_max(trigger)[1]) || !(x87_float(local->at_0[2]) <= (double)PlayerProximityTrigger_box_max(trigger)[2]))
 	{
-		if ((MEM8(Trigger_state_VA(trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(trigger)) & 2u) != 0u)
 			TriggerFlagClear(trigger);
 		TriggerStateReply_state(data_2) = Trigger_state(trigger);
 		g_esp = g_esp + 0x60u;
 		return;
 	}
-	if ((MEM8(Trigger_state_VA(trigger)) & 2u) != 0u)
+	if ((((uint8_t)Trigger_state(trigger)) & 2u) != 0u)
 	{
 		TriggerStateReply_state(data_2) = Trigger_state(trigger);
 		g_esp = g_esp + 0x60u;
@@ -443,7 +443,7 @@ void EntityProximityTrigger_Init(uint32_t data, uint32_t trigger, uint32_t entry
 		EntityProximityTrigger_box_center(trigger)[0] = 0.0f;
 		EntityProximityTrigger_box_center(trigger)[1] = 0.0f;
 		EntityProximityTrigger_box_center(trigger)[2] = 0.0f;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -504,7 +504,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 		stack = edi;
 		if (GameObjectFamily_type_count(game_object_family) <= (int32_t)edi)
 		{
-			if ((MEM8(Trigger_state_VA(proximity_trigger)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(proximity_trigger)) & 2u) == 0u)
 			{
 				TriggerStateReply_state(data_2) = Trigger_state(proximity_trigger);
 				g_esp = g_esp + 0x3Cu;
@@ -613,7 +613,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 		} while ((int32_t)next_type_index < GameObjectFamily_type_count(game_object_family));
 		if (stack_5C == 0u)
 		{
-			if ((MEM8(Trigger_state_VA(proximity_trigger)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(proximity_trigger)) & 2u) == 0u)
 			{
 				TriggerStateReply_state(data_2) = Trigger_state(proximity_trigger);
 				g_esp = g_esp + 0x3Cu;
@@ -625,7 +625,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 			g_esp = g_esp + 0x3Cu;
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(proximity_trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(proximity_trigger)) & 2u) != 0u)
 		{
 			TriggerStateReply_state(data_2) = Trigger_state(proximity_trigger);
 			g_esp = g_esp + 0x3Cu;
@@ -670,7 +670,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 		}
 		if (x87_float(local->at_0[0]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[0] && x87_float(local->at_0[1]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[1] && x87_float(local->at_0[2]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[2] && x87_float(local->at_0[0]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[0] && x87_float(local->at_0[1]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[1] && x87_float(local->at_0[2]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[2])
 		{
-			state_bits = MEM8(Trigger_state_VA(proximity_trigger));
+			state_bits = ((uint8_t)Trigger_state(proximity_trigger));
 			if ((state_bits & 2u) != 0u)
 			{
 				TriggerStateReply_state(data_2) = Trigger_state(proximity_trigger);
@@ -682,7 +682,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 			g_esp = g_esp + 0x3Cu;
 			return;
 		}
-		state_bits = MEM8(Trigger_state_VA(proximity_trigger));
+		state_bits = ((uint8_t)Trigger_state(proximity_trigger));
 		if ((state_bits & 2u) == 0u)
 		{
 			TriggerStateReply_state(data_2) = Trigger_state(proximity_trigger);
@@ -705,7 +705,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 	MEMF(watched_sphere_offset + 8u) = (float)t4;
 	shorter = VectorSquaredLengthLessThanSquaredValue(frame, EntityProximityTrigger_radius_BITS(proximity_trigger));
 	t5 = shorter;
-	state_bits = MEM8(Trigger_state_VA(proximity_trigger));
+	state_bits = ((uint8_t)Trigger_state(proximity_trigger));
 	if (t5 == 0u)
 	{
 		if ((state_bits & 2u) == 0u)
@@ -823,7 +823,7 @@ uint32_t OnWeaponHitTrigger_StateMachine(uint32_t entry, uint32_t object, uint32
 			if (OnWeaponHitTrigger_registered(on_weapon_hit_trigger) == 0u)
 				WeaponHitTriggerTargetListAdd(on_weapon_hit_trigger, handle);
 			MEM32(data) = Trigger_state(on_weapon_hit_trigger);
-			if ((MEM8(Trigger_state_VA(on_weapon_hit_trigger)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(on_weapon_hit_trigger)) & 2u) == 0u)
 				return 1u;
 			OnWeaponHitTrigger_hit_count(on_weapon_hit_trigger) = 0;
 			TriggerFlagClear(on_weapon_hit_trigger);
@@ -1242,7 +1242,7 @@ void TriggerInitializeTargetHandles(uint32_t data, uint32_t trigger, uint32_t en
 		HasLOSTrigger_watcher(trigger) = 0u;
 		HasLOSTrigger_seen(trigger) = 0u;
 		HasLOSTrigger_resolved(trigger) = 0u;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -1259,7 +1259,7 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 	i = 0u;
 	if (HasLOSTrigger_watcher(has_los_trigger) == 0u || HasLOSTrigger_seen(has_los_trigger) == i)
 	{
-		if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(has_los_trigger)) & 2u) != 0u)
 			TriggerFlagClear(has_los_trigger);
 		return;
 	}
@@ -1274,7 +1274,7 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 	{
 		if (watcher_family != 0xBu || (watcher & 0x3F800u) != 0x7800u)
 		{
-			if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(has_los_trigger)) & 2u) == 0u)
 				return;
 			TriggerFlagClear(has_los_trigger);
 			return;
@@ -1288,7 +1288,7 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 		}
 		if ((int32_t)MEM32(own_part_2 + 0x350u) <= (int32_t)i)
 		{
-			if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(has_los_trigger)) & 2u) == 0u)
 				return;
 			TriggerFlagClear(has_los_trigger);
 			return;
@@ -1312,7 +1312,7 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 						eax = EntityOrChildrenTestAgainstObject(eax, watcher_2);
 						if (eax != 0u)
 						{
-							if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) != 0u)
+							if ((((uint8_t)Trigger_state(has_los_trigger)) & 2u) != 0u)
 								return;
 							TriggerFlagSet(has_los_trigger);
 							return;
@@ -1323,7 +1323,7 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 			member_cursor += 4u;
 			i++;
 		} while ((int32_t)i < (int32_t)MEM32(own_part_2 + 0x350u));
-		if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(has_los_trigger)) & 2u) == 0u)
 			return;
 		TriggerFlagClear(has_los_trigger);
 		return;
@@ -1342,12 +1342,12 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 	eax = EntityOrChildrenTestAgainstObject(eax, watcher_2);
 	if (eax == i)
 	{
-		if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(has_los_trigger)) & 2u) == 0u)
 			return;
 		TriggerFlagClear(has_los_trigger);
 		return;
 	}
-	if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) != 0u)
+	if ((((uint8_t)Trigger_state(has_los_trigger)) & 2u) != 0u)
 		return;
 	TriggerFlagSet(has_los_trigger);
 }
@@ -1455,7 +1455,7 @@ void OnRandomValueTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry, u
 		MEM32(Trigger_name_VA(on_random_value_trigger) + 0x8u) = MEM32(OnRandomValueTriggerNameText_VA + 0x8u);
 		MEM32(Trigger_name_VA(on_random_value_trigger) + 0xCu) = MEM32(OnRandomValueTriggerNameText_VA + 0xCu);
 		OnRandomValueTrigger_percent(trigger) = 0;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -1469,7 +1469,7 @@ void OnRandomValueTriggerEvaluate(uint32_t data, uint32_t trigger)
 	TriggerStateReply_state(data) = Trigger_state(trigger);
 	random_number = vcRandom();
 	random_percent = x86_srem64((uint32_t)((int32_t)random_number >> 31), random_number, 0x64u);
-	state_bits = MEM8(Trigger_state_VA(trigger));
+	state_bits = ((uint8_t)Trigger_state(trigger));
 	if (OnRandomValueTrigger_percent(trigger) <= (int32_t)random_percent)
 	{
 		if ((state_bits & 2u) != 0u)
@@ -1572,7 +1572,7 @@ void EntityToEntityProximityTriggerInit(uint32_t data, uint32_t trigger, uint32_
 		EntityToEntityProximityTrigger_second(trigger) = 0u;
 		EntityToEntityProximityTrigger_distance(trigger) = 5e+02;
 		EntityToEntityProximityTrigger_classified(trigger) = 0u;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -1674,7 +1674,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 		dot = Vector3DotProduct(frame, frame);
 		if (dot < stack_18)
 		{
-			if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) != 0u)
+			if ((((uint8_t)Trigger_state(entity_to_entity_proximity_trigger)) & 2u) != 0u)
 			{
 				g_esp = g_esp + 0xCu;
 				return;
@@ -1683,7 +1683,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(entity_to_entity_proximity_trigger)) & 2u) == 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return;
@@ -1714,7 +1714,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 		dot = Vector3DotProduct(frame, frame);
 		if (dot < stack_18)
 		{
-			if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) != 0u)
+			if ((((uint8_t)Trigger_state(entity_to_entity_proximity_trigger)) & 2u) != 0u)
 			{
 				g_esp = g_esp + 0xCu;
 				return;
@@ -1723,7 +1723,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(entity_to_entity_proximity_trigger)) & 2u) == 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return;
@@ -1770,7 +1770,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 					if (dot < stack_18)
 					{
 						entity_to_entity_proximity_trigger = proximity_trigger_2;
-						if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(entity_to_entity_proximity_trigger)) & 2u) != 0u)
 						{
 							g_esp = g_esp + 0xCu;
 							return;
@@ -1785,7 +1785,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			i++;
 		} while ((int32_t)i < 0x64);
 		entity_to_entity_proximity_trigger = proximity_trigger_2;
-		if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(entity_to_entity_proximity_trigger)) & 2u) == 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return;
@@ -1832,7 +1832,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 					if (dot < stack_18)
 					{
 						entity_to_entity_proximity_trigger = proximity_trigger_2;
-						if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(entity_to_entity_proximity_trigger)) & 2u) != 0u)
 						{
 							g_esp = g_esp + 0xCu;
 							return;
@@ -1847,7 +1847,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			i++;
 		} while ((int32_t)i < 0x64);
 		entity_to_entity_proximity_trigger = proximity_trigger_2;
-		if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(entity_to_entity_proximity_trigger)) & 2u) == 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return;
@@ -1907,7 +1907,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 						if (dot < stack_18)
 						{
 							entity_to_entity_proximity_trigger = proximity_trigger_2;
-							if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) != 0u)
+							if ((((uint8_t)Trigger_state(entity_to_entity_proximity_trigger)) & 2u) != 0u)
 							{
 								g_esp = g_esp + 0xCu;
 								return;
@@ -1926,7 +1926,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			first_group_next = stack + 1u;
 			stack = first_group_next;
 		} while ((int32_t)first_group_next < 0x64);
-		if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(entity_to_entity_proximity_trigger)) & 2u) == 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return;
@@ -2096,7 +2096,7 @@ void KeyValCompareTriggerConstruct(uint32_t data, uint32_t trigger, uint32_t ent
 		KeyValCompareTrigger_other(trigger) = 0;
 		KeyValCompareTrigger_comparison(trigger) = 0;
 		KeyValCompareTrigger_flags(trigger) = 1u;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -2110,7 +2110,7 @@ void KeyValCompareTriggerUpdate(uint32_t object, uint32_t data)
 	uint32_t comparison_index = 0, count = 0, right_value = 0, stat_entry = 0;
 	uint8_t t1 = 0;
 
-	if ((MEM8(KeyValCompareTrigger_flags_VA(object)) & 1u) == 0u)
+	if ((((uint8_t)KeyValCompareTrigger_flags(object)) & 1u) == 0u)
 		stat_entry = StatsAllocSlot(KeyValCompareTrigger_counter(object));
 	else
 		stat_entry = StatsAllocSlotByHandle(KeyValCompareTrigger_counter(object));
@@ -2154,7 +2154,7 @@ void KeyValCompareTriggerUpdate(uint32_t object, uint32_t data)
 	case 0:
 		if (count == right_value)
 		{
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -2163,7 +2163,7 @@ void KeyValCompareTriggerUpdate(uint32_t object, uint32_t data)
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 		{
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
@@ -2174,7 +2174,7 @@ void KeyValCompareTriggerUpdate(uint32_t object, uint32_t data)
 	case 2:
 		if ((int32_t)count < (int32_t)right_value)
 		{
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -2183,14 +2183,14 @@ void KeyValCompareTriggerUpdate(uint32_t object, uint32_t data)
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 			TriggerFlagClear(object);
 		TriggerStateReply_state(data) = Trigger_state(object);
 		return;
 	case 1:
 		if ((int32_t)right_value < (int32_t)count)
 		{
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -2199,14 +2199,14 @@ void KeyValCompareTriggerUpdate(uint32_t object, uint32_t data)
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 			TriggerFlagClear(object);
 		TriggerStateReply_state(data) = Trigger_state(object);
 		return;
 	case 3:
 		if (count != right_value)
 		{
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -2215,14 +2215,14 @@ void KeyValCompareTriggerUpdate(uint32_t object, uint32_t data)
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 			TriggerFlagClear(object);
 		TriggerStateReply_state(data) = Trigger_state(object);
 		return;
 	case 5:
 		if ((int32_t)count <= (int32_t)right_value)
 		{
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -2231,19 +2231,19 @@ void KeyValCompareTriggerUpdate(uint32_t object, uint32_t data)
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 			TriggerFlagClear(object);
 		TriggerStateReply_state(data) = Trigger_state(object);
 		return;
 	case 4:
 		if ((int32_t)count < (int32_t)right_value)
 		{
-			if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 				TriggerFlagClear(object);
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 		{
 			TriggerFlagSet(object);
 			TriggerStateReply_state(data) = Trigger_state(object);
@@ -2347,7 +2347,7 @@ void SpawnLevelQuotaTriggerConstruct(uint32_t data, uint32_t trigger, uint32_t e
 		MEM16(Trigger_name_VA(spawn_level_quota_trigger) + 0x10u) = MEM16(SpawnLevelQuotaTriggerNameText_VA + 0x10u);
 		SpawnLevelQuotaTrigger_node(trigger) = 0u;
 		SpawnLevelQuotaTrigger_count(trigger) = 0;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -2481,7 +2481,7 @@ void ItemHeldTriggerConstruct(uint32_t data, uint32_t handle, uint32_t trigger, 
 	MEM32(Trigger_name_VA(item_held_trigger) + 0x4u) = MEM32(ItemHeldTriggerNameText_VA + 0x4u);
 	MEM16(Trigger_name_VA(item_held_trigger) + 0x8u) = MEM16(ItemHeldTriggerNameText_VA + 0x8u);
 	ItemHeldTrigger_item_handle(trigger) = 0u;
-	MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(entry_2) = -1;
 }
 
 /* ItemHeldTrigger step: gets Players(0), resolves the object it holds through ObjectHandleIsAlive and
@@ -2643,7 +2643,7 @@ void BooleanORTriggerStateInit(uint32_t data, uint32_t handle, uint32_t trigger,
 	MEM32(Trigger_name_VA(trigger) + 0x4u) = MEM32(BooleanORTriggerNameText_VA + 0x4u);
 	MEM16(Trigger_name_VA(trigger) + 0x8u) = MEM16(BooleanORTriggerNameText_VA + 0x8u);
 	MEM8(Trigger_name_VA(trigger) + 0xAu) = MEM8(BooleanORTriggerNameText_VA + 0xAu);
-	MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(entry_2) = -1;
 }
 
 /* Walks the child list at trigger+0x34 (next at +0x38), sends message 0x1F40 to each child with
@@ -2798,7 +2798,7 @@ void EntityHealthTriggerStateInit(uint32_t data, uint32_t trigger, uint32_t entr
 		MEM16(Trigger_name_VA(entity_health_trigger) + 0xCu) = MEM16(EntityHealthTriggerNameText_VA + 0xCu);
 		EntityHealthTrigger_percent(trigger) = 0x32;
 		EntityHealthTrigger_below(trigger) = 1u;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -2820,7 +2820,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 	stack = 0u;
 	if (watched == 0u)
 	{
-		if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 			TriggerFlagClear(object);
 		TriggerStateReply_state(data) = Trigger_state(object);
 		return;
@@ -2860,13 +2860,13 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 							{
 								if (watched_gone == 0u)
 								{
-									if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+									if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 										TriggerFlagClear(object);
 									TriggerStateReply_state(data) = Trigger_state(object);
 									return;
 								}
 							}
-							if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+							if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 							{
 								TriggerFlagSet(object);
 								TriggerStateReply_state(data) = Trigger_state(object);
@@ -2883,13 +2883,13 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 						{
 							if (watched_gone == 0u)
 							{
-								if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+								if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 									TriggerFlagClear(object);
 								TriggerStateReply_state(data) = Trigger_state(object);
 								return;
 							}
 						}
-						if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 						{
 							TriggerFlagSet(object);
 							TriggerStateReply_state(data) = Trigger_state(object);
@@ -2900,7 +2900,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					}
 					if (x87_round(x87_round((double)(int32_t)EntityHealthTrigger_percent(object) * x87_float(stack_8)) * 0.01f) > x87_float(stack))
 					{
-						if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 						{
 							TriggerFlagSet(object);
 							TriggerStateReply_state(data) = Trigger_state(object);
@@ -2911,12 +2911,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					}
 					if (watched_gone == 0u)
 					{
-						if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 							TriggerFlagClear(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
 						return;
 					}
-					if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 					{
 						TriggerFlagSet(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
@@ -2933,7 +2933,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 						{
 							if (watched_gone == 0u)
 							{
-								if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+								if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 									TriggerFlagClear(object);
 								TriggerStateReply_state(data) = Trigger_state(object);
 								return;
@@ -2944,12 +2944,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					{
 						if (watched_gone == 0u)
 						{
-							if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+							if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 								TriggerFlagClear(object);
 							TriggerStateReply_state(data) = Trigger_state(object);
 							return;
 						}
-						if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 						{
 							TriggerFlagSet(object);
 							TriggerStateReply_state(data) = Trigger_state(object);
@@ -2958,7 +2958,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 						TriggerStateReply_state(data) = Trigger_state(object);
 						return;
 					}
-					if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 					{
 						TriggerFlagSet(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
@@ -2974,12 +2974,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					{
 						if (EntityHealthTrigger_below(object) == 0u || (int32_t)MEM32(own_part + 0x350u) <= 0)
 						{
-							if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+							if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 								TriggerFlagClear(object);
 							TriggerStateReply_state(data) = Trigger_state(object);
 							return;
 						}
-						if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 						{
 							TriggerFlagSet(object);
 							TriggerStateReply_state(data) = Trigger_state(object);
@@ -2990,12 +2990,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					}
 					if (EntityHealthTrigger_below(object) == 0u || !((double)(int32_t)EntityHealthTrigger_percent(object) <= 0.0001f))
 					{
-						if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 							TriggerFlagClear(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
 						return;
 					}
-					if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 					{
 						TriggerFlagSet(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
@@ -3014,7 +3014,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					{
 						if (watched_gone == 0u)
 						{
-							if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+							if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 								TriggerFlagClear(object);
 							TriggerStateReply_state(data) = Trigger_state(object);
 							return;
@@ -3025,12 +3025,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				{
 					if (watched_gone == 0u)
 					{
-						if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 							TriggerFlagClear(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
 						return;
 					}
-					if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 					{
 						TriggerFlagSet(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
@@ -3039,7 +3039,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					TriggerStateReply_state(data) = Trigger_state(object);
 					return;
 				}
-				if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 				{
 					TriggerFlagSet(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
@@ -3063,7 +3063,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					{
 						if (watched_gone == 0u)
 						{
-							if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+							if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 								TriggerFlagClear(object);
 							TriggerStateReply_state(data) = Trigger_state(object);
 							return;
@@ -3074,12 +3074,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				{
 					if (watched_gone == 0u)
 					{
-						if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 							TriggerFlagClear(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
 						return;
 					}
-					if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 					{
 						TriggerFlagSet(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
@@ -3088,7 +3088,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					TriggerStateReply_state(data) = Trigger_state(object);
 					return;
 				}
-				if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 				{
 					TriggerFlagSet(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
@@ -3105,13 +3105,13 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					{
 						if (watched_gone == 0u)
 						{
-							if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+							if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 								TriggerFlagClear(object);
 							TriggerStateReply_state(data) = Trigger_state(object);
 							return;
 						}
 					}
-					if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 					{
 						TriggerFlagSet(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
@@ -3127,13 +3127,13 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 					{
 						if (watched_gone == 0u)
 						{
-							if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+							if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 								TriggerFlagClear(object);
 							TriggerStateReply_state(data) = Trigger_state(object);
 							return;
 						}
 					}
-					if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 					{
 						TriggerFlagSet(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
@@ -3144,7 +3144,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				}
 				if (x87_round(x87_round((double)(int32_t)EntityHealthTrigger_percent(object) * x87_float(stack_8)) * 0.01f) > x87_float(stack))
 				{
-					if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 					{
 						TriggerFlagSet(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
@@ -3155,12 +3155,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				}
 				if (watched_gone == 0u)
 				{
-					if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 						TriggerFlagClear(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
 					return;
 				}
-				if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 				{
 					TriggerFlagSet(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
@@ -3179,7 +3179,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				{
 					if (watched_gone == 0u)
 					{
-						if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 							TriggerFlagClear(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
 						return;
@@ -3190,12 +3190,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			{
 				if (watched_gone == 0u)
 				{
-					if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 						TriggerFlagClear(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
 					return;
 				}
-				if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 				{
 					TriggerFlagSet(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
@@ -3204,7 +3204,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				TriggerStateReply_state(data) = Trigger_state(object);
 				return;
 			}
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -3229,13 +3229,13 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				{
 					if (watched_gone == 0u)
 					{
-						if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 							TriggerFlagClear(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
 						return;
 					}
 				}
-				if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 				{
 					TriggerFlagSet(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
@@ -3251,13 +3251,13 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				{
 					if (watched_gone == 0u)
 					{
-						if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 							TriggerFlagClear(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
 						return;
 					}
 				}
-				if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 				{
 					TriggerFlagSet(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
@@ -3268,7 +3268,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			}
 			if (x87_round(x87_round((double)(int32_t)EntityHealthTrigger_percent(object) * x87_float(stack_8)) * 0.01f) > x87_float(stack))
 			{
-				if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 				{
 					TriggerFlagSet(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
@@ -3279,12 +3279,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			}
 			if (watched_gone == 0u)
 			{
-				if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 					TriggerFlagClear(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
 				return;
 			}
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -3309,7 +3309,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				{
 					if (watched_gone == 0u)
 					{
-						if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 							TriggerFlagClear(object);
 						TriggerStateReply_state(data) = Trigger_state(object);
 						return;
@@ -3320,12 +3320,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			{
 				if (watched_gone == 0u)
 				{
-					if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 						TriggerFlagClear(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
 					return;
 				}
-				if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 				{
 					TriggerFlagSet(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
@@ -3334,7 +3334,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				TriggerStateReply_state(data) = Trigger_state(object);
 				return;
 			}
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -3353,7 +3353,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			{
 				if (watched_gone == 0u)
 				{
-					if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 						TriggerFlagClear(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
 					return;
@@ -3364,12 +3364,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 		{
 			if (watched_gone == 0u)
 			{
-				if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 					TriggerFlagClear(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
 				return;
 			}
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -3378,7 +3378,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 		{
 			TriggerFlagSet(object);
 			TriggerStateReply_state(data) = Trigger_state(object);
@@ -3396,13 +3396,13 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			{
 				if (watched_gone == 0u)
 				{
-					if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 						TriggerFlagClear(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
 					return;
 				}
 			}
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -3418,13 +3418,13 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			{
 				if (watched_gone == 0u)
 				{
-					if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 						TriggerFlagClear(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
 					return;
 				}
 			}
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -3435,7 +3435,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 		}
 		if (x87_round(x87_round((double)(int32_t)EntityHealthTrigger_percent(object) * x87_float(stack_8)) * 0.01f) > x87_float(stack))
 		{
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -3446,12 +3446,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 		}
 		if (watched_gone == 0u)
 		{
-			if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 				TriggerFlagClear(object);
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 		{
 			TriggerFlagSet(object);
 			TriggerStateReply_state(data) = Trigger_state(object);
@@ -3476,7 +3476,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			{
 				if (watched_gone == 0u)
 				{
-					if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+					if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 						TriggerFlagClear(object);
 					TriggerStateReply_state(data) = Trigger_state(object);
 					return;
@@ -3487,12 +3487,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 		{
 			if (watched_gone == 0u)
 			{
-				if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 					TriggerFlagClear(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
 				return;
 			}
-			if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 			{
 				TriggerFlagSet(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
@@ -3501,7 +3501,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 		{
 			TriggerFlagSet(object);
 			TriggerStateReply_state(data) = Trigger_state(object);
@@ -3520,7 +3520,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 		{
 			if (watched_gone == 0u)
 			{
-				if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+				if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 					TriggerFlagClear(object);
 				TriggerStateReply_state(data) = Trigger_state(object);
 				return;
@@ -3531,12 +3531,12 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 	{
 		if (watched_gone == 0u)
 		{
-			if ((MEM8(Trigger_state_VA(object)) & 2u) != 0u)
+			if ((((uint8_t)Trigger_state(object)) & 2u) != 0u)
 				TriggerFlagClear(object);
 			TriggerStateReply_state(data) = Trigger_state(object);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 		{
 			TriggerFlagSet(object);
 			TriggerStateReply_state(data) = Trigger_state(object);
@@ -3545,7 +3545,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 		TriggerStateReply_state(data) = Trigger_state(object);
 		return;
 	}
-	if ((MEM8(Trigger_state_VA(object)) & 2u) == 0u)
+	if ((((uint8_t)Trigger_state(object)) & 2u) == 0u)
 	{
 		TriggerFlagSet(object);
 		TriggerStateReply_state(data) = Trigger_state(object);
@@ -3685,7 +3685,7 @@ void SpawnStateTriggerInitialize(uint32_t data, uint32_t trigger, uint32_t entry
 		SpawnStateTrigger_spawn_group(trigger) = 0u;
 		SpawnStateTrigger_condition(trigger) = 1;
 		SpawnStateTrigger_count(trigger) = 0;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -3707,7 +3707,7 @@ void SpawnStateTriggerUpdate(uint32_t data, uint32_t spawn_trigger)
 	condition = SpawnStateTrigger_condition(spawn_trigger);
 	if (condition > 3u)
 	{
-		if ((MEM8(Trigger_state_VA(spawn_trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(spawn_trigger)) & 2u) != 0u)
 			TriggerFlagClear(spawn_trigger);
 		TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 		return;
@@ -3724,7 +3724,7 @@ void SpawnStateTriggerUpdate(uint32_t data, uint32_t spawn_trigger)
 			TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(spawn_trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(spawn_trigger)) & 2u) != 0u)
 			TriggerFlagClear(spawn_trigger);
 		TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 		return;
@@ -3736,7 +3736,7 @@ void SpawnStateTriggerUpdate(uint32_t data, uint32_t spawn_trigger)
 			TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(spawn_trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(spawn_trigger)) & 2u) != 0u)
 			TriggerFlagClear(spawn_trigger);
 		TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 		return;
@@ -3744,7 +3744,7 @@ void SpawnStateTriggerUpdate(uint32_t data, uint32_t spawn_trigger)
 		spawned_all = SpawnGroupNodeHasSpawnedAll(spawn_group);
 		if (spawned_all == 0u)
 		{
-			if ((MEM8(Trigger_state_VA(spawn_trigger)) & 2u) != 0u)
+			if ((((uint8_t)Trigger_state(spawn_trigger)) & 2u) != 0u)
 				TriggerFlagClear(spawn_trigger);
 			TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 			return;
@@ -3756,7 +3756,7 @@ void SpawnStateTriggerUpdate(uint32_t data, uint32_t spawn_trigger)
 			TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(spawn_trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(spawn_trigger)) & 2u) != 0u)
 			TriggerFlagClear(spawn_trigger);
 		TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 		return;
@@ -3764,7 +3764,7 @@ void SpawnStateTriggerUpdate(uint32_t data, uint32_t spawn_trigger)
 		spawned_all = SpawnGroupNodeHasSpawnedAll(spawn_group);
 		if (spawned_all == 0u)
 		{
-			if ((MEM8(Trigger_state_VA(spawn_trigger)) & 2u) != 0u)
+			if ((((uint8_t)Trigger_state(spawn_trigger)) & 2u) != 0u)
 				TriggerFlagClear(spawn_trigger);
 			TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 			return;
@@ -3776,7 +3776,7 @@ void SpawnStateTriggerUpdate(uint32_t data, uint32_t spawn_trigger)
 			TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(spawn_trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(spawn_trigger)) & 2u) != 0u)
 			TriggerFlagClear(spawn_trigger);
 		TriggerStateReply_state(data) = Trigger_state(spawn_trigger);
 		return;
@@ -3880,7 +3880,7 @@ void OnTimeTrigger_Init(uint32_t data, uint32_t trigger, uint32_t entry, uint32_
 		OnTimeTrigger_time(trigger) = 0;
 		OnTimeTrigger_at_least(trigger) = 1u;
 		OnTimeTrigger_component_timer(trigger) = 0u;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -4056,7 +4056,7 @@ void ObjectiveStateTrigger_Init(uint32_t data, uint32_t trigger, uint32_t entry,
 		ObjectiveStateTrigger_objective(trigger) = 0;
 		ObjectiveStateTrigger_succeeded(trigger) = 1u;
 		ObjectiveStateTrigger_state(trigger) = 0;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 

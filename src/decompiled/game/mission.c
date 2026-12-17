@@ -2227,7 +2227,7 @@ void MissionMenuItemUpdateScrollOffsets(uint32_t menu_item)
 	uint8_t element_flags = 0;
 	uint32_t ecx = 0, edx = 0;
 
-	element_flags = MEM8(ScreenElement_flags_VA(menu_item));
+	element_flags = ((uint8_t)ScreenElement_flags(menu_item));
 	ecx = 0u;
 	MissionMenuElement_first_scroll_step(menu_item) = 0;
 	MissionMenuElement_second_scroll_step(menu_item) = 0;
@@ -2333,7 +2333,7 @@ uint32_t MissionMenuScreenElementUpdate(uint32_t object, uint32_t time)
 	}
 	if (MissionMenuElement_second_shown(mission_menu_element) == ebx)
 		return eax;
-	if ((MEM8(ScreenElement_flags_VA(mission_menu_element)) & 1u) == 0u)
+	if ((((uint8_t)ScreenElement_flags(mission_menu_element)) & 1u) == 0u)
 	{
 		first_offset_x = (double)MissionMenuElement_first_offset_x(mission_menu_element);
 		MissionMenuElement_toggled(mission_menu_element) = ebx;
@@ -2468,7 +2468,7 @@ void MissionMenuScreenElementConstruct(uint32_t handle, uint32_t mission_menu_el
 	MissionMenuElement_start_word(mission_menu_element) = start_word;
 	MissionMenuElement_pulse(mission_menu_element) = 1u;
 	MissionMenuElement_pulse_time(mission_menu_element) = time_2;
-	MEM32(entry_2 + 8u) = MissionMenuScreenElementUpdate_VA;
+	GameObjectEntry_update(entry_2) = MissionMenuScreenElementUpdate_VA;
 }
 
 /* Draws a MissionMenuScreenElement by calling QuadDrawClipped for its quads and UiElementSetColor for
@@ -2512,7 +2512,7 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
 			QuadDrawClipped(first_picture, MEM32(frame), MEM32(frame + 4u), &ignored, &ignored_2, &edx);
 			UiElementSetColor(MissionMenuElementGUIMissionMenuSprite_VA, MissionMenuElement_first_colour(object));
 			QuadDrawClipped(MissionMenuElementGUIMissionMenuSprite_VA, first_x_bits_2, first_y_bits, &ignored, &ignored_2, &edx);
-			if (MissionMenuElement_second_shown(object) != 0u || (MEM8(ScreenElement_flags_VA(object)) & 1u) == 0u || (uint32_t)MenuHighlightOn == 0u)
+			if (MissionMenuElement_second_shown(object) != 0u || (((uint8_t)ScreenElement_flags(object)) & 1u) == 0u || (uint32_t)MenuHighlightOn == 0u)
 			{
 				edx = MissionMenuElementColourBlue & 0xFFu;
 				MEM32(frame + 4u) = ((((((uint32_t)MissionMenuElement_first_scroll(object) << 8) | (MissionMenuElementColourRed & 0xFFu)) << 8) | (MissionMenuElementColourGreen & 0xFFu)) << 8) | edx;
@@ -2544,7 +2544,7 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
 			MEM32(frame + 4u) = second_y_bits;
 			MEM32(frame) = second_x_bits;
 			QuadDrawClipped(eax, MEM32(frame), MEM32(frame + 4u), &ignored, &ignored_2, &edx);
-			if ((uint32_t)MenuHighlightOn == 0u || (MEM8(ScreenElement_flags_VA(object)) & 1u) == 0u)
+			if ((uint32_t)MenuHighlightOn == 0u || (((uint8_t)ScreenElement_flags(object)) & 1u) == 0u)
 				MEM32(frame + 4u) = MissionMenuElement_second_colour(object);
 			else
 			{
@@ -2596,7 +2596,7 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
 				MEMF(frame) = (float)x87_round(stack_10 + 3.0);
 				QuadDrawClipped(MissionMenuElementPictureSprite_VA, MEM32(frame), MEM32(frame + 4u), &ignored, &ignored_2, &ignored_3);
 			}
-			L_0E74F0 = (MEM8(ScreenElement_flags_VA(object)) & 1u) == 0u;
+			L_0E74F0 = (((uint8_t)ScreenElement_flags(object)) & 1u) == 0u;
 			if (!L_0E74F0)
 			{
 				eax = MenuHighlightOn;
@@ -2662,7 +2662,7 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
 		first_picture = MissionMenuElement_first_picture(object);
 		if (first_picture != 0u)
 		{
-			if ((uint32_t)MenuHighlightOn == 0u || (MEM8(ScreenElement_flags_VA(object)) & 1u) == 0u)
+			if ((uint32_t)MenuHighlightOn == 0u || (((uint8_t)ScreenElement_flags(object)) & 1u) == 0u)
 			{
 				L_0E7144 = first_picture != 0u;
 				if (!L_0E7144)
@@ -2728,7 +2728,7 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t object, uint32_t ed
 				QuadDrawClipped(MissionMenuElementPictureSprite_VA, MEM32(frame), MEM32(frame + 4u), &ignored, &ignored_2, &ignored_3);
 			}
 		}
-		if ((MEM8(ScreenElement_flags_VA(object)) & 1u) != 0u)
+		if ((((uint8_t)ScreenElement_flags(object)) & 1u) != 0u)
 		{
 			eax = MenuHighlightOn;
 			if (eax != 0u)

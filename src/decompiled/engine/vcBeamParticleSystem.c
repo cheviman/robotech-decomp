@@ -131,7 +131,7 @@ uint32_t vcBeamParticleSystemAimBeams(uint32_t system, uint32_t position, uint32
 	}
 	do
 	{
-		if ((MEM8(vcBeamParticle_flags_VA(vc_beam_particle)) & 4u) != 0u)
+		if ((((uint8_t)vcBeamParticle_flags(vc_beam_particle)) & 4u) != 0u)
 		{
 			vector3 = position;
 			position_2 = vc_beam_particle + 4u;
@@ -321,7 +321,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 	handle_2 = handle;
 	time_3 = time;
 	vc_beam_particle_system = object;
-	t1 = MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 4u;
+	t1 = ((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 4u;
 	local->at_80.u = vc_beam_particle_system;
 	if (t1 != 0u)
 	{
@@ -452,7 +452,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 	}
 	vc_beam_particle_2 = vcBeamParticleSystem_particles(vc_beam_particle_system);
 	next = vcBeamParticle_next(vc_beam_particle_2);
-	if ((MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 1u) != 0u)
+	if ((((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 1u) != 0u)
 	{
 		local->at_68[0] = 0x7F7FFFFFu;
 		local->at_68[1] = 0x7F7FFFFFu;
@@ -465,9 +465,9 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 	{
 		do
 		{
-			if ((MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 0x20u) != 0u)
+			if ((((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 0x20u) != 0u)
 				vcBeamParticle_flags(next) &= ~4u;
-			if ((MEM8(vcBeamParticle_flags_VA(next)) & 4u) != 0u)
+			if ((((uint8_t)vcBeamParticle_flags(next)) & 4u) != 0u)
 			{
 				velocity = next + 0x1Cu;
 				local->at_40.u = 0u;
@@ -510,7 +510,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 				local->at_A4[0] = vcBeamParticle_position(next)[0];
 				local->at_A4[1] = vcBeamParticle_position(next)[1];
 				local->at_A4[2] = vcBeamParticle_position(next)[2];
-				if ((MEM8(vcBeamParticle_flags_VA(next)) & 4u) == 0u)
+				if ((((uint8_t)vcBeamParticle_flags(next)) & 4u) == 0u)
 				{
 					velocity_5 = next + 0x1Cu;
 					local->at_18 = velocity_5;
@@ -577,7 +577,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 				MEMF(end_position + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)local->length) + FLOAT_AT(position + 8u));
 				MEMF(end_position) = (float)t13;
 				MEMF(end_position + 4u) = (float)t14;
-				if ((MEM8(vcBeamParticle_flags_VA(next)) & 1u) != 0u)
+				if ((((uint8_t)vcBeamParticle_flags(next)) & 1u) != 0u)
 				{
 					position_y = vcBeamParticle_position(next)[1];
 					local->at_C0[0] = 0u;
@@ -736,7 +736,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 							hit_y = local->at_E0[1].f;
 							vcBeamParticle_length(next) = local->at_D0.f;
 							vcBeamParticle_end_position(next)[2] = local->at_E0[2].f;
-							t21 = MEM8(vcBeamParticle_flags_VA(next)) & 4u;
+							t21 = ((uint8_t)vcBeamParticle_flags(next)) & 4u;
 							vcBeamParticle_end_position(next)[0] = hit_x;
 							vcBeamParticle_end_position(next)[1] = hit_y;
 							if (t21 == 0u && x87_float(local->at_D0.u) < x87_float(local->at_50[2].u))
@@ -772,7 +772,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 			}
 		} while (next != 0u);
 	}
-	if ((MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 1u) != 0u)
+	if ((((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 1u) != 0u)
 	{
 		f0 = x87_round((double)vcBeamParticleSystem_size_spread(vc_beam_particle_system) + (double)vcBeamParticleSystem_size(vc_beam_particle_system));
 		local->at_B4[0] = frame;
@@ -814,7 +814,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 	emit_duration_ms = vcBeamParticleSystem_emit_duration_ms(vc_beam_particle_system);
 	if (emit_duration_ms == 0u || vcBeamParticleSystem_age_ms(vc_beam_particle_system) <= vcBeamParticleSystem_life_spread_ms(vc_beam_particle_system) + vcBeamParticleSystem_life_ms(vc_beam_particle_system) + emit_duration_ms)
 	{
-		if ((MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 0x10u) == 0u || (uint32_t)vcBeamParticleSystem_live_count(vc_beam_particle_system) != 0u)
+		if ((((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 0x10u) == 0u || (uint32_t)vcBeamParticleSystem_live_count(vc_beam_particle_system) != 0u)
 		{
 			g_esp = g_esp + 0x16Cu;
 			return 1u;
@@ -1217,7 +1217,7 @@ void SceneObjectDeactivate(uint32_t handle)
 			position_y = vcSceneObject_position(vc_beam_particle_system)[1];
 			vcBeamParticleSystem_last_position(vc_beam_particle_system)[0] = vcSceneObject_position(vc_beam_particle_system)[0];
 			vcBeamParticleSystem_last_position(vc_beam_particle_system)[2] = vcSceneObject_position(vc_beam_particle_system)[2];
-			t1 = MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 1u;
+			t1 = ((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 1u;
 			vcBeamParticleSystem_last_position(vc_beam_particle_system)[1] = position_y;
 			if (t1 == 0u)
 			{
@@ -1231,7 +1231,7 @@ void SceneObjectDeactivate(uint32_t handle)
 	position_y = vcSceneObject_position(vc_beam_particle_system)[1];
 	vcBeamParticleSystem_last_position(vc_beam_particle_system)[0] = vcSceneObject_position(vc_beam_particle_system)[0];
 	vcBeamParticleSystem_last_position(vc_beam_particle_system)[2] = vcSceneObject_position(vc_beam_particle_system)[2];
-	t1 = MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 1u;
+	t1 = ((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 1u;
 	vcBeamParticleSystem_last_position(vc_beam_particle_system)[1] = position_y;
 	if (t1 == 0u)
 	{
@@ -1472,14 +1472,14 @@ uint32_t vcBeamParticleSystemMoved(uint32_t handle)
 	if (result == vcObjectCacheHandle)
 	{
 		vc_beam_particle_system = vcObjectCacheData;
-		if ((MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 1u) != 0u)
+		if ((((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 1u) != 0u)
 			return result;
 		return vcBeamParticleSystemComputeBounds(result);
 	}
 	if (result == 0u || (result & ~0xFFFFFFu) != 0u)
 	{
 		vc_beam_particle_system = 0u;
-		if ((MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 1u) != 0u)
+		if ((((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 1u) != 0u)
 			return result;
 		return vcBeamParticleSystemComputeBounds(result);
 	}
@@ -1487,7 +1487,7 @@ uint32_t vcBeamParticleSystemMoved(uint32_t handle)
 	vcObjectCacheHandle = result;
 	vc_beam_particle_system = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_beam_particle_system;
-	if ((MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 1u) != 0u)
+	if ((((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 1u) != 0u)
 		return result;
 	return vcBeamParticleSystemComputeBounds(result);
 }

@@ -44,7 +44,7 @@ uint32_t vcPhysiqueManager_Destroy(uint32_t object)
 		vcObjectRelease(MEM32(motion_ptr - 0x250u));
 		vcObjectRelease(MEM32(motion_ptr));
 		vcObjectRelease(MEM32(swatch_ptr - 0x24u));
-		vcObjectRelease(MEM32(swatch_ptr));
+		vcObjectRelease(MaterialInstance_material(swatch_ptr));
 		swatch_handle = MEM32(swatch_ptr + 0x24u);
 		vcObjectRelease(swatch_handle);
 		vcObjectRelease(MEM32(swatch_ptr + 0x48u));
@@ -82,7 +82,7 @@ uint32_t vcPhysiqueManager_Collect(uint32_t object, uint32_t changed, uint32_t l
 		changed_bits |= changed_2;
 		changed_2 = vcObjectCollectChanged(MEM32(swatch_ptr - 0x24u), list_2);
 		changed_bits |= changed_2;
-		changed_2 = vcObjectCollectChanged(MEM32(swatch_ptr), list_2);
+		changed_2 = vcObjectCollectChanged(MaterialInstance_material(swatch_ptr), list_2);
 		changed_bits |= changed_2;
 		changed_2 = vcObjectCollectChanged(MEM32(swatch_ptr + 0x24u), list_2);
 		changed_bits |= changed_2;
@@ -268,7 +268,7 @@ void ObjectRefArraySetElement(uint32_t handle, uint32_t object_handle, uint32_t 
 	vc_material_handle = object_handle;
 	vcObjectAddRef(vc_material_handle);
 	element_offset = (swatch_index + model_index * 4u) * 9u;
-	previous_object = MEM32(physique_manager_ptr + element_offset * 4u + 0xD0u);
+	previous_object = MaterialInstance_material(physique_manager_ptr + 0xD0u + element_offset * 4u);
 	physique_manager_ptr = physique_manager_ptr + element_offset * 4u + 0xD0u;
 	vcObjectRelease(previous_object);
 	MEM32(physique_manager_ptr) = vc_material_handle;
@@ -316,20 +316,20 @@ void CiviliansInitUnitPool(uint32_t handle)
 		vc_physique_manager_2 = vcObjectCacheData;
 		unit = vc_physique_manager_2 + 0x320u;
 		vcPhysiqueManager_free_unit(vc_physique_manager_2) = unit;
-		MEM32(unit + 0x40u) = edi;
+		CosmeticUnit_previous(unit) = edi;
 		units_left = 0x7Fu;
 		do
 		{
 			t1 = units_left;
 			units_left = t1 - 1u;
 			next_unit = unit + 0x48u;
-			MEM32(unit + 0x44u) = next_unit;
+			CosmeticUnit_next(unit) = next_unit;
 			MEM32(unit + 0x88u) = unit;
-			MEM32(unit + 0x30u) = edi;
+			CosmeticUnit_state_time(unit) = edi;
 			unit = next_unit;
 		} while (t1 != 1u);
-		MEM32(unit + 0x44u) = edi;
-		MEM32(unit + 0x30u) = edi;
+		CosmeticUnit_next(unit) = edi;
+		CosmeticUnit_state_time(unit) = edi;
 		vcPhysiqueManager_first_unit(vc_physique_manager_2) = edi;
 		return;
 	}
@@ -338,20 +338,20 @@ void CiviliansInitUnitPool(uint32_t handle)
 		vc_physique_manager_2 = 0u;
 		unit = vc_physique_manager_2 + 0x320u;
 		vcPhysiqueManager_free_unit(vc_physique_manager_2) = unit;
-		MEM32(unit + 0x40u) = edi;
+		CosmeticUnit_previous(unit) = edi;
 		units_left = 0x7Fu;
 		do
 		{
 			t1 = units_left;
 			units_left = t1 - 1u;
 			next_unit = unit + 0x48u;
-			MEM32(unit + 0x44u) = next_unit;
+			CosmeticUnit_next(unit) = next_unit;
 			MEM32(unit + 0x88u) = unit;
-			MEM32(unit + 0x30u) = edi;
+			CosmeticUnit_state_time(unit) = edi;
 			unit = next_unit;
 		} while (t1 != 1u);
-		MEM32(unit + 0x44u) = edi;
-		MEM32(unit + 0x30u) = edi;
+		CosmeticUnit_next(unit) = edi;
+		CosmeticUnit_state_time(unit) = edi;
 		vcPhysiqueManager_first_unit(vc_physique_manager_2) = edi;
 		return;
 	}
@@ -361,20 +361,20 @@ void CiviliansInitUnitPool(uint32_t handle)
 	vc_physique_manager_2 = vc_physique_manager;
 	unit = vc_physique_manager_2 + 0x320u;
 	vcPhysiqueManager_free_unit(vc_physique_manager_2) = unit;
-	MEM32(unit + 0x40u) = edi;
+	CosmeticUnit_previous(unit) = edi;
 	units_left = 0x7Fu;
 	do
 	{
 		t1 = units_left;
 		units_left = t1 - 1u;
 		next_unit = unit + 0x48u;
-		MEM32(unit + 0x44u) = next_unit;
+		CosmeticUnit_next(unit) = next_unit;
 		MEM32(unit + 0x88u) = unit;
-		MEM32(unit + 0x30u) = edi;
+		CosmeticUnit_state_time(unit) = edi;
 		unit = next_unit;
 	} while (t1 != 1u);
-	MEM32(unit + 0x44u) = edi;
-	MEM32(unit + 0x30u) = edi;
+	CosmeticUnit_next(unit) = edi;
+	CosmeticUnit_state_time(unit) = edi;
 	vcPhysiqueManager_first_unit(vc_physique_manager_2) = edi;
 }
 

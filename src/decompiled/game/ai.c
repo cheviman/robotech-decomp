@@ -92,7 +92,7 @@ uint32_t AICanSeeObject(uint32_t ai, uint32_t target_handle)
 	}
 	else
 		object_2 = GameObjectLastObject;
-	owner_handle = MEM32(ai_2 + 0x44u);
+	owner_handle = EntityAI_owner(ai_2);
 	if (owner_handle != GameObjectLastHandle)
 		GameObjectFromHandle(owner_handle, &viewer, &ignored, &ignored_2);
 	else
@@ -575,7 +575,7 @@ void AIInitialize(uint32_t ai, uint32_t owner)
 				else
 					EntityAI_assigned_target(entity_ai) = MEM32(target_object + 0x44u);
 			}
-			if ((MEM8(EntityAI_target_flags_VA(entity_ai)) & 4u) != 0u)
+			if ((((uint8_t)EntityAI_target_flags(entity_ai)) & 4u) != 0u)
 				AITakeAssignedTarget(entity_ai, entity);
 		}
 		flags = EntityAI_flags(entity_ai);
@@ -612,7 +612,7 @@ uint32_t AIRunRule(uint32_t result, uint32_t ai, uint32_t entity, uint32_t rule_
 		if (entity_2 != 0u)
 		{
 			result = EntityAI_detail(entity_ai);
-			if (result != 0u && (MEM8(EntityAI_flags_VA(entity_ai)) & 1u) != 0u)
+			if (result != 0u && (((uint8_t)EntityAI_flags(entity_ai)) & 1u) != 0u)
 			{
 				result = AIChannelMask;
 				if ((EntityAI_channels(entity_ai) & result) != 0u)
@@ -769,7 +769,7 @@ uint32_t AIRunRulesOfClass(uint32_t result, uint32_t ai, uint32_t entity, uint32
 		ai_rule_2 = ai_rule;
 		if (ai_rule_2 == 0u)
 		{
-			result = MEM32(result_2 + 0x80u);
+			result = AIState_rule_count(result_2);
 			i++;
 			if ((int32_t)result <= (int32_t)i)
 				break;
@@ -781,7 +781,7 @@ uint32_t AIRunRulesOfClass(uint32_t result, uint32_t ai, uint32_t entity, uint32
 		{
 			if (run_scheduled_2 == 0u)
 			{
-				result = MEM32(result_2 + 0x80u);
+				result = AIState_rule_count(result_2);
 				i++;
 				if ((int32_t)result <= (int32_t)i)
 					break;
@@ -793,7 +793,7 @@ uint32_t AIRunRulesOfClass(uint32_t result, uint32_t ai, uint32_t entity, uint32
 		{
 			if (run_unscheduled_2 == 0u)
 			{
-				result = MEM32(result_2 + 0x80u);
+				result = AIState_rule_count(result_2);
 				i++;
 				if ((int32_t)result <= (int32_t)i)
 					break;
@@ -804,7 +804,7 @@ uint32_t AIRunRulesOfClass(uint32_t result, uint32_t ai, uint32_t entity, uint32
 			{
 				if (run_scheduled_2 == 0u)
 				{
-					result = MEM32(result_2 + 0x80u);
+					result = AIState_rule_count(result_2);
 					i++;
 					if ((int32_t)result <= (int32_t)i)
 						break;
@@ -828,7 +828,7 @@ uint32_t AIRunRulesOfClass(uint32_t result, uint32_t ai, uint32_t entity, uint32
 				}
 			}
 		}
-		result = MEM32(result_2 + 0x80u);
+		result = AIState_rule_count(result_2);
 		i++;
 		if ((int32_t)result <= (int32_t)i)
 			break;
@@ -1176,7 +1176,7 @@ void AIUpdate(uint32_t entity_ai, uint32_t entity_record)
 	entity = entity_record;
 	if (entity == 0u)
 		return;
-	if ((MEM8(EntityAI_flags_VA(entity_ai_2)) & 1u) == 0u || (EntityAI_channels(entity_ai_2) & AIChannelMask) == 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai_2)) & 1u) == 0u || (EntityAI_channels(entity_ai_2) & AIChannelMask) == 0u)
 	{
 		AIActionStop(alive, entity_ai_2);
 		return;
@@ -1862,17 +1862,17 @@ void AIBehavioursClear(uint32_t behaviours, uint32_t count)
 	do
 	{
 		behaviour = index * 0xB8u + behaviours;
-		MEM32(behaviour) = ebx;
-		MEM32(behaviour + 4u) = ebx;
-		MEM32(behaviour + 8u) = ebx;
-		MEM32(behaviour + 0xCu) = ebx;
-		MEM32(behaviour + 0x10u) = 0xFFFFFFFFu;
-		MEM8(behaviour + 0x14u) = ebx;
-		MEM32(behaviour + 0xB4u) = ebx;
+		AIBehaviour_state(behaviour) = ebx;
+		AIBehaviour_next_state(behaviour) = ebx;
+		AIBehaviour_previous_state(behaviour) = ebx;
+		AIBehaviour_activity(behaviour) = ebx;
+		AIBehaviour_number(behaviour) = -1;
+		MEM8(AIBehaviour_name_VA(behaviour)) = ebx;
+		AIBehaviour_in_use(behaviour) = ebx;
 		i++;
 		x86_rep_stos32(behaviour + 0x78u, 0u, 0xEu);
 		index = (int16_t)i;
-		MEM32(behaviour + 0xB0u) = ebx;
+		AIBehaviour_current(behaviour) = ebx;
 	} while ((int32_t)index < (int32_t)count_2);
 	AIStatesClear();
 	AIRulesClear();
@@ -2252,7 +2252,7 @@ uint32_t AIRequestState(uint32_t result, uint32_t ai, uint32_t next_state)
 			if (MEM32(result + AIBehaviour_in_use_VA(AIBehaviourInstances_VA)) != 0u)
 			{
 				result += 0x2A87C0u;
-				if (result != 0u && (int8_t)MEM8(EntityAI_state_flags_VA(entity_ai)) >= 0)
+				if (result != 0u && (int8_t)((uint8_t)EntityAI_state_flags(entity_ai)) >= 0)
 				{
 					MEM32(result + 4u) = next_state;
 					EntityAI_state_flags(entity_ai) |= 0x200000u;
@@ -3369,7 +3369,7 @@ typedef volatile struct
 	uint32_t at_4;
 	uint32_t at_8;
 	uint32_t at_C;
-	uint32_t at_10;
+	union { uint32_t u; float f; } at_10;
 	uint32_t at_14;
 	uint32_t at_18;
 	uint32_t at_1C;
@@ -3393,7 +3393,8 @@ void AIThemeRead(uint32_t theme, uint32_t arg1, uint32_t file)
 {
 	AIThemeRead_Locals *local = NULL;
 	uint8_t character = 0;
-	uint32_t activity_radius = 0, ai = 0, ai_theme = 0, attention_radius = 0, battle_range = 0, behaviour_number = 0, ebx = 0, file_3 = 0, flags = 0, frame = 0, group_limit = 0, group_spacing = 0, kind = 0, lock_on_flag = 0, name_offset = 0, name_source = 0, skill = 0, start_mode = 0, team = 0, transform = 0, unused_value = 0;
+	uint32_t ai = 0, ai_theme = 0, attention_radius = 0, battle_range = 0, behaviour_number = 0, ebx = 0, file_3 = 0, flags = 0, frame = 0, group_limit = 0, group_spacing = 0, kind = 0, lock_on_flag = 0, name_offset = 0, name_source = 0, skill = 0, start_mode = 0, team = 0, transform = 0, unused_value = 0;
+	float activity_radius = 0;
 
 	g_esp = g_esp - 0x148u;
 	frame = g_esp;
@@ -3417,7 +3418,7 @@ void AIThemeRead(uint32_t theme, uint32_t arg1, uint32_t file)
 		local->at_1C = ebx;
 		local->at_34 = ebx;
 		local->at_3C = ebx;
-		local->at_10 = ebx;
+		local->at_10.u = ebx;
 		local->at_24 = 1u;
 		local->at_0 = ebx;
 		local->at_8 = ebx;
@@ -3468,40 +3469,40 @@ void AIThemeRead(uint32_t theme, uint32_t arg1, uint32_t file)
 			return;
 		}
 		skill = local->at_14;
-		MEM32(ai + 0x38u) = local->at_2C;
+		EntityAI_skill_tier(ai) = local->at_2C;
 		attention_radius = local->at_1C;
-		MEM32(ai + 0x34u) = skill;
+		EntityAI_skill(ai) = skill;
 		unused_value = local->at_34;
-		MEM32(ai + 0x24u) = attention_radius;
-		flags = MEM32(ai);
-		MEM32(ai + 0x30u) = unused_value;
+		EntityAI_attention_radius(ai) = attention_radius;
+		flags = EntityAI_flags(ai);
+		EntityAI_unused_after_group_limit(ai) = unused_value;
 		start_mode = local->at_8;
-		MEM32(ai + 0x3Cu) = behaviour_number;
+		EntityAI_behaviour(ai) = behaviour_number;
 		group_limit = local->at_3C;
-		MEM32(ai + 0x2A0u) = start_mode;
+		EntityAI_start_mode(ai) = start_mode;
 		lock_on_flag = local->at_20;
-		MEM32(ai + 0x2Cu) = group_limit;
+		EntityAI_group_limit(ai) = group_limit;
 		kind = local->at_24;
-		MEM32(ai) = flags & ~2u;
+		EntityAI_flags(ai) = flags & ~2u;
 		transform = local->at_0;
-		MEM32(ai + 0x40u) = kind;
-		activity_radius = local->at_10;
-		MEM32(ai + 0x29Cu) = transform;
+		EntityAI_kind(ai) = kind;
+		activity_radius = local->at_10.f;
+		EntityAI_transform(ai) = transform;
 		battle_range = local->at_18;
-		MEM32(ai + 0xA4u) = activity_radius;
-		MEM32(ai + 0x28u) = battle_range;
+		EntityAI_activity_radius(ai) = activity_radius;
+		EntityAI_battle_range(ai) = battle_range;
 		FlagsSetMask(ai, 8u, lock_on_flag);
-		if (MEM32(ai + 0x28u) == ebx)
-			MEM32(ai + 0x28u) = 0x3E8u;
+		if ((uint32_t)EntityAI_battle_range(ai) == ebx)
+			EntityAI_battle_range(ai) = 0x3E8;
 		group_spacing = local->at_30;
-		MEM32(ai + 0x2ACu) = local->at_28;
+		EntityAI_group_mode(ai) = local->at_28;
 		team = local->at_38;
-		MEM32(ai + 0x2B0u) = group_spacing;
+		EntityAI_group_spacing(ai) = group_spacing;
 		if (team != 2u)
-			MEM32(ai + 0x298u) = team;
+			EntityAI_team(ai) = team;
 		else
-			MEM32(ai + 0x298u) = 0xFFFFFFFFu;
-		MEM32(ai + 0x2B4u) = local->at_40;
+			EntityAI_team(ai) = -1;
+		EntityAI_formation(ai) = local->at_40;
 		AISetAimScatterFromSkill(ai);
 		name_source = frame + 0x48u;
 		name_offset = ai_theme - (frame + 0x48u);
@@ -5311,7 +5312,7 @@ void AIGroupRefreshByGroupId(uint32_t group)
 						{
 							if ((int32_t)group_limit_2 >= 0xA)
 								group_limit_2 = 0xAu;
-							if ((int32_t)((uint32_t)AIGroup_count(group_2) + AIGroup_count(ai_group)) <= (int32_t)group_limit_2 && (uint32_t)EntityAI_group_id(entity_ai_3) == MEM32(entity_ai_5 + 0x2E4u))
+							if ((int32_t)((uint32_t)AIGroup_count(group_2) + AIGroup_count(ai_group)) <= (int32_t)group_limit_2 && (uint32_t)EntityAI_group_id(entity_ai_3) == (uint32_t)EntityAI_group_id(entity_ai_5))
 								AIGroupJoin(ai_group, entity_ai_3);
 						}
 					}
@@ -6447,7 +6448,7 @@ uint32_t AIChangeState(uint32_t result, uint32_t ai, uint32_t entity)
 				case 1:
 					result = EntityAI_path(entity_ai);
 					EntityAI_target(entity_ai) = 0u;
-					if (result != 0u || (MEM8(EntityAI_flags_VA(entity_ai)) & 8u) != 0u)
+					if (result != 0u || (((uint8_t)EntityAI_flags(entity_ai)) & 8u) != 0u)
 					{
 						state_flags = EntityAI_state_flags(entity_ai) & ~0x2000u;
 						EntityAI_timer(entity_ai) = 0u;
@@ -6688,7 +6689,7 @@ uint32_t AIConditionPlayerInSight(uint32_t ai)
 
 	entity_ai = ai;
 	if (entity_ai != 0u)
-		return (MEM8(EntityAI_flags_VA(entity_ai)) >> 1) & 1u;
+		return (((uint8_t)EntityAI_flags(entity_ai)) >> 1) & 1u;
 	return entity_ai;
 }
 
@@ -7694,8 +7695,8 @@ uint32_t AIStartFollowPath(uint32_t ai_data, uint32_t owner_entity)
 	{
 		result = NodeGetOwnPart(result);
 		result_2 = result;
-		result = (result & ~0xFFu) | MEM8(EntityAI_flags_VA(entity_ai));
-		if ((result & 0x40u) == 0u && (MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) == 0u)
+		result = (result & ~0xFFu) | ((uint8_t)EntityAI_flags(entity_ai));
+		if ((result & 0x40u) == 0u && (((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) == 0u)
 		{
 			result = AIStartActivity(entity_ai, 6u);
 			if (result == 0u)
@@ -8290,7 +8291,7 @@ uint32_t AIFollowAtRandomOffset(uint32_t result, uint32_t ai_data, uint32_t foll
 	if (target_handle_2 != 0u)
 	{
 		entity_ai = ai_data;
-		if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u)
+		if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u)
 		{
 			g_esp = g_esp + 0x24u;
 			return result;
@@ -8390,7 +8391,7 @@ uint32_t AIFollowTargetAtRandomOffset(uint32_t object)
 	}
 	else
 		entity = GameObjectLastObject;
-	if ((MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) == 0u)
+	if ((((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) == 0u)
 	{
 		entity_handle = ObjectGetTargetHandle(entity);
 		entity_handle_3 = entity_handle;
@@ -8452,7 +8453,7 @@ uint32_t AIFollowAssignedTargetAtRandomOffset(uint32_t object)
 	}
 	else
 		entity = GameObjectLastObject;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) == 0u && (MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) == 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) == 0u && (((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) == 0u)
 	{
 		ObjectHandleIsAlive(EntityAI_assigned_target(entity_ai), &result, &ignored, &ignored_2);
 		if (result != 0u)
@@ -8880,7 +8881,7 @@ uint32_t ObjectTargetMovementPatternFigureApply(uint32_t result, uint32_t object
 	uint32_t entity = 0, entity_2 = 0, entity_ai = 0, entity_handle = 0, entity_handle_3 = 0, ignored = 0, ignored_2 = 0, owner = 0;
 
 	entity_ai = object;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) != 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) != 0u)
 		return result;
 	owner = EntityAI_owner(entity_ai);
 	if (owner != GameObjectLastHandle)
@@ -8904,7 +8905,7 @@ uint32_t ObjectTargetMovementPatternFigure1Apply(uint32_t result, uint32_t objec
 	uint32_t entity = 0, entity_2 = 0, entity_ai = 0, entity_handle = 0, entity_handle_3 = 0, ignored = 0, ignored_2 = 0, owner = 0;
 
 	entity_ai = object;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) != 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) != 0u)
 		return result;
 	owner = EntityAI_owner(entity_ai);
 	if (owner != GameObjectLastHandle)
@@ -8928,7 +8929,7 @@ uint32_t ObjectTargetMovementPatternFigure2Apply(uint32_t result, uint32_t ai)
 	uint32_t entity = 0, entity_2 = 0, entity_ai = 0, entity_handle = 0, entity_handle_3 = 0, ignored = 0, ignored_2 = 0, owner = 0;
 
 	entity_ai = ai;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) != 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) != 0u)
 		return result;
 	owner = EntityAI_owner(entity_ai);
 	if (owner != GameObjectLastHandle)
@@ -8952,7 +8953,7 @@ uint32_t ObjectApplyMovementPatternFigure1WorldPoint(uint32_t result, uint32_t o
 	uint32_t entity = 0, entity_2 = 0, entity_ai = 0, ignored = 0, ignored_2 = 0, owner = 0;
 
 	entity_ai = object;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) != 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) != 0u)
 		return result;
 	owner = EntityAI_owner(entity_ai);
 	if (owner != GameObjectLastHandle)
@@ -8974,7 +8975,7 @@ uint32_t ObjectApplyMovementPatternFigure2WorldPoint(uint32_t result, uint32_t o
 	uint32_t entity = 0, entity_2 = 0, entity_ai = 0, ignored = 0, ignored_2 = 0, owner = 0;
 
 	entity_ai = object;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) != 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) != 0u)
 		return result;
 	owner = EntityAI_owner(entity_ai);
 	if (owner != GameObjectLastHandle)
@@ -8996,7 +8997,7 @@ uint32_t ObjectApplyMovementPatternFigureWorldPoint(uint32_t result, uint32_t ob
 	uint32_t entity = 0, entity_2 = 0, entity_ai = 0, ignored = 0, ignored_2 = 0, owner = 0;
 
 	entity_ai = object;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) != 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) != 0u)
 		return result;
 	owner = EntityAI_owner(entity_ai);
 	if (owner != GameObjectLastHandle)
@@ -9035,7 +9036,7 @@ void AIMoveTowardTarget(uint32_t ai_data, uint32_t target_handle, uint32_t limit
 	local = (AIMoveTowardTarget_Locals *)XBOX_PTR(frame);
 	limit_2 = limit;
 	entity_ai = ai_data;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u)
 	{
 		g_esp = g_esp + 0x24u;
 		return;
@@ -9055,7 +9056,7 @@ void AIMoveTowardTarget(uint32_t ai_data, uint32_t target_handle, uint32_t limit
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 8u) == 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 8u) == 0u)
 	{
 		ObjectHandleGetPosition(entity_handle, frame + 0x18u);
 		position_2 = entity_2 + 8u;
@@ -9120,7 +9121,7 @@ uint32_t AIApproachTarget(uint32_t object, uint32_t target_handle)
 		g_esp = g_esp + 0xCu;
 		return result;
 	}
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 8u) == 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 8u) == 0u)
 	{
 		result = ObjectHandleGetPosition(entity_handle, frame);
 		EntityAI_move_flags(entity_ai) |= 1u;
@@ -9173,7 +9174,7 @@ void AIStartLanding(uint32_t object, uint32_t owner_entity, uint32_t point)
 	owner_entity_2 = owner_entity;
 	point_2 = point;
 	entity_ai = object;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u)
 	{
 		g_esp = g_esp + 0x18u;
 		return;
@@ -9272,7 +9273,7 @@ uint32_t AIActionStartMovingToTarget(uint32_t ai)
 	uint32_t entity_ai = 0;
 
 	entity_ai = ai;
-	if (entity_ai != 0u && (MEM8(EntityAI_state_flags_VA(entity_ai)) & 1u) == 0u)
+	if (entity_ai != 0u && (((uint8_t)EntityAI_state_flags(entity_ai)) & 1u) == 0u)
 		entity_ai = AIStartActivity(entity_ai, 2u);
 	return entity_ai;
 }
@@ -9289,7 +9290,7 @@ uint32_t AIActionMoveWithinRange(uint32_t result, uint32_t ai, uint32_t entity)
 	if (entity_ai == 0u)
 		return result;
 	entity_2 = entity;
-	if (entity_2 == 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 1u) != 0u)
+	if (entity_2 == 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 1u) != 0u)
 		return result;
 	entity_handle = ObjectGetTargetHandle(entity_2);
 	entity_handle_2 = entity_handle;
@@ -9328,7 +9329,7 @@ uint32_t AIActionMoveTowardsTarget(uint32_t result, uint32_t ai, uint32_t entity
 	if (entity_ai != 0u)
 	{
 		entity_2 = entity;
-		if (entity_2 != 0u && (MEM8(EntityAI_state_flags_VA(entity_ai)) & 1u) == 0u)
+		if (entity_2 != 0u && (((uint8_t)EntityAI_state_flags(entity_ai)) & 1u) == 0u)
 		{
 			result = ObjectGetTargetHandle(entity_2);
 			entity_handle = result;
@@ -9451,7 +9452,7 @@ uint32_t AIActionLookAround(uint32_t ai, uint32_t entity)
 	if (result != 0u)
 	{
 		entity_2 = entity;
-		if (entity_2 != 0u && (MEM8(EntityAI_state_flags_VA(result)) & 5u) == 0u)
+		if (entity_2 != 0u && (((uint8_t)EntityAI_state_flags(result)) & 5u) == 0u)
 		{
 			result = EntityAI_owner(result);
 			result = EntityStartLookAround(result, result, entity_2);
@@ -9466,7 +9467,7 @@ uint32_t AIActionFollowPath(uint32_t ai, uint32_t entity)
 	uint32_t entity_ai = 0;
 
 	entity_ai = ai;
-	if (entity_ai != 0u && (MEM8(EntityAI_state_flags_VA(entity_ai)) & 1u) == 0u)
+	if (entity_ai != 0u && (((uint8_t)EntityAI_state_flags(entity_ai)) & 1u) == 0u)
 		entity_ai = AIStartFollowPath(entity_ai, entity);
 	return entity_ai;
 }
@@ -9481,7 +9482,7 @@ uint32_t AIActionReturnToOrigin(uint32_t result, uint32_t ai, uint32_t entity)
 
 	entity_3 = entity;
 	entity_ai = ai;
-	if (entity_ai != 0u && (MEM8(EntityAI_state_flags_VA(entity_ai)) & 1u) == 0u)
+	if (entity_ai != 0u && (((uint8_t)EntityAI_state_flags(entity_ai)) & 1u) == 0u)
 	{
 		result = AIStartActivity(entity_ai, 2u);
 		if (result != 0u)
@@ -9592,7 +9593,7 @@ uint32_t AIActionAlertCallStrike(uint32_t result, uint32_t ai, uint32_t entity, 
 	if (entity_ai != 0u)
 	{
 		result = AIGetStrikeLimitBySkill(entity_ai);
-		if (EntityAI_strikes_called(entity_ai) < (int32_t)result && (MEM8(EntityAI_state_flags_VA(entity_ai)) & 8u) == 0u)
+		if (EntityAI_strikes_called(entity_ai) < (int32_t)result && (((uint8_t)EntityAI_state_flags(entity_ai)) & 8u) == 0u)
 		{
 			owner = EntityAI_owner(entity_ai);
 			local->at_0 = 1u;
@@ -9736,7 +9737,7 @@ void AITakeAssignedTarget(uint32_t ai, uint32_t entity)
 			if (EntityAI_assigned_target(entity_ai) == 0u)
 				return;
 		}
-		if ((MEM8(EntityAI_target_flags_VA(entity_ai)) & 8u) != 0u)
+		if ((((uint8_t)EntityAI_target_flags(entity_ai)) & 8u) != 0u)
 		{
 			state_category = AIGetStateCategory(entity_ai);
 			if (state_category != 2u)
@@ -9758,7 +9759,7 @@ uint32_t AIActionStrafeAttack(uint32_t result, uint32_t ai, uint32_t entity)
 	if (entity_ai == 0u)
 		return result;
 	entity_2 = entity;
-	if (entity_2 == 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 1u) != 0u || (MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u)
+	if (entity_2 == 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 1u) != 0u || (((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u)
 		return result;
 	alert = AIUpdateAlert(entity_ai);
 	if (alert != 0u)
@@ -9977,7 +9978,7 @@ uint32_t AIActionFindNearestTarget(uint32_t ai, uint32_t entity)
 	if (entity_ai != 0u)
 	{
 		entity_2 = entity;
-		if (entity_2 != i && (MEM8(EntityAI_state_flags_VA(entity_ai)) & 5u) == 0u)
+		if (entity_2 != i && (((uint8_t)EntityAI_state_flags(entity_ai)) & 5u) == 0u)
 		{
 			entity_handle = ObjectGetTargetHandle(entity_2);
 			entity_handle_2 = entity_handle;
@@ -10026,7 +10027,7 @@ uint32_t AIActionFindNearestTarget(uint32_t ai, uint32_t entity)
 				} while ((int32_t)i < (int32_t)node_count);
 				entity_ai = entity_ai_2;
 				if (entity_ai != 0u)
-					MEM32(ai_2 + 0x48u) = entity_ai;
+					EntityAI_unused_before_number(ai_2) = entity_ai;
 			}
 		}
 	}
@@ -10069,7 +10070,7 @@ uint32_t AIActionMaintainDist(uint32_t result, uint32_t ai, uint32_t entity)
 	if (entity_ai == 0u)
 		return result;
 	entity_2 = entity;
-	if (entity_2 == 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 1u) != 0u)
+	if (entity_2 == 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 1u) != 0u)
 		return result;
 	target_distance = (double)EntityAI_target_distance(entity_ai);
 	t1 = 5e+01;
@@ -10087,7 +10088,7 @@ uint32_t AIActionMaintainDist(uint32_t result, uint32_t ai, uint32_t entity)
 	result = ObjectGetTargetHandle(entity_2);
 	entity_handle = result;
 	result = AIActionStop(result, entity_ai);
-	result = (result & ~0xFFu) | MEM8(EntityAI_flags_VA(entity_ai));
+	result = (result & ~0xFFu) | ((uint8_t)EntityAI_flags(entity_ai));
 	if ((result & 8u) != 0u)
 		return EntityFollowPathNearTarget(entity_ai, 0x42480000u, entity_handle);
 	result = AIStartMaintainDist(result, EntityAI_owner(entity_ai), entity_2, entity_handle, 0x3F4CCCCDu);
@@ -11309,7 +11310,7 @@ void AITargetTriggerReset(uint32_t data, uint32_t object, uint32_t entry, uint32
 		OnAITargetTrigger_target(object) = 0u;
 		OnAITargetTrigger_resolved(object) = 0u;
 		OnAITargetTrigger_target_type(object) = -1;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -11428,7 +11429,7 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 	contains = 0u;
 	if (OnAITargetTrigger_watched(on_ai_target_trigger) == 0u)
 	{
-		if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) == 0u)
+		if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) == 0u)
 			return;
 		TriggerFlagClear(on_ai_target_trigger);
 		return;
@@ -11444,7 +11445,7 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 	{
 		if (family != 0xBu || (watched & 0x3F800u) != 0x7800u)
 		{
-			if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) == 0u)
+			if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) == 0u)
 				return;
 			TriggerFlagClear(on_ai_target_trigger);
 			return;
@@ -11459,7 +11460,7 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 		stack = contains;
 		if ((int32_t)MEM32(own_part + 0x350u) <= (int32_t)contains)
 		{
-			if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+			if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 				TriggerFlagClear(on_ai_target_trigger);
 			return;
 		}
@@ -11470,7 +11471,7 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 			{
 				if (contains != 0u)
 				{
-					if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+					if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 						return;
 					TriggerFlagSet(on_ai_target_trigger);
 					return;
@@ -11483,7 +11484,7 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 				{
 					if (contains != 0u)
 					{
-						if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+						if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 							return;
 						TriggerFlagSet(on_ai_target_trigger);
 						return;
@@ -11502,7 +11503,7 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 					{
 						if (contains != 0u)
 						{
-							if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+							if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 								return;
 							TriggerFlagSet(on_ai_target_trigger);
 							return;
@@ -11520,7 +11521,7 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 								member_target = EntityAI_target(entity_ai);
 							if (member_target != 0u && (((int32_t)member_target >> 11) & 0x7Fu) == (uint32_t)OnAITargetTrigger_target_type(on_ai_target_trigger))
 							{
-								if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+								if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 									return;
 								TriggerFlagSet(on_ai_target_trigger);
 								return;
@@ -11533,7 +11534,7 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 							contains = contains_2;
 							if (contains != 0u)
 							{
-								if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+								if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 									return;
 								TriggerFlagSet(on_ai_target_trigger);
 								return;
@@ -11546,7 +11547,7 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 			index = stack + 1u;
 			stack = index;
 		} while ((int32_t)index < (int32_t)MEM32(own_part_2 + 0x350u));
-		if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 			TriggerFlagClear(on_ai_target_trigger);
 		return;
 	}
@@ -11567,11 +11568,11 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 		contains_2 = AITargetTriggerContainsEntity(OnAITargetTrigger_target(on_ai_target_trigger), entity_4);
 		if (contains_2 == contains)
 		{
-			if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+			if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 				TriggerFlagClear(on_ai_target_trigger);
 			return;
 		}
-		if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 			return;
 		TriggerFlagSet(on_ai_target_trigger);
 		return;
@@ -11581,7 +11582,7 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 	{
 		if (Entity_lock_on(entity_4) == contains)
 		{
-			if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+			if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 				TriggerFlagClear(on_ai_target_trigger);
 			return;
 		}
@@ -11591,11 +11592,11 @@ void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 		target_2 = EntityAI_target(entity_ai);
 	if (target_2 == contains || (((int32_t)target_2 >> 11) & 0x7Fu) != (uint32_t)OnAITargetTrigger_target_type(on_ai_target_trigger))
 	{
-		if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+		if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 			TriggerFlagClear(on_ai_target_trigger);
 		return;
 	}
-	if ((MEM8(Trigger_state_VA(on_ai_target_trigger)) & 2u) != 0u)
+	if ((((uint8_t)Trigger_state(on_ai_target_trigger)) & 2u) != 0u)
 		return;
 	TriggerFlagSet(on_ai_target_trigger);
 }

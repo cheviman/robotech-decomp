@@ -640,7 +640,7 @@ uint32_t ScreenInitialize(uint32_t edx, uint32_t screen_handle, uint32_t start)
 	camera_2 = CameraCreate(edx);
 	screen_start = start_2;
 	Screen_camera(screen_3) = camera_2;
-	if ((MEM8(ScreenStart_flags_VA(screen_start)) & 1u) == 0u)
+	if ((((uint8_t)ScreenStart_flags(screen_start)) & 1u) == 0u)
 	{
 		vcRectCopy(frame, screen_start);
 		vcRectPlace(frame, ScreenStart_place(screen_start));
@@ -4763,7 +4763,7 @@ void MissionCompleteScreenBuildSections(uint32_t screen)
 								MissionCompleteOpenedLevelCount = mission_complete_opened_level_index + 1u;
 								MissionCompleteScreenSectionCursors(0) = ebp;
 							}
-							else if ((MEM8(Level_flags_VA(level_3)) & 8u) != 0u)
+							else if ((((uint8_t)Level_flags(level_3)) & 8u) != 0u)
 							{
 								open = LevelIsOpen(i);
 								if (open != 0u)
@@ -4775,7 +4775,7 @@ void MissionCompleteScreenBuildSections(uint32_t screen)
 								}
 							}
 						}
-						else if ((MEM8(Level_flags_VA(level_3)) & 8u) != 0u)
+						else if ((((uint8_t)Level_flags(level_3)) & 8u) != 0u)
 						{
 							open = LevelIsOpen(i);
 							if (open != 0u)
@@ -9633,7 +9633,7 @@ uint32_t MissionLogScreen_StateMachine(uint32_t edi, uint32_t entry, uint32_t ob
 		if (id != 0xFFFAu)
 			return 0u;
 		ScreenDestroyElements(handle_2, &ignored, &sender);
-		handle = MEM32(object_2 + 0x1A8u);
+		handle = MissionLogScreen_list(object_2);
 		if (handle != 0u)
 			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 		MissionLogScreenHandle = 0u;
@@ -11590,7 +11590,7 @@ uint32_t DifficultyScreen_StateMachine(uint32_t entry, uint32_t object, uint32_t
 		if (id != 0xFFFAu)
 			return 0u;
 		ScreenDestroyElements(handle_2, &ignored, &sender);
-		handle = MEM32(object_2 + 0x124u);
+		handle = DifficultyScreen_list(object_2);
 		if (handle != 0u)
 			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 		return 1u;
@@ -12081,7 +12081,7 @@ void SubtitlesScreenReadPad(uint32_t time, uint32_t screen_handle, uint32_t scre
 		}
 	}
 	if (stack != 0u || stack_C != 0u || stack_10 != 0u || subtitles_screen_2 != 0u)
-		MEM32(screen_object_2 + 0x14Cu) = now_2 + 0x1EFu;
+		SubtitlesScreen_hold_time(screen_object_2) = now_2 + 0x1EFu;
 	subtitles_screen_3 = screen_object_2;
 	hold_from = now_2;
 	if (hold_from <= SubtitlesScreen_hold_time(subtitles_screen_3))
@@ -13661,7 +13661,7 @@ void SoundSettingsScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scr
 			}
 		}
 	}
-	t3 = MEM32(screen_object_2 + 0x134u);
+	t3 = SoundSettingsScreen_row(screen_object_2);
 	row_count = t3;
 	if (t3 == 0u)
 	{
@@ -14627,7 +14627,7 @@ void ControlSetupScreenReadPad(uint32_t time, uint32_t own_handle, uint32_t scre
 			}
 		}
 		if (stack != 0u || stack_C != 0u || stack_10 != 0u || control_setup_screen_3 != 0u)
-			MEM32(screen_object_2 + 0x164u) = now_2 + 0x1EFu;
+			ControlSetupScreen_hold_time(screen_object_2) = now_2 + 0x1EFu;
 		control_setup_screen_4 = screen_object_2;
 		hold_from = now_2;
 		if (ControlSetupScreen_hold_time(control_setup_screen_4) < hold_from)
@@ -15697,7 +15697,7 @@ uint32_t MedalsScreenSetAward(uint32_t screen_handle, uint32_t award_index)
 	picture_left = MEM32(picture_offset + (MedalsScreenPictureNames_VA + 0x40u)) * 0x55u;
 	picture_top = picture_top << 7;
 	vcRectSet(frame, picture_left, picture_top, picture_left + 0x55u, picture_top + 0x7Fu);
-	UiElementSetBoundsFromObject(ignored_3, medal, MEM32(medal), frame, 0u, 0u);
+	UiElementSetBoundsFromObject(ignored_3, medal, UiElement_object(medal), frame, 0u, 0u);
 	UiElementSetColor(medal, 0xFFFFFFFFu);
 	award = MedalsScreen_award(medals_screen_3);
 	UiElement_height(MedalsScreen_medal_VA(medals_screen_3)) = 135.0;
@@ -18660,7 +18660,7 @@ uint32_t ChapterSwitchScreen_StateMachine(uint32_t entry, uint32_t object, uint3
 		if (id != 0xFFFAu)
 			return 0u;
 		ScreenDestroyElements(handle, &ignored, &sender);
-		handle = MEM32(object_2 + 0x148u);
+		handle = ChapterSwitchScreen_scroll_label(object_2);
 		if (handle != 0u)
 			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 		return 1u;
@@ -25254,7 +25254,7 @@ uint32_t LevelPictureScreenSetLevel(uint32_t screen_handle, uint32_t level_index
 	picture_top = MEM32(level_picture_offset + LevelPicture_row_VA(LevelPictures_VA)) << 7;
 	picture_left = MEM32(level_picture_offset + LevelPicture_column_VA(LevelPictures_VA)) << 7;
 	vcRectSet(frame, picture_left, picture_top, picture_left + 0x80u, picture_top + 0x80u);
-	UiElementSetBoundsFromObject(ignored_3, picture, MEM32(picture), frame, 0u, 0u);
+	UiElementSetBoundsFromObject(ignored_3, picture, UiElement_object(picture), frame, 0u, 0u);
 	height = vcSprite_height_BITS(LevelPictureScreenGUIMissionScreens15Sprite_VA);
 	UiElement_height_BITS(LevelPictureScreen_picture_VA(level_picture_screen_2)) = height;
 	UiElement_width(LevelPictureScreen_picture_VA(level_picture_screen_2)) = vcSprite_width(LevelPictureScreenGUIMissionScreens15Sprite_VA);
@@ -25497,7 +25497,7 @@ uint32_t GameModeMenuScreen_StateMachine(uint32_t entry, uint32_t object, uint32
 		if (id != 0xFFFAu)
 			return 0u;
 		ScreenDestroyElements(handle_2, &ignored, &sender);
-		handle = MEM32(object_2 + 0x13Cu);
+		handle = GameModeMenuScreen_list(object_2);
 		if (handle != 0u)
 			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 		return 1u;
@@ -25722,7 +25722,7 @@ uint32_t StoryModeMenuScreen_StateMachine(uint32_t edi, uint32_t entry, uint32_t
 		if (id != 0xFFFAu)
 			return 0u;
 		ScreenDestroyElements(handle, &ignored, &game_object_entry);
-		handle = MEM32(object_2 + 0x13Cu);
+		handle = StoryModeMenuScreen_list(object_2);
 		if (handle != 0u)
 			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 		return 1u;
@@ -27166,7 +27166,7 @@ void SniperScreenDrawScope(uint32_t screen, uint32_t screen_handle)
 	vcSprite_width(SniperScreenSniperRotateSprite_VA) = (float)width;
 	vcSprite_height(SniperScreenSniperRotateSprite_VA) = (float)x87_round((double)(int32_t)((uint32_t)Screen_rect(sniper_screen)[3] - Screen_rect(sniper_screen)[1]) * 0.5);
 	QuadCenterOrigin(SniperScreenSniperRotateSprite_VA);
-	QuadDrawRotated(SniperScreenSniperRotateSprite_VA, x_bits, float_to_bits((float)x87_round((double)(int32_t)Screen_rect(sniper_screen)[1] + stack)), float_to_bits((float)x87_round(FLOAT_AT(player_2 + 0x3BCu) * 1.8e+02)), &ignored_3, &ignored);
+	QuadDrawRotated(SniperScreenSniperRotateSprite_VA, x_bits, float_to_bits((float)x87_round((double)(int32_t)Screen_rect(sniper_screen)[1] + stack)), float_to_bits((float)x87_round((double)Player_sniper_zoom(player_2) * 1.8e+02)), &ignored_3, &ignored);
 	if ((uint32_t)PlayerCount != ebx)
 	{
 		vcRectSet(frame, ebx, ebx, 3u, 3u);

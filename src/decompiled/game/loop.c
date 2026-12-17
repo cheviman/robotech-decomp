@@ -1522,7 +1522,7 @@ uint32_t GameFrameUpdate(void)
 			screen_2 = GameObjectLastObject;
 		GameObjectSendMessage(0x32CBu, 0u, screen_handle, 0u, 0u, 0u, &ignored, &ignored_3, &ignored_2);
 		game_loop_exit = 1u;
-		if ((1u & MEM8(Screen_flags_VA(screen_2))) != 0u)
+		if ((1u & ((uint8_t)Screen_flags(screen_2))) != 0u)
 			GameLoopExit = game_loop_exit;
 	}
 	vcObjectReleaseQueued();

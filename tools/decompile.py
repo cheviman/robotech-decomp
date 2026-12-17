@@ -855,6 +855,8 @@ class NamedTyping(Typing):
 
     def note(self, statement, state, record, zeros=None):
         super().note(statement, state, record, zeros)
+        if self.locals is not None and statement is not None:
+            self.locals.note(statement, state, record)
         if isinstance(statement, ir.Store):
             offset = self.member_at(statement.address)
             if offset is not None:
@@ -871,7 +873,10 @@ class NamedTyping(Typing):
             if hit is not None and record[0].get(key) is None:
                 self.elements.setdefault(self.now, {})[key] = hit
 
+    locals = None       # typed_locals.Locals: local lines with a STRUCT, elements of typed tables, typed slots
+
     def step(self, statement, state, zeros, record):
+        pending = self.locals.before(statement, state, zeros) if self.locals is not None else None
         pointed = None
         if self.indexed and isinstance(statement, ir.SetReg) and isinstance(statement.value, ir.Load) \
                 and statement.value.bits == 32:
@@ -885,6 +890,8 @@ class NamedTyping(Typing):
         super().step(statement, state, zeros, record)
         if pointed in pointers.STRUCTS:
             state[statement.index] = (pointed, 0)
+        if self.locals is not None:
+            self.locals.after(statement, state, zeros, pending)
         if self.now in self.facts:
             self.follow_members(statement, state, zeros)
         if record is None:
@@ -1319,11 +1326,17 @@ def write_once(out_dir, for_build, refused):
     from x86 import frame_view      # (here, not at the top: what this file is before pointer_fields is the key)
     frame_facts = {entry: frame_view.facts(f) for entry, f in built.items()
                    if getattr(f, "guest_frame", None) is not None}
+    # what a local line's STRUCT says a local points at, the elements of typed tables (tools/typed_locals.py)
+    import typed_locals
+    locals_ = typed_locals.Locals(sym, names, built, found)
+    locals_.flow = flow
     typing = NamedTyping(built, flow, found, {entry: call_results(f, found, flow) for entry, f in built.items()},
-                         (), pointer_fields(sym), values.with_hints(hints), {}, indexed=TYPED_INDEXED,
-                         facts=frame_facts)
-    typing.values = values
+                         (), pointer_fields(sym), locals_.with_hints(values.with_hints(hints)), locals_.sites,
+                         indexed=TYPED_INDEXED, facts=frame_facts)
+    typing.values, typing.locals = values, locals_
+    pointers.NESTED = locals_.nested()
     fields, accesses = typing.run()
+    pointers.NESTED = {}
     frame_kinds = typing.member_kinds()
     print("  guest frame members that keep a pointer or a handle: %d in %d functions" % (
         sum(len(found_) for found_ in frame_kinds.values()), len(frame_kinds)))
@@ -1339,6 +1352,8 @@ def write_once(out_dir, for_build, refused):
         out.write("".join("param  %s  %s  ...  %s  # refused: %s\n" % line for line in refused_structs))
         out.write("".join("%s  %s  # refused: %s\n" % (kind, "  ".join(words), why)
                           for kind, words, why in values.refused))
+        out.write("".join("local  %s  # refused: %s\n" % ("  ".join(words), why)
+                          for words, why in locals_.refused + locals_.unseen()))
     print("  param structures: %d parameters followed, %d accesses through them in %d functions; %d refused%s" % (
         sum(len(found_) for found_ in hints.values()), sum(len(found_) for found_ in struct_hits.values()),
         len(struct_hits), len(refused_structs),
@@ -1346,6 +1361,10 @@ def write_once(out_dir, for_build, refused):
     print("  handles and results: %d handle parameters, %d handle fields, %d words of handle variables, %d ret "
           "lines; %d refused" % (values.params, len(values.fields), len(values.variables), values.rets,
                                  len(values.refused)))
+    print("  local structures: %d sites and %d entries followed, %d refused; %d values typed as an element of "
+          "a typed table; %d accesses through a typed stack slot" % (
+              len(locals_.seen), sum(len(found_) for found_ in locals_.hints.values()),
+              len(locals_.refused) + len(locals_.unseen()), len(locals_.typed), locals_.slot_hits))
     stage("the typing")
     named = memory.Memory(known, memory.accesses_of(built.values()), {})
     always = {entry: set(summary.always) for entry, summary in list(flow.summaries.items()) + list(flow.outside.items())}
@@ -1435,6 +1454,11 @@ def write_once(out_dir, for_build, refused):
     emitter.local_names = {(entries_by_name[function], "entry", "r%d" % register_number(register)): name
                            for (function, where, register), name in sym["locals"].items()
                            if where == "entry" and function in entries_by_name}
+    # (and the ones by an instruction's address, under no function, which takes none of them as its entry's: a
+    # name symbols.txt gives as it is keeps its number, requested_state_less_1, core_emit.renumbered; not one
+    # whose unnumbered name another function's line gives: there the C's own direction_2 would keep its number)
+    emitter.local_names.update({(None, where, register): name for (where, register), name in emitter.local_sites.items()
+                                if not typed_locals.numbered_elsewhere(name, sym["locals"])})
     emitter.flow = flow
     emitter.comments = dict(sym["comments"])
     scoped.run(list(built), lambda entry: structure.split_loop_entries(built[entry], (live_after[entry], fields[entry])),

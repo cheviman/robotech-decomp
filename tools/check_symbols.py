@@ -21,7 +21,12 @@ Tells, and hands back 1 if it tells anything:
   whose INNER symbols.txt does not declare, or that does not fit (INNER's size times N) before the next
   field or inside its owner; a structure that holds itself in place, directly or through others;
 - a field accessor (STRUCT_field, STRUCT_field_VA, STRUCT_field_BITS, STRUCT_field_COUNT) by the name of a
-  function, a variable or a data label: symbols.h's macro would take the place of that name in the C.
+  function, a variable or a data label: symbols.h's macro would take the place of that name in the C;
+- a `local` line the build drops without a word: its NAME a word the C or the writer keeps for itself (a C
+  keyword or type, `zero` and the other flags' names, a register's, `frame`), or a function's name; its NAME a
+  variable's or a data label's (or NAME_VA, NAME_BITS), which symbols.h's macro would take the place of; two
+  names for what one instruction writes in one register (the last one is taken); a STRUCT (its sixth word)
+  symbols.txt does not declare.
 """
 import bisect
 import collections
@@ -191,6 +196,39 @@ def main():
     for v in sym["vars"].values():
         if v["type"].startswith("f32") and v["name"] + "_BITS" in taken:
             tell("%s: its u32 view %s_BITS is the name of a function or a variable" % (v["name"], v["name"]))
+    # the local lines the build drops in silence (decompile.py: the core's emit.local_name, symbols.h)
+    sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "core"),
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)), "console")]
+    from decompiler import cprint, emit as core_emit
+    from x86 import profile
+    kept = set(core_emit.GLOBAL_WORDS) | set(cprint.UNSIGNED.values()) | set(cprint.SIGNED.values()) \
+        | set(profile.X86.register_names.values()) | set(profile.X86.flag_names.values()) | {"g_esp"}
+    macros = {word for name in list(sym["data"].values()) for word in (name, name + "_VA", name + "_BITS")}
+    named = {}
+    for n, l in enumerate(open(S.SYMBOLS, encoding="utf-8").read().split("\n"), 1):
+        if not l.startswith("local"):
+            continue
+        for e in S.entries([l]):
+            if e["kind"] != "local":
+                continue
+            name = e["name"]
+            if name in kept:
+                tell("line %d: local %s %s: %s is a word the C keeps for itself: the build drops it" % (
+                    n, e["function"], name, name))
+            elif name in functions:
+                tell("line %d: local %s %s: a function's name: the build drops it" % (n, e["function"], name))
+            elif name in macros:
+                tell("line %d: local %s %s: a variable's or a data label's name, which symbols.h's macro takes" % (
+                    n, e["function"], name))
+            if e.get("struct") and e["struct"] not in declared or e.get("handle") and e["handle"] not in declared:
+                tell("line %d: local %s %s points at a %s, which symbols.txt does not declare" % (
+                    n, e["function"], name, e.get("struct") or e.get("handle")))
+            for where in e["where"]:
+                key = (e["function"], where, e["register"])
+                if key in named and named[key][1] != name:
+                    tell("line %d: local %s %s %s %s: line %d names it %s already (the last is taken)" % (
+                        n, e["function"], where, e["register"], name, named[key][0], named[key][1]))
+                named[key] = (n, name)
     print("%d structures, %d variables, %d functions: %d told" % (len(sym["structs"]), len(sym["vars"]), len(sym["func"]), told))
     sys.exit(1 if told else 0)
 

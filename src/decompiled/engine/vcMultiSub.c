@@ -369,12 +369,12 @@ void vcMultiSubSetObjectEntry(uint32_t handle, uint32_t index, uint32_t arg2, ui
 	i = object_handle;
 	entry = index * 0x2Cu + vcMultiSub_object_entries(vc_multi_sub);
 	vcObjectAddRef(i);
-	vcObjectRelease(MEM32(entry));
+	vcObjectRelease(vcMultiSubEntry_object(entry));
 	if (i == 0u)
 	{
-		if ((int32_t)MEM32(entry + 8u) <= 0)
+		if (vcMultiSubEntry_list_count(entry) <= 0)
 		{
-			MEM32(entry + 8u) = 0u;
+			vcMultiSubEntry_list_count(entry) = 0;
 			return;
 		}
 		element_ptr = entry + 0xCu;
@@ -383,8 +383,8 @@ void vcMultiSubSetObjectEntry(uint32_t handle, uint32_t index, uint32_t arg2, ui
 			vcObjectRelease(MEM32(element_ptr));
 			i++;
 			element_ptr += 4u;
-		} while ((int32_t)i < (int32_t)MEM32(entry + 8u));
-		MEM32(entry + 8u) = 0u;
+		} while ((int32_t)i < vcMultiSubEntry_list_count(entry));
+		vcMultiSubEntry_list_count(entry) = 0;
 		return;
 	}
 	if (i != vcObjectCacheHandle && (i & ~0xFFFFFFu) == 0u)
@@ -393,13 +393,13 @@ void vcMultiSubSetObjectEntry(uint32_t handle, uint32_t index, uint32_t arg2, ui
 		vcObjectCacheHandle = i;
 		vcObjectCacheData = MEM32((i & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	}
-	MEM32(entry + 4u) = arg2;
-	old_list_count = MEM32(entry + 8u);
-	MEM32(entry) = i;
+	vcMultiSubEntry_bone(entry) = arg2;
+	old_list_count = vcMultiSubEntry_list_count(entry);
+	vcMultiSubEntry_object(entry) = i;
 	i = 0u;
 	if ((int32_t)old_list_count <= 0)
 	{
-		MEM32(entry + 8u) = list_count;
+		vcMultiSubEntry_list_count(entry) = list_count;
 		return;
 	}
 	element_ptr = entry + 0xCu;
@@ -408,8 +408,8 @@ void vcMultiSubSetObjectEntry(uint32_t handle, uint32_t index, uint32_t arg2, ui
 		vcObjectRelease(MEM32(element_ptr));
 		i++;
 		element_ptr += 4u;
-	} while ((int32_t)i < (int32_t)MEM32(entry + 8u));
-	MEM32(entry + 8u) = list_count;
+	} while ((int32_t)i < vcMultiSubEntry_list_count(entry));
+	vcMultiSubEntry_list_count(entry) = list_count;
 }
 
 typedef volatile struct

@@ -116,17 +116,17 @@ uint32_t MeshRayIntersect(uint32_t ray, uint32_t triangle_count, uint32_t vertic
 		left_vector = second_vertex;
 		first_vertex_ptr = stack;
 		vector_out = MEM32(frame + 0x6Cu);
-		f1 = x87_round(FLOAT_AT(left_vector + 4u) - FLOAT_AT(first_vertex_ptr + 4u));
-		t1 = x87_round(FLOAT_AT(left_vector + 8u) - FLOAT_AT(first_vertex_ptr + 8u));
-		MEMF(vector_out) = (float)x87_round(FLOAT_AT(left_vector) - FLOAT_AT(first_vertex_ptr));
+		f1 = x87_round((double)Vector3_y(left_vector) - (double)Vector3_y(first_vertex_ptr));
+		t1 = x87_round((double)Vector3_z(left_vector) - (double)Vector3_z(first_vertex_ptr));
+		MEMF(vector_out) = (float)x87_round((double)Vector3_x(left_vector) - (double)Vector3_x(first_vertex_ptr));
 		MEMF(vector_out + 4u) = (float)f1;
 		MEMF(vector_out + 8u) = (float)t1;
 		left_vector = third_vertex;
 		first_vertex_ptr = stack;
 		vector_out = MEM32(frame + 0x7Cu);
-		f1 = x87_round(FLOAT_AT(left_vector + 4u) - FLOAT_AT(first_vertex_ptr + 4u));
-		t2 = x87_round(FLOAT_AT(left_vector + 8u) - FLOAT_AT(first_vertex_ptr + 8u));
-		MEMF(vector_out) = (float)x87_round(FLOAT_AT(left_vector) - FLOAT_AT(first_vertex_ptr));
+		f1 = x87_round((double)Vector3_y(left_vector) - (double)Vector3_y(first_vertex_ptr));
+		t2 = x87_round((double)Vector3_z(left_vector) - (double)Vector3_z(first_vertex_ptr));
+		MEMF(vector_out) = (float)x87_round((double)Vector3_x(left_vector) - (double)Vector3_x(first_vertex_ptr));
 		MEMF(vector_out + 4u) = (float)f1;
 		MEMF(vector_out + 8u) = (float)t2;
 		ray_direction = MEM32(frame + 0x94u) + 0xCu;
@@ -144,9 +144,9 @@ uint32_t MeshRayIntersect(uint32_t ray, uint32_t triangle_count, uint32_t vertic
 		ray_3 = MEM32(frame + 0x94u);
 		first_vertex_ptr = stack;
 		vector_out = MEM32(frame + 0x78u);
-		f1 = x87_round((double)Ray_origin(ray_3)[1] - FLOAT_AT(first_vertex_ptr + 4u));
-		t3 = x87_round((double)Ray_origin(ray_3)[2] - FLOAT_AT(first_vertex_ptr + 8u));
-		MEMF(vector_out) = (float)x87_round((double)Ray_origin(ray_3)[0] - FLOAT_AT(first_vertex_ptr));
+		f1 = x87_round((double)Ray_origin(ray_3)[1] - (double)Vector3_y(first_vertex_ptr));
+		t3 = x87_round((double)Ray_origin(ray_3)[2] - (double)Vector3_z(first_vertex_ptr));
+		MEMF(vector_out) = (float)x87_round((double)Ray_origin(ray_3)[0] - (double)Vector3_x(first_vertex_ptr));
 		MEMF(vector_out + 4u) = (float)f1;
 		MEMF(vector_out + 8u) = (float)t3;
 		left_vector = MEM32(frame + 0x70u);
@@ -999,17 +999,17 @@ void SkinMeshVertices(uint32_t multi_sub, uint32_t group_index, uint32_t level, 
 				position_out = stack_4C;
 				bone_matrix = bone_matrix_2;
 				vertex_in = stack_1FFFFC;
-				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x24u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x14u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 4u)) + FLOAT_AT(bone_matrix + 0x34u))));
-				t1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x28u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x18u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 8u)) + FLOAT_AT(bone_matrix + 0x38u))));
-				MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x20u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x10u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix)) + FLOAT_AT(bone_matrix + 0x30u))));
+				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xy(bone_matrix)) + (double)Matrix4x4_translation_y(bone_matrix))));
+				t1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xz(bone_matrix)) + (double)Matrix4x4_translation_z(bone_matrix))));
+				MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xx(bone_matrix)) + (double)Matrix4x4_translation_x(bone_matrix))));
 				MEMF(position_out + 4u) = (float)f1;
 				MEMF(position_out + 8u) = (float)t1;
 				normal_out = stack_40;
 				bone_matrix = bone_matrix_2;
 				vertex_in = rigid_vertex + 0xCu;
-				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x24u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x14u)) + x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 4u))));
-				t2 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x28u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x18u)) + x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 8u))));
-				MEMF(normal_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x20u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x10u)) + x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix))));
+				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yy(bone_matrix)) + x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xy(bone_matrix))));
+				t2 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yz(bone_matrix)) + x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xz(bone_matrix))));
+				MEMF(normal_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yx(bone_matrix)) + x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xx(bone_matrix))));
 				MEMF(normal_out + 4u) = (float)f1;
 				MEMF(normal_out + 8u) = (float)t2;
 				i = 0u;
@@ -1052,34 +1052,34 @@ void SkinMeshVertices(uint32_t multi_sub, uint32_t group_index, uint32_t level, 
 				position_out = stack_40;
 				bone_matrix = bone_matrix_2;
 				vertex_in = blend_vertex;
-				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x24u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x14u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 4u)) + FLOAT_AT(bone_matrix + 0x34u))));
-				t4 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x28u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x18u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 8u)) + FLOAT_AT(bone_matrix + 0x38u))));
-				MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x20u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x10u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix)) + FLOAT_AT(bone_matrix + 0x30u))));
+				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xy(bone_matrix)) + (double)Matrix4x4_translation_y(bone_matrix))));
+				t4 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xz(bone_matrix)) + (double)Matrix4x4_translation_z(bone_matrix))));
+				MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xx(bone_matrix)) + (double)Matrix4x4_translation_x(bone_matrix))));
 				MEMF(position_out + 4u) = (float)f1;
 				MEMF(position_out + 8u) = (float)t4;
 				position_out = stack_3C;
 				bone_matrix = bone_matrix_2;
 				vertex_in = blend_vertex + 0x18u;
-				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x24u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x14u)) + x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 4u))));
-				t5 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x28u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x18u)) + x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 8u))));
-				MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x20u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x10u)) + x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix))));
+				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yy(bone_matrix)) + x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xy(bone_matrix))));
+				t5 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yz(bone_matrix)) + x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xz(bone_matrix))));
+				MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yx(bone_matrix)) + x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xx(bone_matrix))));
 				MEMF(position_out + 4u) = (float)f1;
 				MEMF(position_out + 8u) = (float)t5;
 				bone_matrix_2 = (MEM32(blend_vertex + 0x34u) << 6) + bone_matrices_2;
 				position_out = stack_38;
 				bone_matrix = bone_matrix_2;
 				vertex_in = blend_vertex + 0xCu;
-				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x24u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x14u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 4u)) + FLOAT_AT(bone_matrix + 0x34u))));
-				t6 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x28u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x18u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 8u)) + FLOAT_AT(bone_matrix + 0x38u))));
-				MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x20u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x10u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix)) + FLOAT_AT(bone_matrix + 0x30u))));
+				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xy(bone_matrix)) + (double)Matrix4x4_translation_y(bone_matrix))));
+				t6 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xz(bone_matrix)) + (double)Matrix4x4_translation_z(bone_matrix))));
+				MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xx(bone_matrix)) + (double)Matrix4x4_translation_x(bone_matrix))));
 				MEMF(position_out + 4u) = (float)f1;
 				MEMF(position_out + 8u) = (float)t6;
 				position_out = stack;
 				bone_matrix = bone_matrix_2;
 				vertex_in = blend_vertex + 0x24u;
-				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x24u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x14u)) + x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 4u))));
-				t7 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x28u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x18u)) + x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 8u))));
-				MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x20u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x10u)) + x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix))));
+				f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yy(bone_matrix)) + x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xy(bone_matrix))));
+				t7 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yz(bone_matrix)) + x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xz(bone_matrix))));
+				MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yx(bone_matrix)) + x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xx(bone_matrix))));
 				MEMF(position_out + 4u) = (float)f1;
 				MEMF(position_out + 8u) = (float)t7;
 				i = 0u;
@@ -1249,7 +1249,7 @@ uint32_t MeshDrawIndexed(uint32_t camera, uint32_t item)
 				lod_distance_ptr = vc_mesh + 0x18u;
 				do
 				{
-					if (FLOAT_AT(lod_distance_ptr) < 0.0f || FLOAT_AT(lod_distance_ptr) > FLOAT_AT(item_2 + 0x50u))
+					if (FLOAT_AT(lod_distance_ptr) < 0.0f || FLOAT_AT(lod_distance_ptr) > (double)DrawRecord_depth(item_2))
 						break;
 					first_range += MEM32(vc_mesh + 4u);
 					i++;
@@ -1622,7 +1622,7 @@ uint32_t MeshDrawBezierSurface(uint32_t item)
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[3];
+	float at_0[3];
 	float at_C[3];
 } MeshTransformSkinnedVertices_Locals;
 
@@ -1646,8 +1646,8 @@ void MeshTransformSkinnedVertices(uint32_t range_index, uint32_t mesh, uint32_t 
 	mesh_vertex = vertices;
 	skin_range = (range_index << 4) + vcMesh_skin_ranges(vc_mesh);
 	remap_ptr = vcMesh_vertex_remap(vc_mesh) + MEM32(vcMesh_index_ranges(vc_mesh) + range_index * 3u * 8u) * 4u;
-	rigid_count = MEM32(skin_range);
-	rigid_vertex = (MEM32(skin_range + 4u) << 5) + vcMesh_skin_vertices(vc_mesh);
+	rigid_count = MeshSkinRange_rigid_count(skin_range);
+	rigid_vertex = ((uint32_t)MeshSkinRange_first_rigid(skin_range) << 5) + vcMesh_skin_vertices(vc_mesh);
 	stack_2C = rigid_count;
 	if ((int32_t)rigid_count > 0)
 	{
@@ -1658,9 +1658,9 @@ void MeshTransformSkinnedVertices(uint32_t range_index, uint32_t mesh, uint32_t 
 			position_out = stack;
 			bone_matrix = (MEM32(rigid_vertex + 0x18u) << 6) + bone_matrices;
 			vertex_in = rigid_vertex;
-			f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x24u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x14u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 4u)) + FLOAT_AT(bone_matrix + 0x34u))));
-			t1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x28u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x18u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 8u)) + FLOAT_AT(bone_matrix + 0x38u))));
-			MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x20u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x10u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix)) + FLOAT_AT(bone_matrix + 0x30u))));
+			f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xy(bone_matrix)) + (double)Matrix4x4_translation_y(bone_matrix))));
+			t1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xz(bone_matrix)) + (double)Matrix4x4_translation_z(bone_matrix))));
+			MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xx(bone_matrix)) + (double)Matrix4x4_translation_x(bone_matrix))));
 			MEMF(position_out + 4u) = (float)f1;
 			MEMF(position_out + 8u) = (float)t1;
 			i = 0u;
@@ -1669,10 +1669,10 @@ void MeshTransformSkinnedVertices(uint32_t range_index, uint32_t mesh, uint32_t 
 				do
 				{
 					vertex_out = mesh_vertex + MEM32(remap_ptr) * 3u * 8u;
-					MEM32(vertex_out) = local->at_0[0].u;
-					MEM32(vertex_out + 4u) = local->at_0[1].u;
-					MEM32(vertex_out + 8u) = local->at_0[2].u;
-					MEM32(vertex_out + 0xCu) = 0xFFFFFFFFu;
+					Vector3_x(MeshVertex_position_VA(vertex_out)) = local->at_0[0];
+					Vector3_y(MeshVertex_position_VA(vertex_out)) = local->at_0[1];
+					Vector3_z(MeshVertex_position_VA(vertex_out)) = local->at_0[2];
+					Vector3_x_BITS(MeshVertex_normal_VA(vertex_out)) = 0xFFFFFFFFu;
 					remap_ptr += 4u;
 					i++;
 				} while ((int32_t)i < (int32_t)MEM32(rigid_vertex + 0x1Cu));
@@ -1685,8 +1685,8 @@ void MeshTransformSkinnedVertices(uint32_t range_index, uint32_t mesh, uint32_t 
 		rigid_count = stack_2C;
 	}
 	SkinnedVertexCount = SkinnedVertexCount + rigid_count;
-	blend_count = MEM32(skin_range + 8u);
-	blend_vertex = (MEM32(skin_range + 0xCu) << 6) + vcMesh_blend_vertices(vc_mesh);
+	blend_count = MeshSkinRange_blend_count(skin_range);
+	blend_vertex = ((uint32_t)MeshSkinRange_first_blend(skin_range) << 6) + vcMesh_blend_vertices(vc_mesh);
 	stack_2C = blend_count;
 	if ((int32_t)blend_count <= 0)
 	{
@@ -1704,32 +1704,32 @@ void MeshTransformSkinnedVertices(uint32_t range_index, uint32_t mesh, uint32_t 
 		position_out = stack;
 		bone_matrix = (MEM32(blend_vertex + 0x30u) << 6) + matrix4x4;
 		vertex_in = blend_vertex;
-		f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x24u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x14u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 4u)) + FLOAT_AT(bone_matrix + 0x34u))));
-		t3 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x28u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x18u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 8u)) + FLOAT_AT(bone_matrix + 0x38u))));
-		MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x20u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x10u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix)) + FLOAT_AT(bone_matrix + 0x30u))));
+		f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xy(bone_matrix)) + (double)Matrix4x4_translation_y(bone_matrix))));
+		t3 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xz(bone_matrix)) + (double)Matrix4x4_translation_z(bone_matrix))));
+		MEMF(position_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xx(bone_matrix)) + (double)Matrix4x4_translation_x(bone_matrix))));
 		MEMF(position_out + 4u) = (float)f1;
 		MEMF(position_out + 8u) = (float)t3;
 		normal_out = stack_1C;
 		bone_matrix = (MEM32(blend_vertex + 0x34u) << 6) + matrix4x4;
 		vertex_in = blend_vertex + 0xCu;
-		f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x24u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x14u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 4u)) + FLOAT_AT(bone_matrix + 0x34u))));
-		t4 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x28u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x18u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix + 8u)) + FLOAT_AT(bone_matrix + 0x38u))));
-		MEMF(normal_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * FLOAT_AT(bone_matrix + 0x20u)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * FLOAT_AT(bone_matrix + 0x10u)) + x87_round(x87_round(FLOAT_AT(vertex_in) * FLOAT_AT(bone_matrix)) + FLOAT_AT(bone_matrix + 0x30u))));
+		f1 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yy(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xy(bone_matrix)) + (double)Matrix4x4_translation_y(bone_matrix))));
+		t4 = x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yz(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xz(bone_matrix)) + (double)Matrix4x4_translation_z(bone_matrix))));
+		MEMF(normal_out) = (float)x87_round(x87_round(FLOAT_AT(vertex_in + 8u) * (double)Matrix4x4_zx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in + 4u) * (double)Matrix4x4_yx(bone_matrix)) + x87_round(x87_round(FLOAT_AT(vertex_in) * (double)Matrix4x4_xx(bone_matrix)) + (double)Matrix4x4_translation_x(bone_matrix))));
 		MEMF(normal_out + 4u) = (float)f1;
 		MEMF(normal_out + 8u) = (float)t4;
 		i = 0u;
-		local->at_0[0].f = (float)x87_round(x87_round((double)local->at_C[0] * stack_200000) + x87_round(x87_float(local->at_0[0].u) * FLOAT_AT(blend_vertex + 0x3Cu)));
-		local->at_0[1].f = (float)x87_round(x87_round(x87_float(local->at_0[1].u) * FLOAT_AT(blend_vertex + 0x3Cu)) + x87_round((double)local->at_C[1] * stack_200000));
-		local->at_0[2].f = (float)x87_round(x87_round(x87_float(local->at_0[2].u) * FLOAT_AT(blend_vertex + 0x3Cu)) + x87_round((double)local->at_C[2] * stack_200000));
+		local->at_0[0] = (float)x87_round(x87_round((double)local->at_C[0] * stack_200000) + x87_round((double)local->at_0[0] * FLOAT_AT(blend_vertex + 0x3Cu)));
+		local->at_0[1] = (float)x87_round(x87_round((double)local->at_0[1] * FLOAT_AT(blend_vertex + 0x3Cu)) + x87_round((double)local->at_C[1] * stack_200000));
+		local->at_0[2] = (float)x87_round(x87_round((double)local->at_0[2] * FLOAT_AT(blend_vertex + 0x3Cu)) + x87_round((double)local->at_C[2] * stack_200000));
 		if ((int32_t)MEM32(blend_vertex + 0x38u) > 0)
 		{
 			do
 			{
 				vertex_out = mesh_vertex + MEM32(remap_ptr) * 3u * 8u;
-				MEM32(vertex_out) = local->at_0[0].u;
-				MEM32(vertex_out + 4u) = local->at_0[1].u;
-				MEM32(vertex_out + 8u) = local->at_0[2].u;
-				MEM32(vertex_out + 0xCu) = 0xFFFFFFFFu;
+				Vector3_x(MeshVertex_position_VA(vertex_out)) = local->at_0[0];
+				Vector3_y(MeshVertex_position_VA(vertex_out)) = local->at_0[1];
+				Vector3_z(MeshVertex_position_VA(vertex_out)) = local->at_0[2];
+				Vector3_x_BITS(MeshVertex_normal_VA(vertex_out)) = 0xFFFFFFFFu;
 				remap_ptr += 4u;
 				i++;
 			} while ((int32_t)i < (int32_t)MEM32(blend_vertex + 0x38u));
@@ -1860,7 +1860,7 @@ void SceneBuildVisibleObjectLists(uint32_t manager, uint32_t camera)
 	do
 	{
 		model_index = CosmeticUnit_model_index(cosmetic_unit);
-		if (vcPhysiqueManager_models(vc_physique_manager)[(int32_t)model_index] != 0u && MEM32(vc_physique_manager + (CosmeticUnit_swatch_index(cosmetic_unit) + model_index * 4u) * 9u * 4u + 0xD0u) != 0u && vcPhysiqueManager_motions(vc_physique_manager)[CosmeticUnit_state(cosmetic_unit)] != 0u)
+		if (vcPhysiqueManager_models(vc_physique_manager)[(int32_t)model_index] != 0u && MaterialInstance_material(vc_physique_manager + 0xD0u + (CosmeticUnit_swatch_index(cosmetic_unit) + model_index * 4u) * 9u * 4u) != 0u && vcPhysiqueManager_motions(vc_physique_manager)[CosmeticUnit_state(cosmetic_unit)] != 0u)
 		{
 			position = cosmetic_unit + 0x24u;
 			local->at_C[0] = CosmeticUnit_position(cosmetic_unit)[0];
@@ -2247,7 +2247,7 @@ typedef volatile struct
 uint32_t vcMesh_LoadChunk(uint32_t handle, uint32_t file, uint32_t version, uint32_t mesh, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcMesh_LoadChunk_Locals *local = NULL;
-	uint32_t allocated = 0, animated_vertex_count = 0, animation = 0, animation_vertex_count = 0, blend_vertex_count = 0, color_bytes = 0, coordinate_bytes = 0, count_2 = 0, edx = 0, file_2 = 0, first_vertex = 0, first_vertex_2 = 0, frame = 0, ignored = 0, index_ranges = 0, index_ranges_2 = 0, indices = 0, locked_vertices = 0, mesh_skin_range = 0, next_range = 0, range_count = 0, range_offset = 0, rigid_vertex_count = 0, rigid_vertex_count_ptr = 0, triangle_count_ptr = 0, vc_mesh = 0, vertex_buffer = 0, vertex_count = 0, vertex_count_ptr = 0, vertices = 0, vertices_2 = 0;
+	uint32_t allocated = 0, animated_vertex_count = 0, animation = 0, animation_vertex_count = 0, blend_vertex_count = 0, color_bytes = 0, coordinate_bytes = 0, count_2 = 0, edx = 0, file_2 = 0, first_vertex = 0, first_vertex_2 = 0, frame = 0, frame_buffer = 0, ignored = 0, index_ranges = 0, index_ranges_2 = 0, indices = 0, locked_vertices = 0, mesh_skin_range = 0, next_range = 0, range_count = 0, range_offset = 0, rigid_vertex_count = 0, rigid_vertex_count_ptr = 0, static_buffer = 0, triangle_count_ptr = 0, vc_mesh = 0, vertex_count = 0, vertex_count_ptr = 0, vertices = 0, vertices_2 = 0;
 	uint32_t stack = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -2342,7 +2342,7 @@ uint32_t vcMesh_LoadChunk(uint32_t handle, uint32_t file, uint32_t version, uint
 		vcFileReadU32s(file_2, MEM32(rigid_vertex_count_ptr + 0x14u), MEM32(vertex_count_ptr));
 		vcFileReadIfOpen(file_2, MEM32(rigid_vertex_count_ptr + 0xCu), MEM32(rigid_vertex_count_ptr) << 5);
 		vcFileReadIfOpen(file_2, MEM32(rigid_vertex_count_ptr + 0x10u), MEM32(rigid_vertex_count_ptr + 4u) << 6);
-		if ((MEM8(vcMesh_format_flags_VA(vc_mesh)) & 8u) != 0u)
+		if ((((uint8_t)vcMesh_format_flags(vc_mesh)) & 8u) != 0u)
 		{
 			coordinate_bytes = (MEM32(vertex_count_ptr) * vcMesh_texture_set_count(vc_mesh)) << 3;
 			g_edx = coordinate_bytes;
@@ -2351,7 +2351,7 @@ uint32_t vcMesh_LoadChunk(uint32_t handle, uint32_t file, uint32_t version, uint
 			MEM32(rigid_vertex_count_ptr + 0x18u) = allocated;
 			FileReadPairs(file_2, allocated, MEM32(vertex_count_ptr) * vcMesh_texture_set_count(vc_mesh));
 		}
-		if ((MEM8(vcMesh_format_flags_VA(vc_mesh)) & 4u) != 0u)
+		if ((((uint8_t)vcMesh_format_flags(vc_mesh)) & 4u) != 0u)
 		{
 			color_bytes = MEM32(vertex_count_ptr) << 2;
 			g_edx = color_bytes;
@@ -2369,20 +2369,20 @@ uint32_t vcMesh_LoadChunk(uint32_t handle, uint32_t file, uint32_t version, uint
 		vcFileReadU32(file_2, animation + 8u);
 		vcFileReadU32(file_2, animation + 0xCu);
 		edx = g_edx;
-		animation_vertex_count = MEM32(animation + 4u) * MEM32(vertex_count_ptr);
+		animation_vertex_count = MeshAnimation_frame_count(animation) * MEM32(vertex_count_ptr);
 		local->at_0 = animation_vertex_count;
-		VertexBufferCreate(animation_vertex_count, 0x18u, &vertex_buffer, &ignored, &edx);
-		MEM32(animation + 0x10u) = vertex_buffer;
+		VertexBufferCreate(animation_vertex_count, 0x18u, &frame_buffer, &ignored, &edx);
+		MeshAnimation_frame_buffer(animation) = frame_buffer;
 		g_edx = edx;
-		x86_call(D3DVertexBuffer_Lock2, 0x00145DE4u, 2, vertex_buffer, 0u);
+		x86_call(D3DVertexBuffer_Lock2, 0x00145DE4u, 2, frame_buffer, 0u);
 		locked_vertices = g_eax;
 		edx = g_edx;
 		vcFileReadIfOpen(file_2, locked_vertices, (local->at_0 * 3u) << 3);
 		animated_vertex_count = MEM32(vertex_count_ptr);
 		local->at_0 = animated_vertex_count;
-		VertexBufferCreate(animated_vertex_count, 0xCu, &vertex_buffer, &ignored, &edx);
-		MEM32(animation + 0x14u) = vertex_buffer;
-		x86_call(D3DVertexBuffer_Lock2, 0x00145E1Au, 2, vertex_buffer, 0u);
+		VertexBufferCreate(animated_vertex_count, 0xCu, &static_buffer, &ignored, &edx);
+		MeshAnimation_static_buffer(animation) = static_buffer;
+		x86_call(D3DVertexBuffer_Lock2, 0x00145E1Au, 2, static_buffer, 0u);
 		locked_vertices = g_eax;
 		vcFileReadIfOpen(file_2, locked_vertices, (local->at_0 * 3u) << 2);
 	}
@@ -2393,7 +2393,7 @@ uint32_t vcMesh_LoadChunk(uint32_t handle, uint32_t file, uint32_t version, uint
 		g_esp = g_esp + 0x24u;
 		return 1u;
 	}
-	if ((MEM8(vcMesh_format_flags_VA(vc_mesh)) & 4u) == 0u)
+	if ((((uint8_t)vcMesh_format_flags(vc_mesh)) & 4u) == 0u)
 	{
 		vertices_2 = VertexBufferLockSpace(4u, MEM32(vertex_count_ptr), frame + 0x14u);
 		first_vertex_2 = local->at_14[0];
@@ -2569,21 +2569,21 @@ uint32_t vcMeshSetShaderConstants(uint32_t object, uint32_t material)
 {
 	vcMeshSetShaderConstants_Locals *local = NULL;
 	uint32_t ambient = 0, color_out = 0, constant_data = 0, constant_register = 0, emissive = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_light = 0, vc_light_2 = 0, vc_material = 0, vc_material_2 = 0, vc_object_cache_handle = 0;
-	uint32_t stack = 0;
+	uint32_t vc_object = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x2Cu;
 	frame = g_esp;
 	local = (vcMeshSetShaderConstants_Locals *)XBOX_PTR(frame);
-	stack = object;
+	vc_object = object;
 	LevelAmbientColorGet(frame, &ignored, &ignored_2);
 	vc_material_2 = material;
 	ambient = frame;
 	emissive = vc_material_2 + 0x24u;
 	color_out = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(ambient + 4u) + FLOAT_AT(emissive + 4u));
-	t1 = x87_round(FLOAT_AT(ambient + 8u) + FLOAT_AT(emissive + 8u));
-	MEMF(color_out) = (float)x87_round(FLOAT_AT(ambient) + FLOAT_AT(emissive));
+	f1 = x87_round(FLOAT_AT(ambient + 4u) + (double)ColorRGB_green(emissive));
+	t1 = x87_round(FLOAT_AT(ambient + 8u) + (double)ColorRGB_blue(emissive));
+	MEMF(color_out) = (float)x87_round(FLOAT_AT(ambient) + (double)ColorRGB_red(emissive));
 	MEMF(color_out + 4u) = (float)f1;
 	MEMF(color_out + 8u) = (float)t1;
 	local->at_18.f = vcMaterial_alpha(vc_material_2);
@@ -2592,7 +2592,7 @@ uint32_t vcMeshSetShaderConstants(uint32_t object, uint32_t material)
 	g_ecx = constant_register;
 	g_edx = constant_data;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x00146107u, 0);
-	vc_object_cache_handle = MEM32(stack + 0x1F4u);
+	vc_object_cache_handle = MEM32(vc_object + 0x1F4u);
 	local->at_C[0] = 0u;
 	local->at_C[1] = 0u;
 	local->at_C[2] = 0u;
@@ -2616,13 +2616,13 @@ uint32_t vcMeshSetShaderConstants(uint32_t object, uint32_t material)
 		}
 		else
 			vc_light_2 = vcObjectCacheData;
-		stack = vc_light_2;
+		vc_object = vc_light_2;
 		if ((MEM8(vc_light_2 + 0x24u) & 8u) != 0u)
 		{
 			local->at_1C[0] = MEM32(vc_light_2 + 0xCu);
 			local->at_1C[1] = MEM32(vc_light_2 + 0x10u);
 			local->at_1C[2] = MEM32(vc_light_2 + 0x14u);
-			vc_light = stack;
+			vc_light = vc_object;
 			vc_material = material;
 			color_out = frame + 0xCu;
 			f1 = x87_round(FLOAT_AT(vc_light + 4u) * (double)ColorRGB_green(vcMaterial_diffuse_VA(vc_material)));

@@ -333,12 +333,12 @@ void SplineComputeBounds(uint32_t handle)
 	else
 		spline = vcObjectCacheData;
 	bounds = spline + 0x10u;
-	MEM32(bounds) = 0x7F7FFFFFu;
-	MEM32(bounds + 4u) = 0x7F7FFFFFu;
-	MEM32(bounds + 8u) = 0x7F7FFFFFu;
-	MEM32(bounds + 0xCu) = 0xFF7FFFFFu;
-	MEM32(bounds + 0x10u) = 0xFF7FFFFFu;
-	MEM32(bounds + 0x14u) = 0xFF7FFFFFu;
+	LevelBox_min_x(bounds) = 3.4028235e+38f;
+	LevelBox_min_y(bounds) = 3.4028235e+38f;
+	LevelBox_min_z(bounds) = 3.4028235e+38f;
+	LevelBox_max_x(bounds) = -3.4028235e+38f;
+	LevelBox_max_y(bounds) = -3.4028235e+38f;
+	LevelBox_max_z(bounds) = -3.4028235e+38f;
 	BoxAddVertices(bounds, vcSpline_node_count(spline), vcSpline_nodes(spline), 0x2Cu);
 	BoxAddVertices(bounds, vcSpline_node_count(spline), vcSpline_nodes(spline) + 0xCu, 0x2Cu);
 	BoxAddVertices(bounds, vcSpline_node_count(spline), vcSpline_nodes(spline) + 0x18u, 0x2Cu);

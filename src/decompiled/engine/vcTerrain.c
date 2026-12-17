@@ -414,9 +414,9 @@ void TerrainMeshBoundingSphereSetFromBox(uint32_t sphere, uint32_t box)
    at +0x30/+0x40/+0x50/+0x60. */
 uint32_t BoxBuildFromThreePoints(uint32_t triangle, uint32_t vertex_a, uint32_t vertex_b, uint32_t vertex_c)
 {
-	uint32_t distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edge_planes = 0, edge_planes_2 = 0, edge_planes_3 = 0, edges = 0, edges_2 = 0, edges_3 = 0, edges_4 = 0, edi = 0, ignored = 0, plane = 0, plane_2 = 0, plane_3 = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0;
-	uint32_t saved_edi = 0, plane_4 = 0, vertex_a_2 = 0;
-	double f0 = 0, f1 = 0, ignored64 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0;
+	uint32_t distance = 0, edge_planes = 0, edges = 0, ignored = 0, plane = 0, plane_2 = 0, plane_3 = 0, plane_4 = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0, vector3_5 = 0;
+	uint32_t vector3_7 = 0, plane_6 = 0, vertex_a_2 = 0;
+	double f0 = 0, f1 = 0, ignored64 = 0, length = 0, y = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	vertex_a_2 = vertex_a;
 	vector3 = vertex_a;
@@ -430,90 +430,90 @@ uint32_t BoxBuildFromThreePoints(uint32_t triangle, uint32_t vertex_a, uint32_t 
 	Vector3_z(CollisionTriangle_corners(triangle, 1)) = Vector3_z(vector3_2);
 	Vector3_x(CollisionTriangle_corners(triangle, 2)) = Vector3_x(vector3_3);
 	Vector3_y(CollisionTriangle_corners(triangle, 2)) = Vector3_y(vector3_3);
-	edges_3 = triangle + 0x64u;
+	edges = triangle + 0x64u;
 	Vector3_z(CollisionTriangle_corners(triangle, 2)) = Vector3_z(vector3_3);
 	vector3_4 = vertex_b;
 	vector3_2 = vertex_a;
-	edges_2 = edges_3;
-	f1 = x87_round((double)Vector3_y(vector3_4) - (double)Vector3_y(vector3_2));
+	vector3_3 = edges;
+	y = x87_round((double)Vector3_y(vector3_4) - (double)Vector3_y(vector3_2));
 	t1 = x87_round((double)Vector3_z(vector3_4) - (double)Vector3_z(vector3_2));
-	MEMF(edges_2) = (float)x87_round((double)Vector3_x(vector3_4) - (double)Vector3_x(vector3_2));
-	MEMF(edges_2 + 4u) = (float)f1;
-	MEMF(edges_2 + 8u) = (float)t1;
-	edi = triangle + 0x70u;
+	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3_4) - (double)Vector3_x(vector3_2));
+	Vector3_y(vector3_3) = (float)y;
+	Vector3_z(vector3_3) = (float)t1;
+	vector3_5 = triangle + 0x70u;
 	vector3_4 = vertex_c;
 	vector3_2 = vertex_b;
-	eax = edi;
-	f1 = x87_round((double)Vector3_y(vector3_4) - (double)Vector3_y(vector3_2));
+	vector3_3 = vector3_5;
+	y = x87_round((double)Vector3_y(vector3_4) - (double)Vector3_y(vector3_2));
 	t2 = x87_round((double)Vector3_z(vector3_4) - (double)Vector3_z(vector3_2));
-	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3_4) - (double)Vector3_x(vector3_2));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t2;
+	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3_4) - (double)Vector3_x(vector3_2));
+	Vector3_y(vector3_3) = (float)y;
+	Vector3_z(vector3_3) = (float)t2;
 	vector3_4 = vertex_a;
 	vector3_2 = vertex_c;
-	eax = triangle + 0x7Cu;
-	f1 = x87_round((double)Vector3_y(vector3_4) - (double)Vector3_y(vector3_2));
+	vector3_3 = triangle + 0x7Cu;
+	y = x87_round((double)Vector3_y(vector3_4) - (double)Vector3_y(vector3_2));
 	t3 = x87_round((double)Vector3_z(vector3_4) - (double)Vector3_z(vector3_2));
-	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3_4) - (double)Vector3_x(vector3_2));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t3;
-	VectorNormalize(edges_3, &ignored, &length);
+	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3_4) - (double)Vector3_x(vector3_2));
+	Vector3_y(vector3_3) = (float)y;
+	Vector3_z(vector3_3) = (float)t3;
+	VectorNormalize(edges, &ignored, &length);
 	CollisionTriangle_edge_lengths(triangle)[0] = (float)length;
-	VectorNormalize(edi, &ignored, &length);
+	VectorNormalize(vector3_5, &ignored, &length);
 	CollisionTriangle_edge_lengths(triangle)[1] = (float)length;
 	VectorNormalize(triangle + 0x7Cu, &ignored, &length);
 	CollisionTriangle_edge_lengths(triangle)[2] = (float)length;
-	saved_edi = edi;
-	plane_3 = triangle + 0x24u;
-	edges_4 = edges_3;
-	ecx = saved_edi;
-	plane = plane_3;
-	f0 = x87_round(x87_round(FLOAT_AT(edges_4 + 4u) * FLOAT_AT(ecx + 8u)) - x87_round(FLOAT_AT(edges_4 + 8u) * FLOAT_AT(ecx + 4u)));
-	f1 = x87_round(x87_round(FLOAT_AT(edges_4 + 8u) * FLOAT_AT(ecx)) - x87_round(FLOAT_AT(edges_4) * FLOAT_AT(ecx + 8u)));
-	MEMF(plane + 8u) = (float)x87_round(x87_round(FLOAT_AT(edges_4) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(edges_4 + 4u) * FLOAT_AT(ecx)));
-	MEMF(plane + 4u) = (float)f1;
-	MEMF(plane) = (float)f0;
-	VectorNormalize(plane_3, &ignored, &ignored64);
-	plane_2 = plane_3;
+	vector3_7 = vector3_5;
+	plane_4 = triangle + 0x24u;
+	vector3_4 = edges;
+	vector3_2 = vector3_7;
+	plane = plane_4;
+	f0 = x87_round(x87_round((double)Vector3_y(vector3_4) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3_4) * (double)Vector3_y(vector3_2)));
+	f1 = x87_round(x87_round((double)Vector3_z(vector3_4) * (double)Vector3_x(vector3_2)) - x87_round((double)Vector3_x(vector3_4) * (double)Vector3_z(vector3_2)));
+	Plane_normal(plane)[2] = (float)x87_round(x87_round((double)Vector3_x(vector3_4) * (double)Vector3_y(vector3_2)) - x87_round((double)Vector3_y(vector3_4) * (double)Vector3_x(vector3_2)));
+	Plane_normal(plane)[1] = (float)f1;
+	Plane_normal(plane)[0] = (float)f0;
+	VectorNormalize(plane_4, &ignored, &ignored64);
+	plane_3 = plane_4;
 	vector3_2 = vertex_a_2;
 	edge_planes = triangle + 0x34u;
-	Plane_distance(CollisionTriangle_plane_VA(triangle)) = (float)x87_round(x87_round(FLOAT_AT(plane_2 + 8u) * (double)Vector3_z(vector3_2)) + x87_round(x87_round(FLOAT_AT(plane_2 + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(plane_2) * (double)Vector3_x(vector3_2))));
-	plane_2 = plane_3;
-	edges = edges_3;
-	edge_planes_2 = edge_planes;
-	f0 = x87_round(x87_round(FLOAT_AT(plane_2 + 4u) * FLOAT_AT(edges + 8u)) - x87_round(FLOAT_AT(plane_2 + 8u) * FLOAT_AT(edges + 4u)));
-	f1 = x87_round(x87_round(FLOAT_AT(plane_2 + 8u) * FLOAT_AT(edges)) - x87_round(FLOAT_AT(plane_2) * FLOAT_AT(edges + 8u)));
-	MEMF(edge_planes_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(plane_2) * FLOAT_AT(edges + 4u)) - x87_round(FLOAT_AT(plane_2 + 4u) * FLOAT_AT(edges)));
-	MEMF(edge_planes_2 + 4u) = (float)f1;
-	MEMF(edge_planes_2) = (float)f0;
-	ebp = triangle + 0x44u;
-	plane_2 = plane_3;
-	ecx = triangle + 0x70u;
-	eax = ebp;
-	f0 = x87_round(x87_round(FLOAT_AT(plane_2 + 4u) * FLOAT_AT(ecx + 8u)) - x87_round(FLOAT_AT(plane_2 + 8u) * FLOAT_AT(ecx + 4u)));
-	f1 = x87_round(x87_round(FLOAT_AT(plane_2 + 8u) * FLOAT_AT(ecx)) - x87_round(FLOAT_AT(plane_2) * FLOAT_AT(ecx + 8u)));
-	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(plane_2) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(plane_2 + 4u) * FLOAT_AT(ecx)));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax) = (float)f0;
-	plane_4 = plane_3;
-	edi = triangle + 0x54u;
-	ebx = plane_4;
-	ecx = triangle + 0x7Cu;
-	eax = edi;
-	f0 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 8u)) - x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 4u)));
-	f1 = x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx)) - x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 8u)));
-	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx)));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax) = (float)f0;
-	edge_planes_3 = edge_planes;
+	Plane_distance(CollisionTriangle_plane_VA(triangle)) = (float)x87_round(x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_z(vector3_2)) + x87_round(x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_y(vector3_2)) + x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_x(vector3_2))));
+	plane_3 = plane_4;
+	vector3_2 = edges;
+	plane = edge_planes;
+	f0 = x87_round(x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_z(vector3_2)) - x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_y(vector3_2)));
+	f1 = x87_round(x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_x(vector3_2)) - x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_z(vector3_2)));
+	Plane_normal(plane)[2] = (float)x87_round(x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_y(vector3_2)) - x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_x(vector3_2)));
+	Plane_normal(plane)[1] = (float)f1;
+	Plane_normal(plane)[0] = (float)f0;
+	plane_2 = triangle + 0x44u;
+	plane_3 = plane_4;
+	vector3_2 = triangle + 0x70u;
+	plane = plane_2;
+	f0 = x87_round(x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_z(vector3_2)) - x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_y(vector3_2)));
+	f1 = x87_round(x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_x(vector3_2)) - x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_z(vector3_2)));
+	Plane_normal(plane)[2] = (float)x87_round(x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_y(vector3_2)) - x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_x(vector3_2)));
+	Plane_normal(plane)[1] = (float)f1;
+	Plane_normal(plane)[0] = (float)f0;
+	plane_6 = plane_4;
+	plane_4 = triangle + 0x54u;
+	plane_3 = plane_6;
+	vector3_2 = triangle + 0x7Cu;
+	plane = plane_4;
+	f0 = x87_round(x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_z(vector3_2)) - x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_y(vector3_2)));
+	f1 = x87_round(x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_x(vector3_2)) - x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_z(vector3_2)));
+	Plane_normal(plane)[2] = (float)x87_round(x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_y(vector3_2)) - x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_x(vector3_2)));
+	Plane_normal(plane)[1] = (float)f1;
+	Plane_normal(plane)[0] = (float)f0;
+	plane_3 = edge_planes;
 	vector3_2 = vertex_a_2;
-	Plane_distance(CollisionTriangle_edge_planes(triangle, 0)) = (float)x87_round(x87_round(FLOAT_AT(edge_planes_3 + 8u) * (double)Vector3_z(vector3_2)) + x87_round(x87_round(FLOAT_AT(edge_planes_3 + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(edge_planes_3) * (double)Vector3_x(vector3_2))));
-	ebx = ebp;
+	Plane_distance(CollisionTriangle_edge_planes(triangle, 0)) = (float)x87_round(x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_z(vector3_2)) + x87_round(x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_y(vector3_2)) + x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_x(vector3_2))));
+	plane_3 = plane_2;
 	vector3_2 = vertex_b;
-	Plane_distance(CollisionTriangle_edge_planes(triangle, 1)) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3_2)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3_2))));
-	ebx = edi;
+	Plane_distance(CollisionTriangle_edge_planes(triangle, 1)) = (float)x87_round(x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_z(vector3_2)) + x87_round(x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_y(vector3_2)) + x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_x(vector3_2))));
+	plane_3 = plane_4;
 	vector3_2 = vertex_c;
-	distance = float_to_bits((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3_2)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3_2)))));
+	distance = float_to_bits((float)x87_round(x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_z(vector3_2)) + x87_round(x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_y(vector3_2)) + x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_x(vector3_2)))));
 	Plane_distance_BITS(CollisionTriangle_edge_planes(triangle, 2)) = distance;
 	return distance;
 }
@@ -709,8 +709,8 @@ void TerrainGridSampleHeightAndNormal(uint32_t ecx, uint32_t edx, uint32_t vecto
 uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain, uint32_t first_column, uint32_t first_row, uint32_t columns)
 {
 	uint8_t bottom_left_max = 0, bottom_left_min = 0, bottom_right_min = 0, height = 0, left_max = 0, max_height = 0, min_height = 0, right_min = 0, top_right_max = 0;
-	uint32_t bottom_max = 0, bottom_min = 0, cell_offset = 0, cell_ptr = 0, child_column = 0, column_offset = 0, frame = 0, height_range_index = 0, height_range_index_2 = 0, i = 0, j = 0, level_row = 0, mesh_count = 0, mesh_ptr = 0, next_row_offset = 0, object_data = 0, object_data_2 = 0, range_ptr = 0, range_ptr_2 = 0, row = 0, row_offset = 0, start_row = 0, terrain_grid_level_start_index = 0, terrain_grid_level_start_index_2 = 0, tile_cell_index = 0, top_max = 0, top_min = 0, vc_object_cache_handle = 0, vertex_row = 0;
-	uint8_t max_height_2 = 0, bottom_left_max_2 = 0, stack_2D = 0;
+	uint32_t bottom_max = 0, bottom_min = 0, cell_offset = 0, cell_ptr = 0, child_column = 0, column_offset = 0, eax = 0, ecx = 0, edx = 0, frame = 0, i = 0, j = 0, level_row = 0, mesh_count = 0, mesh_ptr = 0, next_row_offset = 0, object_data = 0, object_data_2 = 0, range_ptr = 0, range_ptr_2 = 0, row = 0, row_offset = 0, start_row = 0, terrain_grid_level_start_index = 0, terrain_grid_level_start_index_2 = 0, top_max = 0, top_min = 0, vc_object_cache_handle = 0, vertex_row = 0;
+	uint8_t max_height_3 = 0, max_height_2 = 0, stack_2D = 0;
 	uint32_t stack_C = 0, stack = 0, column_offset_2 = 0, stack_18 = 0, stack_1C = 0, stack_20 = 0, terrain_grid_level_start_index_3 = 0, stack_28 = 0, stack_2C = 0, stack_1FFFFC = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -777,9 +777,9 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 						stack_18 = t1 - 1u;
 					} while (t1 != 1u);
 					i = stack_28;
-					tile_cell_index = shl32(stack_2C, (int)(vcTerrain_tile_depth(vc_terrain) & 0x1Fu)) + i;
-					mesh_count = vcTerrainTileCells_count(vcTerrain_tile_cells(vc_terrain, (int32_t)tile_cell_index));
-					cell_ptr = ((uint32_t)vcTerrainTileCells_first_cell(vcTerrain_tile_cells(vc_terrain, (int32_t)tile_cell_index)) << 4) + vcTerrain_cells(vc_terrain);
+					eax = shl32(stack_2C, (int)(vcTerrain_tile_depth(vc_terrain) & 0x1Fu)) + i;
+					mesh_count = vcTerrainTileCells_count(vc_terrain + 0x26528u + eax * 4u);
+					cell_ptr = ((uint32_t)vcTerrainTileCells_first_cell(vc_terrain + 0x26528u + eax * 4u) << 4) + vcTerrain_cells(vc_terrain);
 					if (mesh_count != 0u)
 					{
 						object_data = vcObjectCacheData;
@@ -829,8 +829,8 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 						i = stack_28;
 					}
 					range_ptr_2 = vc_terrain + (TerrainGridLevelStarts(terrain_grid_level_start_index_3) + stack_1C + i) * 2u + 0x23528u;
-					MEM8(range_ptr_2) = min_height;
-					MEM8(range_ptr_2 + 1u) = stack_2D;
+					vcTerrainHeightRange_min_height(range_ptr_2) = min_height;
+					vcTerrainHeightRange_max_height(range_ptr_2) = stack_2D;
 					column_offset += 4u;
 					t3 = stack;
 					row = stack_2C;
@@ -874,19 +874,19 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 				{
 					level_row = shl32(level_row * 2u, (int)(terrain_grid_level_start_index_2 & 0x1Fu));
 					child_column = stack_28 * 2u;
-					height_range_index_2 = TerrainGridLevelStarts(terrain_grid_level_start_index_2) + level_row + child_column;
-					min_height = vcTerrainHeightRange_min_height(vcTerrain_height_ranges(vc_terrain, (int32_t)height_range_index_2));
+					ecx = TerrainGridLevelStarts(terrain_grid_level_start_index_2) + level_row + child_column;
+					min_height = vcTerrainHeightRange_min_height(vc_terrain + 0x23528u + ecx * 2u);
 					next_row_offset = stack;
-					MEM8(frame + 1u) = vcTerrainHeightRange_max_height(vcTerrain_height_ranges(vc_terrain, (int32_t)height_range_index_2));
-					height_range_index_2 = TerrainGridLevelStarts(terrain_grid_level_start_index_2) + level_row + child_column;
-					MEM8(frame + 2u) = vcTerrainHeightRange_min_height(vcTerrain_height_ranges(vc_terrain, (int32_t)(height_range_index_2 + 1)));
+					MEM8(frame + 1u) = vcTerrainHeightRange_max_height(vc_terrain + 0x23528u + ecx * 2u);
+					ecx = TerrainGridLevelStarts(terrain_grid_level_start_index_2) + level_row + child_column;
+					MEM8(frame + 2u) = vcTerrainHeightRange_min_height(vc_terrain + 0x2352Au + ecx * 2u);
 					range_ptr = vc_terrain + (TerrainGridLevelStarts(terrain_grid_level_start_index_2) + next_row_offset + child_column) * 2u + 0x23528u;
-					MEM8(frame + 3u) = vcTerrainHeightRange_max_height(vcTerrain_height_ranges(vc_terrain, (int32_t)(height_range_index_2 + 1)));
-					bottom_left_min = MEM8(range_ptr);
-					bottom_left_max_2 = MEM8(range_ptr + 1u);
+					MEM8(frame + 3u) = vcTerrainHeightRange_max_height(vc_terrain + 0x2352Au + ecx * 2u);
+					bottom_left_min = vcTerrainHeightRange_min_height(range_ptr);
+					max_height_2 = vcTerrainHeightRange_max_height(range_ptr);
 					child_column = vc_terrain + (MEM32(stack_1FFFFC + 4u) + next_row_offset + child_column) * 2u + 0x2352Au;
-					bottom_right_min = MEM8(child_column);
-					max_height_2 = MEM8(child_column + 1u);
+					bottom_right_min = vcTerrainHeightRange_min_height(child_column);
+					max_height_3 = vcTerrainHeightRange_max_height(child_column);
 					right_min = MEM8(frame + 2u);
 					top_min = min_height;
 					if (right_min <= min_height)
@@ -911,8 +911,8 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 					top_max = left_max;
 					if (left_max <= top_right_max)
 						top_max = top_right_max;
-					bottom_left_max = bottom_left_max_2;
-					max_height = max_height_2;
+					bottom_left_max = max_height_2;
+					max_height = max_height_3;
 					bottom_max = bottom_left_max;
 					if (bottom_left_max <= max_height)
 						bottom_max = max_height;
@@ -929,9 +929,9 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 							max_height = (uint8_t)left_max;
 					}
 					j = stack_28;
-					height_range_index = stack_1C + j + MEM32(stack_1FFFFC);
-					vcTerrainHeightRange_min_height(vcTerrain_height_ranges(vc_terrain, (int32_t)height_range_index)) = min_height;
-					vcTerrainHeightRange_max_height(vcTerrain_height_ranges(vc_terrain, (int32_t)height_range_index)) = max_height;
+					edx = stack_1C + j + MEM32(stack_1FFFFC);
+					vcTerrainHeightRange_min_height(vc_terrain + 0x23528u + edx * 2u) = min_height;
+					vcTerrainHeightRange_max_height(vc_terrain + 0x23528u + edx * 2u) = max_height;
 					j++;
 					stack_28 = j;
 					if ((int32_t)stack_20 <= (int32_t)j)
@@ -1650,8 +1650,8 @@ uint32_t TerrainBuildRenderObjects(uint32_t handle, uint32_t view)
 		{
 			if (vcTerrain_tile_planes(vc_terrain)[(int32_t)tile] != 0u)
 			{
-				cell = MEM16(tile_ptr + 2u);
-				entries_left = MEM16(tile_ptr);
+				cell = vcTerrainTileCells_first_cell(tile_ptr);
+				entries_left = vcTerrainTileCells_count(tile_ptr);
 				cell_ptr = (cell << 4) + vcTerrain_cells(vc_terrain);
 				if (entries_left != 0u)
 				{
@@ -2916,19 +2916,19 @@ uint32_t TerrainBuildMeshVertexBuffers(uint32_t terrain, uint32_t first_column, 
 void TerrainTileVertexSet(uint32_t level, uint32_t box, uint32_t x, uint32_t z, uint32_t x_end, uint32_t z_end)
 {
 	uint8_t max_height = 0, min_height = 0, node_shift = 0;
-	uint32_t height_range_index = 0, level_2 = 0, level_box = 0, level_box_2 = 0, level_box_3 = 0, level_start = 0, max_x_ptr = 0, max_x_ptr_2 = 0, max_x_ptr_3 = 0, origin = 0, origin_2 = 0, vc_terrain = 0;
+	uint32_t eax = 0, level_2 = 0, level_box = 0, level_box_2 = 0, level_box_3 = 0, level_start = 0, max_x_ptr = 0, max_x_ptr_2 = 0, max_x_ptr_3 = 0, origin = 0, origin_2 = 0, vc_terrain = 0;
 	double t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
 	vc_terrain = TerrainDrawing;
 	level_box_2 = box;
 	level_2 = level;
 	node_shift = (uint8_t)(vcTerrain_height_levels(vc_terrain) - level_2 + 1u);
-	height_range_index = shl32((uint32_t)sar32((int32_t)z, (int)(node_shift & 0x1Fu)), (int)(level_2 & 0x1Fu));
+	eax = shl32((uint32_t)sar32((int32_t)z, (int)(node_shift & 0x1Fu)), (int)(level_2 & 0x1Fu));
 	level_start = TerrainMeshLevelStarts(level_2);
 	origin_2 = vc_terrain + 0x264F8u;
-	height_range_index = height_range_index + level_start + sar32((int32_t)x, (int)(node_shift & 0x1Fu));
-	max_height = vcTerrainHeightRange_max_height(vcTerrain_height_ranges(vc_terrain, (int32_t)height_range_index));
-	min_height = vcTerrainHeightRange_min_height(vcTerrain_height_ranges(vc_terrain, (int32_t)height_range_index));
+	eax = eax + level_start + sar32((int32_t)x, (int)(node_shift & 0x1Fu));
+	max_height = vcTerrainHeightRange_max_height(vc_terrain + 0x23528u + eax * 2u);
+	min_height = vcTerrainHeightRange_min_height(vc_terrain + 0x23528u + eax * 2u);
 	LevelBox_min_x(level_box_2) = (float)(double)(int32_t)x;
 	max_x_ptr_3 = level_box_2 + 0xCu;
 	LevelBox_min_y(level_box_2) = (float)(double)(int32_t)min_height;
@@ -3437,7 +3437,7 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 			}
 			vc_terrain += 4u;
 			terrain_cell_list_index++;
-		} while ((int32_t)terrain_cell_list_index < (int32_t)MEM32(vc_terrain_2 + 0xE4u));
+		} while ((int32_t)terrain_cell_list_index < vcTerrain_object_count(vc_terrain_2));
 	}
 	edi = 0u;
 	TextureStageBind(edx, 0u, 0u);
@@ -3525,7 +3525,7 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 		D3D__DirtyFlags = d3_d_dirty_flags;
 		D3D__TextureState(8) = esi;
 	}
-	vcDecalMgrDraw(MEM32(vc_terrain_2 + 0x2A7ACu), view_2);
+	vcDecalMgrDraw(vcTerrain_decal_manager(vc_terrain_2), view_2);
 	eax = vcRenderStates(92);
 	if (eax != edi)
 	{
@@ -3971,7 +3971,7 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 {
 	TerrainDrawCellObjects_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t cached_data = 0, cached_handle = 0, camera_2 = 0, distance_ptr = 0, draw_record = 0, eax = 0, entries = 0, entry_ptr = 0, forward_ptr = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, level_count = 0, lod_data = 0, lod_data_2 = 0, lod_data_3 = 0, lod_entry = 0, lod_handle = 0, material_ptr = 0, mesh_data = 0, mesh_handle = 0, object = 0, object_type = 0, offset_ptr = 0, part_index = 0, placement_count = 0, placement_ptr = 0, placement_ptr_2 = 0, point_ptr = 0, position_ptr = 0, stack_top = 0, texture_factor = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_terrain = 0;
+	uint32_t cached_data = 0, cached_handle = 0, camera_2 = 0, distance_ptr = 0, draw_record = 0, eax = 0, entries = 0, entry_ptr = 0, forward_ptr = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, level_count = 0, lod_data = 0, lod_data_2 = 0, lod_data_3 = 0, lod_entry = 0, lod_handle = 0, material_ptr = 0, mesh_data = 0, mesh_handle = 0, object = 0, object_type = 0, offset_ptr = 0, part_index = 0, placement_count = 0, placement_ptr = 0, placement_ptr_2 = 0, point_ptr = 0, position_ptr = 0, sort_handle = 0, stack_top = 0, texture_factor = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_terrain = 0;
 	uint32_t stack = 0, texture_factor_3 = 0, stack_60 = 0, stack_64 = 0, part_index_2 = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, vc_terrain_2 = 0, stack_84 = 0, lod_data_4 = 0, item_2 = 0, camera_4 = 0;
 	float stack_5C = 0, stack_78 = 0, stack_7C = 0;
 	uint32_t t3 = 0;
@@ -4009,8 +4009,8 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 		vc_terrain = cached_data;
 		vc_terrain_2 = vc_terrain;
 	}
-	part_index = MEM16(DrawRecord_part_VA(draw_record) + 0x2u);
-	object_type = MEM16(DrawRecord_part_VA(draw_record));
+	part_index = ((uint16_t)(DrawRecord_part(draw_record) >> 16));
+	object_type = ((uint16_t)DrawRecord_part(draw_record));
 	part_index_2 = part_index;
 	mesh_handle = MEM32(vc_terrain + object_type * 4u + 0x2A528u);
 	stack_74 = object_type;
@@ -4086,7 +4086,7 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 	camera_2 = camera;
 	RenderMaterialBind(material_ptr, camera_2, &ignored, &ignored_2);
 	LightEnableFromObjectLists(0u, 0u, 0u);
-	vc_object_cache_handle = MEM32(item_2 + 0x44u);
+	sort_handle = DrawRecord_sort_handle(item_2);
 	local->at_10[0] = 0x3F800000u;
 	local->at_10[1] = 0u;
 	local->at_10[2] = 0u;
@@ -4103,7 +4103,7 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 	local->at_10[13] = 0u;
 	local->at_10[14] = 0u;
 	local->at_10[15] = 0x3F800000u;
-	MeshSetTextureFactor(vc_object_cache_handle, 0x3F800000u);
+	MeshSetTextureFactor(sort_handle, 0x3F800000u);
 	placement_count = MEM16(vc_terrain + stack_74 * 2u + 0x2A728u);
 	if ((int32_t)placement_count <= 0)
 	{

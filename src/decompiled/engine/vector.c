@@ -838,9 +838,9 @@ double VectorHalfDistance(uint32_t points)
 
 	second_point = points + 0xCu;
 	vector3 = points;
-	f0 = x87_round(FLOAT_AT(second_point) - (double)Vector3_x(vector3));
-	f1 = x87_round(FLOAT_AT(second_point + 4u) - (double)Vector3_y(vector3));
-	f2 = x87_round(FLOAT_AT(second_point + 8u) - (double)Vector3_z(vector3));
+	f0 = x87_round((double)Vector3_x(second_point) - (double)Vector3_x(vector3));
+	f1 = x87_round((double)Vector3_y(second_point) - (double)Vector3_y(vector3));
+	f2 = x87_round((double)Vector3_z(second_point) - (double)Vector3_z(vector3));
 	f0 = x87_round((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))) * 0.5);
 	return f0;
 }

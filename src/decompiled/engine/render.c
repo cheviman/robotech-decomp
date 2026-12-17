@@ -1138,7 +1138,7 @@ void RenderMaterialSetTextureFactor(uint32_t *p_material, uint32_t *p_material_i
 	if (material_instance != 0u)
 	{
 		ebx = 1u;
-		if ((1u & MEM8(MaterialInstance_flags_VA(material_instance))) == 0u)
+		if ((1u & ((uint8_t)MaterialInstance_flags(material_instance))) == 0u)
 		{
 			*p_material = material;
 			*p_material_instance = material_instance;
@@ -1162,7 +1162,7 @@ void RenderMaterialSetTextureFactor(uint32_t *p_material, uint32_t *p_material_i
 			if ((flags & 0x40u) == 0u)
 			{
 				stack = (float)x87_round(alpha * 255.0);
-				if ((ebx & MEM8(vcMaterial_white_VA(material))) == 0u)
+				if ((ebx & ((uint8_t)vcMaterial_white(material))) == 0u)
 				{
 					stack_8 = x87_fist(stack, 0x20u);
 					stack_C = x87_fist((float)x87_round((double)ColorRGB_red(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
@@ -1361,7 +1361,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 						frame_cursor = MEM32(frame + 0x34u);
 						MEM32(frame + 8u) = MaterialInstance_flags(material_instance);
 						MEM32(frame + 4u) = MEM32(frame_cursor);
-						MEM32(frame) = MEM32(camera_3 + 0x2B8u) - MaterialInstance_start_time(material_instance);
+						MEM32(frame) = Camera_time(camera_3) - MaterialInstance_start_time(material_instance);
 						flags = (uint8_t)MEM32(frame + 8u);
 						frame_data = vcTextureGetFrameData(texture, MEM32(frame), MEM32(frame + 4u), flags);
 						MEM32(frame + 0x50u + i * 4u) = frame_data;
@@ -2375,18 +2375,18 @@ uint32_t VertexShaderLoadSlot(uint32_t edx, uint32_t slot)
 
 	slot_2 = slot;
 	vertex_shader_slot = VertexShaderSlots(slot_2);
-	if (MEM32(vertex_shader_slot + 0xCu) != 0u)
+	if (VertexShaderSlot_loaded(vertex_shader_slot) != 0u)
 		return edx;
-	if (MEM32(vertex_shader_slot + 4u) + vcVertexShaderNextAddress > 0x88u)
+	if (VertexShaderSlot_size(vertex_shader_slot) + vcVertexShaderNextAddress > 0x88u)
 		VertexShaderResetLoadedList();
-	x86_call(D3DDevice_LoadVertexShader, 0x001374DCu, 2, MEM32(vertex_shader_slot), vcVertexShaderNextAddress);
+	x86_call(D3DDevice_LoadVertexShader, 0x001374DCu, 2, VertexShaderSlot_handle(vertex_shader_slot), vcVertexShaderNextAddress);
 	load_address = vcVertexShaderNextAddress;
-	edx = MEM32(vertex_shader_slot + 4u);
-	MEM32(vertex_shader_slot + 8u) = load_address;
+	edx = VertexShaderSlot_size(vertex_shader_slot);
+	VertexShaderSlot_address(vertex_shader_slot) = load_address;
 	vcVertexShaderNextAddress = load_address + edx;
 	vertex_shader_loaded_slot_index = vcVertexShaderLoadedCount;
 	VertexShaderLoadedSlots(vertex_shader_loaded_slot_index) = slot_2;
-	MEM32(vertex_shader_slot + 0xCu) = 1u;
+	VertexShaderSlot_loaded(vertex_shader_slot) = 1u;
 	vcVertexShaderLoadedCount = vertex_shader_loaded_slot_index + 1u;
 	return edx;
 }
@@ -2399,13 +2399,13 @@ uint32_t VertexShaderSelectSlot(uint32_t edx, uint32_t slot)
 
 	slot_2 = slot;
 	vertex_shader_slot = VertexShaderSlots(slot_2);
-	if (MEM32(vertex_shader_slot + 0xCu) == 0u)
+	if (VertexShaderSlot_loaded(vertex_shader_slot) == 0u)
 		edx = VertexShaderLoadSlot(edx, slot_2);
-	shader_handle = MEM32(vertex_shader_slot);
+	shader_handle = VertexShaderSlot_handle(vertex_shader_slot);
 	if (vcVertexShaderCurrent != shader_handle)
 	{
-		x86_call(D3DDevice_SelectVertexShader, 0x00137544u, 2, shader_handle, MEM32(vertex_shader_slot + 8u));
-		edx = MEM32(vertex_shader_slot);
+		x86_call(D3DDevice_SelectVertexShader, 0x00137544u, 2, shader_handle, VertexShaderSlot_address(vertex_shader_slot));
+		edx = VertexShaderSlot_handle(vertex_shader_slot);
 		vcVertexShaderCurrent = edx;
 	}
 	return edx;
@@ -2702,11 +2702,11 @@ void VertexBufferSetStream(uint32_t slot)
 
 	vertex_buffer_set = slot * 5u * 8u + VertexBufferSets_VA;
 	if ((uint32_t)vcVertexShaderInUse != 0u)
-		VertexShaderSetCurrent(MEM32(vertex_buffer_set + 0x10u), &ignored, &ignored_2);
-	vertex_stream_current = MEM32(vertex_buffer_set + MEM32(vertex_buffer_set + 0x24u) * 4u);
+		VertexShaderSetCurrent(VertexBufferSet_shader(vertex_buffer_set), &ignored, &ignored_2);
+	vertex_stream_current = VertexBufferSet_buffers(vertex_buffer_set)[(int32_t)((uint32_t)VertexBufferSet_current(vertex_buffer_set))];
 	if (VertexStreamCurrent != vertex_stream_current)
 	{
-		x86_call(D3DDevice_SetStreamSource, 0x0013D7CFu, 3, 0u, vertex_stream_current, MEM32(vertex_buffer_set + 0x20u));
+		x86_call(D3DDevice_SetStreamSource, 0x0013D7CFu, 3, 0u, vertex_stream_current, VertexBufferSet_stride(vertex_buffer_set));
 		VertexStreamCurrent = vertex_stream_current;
 	}
 }
@@ -2945,9 +2945,9 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 					{
 						do
 						{
-							MEM32(vertex_cursor) = MEM32(position_cursor);
-							MEM32(vertex_cursor + 4u) = MEM32(position_cursor + 4u);
-							MEM32(vertex_cursor + 8u) = MEM32(position_cursor + 8u);
+							MEMF(vertex_cursor) = Vector3_x(position_cursor);
+							MEMF(vertex_cursor + 4u) = Vector3_y(position_cursor);
+							MEMF(vertex_cursor + 8u) = Vector3_z(position_cursor);
 							vertex_cursor += 0x18u;
 							position_cursor += 0xCu;
 						} while (vertex_cursor != batch_end);
@@ -2980,9 +2980,9 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 					vertex_cursor = frame + 0x20u;
 					do
 					{
-						MEM32(vertex_cursor - 8u) = MEM32(position_cursor);
-						MEM32(vertex_cursor - 4u) = MEM32(position_cursor + 4u);
-						MEM32(vertex_cursor) = MEM32(position_cursor + 8u);
+						MEMF(vertex_cursor - 8u) = Vector3_x(position_cursor);
+						MEMF(vertex_cursor - 4u) = Vector3_y(position_cursor);
+						MEMF(vertex_cursor) = Vector3_z(position_cursor);
 						MEM32(vertex_cursor + 8u) = MEM32(uv_cursor);
 						MEM32(vertex_cursor + 0xCu) = MEM32(uv_cursor + 4u);
 						vertex_cursor += 0x18u;
@@ -3024,9 +3024,9 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 						vertex_cursor = frame + 0x20u;
 						do
 						{
-							MEM32(vertex_cursor - 8u) = MEM32(position_cursor);
-							MEM32(vertex_cursor - 4u) = MEM32(position_cursor + 4u);
-							MEM32(vertex_cursor) = MEM32(position_cursor + 8u);
+							MEMF(vertex_cursor - 8u) = Vector3_x(position_cursor);
+							MEMF(vertex_cursor - 4u) = Vector3_y(position_cursor);
+							MEMF(vertex_cursor) = Vector3_z(position_cursor);
 							MEM32(vertex_cursor + 4u) = MEM32(colour_cursor);
 							vertex_cursor += 0x18u;
 							position_cursor += 0xCu;
@@ -3063,9 +3063,9 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positio
 					vertex_cursor = frame + 0x20u;
 					do
 					{
-						MEM32(vertex_cursor - 8u) = MEM32(position_cursor);
-						MEM32(vertex_cursor - 4u) = MEM32(position_cursor + 4u);
-						MEM32(vertex_cursor) = MEM32(position_cursor + 8u);
+						MEMF(vertex_cursor - 8u) = Vector3_x(position_cursor);
+						MEMF(vertex_cursor - 4u) = Vector3_y(position_cursor);
+						MEMF(vertex_cursor) = Vector3_z(position_cursor);
 						MEM32(vertex_cursor + 8u) = MEM32(uv_cursor_2);
 						MEM32(vertex_cursor + 0xCu) = MEM32(uv_cursor_2 + 4u);
 						MEM32(vertex_cursor + 4u) = MEM32(colour_cursor);
@@ -3150,12 +3150,12 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 					vertex_cursor = frame + 0x20u;
 					do
 					{
-						MEM32(vertex_cursor - 8u) = MEM32(position_cursor);
-						MEM32(vertex_cursor - 4u) = MEM32(position_cursor + 4u);
-						MEM32(vertex_cursor) = MEM32(position_cursor + 8u);
-						MEM32(vertex_cursor + 4u) = MEM32(normal_cursor);
-						MEM32(vertex_cursor + 8u) = MEM32(normal_cursor + 4u);
-						MEM32(vertex_cursor + 0xCu) = MEM32(normal_cursor + 8u);
+						MEMF(vertex_cursor - 8u) = Vector3_x(position_cursor);
+						MEMF(vertex_cursor - 4u) = Vector3_y(position_cursor);
+						MEMF(vertex_cursor) = Vector3_z(position_cursor);
+						MEMF(vertex_cursor + 4u) = Vector3_x(normal_cursor);
+						MEMF(vertex_cursor + 8u) = Vector3_y(normal_cursor);
+						MEMF(vertex_cursor + 0xCu) = Vector3_z(normal_cursor);
 						vertex_cursor += 0x20u;
 						position_cursor += 0xCu;
 						normal_cursor += 0xCu;
@@ -3191,12 +3191,12 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 				vertex_cursor = frame + 0x20u;
 				do
 				{
-					MEM32(vertex_cursor - 8u) = MEM32(position_cursor);
-					MEM32(vertex_cursor - 4u) = MEM32(position_cursor + 4u);
-					MEM32(vertex_cursor) = MEM32(position_cursor + 8u);
-					MEM32(vertex_cursor + 4u) = MEM32(normal_cursor);
-					MEM32(vertex_cursor + 8u) = MEM32(normal_cursor + 4u);
-					MEM32(vertex_cursor + 0xCu) = MEM32(normal_cursor + 8u);
+					MEMF(vertex_cursor - 8u) = Vector3_x(position_cursor);
+					MEMF(vertex_cursor - 4u) = Vector3_y(position_cursor);
+					MEMF(vertex_cursor) = Vector3_z(position_cursor);
+					MEMF(vertex_cursor + 4u) = Vector3_x(normal_cursor);
+					MEMF(vertex_cursor + 8u) = Vector3_y(normal_cursor);
+					MEMF(vertex_cursor + 0xCu) = Vector3_z(normal_cursor);
 					MEM32(vertex_cursor + 0x10u) = MEM32(uv_cursor);
 					MEM32(vertex_cursor + 0x14u) = MEM32(uv_cursor + 4u);
 					vertex_cursor += 0x20u;
@@ -3460,7 +3460,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 				lod_distance = mesh + 0x18u;
 				do
 				{
-					if (FLOAT_AT(lod_distance) < 0.0f || FLOAT_AT(lod_distance) > FLOAT_AT(item_2 + 0x50u))
+					if (FLOAT_AT(lod_distance) < 0.0f || FLOAT_AT(lod_distance) > (double)DrawRecord_depth(item_2))
 						break;
 					lod_first_part += MEM32(mesh + 4u);
 					lod_distance += 4u;
@@ -3567,7 +3567,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 							VertexShaderSelectSlot(constant_vector, 0u);
 							x86_call(D3DDevice_SetIndices, 0x00140CA6u, 2, 0u, base_index);
 							x86_call(D3DDevice_DrawIndexedVertices, 0x00140CB5u, 3, 5u, MEM32(mesh_part + 0x10u), MEM32(mesh_part + 0x14u));
-							if ((MEM8(stack_15C + 0x38u) & 2u) == 0u && x87_round(FLOAT_AT(camera_4 + 0x2B4u) * FLOAT_AT(item_2 + 0x50u)) < 3e+02)
+							if ((MEM8(stack_15C + 0x38u) & 2u) == 0u && x87_round((double)Camera_field_of_view(camera_4) * (double)DrawRecord_depth(item_2)) < 3e+02)
 							{
 								local->at_14[0] = 0u;
 								local->at_14[1] = 0u;

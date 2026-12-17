@@ -98,7 +98,7 @@ void vcSkySceneCreateDomeVertexBuffer(uint32_t edx, uint32_t scene)
 
 	scene_2 = scene;
 	VertexBufferCreate(0x1E6u, 0x18u, &vertex_buffer, &ignored, &edx);
-	MEM32(scene_2 + 0x10u) = vertex_buffer;
+	vcSkyScene_vertex_buffer(scene_2) = vertex_buffer;
 	x86_call(D3DVertexBuffer_Lock2, 0x00137075u, 2, vertex_buffer, 0u);
 	vertices = g_eax;
 	vcSkySceneFillDomeVertexBuffer(vertices);

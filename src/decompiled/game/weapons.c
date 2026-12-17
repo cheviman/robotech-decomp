@@ -1101,7 +1101,7 @@ void WeaponHitTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry, uint3
 		OnWeaponHitTrigger_hits_needed(trigger) = 1;
 		OnWeaponHitTrigger_hit_count(trigger) = edi;
 		OnWeaponHitTrigger_registered(trigger) = edi;
-		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(entry_2) = -1;
 	}
 }
 
@@ -2834,7 +2834,7 @@ uint32_t SumoPackWeaponFireMissiles(uint32_t weapon_handle)
 	}
 	EntityScaleBySkill(Weapon_owner(armour_pack_weapon_2), float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(entity_2)))), 0x3E99999Au);
 	target_total = ObjectGetTargetHandles(entity_2, Entity_missile_volley(entity_2), frame + 8u);
-	if ((MEM8(Entity_motion_flags_VA(entity_2)) & 1u) != 0u)
+	if ((((uint8_t)Entity_motion_flags(entity_2)) & 1u) != 0u)
 	{
 		WeaponFireMissiles(ArmourPackWeapon_launchers(armour_pack_weapon_2)[0], 8u, 4u, Entity_flags(entity_2) & 0x10u, 0x3F800000u, 0x3F800000u, target_total, frame + 8u, &ignored_3, &ignored_4);
 		g_esp = g_esp + 0x28u;
@@ -3280,7 +3280,7 @@ uint32_t ArmourPackWeaponClear(uint32_t object, uint32_t entry)
 		t2 = slots_left;
 		slots_left = t2 - 1u;
 	} while (t2 != 1u);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 	return eax;
 }
 
@@ -3938,7 +3938,7 @@ uint32_t ArmourPackWeaponEject(uint32_t entry, uint32_t object)
 				local->at_90.f = (float)x87_round(length * 30.30303f);
 				OrthonormalBasisBuildFromDirection(frame, frame + 0x24u, &ignored_3, &ignored);
 				EffectCreateInstance(0x39u, 0u, 0xFFFFFFFFu, float_to_bits((float)x87_round(x87_float(local->at_90.u) * 0.75)), frame + 0x94u, frame, 0u, &ignored_3, &ignored);
-				pieces_total = MEM32(MEM32(object_2 + 0x1Cu) + 0x1Cu);
+				pieces_total = MEM32(ArmourPackWeapon_pack_record(object_2) + 0x1Cu);
 				edi += 4u;
 				spin_slot += 0xCu;
 				pieces_done = local->pieces_done + 1u;
@@ -6658,7 +6658,7 @@ uint32_t GunHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uin
 		local->at_40[1] = (float)-(double)Vector3_y(vector3);
 		local->at_40[2] = (float)-(double)Vector3_z(vector3);
 		cheat_on = CheatIsOn(0x400u);
-		if (cheat_on != 0u && (MEM32(entity_2 + 0x18Cu) & 0x7C0000u) == 0x40000u)
+		if (cheat_on != 0u && (Entity_controller(entity_2) & 0x7C0000u) == 0x40000u)
 			local->at_2C.u = 0x47C35000u;
 		GameObjectSendMessage(0xF001u, 0u, user_2, frame + 0x24u, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 	}
@@ -6666,7 +6666,7 @@ uint32_t GunHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uin
 	hit_point = scene_hit_query + 0x20u;
 	AIAlertNearPoint(edi, Weapon_owner(weapon_2), hit_point, float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(weapon_2)))));
 	OrthonormalBasisBuildFromDirection(frame, scene_hit_query + 0x14u, &ignored_3, &ignored);
-	hit_class = MEM16(SceneHitQuery_hit_object_VA(scene_hit_query) + 0x2u);
+	hit_class = ((uint16_t)(SceneHitQuery_hit_object(scene_hit_query) >> 16));
 	if (hit_class != 0xEu)
 	{
 		if (hit_class != 0x13u)
@@ -6893,7 +6893,7 @@ uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, 
 		cheat_on = CheatIsOn(0x400u);
 		if (cheat_on != 0u)
 		{
-			if ((MEM32(entity_2 + 0x18Cu) & 0x7C0000u) == 0x40000u)
+			if ((Entity_controller(entity_2) & 0x7C0000u) == 0x40000u)
 				local->at_2C.u = 0x47C35000u;
 		}
 		else
@@ -6901,7 +6901,7 @@ uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, 
 			cheat_on = CheatIsOn(0x800u);
 			if (cheat_on != 0u)
 			{
-				if ((MEM32(entity_2 + 0x18Cu) & 0x7C0000u) == 0x40000u)
+				if ((Entity_controller(entity_2) & 0x7C0000u) == 0x40000u)
 					local->at_2C.u = 0x47C35000u;
 			}
 		}
@@ -6911,7 +6911,7 @@ uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, 
 	AIAlertNearPoint(weapon_handle_2, Weapon_owner(gun_pod_weapon_2), hit_point, float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(gun_pod_weapon_2)))));
 	x86_rep_stos32(frame, 0u, 9u);
 	OrthonormalBasisBuildFromDirection(frame, scene_hit_query + 0x14u, &ignored_3, &ignored);
-	hit_class = MEM16(SceneHitQuery_hit_object_VA(scene_hit_query) + 0x2u);
+	hit_class = ((uint16_t)(SceneHitQuery_hit_object(scene_hit_query) >> 16));
 	if (hit_class != 0xEu)
 	{
 		if (hit_class != 0x13u)
@@ -7696,7 +7696,7 @@ uint32_t TurretCannonWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t
 	hit_point = scene_hit_query + 0x20u;
 	AIAlertNearPoint(turret_cannon_weapon_handle, Weapon_owner(turret_cannon_weapon_2), hit_point, float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(turret_cannon_weapon_2)))));
 	OrthonormalBasisBuildFromDirection(frame, scene_hit_query + 0x14u, &ignored_3, &ignored);
-	hit_class = MEM16(SceneHitQuery_hit_object_VA(scene_hit_query) + 0x2u);
+	hit_class = ((uint16_t)(SceneHitQuery_hit_object(scene_hit_query) >> 16));
 	if (hit_class != 0xEu)
 	{
 		if (hit_class != 0x13u)
@@ -7942,7 +7942,7 @@ void TurretCannonWeaponFire(uint32_t object, uint32_t shot, uint32_t entry, uint
 				TurretCannonWeapon_velocity(object)[2] = WeaponShot_velocity(shot)[2];
 				WeaponShot_fired(shot) = 1u;
 				if ((Weapon_owner(object) & 0x3F800u) == 0xC800u)
-					MEM32(entry_2 + 8u) = TurretCannonWeaponAimShot_VA;
+					GameObjectEntry_update(entry_2) = TurretCannonWeaponAimShot_VA;
 			}
 		}
 	}
@@ -8083,7 +8083,7 @@ uint32_t HeavyShotWeaponShoot(uint32_t entry, uint32_t weapon)
 	ebp = 0u;
 	if (entity == 0u)
 	{
-		MEM32(entry_2 + 8u) = ebp;
+		GameObjectEntry_update(entry_2) = ebp;
 		g_esp = g_esp + 0xE8u;
 		return eax;
 	}
@@ -8450,7 +8450,7 @@ uint32_t DirectFireWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t h
 	hit_point = scene_hit_query + 0x20u;
 	AIAlertNearPoint(direct_fire_weapon_handle, Weapon_owner(direct_fire_weapon_2), hit_point, float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(direct_fire_weapon_2)))));
 	OrthonormalBasisBuildFromDirection(frame, scene_hit_query + 0x14u, &ignored_3, &ignored);
-	hit_class = MEM16(SceneHitQuery_hit_object_VA(scene_hit_query) + 0x2u);
+	hit_class = ((uint16_t)(SceneHitQuery_hit_object(scene_hit_query) >> 16));
 	if (hit_class != 0xEu)
 	{
 		if (hit_class != 0x13u)

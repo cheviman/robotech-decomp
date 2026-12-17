@@ -729,7 +729,7 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 	local->at_8C = 0x3F800000u;
 	Matrix4x4Multiply(frame + 0xB4u, camera_3 + 0x190u, frame + 0x50u);
 	Matrix4x4Multiply(frame + 0xF4u, frame + 0xB4u, shadow + 0x120u);
-	RenderToTexture(camera_3, MEM32(item_2 + 0x40u), frame + 0x50u, shadow + 0xE0u);
+	RenderToTexture(camera_3, DrawRecord_object(item_2), frame + 0x50u, shadow + 0xE0u);
 	draw_material = ShadowDrawMaterial;
 	caster = local->at_24;
 	local->at_90[1] = 0u;

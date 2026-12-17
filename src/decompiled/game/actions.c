@@ -467,37 +467,37 @@ void ControllerItemsDisableFromMask(uint32_t object)
 	negative = t1 >> 7;
 	b_off = ControllerItems_b(ControllerItemsDisabled_VA);
 	ControllerItems_x(ControllerItemsDisabled_VA) = ControllerItems_x(ControllerItemsDisabled_VA) | (((negative ^ overflow) | zero) == 0u);
-	t2 = MEM8(DisableControllerItemsAction_items_VA(object)) & 2u;
+	t2 = ((uint8_t)DisableControllerItemsAction_items(object)) & 2u;
 	overflow = 0u;
 	zero = t2 == 0u;
 	negative = t2 >> 7;
 	y_off = ControllerItems_y(ControllerItemsDisabled_VA);
 	ControllerItems_b(ControllerItemsDisabled_VA) = b_off | (((negative ^ overflow) | zero) == 0u);
-	t3 = MEM8(DisableControllerItemsAction_items_VA(object)) & 4u;
+	t3 = ((uint8_t)DisableControllerItemsAction_items(object)) & 4u;
 	overflow = 0u;
 	zero = t3 == 0u;
 	negative = t3 >> 7;
 	white_black_right_thumb_off = ControllerItems_white_black_right_thumb(ControllerItemsDisabled_VA);
 	ControllerItems_y(ControllerItemsDisabled_VA) = y_off | (((negative ^ overflow) | zero) == 0u);
-	t4 = MEM8(DisableControllerItemsAction_items_VA(object)) & 8u;
+	t4 = ((uint8_t)DisableControllerItemsAction_items(object)) & 8u;
 	overflow = 0u;
 	zero = t4 == 0u;
 	negative = t4 >> 7;
 	right_stick_off = ControllerItems_right_stick(ControllerItemsDisabled_VA);
 	ControllerItems_white_black_right_thumb(ControllerItemsDisabled_VA) = white_black_right_thumb_off | (((negative ^ overflow) | zero) == 0u);
-	t5 = MEM8(DisableControllerItemsAction_items_VA(object)) & 0x10u;
+	t5 = ((uint8_t)DisableControllerItemsAction_items(object)) & 0x10u;
 	overflow = 0u;
 	zero = t5 == 0u;
 	negative = t5 >> 7;
 	dpad_left_off = ControllerItems_dpad_left(ControllerItemsDisabled_VA);
 	ControllerItems_right_stick(ControllerItemsDisabled_VA) = right_stick_off | (((negative ^ overflow) | zero) == 0u);
-	t6 = MEM8(DisableControllerItemsAction_items_VA(object)) & 0x20u;
+	t6 = ((uint8_t)DisableControllerItemsAction_items(object)) & 0x20u;
 	overflow = 0u;
 	zero = t6 == 0u;
 	negative = t6 >> 7;
 	dpad_up_down_off = ControllerItems_dpad_up_down(ControllerItemsDisabled_VA);
 	ControllerItems_dpad_left(ControllerItemsDisabled_VA) = dpad_left_off | (((negative ^ overflow) | zero) == 0u);
-	t7 = MEM8(DisableControllerItemsAction_items_VA(object)) & 0x40u;
+	t7 = ((uint8_t)DisableControllerItemsAction_items(object)) & 0x40u;
 	overflow = 0u;
 	zero = t7 == 0u;
 	negative = t7 >> 7;
@@ -954,7 +954,7 @@ void SetHealthActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	MEM8(Action_name_VA(set_health_action) + 0xAu) = MEM8(SetHealthActionNameText_VA + 0xAu);
 	Action_second_target(action) = 0u;
 	SetHealthAction_hit_points(action) = 0.0f;
-	MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(entry_2) = -1;
 }
 
 /* Resolves the target object from the action's handle at +0x4C (dispatching on the handle's type bits
@@ -3020,7 +3020,7 @@ void AIAssignBFOActionApply(uint32_t object)
 	entity_ai_2 = entity_ai;
 	if (entity_ai_2 == ebp)
 		return;
-	if ((MEM8(AIAssignBFOAction_flags_VA(object)) & 0x10u) == 0u)
+	if ((((uint8_t)AIAssignBFOAction_flags(object)) & 0x10u) == 0u)
 	{
 		ObjectHandleIsAlive(AIAssignBFOAction_object(object), &alive, &ignored, &ignored_2);
 		if (alive == 0u)
@@ -3177,7 +3177,7 @@ void KillAIChannelActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	MEM32(Action_name_VA(kill_ai_channel_action) + 0x8u) = MEM32(KillAIChannelActionNameText_VA + 0x8u);
 	MEM32(Action_name_VA(kill_ai_channel_action) + 0xCu) = MEM32(KillAIChannelActionNameText_VA + 0xCu);
 	KillAIChannelAction_channels(action) = 0u;
-	MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(entry_2) = -1;
 }
 
 typedef volatile struct
@@ -3299,7 +3299,7 @@ void EnableAIChannelActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	MEM16(Action_name_VA(enable_ai_channel_action) + 0x10u) = MEM16(EnableAIChannelActionNameText_VA + 0x10u);
 	EnableAIChannelAction_channels(action) = 0u;
 	EnableAIChannelAction_enable(action) = 1u;
-	MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(entry_2) = -1;
 }
 
 /* The EnableAIChannelAction type's state machine: how its objects answer each message in each state
@@ -3406,7 +3406,7 @@ void SetObjectivePosActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	SetObjectivePosAction_point(action)[0] = 0.0f;
 	SetObjectivePosAction_point(action)[1] = 0.0f;
 	SetObjectivePosAction_point(action)[2] = 0.0f;
-	MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(entry_2) = -1;
 }
 
 /* The SetObjectivePosAction type's state machine: how its objects answer each message in each state
@@ -3492,7 +3492,7 @@ void PlayerActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	MEM32(Action_name_VA(action) + 0x4u) = MEM32(PlayerActionNameText_VA + 0x4u);
 	MEM32(Action_name_VA(action) + 0x8u) = MEM32(PlayerActionNameText_VA + 0x8u);
 	MEM16(Action_name_VA(action) + 0xCu) = MEM16(PlayerActionNameText_VA + 0xCu);
-	MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(entry_2) = -1;
 }
 
 /* Resolves the target object of the action from its handle at +0x4C, or from +0x48 (through
@@ -3685,7 +3685,7 @@ void LoadMapActionInit(uint32_t action, uint32_t entry, uint32_t handle)
 	MEM8(Action_name_VA(load_map_action) + 0x8u) = MEM8(LoadMapActionNameText_VA + 0x8u);
 	ActionClear(handle);
 	MEM8(LoadMapAction_map_VA(action)) = 0u;
-	MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(entry_2) = -1;
 }
 
 /* The LoadMapAction type's state machine: how its objects answer each message in each state
@@ -4010,7 +4010,7 @@ void SetClearTimerActionInit(uint32_t action, uint32_t entry, uint32_t handle)
 	SetClearTimerAction_shown(action) = 0u;
 	SetClearTimerAction_start(action) = 1u;
 	SetClearTimerAction_component_timer(action) = 0u;
-	MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(entry_2) = -1;
 }
 
 /* Clears the set-clear-timer action's timer slot on the resolved GameObject by writing -1 and calling
@@ -5317,7 +5317,7 @@ void AIAssignPathActionAssignTarget(uint32_t object)
 			AIAssignPathAction_chosen(object) = chosen;
 		}
 	}
-	if (MEM32(object + AIAssignPathAction_chosen(object) * 3u * 4u + 0x50u) == i)
+	if (AIPathChoice_path(object + 0x50u + AIAssignPathAction_chosen(object) * 3u * 4u) == i)
 	{
 		Action_done(object) = 1u;
 		g_esp = g_esp + 0x18u;
@@ -5366,10 +5366,10 @@ void AIAssignPathActionAssignTarget(uint32_t object)
 					flags = (uint16_t)MEM32(object + (AIAssignPathAction_chosen(object) + 7u) * 3u * 4u);
 					AIAssignPathActionGetDirection(flags, frame);
 					chosen = AIAssignPathAction_chosen(object);
-					chosen_path = MEM32(object + chosen * 3u * 4u + 0x50u);
+					chosen_path = AIPathChoice_path(object + 0x50u + chosen * 3u * 4u);
 					if ((chosen_path & 0x3F800u) == 0x7000u)
 						AIAssignPath(entity_ai_2, chosen_path, local->at_0, MEM32(object + (chosen * 3u + 0x15u) * 4u));
-					if (MEM32(object + AIAssignPathAction_chosen(object) * 3u * 4u + 0x50u) == 0u && EntityAI_path(entity_ai_2) != 0u)
+					if (AIPathChoice_path(object + 0x50u + AIAssignPathAction_chosen(object) * 3u * 4u) == 0u && EntityAI_path(entity_ai_2) != 0u)
 						AILeavePath(entity_ai_2);
 					AIStartActivity(entity_ai_2, 6u);
 				}
@@ -5401,10 +5401,10 @@ void AIAssignPathActionAssignTarget(uint32_t object)
 	flags = (uint16_t)MEM32(object + (AIAssignPathAction_chosen(object) + 7u) * 3u * 4u);
 	AIAssignPathActionGetDirection(flags, frame);
 	chosen = AIAssignPathAction_chosen(object);
-	chosen_path = MEM32(object + chosen * 3u * 4u + 0x50u);
+	chosen_path = AIPathChoice_path(object + 0x50u + chosen * 3u * 4u);
 	if ((chosen_path & 0x3F800u) == 0x7000u)
 		AIAssignPath(entity_ai_2, chosen_path, local->at_0, MEM32(object + (chosen * 3u + 0x15u) * 4u));
-	if (MEM32(object + AIAssignPathAction_chosen(object) * 3u * 4u + 0x50u) == i && EntityAI_path(entity_ai_2) != i)
+	if (AIPathChoice_path(object + 0x50u + AIAssignPathAction_chosen(object) * 3u * 4u) == i && EntityAI_path(entity_ai_2) != i)
 		AILeavePath(entity_ai_2);
 	AIStartActivity(entity_ai_2, 6u);
 	Action_done(object) = 1u;
@@ -5718,7 +5718,7 @@ void NodeStateActionResetNode(uint32_t handle, uint32_t action, uint32_t entry)
 	MEM16(Action_name_VA(node_state_action) + 0x8u) = MEM16(NodeStateActionNameText_VA + 0x8u);
 	MEM8(Action_name_VA(node_state_action) + 0xAu) = MEM8(NodeStateActionNameText_VA + 0xAu);
 	NodeStateAction_state(action) = 0;
-	MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(entry_2) = -1;
 }
 
 /* If the node's applied flag at offset 0x40 is clear, resolves the object handle at 0x48 with

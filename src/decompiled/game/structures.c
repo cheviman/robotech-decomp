@@ -582,7 +582,7 @@ void ObjectSwapStructureClone(uint32_t data, uint32_t source_handle, uint32_t me
 	local->rotation_zz = rotation_zz;
 	GameObjectCreate(((int32_t)source_handle >> 18) & 0x1Fu, ((int32_t)source_handle >> 11) & 0x7Fu, frame, 0x38u, &object_handle, &ignored, &ignored_2);
 	object_handle_3 = object_handle;
-	MEM32(message_data_2 + 4u) = object_handle_3;
+	CopyRequest_copy_handle(message_data_2) = object_handle_3;
 	if (object_handle_3 != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(object_handle_3, &object, &ignored, &ignored_2);
@@ -1225,13 +1225,13 @@ void BuildingClearNodeFlags(uint32_t building_handle)
 		vcObjectCacheData = MEM32((main_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(main_object >> 16)));
 	}
 	group_node_index = 0u;
-	if ((int32_t)MEM32(building_model + 0x40u) > 0)
+	if (BuildingModel_group_count(building_model) > 0)
 	{
 		do
 		{
-			BuildingStage_current(Building_stages(building, (int32_t)((uint32_t)Building_group_nodes(building)[(int32_t)group_node_index]))) = 0u;
+			BuildingStage_current(building + 0x70u + ((uint32_t)Building_group_nodes(building)[(int32_t)group_node_index] << 5)) = 0u;
 			group_node_index++;
-		} while ((int32_t)group_node_index < (int32_t)MEM32(building_model + 0x40u));
+		} while ((int32_t)group_node_index < BuildingModel_group_count(building_model));
 	}
 	Building_destroyed(building) = 1u;
 }
@@ -1263,7 +1263,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	uint32_t attacker = 0, attacker_handle = 0, bone_matrix = 0, broken_stage = 0, building_2 = 0, building_3 = 0, building_model = 0, chatter_damage_record = 0, chunk_variant_less_one = 0, chunk_variant_less_two = 0, damage_record = 0, edi = 0, explosion_variant_less_one = 0, explosion_variant_less_two = 0, explosion_vector = 0, flags = 0, frame = 0, game_object_entry_2 = 0, game_object_family = 0, glass_made = 0, glass_variant_less_one = 0, glass_variant_less_two = 0, groups = 0, groups_2 = 0, hit_flag_bits = 0, hit_group_flags = 0, hitter = 0, hitter_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, local_normal = 0, local_point = 0, main_multi_sub = 0, main_object_ref = 0, model_node = 0, model_point = 0, next_flag_bits = 0, next_group_flags = 0, next_index = 0, next_node = 0, next_stage = 0, node_count = 0, node_index = 0, node_vectors = 0, player = 0, player_handle = 0, rotation = 0, rotation_for_direction = 0, rotation_for_point = 0, scene = 0, smoke_variant_less_one = 0, smoke_variant_less_two = 0, smoke_vector = 0, source_model_point = 0, stage = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, world_direction = 0, world_point = 0;
 	uint32_t stack_F8 = 0, stack_FC = 0, stack = 0, stack_104 = 0, stack_11C = 0, stack_120 = 0, type = 0, data_2 = 0, building_5 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t11 = 0, t12 = 0, t13 = 0;
-	double f0 = 0, f1 = 0, hit_points = 0, t8 = 0, t9 = 0, t10 = 0;
+	double f1 = 0, hit_points = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0xF4u;
 	frame = g_esp;
@@ -1356,11 +1356,11 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	}
 	for (;;)
 	{
-		if (x87_round(FLOAT_AT(model_node) + (double)Building_position(building_2)[1]) <= x87_float(stack_104) && x87_round(FLOAT_AT(model_node + 4u) + (double)Building_position(building_2)[1]) > x87_float(stack_104) && MEM8(stage + 2u) == 0u && MEM8(stage + 3u) != 0u)
+		if (x87_round((double)BuildingModelNode_bottom_height(model_node) + (double)Building_position(building_2)[1]) <= x87_float(stack_104) && x87_round((double)BuildingModelNode_top_height(model_node) + (double)Building_position(building_2)[1]) > x87_float(stack_104) && BuildingStage_gone(stage) == 0u && BuildingStage_current(stage) != 0u)
 		{
-			f0 = x87_round(FLOAT_AT(stage + 4u) - FLOAT_AT(data_2 + 8u));
-			MEMF(stage + 4u) = (float)f0;
-			if (f0 <= 0.0f)
+			hit_points = x87_round((double)BuildingStage_hit_points(stage) - (double)DamageData_amount(data_2));
+			BuildingStage_hit_points(stage) = (float)hit_points;
+			if (hit_points <= 0.0f)
 				break;
 		}
 		model_node += 0xD4u;
@@ -1374,11 +1374,11 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 			return;
 		}
 	}
-	next_index = MEM8(stage);
+	next_index = BuildingStage_next(stage);
 	stack = model_node;
 	local->at_18[0] = stage;
 	local->at_18[1] = node_index;
-	MEM8(stage + 3u) = 0u;
+	BuildingStage_current(stage) = 0u;
 	local->at_3C[2] = next_index;
 	if (next_index == 0xFFu)
 	{
@@ -1553,7 +1553,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 			MEMF(world_direction + 4u) = (float)f1;
 			MEMF(world_direction + 8u) = (float)t10;
 			OrthonormalBasisBuildFromDirection(frame + 0x50u, frame, &ignored_3, &ignored_2);
-			t11 = (int8_t)MEM8(building_5 + 0x491u);
+			t11 = (int8_t)Building_variants(building_5)[1];
 			smoke_variant_less_one = t11 - 1u;
 			if (t11 == 1u)
 			{
@@ -1601,11 +1601,11 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	broken_stage = local->at_18[0];
 	MEM32(next_group_flags) = next_flag_bits & ~0x14u;
 	next_stage = local->at_74[0];
-	MEM8(broken_stage + 3u) = 0u;
-	MEM8(broken_stage + 2u) = 1u;
+	BuildingStage_current(broken_stage) = 0u;
+	BuildingStage_gone(broken_stage) = 1u;
 	MEM8(next_stage + 3u) = 1u;
 	MEM8(next_stage + 2u) = 0u;
-	Building_group_nodes(building_2)[MEM8(broken_stage + 1u)] = next_node;
+	Building_group_nodes(building_2)[BuildingStage_group(broken_stage)] = next_node;
 	if (MEM8(next_stage) == 0xFFu)
 		MEM8(next_stage + 3u) = 0u;
 	chatter_damage_record = data_2;
@@ -1760,7 +1760,7 @@ uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 	}
 	vcSceneObjectGetTransform(Building_scene(building_2), frame + 0x40u, frame + 0x28u);
 	SceneObjectSetTransform(Building_scene(building_2), building_2 + 0xCu, frame + 0x1Cu);
-	if ((int32_t)MEM32(building_model + 0x40u) > 0)
+	if (BuildingModel_group_count(building_model) > 0)
 	{
 		group_node_entry = building_2 + 0x68u;
 		local->at_0.u = building_model + 0x110u;
@@ -1770,7 +1770,7 @@ uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 			stage_offset = (uint32_t)(int8_t)MEM8(group_node_entry) << 5;
 			stage = stage_offset + building_2 + 0x70u;
 			stage_angles = stage + 8u;
-			MatrixSetEulerAngles(frame + 0x64u, MEM32(stage + 8u), MEM32(stage_offset + building_2 + 0x7Cu), MEM32(stage_offset + building_2 + 0x80u));
+			MatrixSetEulerAngles(frame + 0x64u, MEM32(stage + 8u), BuildingStage_angles_BITS(building_2 + 0x70u + stage_offset)[1], BuildingStage_angles_BITS(building_2 + 0x70u + stage_offset)[2]);
 			node_pitch_slot = local->at_0.u;
 			MatrixSetEulerAngles(frame + 0x88u, MEM32(node_pitch_slot - 4u), MEM32(node_pitch_slot), MEM32(node_pitch_slot + 4u));
 			Matrix3x3Multiply(frame + 0x40u, frame + 0x88u, frame + 0x64u);
@@ -1887,25 +1887,25 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 	}
 	else
 		main_multi_sub_2 = vc_multi_sub_object;
-	if ((int32_t)MEM32(building_model + 0x40u) > 0)
+	if (BuildingModel_group_count(building_model) > 0)
 	{
 		group_node_entry = building_2 + 0x68u;
 		index_bias = 0xFFFFFF98u - building_2;
 		do
 		{
 			random_spread = vcRandomSpread();
-			BuildingStage_spin(Building_stages(building_2, (int32_t)((uint32_t)(int8_t)MEM8(group_node_entry))))[0] = (float)x87_round(random_spread * 0.25);
+			BuildingStage_spin(building_2 + 0x70u + ((uint32_t)(int8_t)MEM8(group_node_entry) << 5))[0] = (float)x87_round(random_spread * 0.25);
 			random_spread = vcRandomSpread();
 			stage_offset = (uint32_t)(int8_t)MEM8(group_node_entry) << 5;
-			MEMF(stage_offset + building_2 + 0x88u) = (float)x87_round(random_spread * 0.15f);
+			BuildingStage_spin(building_2 + 0x70u + stage_offset)[1] = (float)x87_round(random_spread * 0.15f);
 			random_spread = vcRandomSpread();
-			BuildingStage_spin(Building_stages(building_2, (int32_t)((uint32_t)(int8_t)MEM8(group_node_entry))))[2] = (float)x87_round(random_spread * 0.25);
-			BuildingStage_angles(Building_stages(building_2, (int32_t)((uint32_t)(int8_t)MEM8(group_node_entry))))[0] = 0.0f;
-			BuildingStage_angles(Building_stages(building_2, (int32_t)((uint32_t)(int8_t)MEM8(group_node_entry))))[1] = 0.0f;
+			BuildingStage_spin(building_2 + 0x70u + ((uint32_t)(int8_t)MEM8(group_node_entry) << 5))[2] = (float)x87_round(random_spread * 0.25);
+			BuildingStage_angles(building_2 + 0x70u + ((uint32_t)(int8_t)MEM8(group_node_entry) << 5))[0] = 0.0f;
+			BuildingStage_angles(building_2 + 0x70u + ((uint32_t)(int8_t)MEM8(group_node_entry) << 5))[1] = 0.0f;
 			ecx = ((int8_t)MEM8(group_node_entry) + 4u) << 5;
 			MEM32(ecx + building_2) = 0u;
 			group_node_entry++;
-		} while ((int32_t)(group_node_entry + index_bias) < (int32_t)MEM32(building_model + 0x40u));
+		} while ((int32_t)(group_node_entry + index_bias) < BuildingModel_group_count(building_model));
 	}
 	Building_fall_start_time(building_2) = time;
 	kept_scene_group = Building_kept_scene_group(building_2);
@@ -2176,7 +2176,7 @@ typedef volatile struct
 	uint32_t at_0;
 	uint32_t i;
 	uint32_t group_bias;
-	uint32_t building_model;
+	uint32_t building_model;    /* BuildingModel * */
 	uint8_t gap_10[40];
 	float at_38;
 } BuildingLoadFinalize_Locals;
@@ -2243,7 +2243,7 @@ void BuildingLoadFinalize(uint32_t building_handle)
 	}
 	else
 		local->at_0 = vc_multi_sub_object;
-	if ((MEM8(Building_load_flags_VA(building_2)) & 1u) == 0u)
+	if ((((uint8_t)Building_load_flags(building_2)) & 1u) == 0u)
 	{
 		if (Building_destroy_done(building_2) != 0u)
 		{
@@ -2253,9 +2253,9 @@ void BuildingLoadFinalize(uint32_t building_handle)
 			local->at_38 = (float)x87_round((double)local->at_38 + 1e+03);
 			GameObjectSendMessage(0xF000u, building_handle_2, building_handle_2, frame + 0x10u, 0x30u, 0u, &ignored_3, &ignored, &ignored_2);
 		}
-		if ((int32_t)MEM32(building_model + 0x40u) <= 0)
+		if (BuildingModel_group_count(building_model) <= 0)
 		{
-			if ((MEM8(Building_load_flags_VA(building_2)) & 2u) != 0u)
+			if ((((uint8_t)Building_load_flags(building_2)) & 2u) != 0u)
 				BuildingClearNodeFlags(building_handle_2);
 			g_esp = g_esp + 0x40u;
 			return;
@@ -2290,8 +2290,8 @@ void BuildingLoadFinalize(uint32_t building_handle)
 									{
 										MEM8(stage + 2u) = 1u;
 										next_stage = next_index << 5;
-										MEM8(next_stage + building_2 + 0x73u) = 1u;
-										MEM8(next_stage + building_2 + 0x72u) = 0u;
+										BuildingStage_current(building_2 + 0x70u + next_stage) = 1u;
+										BuildingStage_gone(building_2 + 0x70u + next_stage) = 0u;
 										edx = edx * 0x138u + vcMultiSubObject_groups(vc_multi_sub_object_2) + 0xCu;
 										next_stage = next_stage + building_2 + 0x70u;
 										MEM32(edx) = MEM32(edx) | 0x14u;
@@ -2320,7 +2320,7 @@ void BuildingLoadFinalize(uint32_t building_handle)
 			group_gone_entry++;
 		} while ((int32_t)(group_bias + group_gone_entry) < (int32_t)MEM32(local->building_model + 0x40u));
 		building_handle_2 = building_handle_6;
-		if ((MEM8(Building_load_flags_VA(building_2)) & 2u) != 0u)
+		if ((((uint8_t)Building_load_flags(building_2)) & 2u) != 0u)
 			BuildingClearNodeFlags(building_handle_2);
 		g_esp = g_esp + 0x40u;
 		return;
@@ -2418,7 +2418,7 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 {
 	uint32_t carry = 0;
 	uint8_t bone_byte = 0, bone_char = 0, bone_next_byte = 0, bone_next_char = 0, copied_char = 0, ebx = 0, first_stage = 0, node_number = 0, stage_next = 0;
-	uint32_t bone = 0, bone_count = 0, bone_count_end = 0, bone_name_cursor = 0, bone_offset = 0, bones_multi_sub = 0, bounds_max_z = 0, building_2 = 0, building_3 = 0, building_4 = 0, building_model = 0, cached_handle = 0, center_x = 0, center_x_copy = 0, center_x_loaded = 0, center_x_stored = 0, center_z = 0, counted_model = 0, eax = 0, edi = 0, edx = 0, formation_slot = 0, frame = 0, group_flags = 0, group_name = 0, group_name_cursor = 0, group_node_index = 0, group_nodes = 0, group_offset = 0, group_record = 0, heights_multi_sub = 0, i = 0, i_2 = 0, i_3 = 0, i_4 = 0, i_5 = 0, j = 0, j_2 = 0, j_3 = 0, last_group_offset = 0, later_group_flags = 0, later_stage_group = 0, loop_group_offset = 0, loop_multi_sub = 0, main_multi_sub = 0, main_object = 0, model_node = 0, model_record = 0, name_comparison = 0, name_slot = 0, name_source = 0, names_left = 0, node_bottom_height = 0, node_pitch_slot = 0, node_top_height = 0, rub_match = 0, rubble_scene_record = 0, scene = 0, scene_record = 0, shadow_match = 0, stage_group = 0, stage_group_now = 0, stage_hit_points = 0, stage_index = 0, stage_table_row = 0, step = 0, step_index = 0, table_index = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t bone = 0, bone_count = 0, bone_count_end = 0, bone_name_cursor = 0, bone_offset = 0, bones_multi_sub = 0, bounds_max_z = 0, building_2 = 0, building_3 = 0, building_4 = 0, building_model = 0, cached_handle = 0, center_x = 0, center_x_copy = 0, center_x_loaded = 0, center_x_stored = 0, center_z = 0, counted_model = 0, eax = 0, edi = 0, edx = 0, formation_slot = 0, frame = 0, group_flags = 0, group_name = 0, group_name_cursor = 0, group_node_index = 0, group_nodes = 0, group_offset = 0, group_record = 0, heights_multi_sub = 0, i = 0, i_2 = 0, i_3 = 0, i_4 = 0, i_5 = 0, j = 0, j_2 = 0, j_3 = 0, last_group_offset = 0, later_group_flags = 0, later_stage_group = 0, loop_group_offset = 0, loop_multi_sub = 0, main_multi_sub = 0, main_object = 0, model_node = 0, model_record = 0, name_comparison = 0, name_slot = 0, name_source = 0, names_left = 0, node_bottom_height = 0, node_pitch_slot = 0, node_top_height = 0, rub_match = 0, rubble_scene_record = 0, scene = 0, scene_record = 0, shadow_match = 0, stage_group = 0, stage_group_now = 0, stage_hit_points = 0, stage_table_row = 0, step = 0, step_index = 0, table_index = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t building_5 = 0, handle_of_building_2 = 0;
 	uint8_t t3 = 0, t5 = 0;
 	uint32_t t1 = 0, t2 = 0, t4 = 0, t6 = 0;
@@ -2433,7 +2433,7 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 	building_model = Building_type_index(building_2) * 0x1AC4u + BuildingTypes;
 	i_2 = 0u;
 	MEM32(frame + 8u) = building_model;
-	MEM32(building_model + 0x40u) = 0u;
+	BuildingModel_group_count(building_model) = 0;
 	name_slot = frame + 0x80u;
 	names_left = 8u;
 	do
@@ -2688,10 +2688,10 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 				f0 = FLOAT_AT(first_stage * 0xD4u + model_record + 0x44u);
 				do
 				{
-					stage_index = MEM8(stage_table_row + step_index);
-					MEMF(model_record + stage_index * 0xD4u + 0x44u) = (float)f0;
+					eax = MEM8(stage_table_row + step_index);
+					MEMF(model_record + eax * 0xD4u + 0x44u) = (float)f0;
 					building_4 = building_5;
-					if (BuildingStage_next(Building_stages(building_4, (int32_t)stage_index)) == ebx)
+					if (BuildingStage_next(building_4 + 0x70u + (eax << 5)) == ebx)
 						step_index = 4u;
 					step_index++;
 				} while ((int32_t)step_index < 4);
@@ -2754,9 +2754,9 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 		}
 		else
 			group_record = vcObjectCacheData;
-		ObjectGetBoneTransform(MEM32(building_5 + 0x4Cu), i_2, frame + 0x50u, frame + 0x74u);
+		ObjectGetBoneTransform(Building_scene(building_5), i_2, frame + 0x50u, frame + 0x74u);
 		MatrixGetHeadingPitchRoll(frame + 0x50u, node_pitch_slot - 4u, node_pitch_slot, node_pitch_slot + 4u);
-		if (i_2 == (uint32_t)(int8_t)MEM8(building_5 + 0x59u))
+		if (i_2 == (uint32_t)Building_kept_group(building_5))
 		{
 			building_3 = building_5;
 			bone_position_y = MEMF(frame + 0x78u);

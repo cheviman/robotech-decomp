@@ -760,8 +760,8 @@ uint32_t TimedEventRemove(uint32_t row, uint32_t slot)
 			overflow = 0u;
 			previous_slot = MEM32(timed_event_current_entry) - 1u;
 			negative = previous_slot >> 31;
-			MEM32(timed_event + 0x10u) = 0u;
-			MEM32(timed_event + 0x1Cu) = 0u;
+			TimedEvent_data(timed_event) = 0u;
+			TimedEvent_in_use(timed_event) = 0u;
 			MEM32(timed_event_current_entry) = previous_slot & ((negative ^ overflow) - 1u);
 			return 1u;
 		}
@@ -1090,7 +1090,7 @@ void GameObjectChangeState(uint32_t entry, uint32_t edi, uint32_t *p_ecx, uint32
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
 	local = (GameObjectChangeState_Locals *)XBOX_PTR(frame);
-	if ((MEM8(GameObjectEntry_flags_VA(entry)) & 1u) == 0u)
+	if ((((uint8_t)GameObjectEntry_flags(entry)) & 1u) == 0u)
 	{
 		g_esp = g_esp + 0x14u;
 		return;
@@ -1117,7 +1117,7 @@ void GameObjectChangeState(uint32_t entry, uint32_t edi, uint32_t *p_ecx, uint32
 		x86_icall(GameObjectEntry_state_machine(entry), 0x0001D659u, 0x0001D65Cu, 6, entry, edi, (int16_t)next_state, frame, 0u, arg5);
 		*p_ecx = g_ecx;
 		*p_edx = g_edx;
-	} while ((MEM8(GameObjectEntry_flags_VA(entry)) & 1u) != 0u);
+	} while ((((uint8_t)GameObjectEntry_flags(entry)) & 1u) != 0u);
 	g_esp = g_esp + 0x14u;
 }
 
@@ -1795,16 +1795,16 @@ void GameObjectCreate(uint32_t family, uint32_t type, uint32_t start_data, uint3
 /* Destroys an object, unless its state machine keeps it alive (GameObjectEntryDestroy, not forced). */
 void GameObjectDestroy(uint32_t handle, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t destroyed_handle = 0, type_record = 0;
+	uint32_t destroyed_handle_2 = 0, type_record = 0;
 
-	destroyed_handle = handle;
-	if (destroyed_handle != 0u)
+	destroyed_handle_2 = handle;
+	if (destroyed_handle_2 != 0u)
 	{
-		type_record = MEM32(GameObjectFamilies(((int32_t)destroyed_handle >> 18) & 0x1Fu) + (((int32_t)destroyed_handle >> 11) & 0x7Fu) * 4u + 0x10u);
-		*p_ecx = (MEM32(type_record) + 0x1Cu) * (destroyed_handle & 0x7FFu) + MEM32(type_record + 0x24u);
-		GameObjectEntryDestroy(0u, type_record, *p_ecx, p_eax, p_ecx, &destroyed_handle);
+		type_record = MEM32(GameObjectFamilies(((int32_t)destroyed_handle_2 >> 18) & 0x1Fu) + (((int32_t)destroyed_handle_2 >> 11) & 0x7Fu) * 4u + 0x10u);
+		*p_ecx = (MEM32(type_record) + 0x1Cu) * (destroyed_handle_2 & 0x7FFu) + MEM32(type_record + 0x24u);
+		GameObjectEntryDestroy(0u, type_record, *p_ecx, p_eax, p_ecx, &destroyed_handle_2);
 	}
-	*p_edx = destroyed_handle;
+	*p_edx = destroyed_handle_2;
 }
 
 typedef volatile struct
@@ -3016,21 +3016,21 @@ void PlayerViewResetFromSniper(uint32_t player, uint32_t *p_controls, uint32_t *
 			g_esp = g_esp + 0x30u;
 			return;
 		}
-		sniper_screen_handle = MEM32(view + 0x348u);
+		sniper_screen_handle = PlayerView_sniper_screen_handle(view);
 		if (sniper_screen_handle != edi)
 		{
 			GameObjectDestroy(sniper_screen_handle, &ignored, &ignored_2, &ignored_3);
-			MEM32(view + 0x348u) = edi;
+			PlayerView_sniper_screen_handle(view) = edi;
 		}
-		camera = MEM32(view);
-		MEM32(view + 4u) = edi;
-		MEM32(view + 0xCu) = edi;
-		MEM32(view + 0x10u) = edi;
-		MEM32(view + 0x14u) = edi;
-		MEM32(view + 0x2F8u) = edi;
+		camera = PlayerView_camera(view);
+		PlayerView_mode(view) = edi;
+		PlayerView_camera_back_offset(view) = 0.0f;
+		PlayerView_camera_height_offset(view) = 0.0f;
+		PlayerView_look_ahead_offset(view) = 0.0f;
+		PlayerView_gun_tilt(view) = 0.0f;
 		CameraSetProjection(camera, LevelNearPlane_BITS, LevelFarPlane_BITS, 0x42820000u);
 		CameraUpdateView(view, frame + 0xCu, frame);
-		CameraBuildViewProjectionMatrices(MEM32(view), frame + 0xCu, frame);
+		CameraBuildViewProjectionMatrices(PlayerView_camera(view), frame + 0xCu, frame);
 		vcSoundSetListener(frame + 0xCu, frame, edi, p_controls, p_edx);
 	}
 	g_esp = g_esp + 0x30u;
@@ -4105,7 +4105,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 		}
 		ebp = saved_ebp;
 	}
-	child_handle = MEM32(node_2 + 0xBCu);
+	child_handle = Node_first_child(node_2);
 	if (child_handle == 0u)
 		return ebp;
 	do
@@ -4131,7 +4131,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 {
 	uint32_t zero = 0, carry = 0;
 	uint32_t carried_family = 0, carried_object = 0, child = 0, child_handle = 0, collidable_2 = 0, eax = 0, ignored = 0, ignored_2 = 0, negated_collidable = 0, negated_collidable_2 = 0, node_handle = 0, node_scene_object = 0, node_type = 0;
-	uint32_t saved_ebp = 0, saved_eax = 0;
+	uint32_t saved_ebp = 0, node = 0;
 	uint32_t jump_target = 0;
 
 	node_handle = root_handle;
@@ -4139,7 +4139,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 		GameObjectFromHandle(node_handle, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
-	saved_eax = eax;
+	node = eax;
 	if (eax == 0u)
 	{
 		*p_eax = eax;
@@ -4217,7 +4217,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 		}
 		*p_ebp = saved_ebp;
 	}
-	child_handle = MEM32(saved_eax + 0xBCu);
+	child_handle = Node_first_child(node);
 	if (child_handle == 0u)
 	{
 		*p_eax = eax;
@@ -5546,7 +5546,7 @@ void EntityComputeGroundTurnAcceleration(uint32_t turn_change, uint32_t entity, 
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	if ((MEM8(Entity_last_motion_flags_VA(entity)) & 1u) == 0u)
+	if ((((uint8_t)Entity_last_motion_flags(entity)) & 1u) == 0u)
 	{
 		f0 = x87_round(x87_round(x87_round(x87_round(f0 * x87_round(FLOAT_AT(EntitySpec_yaw_rate_air(spec)) * (double)Entity_turn(entity))) - (double)Entity_yaw_speed(entity)) * x87_float(mass)) * 30.30303f);
 		if (!(x87_round(f0 * (double)Entity_yaw_speed(entity)) >= 0.0f))
@@ -5872,7 +5872,7 @@ uint32_t FemalePowerArmorFindTargetInCone(uint32_t entity, uint32_t own_aim)
    had is gone, the one FemalePowerArmorFindTargetInCone finds. */
 void FemalePowerArmorUpdateTarget(uint32_t entity)
 {
-	uint32_t earliest = 0, female_power_armor = 0, ignored = 0, ignored_2 = 0, missile_handle = 0, missile_handle_2 = 0, since = 0, since_1 = 0, since_2 = 0, target = 0, target_2 = 0, target_object = 0;
+	uint32_t earliest = 0, female_power_armor = 0, ignored = 0, ignored_2 = 0, missile_handle = 0, missile_handle_2 = 0, since_0 = 0, since_1 = 0, since_2 = 0, target = 0, target_2 = 0, target_object = 0;
 
 	female_power_armor = entity;
 	target = FemalePowerArmor_target(female_power_armor);
@@ -5882,10 +5882,10 @@ void FemalePowerArmorUpdateTarget(uint32_t entity)
 		missile_handle_2 = Entity_incoming_missiles(female_power_armor)[0];
 		if (missile_handle_2 != 0u)
 		{
-			since = Entity_incoming_since(female_power_armor)[0];
-			if (since < 0xFFFFFFFFu)
+			since_0 = Entity_incoming_since(female_power_armor)[0];
+			if (since_0 < 0xFFFFFFFFu)
 			{
-				earliest = since;
+				earliest = since_0;
 				FemalePowerArmor_target(female_power_armor) = missile_handle_2;
 			}
 		}
@@ -6163,7 +6163,7 @@ void AISetTarget(uint32_t object, uint32_t target_handle)
 	if (entity_ai != 0u)
 	{
 		target_handle_2 = target_handle;
-		if ((MEM8(EntityAI_target_flags_VA(entity_ai)) & 0x20u) == 0u || target_handle_2 == EntityAI_assigned_target(entity_ai))
+		if ((((uint8_t)EntityAI_target_flags(entity_ai)) & 0x20u) == 0u || target_handle_2 == EntityAI_assigned_target(entity_ai))
 		{
 			flags = (uint16_t)EntityAI_flags(entity_ai);
 			if (((flags >> 8) & 1u) != 0u)
@@ -7156,9 +7156,9 @@ void AIUpdateTarget(uint32_t ai_data, uint32_t owner_entity)
 		owner_entity_2 = owner_entity;
 		if (owner_entity_2 == 0u || ((EntityAI_flags(entity_ai) >> 8) & 1u) != 0u)
 			return;
-		if ((MEM8(EntityAI_target_flags_VA(entity_ai)) & 4u) != 0u)
+		if ((((uint8_t)EntityAI_target_flags(entity_ai)) & 4u) != 0u)
 			AITakeAssignedTarget(entity_ai, owner_entity_2);
-		if ((MEM8(EntityAI_target_flags_VA(entity_ai)) & 2u) != 0u)
+		if ((((uint8_t)EntityAI_target_flags(entity_ai)) & 2u) != 0u)
 			AITakeLinkedTarget(entity_ai, owner_entity_2);
 		eax = HandleIsValidTarget(EntityAI_target(entity_ai));
 		if ((uint32_t)EntityAI_detail(entity_ai) != 0u && (EntityAI_channels(entity_ai) & AIChannelMask) != 0u)
@@ -7610,8 +7610,8 @@ typedef volatile struct
 void AIFindRouteToPoint(uint32_t ai, uint32_t point)
 {
 	AIFindRouteToPoint_Locals *local = NULL;
-	uint32_t ai_ptr = 0, ebx = 0, entity = 0, frame = 0, goal_found = 0, goal_node = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, nearest_node = 0, owner = 0, route_count = 0, route_index = 0, route_length = 0, start_node = 0, vector3 = 0;
-	uint32_t goal_node_3 = 0;
+	uint32_t ai_ptr = 0, ebx = 0, entity = 0, frame = 0, goal_found = 0, goal_node_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, nearest_node = 0, owner = 0, route_count = 0, route_index = 0, route_length = 0, start_node = 0, vector3 = 0;
+	uint32_t goal_node = 0;
 	uint32_t t1 = 0;
 	float own_x = 0, own_y = 0, y = 0, z = 0;
 
@@ -7623,11 +7623,11 @@ void AIFindRouteToPoint(uint32_t ai, uint32_t point)
 	if (owner != GameObjectLastHandle)
 		GameObjectFromHandle(owner, &ignored, &ignored_2, &ignored_3);
 	goal_found = PathNodeFindNearest(point);
-	goal_node = goal_found;
+	goal_node_2 = goal_found;
 	route_count = EntityAI_route_count(ai_ptr);
 	ebx = 0u;
-	goal_node_3 = goal_node;
-	if ((int32_t)route_count > 0 && goal_node == (uint32_t)EntityAI_route_nodes(ai_ptr)[(int32_t)(route_count - 1)])
+	goal_node = goal_node_2;
+	if ((int32_t)route_count > 0 && goal_node_2 == (uint32_t)EntityAI_route_nodes(ai_ptr)[(int32_t)(route_count - 1)])
 	{
 		route_index = EntityAI_route_index(ai_ptr);
 		if ((int32_t)(route_count - 1u) <= (int32_t)route_index)
@@ -7665,7 +7665,7 @@ void AIFindRouteToPoint(uint32_t ai, uint32_t point)
 			local->at_FB8[3] = ebx;
 			local->at_FB8[1] = ebx;
 			local->z = z;
-			route_length = PathFindNodeRoute(frame + 0xCu, start_node, goal_node_3);
+			route_length = PathFindNodeRoute(frame + 0xCu, start_node, goal_node);
 			local->at_FB8[3] = route_length;
 			PathFindRouteCopyToEntity(frame + 0xCu, ai_ptr);
 			g_esp = g_esp + 0xFD0u;
@@ -7715,7 +7715,7 @@ void AIFindRouteToPoint(uint32_t ai, uint32_t point)
 	local->at_FB8[3] = ebx;
 	local->at_FB8[1] = ebx;
 	local->z = z;
-	route_length = PathFindNodeRoute(frame + 0xCu, start_node, goal_node_3);
+	route_length = PathFindNodeRoute(frame + 0xCu, start_node, goal_node);
 	local->at_FB8[3] = route_length;
 	PathFindRouteCopyToEntity(frame + 0xCu, ai_ptr);
 	g_esp = g_esp + 0xFD0u;
@@ -8362,7 +8362,7 @@ void LightNodeDraw(uint32_t light_node, uint32_t data, uint32_t draw_data)
 	else
 		light_record = vcObjectCacheData;
 	packed_color = (((((uint8_t)x87_ftol(x87_round((double)vcLight_colour(light_record)[0] * 255.0)) | 0xFFFFFF00u) << 8) | (uint8_t)x87_ftol(x87_round((double)vcLight_colour(light_record)[1] * 255.0))) << 8) | (uint8_t)x87_ftol(x87_round((double)vcLight_colour(light_record)[2] * 255.0));
-	if ((MEM8(vcLight_flags_VA(light_record)) & 8u) == 0u)
+	if ((((uint8_t)vcLight_flags(light_record)) & 8u) == 0u)
 	{
 		local->at_0[0] = 0u;
 		local->at_0[1] = 0x3F800000u;
@@ -8887,7 +8887,7 @@ uint32_t MoveToPointSteeringSeekForce(uint32_t steering_handle)
 			}
 		}
 	}
-	if ((MEM8(MoveToPointSteering_flags_VA(move_to_point_steering_2)) & 1u) != 0u)
+	if ((((uint8_t)MoveToPointSteering_flags(move_to_point_steering_2)) & 1u) != 0u)
 	{
 		wanted_velocity_ptr_2 = frame;
 		wanted_velocity_ptr = frame;
@@ -9341,7 +9341,7 @@ uint32_t ZenCratesMunitionsPickupTakeDamage(uint32_t object, uint32_t time)
 		g_esp = g_esp + 8u;
 		return 0u;
 	}
-	if ((MEM8(Item_flags_VA(item)) & 4u) != 0u)
+	if ((((uint8_t)Item_flags(item)) & 4u) != 0u)
 	{
 		blast_2 = ItemSpec_blast(Item_spec(item));
 		edx = 0u;
@@ -9437,7 +9437,7 @@ void GameObjectCreateAttachedSceneObject(uint32_t object, uint32_t data)
 		position = item + 0xCu;
 		Item_present_at_start(item) = AttachSceneObjectData_owner(attach_scene_object_data);
 		rotation = item + 0x18u;
-		SceneObjectGetAttachedTransform(MEM32(entity_3 + 0x194u), AttachSceneObjectData_slot(attach_scene_object_data), rotation, position, &ignored_3, &ignored);
+		SceneObjectGetAttachedTransform(Entity_model(entity_3), AttachSceneObjectData_slot(attach_scene_object_data), rotation, position, &ignored_3, &ignored);
 		vcTransformPoint(position, rotation, item + 0x3Cu, position);
 		SceneObjectSetTransform(Item_scene(item), rotation, position);
 		entity_2 = entity_3;
@@ -9923,7 +9923,7 @@ void GameObjectReleaseSceneObject(uint32_t handle, uint32_t edx, uint32_t object
 		vcObjectRelease(SoundNode_sound(object));
 		return;
 	}
-	if ((MEM8(vcSound_flags_VA(vc_sound)) & 1u) != 0u)
+	if ((((uint8_t)vcSound_flags(vc_sound)) & 1u) != 0u)
 	{
 		ObjectRemoveFromQuadtree(SoundNode_sound(object));
 		vcObjectRelease(SoundNode_sound(object));
@@ -10604,7 +10604,7 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 							else
 								object_2 = GameObjectLastObject;
 							object_type = ((int32_t)handle_3 >> 11) & 0x7Fu;
-							if (((int32_t)object_type < 0x46 || (int32_t)object_type > 0x4D) && object_type != 0x22u && object_type != 0x31u && object_type != 0x32u && object_type != 0x33u && MEM32(object_2 + 0x244u) == 0u && handle_3 != MEM32(player_2 + 0x44u))
+							if (((int32_t)object_type < 0x46 || (int32_t)object_type > 0x4D) && object_type != 0x22u && object_type != 0x31u && object_type != 0x32u && object_type != 0x33u && MEM32(object_2 + 0x244u) == 0u && handle_3 != Player_entity_handle(player_2))
 							{
 								valid_target = HandleIsValidTarget(handle_3);
 								if (valid_target != 0u)
@@ -10973,7 +10973,7 @@ void EntityComputeVehicleTurnAcceleration(uint32_t turn_change, uint32_t vehicle
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	if ((MEM8(Entity_last_motion_flags_VA(vehicle)) & 1u) == 0u)
+	if ((((uint8_t)Entity_last_motion_flags(vehicle)) & 1u) == 0u)
 	{
 		f0 = x87_round(x87_round(x87_round(x87_round(f0 * x87_round(FLOAT_AT(EntitySpec_yaw_rate_air(spec)) * (double)Entity_turn(vehicle))) - (double)Entity_yaw_speed(vehicle)) * x87_float(mass)) * 30.30303f);
 		if (!(x87_round(f0 * (double)Entity_yaw_speed(vehicle)) >= 0.0f))
@@ -11283,7 +11283,7 @@ uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t
 			local->at_0[26] = vector3_2;
 			x86_rep_movs32(frame, frame + 0x90u, 0x1Au);
 			EntityHitSceneObject(entity_handle_2, local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3], local->at_0[4], local->at_0[5], local->at_0[6], local->at_0[7], local->at_0[8], local->at_0[9], local->at_0[10], local->at_0[11], local->at_0[12], local->at_0[13], local->at_0[14], local->at_0[15], local->at_0[16], local->at_0[17], local->at_0[18], local->at_0[19], local->at_0[20], local->at_0[21], local->at_0[22], local->at_0[23], local->at_0[24], local->at_0[25], local->at_0[26]);
-			if (x87_round(FLOAT_AT(MEM32(spec_2 + 0x30u)) * 0.5) < x87_round((double)local->at_90[1] - (double)local->at_D8))
+			if (x87_round(FLOAT_AT(EntitySpec_radius(spec_2)) * 0.5) < x87_round((double)local->at_90[1] - (double)local->at_D8))
 				Entity_motion_flags(entity_2) |= 1u;
 		}
 		ecx = local->at_B0[3];
@@ -11553,7 +11553,7 @@ void FollowPathSteeringMoveToPoint(uint32_t segment, uint32_t follow_handle, uin
 {
 	FollowPathSteeringMoveToPoint_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t direction = 0, direction_2 = 0, flag_4_bits = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_plus_count = 0, last_handle = 0, last_index = 0, linked = 0, linked_object = 0, move_steering = 0, negated_flag = 0, next_index = 0, path = 0, point_count = 0, point_ptr = 0, points = 0, previous_index = 0, steps = 0, wrapped_index = 0;
+	uint32_t direction = 0, direction_2 = 0, flag_4_bits = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_plus_count = 0, last_handle = 0, last_index = 0, linked = 0, linked_object = 0, move_steering = 0, negated_flag_2 = 0, next_index = 0, path = 0, point_count = 0, point_ptr = 0, points = 0, previous_index = 0, steps = 0, wrapped_index = 0;
 	uint32_t b = 0, a_2 = 0, stack = 0, entity_3 = 0, follow_handle_2 = 0;
 	double ignored64 = 0;
 
@@ -11651,7 +11651,7 @@ void FollowPathSteeringMoveToPoint(uint32_t segment, uint32_t follow_handle, uin
 			linked = GameObjectLastObject;
 		if (linked != 0u)
 			ObjectPointAtOffset(FollowPathSteering_flags(follow_path_steering_2) & 0x8000u, 0u, linked, point_ptr, frame + 0x1Cu);
-		if ((MEM8(FollowPathSteering_flags_VA(follow_path_steering_2)) & 0x10u) != 0u)
+		if ((((uint8_t)FollowPathSteering_flags(follow_path_steering_2)) & 0x10u) != 0u)
 		{
 			if ((uint32_t)FollowPathSteering_steps(follow_path_steering_2) != 1u)
 			{
@@ -11672,13 +11672,13 @@ void FollowPathSteeringMoveToPoint(uint32_t segment, uint32_t follow_handle, uin
 		if ((uint32_t)FollowPathSteering_steps(follow_path_steering_2) == 1u)
 		{
 			flag_4_bits = FollowPathSteering_flag_4(follow_path_steering_2);
-			negated_flag = FollowPathSteering_flag_2(follow_path_steering_2);
+			negated_flag_2 = FollowPathSteering_flag_2(follow_path_steering_2);
 			carry = flag_4_bits != 0u;
 			flag_4_bits = 0u - flag_4_bits;
 			flag_4_bits = (flag_4_bits - flag_4_bits - carry) & 4u;
-			carry = negated_flag != 0u;
-			negated_flag = 0u - negated_flag;
-			FollowPathSteering_flags(follow_path_steering_2) |= flag_4_bits | ((negated_flag - negated_flag - carry) & 2u);
+			carry = negated_flag_2 != 0u;
+			negated_flag_2 = 0u - negated_flag_2;
+			FollowPathSteering_flags(follow_path_steering_2) |= flag_4_bits | ((negated_flag_2 - negated_flag_2 - carry) & 2u);
 		}
 		local->at_0 = Steering_entity_handle(follow_path_steering_2);
 		local->follow_path_steering_handle = follow_handle_2;
@@ -11722,7 +11722,7 @@ void FollowPathSteeringRetargetPoint(uint32_t next_segment, uint32_t steering_ha
 {
 	FollowPathSteeringRetargetPoint_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t direction = 0, flag_4_bits = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_plus_count = 0, last_handle = 0, last_index = 0, linked = 0, linked_object = 0, negated_flag = 0, next_index = 0, path = 0, point_count = 0, point_ptr = 0, points = 0, previous_index = 0, steps = 0, wrapped_index = 0;
+	uint32_t direction = 0, flag_4_bits = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_plus_count = 0, last_handle = 0, last_index = 0, linked = 0, linked_object = 0, negated_flag_2 = 0, next_index = 0, path = 0, point_count = 0, point_ptr = 0, points = 0, previous_index = 0, steps = 0, wrapped_index = 0;
 	uint32_t b = 0, a_2 = 0, stack = 0, entity_3 = 0, steering_handle_2 = 0;
 	double ignored64 = 0;
 
@@ -11803,7 +11803,7 @@ void FollowPathSteeringRetargetPoint(uint32_t next_segment, uint32_t steering_ha
 			linked = GameObjectLastObject;
 		if (linked != 0u)
 			ObjectPointAtOffset(FollowPathSteering_flags(follow_path_steering_2) & 0x8000u, 0u, linked, point_ptr, frame + 0x1Cu);
-		if ((MEM8(FollowPathSteering_flags_VA(follow_path_steering_2)) & 0x10u) != 0u)
+		if ((((uint8_t)FollowPathSteering_flags(follow_path_steering_2)) & 0x10u) != 0u)
 		{
 			if ((uint32_t)FollowPathSteering_steps(follow_path_steering_2) != 1u)
 			{
@@ -11824,13 +11824,13 @@ void FollowPathSteeringRetargetPoint(uint32_t next_segment, uint32_t steering_ha
 		if ((uint32_t)FollowPathSteering_steps(follow_path_steering_2) == 1u)
 		{
 			flag_4_bits = FollowPathSteering_flag_4(follow_path_steering_2);
-			negated_flag = FollowPathSteering_flag_2(follow_path_steering_2);
+			negated_flag_2 = FollowPathSteering_flag_2(follow_path_steering_2);
 			carry = flag_4_bits != 0u;
 			flag_4_bits = 0u - flag_4_bits;
 			flag_4_bits = (flag_4_bits - flag_4_bits - carry) & 4u;
-			carry = negated_flag != 0u;
-			negated_flag = 0u - negated_flag;
-			FollowPathSteering_flags(follow_path_steering_2) |= flag_4_bits | ((negated_flag - negated_flag - carry) & 2u);
+			carry = negated_flag_2 != 0u;
+			negated_flag_2 = 0u - negated_flag_2;
+			FollowPathSteering_flags(follow_path_steering_2) |= flag_4_bits | ((negated_flag_2 - negated_flag_2 - carry) & 2u);
 		}
 		local->at_0 = Steering_entity_handle(follow_path_steering_2);
 		local->follow_path_steering_handle = steering_handle_2;

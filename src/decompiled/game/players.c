@@ -1201,7 +1201,7 @@ typedef volatile struct
 void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 {
 	PlayerCameraCreate_Locals *local = NULL;
-	uint32_t camera_2 = 0, eax = 0, ebp = 0, edi = 0, entity = 0, frame = 0, history_left = 0, history_ptr = 0, ignored = 0, ignored_3 = 0, last_handle = 0, object_handle = 0, player = 0, player_2 = 0, player_handle_2 = 0, player_handle_3 = 0, player_handle_4 = 0, player_handle_5 = 0, player_view = 0, screen_bottom = 0;
+	uint32_t camera_2 = 0, eax = 0, ebp = 0, edi = 0, entity = 0, frame = 0, history_left = 0, history_ptr = 0, ignored = 0, ignored_3 = 0, last_handle = 0, object_handle = 0, player = 0, player_2 = 0, player_handle_2 = 0, player_handle_3 = 0, player_handle_4 = 0, player_handle_5 = 0, player_view = 0, radar = 0, screen_bottom = 0, sniper_screen_handle = 0;
 	uint32_t mode_2 = 0, stack = 0;
 	uint32_t t1 = 0;
 
@@ -1249,14 +1249,14 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 	player_view = stack + 0x50u;
 	x86_rep_stos32(player_view, 0u, 0xD4u);
 	camera_2 = CameraCreate(edx);
-	MEM32(player_view) = camera_2;
-	MEM32(player_view + 8u) = player_handle_3;
-	MEM32(player_view + 0x2FCu) = 0xFFFFFFFFu;
+	PlayerView_camera(player_view) = camera_2;
+	PlayerView_player_handle(player_view) = player_handle_3;
+	PlayerView_gun_text_slot(player_view) = -1;
 	edi = 0u;
-	MEM32(player_view + 0x18u) = 0u;
-	MEM32(player_view + 0x2ECu) = MEM32(MEM32(MEM32(ebp) + 0xC4u));
-	MEM32(player_view + 0x2F0u) = MEM32(MEM32(MEM32(ebp) + 0xCCu));
-	MEM32(player_view + 0x2F4u) = MEM32(MEM32(MEM32(ebp) + 0xD0u));
+	PlayerView_history_count(player_view) = 0;
+	PlayerView_camera_back(player_view) = MEMF(MEM32(MEM32(ebp) + 0xC4u));
+	PlayerView_camera_height(player_view) = MEMF(MEM32(MEM32(ebp) + 0xCCu));
+	PlayerView_camera_look_ahead(player_view) = MEMF(MEM32(MEM32(ebp) + 0xD0u));
 	history_ptr = player_view + 0x20u;
 	history_left = 0x3Cu;
 	do
@@ -1275,7 +1275,7 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 		player_handle_5 = Players(1);
 		if (player_handle_5 != edi)
 		{
-			player_handle_4 = MEM32(player_view + 8u);
+			player_handle_4 = PlayerView_player_handle(player_view);
 			if (player_handle_4 != player_handle_2)
 			{
 				if (player_handle_4 == player_handle_5)
@@ -1291,20 +1291,20 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 			}
 		}
 	}
-	CameraSetPerspective(MEM32(player_view), LevelNearPlane_BITS, LevelFarPlane_BITS, 0x42820000u, frame);
+	CameraSetPerspective(PlayerView_camera(player_view), LevelNearPlane_BITS, LevelFarPlane_BITS, 0x42820000u, frame);
 	player_2 = stack;
 	x86_rep_stos32(frame + 0x2Cu, 0u, 9u);
 	local->at_48 = 0u;
 	local->pad = Player_pad(player_2);
 	local->player_handle_2 = player_handle_3;
-	vcRectCopy(frame + 0x2Cu, MEM32(player_view) + 0x2C0u);
-	GameObjectCreate(0xDu, 3u, frame + 0x2Cu, 0x24u, &object_handle, &ignored, &ignored_3);
-	MEM32(player_view + 0x348u) = object_handle;
+	vcRectCopy(frame + 0x2Cu, PlayerView_camera(player_view) + 0x2C0u);
+	GameObjectCreate(0xDu, 3u, frame + 0x2Cu, 0x24u, &sniper_screen_handle, &ignored, &ignored_3);
+	PlayerView_sniper_screen_handle(player_view) = sniper_screen_handle;
 	x86_rep_stos32(frame + 0x2Cu, 0u, 9u);
 	local->at_48 = 0u;
 	local->pad = Player_pad(player_2);
 	local->player_handle_2 = player_handle_3;
-	vcRectCopy(frame + 0x2Cu, MEM32(player_view) + 0x2C0u);
+	vcRectCopy(frame + 0x2Cu, PlayerView_camera(player_view) + 0x2C0u);
 	GameObjectCreate(0xDu, 0xAu, frame + 0x2Cu, 0x24u, &object_handle, &ignored, &ignored_3);
 	MEM32(player_view + 0x34Cu) = object_handle;
 	x86_rep_stos32(frame + 0x10u, 0u, 7u);
@@ -1313,8 +1313,8 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 	vcRectOffset(frame + 0x10u, local->at_0[2] - local->at_0[0] - 0x12Cu, 0u);
 	local->player_handle = player_handle_3;
 	local->at_20 = 0xFu;
-	GameObjectCreate(0xCu, 0u, frame + 0x10u, 0x1Cu, &object_handle, &ignored, &ignored_3);
-	MEM32(player_view + 0x344u) = object_handle;
+	GameObjectCreate(0xCu, 0u, frame + 0x10u, 0x1Cu, &radar, &ignored, &ignored_3);
+	PlayerView_radar(player_view) = radar;
 	PlayerCameraSetMode(player_view, mode_2);
 	eax = PlayerCameraMade;
 	PlayerCameraUnused(2) = 0u;
@@ -2261,7 +2261,7 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 		Entity_turn(entity_2) = (float)f0;
 		at_edge = 1u;
 	}
-	if ((MEM8(Player_bounds_bits_VA(player_3)) & 1u) != 0u)
+	if ((((uint8_t)Player_bounds_bits(player_3)) & 1u) != 0u)
 	{
 		if ((double)Entity_orientation(entity_2)[8] < 0.0f)
 			stack = 0xBF800000u;
@@ -2296,7 +2296,7 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 		Entity_turn(entity_2) = (float)f0;
 		at_edge = 1u;
 	}
-	if ((MEM8(Player_bounds_bits_VA(player_3)) & edx) != 0u)
+	if ((((uint8_t)Player_bounds_bits(player_3)) & edx) != 0u)
 	{
 		if ((double)Entity_orientation(entity_2)[2] > 0.0f)
 			stack = 0xBF800000u;
@@ -2331,7 +2331,7 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 		Entity_turn(entity_2) = (float)f0;
 		at_edge = 1u;
 	}
-	if ((MEM8(Player_bounds_bits_VA(player_3)) & 8u) == 0u)
+	if ((((uint8_t)Player_bounds_bits(player_3)) & 8u) == 0u)
 	{
 		if (at_edge == ebp)
 		{
@@ -4611,7 +4611,7 @@ uint32_t PlayerBattloidControls(uint32_t player_handle)
 		Entity_turn(entity) = (float)turn;
 		if (!((double)Entity_boost_energy(entity) > 0.0f))
 		{
-			MEM32(player_5 + 0x3DCu) = ebp;
+			Player_jetpack_latch(player_5) = ebp;
 			Entity_control_jetpack(entity) = 0.0f;
 			Entity_control_boost(entity) = 0.0f;
 			eax = PlayerKeepInsideBounds(player_5, entity);
@@ -4624,7 +4624,7 @@ uint32_t PlayerBattloidControls(uint32_t player_handle)
 			return eax;
 		}
 		if (ControllerItems_a(ControllerItemsDisabled_VA) == ebp && (double)vcPad_a(vcPads(pad)) != 0.0f && control_forward == 0.0f && x87_float(stack) == 0.0f)
-			MEM32(player_5 + 0x3DCu) = 1u;
+			Player_jetpack_latch(player_5) = 1u;
 		player_2 = player_5;
 		if (Player_jetpack_latch(player_2) != ebp)
 		{
@@ -5460,7 +5460,7 @@ uint32_t Player_Update(uint32_t entry, uint32_t player, uint32_t time)
 	eax = PlayerUpdateAiming(player_handle);
 	if (resolved_object == 0u)
 	{
-		MEM32(player_3 + 0x3A0u) = PlayerIdleControls_VA;
+		Player_read_pad(player_3) = PlayerIdleControls_VA;
 		g_esp = g_esp + 0x28u;
 		return eax;
 	}
@@ -5569,7 +5569,7 @@ void PlayerStateMachineInit(uint32_t player_object, uint32_t start, uint32_t ent
 void PlayerSetControls(uint32_t player_handle, uint32_t object, uint32_t data, uint32_t handle)
 {
 	uint32_t ecx = 0, entity = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, new_controls = 0, player = 0, player_2 = 0, player_3 = 0;
-	uint32_t mode_2 = 0, view_2 = 0;
+	uint32_t mode_2 = 0, player_view = 0;
 
 	player = object;
 	if (player_handle != GameObjectLastHandle)
@@ -5709,8 +5709,8 @@ void PlayerSetControls(uint32_t player_handle, uint32_t object, uint32_t data, u
 		MEM32(entity + 0x68u) = ecx;
 		MEM32(entity + 0x64u) = ecx;
 		mode_2 = 4u;
-		view_2 = player + 0x50u;
-		PlayerCameraSetMode(view_2, mode_2);
+		player_view = player + 0x50u;
+		PlayerCameraSetMode(player_view, mode_2);
 		PlayerViewStartSniperTurn(player);
 		Player_controls(player) = MEM32(data);
 		return;
@@ -5752,8 +5752,8 @@ void PlayerSetControls(uint32_t player_handle, uint32_t object, uint32_t data, u
 		MEM32(entity + 0x60u) = ecx;
 		MEM32(entity + 0x68u) = ecx;
 		MEM32(entity + 0x64u) = ecx;
-		view_2 = player + 0x50u;
-		PlayerCameraSetMode(view_2, mode_2);
+		player_view = player + 0x50u;
+		PlayerCameraSetMode(player_view, mode_2);
 		PlayerViewStartSniperTurn(player);
 		Player_controls(player) = MEM32(data);
 		return;

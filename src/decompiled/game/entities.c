@@ -446,7 +446,7 @@ uint32_t EntityRecharge(uint32_t handle)
 				Entity_gun_ammo(entity) = (float)FLOAT_AT(EntitySpec_gun_ammo(spec));
 		}
 	}
-	if ((MEM8(Entity_flags_VA(entity)) & 8u) == 0u)
+	if ((((uint8_t)Entity_flags(entity)) & 8u) == 0u)
 	{
 		if ((Entity_controller(entity) & 0x7C0000u) != 0x40000u)
 		{
@@ -522,8 +522,8 @@ typedef volatile struct
 uint32_t EntityStartDeath(uint32_t entity_handle, uint32_t entity, uint32_t death_motion, uint32_t motion_count, uint32_t arg4)
 {
 	EntityStartDeath_Locals *local = NULL;
-	uint32_t ai = 0, air_motion = 0, air_motion_index = 0, controller = 0, death_motion_2 = 0, duration_ms = 0, eax = 0, ebx = 0, edi = 0, entity_2 = 0, entity_handle_2 = 0, frame = 0, ground_motion = 0, ground_motion_index = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, motion_count_2 = 0, pad = 0, random_number = 0, spec = 0, speed_forward = 0, steering_handle = 0, steering_slot = 0;
-	uint32_t handle = 0;
+	uint32_t ai = 0, air_motion = 0, controller = 0, death_motion_2 = 0, duration_ms = 0, eax = 0, ebx = 0, edi = 0, edx = 0, entity_2 = 0, entity_handle_2 = 0, frame = 0, ground_motion = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, motion_count_2 = 0, pad = 0, random_number = 0, spec = 0, speed_forward = 0, steering_handle = 0, steering_slot = 0;
+	uint32_t motion_2 = 0;
 	uint32_t t1 = 0;
 	double control_forward = 0;
 
@@ -593,7 +593,7 @@ uint32_t EntityStartDeath(uint32_t entity_handle, uint32_t entity, uint32_t deat
 			g_esp = g_esp + 0x14u;
 			return edi;
 		}
-		if (EntityDeathRecord_air_count(ebx) <= 0 || (MEM8(Entity_motion_flags_VA(entity_2)) & 1u) != 0u)
+		if (EntityDeathRecord_air_count(ebx) <= 0 || (((uint8_t)Entity_motion_flags(entity_2)) & 1u) != 0u)
 		{
 			if (EntityDeathRecord_ground_count(ebx) <= 0)
 			{
@@ -601,48 +601,48 @@ uint32_t EntityStartDeath(uint32_t entity_handle, uint32_t entity, uint32_t deat
 				return edi;
 			}
 			random_number = vcRandom();
-			ground_motion_index = x86_urem64(0u, random_number, (uint32_t)EntityDeathRecord_ground_count(ebx));
-			ground_motion = DeathMotion_motion(EntityDeathRecord_ground_motions(ebx, (int32_t)ground_motion_index));
-			ebx = ebx + ground_motion_index * 8u + 0x84u;
+			edx = x86_urem64(0u, random_number, (uint32_t)EntityDeathRecord_ground_count(ebx));
+			ground_motion = DeathMotion_motion(ebx + 0x84u + edx * 8u);
+			ebx = ebx + edx * 8u + 0x84u;
 			if (ground_motion == 0u)
 			{
 				g_esp = g_esp + 0x14u;
 				return edi;
 			}
 			ObjectMotionStart(Entity_model(entity_2), ground_motion, 0u, 0xFAu, 0x21u, 0x32u);
-			MotionListAllocateSlot(Entity_model(entity_2), MEM32(ebx + 4u));
-			duration_ms = ObjectCacheGetDurationMs(MEM32(ebx));
-			if ((int32_t)(duration_ms * MEM32(ebx + 4u) - 0x42u) < 0)
+			MotionListAllocateSlot(Entity_model(entity_2), DeathMotion_play_count(ebx));
+			duration_ms = ObjectCacheGetDurationMs(DeathMotion_motion(ebx));
+			if ((int32_t)(duration_ms * DeathMotion_play_count(ebx) - 0x42u) < 0)
 			{
 				g_esp = g_esp + 0x14u;
 				return 0u;
 			}
-			handle = MEM32(ebx);
-			duration_ms = ObjectCacheGetDurationMs(handle);
-			edi = duration_ms * MEM32(ebx + 4u) - 0x42u;
+			motion_2 = DeathMotion_motion(ebx);
+			duration_ms = ObjectCacheGetDurationMs(motion_2);
+			edi = duration_ms * DeathMotion_play_count(ebx) - 0x42u;
 			g_esp = g_esp + 0x14u;
 			return edi;
 		}
 		random_number = vcRandom();
-		air_motion_index = x86_urem64(0u, random_number, (uint32_t)EntityDeathRecord_air_count(ebx));
-		air_motion = DeathMotion_motion(EntityDeathRecord_air_motions(ebx, (int32_t)air_motion_index));
-		ebx = ebx + air_motion_index * 8u + 0x94u;
+		edx = x86_urem64(0u, random_number, (uint32_t)EntityDeathRecord_air_count(ebx));
+		air_motion = DeathMotion_motion(ebx + 0x94u + edx * 8u);
+		ebx = ebx + edx * 8u + 0x94u;
 		if (air_motion == 0u)
 		{
 			g_esp = g_esp + 0x14u;
 			return edi;
 		}
 		ObjectMotionStart(Entity_model(entity_2), air_motion, 0u, 0xFAu, 0x21u, 0x32u);
-		MotionListAllocateSlot(Entity_model(entity_2), MEM32(ebx + 4u));
-		duration_ms = ObjectCacheGetDurationMs(MEM32(ebx));
-		if ((int32_t)(duration_ms * MEM32(ebx + 4u) - 0x42u) < 0)
+		MotionListAllocateSlot(Entity_model(entity_2), DeathMotion_play_count(ebx));
+		duration_ms = ObjectCacheGetDurationMs(DeathMotion_motion(ebx));
+		if ((int32_t)(duration_ms * DeathMotion_play_count(ebx) - 0x42u) < 0)
 		{
 			g_esp = g_esp + 0x14u;
 			return 0u;
 		}
-		handle = MEM32(ebx);
-		duration_ms = ObjectCacheGetDurationMs(handle);
-		edi = duration_ms * MEM32(ebx + 4u) - 0x42u;
+		motion_2 = DeathMotion_motion(ebx);
+		duration_ms = ObjectCacheGetDurationMs(motion_2);
+		edi = duration_ms * DeathMotion_play_count(ebx) - 0x42u;
 		g_esp = g_esp + 0x14u;
 		return edi;
 	}
@@ -998,7 +998,7 @@ uint32_t ChatterPlayRandomLine(uint32_t speaker_handle, uint32_t speaker, uint8_
 					eax = chatter_line;
 					do
 					{
-						if ((MEM8(line + 0xDu) & wanted_mask) == wanted_mask && MEM8(line + 0xFu) < MEM8(line + 0xEu))
+						if ((ChatterLine_mask(line) & wanted_mask) == wanted_mask && ChatterLine_played(line) < ChatterLine_limit(line))
 						{
 							MEM32(frame + candidate_count * 4u) = line_index;
 							candidate_count++;
@@ -1142,7 +1142,7 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 	Entity_position(entity)[1] = EntityStart_position(entity_start)[1];
 	Entity_position(entity)[2] = EntityStart_position(entity_start)[2];
 	ebp = 0u;
-	t1 = MEM16(Entity_model_VA(entity) + 0x2u);
+	t1 = ((uint16_t)(Entity_model(entity) >> 16));
 	Entity_roll_angle(entity) = EntityStart_angles(entity_start)[2];
 	Entity_roll_target(entity) = 0.0f;
 	if (t1 == 0xCu && FLOAT_AT(EntitySpec_radius(Entity_spec(entity))) > 0.0f)
@@ -1233,7 +1233,7 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 		model_2 = Entity_model(entity);
 	}
 	vcSceneObjectSetCollisionGroups(model_2, groups);
-	if (MEM16(Entity_model_VA(entity) + 0x2u) == 0xCu)
+	if (((uint16_t)(Entity_model(entity) >> 16)) == 0xCu)
 	{
 		target_point = entity + 0xB8u;
 		SceneObjectGetAttachedTransform(Entity_model(entity), MEM32(EntitySpec_target_node(Entity_spec(entity))), frame, target_point, &ignored, &ignored_3);
@@ -1308,7 +1308,7 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 		update_interval = AIGetUpdateInterval(entity_ai_3);
 		EntityAI_next_update(entity_ai_3) = (update_interval + EntityAI_update_stagger(entity_ai_3)) * 0x21u + GameObjectTime;
 	}
-	if ((MEM8(Entity_flags_VA(entity)) & 0x20u) != 0u)
+	if ((((uint8_t)Entity_flags(entity)) & 0x20u) != 0u)
 	{
 		special_action = Entity_special_action(entity);
 		if (special_action != 0u)
@@ -1367,11 +1367,11 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 	if (aim != 0u && ((Entity_flags(entity) >> 8) & 1u) != 0u)
 		x86_icall(aim, 0x0001A60Bu, 0x0001A60Du, 1, entity_handle_2);
 	ebx_2 = 0xCu;
-	if (MEM16(Entity_model_VA(entity) + 0x2u) == 0xCu)
+	if (((uint16_t)(Entity_model(entity) >> 16)) == 0xCu)
 		LinkedObjectUnload(Entity_model(entity));
 	special_action = Entity_special_action(entity);
 	edi = 0u;
-	if (special_action != 0u && (MEM8(Entity_flags_VA(entity)) & 0x60u) != 0u)
+	if (special_action != 0u && (((uint8_t)Entity_flags(entity)) & 0x60u) != 0u)
 		x86_icall(special_action, 0x0001A642u, 0x0001A644u, 2, entity_handle_2, 1u);
 	flags = Entity_flags(entity) & ~0x2000u;
 	Entity_flags(entity) = flags;
@@ -1382,7 +1382,7 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 		x86_icall(fire, 0x0001A663u, 0x0001A665u, 1, entity_handle_2);
 		Entity_flags(entity) &= ~0xCu;
 	}
-	if (MEM16(Entity_model_VA(entity) + 0x2u) == ebx_2)
+	if (((uint16_t)(Entity_model(entity) >> 16)) == ebx_2)
 		SceneObjectGetAttachedTransform(Entity_model(entity), MEM32(EntitySpec_target_node(Entity_spec(entity))), frame + 0xCu, entity + 0xB8u, &ignored_3, &ignored);
 	eax = Entity_knock_back_count(entity);
 	if (eax <= edi)
@@ -1538,7 +1538,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 		}
 	}
 	stack_3C = (float)x87_round((double)Entity_hit_points(entity_2) / FLOAT_AT(EntitySpec_hit_points(Entity_spec(entity_2))));
-	if (death_motions != ebp && (MEM8(DamageData_flags_VA(damage_data_2)) & 2u) == 0u)
+	if (death_motions != ebp && (((uint8_t)DamageData_flags(damage_data_2)) & 2u) == 0u)
 	{
 		death_stage = death_motions + 0xCu;
 		stack_48 = ebp;
@@ -1547,9 +1547,9 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 			stack_4C = entity_2 + 0xD0u;
 			do
 			{
-				if (stack_3C > FLOAT_AT(death_stage))
+				if (stack_3C > (double)EntityDeathStage_fraction(death_stage))
 					break;
-				if ((int16_t)MEM16(death_stage + 4u) >= 0 && stack_40 > FLOAT_AT(death_stage))
+				if (EntityDeathStage_effect(death_stage) >= 0 && stack_40 > (double)EntityDeathStage_fraction(death_stage))
 				{
 					spec_2 = Entity_spec(entity_2);
 					local->at_0[0].u = 0x3F000000u;
@@ -1577,17 +1577,17 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					MEMF(eax) = (float)t7;
 					MEMF(eax + 4u) = (float)t8;
 					i = 0u;
-					if ((int16_t)MEM16(death_stage + 6u) > 0)
+					if (EntityDeathStage_count(death_stage) > 0)
 					{
 						effect_slot = stack_4C;
 						do
 						{
 							entity_3 = entity_4;
-							EffectCreateInstance((int16_t)MEM16(death_stage + 4u), Entity_model(entity_3), (int16_t)MEM16(death_stage + 8u), 0u, position, entity_3 + 0x30u, frame + 0xCu, &effect_handle, &ignored);
+							EffectCreateInstance(EntityDeathStage_effect(death_stage), Entity_model(entity_3), EntityDeathStage_node(death_stage), 0u, position, entity_3 + 0x30u, frame + 0xCu, &effect_handle, &ignored);
 							MEM32(effect_slot) = effect_handle;
 							effect_slot += 4u;
 							i++;
-						} while ((int32_t)i < (int32_t)(int16_t)MEM16(death_stage + 6u));
+						} while ((int32_t)i < (int32_t)EntityDeathStage_count(death_stage));
 						entity_2 = entity_4;
 					}
 				}
@@ -1686,7 +1686,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 			if ((MEM32(attacker_object + 0x18Cu) & 0x7C0000u) == 0x40000u)
 			{
 				entity_type = ((int32_t)own_handle >> 11) & 0x7Fu;
-				if ((entity_type == 0x29u || entity_type == 0x37u) && (MEM8(DamageData_flags_VA(damage_data)) & 1u) != 0u)
+				if ((entity_type == 0x29u || entity_type == 0x37u) && (((uint8_t)DamageData_flags(damage_data)) & 1u) != 0u)
 				{
 					StatsAccumulateValue(0x2Cu, 0u, 1u);
 					player_handle_3 = Players(0);
@@ -1744,7 +1744,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 		}
 	}
 	entity_death_record = death_motions_2;
-	if ((entity_death_record != 0u && stack_48 == (uint32_t)EntityDeathRecord_stage_count(entity_death_record)) || (stack_44 != 0u && (MEM8(DamageData_flags_VA(damage_data)) & 2u) != 0u))
+	if ((entity_death_record != 0u && stack_48 == (uint32_t)EntityDeathRecord_stage_count(entity_death_record)) || (stack_44 != 0u && (((uint8_t)DamageData_flags(damage_data)) & 2u) != 0u))
 	{
 		if (PlayerCount > 1)
 		{
@@ -2799,11 +2799,11 @@ void AIEnableLockOn(uint32_t ai)
 void EntitySelectTarget(uint32_t entity_ai, uint32_t entity_record)
 {
 	uint32_t candidate_count = 0, candidate_handle = 0, candidate_object = 0, candidate_slot = 0, entity = 0, entity_ai_2 = 0, entry_count = 0, entry_count_2 = 0, frame = 0, hostile = 0, i = 0, ignored = 0, ignored_3 = 0, lock_target = 0, lock_target_index = 0, lock_target_slot = 0, object_type = 0, random_number = 0, target_type = 0, valid_target = 0;
-	uint32_t stack = 0, stack_200000 = 0;
+	uint32_t stack = 0, entity_ai_3 = 0;
 
 	g_esp = g_esp - 0x50u;
 	frame = g_esp;
-	stack_200000 = entity_ai;
+	entity_ai_3 = entity_ai;
 	entity_ai_2 = entity_ai;
 	lock_target_index = 0u;
 	stack = 0u;
@@ -2824,7 +2824,7 @@ void EntitySelectTarget(uint32_t entity_ai, uint32_t entity_record)
 		g_esp = g_esp + 0x50u;
 		return;
 	}
-	if ((MEM8(EntityAI_target_flags_VA(entity_ai_2)) & 4u) == 0u)
+	if ((((uint8_t)EntityAI_target_flags(entity_ai_2)) & 4u) == 0u)
 	{
 		object_type = MEM32(GameObjectFamilies(2) + target_type * 4u + 0x10u);
 		entry_count = MEM32(object_type + 0x28u);
@@ -2843,7 +2843,7 @@ void EntitySelectTarget(uint32_t entity_ai, uint32_t entity_record)
 					GameObjectFromHandle(candidate_handle, &candidate_object, &ignored, &ignored_3);
 				else
 					candidate_object = GameObjectLastObject;
-				hostile = SidesAreHostile(MEM32(stack_200000 + 0x298u), MEM32(candidate_object + 0x184u));
+				hostile = SidesAreHostile(EntityAI_team(entity_ai_3), MEM32(candidate_object + 0x184u));
 				if (hostile == 0u)
 				{
 					valid_target = HandleIsValidTarget(candidate_handle);
@@ -2864,7 +2864,7 @@ void EntitySelectTarget(uint32_t entity_ai, uint32_t entity_record)
 			return;
 		}
 		random_number = vcRandom();
-		MEM32(stack_200000 + 0x70u) = MEM32(frame + x86_urem64(0u, random_number, candidate_count) * 4u);
+		EntityAI_assigned_target(entity_ai_3) = MEM32(frame + x86_urem64(0u, random_number, candidate_count) * 4u);
 		g_esp = g_esp + 0x50u;
 		return;
 	}
@@ -2896,7 +2896,7 @@ void EntitySelectTarget(uint32_t entity_ai, uint32_t entity_record)
 	object_type = MEM32(GameObjectFamilies(2) + EntityAI_target_type(entity_ai_2) * 4u + 0x10u);
 	entry_count_2 = MEM32(object_type + 0x28u);
 	i = 0u;
-	stack_200000 = entry_count_2;
+	entity_ai_3 = entry_count_2;
 	if ((int32_t)entry_count_2 <= 0)
 	{
 		g_esp = g_esp + 0x50u;
@@ -2924,7 +2924,7 @@ void EntitySelectTarget(uint32_t entity_ai, uint32_t entity_record)
 			}
 		}
 		i++;
-	} while ((int32_t)i < (int32_t)stack_200000);
+	} while ((int32_t)i < (int32_t)entity_ai_3);
 	candidate_count = stack;
 	if (candidate_count == 0u)
 	{
@@ -3046,7 +3046,7 @@ void AIThink(uint32_t ai, uint32_t entity)
 			if (eax != 0u)
 				x86_icall(eax, 0x0001FB96u, 0x0001FB98u, 2, entity_ai, entity_2);
 		}
-		if ((MEM8(EntityAI_target_flags_VA(entity_ai)) & 1u) != 0u)
+		if ((((uint8_t)EntityAI_target_flags(entity_ai)) & 1u) != 0u)
 			AIAttackAssignedTarget(entity_ai, entity_2);
 		TimedEventsDeliverDueTo(eax, EntityAI_owner(entity_ai), EntityAI_pool_index(entity_ai));
 		if ((EntityAI_state_flags(entity_ai) & 0x200000u) != 0u)
@@ -3075,7 +3075,7 @@ uint32_t EntitySetAIEnabled(uint32_t entity, uint32_t enabled)
 	if ((EntityAI_flags(entity_ai) & 1u) == eax)
 		return eax;
 	eax = FlagsSetMask(entity_ai, 1u, eax);
-	eax = (eax & ~0xFFu) | MEM8(EntityAI_flags_VA(entity_ai));
+	eax = (eax & ~0xFFu) | ((uint8_t)EntityAI_flags(entity_ai));
 	if ((eax & 1u) == 0u)
 		return eax;
 	owner = EntityAI_owner(entity_ai);
@@ -5509,7 +5509,7 @@ uint32_t VeritechGunsOut(uint32_t veritech, uint32_t entity)
 	veritech_2 = veritech;
 	entity_2 = entity;
 	motion_list_entry = MotionListCreateEntry(Entity_model(entity_2), 0xAu);
-	MotionListEntry_motion(motion_list_entry) = MEM32(MEM32(veritech_2 + 0x2C4u) + 0xF9Cu);
+	MotionListEntry_motion(motion_list_entry) = MEM32(Veritech_model_constants(veritech_2) + 0xF9Cu);
 	MotionListEntry_flags(motion_list_entry) = 0x2Au;
 	MotionListEntry_fade_in_time(motion_list_entry) = 0xFAu;
 	ObjectSetNodeEnabled(Entity_model(entity_2), 0u, 1u);
@@ -5595,7 +5595,7 @@ uint32_t VeritechBattloidFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 		veritech_2 = GameObjectLastObject;
 	eax = ObjectGetTargetHandle(veritech_2);
 	local->at_0[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(veritech_2));
+	eax = (eax & ~0xFFu) | ((uint8_t)Entity_flags(veritech_2));
 	if ((eax & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(veritech_handle_2, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(veritech_2)))), 0x3E99999Au);
@@ -5791,7 +5791,7 @@ uint32_t VeritechGuardianGunsOut(uint32_t veritech, uint32_t object)
 	entity = object;
 	motion_list_entry = MotionListCreateEntry(Entity_model(entity), 0xAu);
 	MotionListEntry_weight(motion_list_entry) = 1.0;
-	MotionListEntry_motion(motion_list_entry) = MEM32(MEM32(veritech_2 + 0x2C4u) + 0xFA0u);
+	MotionListEntry_motion(motion_list_entry) = MEM32(Veritech_model_constants(veritech_2) + 0xFA0u);
 	MotionListEntry_flags(motion_list_entry) = 0x2Au;
 	MotionListEntry_fade_in_time(motion_list_entry) = 0xFAu;
 	return ObjectSetNodeEnabled(Entity_model(entity), 1u, 1u);
@@ -6033,7 +6033,7 @@ uint32_t VeritechFighterSpecialAction(uint32_t entity_handle, uint32_t action)
 	eax = Entity_flags(veritech_2);
 	if ((eax & 0x20u) == 0u)
 	{
-		if ((MEM8(Entity_flags_VA(veritech_2)) & 0x40u) != 0u)
+		if ((((uint8_t)Entity_flags(veritech_2)) & 0x40u) != 0u)
 		{
 			decoy_wait = Veritech_decoy_wait(veritech) - 0x21u;
 			eax = decoy_wait;
@@ -6051,7 +6051,7 @@ uint32_t VeritechFighterSpecialAction(uint32_t entity_handle, uint32_t action)
 	eax = Entity_controller(veritech_2);
 	if ((eax & 0x7C0000u) != 0x40000u)
 	{
-		if ((MEM8(Entity_flags_VA(veritech_2)) & 0x40u) != 0u)
+		if ((((uint8_t)Entity_flags(veritech_2)) & 0x40u) != 0u)
 		{
 			decoy_wait = Veritech_decoy_wait(veritech) - 0x21u;
 			eax = decoy_wait;
@@ -6063,7 +6063,7 @@ uint32_t VeritechFighterSpecialAction(uint32_t entity_handle, uint32_t action)
 	}
 	PlayerGetPad(eax, &pad, &ignored);
 	vcPadRumbleStart(pad, 8u, 0x80u, &eax, &ignored);
-	if ((MEM8(Entity_flags_VA(veritech_2)) & 0x40u) != 0u)
+	if ((((uint8_t)Entity_flags(veritech_2)) & 0x40u) != 0u)
 	{
 		decoy_wait = Veritech_decoy_wait(veritech) - 0x21u;
 		eax = decoy_wait;
@@ -6293,7 +6293,7 @@ void VeritechDestroyChildObjects(uint32_t entity, uint32_t entry)
 		Veritech_engine_sound_on(entity) = ebp;
 	}
 	EntityDestroyed(entity);
-	MEM32(entry_2 + 8u) = ebp;
+	GameObjectEntry_update(entry_2) = ebp;
 }
 
 /* Leaves the battloid: puts the guns away and clears its motions (not while reentering) and stops the
@@ -6420,7 +6420,7 @@ typedef volatile struct
 void VeritechVictoryDanceEnter(uint32_t veritech, uint32_t ecx, uint32_t game_object_entry, uint32_t entity_handle)
 {
 	VeritechVictoryDanceEnter_Locals *local = NULL;
-	uint32_t controller = 0, edx = 0, esi = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, sender = 0, spec = 0;
+	uint32_t controller = 0, edx = 0, entity_spec = 0, esi = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, sender = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 4u;
@@ -6457,12 +6457,12 @@ void VeritechVictoryDanceEnter(uint32_t veritech, uint32_t ecx, uint32_t game_ob
 	t1 = Entity_pack(veritech);
 	edx = t1 - 1u;
 	if (t1 == 1u)
-		spec = model_constants + 0xB80u;
+		entity_spec = model_constants + 0xB80u;
 	else if (edx == 1u)
-		spec = model_constants + 0x978u;
+		entity_spec = model_constants + 0x978u;
 	else
-		spec = model_constants + 4u;
-	Entity_spec(veritech) = spec;
+		entity_spec = model_constants + 4u;
+	Entity_spec(veritech) = entity_spec;
 	Veritech_mode_record(veritech) = model_constants + 0x8F4u;
 	Entity_flags(veritech) = (Entity_flags(veritech) & ~0x60u) | 2u;
 	Entity_move(veritech) = EntityMoveOnGround_VA;
@@ -6547,7 +6547,7 @@ void VeritechGuardianChangeMode(uint32_t entity, uint32_t entry, uint32_t data)
 	uint32_t position = 0;
 	uint32_t t1 = 0;
 
-	if ((MEM8(Entity_flags_VA(entity)) & 0x40u) != 0u || Entity_carried(entity) != 0u || (double)Entity_hit_points(entity) <= 0.0f)
+	if ((((uint8_t)Entity_flags(entity)) & 0x40u) != 0u || Entity_carried(entity) != 0u || (double)Entity_hit_points(entity) <= 0.0f)
 		return;
 	t1 = MEM32(data);
 	eax = t1;
@@ -7621,7 +7621,7 @@ uint32_t VeritechModelLoad(uint32_t model)
 		battloid_mode = veritech_model + 0x8F4u;
 		x86_rep_stos32(battloid_mode, 0u, 0xBu);
 		VeritechMode_transform_time(VeritechModel_battloid_mode_VA(veritech_model)) = VeritechTransformTime_VA;
-		MEM32(battloid_mode) = BoneWaistLimits_VA;
+		VeritechMode_waist_heading_min(battloid_mode) = BoneWaistLimits_VA;
 		VeritechMode_waist_heading_max(VeritechModel_battloid_mode_VA(veritech_model)) = BoneWaistLimits_VA + 0x4u;
 		VeritechMode_missile_search_margin(VeritechModel_battloid_mode_VA(veritech_model)) = VeritechMissileSearchMargin_VA;
 		VeritechMode_missile_search_range(VeritechModel_battloid_mode_VA(veritech_model)) = VeritechMissileSearchRange_VA;
@@ -8013,8 +8013,16 @@ typedef volatile struct
 {
 	uint32_t at_0;
 	uint32_t at_4;
-	uint32_t at_8;    /* into VeritechModel, at 0x4 */
-	uint32_t at_C[9];
+	uint32_t at_8;    /* EntitySpec * */
+	uint32_t at_C;
+	uint32_t entity_spec;    /* EntitySpec * */
+	uint32_t entity_spec_2;    /* EntitySpec * */
+	uint32_t entity_spec_3;    /* EntitySpec * */
+	uint32_t entity_spec_4;    /* EntitySpec * */
+	uint32_t entity_spec_5;    /* EntitySpec * */
+	uint32_t entity_spec_6;    /* EntitySpec * */
+	uint32_t entity_spec_7;    /* EntitySpec * */
+	uint32_t entity_spec_8;    /* EntitySpec * */
 	uint32_t mode;
 	uint32_t mode_2;
 } VeritechSetPack_Locals;
@@ -8058,16 +8066,16 @@ uint32_t VeritechSetPack(uint32_t entity_handle, uint32_t pack)
 	}
 	model_constants = Veritech_model_constants(veritech_2);
 	local->at_8 = model_constants + 4u;
-	local->at_C[0] = model_constants + 0x300u;
-	local->at_C[1] = model_constants + 0x558u;
-	local->at_C[2] = model_constants + 0x730u;
-	local->at_C[3] = model_constants + 0xB80u;
-	local->at_C[4] = model_constants + 0xC84u;
-	local->at_C[5] = model_constants + 0xD88u;
-	local->at_C[6] = model_constants + 0xE8Cu;
+	local->at_C = model_constants + 0x300u;
+	local->entity_spec = model_constants + 0x558u;
+	local->entity_spec_2 = model_constants + 0x730u;
+	local->entity_spec_3 = model_constants + 0xB80u;
+	local->entity_spec_4 = model_constants + 0xC84u;
+	local->entity_spec_5 = model_constants + 0xD88u;
+	local->entity_spec_6 = model_constants + 0xE8Cu;
 	spec_2 = Entity_spec(veritech_2);
-	local->at_C[7] = model_constants + 0x978u;
-	local->at_C[8] = model_constants + 0xA7Cu;
+	local->entity_spec_7 = model_constants + 0x978u;
+	local->entity_spec_8 = model_constants + 0xA7Cu;
 	local->mode = mode;
 	local->mode_2 = mode;
 	eax = frame + 0xCu;
@@ -8345,7 +8353,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 	missile_y = MEM32(missile + 0xBCu);
 	missile_z = MEM32(missile + 0xC0u);
 	local->at_20[0] = MEM32(missile + 0xB8u);
-	flags_low = MEM8(Entity_flags_VA(veritech_3));
+	flags_low = ((uint8_t)Entity_flags(veritech_3));
 	local->at_20[1] = missile_y;
 	local->at_20[2] = missile_z;
 	if ((int8_t)flags_low >= 0)
@@ -8398,7 +8406,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 			local->at_8[2].u = forward_z;
 			VectorScaleAdd(frame + 0x14u, position_2, frame + 8u, 0x447A0000u);
 		}
-		else if (missile_target == 0u && (MEM8(AimNode_flags_VA(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0))) & 1u) != 0u)
+		else if (missile_target == 0u && (((uint8_t)AimNode_flags(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0))) & 1u) != 0u)
 		{
 			orientation_2 = Entity_orientation(veritech_3)[5];
 			orientation_3 = Entity_orientation(veritech_3)[8];
@@ -8718,15 +8726,15 @@ uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 		vc_multi_sub_object_2 = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(veritech_3));
 	WeaponComputeInterceptAimPoint(eax, speed, veritech_3, eax, MEM32(speed), frame);
-	if ((int8_t)MEM8(Entity_flags_VA(veritech_3)) < 0)
+	if ((int8_t)((uint8_t)Entity_flags(veritech_3)) < 0)
 	{
 		eax = ObjectSetNodePosition(Entity_model(veritech_3), 1u, frame);
 		g_esp = g_esp + 0xCu;
 		return eax;
 	}
-	within_angle = VectorAngleLessThan(veritech_3, frame, MEM32(MEM32(MEM32(veritech_5 + 0x2C8u) + 0xCu)));
+	within_angle = VectorAngleLessThan(veritech_3, frame, MEM32(MEM32(Veritech_mode_record(veritech_5) + 0xCu)));
 	t1 = within_angle;
-	scene_flags = MEM8(AimNode_flags_VA(vcMultiSubObject_aim_nodes(vc_multi_sub_object_2, 1)));
+	scene_flags = ((uint8_t)AimNode_flags(vcMultiSubObject_aim_nodes(vc_multi_sub_object_2, 1)));
 	if (t1 == 0u)
 	{
 		if ((scene_flags & 1u) == 0u)
@@ -8787,7 +8795,7 @@ uint32_t VeritechGuardianFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 		veritech_2 = GameObjectLastObject;
 	eax = ObjectGetTargetHandle(veritech_2);
 	local->at_3C[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(veritech_2));
+	eax = (eax & ~0xFFu) | ((uint8_t)Entity_flags(veritech_2));
 	if ((eax & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(veritech_handle_2, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(veritech_2)))), 0x3E99999Au);
@@ -8812,7 +8820,7 @@ uint32_t VeritechGuardianFire(uint32_t veritech_handle, uint32_t arg1, uint32_t 
 			}
 		}
 	}
-	if ((MEM8(Entity_flags_VA(veritech_2)) & 8u) == 0u)
+	if ((((uint8_t)Entity_flags(veritech_2)) & 8u) == 0u)
 	{
 		g_esp = g_esp + 0x4Cu;
 		return eax;
@@ -8894,7 +8902,7 @@ uint32_t VeritechFighterFire(uint32_t veritech_handle, uint32_t arg1, uint32_t a
 		veritech_2 = GameObjectLastObject;
 	eax = ObjectGetTargetHandle(veritech_2);
 	local->at_60[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(veritech_2));
+	eax = (eax & ~0xFFu) | ((uint8_t)Entity_flags(veritech_2));
 	if ((eax & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(veritech_handle_2, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(veritech_2)))), 0x3E99999Au);
@@ -8919,7 +8927,7 @@ uint32_t VeritechFighterFire(uint32_t veritech_handle, uint32_t arg1, uint32_t a
 			}
 		}
 	}
-	if ((MEM8(Entity_flags_VA(veritech_2)) & 8u) == 0u)
+	if ((((uint8_t)Entity_flags(veritech_2)) & 8u) == 0u)
 	{
 		g_esp = g_esp + 0x70u;
 		return eax;
@@ -9206,14 +9214,14 @@ void VeritechTrackMissile(uint32_t entity_handle, uint32_t entity)
 	missile_target = Veritech_missile_target(veritech);
 	if (missile_target == 0u)
 	{
-		if ((MEM8(Entity_flags_VA(veritech)) & 8u) != 0u)
+		if ((((uint8_t)Entity_flags(veritech)) & 8u) != 0u)
 		{
 			missile_target = VeritechFindMissile(entity_handle, veritech, 0u);
 			Veritech_missile_target(veritech) = missile_target;
 		}
 		return;
 	}
-	if ((MEM8(Entity_flags_VA(veritech)) & 8u) == 0u)
+	if ((((uint8_t)Entity_flags(veritech)) & 8u) == 0u)
 	{
 		Veritech_missile_target(veritech) = 0u;
 		return;
@@ -9471,7 +9479,7 @@ uint32_t VeritechUpdate(uint32_t entry, uint32_t entity, uint32_t arg2)
    and missile launchers, paint, first mode, pack and the pack's armour. */
 void VeritechInitialize(uint32_t handle, uint32_t veritech, uint32_t entry, uint32_t entity_start)
 {
-	uint32_t data = 0, eax = 0, ebp = 0, entity_start_2 = 0, entity_type = 0, flags = 0, game_object_entry = 0, gun_ammo_ptr = 0, gun_pod = 0, gun_pod_weapon = 0, ignored = 0, ignored_3 = 0, light_launcher = 0, light_launcher_2 = 0, missile_launcher = 0, missiles_ptr = 0, model_constants = 0, model_constants_2 = 0, paint = 0, veritech_2 = 0, weapon_handle = 0, weapon_spec = 0;
+	uint32_t eax = 0, ebp = 0, entity_start_2 = 0, entity_type = 0, flags = 0, game_object_entry = 0, gun_ammo_ptr = 0, gun_pod = 0, gun_pod_weapon = 0, ignored = 0, ignored_3 = 0, light_launcher = 0, light_launcher_2 = 0, missile_launcher = 0, missile_launcher_data = 0, missiles_ptr = 0, model_constants = 0, model_constants_2 = 0, paint = 0, veritech_2 = 0, weapon_handle = 0, weapon_spec = 0;
 	uint32_t stack_C = 0, type_4 = 0, model_5 = 0, model = 0, handle_2 = 0, missiles_ptr_2 = 0, model_4 = 0, handle_3 = 0, type = 0, entity_start_4 = 0, entry_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -9819,14 +9827,14 @@ void VeritechInitialize(uint32_t handle, uint32_t veritech, uint32_t entry, uint
 			GameObjectFromHandle(light_launcher, &missile_launcher, &ignored, &ignored_3);
 		else
 			missile_launcher = GameObjectLastObject;
-		data = Veritech_model_constants(veritech) + 0xFECu;
+		missile_launcher_data = Veritech_model_constants(veritech) + 0xFECu;
 		light_launcher_2 = Veritech_light_launcher(veritech);
 		Entity_launcher_spec(veritech) = Weapon_weapon_spec(missile_launcher);
 		Veritech_fighter_loop_sound(veritech) = ebp;
 		Veritech_guardian_loop_sound(veritech) = ebp;
 		Veritech_engine_sound(veritech) = ebp;
 		Veritech_engine_sound_on(veritech) = ebp;
-		MissileLauncherSetData(light_launcher_2, data);
+		MissileLauncherSetData(light_launcher_2, missile_launcher_data);
 		MissileLauncherSetData(Veritech_heavy_launcher(veritech), Veritech_model_constants(veritech) + 0x1264u);
 	}
 	x86_rep_stos32(veritech + 0x26Cu, 0u, 7u);
@@ -9968,7 +9976,7 @@ void VeritechEnterBattloid(uint32_t ecx, uint32_t entity, uint32_t entry, uint32
 	VeritechEnterBattloid_Locals *local = NULL;
 	uint32_t carry = 0;
 	uint8_t veritech_level_flags = 0;
-	uint32_t controller = 0, eax = 0, ecx_2 = 0, edx = 0, effect_handle = 0, engine_sound = 0, fixed_specs = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, model_constants_2 = 0, motion_flags = 0, pack = 0, spec = 0;
+	uint32_t controller = 0, eax = 0, ecx_2 = 0, edx = 0, effect_handle = 0, engine_sound = 0, entity_spec = 0, fixed_specs = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, model_constants_2 = 0, motion_flags = 0, pack = 0;
 	uint32_t entity_handle_2 = 0, entry_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -9990,15 +9998,15 @@ void VeritechEnterBattloid(uint32_t ecx, uint32_t entity, uint32_t entry, uint32
 			eax = t1 - 1u;
 			if (t1 == 1u)
 			{
-				spec = Veritech_model_constants(entity) + 0xC84u;
-				Entity_spec(entity) = spec;
+				entity_spec = Veritech_model_constants(entity) + 0xC84u;
+				Entity_spec(entity) = entity_spec;
 			}
 			else if (eax == 1u)
 				Entity_spec(entity) = Veritech_model_constants(entity) + 0xA7Cu;
 			else
 			{
-				spec = Veritech_model_constants(entity) + 0x300u;
-				Entity_spec(entity) = spec;
+				entity_spec = Veritech_model_constants(entity) + 0x300u;
+				Entity_spec(entity) = entity_spec;
 			}
 		}
 		else
@@ -10408,7 +10416,7 @@ void VeritechTakeDamage(uint32_t attacker_handle, uint32_t data, uint32_t entry,
 {
 	uint32_t answered = 0, flags = 0, ignored = 0;
 
-	if ((MEM8(Entity_flags_VA(victim)) & 0x40u) != 0u && (attacker_handle & 0x7C0000u) == 0x80000u)
+	if ((((uint8_t)Entity_flags(victim)) & 0x40u) != 0u && (attacker_handle & 0x7C0000u) == 0x80000u)
 	{
 		attacker_handle = ((int32_t)attacker_handle >> 11) & 0x7Fu;
 		if (attacker_handle == 0x49u || attacker_handle == 0x48u)
@@ -10443,14 +10451,14 @@ uint32_t VeritechBattloidToFighterUpdate(uint32_t entry, uint32_t entity)
 	Veritech_transform_time(veritech) = transform_time;
 	if ((int32_t)transform_time > 0)
 	{
-		if ((MEM8(Entity_last_motion_flags_VA(veritech)) & 1u) != 0u)
+		if ((((uint8_t)Entity_last_motion_flags(veritech)) & 1u) != 0u)
 		{
 			Entity_control_jetpack(veritech) = 1.0;
 			Entity_control_forward(veritech) = 0.0f;
 			Entity_control_sideways(veritech) = 0.0f;
 			Entity_control_boost(veritech) = 1.0;
 		}
-		if (MEM16(Entity_model_VA(veritech) + 0x2u) == 0xCu)
+		if (((uint16_t)(Entity_model(veritech) >> 16)) == 0xCu)
 		{
 			target_point = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
@@ -10492,7 +10500,7 @@ uint32_t VeritechBattloidToGuardianUpdate(uint32_t entry, uint32_t entity)
 	Veritech_transform_time(veritech) = transform_time;
 	if ((int32_t)transform_time > 0)
 	{
-		if (MEM16(Entity_model_VA(veritech) + 0x2u) == 0xCu)
+		if (((uint16_t)(Entity_model(veritech) >> 16)) == 0xCu)
 		{
 			target_point = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
@@ -10538,7 +10546,7 @@ uint32_t VeritechGuardianToBattloidUpdate(uint32_t entry, uint32_t entity)
 	if ((int32_t)transform_time > 0)
 	{
 		EntityLockOnKeepFirst(veritech_3);
-		if (MEM16(Entity_model_VA(veritech) + 0x2u) == 0xCu)
+		if (((uint16_t)(Entity_model(veritech) >> 16)) == 0xCu)
 		{
 			target_point = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
@@ -10580,7 +10588,7 @@ uint32_t VeritechGuardianToFighterUpdate(uint32_t entry, uint32_t entity)
 	Veritech_transform_time(veritech) = transform_time;
 	if ((int32_t)transform_time > 0)
 	{
-		t1 = MEM16(Entity_model_VA(veritech) + 0x2u);
+		t1 = ((uint16_t)(Entity_model(veritech) >> 16));
 		Entity_control_jetpack(veritech) = 0.0f;
 		Entity_control_forward(veritech) = 1.0;
 		Entity_control_sideways(veritech) = 0.0f;
@@ -10664,7 +10672,7 @@ uint32_t VeritechFighterToBattloidUpdate(uint32_t entry, uint32_t entity, uint32
 	if ((int32_t)transform_time_2 > 0)
 	{
 		MatrixSetHeadingPitch(orientation, local->at_2C, local->at_28.u, &ignored, &ignored_2);
-		t1 = MEM16(Entity_model_VA(veritech) + 0x2u);
+		t1 = ((uint16_t)(Entity_model(veritech) >> 16));
 		Entity_control_jetpack(veritech) = 0.0f;
 		Entity_control_forward(veritech) = 1.0;
 		Entity_control_sideways(veritech) = 0.0f;
@@ -10753,7 +10761,7 @@ uint32_t VeritechFighterToGuardianUpdate(uint32_t entry, uint32_t entity, uint32
 	if ((int32_t)transform_time_2 > 0)
 	{
 		MatrixSetHeadingPitch(orientation, local->at_2C, local->at_28.u, &ignored, &ignored_2);
-		t1 = MEM16(Entity_model_VA(veritech) + 0x2u);
+		t1 = ((uint16_t)(Entity_model(veritech) >> 16));
 		Entity_control_jetpack(veritech) = 0.0f;
 		Entity_control_sideways(veritech) = 0.0f;
 		Entity_control_boost(veritech) = 0.0f;
@@ -10911,7 +10919,7 @@ uint32_t VeritechBattloidToSniperUpdate(uint32_t entry, uint32_t entity, uint32_
 	if ((int32_t)transform_time > 0)
 	{
 		MatrixSetHeadingPitch(orientation, local->at_34.u, local->at_0[0], &ignored, &ignored_2);
-		if (MEM16(Entity_model_VA(veritech) + 0x2u) == 0xCu)
+		if (((uint16_t)(Entity_model(veritech) >> 16)) == 0xCu)
 		{
 			target_point_2 = veritech + 0xB8u;
 			SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame + 0xCu, target_point_2, &ignored, &ignored_2);
@@ -10965,7 +10973,7 @@ uint32_t VeritechSniperToBattloidUpdate(uint32_t entry, uint32_t entity)
 	}
 	if (((Entity_flags(veritech) >> 8) & 1u) != 0u)
 		EntityAimNodeAtTarget(handle);
-	if (MEM16(Entity_model_VA(veritech) + 0x2u) == 0xCu)
+	if (((uint16_t)(Entity_model(veritech) >> 16)) == 0xCu)
 	{
 		target_point = veritech + 0xB8u;
 		SceneObjectGetAttachedTransform(Entity_model(veritech), MEM32(EntitySpec_target_node(Entity_spec(veritech))), frame, target_point, &ignored, &ignored_2);
@@ -12168,7 +12176,7 @@ uint32_t VeritechChoiceIsAvailable(uint32_t index)
 				return met;
 			level = LevelGetCurrent();
 			level = LevelGet(level);
-			if ((MEM8(Level_flags_VA(level)) & 0x40u) == 0u)
+			if ((((uint8_t)Level_flags(level)) & 0x40u) == 0u)
 			{
 				level = LevelGetCurrent();
 				if ((int32_t)level < 0x3B)
@@ -12189,7 +12197,7 @@ uint32_t VeritechChoiceIsAvailable(uint32_t index)
 		return met;
 	level = LevelGetCurrent();
 	level = LevelGet(level);
-	if ((MEM8(Level_flags_VA(level)) & 0x40u) == 0u)
+	if ((((uint8_t)Level_flags(level)) & 0x40u) == 0u)
 	{
 		level = LevelGetCurrent();
 		if ((int32_t)level < 0x3B)
@@ -13672,7 +13680,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 		PlayerGetPad(eax, &eax, &ignored);
 		pad = eax;
 	}
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity));
+	eax = (eax & ~0xFFu) | ((uint8_t)Entity_flags(entity));
 	if ((int8_t)eax < 0)
 	{
 		control_boost = (double)Entity_control_boost(entity);
@@ -13683,7 +13691,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 		return eax;
 	}
 	eax_2 = (uint16_t)x87_status((double)Entity_control_boost(entity), 0.0f, 0u);
-	eax_2 = (uint16_t)((eax_2 & ~0xFFu) | MEM8(Entity_last_motion_flags_VA(entity)));
+	eax_2 = (uint16_t)((eax_2 & ~0xFFu) | ((uint8_t)Entity_last_motion_flags(entity)));
 	if (((eax_2 >> 8) & 0x41u) != 0u)
 	{
 		if ((eax_2 & 8u) != 0u)
@@ -13751,7 +13759,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 			MotionListEntry_flags(motion_list_entry_2) &= esi;
 			MotionListEntry_weight(motion_list_entry_2) = 1.0;
 			MotionListEntry_motion(motion_list_entry_2) = MEM32(motions + 0x24u);
-			strength = x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(MEM32(spec_3 + 0xB0u)));
+			strength = x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(EntitySpec_yaw_rate(spec_3)));
 			MotionListEntry_strength(motion_list_entry_2) = (float)strength;
 			if (!(strength < 0.0f))
 			{
@@ -13775,7 +13783,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 		MotionListEntry_flags(motion_list_entry_2) &= esi;
 		MotionListEntry_weight(motion_list_entry_2) = 1.0;
 		MotionListEntry_motion(motion_list_entry_2) = MEM32(motions + 0x20u);
-		strength = -x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(MEM32(spec_3 + 0xB0u)));
+		strength = -x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(EntitySpec_yaw_rate(spec_3)));
 		MotionListEntry_strength(motion_list_entry_2) = (float)strength;
 		if (!(strength < 0.0f))
 		{
@@ -13820,7 +13828,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 			MotionListEntry_flags(motion_list_entry_2) &= esi;
 			MotionListEntry_weight(motion_list_entry_2) = 1.0;
 			MotionListEntry_motion(motion_list_entry_2) = MEM32(motions + 0x10u);
-			strength = -x87_round(stack_1FFFF8 / FLOAT_AT(MEM32(spec_3 + 0x70u)));
+			strength = -x87_round(stack_1FFFF8 / FLOAT_AT(EntitySpec_speed_vertical(spec_3)));
 			MotionListEntry_strength(motion_list_entry_2) = (float)strength;
 			if (!(strength < 0.0f))
 			{
@@ -13844,7 +13852,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 		MotionListEntry_flags(motion_list_entry_2) &= esi;
 		MotionListEntry_weight(motion_list_entry_2) = 1.0;
 		MotionListEntry_motion(motion_list_entry_2) = MEM32(motions + 0x14u);
-		strength = x87_round(stack_1FFFF8 / FLOAT_AT(MEM32(spec_3 + 0x70u)));
+		strength = x87_round(stack_1FFFF8 / FLOAT_AT(EntitySpec_speed_vertical(spec_3)));
 		MotionListEntry_strength(motion_list_entry_2) = (float)strength;
 		if (!(strength < 0.0f))
 		{
@@ -13903,7 +13911,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 			}
 		}
 		MotionListEntry_speed(motion_list_entry_3) = 1.0;
-		MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack / FLOAT_AT(MEM32(spec_3 + 0x74u)));
+		MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack / FLOAT_AT(EntitySpec_speed_sideways(spec_3)));
 	}
 	else
 	{
@@ -13929,7 +13937,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 			}
 		}
 		MotionListEntry_speed(motion_list_entry_3) = 1.0;
-		MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack / FLOAT_AT(MEM32(spec_3 + 0x74u))) + 1.0);
+		MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack / FLOAT_AT(EntitySpec_speed_sideways(spec_3))) + 1.0);
 	}
 	if (!((double)MotionListEntry_blend(motion_list_entry_3) < 0.0f))
 	{
@@ -14061,7 +14069,7 @@ uint32_t EntityMoveHover(uint32_t handle)
 	Entity_roll_angle(entity_2) = roll_angle;
 	MatrixRotateZ(frame + 0x80u, float_to_bits((float)x87_round(f0 * 0.017453292f)));
 	eax = SceneObjectSetTransform(Entity_model(entity_2), frame + 0x80u, entity_2 + 8u);
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity_2));
+	eax = (eax & ~0xFFu) | ((uint8_t)Entity_flags(entity_2));
 	if ((eax & 1u) == 0u)
 		eax = EntityMoveHoverMotions(entity_2, spec, frame + 0xA4u);
 	g_esp = g_esp + 0xC8u;
@@ -14111,33 +14119,33 @@ uint32_t MechMotionsFootstepIndex(uint32_t motions, uint32_t handle)
    its length as the phase of the second step. */
 uint32_t MechMotionsInitFootsteps(uint32_t spec)
 {
-	uint32_t entity_spec = 0, i = 0, motions = 0;
+	uint32_t entity_spec = 0, footstep_phase_index = 0, motions = 0;
 	double f0 = 0;
 
 	entity_spec = spec;
 	motions = EntitySpec_motions(entity_spec);
-	MEM32(motions + 0x130u) = 1u;
-	i = 0u;
+	MechMotions_footsteps(motions) = 1u;
+	footstep_phase_index = 0u;
 	do
 	{
-		if (i <= 4u)
+		if (footstep_phase_index <= 4u)
 		{
-			switch (i)
+			switch (footstep_phase_index)
 			{
 			case 0:
-				entity_spec = MEM32(motions + 0x68u);
+				entity_spec = MechMotions_walk(motions);
 				break;
 			case 1:
-				entity_spec = MEM32(motions + 0x5Cu);
+				entity_spec = MechMotions_run_back(motions);
 				break;
 			case 2:
-				entity_spec = MEM32(motions + 0x6Cu);
+				entity_spec = MechMotions_run(motions);
 				break;
 			case 3:
-				entity_spec = MEM32(motions + 0x78u);
+				entity_spec = MechMotions_strafe_left(motions);
 				break;
 			case 4:
-				entity_spec = MEM32(motions + 0x7Cu);
+				entity_spec = MechMotions_strafe_right(motions);
 				break;
 			}
 			if (entity_spec != 0u)
@@ -14146,11 +14154,11 @@ uint32_t MechMotionsInitFootsteps(uint32_t spec)
 				f0 = (double)(int32_t)entity_spec;
 				if ((int32_t)entity_spec < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
-				MEMF(motions + i * 4u + 0x134u) = (float)x87_round(f0 * 0.5);
+				MechMotions_footstep_phases(motions)[(int32_t)footstep_phase_index] = (float)x87_round(f0 * 0.5);
 			}
 		}
-		i++;
-	} while ((int32_t)i < 5);
+		footstep_phase_index++;
+	} while ((int32_t)footstep_phase_index < 5);
 	return entity_spec;
 }
 
@@ -14391,7 +14399,7 @@ uint32_t EntityControlForce(uint32_t entity_spec, uint32_t entity, uint32_t matr
 		Vector3_x(vector3_2) = (float)t3;
 		Vector3_y(vector3_2) = (float)t4;
 	}
-	if ((MEM8(Entity_last_motion_flags_VA(entity_2)) & 1u) == 0u && (double)Entity_control_boost(entity_2) == 0.0f)
+	if ((((uint8_t)Entity_last_motion_flags(entity_2)) & 1u) == 0u && (double)Entity_control_boost(entity_2) == 0.0f)
 	{
 		ecx = MEM32(0x191DBCu);
 		vector3_3 = force;
@@ -14793,27 +14801,27 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 	uint32_t carry = 0;
 	uint8_t ebx = 0;
 	uint16_t status = 0;
-	uint32_t axis = 0, controller = 0, eax = 0, ecx = 0, effect = 0, entity_spec = 0, entry_second_motion = 0, family_offset = 0, flags = 0, flags_2 = 0, idle_motion = 0, idle_motion_2 = 0, idle_motion_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, landing_ms = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, pad_2 = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_sideways = 0, velocity = 0, velocity_2 = 0, wanted_motion = 0;
-	uint32_t stack_18 = 0, stack_1C = 0, idle_motion_5 = 0, stack_24 = 0, stack_2C = 0, blend_ms = 0, stack_4C = 0, motion_handle = 0, model_2 = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
+	uint32_t axis = 0, controller = 0, eax = 0, effect = 0, entity_spec = 0, entry_second_motion = 0, family_offset = 0, flags = 0, flags_2 = 0, idle_motion = 0, idle_motion_2 = 0, idle_motion_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, landing_ms = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, pad_2 = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_limit_vertical_2 = 0, speed_sideways = 0, velocity = 0, velocity_2 = 0, wanted_motion = 0;
+	uint32_t stack_18 = 0, stack_1C = 0, idle_motion_5 = 0, stack_24 = 0, stack_2C = 0, blend_ms = 0, stack_4C = 0, motion_handle = 0, model_2 = 0, stack_1FFFF8 = 0, entity_spec_2 = 0;
 	float stack = 0, stack_10 = 0, stack_14 = 0, stack_28 = 0, stack_30 = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double blend = 0, f0 = 0, gravity = 0;
 
-	stack_1FFFFC = spec;
+	entity_spec_2 = spec;
 	stack_1FFFF8 = orientation;
 	motions = EntitySpec_motions(spec);
 	stack_1C = vcGameTime;
 	gravity = LevelGravityGet();
 	stack = (float)gravity;
 	if (((Entity_flags(entity) >> 8) & 2u) == 0u)
-		idle_motion = MEM32(motions + 0x60u);
+		idle_motion = MechMotions_idle(motions);
 	else
-		idle_motion = MEM32(motions + 0xD4u);
+		idle_motion = MechMotions_alarm(motions);
 	idle_motion_5 = idle_motion;
 	if (Entity_pack(entity) != 2u)
-		stack_18 = MEM32(motions + 0x68u);
+		stack_18 = MechMotions_walk(motions);
 	else
-		stack_18 = MEM32(motions + 0xE0u);
+		stack_18 = MechMotions_walk_sumo_pack(motions);
 	controller = Entity_controller(entity);
 	family_offset = (controller & 0x7C0000u) - 0x40000u;
 	carry = family_offset != 0u;
@@ -14829,7 +14837,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 	}
 	if (((Entity_flags(entity) >> 8) & 1u) != 0u)
 	{
-		idle_motion = MEM32(motions + 0x64u);
+		idle_motion = MechMotions_idle_aiming(motions);
 		idle_motion_5 = idle_motion;
 	}
 	motion_list_entry = MotionListFindFreeSlot(Entity_model(entity));
@@ -14871,13 +14879,13 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 			if (!((double)Entity_control_boost(entity) > 0.0f) || ((double)Entity_control_forward(entity) == 0.0f && (double)Entity_control_sideways(entity) == 0.0f))
 			{
 				ebx = 1u;
-				if ((1u & MEM8(Entity_motion_flags_VA(entity))) != 0u)
+				if ((1u & ((uint8_t)Entity_motion_flags(entity))) != 0u)
 				{
-					entity_spec = stack_1FFFFC;
-					speed_limit_vertical = EntitySpec_speed_limit_vertical(entity_spec);
-					stack_14 = (float)x87_round(FLOAT_AT(speed_limit_vertical) * 0.025f);
-					stack_10 = (float)x87_round(FLOAT_AT(speed_limit_vertical) * 0.8f);
-					L_0506EC = (ebx & MEM8(Entity_last_motion_flags_VA(entity))) != 0u || !(-stack_14 > x87_float(stack_1FFFF8));
+					entity_spec = entity_spec_2;
+					speed_limit_vertical_2 = EntitySpec_speed_limit_vertical(entity_spec);
+					stack_14 = (float)x87_round(FLOAT_AT(speed_limit_vertical_2) * 0.025f);
+					stack_10 = (float)x87_round(FLOAT_AT(speed_limit_vertical_2) * 0.8f);
+					L_0506EC = (ebx & ((uint8_t)Entity_last_motion_flags(entity))) != 0u || !(-stack_14 > x87_float(stack_1FFFF8));
 					if (!L_0506EC)
 					{
 						speed_forward = EntitySpec_speed_forward(entity_spec);
@@ -14891,23 +14899,23 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 								if (!(f0 < 0.0f))
 								{
 									if (!(f0 > 1.0))
-										stack_1FFFFC = float_to_bits((float)f0);
+										entity_spec_2 = float_to_bits((float)f0);
 									else
-										stack_1FFFFC = 0x3F800000u;
+										entity_spec_2 = 0x3F800000u;
 								}
 								else
-									stack_1FFFFC = 0u;
+									entity_spec_2 = 0u;
 								Entity_flags(entity) = flags | 0x1000u;
-								ObjectMotionStartPlayOnce(Entity_model(entity), MEM32(motions + 0x90u), MEM32(motions + 0x94u), stack_1FFFFC, 0x96u, 5u);
-								landing_ms = ObjectCacheGetDurationMs(MEM32(motions + 0x90u));
+								ObjectMotionStartPlayOnce(Entity_model(entity), MechMotions_land_soft(motions), MechMotions_land(motions), entity_spec_2, 0x96u, 5u);
+								landing_ms = ObjectCacheGetDurationMs(MechMotions_land_soft(motions));
 								Entity_landing_ms(entity) = landing_ms;
-								if ((int32_t)MEM32(motions + 0x50u) > 0)
+								if ((int32_t)MechMotions_landing_sound_count(motions) > 0)
 								{
 									object_handle = vcObjectListGetNext(motions + 0x10u);
 									vcSoundPlayAtPoint(object_handle, entity + 8u);
 								}
 								if (stack_24 != 0u)
-									vcPadRumbleStart(stack_2C, 2u, 0x37u - x87_ftol(x87_round(x87_float(stack_1FFFFC) * -2e+02)), &ignored_2, &ignored);
+									vcPadRumbleStart(stack_2C, 2u, 0x37u - x87_ftol(x87_round(x87_float(entity_spec_2) * -2e+02)), &ignored_2, &ignored);
 							}
 						}
 					}
@@ -14952,7 +14960,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										second_motion = MotionListEntry_second_motion(motion_list_entry_3);
 										if (((Entity_flags(entity) >> 8) & 2u) == 0u)
 										{
-											wanted_motion = MEM32(motions + 0x88u);
+											wanted_motion = MechMotions_turn_right(motions);
 											if (second_motion != wanted_motion)
 											{
 												idle_motion_3 = idle_motion_5;
@@ -14970,7 +14978,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										}
 										else
 										{
-											wanted_motion = MEM32(motions + 0xDCu);
+											wanted_motion = MechMotions_alarm_turn_right(motions);
 											if (second_motion != wanted_motion)
 											{
 												idle_motion_3 = idle_motion_5;
@@ -14987,7 +14995,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											}
 										}
 										MotionListEntry_speed(motion_list_entry_3) = 1.0;
-										MotionListEntry_blend(motion_list_entry_3) = (float)x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)));
+										MotionListEntry_blend(motion_list_entry_3) = (float)x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(EntitySpec_yaw_rate(entity_spec_2)));
 									}
 								}
 								else
@@ -14995,7 +15003,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									motion = MotionListEntry_motion(motion_list_entry_3);
 									if (((Entity_flags(entity) >> 8) & 2u) == 0u)
 									{
-										wanted_motion = MEM32(motions + 0x84u);
+										wanted_motion = MechMotions_turn_left(motions);
 										if (motion != wanted_motion)
 										{
 											idle_motion_3 = idle_motion_5;
@@ -15013,7 +15021,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									}
 									else
 									{
-										wanted_motion = MEM32(motions + 0xD8u);
+										wanted_motion = MechMotions_alarm_turn_left(motions);
 										if (motion != wanted_motion)
 										{
 											idle_motion_3 = idle_motion_5;
@@ -15029,7 +15037,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												ObjectCacheSetHandle(motion_list_entry_3, wanted_motion);
 										}
 									}
-									f0 = x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)));
+									f0 = x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(EntitySpec_yaw_rate(entity_spec_2)));
 									MotionListEntry_speed(motion_list_entry_3) = 1.0;
 									MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(f0 + 1.0);
 								}
@@ -15043,10 +15051,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									{
 										if (!(stack_28 < FLOAT_AT(speed_sideways)))
 										{
-											wanted_motion = MEM32(motions + 0x80u);
+											wanted_motion = MechMotions_slide_right(motions);
 											if (MotionListEntry_second_motion(motion_list_entry_3) != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 											{
-												motion_list_entry = ObjectMotionStart(Entity_model(entity), MEM32(motions + 0x7Cu), wanted_motion, 0xFAu, 0x25u, 0u);
+												motion_list_entry = ObjectMotionStart(Entity_model(entity), MechMotions_strafe_right(motions), wanted_motion, 0xFAu, 0x25u, 0u);
 												motion_list_entry_3 = motion_list_entry;
 												MotionListEntry_speed(motion_list_entry_3) = 1.0;
 												MotionListEntry_blend(motion_list_entry_3) = 1.0;
@@ -15060,7 +15068,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										else
 										{
 											second_motion = MotionListEntry_second_motion(motion_list_entry_3);
-											wanted_motion = MEM32(motions + 0x7Cu);
+											wanted_motion = MechMotions_strafe_right(motions);
 											if (second_motion != wanted_motion)
 											{
 												idle_motion_3 = idle_motion_5;
@@ -15072,7 +15080,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												else
 												{
 													motion = MotionListEntry_motion(motion_list_entry_3);
-													if (motion == idle_motion_3 || motion == MEM32(motions + 0x78u))
+													if (motion == idle_motion_3 || motion == MechMotions_strafe_left(motions))
 														MotionEntrySwitchMotion(wanted_motion, motion_list_entry_3, wanted_motion);
 													else
 													{
@@ -15082,7 +15090,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												}
 											}
 											MotionListEntry_speed(motion_list_entry_3) = 1.0;
-											blend = x87_round(stack_28 / FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)));
+											blend = x87_round(stack_28 / FLOAT_AT(EntitySpec_speed_sideways(entity_spec_2)));
 											MotionListEntry_blend(motion_list_entry_3) = (float)blend;
 											Entity_motion_flags(entity) |= 4u;
 											if (stack_24 != 0u)
@@ -15097,7 +15105,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									else
 									{
 										motion = MotionListEntry_motion(motion_list_entry_3);
-										wanted_motion = MEM32(motions + 0x78u);
+										wanted_motion = MechMotions_strafe_left(motions);
 										if (motion != wanted_motion)
 										{
 											idle_motion_3 = idle_motion_5;
@@ -15109,7 +15117,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											else
 											{
 												second_motion = MotionListEntry_second_motion(motion_list_entry_3);
-												if (second_motion == idle_motion_3 || second_motion == MEM32(motions + 0x7Cu))
+												if (second_motion == idle_motion_3 || second_motion == MechMotions_strafe_right(motions))
 													ObjectCacheSetHandle(motion_list_entry_3, wanted_motion);
 												else
 												{
@@ -15119,7 +15127,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											}
 										}
 										MotionListEntry_speed(motion_list_entry_3) = 1.0;
-										blend = x87_round(x87_round(stack_28 / FLOAT_AT(MEM32(stack_1FFFFC + 0x74u))) + 1.0);
+										blend = x87_round(x87_round(stack_28 / FLOAT_AT(EntitySpec_speed_sideways(entity_spec_2))) + 1.0);
 										MotionListEntry_blend(motion_list_entry_3) = (float)blend;
 										Entity_motion_flags(entity) |= 4u;
 										if (stack_24 != 0u)
@@ -15133,10 +15141,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 								}
 								else
 								{
-									wanted_motion = MEM32(motions + 0x74u);
+									wanted_motion = MechMotions_slide_left(motions);
 									if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 									{
-										motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MEM32(motions + 0x78u), 0xFAu, 0x25u, 0u);
+										motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MechMotions_strafe_left(motions), 0xFAu, 0x25u, 0u);
 										motion_list_entry_3 = motion_list_entry;
 										MotionListEntry_speed(motion_list_entry_3) = 1.0;
 										MotionListEntry_blend(motion_list_entry_3) = 0.0f;
@@ -15153,14 +15161,14 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 						{
 							if (!(stack_30 < 0.0f))
 							{
-								if (!(FLOAT_AT(MEM32(motions)) >= stack_30))
+								if (!(FLOAT_AT(MechMotions_walk_speed(motions)) >= stack_30))
 								{
-									if (!(FLOAT_AT(MEM32(motions + 4u)) >= stack_30))
+									if (!(FLOAT_AT(MechMotions_run_speed(motions)) >= stack_30))
 									{
-										wanted_motion = MEM32(motions + 0x70u);
+										wanted_motion = MechMotions_slide_forward(motions);
 										if (MotionListEntry_second_motion(motion_list_entry_3) != wanted_motion)
 										{
-											motion_list_entry = ObjectMotionStart(Entity_model(entity), MEM32(motions + 0x6Cu), wanted_motion, 0xFAu, 0x25u, 0u);
+											motion_list_entry = ObjectMotionStart(Entity_model(entity), MechMotions_run(motions), wanted_motion, 0xFAu, 0x25u, 0u);
 											motion_list_entry_3 = motion_list_entry;
 											if (stack_24 != 0u)
 												vcPadRumbleStart(stack_2C, 0xBu, x87_ftol(x87_round(stack_30 * 255.0)), &ignored_2, &ignored);
@@ -15171,7 +15179,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									else
 									{
 										second_motion = MotionListEntry_second_motion(motion_list_entry_3);
-										wanted_motion = MEM32(motions + 0x6Cu);
+										wanted_motion = MechMotions_run(motions);
 										if (second_motion != wanted_motion)
 										{
 											if (second_motion != stack_18)
@@ -15182,10 +15190,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											else
 												MotionEntrySwitchMotion(wanted_motion, motion_list_entry_3, wanted_motion);
 										}
-										wanted_motion = MEM32(motions);
-										blend = x87_round(x87_round(stack_30 - FLOAT_AT(wanted_motion)) / x87_round(FLOAT_AT(MEM32(motions + 4u)) - FLOAT_AT(wanted_motion)));
+										wanted_motion = MechMotions_walk_speed(motions);
+										blend = x87_round(x87_round(stack_30 - FLOAT_AT(wanted_motion)) / x87_round(FLOAT_AT(MechMotions_run_speed(motions)) - FLOAT_AT(wanted_motion)));
 										MotionListEntry_blend(motion_list_entry_3) = (float)blend;
-										MotionListEntry_speed(motion_list_entry_3) = (float)x87_round(x87_round(FLOAT_AT(MEM32(motions + 8u)) * blend) + 1.0);
+										MotionListEntry_speed(motion_list_entry_3) = (float)x87_round(x87_round(FLOAT_AT(MechMotions_blend_rate(motions)) * blend) + 1.0);
 										if (stack_24 != 0u)
 										{
 											effect = vcPadRumbleGetEffect(stack_2C);
@@ -15200,9 +15208,9 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									entry_second_motion = MotionListEntry_second_motion(motion_list_entry_3);
 									if (entry_second_motion != stack_18)
 									{
-										if (MotionListEntry_motion(motion_list_entry_3) != MEM32(motions + 0x5Cu))
+										if (MotionListEntry_motion(motion_list_entry_3) != MechMotions_run_back(motions))
 										{
-											if (entry_second_motion != MEM32(motions + 0x6Cu))
+											if (entry_second_motion != MechMotions_run(motions))
 											{
 												motion_list_entry = ObjectMotionStart(Entity_model(entity), idle_motion_5, stack_18, 0xFAu, 0x25u, 0u);
 												motion_list_entry_3 = motion_list_entry;
@@ -15214,7 +15222,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											MotionEntrySwitchMotion(entry_second_motion, motion_list_entry_3, stack_18);
 									}
 									MotionListEntry_speed(motion_list_entry_3) = 1.0;
-									MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_30 / FLOAT_AT(MEM32(motions)));
+									MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_30 / FLOAT_AT(MechMotions_walk_speed(motions)));
 									if (stack_24 != 0u)
 									{
 										effect = vcPadRumbleGetEffect(stack_2C);
@@ -15226,7 +15234,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 							}
 							else
 							{
-								wanted_motion = MEM32(motions + 0x5Cu);
+								wanted_motion = MechMotions_run_back(motions);
 								if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion)
 								{
 									if (MotionListEntry_second_motion(motion_list_entry_3) != stack_18)
@@ -15238,7 +15246,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										ObjectCacheSetHandle(motion_list_entry_3, wanted_motion);
 								}
 								MotionListEntry_speed(motion_list_entry_3) = 1.0;
-								MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_30 / FLOAT_AT(MEM32(motions + 0xCu))) + 1.0);
+								MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_30 / FLOAT_AT(MechMotions_run_back_speed(motions))) + 1.0);
 								if (stack_24 != 0u)
 								{
 									effect = vcPadRumbleGetEffect(stack_2C);
@@ -15250,7 +15258,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 						}
 						else
 						{
-							wanted_motion = MEM32(motions + 0x58u);
+							wanted_motion = MechMotions_slide_back(motions);
 							if (MotionListEntry_motion(motion_list_entry_3) == wanted_motion)
 							{
 								MotionListEntry_speed(motion_list_entry_3) = 1.0;
@@ -15258,7 +15266,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 							}
 							else
 							{
-								motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MEM32(motions + 0x5Cu), 0xFAu, 0x25u, 0u);
+								motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MechMotions_run_back(motions), 0xFAu, 0x25u, 0u);
 								motion_list_entry_3 = motion_list_entry;
 								if (stack_24 == 0u)
 								{
@@ -15303,7 +15311,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 														if (!L_0505CD)
 														{
 															if (!L_0505DF)
-																wanted_motion = MEM32(motions + 0xC4u);
+																wanted_motion = MechMotions_boost_forward(motions);
 														}
 													}
 												}
@@ -15349,7 +15357,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											}
 											else
 											{
-												wanted_motion = MEM32(motions + 0xCCu);
+												wanted_motion = MechMotions_boost_right(motions);
 												if (motion != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 												{
 													blend_ms = 0xFAu;
@@ -15373,7 +15381,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									}
 									else
 									{
-										wanted_motion = MEM32(motions + 0xC8u);
+										wanted_motion = MechMotions_boost_left(motions);
 										if (motion != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 										{
 											blend_ms = 0xFAu;
@@ -15397,10 +15405,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 							}
 							else
 							{
-								ecx = MEM32(stack_1FFFFC + 0x80u);
-								if (!(x87_round(FLOAT_AT(ecx) * -0.1f) > x87_float(stack_1FFFF8)))
+								speed_limit_vertical = EntitySpec_speed_limit_vertical(entity_spec_2);
+								if (!(x87_round(FLOAT_AT(speed_limit_vertical) * -0.1f) > x87_float(stack_1FFFF8)))
 								{
-									if (!(x87_round(FLOAT_AT(ecx) * 0.25) < x87_float(stack_1FFFF8)))
+									if (!(x87_round(FLOAT_AT(speed_limit_vertical) * 0.25) < x87_float(stack_1FFFF8)))
 									{
 										if (stack_24 != 0u)
 										{
@@ -15412,7 +15420,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									}
 									else
 									{
-										wanted_motion = MEM32(motions + 0x8Cu);
+										wanted_motion = MechMotions_rise(motions);
 										L_0505CD = MotionListEntry_motion(motion_list_entry_3) != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0x1F4u;
 										if (!L_0505CD)
 										{
@@ -15435,7 +15443,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										{
 											if (!(fabs((double)Entity_yaw_speed(entity)) > 0.0f))
 											{
-												wanted_motion = MEM32(motions + 0xACu);
+												wanted_motion = MechMotions_fall(motions);
 												if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0x1F4u)
 												{
 													blend_ms = 0x1F4u;
@@ -15457,19 +15465,19 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											}
 											else if (!((double)Entity_yaw_speed(entity) < 0.0f))
 											{
-												wanted_motion = MEM32(motions + 0xBCu);
+												wanted_motion = MechMotions_fall_right(motions);
 												if (MotionListEntry_second_motion(motion_list_entry_3) != wanted_motion)
 												{
-													if (MotionListEntry_motion(motion_list_entry_3) != MEM32(motions + 0xB8u))
+													if (MotionListEntry_motion(motion_list_entry_3) != MechMotions_fall_left(motions))
 													{
-														motion_list_entry = ObjectMotionStart(Entity_model(entity), MEM32(motions + 0xACu), wanted_motion, 0x1F4u, 0x25u, 0u);
+														motion_list_entry = ObjectMotionStart(Entity_model(entity), MechMotions_fall(motions), wanted_motion, 0x1F4u, 0x25u, 0u);
 														motion_list_entry_3 = motion_list_entry;
 													}
 													else
 														MotionEntrySwitchMotion(wanted_motion, motion_list_entry_3, wanted_motion);
 												}
 												MotionListEntry_speed(motion_list_entry_3) = 1.0;
-												MotionListEntry_blend(motion_list_entry_3) = (float)x87_round((double)Entity_yaw_speed(entity) / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)) * 1.0));
+												MotionListEntry_blend(motion_list_entry_3) = (float)x87_round((double)Entity_yaw_speed(entity) / x87_round(FLOAT_AT(EntitySpec_yaw_rate(entity_spec_2)) * 1.0));
 												if (stack_24 != 0u)
 												{
 													effect = vcPadRumbleGetEffect(stack_2C);
@@ -15480,19 +15488,19 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											}
 											else
 											{
-												wanted_motion = MEM32(motions + 0xB8u);
+												wanted_motion = MechMotions_fall_left(motions);
 												if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion)
 												{
-													if (MotionListEntry_second_motion(motion_list_entry_3) != MEM32(motions + 0xBCu))
+													if (MotionListEntry_second_motion(motion_list_entry_3) != MechMotions_fall_right(motions))
 													{
-														motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MEM32(motions + 0xACu), 0x1F4u, 0x25u, 0u);
+														motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MechMotions_fall(motions), 0x1F4u, 0x25u, 0u);
 														motion_list_entry_3 = motion_list_entry;
 													}
 													else
 														ObjectCacheSetHandle(motion_list_entry_3, wanted_motion);
 												}
 												MotionListEntry_speed(motion_list_entry_3) = 1.0;
-												MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round((double)Entity_yaw_speed(entity) / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)) * 1.0)) + 1.0);
+												MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round((double)Entity_yaw_speed(entity) / x87_round(FLOAT_AT(EntitySpec_yaw_rate(entity_spec_2)) * 1.0)) + 1.0);
 												if (stack_24 != 0u)
 												{
 													effect = vcPadRumbleGetEffect(stack_2C);
@@ -15504,19 +15512,19 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										}
 										else if (!(stack_28 < 0.0f))
 										{
-											wanted_motion = MEM32(motions + 0xBCu);
+											wanted_motion = MechMotions_fall_right(motions);
 											if (MotionListEntry_second_motion(motion_list_entry_3) != wanted_motion)
 											{
-												if (MotionListEntry_motion(motion_list_entry_3) != MEM32(motions + 0xB8u))
+												if (MotionListEntry_motion(motion_list_entry_3) != MechMotions_fall_left(motions))
 												{
-													motion_list_entry = ObjectMotionStart(Entity_model(entity), MEM32(motions + 0xACu), wanted_motion, 0x1F4u, 0x25u, 0u);
+													motion_list_entry = ObjectMotionStart(Entity_model(entity), MechMotions_fall(motions), wanted_motion, 0x1F4u, 0x25u, 0u);
 													motion_list_entry_3 = motion_list_entry;
 												}
 												else
 													MotionEntrySwitchMotion(wanted_motion, motion_list_entry_3, wanted_motion);
 											}
 											MotionListEntry_speed(motion_list_entry_3) = 1.0;
-											MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_28 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)) * 1.0));
+											MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_28 / x87_round(FLOAT_AT(EntitySpec_speed_sideways(entity_spec_2)) * 1.0));
 											if (stack_24 != 0u)
 											{
 												effect = vcPadRumbleGetEffect(stack_2C);
@@ -15527,19 +15535,19 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										}
 										else
 										{
-											wanted_motion = MEM32(motions + 0xB8u);
+											wanted_motion = MechMotions_fall_left(motions);
 											if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion)
 											{
-												if (MotionListEntry_second_motion(motion_list_entry_3) != MEM32(motions + 0xBCu))
+												if (MotionListEntry_second_motion(motion_list_entry_3) != MechMotions_fall_right(motions))
 												{
-													motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MEM32(motions + 0xACu), 0x1F4u, 0x25u, 0u);
+													motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MechMotions_fall(motions), 0x1F4u, 0x25u, 0u);
 													motion_list_entry_3 = motion_list_entry;
 												}
 												else
 													ObjectCacheSetHandle(motion_list_entry_3, wanted_motion);
 											}
 											MotionListEntry_speed(motion_list_entry_3) = 1.0;
-											MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_28 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)) * 1.0)) + 1.0);
+											MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_28 / x87_round(FLOAT_AT(EntitySpec_speed_sideways(entity_spec_2)) * 1.0)) + 1.0);
 											if (stack_24 != 0u)
 											{
 												effect = vcPadRumbleGetEffect(stack_2C);
@@ -15551,19 +15559,19 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									}
 									else if (!(stack_30 < 0.0f))
 									{
-										wanted_motion = MEM32(motions + 0xB0u);
+										wanted_motion = MechMotions_fall_forward(motions);
 										if (MotionListEntry_second_motion(motion_list_entry_3) != wanted_motion)
 										{
-											if (MotionListEntry_motion(motion_list_entry_3) != MEM32(motions + 0xB4u))
+											if (MotionListEntry_motion(motion_list_entry_3) != MechMotions_fall_back(motions))
 											{
-												motion_list_entry = ObjectMotionStart(Entity_model(entity), MEM32(motions + 0xACu), wanted_motion, 0x1F4u, 0x25u, 0u);
+												motion_list_entry = ObjectMotionStart(Entity_model(entity), MechMotions_fall(motions), wanted_motion, 0x1F4u, 0x25u, 0u);
 												motion_list_entry_3 = motion_list_entry;
 											}
 											else
 												MotionEntrySwitchMotion(wanted_motion, motion_list_entry_3, wanted_motion);
 										}
 										MotionListEntry_speed(motion_list_entry_3) = 1.0;
-										MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_30 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x68u)) * 1.0));
+										MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_30 / x87_round(FLOAT_AT(EntitySpec_speed_forward(entity_spec_2)) * 1.0));
 										if (stack_24 != 0u)
 										{
 											effect = vcPadRumbleGetEffect(stack_2C);
@@ -15574,19 +15582,19 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									}
 									else
 									{
-										wanted_motion = MEM32(motions + 0xB4u);
+										wanted_motion = MechMotions_fall_back(motions);
 										if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion)
 										{
-											if (MotionListEntry_second_motion(motion_list_entry_3) != MEM32(motions + 0xB0u))
+											if (MotionListEntry_second_motion(motion_list_entry_3) != MechMotions_fall_forward(motions))
 											{
-												motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MEM32(motions + 0xACu), 0x1F4u, 0x25u, 0u);
+												motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MechMotions_fall(motions), 0x1F4u, 0x25u, 0u);
 												motion_list_entry_3 = motion_list_entry;
 											}
 											else
 												ObjectCacheSetHandle(motion_list_entry_3, wanted_motion);
 										}
 										MotionListEntry_speed(motion_list_entry_3) = 1.0;
-										MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_30 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x68u)) * 1.0)) + 1.0);
+										MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_30 / x87_round(FLOAT_AT(EntitySpec_speed_forward(entity_spec_2)) * 1.0)) + 1.0);
 										if (stack_24 != 0u)
 										{
 											effect = vcPadRumbleGetEffect(stack_2C);
@@ -15608,7 +15616,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 				{
 					if (!(stack_28 < 0.0f))
 					{
-						wanted_motion = MEM32(motions + 0xCCu);
+						wanted_motion = MechMotions_boost_right(motions);
 						if (motion != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 						{
 							stack_4C = wanted_motion;
@@ -15622,7 +15630,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 					}
 					else
 					{
-						wanted_motion = MEM32(motions + 0xC8u);
+						wanted_motion = MechMotions_boost_left(motions);
 						if (motion != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 						{
 							stack_4C = wanted_motion;
@@ -15637,7 +15645,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 				}
 				else if (!(stack_30 < 0.0f))
 				{
-					wanted_motion = MEM32(motions + 0xC4u);
+					wanted_motion = MechMotions_boost_forward(motions);
 					if (motion != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 					{
 						stack_4C = wanted_motion;
@@ -15651,7 +15659,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 				}
 				else
 				{
-					wanted_motion = MEM32(motions + 0xC0u);
+					wanted_motion = MechMotions_boost_back(motions);
 					if (motion != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 					{
 						stack_4C = wanted_motion;
@@ -15681,7 +15689,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 				{
 					if (!(fabs((double)Entity_yaw_speed(entity)) > 0.0f))
 					{
-						wanted_motion = MEM32(motions + 0x98u);
+						wanted_motion = MechMotions_thrust(motions);
 						if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion)
 						{
 							motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, wanted_motion, 0xFAu, 0x25u, 0u);
@@ -15692,101 +15700,101 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 					}
 					else if (!((double)Entity_yaw_speed(entity) < 0.0f))
 					{
-						wanted_motion = MEM32(motions + 0xA8u);
+						wanted_motion = MechMotions_thrust_right(motions);
 						if (MotionListEntry_second_motion(motion_list_entry_3) != wanted_motion)
 						{
-							if (MotionListEntry_motion(motion_list_entry_3) != MEM32(motions + 0xA4u))
+							if (MotionListEntry_motion(motion_list_entry_3) != MechMotions_thrust_left(motions))
 							{
-								motion_list_entry = ObjectMotionStart(Entity_model(entity), MEM32(motions + 0x98u), wanted_motion, 0x1F4u, 0x25u, 0u);
+								motion_list_entry = ObjectMotionStart(Entity_model(entity), MechMotions_thrust(motions), wanted_motion, 0x1F4u, 0x25u, 0u);
 								motion_list_entry_3 = motion_list_entry;
 							}
 							else
 								MotionEntrySwitchMotion(wanted_motion, motion_list_entry_3, wanted_motion);
 						}
 						MotionListEntry_speed(motion_list_entry_3) = 1.0;
-						MotionListEntry_blend(motion_list_entry_3) = (float)x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)));
+						MotionListEntry_blend(motion_list_entry_3) = (float)x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(EntitySpec_yaw_rate(entity_spec_2)));
 					}
 					else
 					{
-						wanted_motion = MEM32(motions + 0xA4u);
+						wanted_motion = MechMotions_thrust_left(motions);
 						if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion)
 						{
-							if (MotionListEntry_second_motion(motion_list_entry_3) != MEM32(motions + 0xA8u))
+							if (MotionListEntry_second_motion(motion_list_entry_3) != MechMotions_thrust_right(motions))
 							{
-								motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MEM32(motions + 0x98u), 0x1F4u, 0x25u, 0u);
+								motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MechMotions_thrust(motions), 0x1F4u, 0x25u, 0u);
 								motion_list_entry_3 = motion_list_entry;
 							}
 							else
 								ObjectCacheSetHandle(motion_list_entry_3, wanted_motion);
 						}
 						MotionListEntry_speed(motion_list_entry_3) = 1.0;
-						MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u))) + 1.0);
+						MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round((double)Entity_yaw_speed(entity) / FLOAT_AT(EntitySpec_yaw_rate(entity_spec_2))) + 1.0);
 					}
 				}
 				else if (!(stack_28 < 0.0f))
 				{
-					wanted_motion = MEM32(motions + 0xA8u);
+					wanted_motion = MechMotions_thrust_right(motions);
 					if (MotionListEntry_second_motion(motion_list_entry_3) != wanted_motion)
 					{
-						if (MotionListEntry_motion(motion_list_entry_3) != MEM32(motions + 0xA4u))
+						if (MotionListEntry_motion(motion_list_entry_3) != MechMotions_thrust_left(motions))
 						{
-							motion_list_entry = ObjectMotionStart(Entity_model(entity), MEM32(motions + 0x98u), wanted_motion, 0x1F4u, 0x25u, 0u);
+							motion_list_entry = ObjectMotionStart(Entity_model(entity), MechMotions_thrust(motions), wanted_motion, 0x1F4u, 0x25u, 0u);
 							motion_list_entry_3 = motion_list_entry;
 						}
 						else
 							MotionEntrySwitchMotion(wanted_motion, motion_list_entry_3, wanted_motion);
 					}
 					MotionListEntry_speed(motion_list_entry_3) = 1.0;
-					MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_28 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)) * FLOAT_AT(MEM32(stack_1FFFFC + 0x50u))));
+					MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_28 / x87_round(FLOAT_AT(EntitySpec_speed_sideways(entity_spec_2)) * FLOAT_AT(EntitySpec_boost(entity_spec_2))));
 				}
 				else
 				{
-					wanted_motion = MEM32(motions + 0xA4u);
+					wanted_motion = MechMotions_thrust_left(motions);
 					if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion)
 					{
-						if (MotionListEntry_second_motion(motion_list_entry_3) != MEM32(motions + 0xA8u))
+						if (MotionListEntry_second_motion(motion_list_entry_3) != MechMotions_thrust_right(motions))
 						{
-							motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MEM32(motions + 0x98u), 0x1F4u, 0x25u, 0u);
+							motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MechMotions_thrust(motions), 0x1F4u, 0x25u, 0u);
 							motion_list_entry_3 = motion_list_entry;
 						}
 						else
 							ObjectCacheSetHandle(motion_list_entry_3, wanted_motion);
 					}
 					MotionListEntry_speed(motion_list_entry_3) = 1.0;
-					MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_28 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)) * FLOAT_AT(MEM32(stack_1FFFFC + 0x50u)))) + 1.0);
+					MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_28 / x87_round(FLOAT_AT(EntitySpec_speed_sideways(entity_spec_2)) * FLOAT_AT(EntitySpec_boost(entity_spec_2)))) + 1.0);
 				}
 			}
 			else if (!(stack_30 < 0.0f))
 			{
-				wanted_motion = MEM32(motions + 0x9Cu);
+				wanted_motion = MechMotions_thrust_forward(motions);
 				if (MotionListEntry_second_motion(motion_list_entry_3) != wanted_motion)
 				{
-					if (MotionListEntry_motion(motion_list_entry_3) != MEM32(motions + 0xA0u))
+					if (MotionListEntry_motion(motion_list_entry_3) != MechMotions_thrust_back(motions))
 					{
-						motion_list_entry = ObjectMotionStart(Entity_model(entity), MEM32(motions + 0x98u), wanted_motion, 0x1F4u, 0x25u, 0u);
+						motion_list_entry = ObjectMotionStart(Entity_model(entity), MechMotions_thrust(motions), wanted_motion, 0x1F4u, 0x25u, 0u);
 						motion_list_entry_3 = motion_list_entry;
 					}
 					else
 						MotionEntrySwitchMotion(wanted_motion, motion_list_entry_3, wanted_motion);
 				}
 				MotionListEntry_speed(motion_list_entry_3) = 1.0;
-				MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_30 / FLOAT_AT(MEM32(stack_1FFFFC + 0x68u)));
+				MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_30 / FLOAT_AT(EntitySpec_speed_forward(entity_spec_2)));
 			}
 			else
 			{
-				wanted_motion = MEM32(motions + 0xA0u);
+				wanted_motion = MechMotions_thrust_back(motions);
 				if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion)
 				{
-					if (MotionListEntry_second_motion(motion_list_entry_3) != MEM32(motions + 0x9Cu))
+					if (MotionListEntry_second_motion(motion_list_entry_3) != MechMotions_thrust_forward(motions))
 					{
-						motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MEM32(motions + 0x98u), 0x1F4u, 0x25u, 0u);
+						motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, MechMotions_thrust(motions), 0x1F4u, 0x25u, 0u);
 						motion_list_entry_3 = motion_list_entry;
 					}
 					else
 						ObjectCacheSetHandle(motion_list_entry_3, wanted_motion);
 				}
 				MotionListEntry_speed(motion_list_entry_3) = 1.0;
-				MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_30 / FLOAT_AT(MEM32(stack_1FFFFC + 0x68u))) + 1.0);
+				MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_30 / FLOAT_AT(EntitySpec_speed_forward(entity_spec_2))) + 1.0);
 			}
 			Entity_motion_flags(entity) |= 2u;
 			if (stack_24 != 0u)
@@ -15959,7 +15967,7 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 	EntityIntegrateForce(entity_spec, entity_3, frame, frame + 0x24u, frame + 0x18u);
 	OrientationBuildFromDirectionAndAngle(entity_3, frame + 0x70u, frame + 0x64u, local->at_48.u, frame + 0x94u, frame + 0xB8u, frame + 0x3Cu, frame + 0x30u);
 	EntitySweepCollisions(entity_handle, entity_3, spec, frame + 0x24u, frame + 0x18u);
-	if ((MEM8(Entity_last_motion_flags_VA(entity_3)) & 1u) != 0u && fabs((double)Entity_control_forward(entity_3)) == 0.0f && fabs((double)Entity_control_sideways(entity_3)) == 0.0f && fabs((double)Entity_control_jetpack(entity_3)) == 0.0f)
+	if ((((uint8_t)Entity_last_motion_flags(entity_3)) & 1u) != 0u && fabs((double)Entity_control_forward(entity_3)) == 0.0f && fabs((double)Entity_control_sideways(entity_3)) == 0.0f && fabs((double)Entity_control_jetpack(entity_3)) == 0.0f)
 	{
 		length = Vector3NormalizeReturnLength(frame, frame + 0x18u);
 		if (length < 6.0 && x87_float(local->at_4.u) > -0.766f)
@@ -15996,7 +16004,7 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 	Entity_roll_angle(entity_3) = roll_angle;
 	MatrixRotateZ(frame + 0x94u, float_to_bits((float)x87_round(f0 * 0.017453292f)));
 	eax = SceneObjectSetTransform(Entity_model(entity_3), frame + 0x94u, entity_3 + 8u);
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity_3));
+	eax = (eax & ~0xFFu) | ((uint8_t)Entity_flags(entity_3));
 	if ((eax & 1u) == 0u)
 	{
 		entity_spec_3 = spec;
@@ -16016,7 +16024,7 @@ uint32_t ZenRetrievalGetParameters(void)
 /* The ZenRetrieval type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenRetrieval_Startup(void)
 {
-	uint32_t death_motion_slot = 0, death_stage = 0, embedded_child_index = 0, model = 0, object_handle = 0, result = 0, stage_count = 0, zen_retrieval_model = 0, zen_retrieval_target_node = 0;
+	uint32_t death_motion_slot = 0, death_stage = 0, embedded_child_index = 0, model = 0, motion = 0, result = 0, stage_count = 0, zen_retrieval_model = 0, zen_retrieval_target_node = 0;
 
 	DustEffectTypesUse();
 	zen_retrieval_model = vcMultiSubObjectCreateByName(ZenRetrievalText_VA);
@@ -16027,41 +16035,41 @@ uint32_t ZenRetrieval_Startup(void)
 	ZenRetrievalTargetNode = zen_retrieval_target_node;
 	x86_rep_stos32(ZenRetrievalDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenRetrievalDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenRetrievalDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenRetrievalDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenRetrievalDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenRetrievalDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenRetrievalDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenRetrievalDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenRetrievalDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBDCCCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.1f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenRetrievalDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenRetrievalDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenRetrievalDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBDCCCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.1f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion_slot = EntityDeathRecord_ground_count(ZenRetrievalDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenRetrievalDeathRecord_VA) = EntityDeathRecord_stage_count(ZenRetrievalDeathRecord_VA) + 1u;
 	death_motion_slot = death_motion_slot * 8u + EntityDeathRecord_ground_motions_VA(ZenRetrievalDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenRetrievalPodDeath2Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenRetrievalPodDeath2Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	EntityDeathRecord_ground_count(ZenRetrievalDeathRecord_VA) = EntityDeathRecord_ground_count(ZenRetrievalDeathRecord_VA) + 1u;
 	GameObjectTypeUse(4u, 0x42u);
 	GameObjectTypeUse(4u, 0u);
@@ -16207,7 +16215,7 @@ uint32_t CentipedeConstantsGet(void)
 /* The Centipede type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t Centipede_Startup(void)
 {
-	uint32_t centipede_model = 0, centipede_target_node = 0, death_motion_slot = 0, death_stage = 0, embedded_child_index = 0, model = 0, object_handle = 0, result = 0, stage_count = 0;
+	uint32_t centipede_model = 0, centipede_target_node = 0, death_motion_slot = 0, death_stage = 0, embedded_child_index = 0, model = 0, motion = 0, result = 0, stage_count = 0;
 
 	DustEffectTypesUse();
 	centipede_model = vcMultiSubObjectCreateByName(VehicleMilCentipedeText_VA);
@@ -16218,41 +16226,41 @@ uint32_t Centipede_Startup(void)
 	CentipedeTargetNode = centipede_target_node;
 	x86_rep_stos32(CentipedeDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(CentipedeDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(CentipedeDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E800000u;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.25;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(CentipedeDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(CentipedeDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(CentipedeDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E800000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.25;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(CentipedeDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(CentipedeDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(CentipedeDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(CentipedeDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(CentipedeDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(CentipedeDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion_slot = EntityDeathRecord_ground_count(CentipedeDeathRecord_VA);
 	EntityDeathRecord_stage_count(CentipedeDeathRecord_VA) = EntityDeathRecord_stage_count(CentipedeDeathRecord_VA) + 1u;
 	death_motion_slot = death_motion_slot * 8u + EntityDeathRecord_ground_motions_VA(CentipedeDeathRecord_VA);
-	object_handle = vcObjectGet(9u, CentipedePodDeath2Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, CentipedePodDeath2Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	EntityDeathRecord_ground_count(CentipedeDeathRecord_VA) = EntityDeathRecord_ground_count(CentipedeDeathRecord_VA) + 1u;
 	GameObjectTypeUse(4u, 0x44u);
 	GameObjectTypeUse(4u, 0u);
@@ -16396,7 +16404,7 @@ uint32_t MilitaryTransportConstantsGet(void)
 /* The MilitaryTransport type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MilitaryTransport_Startup(void)
 {
-	uint32_t death_motion_slot = 0, death_stage = 0, embedded_child_index = 0, military_transport_model = 0, military_transport_target_node = 0, model = 0, object_handle = 0, result = 0, stage_count = 0;
+	uint32_t death_motion_slot = 0, death_stage = 0, embedded_child_index = 0, military_transport_model = 0, military_transport_target_node = 0, model = 0, motion = 0, result = 0, stage_count = 0;
 
 	DustEffectTypesUse();
 	military_transport_model = vcMultiSubObjectCreateByName(VehicleMilTransportText_VA);
@@ -16407,41 +16415,41 @@ uint32_t MilitaryTransport_Startup(void)
 	MilitaryTransportTargetNode = military_transport_target_node;
 	x86_rep_stos32(MilitaryTransportDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(MilitaryTransportDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(MilitaryTransportDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MilitaryTransportDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MilitaryTransportDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MilitaryTransportDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MilitaryTransportDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MilitaryTransportDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MilitaryTransportDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBDCCCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.1f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MilitaryTransportDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MilitaryTransportDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MilitaryTransportDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBDCCCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.1f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion_slot = EntityDeathRecord_ground_count(MilitaryTransportDeathRecord_VA);
 	EntityDeathRecord_stage_count(MilitaryTransportDeathRecord_VA) = EntityDeathRecord_stage_count(MilitaryTransportDeathRecord_VA) + 1u;
 	death_motion_slot = death_motion_slot * 8u + EntityDeathRecord_ground_motions_VA(MilitaryTransportDeathRecord_VA);
-	object_handle = vcObjectGet(9u, MilitaryTransportPodDeath2Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, MilitaryTransportPodDeath2Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	EntityDeathRecord_ground_count(MilitaryTransportDeathRecord_VA) = EntityDeathRecord_ground_count(MilitaryTransportDeathRecord_VA) + 1u;
 	GameObjectTypeUse(4u, 0x42u);
 	GameObjectTypeUse(4u, 0u);
@@ -16593,7 +16601,7 @@ uint32_t MechHaulerConstantsGet(void)
 /* The MechHauler type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MechHauler_Startup(void)
 {
-	uint32_t death_motion_slot = 0, death_stage = 0, embedded_child_index = 0, mech_hauler_model = 0, mech_hauler_target_node = 0, model = 0, object_handle = 0, result = 0, stage_count = 0;
+	uint32_t death_motion_slot = 0, death_stage = 0, embedded_child_index = 0, mech_hauler_model = 0, mech_hauler_target_node = 0, model = 0, motion = 0, result = 0, stage_count = 0;
 
 	DustEffectTypesUse();
 	mech_hauler_model = vcMultiSubObjectCreateByName(VehicleMilMechhaulerText_VA);
@@ -16604,41 +16612,41 @@ uint32_t MechHauler_Startup(void)
 	MechHaulerTargetNode = mech_hauler_target_node;
 	x86_rep_stos32(MechHaulerDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(MechHaulerDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(MechHaulerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MechHaulerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MechHaulerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MechHaulerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MechHaulerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MechHaulerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MechHaulerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MechHaulerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MechHaulerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MechHaulerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion_slot = EntityDeathRecord_ground_count(MechHaulerDeathRecord_VA);
 	EntityDeathRecord_stage_count(MechHaulerDeathRecord_VA) = EntityDeathRecord_stage_count(MechHaulerDeathRecord_VA) + 1u;
 	death_motion_slot = death_motion_slot * 8u + EntityDeathRecord_ground_motions_VA(MechHaulerDeathRecord_VA);
-	object_handle = vcObjectGet(9u, MechHaulerPodDeath2Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, MechHaulerPodDeath2Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	EntityDeathRecord_ground_count(MechHaulerDeathRecord_VA) = EntityDeathRecord_ground_count(MechHaulerDeathRecord_VA) + 1u;
 	GameObjectTypeUse(4u, 0x44u);
 	GameObjectTypeUse(4u, 0u);
@@ -17208,7 +17216,7 @@ uint32_t ZenHeavyMissileTurretFire(uint32_t own_handle, uint32_t arg1, uint32_t 
 		zen_heavy_missile_turret_2 = GameObjectLastObject;
 	eax = ObjectGetTargetHandle(zen_heavy_missile_turret_2);
 	local->at_0[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(zen_heavy_missile_turret_2));
+	eax = (eax & ~0xFFu) | ((uint8_t)Entity_flags(zen_heavy_missile_turret_2));
 	if ((eax & 4u) == 0u || (uint32_t)ZenHeavyMissileTurret_enabled(zen_heavy_missile_turret_2) != 1u)
 	{
 		g_esp = g_esp + 0x10u;
@@ -17300,7 +17308,7 @@ uint32_t EntityWeaponDestroy(uint32_t entity, uint32_t entry)
 	GameObjectDestroy(ZenHeavyMissileTurret_missile_launcher(entity), &ignored, &ignored_2, &ignored_3);
 	ZenHeavyMissileTurret_missile_launcher(entity) = 0u;
 	result = EntityDestroyed(entity);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 	return result;
 }
 
@@ -17324,28 +17332,28 @@ uint32_t ZenHeavyMissileTurret_Startup(void)
 	ZenHeavyMissileTurretLauncherNode = zen_heavy_missile_turret_launcher_node;
 	x86_rep_stos32(ZenHeavyMissileTurretDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenHeavyMissileTurretDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenHeavyMissileTurretDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, HeavyMissleLauncherTargetnodText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenHeavyMissileTurretDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenHeavyMissileTurretDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenHeavyMissileTurretDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xDu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0xD;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, HeavyMissleLauncherTargetnodText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenHeavyMissileTurretDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenHeavyMissileTurretDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenHeavyMissileTurretDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, HeavyMissleLauncherTargetnodText_VA);
 	model = ZenHeavyMissileTurretModel;
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	EntityDeathRecord_stage_count(ZenHeavyMissileTurretDeathRecord_VA) = EntityDeathRecord_stage_count(ZenHeavyMissileTurretDeathRecord_VA) + 1u;
 	zen_heavy_missile_turret_heavy_missle_launcher_leftnode_node = ObjectFindEmbeddedChildIndex(model, 0x1928CCu);
 	ZenHeavyMissileTurretHeavyMissleLauncherLeftnodeNode = zen_heavy_missile_turret_heavy_missle_launcher_leftnode_node;
@@ -18000,7 +18008,7 @@ uint32_t ZenLightMissileTurretFire(uint32_t own_handle, uint32_t arg1, uint32_t 
 		zen_light_missile_turret_2 = GameObjectLastObject;
 	eax = ObjectGetTargetHandle(zen_light_missile_turret_2);
 	local->at_0[0] = eax;
-	if ((MEM8(Entity_flags_VA(zen_light_missile_turret_2)) & 4u) == 0u || (uint32_t)ZenLightMissileTurret_enabled(zen_light_missile_turret_2) != 1u)
+	if ((((uint8_t)Entity_flags(zen_light_missile_turret_2)) & 4u) == 0u || (uint32_t)ZenLightMissileTurret_enabled(zen_light_missile_turret_2) != 1u)
 	{
 		g_esp = g_esp + 0x10u;
 		return eax;
@@ -18096,28 +18104,28 @@ uint32_t ZenLightMissileTurret_Startup(void)
 	ZenLightMissileTurretLauncherNode = zen_light_missile_turret_launcher_node;
 	x86_rep_stos32(ZenLightMissileTurretDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenLightMissileTurretDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenLightMissileTurretDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenLightMissileTurretDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenLightMissileTurretDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenLightMissileTurretDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xDu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0xD;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenLightMissileTurretDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenLightMissileTurretDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenLightMissileTurretDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
 	model = ZenLightMissileTurretModel;
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	EntityDeathRecord_stage_count(ZenLightMissileTurretDeathRecord_VA) = EntityDeathRecord_stage_count(ZenLightMissileTurretDeathRecord_VA) + 1u;
 	zen_light_missile_turret_light_missle_launcher_leftnode_node = ObjectFindEmbeddedChildIndex(model, LightMissleLauncherLeftnodeText_VA);
 	ZenLightMissileTurretLightMissleLauncherLeftnodeNode = zen_light_missile_turret_light_missle_launcher_leftnode_node;
@@ -18744,7 +18752,7 @@ uint32_t ZenCruiserTurret1Fire(uint32_t own_handle, uint32_t arg1, uint32_t arg2
 	}
 	else
 		entity_2 = GameObjectLastObject;
-	if (entity_2 != 0u && (MEM8(Entity_flags_VA(zen_cruiser_turret1_2)) & 4u) != 0u && (uint32_t)ZenCruiserTurret1_enabled(zen_cruiser_turret1_2) == 1u)
+	if (entity_2 != 0u && (((uint8_t)Entity_flags(zen_cruiser_turret1_2)) & 4u) != 0u && (uint32_t)ZenCruiserTurret1_enabled(zen_cruiser_turret1_2) == 1u)
 	{
 		eax = ObjectPairIsVisibleByHandle(handle, zen_cruiser_turret1_2, eax);
 		if (eax != 0u)
@@ -19221,27 +19229,27 @@ uint32_t ZenCruiserTurret1_Startup(void)
 	ZenCruiserTurret1TargetNode = zen_cruiser_turret1_target_node;
 	x86_rep_stos32(ZenCruiserTurret1DeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenCruiserTurret1DeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenCruiserTurret1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenCruiserTurret1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenCruiserTurret1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenCruiserTurret1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenCruiserTurret1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenCruiserTurret1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenCruiserTurret1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	handle = ZenCruiserTurret1Model;
 	EntityDeathRecord_stage_count(ZenCruiserTurret1DeathRecord_VA) = EntityDeathRecord_stage_count(ZenCruiserTurret1DeathRecord_VA) + 1u;
 	zen_cruiser_turret1_zen_turret_lazer_node01_node = ObjectFindEmbeddedChildIndex(handle, ZenTurretLazerNode01Text_VA);
@@ -19412,7 +19420,7 @@ uint32_t VF1FighterFireGunAndMissiles(uint32_t own_handle, uint32_t arg1, uint32
 		vf1_fighter_2 = GameObjectLastObject;
 	eax = ObjectGetTargetHandle(vf1_fighter_2);
 	local->at_0[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(vf1_fighter_2));
+	eax = (eax & ~0xFFu) | ((uint8_t)Entity_flags(vf1_fighter_2));
 	if ((eax & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(vf1_fighter_handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(vf1_fighter_2)))), 0x3E99999Au);
@@ -19428,7 +19436,7 @@ uint32_t VF1FighterFireGunAndMissiles(uint32_t own_handle, uint32_t arg1, uint32
 		}
 		eax = WeaponFire(VF1Fighter_gun_pod(vf1_fighter_2), 1u, Entity_flags(vf1_fighter_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, vf1_fighter_2 + 0x14u, 0u, float_to_bits(accuracy));
 	}
-	if ((MEM8(Entity_flags_VA(vf1_fighter_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(vf1_fighter_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(vf1_fighter_handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(vf1_fighter_2)))), 0x3E99999Au);
 		eax = EntityViewConeContains(vf1_fighter_2, local->at_0[0]);
@@ -19501,7 +19509,7 @@ void FighterDestroyWeapons(uint32_t entity, uint32_t entry)
 		weapons_left = t2 - 1u;
 	} while (t2 != 1u);
 	EntityDestroyed(entity);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 }
 
 /* Chooses what an AI VF-1S fighter fires: 0 gun and missiles, 1 gun only, anything else nothing. */
@@ -19554,7 +19562,7 @@ void VF1SXFighterSetMode(uint32_t data, uint32_t entity)
 /* The VF1SXFighter type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t VF1SXFighter_Startup(void)
 {
-	uint32_t barrel_spread = 0, barrels_left = 0, boost = 0, death_motion_slot = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, esi = 0, handle = 0, idle = 0, left_node = 0, model = 0, model_2 = 0, object_handle = 0, result = 0, right_node = 0, stage_count = 0, tube_node = 0, vf1_sx_fighter_exhaust_effect_left01_node = 0, vf1_sx_fighter_exhaust_effect_right01_node = 0, vf1_sx_fighter_gun_effects01_node = 0, vf1_sx_fighter_missles_left01_node = 0, vf1_sx_fighter_missles_right01_node = 0, vf1_sx_fighter_model = 0, vf1_sx_fighter_target_node = 0, vf1_sx_fighter_wingtip_effect_left01_node = 0, vf1_sx_fighter_wingtip_effect_right01_node = 0;
+	uint32_t barrel_spread = 0, barrels_left = 0, boost = 0, death_motion_slot = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, esi = 0, handle = 0, idle = 0, left_node = 0, model = 0, model_2 = 0, motion = 0, object_handle = 0, result = 0, right_node = 0, stage_count = 0, tube_node = 0, vf1_sx_fighter_exhaust_effect_left01_node = 0, vf1_sx_fighter_exhaust_effect_right01_node = 0, vf1_sx_fighter_gun_effects01_node = 0, vf1_sx_fighter_missles_left01_node = 0, vf1_sx_fighter_missles_right01_node = 0, vf1_sx_fighter_model = 0, vf1_sx_fighter_target_node = 0, vf1_sx_fighter_wingtip_effect_left01_node = 0, vf1_sx_fighter_wingtip_effect_right01_node = 0;
 	uint32_t t1 = 0;
 
 	DustEffectTypesUse();
@@ -19582,34 +19590,34 @@ uint32_t VF1SXFighter_Startup(void)
 	FighterMotions_empty_motions(VF1SXFighterMotions_VA)[4] = object_handle;
 	x86_rep_stos32(VF1SXFighterDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(VF1SXFighterDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(VF1SXFighterDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Target01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(VF1SXFighterDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(VF1SXFighterDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(VF1SXFighterDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBF000000u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Target01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(VF1SXFighterDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(VF1SXFighterDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(VF1SXFighterDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x13u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBF000000u;
+	EntityDeathStage_effect(death_stage) = 0x13;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Target01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion_slot = EntityDeathRecord_ground_count(VF1SXFighterDeathRecord_VA);
 	EntityDeathRecord_stage_count(VF1SXFighterDeathRecord_VA) = EntityDeathRecord_stage_count(VF1SXFighterDeathRecord_VA) + 1u;
 	death_motion_slot = death_motion_slot * 8u + EntityDeathRecord_ground_motions_VA(VF1SXFighterDeathRecord_VA);
-	object_handle = vcObjectGet(9u, VF1SXFighterFighterOnlyDeathText_VA);
+	motion = vcObjectGet(9u, VF1SXFighterFighterOnlyDeathText_VA);
 	model = VF1SXFighterModel;
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	EntityDeathRecord_ground_count(VF1SXFighterDeathRecord_VA) = EntityDeathRecord_ground_count(VF1SXFighterDeathRecord_VA) + 1u;
 	vf1_sx_fighter_gun_effects01_node = ObjectFindEmbeddedChildIndex(model, GunEffects01Text_VA);
 	handle = VF1SXFighterModel;
@@ -20146,7 +20154,7 @@ uint32_t VF1FighterFireGun(uint32_t own_handle, uint32_t arg1, uint32_t arg2, ui
 		vf1_fighter_2 = GameObjectLastObject;
 	eax = ObjectGetTargetHandle(vf1_fighter_2);
 	local->at_0[0] = eax;
-	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(vf1_fighter_2));
+	eax = (eax & ~0xFFu) | ((uint8_t)Entity_flags(vf1_fighter_2));
 	if ((eax & 4u) == 0u)
 	{
 		g_esp = g_esp + 0x10u;
@@ -20249,7 +20257,7 @@ void VF1AXFighterSetMode(uint32_t data, uint32_t entity)
 /* The VF1AXFighter type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t VF1AXFighter_Startup(void)
 {
-	uint32_t barrel_spread = 0, barrels_left = 0, boost = 0, death_motion_slot = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, esi = 0, handle = 0, idle = 0, left_node = 0, model = 0, model_2 = 0, object_handle = 0, result = 0, right_node = 0, stage_count = 0, tube_node = 0, vf1_ax_fighter_exhaust_effect_left01_node = 0, vf1_ax_fighter_exhaust_effect_right01_node = 0, vf1_ax_fighter_gun_effects01_node = 0, vf1_ax_fighter_missles_left01_node = 0, vf1_ax_fighter_missles_right01_node = 0, vf1_ax_fighter_model = 0, vf1_ax_fighter_target_node = 0, vf1_ax_fighter_wingtip_effect_left01_node = 0, vf1_ax_fighter_wingtip_effect_right01_node = 0;
+	uint32_t barrel_spread = 0, barrels_left = 0, boost = 0, death_motion_slot = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, esi = 0, handle = 0, idle = 0, left_node = 0, model = 0, model_2 = 0, motion = 0, object_handle = 0, result = 0, right_node = 0, stage_count = 0, tube_node = 0, vf1_ax_fighter_exhaust_effect_left01_node = 0, vf1_ax_fighter_exhaust_effect_right01_node = 0, vf1_ax_fighter_gun_effects01_node = 0, vf1_ax_fighter_missles_left01_node = 0, vf1_ax_fighter_missles_right01_node = 0, vf1_ax_fighter_model = 0, vf1_ax_fighter_target_node = 0, vf1_ax_fighter_wingtip_effect_left01_node = 0, vf1_ax_fighter_wingtip_effect_right01_node = 0;
 	uint32_t t1 = 0;
 
 	DustEffectTypesUse();
@@ -20277,34 +20285,34 @@ uint32_t VF1AXFighter_Startup(void)
 	FighterMotions_empty_motions(VF1AXFighterMotions_VA)[4] = object_handle;
 	x86_rep_stos32(VF1AXFighterDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(VF1AXFighterDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(VF1AXFighterDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Target01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(VF1AXFighterDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(VF1AXFighterDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(VF1AXFighterDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBF000000u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Target01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(VF1AXFighterDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(VF1AXFighterDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(VF1AXFighterDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x13u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBF000000u;
+	EntityDeathStage_effect(death_stage) = 0x13;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Target01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion_slot = EntityDeathRecord_ground_count(VF1AXFighterDeathRecord_VA);
 	EntityDeathRecord_stage_count(VF1AXFighterDeathRecord_VA) = EntityDeathRecord_stage_count(VF1AXFighterDeathRecord_VA) + 1u;
 	death_motion_slot = death_motion_slot * 8u + EntityDeathRecord_ground_motions_VA(VF1AXFighterDeathRecord_VA);
-	object_handle = vcObjectGet(9u, VF1AXFighterFighterOnlyDeathText_VA);
+	motion = vcObjectGet(9u, VF1AXFighterFighterOnlyDeathText_VA);
 	model = VF1AXFighterModel;
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	EntityDeathRecord_ground_count(VF1AXFighterDeathRecord_VA) = EntityDeathRecord_ground_count(VF1AXFighterDeathRecord_VA) + 1u;
 	vf1_ax_fighter_gun_effects01_node = ObjectFindEmbeddedChildIndex(model, GunEffects01Text_VA);
 	handle = VF1AXFighterModel;
@@ -22581,7 +22589,7 @@ uint32_t MissileUpdateWarheads(uint32_t time, uint32_t missile, uint32_t missile
 {
 	MissileUpdateWarheads_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t ai_level = 0, blast_inner = 0, blast_outer = 0, controller = 0, controller_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, flight_time = 0, frame = 0, handle = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, place_before = 0, player = 0, target = 0, target_object = 0, user = 0, user_2 = 0, vc_class = 0, vc_object_cache_handle = 0, velocity = 0, velocity_2 = 0, warhead_place = 0, warhead_place_2 = 0, warheads = 0;
+	uint32_t ai_level = 0, blast_inner = 0, blast_outer = 0, controller = 0, controller_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, flight_time = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, place_before = 0, player = 0, target = 0, target_object = 0, trail_effect_handle = 0, user = 0, user_2 = 0, vc_class = 0, vc_object_cache_handle = 0, velocity = 0, velocity_2 = 0, warhead_place = 0, warhead_place_2 = 0, warheads = 0;
 	uint32_t stack_1FFFFC = 0, missile_handle_5 = 0;
 	uint32_t t8 = 0, t9 = 0;
 	float position = 0;
@@ -22816,9 +22824,9 @@ uint32_t MissileUpdateWarheads(uint32_t time, uint32_t missile, uint32_t missile
 							warhead_place = local->at_E0[1];
 						}
 						i = 0u;
-						handle = MEM32(warhead_place - 0x1Cu);
+						trail_effect_handle = MEM32(warhead_place - 0x1Cu);
 						MEM32(warhead_place - 0x18u) = 0u;
-						GameObjectDestroy(handle, &ignored_3, &ignored, &ignored_2);
+						GameObjectDestroy(trail_effect_handle, &ignored_3, &ignored, &ignored_2);
 						MEM32(warhead_place - 0x1Cu) = 0u;
 						if (Missile_piece_count(missile) > 0)
 						{
@@ -22996,7 +23004,7 @@ typedef volatile struct
 void MissileIgnite(uint32_t missile, uint32_t entry, uint32_t missile_handle, uint32_t time)
 {
 	MissileIgnite_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, effect_handle = 0, entity = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, model = 0, object_handle = 0, orientation = 0, position = 0, target = 0, velocity = 0, warheads = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, effect_handle = 0, entity = 0, flags = 0, frame = 0, game_object_entry = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, model = 0, object_handle = 0, orientation = 0, position = 0, target = 0, vc_scene_object_handle = 0, velocity = 0, warheads = 0;
 	uint32_t time_2 = 0, entry_2 = 0;
 	float orientation_2 = 0, orientation_3 = 0;
 	double f0 = 0, f1 = 0, random_unit = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
@@ -23063,9 +23071,9 @@ void MissileIgnite(uint32_t missile, uint32_t entry, uint32_t missile_handle, ui
 		do
 		{
 			EffectCreateInstance(0x19u, MEM32(edi - 8u), 0xFFFFFFFFu, 0u, 0u, 0u, 0u, &effect_handle, &ignored);
-			handle = MEM32(edi - 4u);
+			vc_scene_object_handle = MEM32(edi - 4u);
 			MEM32(edi) = effect_handle;
-			vcSceneObjectChangeFlags(handle, 0u, 4u);
+			vcSceneObjectChangeFlags(vc_scene_object_handle, 0u, 4u);
 			i_2++;
 			edi += 0x3Cu;
 		} while ((int32_t)i_2 < Missile_warheads(missile));
@@ -23605,7 +23613,7 @@ void Missile_DestroySceneObject(uint32_t missile_handle, uint32_t entry, uint32_
 		stack_1FFFFC = t1 - 1u;
 	} while (t1 != 1u);
 	vcSceneObjectChangeFlags(Entity_model(missile_2), 0x10u, 0u);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 }
 
 /* The state machine of the missiles (Entity 70 to 77, their assets rdf_light_missile, rdf_heavy_missile,
@@ -24785,7 +24793,7 @@ void VF1SModelInitSpecs(uint32_t veritech_model)
 	EntitySpec_motions(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = veritech_model_2 + 0x65Cu;
 	EntitySpec_ai_flags(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = 1u;
 	EntitySpec_death_motions(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = veritech_model_2 + 0x68Cu;
-	MEM32(super_guardian_spec) = VF1SXVeritechHitPoints_VA;
+	EntitySpec_hit_points(super_guardian_spec) = VF1SXVeritechHitPoints_VA;
 	super_fighter_spec = veritech_model_2 + 0xE8Cu;
 	x86_rep_stos32(super_fighter_spec, 0u, 0x41u);
 	EntitySpec_radius(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = VeritechConstants_radius_VA(VF1SXVeritechFighterSuperVeritechPackConstants_VA);
@@ -24852,7 +24860,7 @@ void VF1SModelInitSpecs(uint32_t veritech_model)
 	EntitySpec_motions(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = veritech_model_2 + 0x834u;
 	EntitySpec_ai_flags(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = 1u;
 	EntitySpec_death_motions(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = veritech_model_2 + 0x850u;
-	MEM32(super_fighter_spec) = VF1SXVeritechHitPoints_VA;
+	EntitySpec_hit_points(super_fighter_spec) = VF1SXVeritechHitPoints_VA;
 	VeritechModel_missile_volley(veritech_model_2) = 5;
 	VeritechModel_sumo_missile_volley(veritech_model_2) = 4;
 	VeritechModel_has_weapons(veritech_model_2) = 0u;
@@ -25684,7 +25692,7 @@ void VF1JModelInitSpecs(uint32_t veritech_model)
 	EntitySpec_motions(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = veritech_model_2 + 0x65Cu;
 	EntitySpec_ai_flags(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = 1u;
 	EntitySpec_death_motions(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = veritech_model_2 + 0x68Cu;
-	MEM32(super_guardian_spec) = VF1JXVeritechHitPoints_VA;
+	EntitySpec_hit_points(super_guardian_spec) = VF1JXVeritechHitPoints_VA;
 	super_fighter_spec = veritech_model_2 + 0xE8Cu;
 	x86_rep_stos32(super_fighter_spec, 0u, 0x41u);
 	EntitySpec_radius(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = VeritechConstants_radius_VA(VF1JXVeritechFighterSuperVeritechPackConstants_VA);
@@ -25751,7 +25759,7 @@ void VF1JModelInitSpecs(uint32_t veritech_model)
 	EntitySpec_motions(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = veritech_model_2 + 0x834u;
 	EntitySpec_ai_flags(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = 1u;
 	EntitySpec_death_motions(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = veritech_model_2 + 0x850u;
-	MEM32(super_fighter_spec) = VF1JXVeritechHitPoints_VA;
+	EntitySpec_hit_points(super_fighter_spec) = VF1JXVeritechHitPoints_VA;
 	VeritechModel_missile_volley(veritech_model_2) = 4;
 	VeritechModel_sumo_missile_volley(veritech_model_2) = 4;
 	VeritechModel_has_weapons(veritech_model_2) = 0u;
@@ -26580,7 +26588,7 @@ void VF1BModelInitSpecs(uint32_t veritech_model)
 	EntitySpec_motions(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = veritech_model_2 + 0x65Cu;
 	EntitySpec_ai_flags(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = 1u;
 	EntitySpec_death_motions(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = veritech_model_2 + 0x68Cu;
-	MEM32(super_guardian_spec) = VF1BXVeritechHitPoints_VA;
+	EntitySpec_hit_points(super_guardian_spec) = VF1BXVeritechHitPoints_VA;
 	super_fighter_spec = veritech_model_2 + 0xE8Cu;
 	x86_rep_stos32(super_fighter_spec, 0u, 0x41u);
 	EntitySpec_radius(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = VeritechConstants_radius_VA(VF1BXVeritechFighterSuperVeritechPackConstants_VA);
@@ -26647,7 +26655,7 @@ void VF1BModelInitSpecs(uint32_t veritech_model)
 	EntitySpec_motions(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = veritech_model_2 + 0x834u;
 	EntitySpec_ai_flags(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = 1u;
 	EntitySpec_death_motions(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = veritech_model_2 + 0x850u;
-	MEM32(super_fighter_spec) = VF1BXVeritechHitPoints_VA;
+	EntitySpec_hit_points(super_fighter_spec) = VF1BXVeritechHitPoints_VA;
 	VeritechModel_missile_volley(veritech_model_2) = 5;
 	VeritechModel_sumo_missile_volley(veritech_model_2) = 4;
 	VeritechModel_has_weapons(veritech_model_2) = 0u;
@@ -27477,7 +27485,7 @@ void VF1AModelInitSpecs(uint32_t veritech_model)
 	EntitySpec_motions(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = veritech_model_2 + 0x65Cu;
 	EntitySpec_ai_flags(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = 1u;
 	EntitySpec_death_motions(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = veritech_model_2 + 0x68Cu;
-	MEM32(super_guardian_spec) = VF1AXVeritechHitPoints_VA;
+	EntitySpec_hit_points(super_guardian_spec) = VF1AXVeritechHitPoints_VA;
 	super_fighter_spec = veritech_model_2 + 0xE8Cu;
 	x86_rep_stos32(super_fighter_spec, 0u, 0x41u);
 	EntitySpec_radius(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = VeritechConstants_radius_VA(VF1AXVeritechFighterSuperVeritechPackConstants_VA);
@@ -27544,7 +27552,7 @@ void VF1AModelInitSpecs(uint32_t veritech_model)
 	EntitySpec_motions(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = veritech_model_2 + 0x834u;
 	EntitySpec_ai_flags(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = 1u;
 	EntitySpec_death_motions(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = veritech_model_2 + 0x850u;
-	MEM32(super_fighter_spec) = VF1AXVeritechHitPoints_VA;
+	EntitySpec_hit_points(super_fighter_spec) = VF1AXVeritechHitPoints_VA;
 	VeritechModel_missile_volley(veritech_model_2) = 4;
 	VeritechModel_sumo_missile_volley(veritech_model_2) = 4;
 	VeritechModel_has_weapons(veritech_model_2) = 0u;
@@ -28375,7 +28383,7 @@ void VF1DModelInitSpecs(uint32_t veritech_model)
 	EntitySpec_motions(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = veritech_model_2 + 0x65Cu;
 	EntitySpec_ai_flags(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = 1u;
 	EntitySpec_death_motions(VeritechModel_super_guardian_spec_VA(veritech_model_2)) = veritech_model_2 + 0x68Cu;
-	MEM32(super_guardian_spec) = VF1DXVeritechHitPoints_VA;
+	EntitySpec_hit_points(super_guardian_spec) = VF1DXVeritechHitPoints_VA;
 	super_fighter_spec = veritech_model_2 + 0xE8Cu;
 	x86_rep_stos32(super_fighter_spec, 0u, 0x41u);
 	EntitySpec_radius(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = VeritechConstants_radius_VA(VF1DXVeritechFighterSuperVeritechPackConstants_VA);
@@ -28442,7 +28450,7 @@ void VF1DModelInitSpecs(uint32_t veritech_model)
 	EntitySpec_motions(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = veritech_model_2 + 0x834u;
 	EntitySpec_ai_flags(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = 1u;
 	EntitySpec_death_motions(VeritechModel_super_fighter_spec_VA(veritech_model_2)) = veritech_model_2 + 0x850u;
-	MEM32(super_fighter_spec) = VF1DXVeritechHitPoints_VA;
+	EntitySpec_hit_points(super_fighter_spec) = VF1DXVeritechHitPoints_VA;
 	VeritechModel_missile_volley(veritech_model_2) = 3;
 	VeritechModel_sumo_missile_volley(veritech_model_2) = 4;
 	VeritechModel_has_weapons(veritech_model_2) = 0u;
@@ -28676,7 +28684,7 @@ typedef volatile struct
 uint32_t ExcaliburHiroDisabled_Startup(void)
 {
 	ExcaliburHiroDisabled_Startup_Locals *local = NULL;
-	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, barrel_spread = 0, barrels_left = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, chest_missile_left_node = 0, chest_missile_right_node = 0, child_index = 0, death_motion_slot = 0, death_stage = 0, eax = 0, ebx = 0, edx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, excalibur_hiro_disabled_model = 0, excalibur_hiro_disabled_target_node = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, gun_left_node = 0, gun_right_node = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, shoulder_missile_node = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_count = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, barrel_spread = 0, barrels_left = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, chest_missile_left_node = 0, chest_missile_right_node = 0, child_index = 0, death_motion_slot = 0, death_stage = 0, eax = 0, ebx = 0, edx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, excalibur_hiro_disabled_model = 0, excalibur_hiro_disabled_target_node = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, gun_left_node = 0, gun_right_node = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, shoulder_missile_node = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_count = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	uint32_t t1 = 0, t2 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -28824,71 +28832,71 @@ uint32_t ExcaliburHiroDisabled_Startup(void)
 	x86_rep_stos32(ExcaliburHiroDisabledDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDisabledDeathRecord_VA);
 	tube_count = 1u;
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage2Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion_slot = EntityDeathRecord_ground_count(ExcaliburHiroDisabledDeathRecord_VA);
 	EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) = EntityDeathRecord_stage_count(ExcaliburHiroDisabledDeathRecord_VA) + 1u;
 	death_motion_slot = death_motion_slot * 8u + EntityDeathRecord_ground_motions_VA(ExcaliburHiroDisabledDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ExcaliburHiroDisabledExcaliburDeath1Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, ExcaliburHiroDisabledExcaliburDeath1Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	ground_count = EntityDeathRecord_ground_count(ExcaliburHiroDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(ExcaliburHiroDisabledDeathRecord_VA) = ground_count;
 	death_motion_slot = ground_count * 8u + EntityDeathRecord_ground_motions_VA(ExcaliburHiroDisabledDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ExcaliburHiroDisabledExcaliburDeath2Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, ExcaliburHiroDisabledExcaliburDeath2Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	EntityDeathRecord_ground_count(ExcaliburHiroDisabledDeathRecord_VA) = EntityDeathRecord_ground_count(ExcaliburHiroDisabledDeathRecord_VA) + 1u;
 	gun_left_node = ObjectFindEmbeddedChildIndex(ExcaliburHiroDisabledModel, GunLeftText_VA);
 	ExcaliburNodeBlock_gun_left_node(ExcaliburHiroDisabledNodes_VA) = gun_left_node;
@@ -29211,7 +29219,7 @@ typedef volatile struct
 uint32_t ExcaliburHiroBoss_Startup(void)
 {
 	ExcaliburHiroBoss_Startup_Locals *local = NULL;
-	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, barrel_spread = 0, barrels_left = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, chest_missile_left_node = 0, chest_missile_right_node = 0, child_index = 0, death_motion_slot = 0, death_stage = 0, eax = 0, ebx = 0, edx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, excalibur_hiro_boss_model = 0, excalibur_hiro_boss_target_node = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, gun_left_node = 0, gun_right_node = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, shoulder_missile_node = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_count = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, barrel_spread = 0, barrels_left = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, chest_missile_left_node = 0, chest_missile_right_node = 0, child_index = 0, death_motion_slot = 0, death_stage = 0, eax = 0, ebx = 0, edx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, excalibur_hiro_boss_model = 0, excalibur_hiro_boss_target_node = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, gun_left_node = 0, gun_right_node = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, shoulder_missile_node = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_count = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	uint32_t t1 = 0, t2 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -29359,71 +29367,71 @@ uint32_t ExcaliburHiroBoss_Startup(void)
 	x86_rep_stos32(ExcaliburHiroBossDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroBossDeathRecord_VA);
 	tube_count = 1u;
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroBossDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroBossDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage2Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroBossDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroBossDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroBossDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroBossDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion_slot = EntityDeathRecord_ground_count(ExcaliburHiroBossDeathRecord_VA);
 	EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) = EntityDeathRecord_stage_count(ExcaliburHiroBossDeathRecord_VA) + 1u;
 	death_motion_slot = death_motion_slot * 8u + EntityDeathRecord_ground_motions_VA(ExcaliburHiroBossDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ExcaliburHiroBossExcaliburDeath1Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, ExcaliburHiroBossExcaliburDeath1Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	ground_count = EntityDeathRecord_ground_count(ExcaliburHiroBossDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(ExcaliburHiroBossDeathRecord_VA) = ground_count;
 	death_motion_slot = ground_count * 8u + EntityDeathRecord_ground_motions_VA(ExcaliburHiroBossDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ExcaliburHiroBossExcaliburDeath2Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, ExcaliburHiroBossExcaliburDeath2Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	EntityDeathRecord_ground_count(ExcaliburHiroBossDeathRecord_VA) = EntityDeathRecord_ground_count(ExcaliburHiroBossDeathRecord_VA) + 1u;
 	gun_left_node = ObjectFindEmbeddedChildIndex(ExcaliburHiroBossModel, GunLeftText_VA);
 	ExcaliburNodeBlock_gun_left_node(ExcaliburHiroBossNodes_VA) = gun_left_node;
@@ -29752,7 +29760,7 @@ typedef volatile struct
 uint32_t ExcaliburHiro_Startup(void)
 {
 	ExcaliburHiro_Startup_Locals *local = NULL;
-	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, barrel_spread = 0, barrels_left = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, chest_missile_left_node = 0, chest_missile_right_node = 0, child_index = 0, death_motion_slot = 0, death_stage = 0, eax = 0, ebx = 0, edx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, excalibur_hiro_model = 0, excalibur_hiro_target_node = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, gun_left_node = 0, gun_right_node = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, shoulder_missile_node = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_count = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, barrel_spread = 0, barrels_left = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, chest_missile_left_node = 0, chest_missile_right_node = 0, child_index = 0, death_motion_slot = 0, death_stage = 0, eax = 0, ebx = 0, edx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, excalibur_hiro_model = 0, excalibur_hiro_target_node = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, gun_left_node = 0, gun_right_node = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, shoulder_missile_node = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_count = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	uint32_t t1 = 0, t2 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -29901,71 +29909,71 @@ uint32_t ExcaliburHiro_Startup(void)
 	x86_rep_stos32(ExcaliburHiroDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDeathRecord_VA);
 	tube_count = 1u;
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage2Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDeathRecord_VA);
 	EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburHiroDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion_slot = EntityDeathRecord_ground_count(ExcaliburHiroDeathRecord_VA);
 	EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) = EntityDeathRecord_stage_count(ExcaliburHiroDeathRecord_VA) + 1u;
 	death_motion_slot = death_motion_slot * 8u + EntityDeathRecord_ground_motions_VA(ExcaliburHiroDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ExcaliburHiroExcaliburDeath1Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, ExcaliburHiroExcaliburDeath1Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	ground_count = EntityDeathRecord_ground_count(ExcaliburHiroDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(ExcaliburHiroDeathRecord_VA) = ground_count;
 	death_motion_slot = ground_count * 8u + EntityDeathRecord_ground_motions_VA(ExcaliburHiroDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ExcaliburHiroExcaliburDeath2Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, ExcaliburHiroExcaliburDeath2Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	EntityDeathRecord_ground_count(ExcaliburHiroDeathRecord_VA) = EntityDeathRecord_ground_count(ExcaliburHiroDeathRecord_VA) + 1u;
 	gun_left_node = ObjectFindEmbeddedChildIndex(ExcaliburHiroModel, GunLeftText_VA);
 	ExcaliburNodeBlock_gun_left_node(ExcaliburHiroNodes_VA) = gun_left_node;
@@ -30286,7 +30294,7 @@ typedef volatile struct
 uint32_t Excalibur_Startup(void)
 {
 	Excalibur_Startup_Locals *local = NULL;
-	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, barrel_spread = 0, barrels_left = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, chest_missile_left_node = 0, chest_missile_right_node = 0, child_index = 0, death_motion_slot = 0, death_stage = 0, eax = 0, ebx = 0, edx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, excalibur_model = 0, excalibur_target_node = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, gun_left_node = 0, gun_right_node = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, shoulder_missile_node = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_count = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, barrel_spread = 0, barrels_left = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, chest_missile_left_node = 0, chest_missile_right_node = 0, child_index = 0, death_motion_slot = 0, death_stage = 0, eax = 0, ebx = 0, edx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, excalibur_model = 0, excalibur_target_node = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, gun_left_node = 0, gun_right_node = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, shoulder_missile_node = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_count = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	uint32_t t1 = 0, t2 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -30434,71 +30442,71 @@ uint32_t Excalibur_Startup(void)
 	x86_rep_stos32(ExcaliburDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburDeathRecord_VA);
 	tube_count = 1u;
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage2Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ExcaliburDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion_slot = EntityDeathRecord_ground_count(ExcaliburDeathRecord_VA);
 	EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) = EntityDeathRecord_stage_count(ExcaliburDeathRecord_VA) + 1u;
 	death_motion_slot = death_motion_slot * 8u + EntityDeathRecord_ground_motions_VA(ExcaliburDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ExcaliburExcaliburDeath1Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, ExcaliburExcaliburDeath1Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	ground_count = EntityDeathRecord_ground_count(ExcaliburDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(ExcaliburDeathRecord_VA) = ground_count;
 	death_motion_slot = ground_count * 8u + EntityDeathRecord_ground_motions_VA(ExcaliburDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ExcaliburExcaliburDeath2Text_VA);
-	MEM32(death_motion_slot) = object_handle;
-	MEM32(death_motion_slot + 4u) = 1u;
+	motion = vcObjectGet(9u, ExcaliburExcaliburDeath2Text_VA);
+	DeathMotion_motion(death_motion_slot) = motion;
+	DeathMotion_play_count(death_motion_slot) = 1u;
 	EntityDeathRecord_ground_count(ExcaliburDeathRecord_VA) = EntityDeathRecord_ground_count(ExcaliburDeathRecord_VA) + 1u;
 	gun_left_node = ObjectFindEmbeddedChildIndex(ExcaliburModel, GunLeftText_VA);
 	ExcaliburNodeBlock_gun_left_node(ExcaliburNodes_VA) = gun_left_node;
@@ -30796,7 +30804,7 @@ uint32_t ExcaliburStartAimMotion(uint32_t entity, uint32_t excalibur)
 
 	excalibur_2 = excalibur;
 	motion_list_entry = MotionListCreateEntry(Entity_model(entity), 0xAu);
-	MotionListEntry_motion(motion_list_entry) = MEM32(MEM32(excalibur_2 + 0x27Cu) + 0x7F0u);
+	MotionListEntry_motion(motion_list_entry) = MEM32(Excalibur_model_constants(excalibur_2) + 0x7F0u);
 	MotionListEntry_flags(motion_list_entry) = 0x2Au;
 	MotionListEntry_fade_in_time(motion_list_entry) = 0xFAu;
 	ObjectSetNodeEnabled(Entity_model(entity), 0u, 1u);
@@ -30911,12 +30919,12 @@ uint32_t ExcaliburFireGunAndHeavyMissiles(uint32_t own_handle, uint32_t arg1, ui
 			return eax;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(excalibur_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(excalibur_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(excalibur_2)))), 0x3E99999Au);
 		eax = WeaponFire(Excalibur_machine_gun(excalibur_2), 1u, Entity_flags(excalibur_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, excalibur_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
-	if ((MEM8(Entity_flags_VA(excalibur_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(excalibur_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(excalibur_2)))), 0x3E99999Au);
 		eax = EntityViewConeContains(excalibur_2, local->at_0[0]);
@@ -31107,7 +31115,7 @@ void ExcaliburDestroyWeapons(uint32_t entity, uint32_t entry)
 		weapons_left = t1 - 1u;
 	} while (t1 != 1u);
 	EntityDestroyed(entity);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 }
 
 /* Sets the Excalibur's weapon mode (message 0x3F1): 0 the gun and the light launcher, 1 the gun and the
@@ -31540,7 +31548,7 @@ uint32_t CollisionSceneObjectsClearFlags(uint32_t entity, uint32_t entry)
 
 	entry_2 = entry;
 	EntityDestroyed(entity);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 	scene_object_count = CollisionHullEntity_scene_object_count(entity);
 	i = 0u;
 	if ((int32_t)scene_object_count <= 0)
@@ -32917,7 +32925,7 @@ uint32_t CollisionHullSceneObjectsClearFlags(uint32_t object, uint32_t entry)
 		i++;
 		scene_object_slot += 4u;
 	} while ((int32_t)i < (int32_t)scene_object_count);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 	return scene_object_count;
 }
 
@@ -33256,7 +33264,7 @@ typedef volatile struct
 uint32_t PlayerFemalePowerArmor_Startup(void)
 {
 	PlayerFemalePowerArmor_Startup_Locals *local = NULL;
-	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, cannon_left_node = 0, cannon_right_node = 0, child_index = 0, death_motion = 0, death_stage = 0, edi = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, laser_01_node = 0, laser_node = 0, leg_gun_left_node = 0, leg_gun_right_node = 0, leg_gun_right_node_2 = 0, model = 0, motion_trail_node = 0, object_handle = 0, player_female_power_armor_model = 0, result = 0, rise = 0, run = 0, run_back = 0, side_gun_left_node = 0, side_gun_right_node = 0, side_gun_right_node_2 = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spread_vector = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, target_node = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, thruster_left_node = 0, thruster_right_node = 0, tube_node = 0, turn_left = 0, turn_right = 0, vectors_left = 0, victory_motion = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, cannon_left_node = 0, cannon_right_node = 0, child_index = 0, death_motion = 0, death_stage = 0, edi = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, laser_01_node = 0, laser_node = 0, leg_gun_left_node = 0, leg_gun_right_node = 0, leg_gun_right_node_2 = 0, model = 0, motion = 0, motion_trail_node = 0, object_handle = 0, player_female_power_armor_model = 0, result = 0, rise = 0, run = 0, run_back = 0, side_gun_left_node = 0, side_gun_right_node = 0, side_gun_right_node_2 = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spread_vector = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, target_node = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, thruster_left_node = 0, thruster_right_node = 0, tube_node = 0, turn_left = 0, turn_right = 0, vectors_left = 0, victory_motion = 0, walk = 0, walk_sumo_pack = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -33430,101 +33438,101 @@ uint32_t PlayerFemalePowerArmor_Startup(void)
 	FemalePowerArmorNodes_victory_motion(PlayerFemalePowerArmorNodes_VA) = victory_motion;
 	x86_rep_stos32(PlayerFemalePowerArmorDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PlayerFemalePowerArmorDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PlayerFemalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PlayerFemalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PlayerFemalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PlayerFemalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PlayerFemalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PlayerFemalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PlayerFemalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PlayerFemalePowerArmorDeathRecord_VA);
 	EntityDeathRecord_stage_count(PlayerFemalePowerArmorDeathRecord_VA) = EntityDeathRecord_stage_count(PlayerFemalePowerArmorDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PlayerFemalePowerArmorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PlayerFemalePowerArmorFPowerarmorDeath1Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PlayerFemalePowerArmorFPowerarmorDeath1Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	death_motion = EntityDeathRecord_air_count(PlayerFemalePowerArmorDeathRecord_VA);
 	EntityDeathRecord_ground_count(PlayerFemalePowerArmorDeathRecord_VA) = EntityDeathRecord_ground_count(PlayerFemalePowerArmorDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_air_motions_VA(PlayerFemalePowerArmorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x199F74u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x199F74u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	model = PlayerFemalePowerArmorModel;
 	EntityDeathRecord_air_count(PlayerFemalePowerArmorDeathRecord_VA) = EntityDeathRecord_air_count(PlayerFemalePowerArmorDeathRecord_VA) + 1u;
 	x86_rep_stos32(PlayerFemalePowerArmorState1DeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PlayerFemalePowerArmorState1DeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PlayerFemalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PlayerFemalePowerArmorState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PlayerFemalePowerArmorState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PlayerFemalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PlayerFemalePowerArmorState1DeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PlayerFemalePowerArmorState1DeathRecord_VA);
 	EntityDeathRecord_stage_count(PlayerFemalePowerArmorState1DeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PlayerFemalePowerArmorState1DeathRecord_VA);
 	EntityDeathRecord_stage_count(PlayerFemalePowerArmorState1DeathRecord_VA) = EntityDeathRecord_stage_count(PlayerFemalePowerArmorState1DeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PlayerFemalePowerArmorState1DeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19A160u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19A160u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	model = PlayerFemalePowerArmorModel;
 	EntityDeathRecord_ground_count(PlayerFemalePowerArmorState1DeathRecord_VA) = EntityDeathRecord_ground_count(PlayerFemalePowerArmorState1DeathRecord_VA) + 1u;
 	x86_rep_stos32(PlayerFemalePowerArmorState2DeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PlayerFemalePowerArmorState2DeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PlayerFemalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PlayerFemalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PlayerFemalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PlayerFemalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PlayerFemalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PlayerFemalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PlayerFemalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PlayerFemalePowerArmorState2DeathRecord_VA);
 	EntityDeathRecord_stage_count(PlayerFemalePowerArmorState2DeathRecord_VA) = EntityDeathRecord_stage_count(PlayerFemalePowerArmorState2DeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PlayerFemalePowerArmorState2DeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19A370u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19A370u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	handle = PlayerFemalePowerArmorModel;
 	EntityDeathRecord_ground_count(PlayerFemalePowerArmorState2DeathRecord_VA) = EntityDeathRecord_ground_count(PlayerFemalePowerArmorState2DeathRecord_VA) + 1u;
 	laser_node = ObjectFindEmbeddedChildIndex(handle, FpaWristGunLText_VA);
@@ -34018,7 +34026,7 @@ typedef volatile struct
 uint32_t FemalePowerArmor_Startup(void)
 {
 	FemalePowerArmor_Startup_Locals *local = NULL;
-	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, cannon_left_node = 0, cannon_right_node = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, female_power_armor_model = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, laser_01_node = 0, laser_node = 0, leg_gun_left_node = 0, leg_gun_right_node = 0, leg_gun_right_node_2 = 0, model = 0, model_2 = 0, motion_trail_node = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, side_gun_left_node = 0, side_gun_right_node = 0, side_gun_right_node_2 = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spread_vector = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, target_node = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, thruster_left_node = 0, thruster_right_node = 0, tube_node = 0, turn_left = 0, turn_right = 0, vectors_left = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, cannon_left_node = 0, cannon_right_node = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, female_power_armor_model = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, laser_01_node = 0, laser_node = 0, leg_gun_left_node = 0, leg_gun_right_node = 0, leg_gun_right_node_2 = 0, model = 0, model_2 = 0, motion = 0, motion_trail_node = 0, result = 0, rise = 0, run = 0, run_back = 0, side_gun_left_node = 0, side_gun_right_node = 0, side_gun_right_node_2 = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spread_vector = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, target_node = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, thruster_left_node = 0, thruster_right_node = 0, tube_node = 0, turn_left = 0, turn_right = 0, vectors_left = 0, walk = 0, walk_sumo_pack = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -34166,173 +34174,173 @@ uint32_t FemalePowerArmor_Startup(void)
 	FemalePowerArmorNodes_victory_motion(FemalePowerArmorNodes_VA) = 0u;
 	x86_rep_stos32(FemalePowerArmorDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, FpaDamageSparksText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, FpaDamageSparksText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, FpaDamageSmokeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(FemalePowerArmorDeathRecord_VA);
 	EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) = EntityDeathRecord_stage_count(FemalePowerArmorDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(FemalePowerArmorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, FemalePowerArmorFPowerarmorDeath1Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, FemalePowerArmorFPowerarmorDeath1Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	death_motion = EntityDeathRecord_air_count(FemalePowerArmorDeathRecord_VA);
 	EntityDeathRecord_ground_count(FemalePowerArmorDeathRecord_VA) = EntityDeathRecord_ground_count(FemalePowerArmorDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_air_motions_VA(FemalePowerArmorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19A88Cu);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19A88Cu);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	model_2 = FemalePowerArmorModel;
 	EntityDeathRecord_air_count(FemalePowerArmorDeathRecord_VA) = EntityDeathRecord_air_count(FemalePowerArmorDeathRecord_VA) + 1u;
 	x86_rep_stos32(FemalePowerArmorState1DeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, FpaDamageSparksText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, FpaDamageSparksText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, FpaDamageSmokeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(FemalePowerArmorState1DeathRecord_VA);
 	EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) = EntityDeathRecord_stage_count(FemalePowerArmorState1DeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(FemalePowerArmorState1DeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19AA78u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19AA78u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	model_2 = FemalePowerArmorModel;
 	EntityDeathRecord_ground_count(FemalePowerArmorState1DeathRecord_VA) = EntityDeathRecord_ground_count(FemalePowerArmorState1DeathRecord_VA) + 1u;
 	x86_rep_stos32(FemalePowerArmorState2DeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, FpaDamageSparksText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, FpaDamageSparksText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, FpaDamageSmokeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState2DeathRecord_VA);
 	EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FemalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(FemalePowerArmorState2DeathRecord_VA);
 	EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) = EntityDeathRecord_stage_count(FemalePowerArmorState2DeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(FemalePowerArmorState2DeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19AB88u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19AB88u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	handle = FemalePowerArmorModel;
 	EntityDeathRecord_ground_count(FemalePowerArmorState2DeathRecord_VA) = EntityDeathRecord_ground_count(FemalePowerArmorState2DeathRecord_VA) + 1u;
 	laser_node = ObjectFindEmbeddedChildIndex(handle, FpaWristGunLText_VA);
@@ -35028,7 +35036,7 @@ uint32_t FemalePowerArmorFireLasersAndMissiles(uint32_t own_handle, uint32_t arg
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(female_power_armor_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(female_power_armor_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(female_power_armor_2)))), 0x3E99999Au);
 		stack = (float)scaled_amount;
@@ -35042,7 +35050,7 @@ uint32_t FemalePowerArmorFireLasersAndMissiles(uint32_t own_handle, uint32_t arg
 			result = WeaponFire(FemalePowerArmor_paired_lasers(female_power_armor_2)[1], 1u, Entity_flags(female_power_armor_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, velocity, 0u, accuracy_bits);
 		}
 	}
-	if ((MEM8(Entity_flags_VA(female_power_armor_2)) & 8u) == 0u)
+	if ((((uint8_t)Entity_flags(female_power_armor_2)) & 8u) == 0u)
 	{
 		g_esp = g_esp + 0x10u;
 		return result;
@@ -35103,7 +35111,7 @@ uint32_t FemalePowerArmorFireAutoCannonsAndMissiles(uint32_t own_handle, uint32_
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(female_power_armor_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(female_power_armor_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(female_power_armor_2)))), 0x3E99999Au);
 		stack = (float)scaled_amount;
@@ -35117,7 +35125,7 @@ uint32_t FemalePowerArmorFireAutoCannonsAndMissiles(uint32_t own_handle, uint32_
 			result = WeaponFire(FemalePowerArmor_paired_auto_cannons(female_power_armor_2)[1], 1u, Entity_flags(female_power_armor_2) & 0x10u, 0x3F000000u, 0x3F800000u, 1u, frame, velocity, 0u, accuracy_bits);
 		}
 	}
-	if ((MEM8(Entity_flags_VA(female_power_armor_2)) & 8u) == 0u)
+	if ((((uint8_t)Entity_flags(female_power_armor_2)) & 8u) == 0u)
 	{
 		g_esp = g_esp + 0x10u;
 		return result;
@@ -35893,13 +35901,13 @@ uint32_t FemalePowerArmorInitMotionAndEffectsForState(uint32_t entity_handle, ui
    its functions and goes to state 0, 1 or 2 as the EntityStart mode says. */
 void FemalePowerArmorInit(uint32_t entity, uint32_t entry, uint32_t entity_handle, uint32_t data)
 {
-	uint32_t auto_cannon = 0, barrel_offset = 0, barrels_left = 0, data_2 = 0, direct_fire_weapon = 0, direct_fire_weapon_handle = 0, ebx = 0, flags = 0, flags_2 = 0, flags_3 = 0, game_object_entry = 0, gun_ammo_ptr = 0, ignored = 0, ignored_2 = 0, laser = 0, missile_launcher_handle = 0, model = 0, model_2 = 0, mounts_left = 0, next_barrel = 0, own_handle = 0, start_mode = 0, start_mode_less_one = 0, weapon = 0, weapon_handle = 0;
-	uint32_t stack = 0, gun_ammo_ptr_2 = 0, data_3 = 0, entity_handle_3 = 0, entry_2 = 0;
+	uint32_t auto_cannon = 0, barrel_offset = 0, barrels_left = 0, direct_fire_weapon = 0, direct_fire_weapon_handle = 0, ebx = 0, flags = 0, flags_2 = 0, flags_3 = 0, game_object_entry = 0, gun_ammo_ptr = 0, ignored = 0, ignored_2 = 0, laser = 0, missile_launcher_data = 0, missile_launcher_handle = 0, model = 0, model_2 = 0, mounts_left = 0, next_barrel = 0, own_handle = 0, start_mode = 0, start_mode_less_one = 0, weapon = 0, weapon_handle = 0;
+	uint32_t stack = 0, gun_ammo_ptr_2 = 0, data_2 = 0, entity_handle_3 = 0, entry_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	entry_2 = entry;
 	entity_handle_3 = entity_handle;
-	data_3 = data;
+	data_2 = data;
 	own_handle = entity_handle;
 	Entity_spec(entity) = FemalePowerArmor_model_constants(entity) + 4u;
 	EntityInitialize(own_handle, entity, data);
@@ -36024,11 +36032,11 @@ void FemalePowerArmorInit(uint32_t entity, uint32_t entry, uint32_t entity_handl
 		GameObjectFromHandle(weapon_handle, &weapon, &ignored, &ignored_2);
 	else
 		weapon = GameObjectLastObject;
-	data_2 = FemalePowerArmor_model_constants(entity) + 0x654u;
+	missile_launcher_data = FemalePowerArmor_model_constants(entity) + 0x654u;
 	missile_launcher_handle = FemalePowerArmor_missile_launcher_handle(entity);
 	Entity_launcher_spec(entity) = Weapon_weapon_spec(weapon);
 	FemalePowerArmor_weapon_mode(entity) = ebx;
-	MissileLauncherSetData(missile_launcher_handle, data_2);
+	MissileLauncherSetData(missile_launcher_handle, missile_launcher_data);
 	game_object_entry = entry_2;
 	flags = Entity_flags(entity) & ~0x4000u;
 	Entity_move(entity) = EntityMoveOnGround_VA;
@@ -36037,7 +36045,7 @@ void FemalePowerArmorInit(uint32_t entity, uint32_t entry, uint32_t entity_handl
 	Entity_flags(entity) = flags;
 	FemalePowerArmor_aims_at_target(entity) = ebx;
 	GameObjectEntry_update(game_object_entry) = FemalePowerArmorUpdate_VA;
-	t5 = MEM32(data_3 + 0x40u);
+	t5 = EntityStart_mode(data_2);
 	start_mode = t5 - ebx;
 	if (t5 == ebx)
 	{
@@ -36437,7 +36445,7 @@ typedef volatile struct
 uint32_t MalePowerArmorGorian_Startup(void)
 {
 	MalePowerArmorGorian_Startup_Locals *local = NULL;
-	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, back_thrust_node = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, impact_cannon_node = 0, land = 0, land_soft = 0, long_gun_node = 0, male_power_armor_gorian_model = 0, male_power_armor_gorian_target_node = 0, model = 0, model_2 = 0, object_handle = 0, pulse_rifle_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, target_node = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_red_node_a = 0, thrust_red_node_b = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, back_thrust_node = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, impact_cannon_node = 0, land = 0, land_soft = 0, long_gun_node = 0, male_power_armor_gorian_model = 0, male_power_armor_gorian_target_node = 0, model = 0, model_2 = 0, motion = 0, pulse_rifle_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, target_node = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_red_node_a = 0, thrust_red_node_b = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
@@ -36583,179 +36591,179 @@ uint32_t MalePowerArmorGorian_Startup(void)
 	MalePowerArmorNodes_aim_motion(MalePowerArmorGorianNodes_VA) = aim_motion;
 	x86_rep_stos32(MalePowerArmorGorianDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianDeathRecord_VA);
 	EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(MalePowerArmorGorianDeathRecord_VA);
 	EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) = EntityDeathRecord_stage_count(MalePowerArmorGorianDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(MalePowerArmorGorianDeathRecord_VA);
-	object_handle = vcObjectGet(9u, MalePowerArmorGorianMPowerarmorDie1Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, MalePowerArmorGorianMPowerarmorDie1Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(MalePowerArmorGorianDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(MalePowerArmorGorianDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(MalePowerArmorGorianDeathRecord_VA);
-	object_handle = vcObjectGet(9u, MalePowerArmorGorianMPowerarmorDie2Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, MalePowerArmorGorianMPowerarmorDie2Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	death_motion = EntityDeathRecord_air_count(MalePowerArmorGorianDeathRecord_VA);
 	EntityDeathRecord_ground_count(MalePowerArmorGorianDeathRecord_VA) = EntityDeathRecord_ground_count(MalePowerArmorGorianDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_air_motions_VA(MalePowerArmorGorianDeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19B02Cu);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19B02Cu);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	model_2 = MalePowerArmorGorianModel;
 	EntityDeathRecord_air_count(MalePowerArmorGorianDeathRecord_VA) = EntityDeathRecord_air_count(MalePowerArmorGorianDeathRecord_VA) + 1u;
 	x86_rep_stos32(MalePowerArmorGorianState1DeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState1DeathRecord_VA);
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(MalePowerArmorGorianState1DeathRecord_VA);
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) = EntityDeathRecord_stage_count(MalePowerArmorGorianState1DeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(MalePowerArmorGorianState1DeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19B2C0u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19B2C0u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	model_2 = MalePowerArmorGorianModel;
 	EntityDeathRecord_ground_count(MalePowerArmorGorianState1DeathRecord_VA) = EntityDeathRecord_ground_count(MalePowerArmorGorianState1DeathRecord_VA) + 1u;
 	x86_rep_stos32(MalePowerArmorGorianState2DeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorGorianState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(MalePowerArmorGorianState2DeathRecord_VA);
 	EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) = EntityDeathRecord_stage_count(MalePowerArmorGorianState2DeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(MalePowerArmorGorianState2DeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19B470u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19B470u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	handle = MalePowerArmorGorianModel;
 	EntityDeathRecord_ground_count(MalePowerArmorGorianState2DeathRecord_VA) = EntityDeathRecord_ground_count(MalePowerArmorGorianState2DeathRecord_VA) + 1u;
 	impact_cannon_node = ObjectFindEmbeddedChildIndex(handle, Misslenode02Text_VA);
@@ -37187,7 +37195,7 @@ typedef volatile struct
 uint32_t MalePowerArmor_Startup(void)
 {
 	MalePowerArmor_Startup_Locals *local = NULL;
-	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, back_thrust_node = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, impact_cannon_node = 0, land = 0, land_soft = 0, long_gun_node = 0, male_power_armor_model = 0, male_power_armor_target_node = 0, model = 0, model_2 = 0, object_handle = 0, pulse_rifle_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, target_node = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_red_node_a = 0, thrust_red_node_b = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t aim_motion = 0, alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, back_thrust_node = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, impact_cannon_node = 0, land = 0, land_soft = 0, long_gun_node = 0, male_power_armor_model = 0, male_power_armor_target_node = 0, model = 0, model_2 = 0, motion = 0, pulse_rifle_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, target_node = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_red_node_a = 0, thrust_red_node_b = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
@@ -37333,179 +37341,179 @@ uint32_t MalePowerArmor_Startup(void)
 	MalePowerArmorNodes_aim_motion(MalePowerArmorNodes_VA) = aim_motion;
 	x86_rep_stos32(MalePowerArmorDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorDeathRecord_VA);
 	EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(MalePowerArmorDeathRecord_VA);
 	EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) = EntityDeathRecord_stage_count(MalePowerArmorDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(MalePowerArmorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, MalePowerArmorMPowerarmorDie1Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, MalePowerArmorMPowerarmorDie1Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(MalePowerArmorDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(MalePowerArmorDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(MalePowerArmorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, MalePowerArmorMPowerarmorDie2Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, MalePowerArmorMPowerarmorDie2Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	death_motion = EntityDeathRecord_air_count(MalePowerArmorDeathRecord_VA);
 	EntityDeathRecord_ground_count(MalePowerArmorDeathRecord_VA) = EntityDeathRecord_ground_count(MalePowerArmorDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_air_motions_VA(MalePowerArmorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19B9A0u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19B9A0u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	model_2 = MalePowerArmorModel;
 	EntityDeathRecord_air_count(MalePowerArmorDeathRecord_VA) = EntityDeathRecord_air_count(MalePowerArmorDeathRecord_VA) + 1u;
 	x86_rep_stos32(MalePowerArmorState1DeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState1DeathRecord_VA);
 	EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState1DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(MalePowerArmorState1DeathRecord_VA);
 	EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) = EntityDeathRecord_stage_count(MalePowerArmorState1DeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(MalePowerArmorState1DeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19BC34u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19BC34u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	model_2 = MalePowerArmorModel;
 	EntityDeathRecord_ground_count(MalePowerArmorState1DeathRecord_VA) = EntityDeathRecord_ground_count(MalePowerArmorState1DeathRecord_VA) + 1u;
 	x86_rep_stos32(MalePowerArmorState2DeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MalePowerArmorState2DeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(MalePowerArmorState2DeathRecord_VA);
 	EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) = EntityDeathRecord_stage_count(MalePowerArmorState2DeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(MalePowerArmorState2DeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19BDE4u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19BDE4u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	handle = MalePowerArmorModel;
 	EntityDeathRecord_ground_count(MalePowerArmorState2DeathRecord_VA) = EntityDeathRecord_ground_count(MalePowerArmorState2DeathRecord_VA) + 1u;
 	impact_cannon_node = ObjectFindEmbeddedChildIndex(handle, Misslenode02Text_VA);
@@ -38239,7 +38247,7 @@ uint32_t MalePowerArmorFireRifleAndLongGun(uint32_t own_handle, uint32_t arg1, u
 		male_power_armor_2 = GameObjectLastObject;
 	result = ObjectGetTargetHandle(male_power_armor_2);
 	local->at_0[0] = result;
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(male_power_armor_2));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(male_power_armor_2));
 	if ((result & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(male_power_armor_2)))), 0x3E99999Au);
@@ -38256,7 +38264,7 @@ uint32_t MalePowerArmorFireRifleAndLongGun(uint32_t own_handle, uint32_t arg1, u
 		}
 		result = WeaponFire(MalePowerArmor_pulse_rifle(male_power_armor_2), 1u, Entity_flags(male_power_armor_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, male_power_armor_2 + 0x14u, 0u, accuracy_2);
 	}
-	if ((MEM8(Entity_flags_VA(male_power_armor_2)) & 8u) == 0u)
+	if ((((uint8_t)Entity_flags(male_power_armor_2)) & 8u) == 0u)
 	{
 		g_esp = g_esp + 0x10u;
 		return result;
@@ -38311,7 +38319,7 @@ uint32_t MalePowerArmorFireRifleAndImpactCannon(uint32_t own_handle, uint32_t ar
 		male_power_armor_2 = GameObjectLastObject;
 	result = ObjectGetTargetHandle(male_power_armor_2);
 	local->at_0[0] = result;
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(male_power_armor_2));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(male_power_armor_2));
 	if ((result & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(male_power_armor_2)))), 0x3E99999Au);
@@ -38328,7 +38336,7 @@ uint32_t MalePowerArmorFireRifleAndImpactCannon(uint32_t own_handle, uint32_t ar
 		}
 		result = WeaponFire(MalePowerArmor_pulse_rifle(male_power_armor_2), 1u, Entity_flags(male_power_armor_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, male_power_armor_2 + 0x14u, 0u, float_to_bits(accuracy));
 	}
-	if ((MEM8(Entity_flags_VA(male_power_armor_2)) & 8u) == 0u)
+	if ((((uint8_t)Entity_flags(male_power_armor_2)) & 8u) == 0u)
 	{
 		g_esp = g_esp + 0x10u;
 		return result;
@@ -38928,7 +38936,7 @@ void MalePowerArmorInit(uint32_t entity_handle, uint32_t entity, uint32_t entry,
 	Entity_flags(entity) = flags_2;
 	MalePowerArmor_aims_at_target(entity) = edi;
 	GameObjectEntry_update(game_object_entry) = MalePowerArmorUpdate_VA;
-	t5 = MEM32(data_2 + 0x40u);
+	t5 = EntityStart_mode(data_2);
 	start_mode = t5 - edi;
 	if (t5 == edi)
 	{
@@ -39460,7 +39468,7 @@ uint32_t PodOfficerSledFireHeavyCannonAndMissiles(uint32_t own_handle, uint32_t 
 		pod_officer_sled_2 = GameObjectLastObject;
 	result = ObjectGetTargetHandle(pod_officer_sled_2);
 	local->at_0[0] = result;
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(pod_officer_sled_2));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(pod_officer_sled_2));
 	if ((result & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_officer_sled_2)))), 0x3DCCCCCDu);
@@ -39476,7 +39484,7 @@ uint32_t PodOfficerSledFireHeavyCannonAndMissiles(uint32_t own_handle, uint32_t 
 		}
 		result = WeaponFire(PodOfficerSled_heavy_cannon(pod_officer_sled_2), 1u, Entity_flags(pod_officer_sled_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_officer_sled_2 + 0x14u, 0u, float_to_bits(accuracy));
 	}
-	if ((MEM8(Entity_flags_VA(pod_officer_sled_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_officer_sled_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_officer_sled_2)))), 0x3E99999Au);
 		result = EntityViewConeContains(pod_officer_sled_2, local->at_0[0]);
@@ -39526,12 +39534,12 @@ uint32_t PodOfficerSledFireArmCannonAndMissiles(uint32_t own_handle, uint32_t ar
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(pod_officer_sled_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_officer_sled_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_officer_sled_2)))), 0x3E99999Au);
 		result = WeaponFire(PodOfficerSled_arm_cannon(pod_officer_sled_2), 1u, Entity_flags(pod_officer_sled_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_officer_sled_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
-	if ((MEM8(Entity_flags_VA(pod_officer_sled_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_officer_sled_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_officer_sled_2)))), 0x3E99999Au);
 		result = EntityViewConeContains(pod_officer_sled_2, local->at_0[0]);
@@ -40029,7 +40037,7 @@ typedef volatile struct
 uint32_t PodOfficerSled_Startup(void)
 {
 	PodOfficerSled_Startup_Locals *local = NULL;
-	uint32_t boost_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, edi = 0, embedded_child_index = 0, frame = 0, handle = 0, launcher_node = 0, model = 0, model_2 = 0, object_handle = 0, pod_officer_sled_model = 0, pod_officer_sled_target_node = 0, pose_motion = 0, result = 0, spread_vector = 0, stage_count = 0, target = 0, thruster_02 = 0, thruster_03 = 0, thruster_04 = 0, thruster = 0, tube_node = 0, vectors_left = 0, weapon_arm_left = 0, weapon_arm_right = 0, weapon_headgun = 0;
+	uint32_t boost_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, edi = 0, embedded_child_index = 0, frame = 0, handle = 0, launcher_node = 0, model = 0, model_2 = 0, motion = 0, object_handle = 0, pod_officer_sled_model = 0, pod_officer_sled_target_node = 0, pose_motion = 0, result = 0, spread_vector = 0, stage_count = 0, target = 0, thruster_02 = 0, thruster_03 = 0, thruster_04 = 0, thruster = 0, tube_node = 0, vectors_left = 0, weapon_arm_left = 0, weapon_arm_right = 0, weapon_headgun = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -40109,58 +40117,58 @@ uint32_t PodOfficerSled_Startup(void)
 	PodSpaceMotions_empty_motions(PodOfficerSledMotions_VA)[4] = object_handle;
 	x86_rep_stos32(PodOfficerSledDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F400000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.75;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Thruster03Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Thruster02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x47u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E800000u;
+	EntityDeathStage_effect(death_stage) = 0x47;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.25;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Thruster1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xBu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xB;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodOfficerSledDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) = EntityDeathRecord_stage_count(PodOfficerSledDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodOfficerSledDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodOfficerWSledDeathText_VA);
+	motion = vcObjectGet(9u, PodOfficerWSledDeathText_VA);
 	model = PodOfficerSledModel;
-	MEM32(death_motion + 4u) = 1u;
-	MEM32(death_motion) = object_handle;
+	DeathMotion_play_count(death_motion) = 1u;
+	DeathMotion_motion(death_motion) = motion;
 	EntityDeathRecord_ground_count(PodOfficerSledDeathRecord_VA) = EntityDeathRecord_ground_count(PodOfficerSledDeathRecord_VA) + 1u;
 	thruster_02 = ObjectFindEmbeddedChildIndex(model, Thruster02Text_VA);
 	PodOfficerSledNodes_thruster_02(PodOfficerSledNodeTable_VA) = thruster_02;
@@ -40425,12 +40433,12 @@ uint32_t PodOfficerFire(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uint3
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(pod_officer_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_officer_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_officer_2)))), 0x3E99999Au);
 		result = WeaponFire(PodOfficer_arm_cannon(pod_officer_2), 1u, Entity_flags(pod_officer_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_officer_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
-	if ((MEM8(Entity_flags_VA(pod_officer_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_officer_2)) & 8u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_officer_2)))), 0x3E99999Au);
 		result = WeaponFire(PodOfficer_heavy_cannon(pod_officer_2), 1u, Entity_flags(pod_officer_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_officer_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
@@ -40583,7 +40591,7 @@ uint32_t AttachedWeaponsDestroy(uint32_t entity, uint32_t entry)
 		handles_left = t1 - 1u;
 	} while (t1 != 1u);
 	result = EntityDestroyed(entity);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 	return result;
 }
 
@@ -40754,7 +40762,7 @@ typedef volatile struct
 uint32_t PodOfficerSkarredDisabled_Startup(void)
 {
 	PodOfficerSkarredDisabled_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, object_handle = 0, pod_officer_skarred_disabled_scene = 0, pod_officer_skarred_disabled_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, motion = 0, pod_officer_skarred_disabled_scene = 0, pod_officer_skarred_disabled_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
@@ -40897,81 +40905,81 @@ uint32_t PodOfficerSkarredDisabled_Startup(void)
 	MechMotions_empty_motion(PodOfficerSkarredDisabledMotions_VA) = empty_motion;
 	x86_rep_stos32(PodOfficerSkarredDisabledDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F400000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.75;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F400000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.75;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E800000u;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.25;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDisabledDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodOfficerSkarredDisabledDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) = EntityDeathRecord_stage_count(PodOfficerSkarredDisabledDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodOfficerSkarredDisabledDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodOfficerSkarredDisabledPodOfficerDeath1Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PodOfficerSkarredDisabledPodOfficerDeath1Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(PodOfficerSkarredDisabledDeathRecord_VA) = EntityDeathRecord_ground_count(PodOfficerSkarredDisabledDeathRecord_VA) + 1u;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(PodOfficerSkarredDisabledScene, OfficerPodLeftarmGunText_VA);
 	PodOfficerSkarredDisabledGunNodes(0) = embedded_child_index;
@@ -41487,7 +41495,7 @@ typedef volatile struct
 uint32_t PodOfficerSkarred_Startup(void)
 {
 	PodOfficerSkarred_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, object_handle = 0, pod_officer_skarred_scene = 0, pod_officer_skarred_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, motion = 0, pod_officer_skarred_scene = 0, pod_officer_skarred_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
@@ -41630,81 +41638,81 @@ uint32_t PodOfficerSkarred_Startup(void)
 	MechMotions_empty_motion(PodOfficerSkarredMotions_VA) = empty_motion;
 	x86_rep_stos32(PodOfficerSkarredDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F400000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.75;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F400000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.75;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E800000u;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.25;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerSkarredDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodOfficerSkarredDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) = EntityDeathRecord_stage_count(PodOfficerSkarredDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodOfficerSkarredDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodOfficerSkarredPodOfficerDeath1Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PodOfficerSkarredPodOfficerDeath1Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(PodOfficerSkarredDeathRecord_VA) = EntityDeathRecord_ground_count(PodOfficerSkarredDeathRecord_VA) + 1u;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(PodOfficerSkarredScene, OfficerPodLeftarmGunText_VA);
 	PodOfficerSkarredGunNodes(0) = embedded_child_index;
@@ -42247,7 +42255,7 @@ typedef volatile struct
 uint32_t PodOfficer_Startup(void)
 {
 	PodOfficer_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, object_handle = 0, pod_officer_scene = 0, pod_officer_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, motion = 0, pod_officer_scene = 0, pod_officer_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
@@ -42390,81 +42398,81 @@ uint32_t PodOfficer_Startup(void)
 	MechMotions_empty_motion(PodOfficerMotions_VA) = empty_motion;
 	x86_rep_stos32(PodOfficerDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F400000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.75;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F400000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.75;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E800000u;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.25;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodOfficerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodOfficerDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) = EntityDeathRecord_stage_count(PodOfficerDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodOfficerDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodOfficerPodOfficerDeath1Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PodOfficerPodOfficerDeath1Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(PodOfficerDeathRecord_VA) = EntityDeathRecord_ground_count(PodOfficerDeathRecord_VA) + 1u;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(PodOfficerScene, OfficerPodLeftarmGunText_VA);
 	PodOfficerGunNodes(0) = embedded_child_index;
@@ -42773,7 +42781,7 @@ uint32_t ZenReEntryPodDeathBurst(uint32_t entity, uint32_t entry, uint32_t entit
 	zero = t1 == 0u;
 	negative = t1 >> 31;
 	ZenReEntryPod_burst_count(entity) = burst_count;
-	MEM32(entry_2 + 0x18u) = ((((negative ^ overflow) | zero) - 1u) & ~0xC7u) + 0x28Au;
+	GameObjectEntry_timer(entry_2) = ((((negative ^ overflow) | zero) - 1u) & ~0xC7u) + 0x28Au;
 	g_esp = g_esp + 0x30u;
 	return burst_count;
 }
@@ -42807,7 +42815,7 @@ void ZenReEntryPodEnterFlight(uint32_t unused_slot, uint32_t entity, uint32_t en
 	Entity_fire(entity) = 0u;
 	Entity_special_action(entity) = 0u;
 	Entity_move(entity) = EntityMoveShip_VA;
-	MEM32(entry_2 + 8u) = EntityUpdateStandard_VA;
+	GameObjectEntry_update(entry_2) = EntityUpdateStandard_VA;
 	flags = Entity_flags(entity) & ~0x60u;
 	Entity_motion_flags(entity) &= ~8u;
 	controller = Entity_controller(entity);
@@ -42846,7 +42854,7 @@ void ZenReEntryPodEnterLanded(uint32_t entity, uint32_t entity_handle, uint32_t 
 	Entity_aim(entity) = 0u;
 	Entity_fire(entity) = 0u;
 	Entity_special_action(entity) = 0u;
-	MEM32(entry_2 + 8u) = EntityUpdateStandard_VA;
+	GameObjectEntry_update(entry_2) = EntityUpdateStandard_VA;
 	motion_flags = Entity_motion_flags(entity);
 	model = Entity_model(entity);
 	Entity_flags(entity) &= ~0x60u;
@@ -43026,7 +43034,7 @@ uint32_t ZenReEntryPodSteeringFinished(uint32_t data, uint32_t entity, uint32_t 
 		if (data != 0u)
 		{
 			data = ZenReEntryPodMotionWaitStart(entity_handle_3, entity, ZenReEntryPodLandMotion);
-			MEM32(entry_2 + 8u) = ZenReEntryPodMotionWaitUpdateToLanded_VA;
+			GameObjectEntry_update(entry_2) = ZenReEntryPodMotionWaitUpdateToLanded_VA;
 		}
 	}
 	return data;
@@ -43035,7 +43043,7 @@ uint32_t ZenReEntryPodSteeringFinished(uint32_t data, uint32_t entity, uint32_t 
 /* The ZenReEntryPod type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenReEntryPod_Startup(void)
 {
-	uint32_t boost_motion = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, flight_motion = 0, forward_motion = 0, handle = 0, hover_motion = 0, left_motion = 0, left_motion_alt = 0, model = 0, object_handle = 0, right_motion = 0, right_motion_alt = 0, stage_count = 0, zen_re_entry_pod_damage_node05_node = 0, zen_re_entry_pod_death_motion = 0, zen_re_entry_pod_idle_land_motion = 0, zen_re_entry_pod_idle_land_second_motion = 0, zen_re_entry_pod_land_motion = 0, zen_re_entry_pod_model = 0, zen_re_entry_pod_takeoff_motion = 0, zen_re_entry_pod_target_node = 0;
+	uint32_t boost_motion = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, flight_motion = 0, forward_motion = 0, handle = 0, hover_motion = 0, left_motion = 0, left_motion_alt = 0, model = 0, motion = 0, object_handle = 0, right_motion = 0, right_motion_alt = 0, stage_count = 0, zen_re_entry_pod_damage_node05_node = 0, zen_re_entry_pod_death_motion = 0, zen_re_entry_pod_idle_land_motion = 0, zen_re_entry_pod_idle_land_second_motion = 0, zen_re_entry_pod_land_motion = 0, zen_re_entry_pod_model = 0, zen_re_entry_pod_takeoff_motion = 0, zen_re_entry_pod_target_node = 0;
 
 	DustEffectTypesUse();
 	zen_re_entry_pod_model = vcMultiSubObjectCreateByName(ZenReEntryPodText_VA);
@@ -43095,57 +43103,57 @@ uint32_t ZenReEntryPod_Startup(void)
 	ZenReEntryPodDamageNode05Node = zen_re_entry_pod_damage_node05_node;
 	x86_rep_stos32(ZenReEntryPodDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenReEntryPodDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenReEntryPodDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenReEntryPodDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x46u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3EB33333u;
+	EntityDeathStage_effect(death_stage) = 0x46;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.35f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenReEntryPodDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 1u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 1;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenReEntryPodDeathRecord_VA);
-	MEM16(death_stage + 4u) = 1u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBF800000u;
+	EntityDeathStage_effect(death_stage) = 1;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -1.0;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenReEntryPodDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x12u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBF800000u;
+	EntityDeathStage_effect(death_stage) = 0x12;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -1.0;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(ZenReEntryPodDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) = EntityDeathRecord_stage_count(ZenReEntryPodDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(ZenReEntryPodDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenReEntryPodDeathText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenReEntryPodDeathText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(ZenReEntryPodDeathRecord_VA) = EntityDeathRecord_ground_count(ZenReEntryPodDeathRecord_VA) + 1u;
 	GameObjectTypeUse(4u, 0x12u);
 	GameObjectTypeUse(4u, 0x42u);
@@ -43861,7 +43869,7 @@ uint32_t SpartanFire(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uint32_t
 		result = ObjectPairIsVisibleByHandle(handle, spartan_2, result);
 		if (result != 0u)
 		{
-			if ((MEM8(Entity_flags_VA(spartan_2)) & 4u) != 0u)
+			if ((((uint8_t)Entity_flags(spartan_2)) & 4u) != 0u)
 			{
 				EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(spartan_2)))), 0x3E99999Au);
 				result = EntityViewConeContains(spartan_2, local->at_0[0]);
@@ -43872,7 +43880,7 @@ uint32_t SpartanFire(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uint32_t
 		g_esp = g_esp + 0x10u;
 		return result;
 	}
-	if ((MEM8(Entity_flags_VA(spartan_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(spartan_2)) & 4u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(spartan_2)))), 0x3E99999Au);
 		result = EntityViewConeContains(spartan_2, local->at_0[0]);
@@ -44133,7 +44141,7 @@ typedef volatile struct
 uint32_t Spartan_Startup(void)
 {
 	Spartan_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, edi = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, missile_left_node = 0, model = 0, model_2 = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spartan_missile_left_node = 0, spartan_missile_right_node = 0, spartan_model = 0, spartan_target_node = 0, spread_vector = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_node = 0, turn_left = 0, turn_right = 0, vectors_left = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, edi = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, missile_left_node = 0, model = 0, model_2 = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spartan_missile_left_node = 0, spartan_missile_right_node = 0, spartan_model = 0, spartan_target_node = 0, spread_vector = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_node = 0, turn_left = 0, turn_right = 0, vectors_left = 0, walk = 0, walk_sumo_pack = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -44278,72 +44286,72 @@ uint32_t Spartan_Startup(void)
 	model_2 = SpartanModel;
 	x86_rep_stos32(SpartanDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(SpartanDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(SpartanDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SpartanDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SpartanDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SpartanDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SpartanDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SpartanDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SpartanDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Damage2Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SpartanDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SpartanDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SpartanDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SpartanDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SpartanDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SpartanDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SpartanDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SpartanDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SpartanDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SpartanDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SpartanDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SpartanDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(SpartanDeathRecord_VA);
 	EntityDeathRecord_stage_count(SpartanDeathRecord_VA) = EntityDeathRecord_stage_count(SpartanDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(SpartanDeathRecord_VA);
-	object_handle = vcObjectGet(9u, SpartanDeath1Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, SpartanDeath1Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(SpartanDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(SpartanDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(SpartanDeathRecord_VA);
-	object_handle = vcObjectGet(9u, SpartanDeath2Text_VA);
+	motion = vcObjectGet(9u, SpartanDeath2Text_VA);
 	model = SpartanModel;
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(SpartanDeathRecord_VA) = EntityDeathRecord_ground_count(SpartanDeathRecord_VA) + 1u;
 	spartan_missile_left_node = ObjectFindEmbeddedChildIndex(model, SpartanMissileLeftText_VA);
 	SpartanMissileLeftNode = spartan_missile_left_node;
@@ -44612,7 +44620,7 @@ uint32_t EntityFireGun(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uint32
 		entity_2 = GameObjectLastObject;
 	result = ObjectGetTargetHandle(entity_2);
 	local->at_0[0] = result;
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(entity_2));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(entity_2));
 	if ((result & 4u) == 0u)
 	{
 		g_esp = g_esp + 0x10u;
@@ -44939,7 +44947,7 @@ typedef volatile struct
 uint32_t RaiderX_Startup(void)
 {
 	RaiderX_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, object_handle = 0, raider_x_gun_left_node = 0, raider_x_gun_right_node = 0, raider_x_model = 0, raider_x_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, motion = 0, raider_x_gun_left_node = 0, raider_x_gun_right_node = 0, raider_x_model = 0, raider_x_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
@@ -45082,71 +45090,71 @@ uint32_t RaiderX_Startup(void)
 	model = RaiderXModel;
 	x86_rep_stos32(RaiderXDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(RaiderXDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(RaiderXDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage1Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(RaiderXDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Damage2Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(RaiderXDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(RaiderXDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(RaiderXDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(RaiderXDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(RaiderXDeathRecord_VA);
 	EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) = EntityDeathRecord_stage_count(RaiderXDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(RaiderXDeathRecord_VA);
-	object_handle = vcObjectGet(9u, RaiderXDeath1Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, RaiderXDeath1Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(RaiderXDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(RaiderXDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(RaiderXDeathRecord_VA);
-	object_handle = vcObjectGet(9u, RaiderXDeath2Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, RaiderXDeath2Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(RaiderXDeathRecord_VA) = EntityDeathRecord_ground_count(RaiderXDeathRecord_VA) + 1u;
 	raider_x_gun_left_node = ObjectFindEmbeddedChildIndex(RaiderXModel, RaiderxGunLeftText_VA);
 	RaiderXGunLeftNode = raider_x_gun_left_node;
@@ -45516,7 +45524,7 @@ void EntityDestroyWithAttachments(uint32_t entity, uint32_t entry)
 		handles_left = t1 - 1u;
 	} while (t1 != 1u);
 	EntityDestroyed(entity);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 }
 
 typedef volatile struct
@@ -45537,7 +45545,7 @@ typedef volatile struct
 uint32_t MacII_Startup(void)
 {
 	MacII_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, mac_ii_aim_arms_motion = 0, mac_ii_exhaust01_node = 0, mac_ii_exhaust02_node = 0, mac_ii_gun_arm_left_node = 0, mac_ii_gun_arm_right_node = 0, mac_ii_gunvent01_node = 0, mac_ii_gunvent02_node = 0, mac_ii_gunvent03_node = 0, mac_ii_gunvent04_node = 0, mac_ii_mak2_fire_motion = 0, mac_ii_model = 0, mac_ii_target_node = 0, model = 0, model_2 = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, mac_ii_aim_arms_motion = 0, mac_ii_exhaust01_node = 0, mac_ii_exhaust02_node = 0, mac_ii_gun_arm_left_node = 0, mac_ii_gun_arm_right_node = 0, mac_ii_gunvent01_node = 0, mac_ii_gunvent02_node = 0, mac_ii_gunvent03_node = 0, mac_ii_gunvent04_node = 0, mac_ii_mak2_fire_motion = 0, mac_ii_model = 0, mac_ii_target_node = 0, model = 0, model_2 = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
@@ -45669,66 +45677,66 @@ uint32_t MacII_Startup(void)
 	MacIIMak2FireMotion = mac_ii_mak2_fire_motion;
 	x86_rep_stos32(MacIIDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(MacIIDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(MacIIDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Exhaust01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MacIIDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MacIIDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MacIIDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Exhaust01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MacIIDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MacIIDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MacIIDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x45u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x45;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, Exhaust02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MacIIDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MacIIDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MacIIDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MacIIDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MacIIDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MacIIDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MacIIDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MacIIDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MacIIDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x11u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x11;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(MacIIDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(MacIIDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(MacIIDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(MacIIDeathRecord_VA);
 	EntityDeathRecord_stage_count(MacIIDeathRecord_VA) = EntityDeathRecord_stage_count(MacIIDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(MacIIDeathRecord_VA);
-	object_handle = vcObjectGet(9u, Mak2Death1Text_VA);
+	motion = vcObjectGet(9u, Mak2Death1Text_VA);
 	model = MacIIModel;
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(MacIIDeathRecord_VA) = EntityDeathRecord_ground_count(MacIIDeathRecord_VA) + 1u;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Gun01Text_VA);
 	MacIICannonNodes(0) = embedded_child_index;
@@ -46487,7 +46495,7 @@ uint32_t ZenReconShipExplode(uint32_t entity, uint32_t entry, uint32_t dying_han
 		EntityBlowUp(dying_handle_2, entity, &ignored_2, &ignored);
 	random_unit = vcRandomUnit();
 	delay_ms = x87_ftol(x87_round(random_unit * 5e+02));
-	MEM32(entry_2 + 0x18u) = delay_ms;
+	GameObjectEntry_timer(entry_2) = delay_ms;
 	g_esp = g_esp + 0x30u;
 	return delay_ms;
 }
@@ -46607,7 +46615,7 @@ uint32_t ZenReconShipFire(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uin
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(zen_recon_ship_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(zen_recon_ship_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(zen_recon_ship_2)))), 0x3E99999Au);
 		accuracy_bits = float_to_bits((float)scaled_amount);
@@ -46626,7 +46634,7 @@ uint32_t ZenReconShipFire(uint32_t own_handle, uint32_t arg1, uint32_t arg2, uin
 			ZenReconShip_cannon_second_ready(zen_recon_ship_2) = result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(zen_recon_ship_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(zen_recon_ship_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(zen_recon_ship_2)))), 0x3E99999Au);
 		result = EntityViewConeContains(zen_recon_ship_2, local->at_0[0]);
@@ -46923,7 +46931,7 @@ void ZenReconShipConstruct(uint32_t entity, uint32_t entity_handle, uint32_t ent
 	MEM32(entity + 0x2B4u) = ebx;
 	MEM32(entity + 0x2B8u) = ebx;
 	GameObjectEntry_update(game_object_entry) = EntityUpdateStandard_VA;
-	t1 = MEM32(start_2 + 0x40u);
+	t1 = EntityStart_mode(start_2);
 	start_mode = t1 - ebx;
 	if (t1 == ebx)
 	{
@@ -47015,7 +47023,7 @@ uint32_t ZenReconShipDestroy(uint32_t entity, uint32_t entry)
 		handles_left = t2 - 1u;
 	} while (t2 != 1u);
 	result = EntityDestroyed(entity);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 	return result;
 }
 
@@ -47042,7 +47050,7 @@ uint32_t ZenReconShipSteeringFinished(uint32_t data, uint32_t entity, uint32_t e
 		if (data != 0u)
 		{
 			data = ZenReconShipMotionWaitStart(entity_handle_3, entity, ZenReconShipOpenMotion);
-			MEM32(entry_2 + 8u) = ZenReconShip_StateCountdownToState1_VA;
+			GameObjectEntry_update(entry_2) = ZenReconShip_StateCountdownToState1_VA;
 		}
 	}
 	return data;
@@ -47078,7 +47086,7 @@ typedef volatile struct
 uint32_t ZenReconShip_Startup(void)
 {
 	ZenReconShip_Startup_Locals *local = NULL;
-	uint32_t boost_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, edi = 0, embedded_child_index = 0, empty_motion_a = 0, empty_motion_b = 0, flight_motion = 0, forward_motion = 0, frame = 0, gun_left = 0, gun_right = 0, handle = 0, hover_motion = 0, jet = 0, jet_second = 0, left_motion = 0, left_motion_alt = 0, light_left = 0, light_right = 0, missiles_left = 0, missiles_left_node = 0, missiles_right = 0, model = 0, object_handle = 0, result = 0, right_motion = 0, right_motion_alt = 0, spread_vector = 0, stage_count = 0, target = 0, tube_node = 0, vectors_left = 0, zen_recon_ship_close_doors_motion = 0, zen_recon_ship_close_motion = 0, zen_recon_ship_model = 0, zen_recon_ship_open_doors_motion = 0, zen_recon_ship_open_idle_motion = 0, zen_recon_ship_open_motion = 0, zen_recon_ship_target_node = 0;
+	uint32_t boost_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, edi = 0, embedded_child_index = 0, empty_motion_a = 0, empty_motion_b = 0, flight_motion = 0, forward_motion = 0, frame = 0, gun_left = 0, gun_right = 0, handle = 0, hover_motion = 0, jet = 0, jet_second = 0, left_motion = 0, left_motion_alt = 0, light_left = 0, light_right = 0, missiles_left = 0, missiles_left_node = 0, missiles_right = 0, model = 0, motion = 0, object_handle = 0, result = 0, right_motion = 0, right_motion_alt = 0, spread_vector = 0, stage_count = 0, target = 0, tube_node = 0, vectors_left = 0, zen_recon_ship_close_doors_motion = 0, zen_recon_ship_close_motion = 0, zen_recon_ship_model = 0, zen_recon_ship_open_doors_motion = 0, zen_recon_ship_open_idle_motion = 0, zen_recon_ship_open_motion = 0, zen_recon_ship_target_node = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -47266,57 +47274,57 @@ uint32_t ZenReconShip_Startup(void)
 	ZenReconShipCloseDoorsMotion = zen_recon_ship_close_doors_motion;
 	x86_rep_stos32(ZenReconShipDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenReconShipDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F19999Au;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.6f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, ZenReconJetNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenReconShipDeathRecord_VA);
-	MEM16(death_stage + 4u) = ebx;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3ECCCCCDu;
+	EntityDeathStage_effect(death_stage) = ebx;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.4f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, ZenReconJetNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenReconShipDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x46u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3ECCCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x46;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.4f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, ZenReconJetNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenReconShipDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 3u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = ebx;
+	EntityDeathStage_effect(death_stage) = 3;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, ZenReconTargetNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenReconShipDeathRecord_VA);
-	MEM16(death_stage + 4u) = 3u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 3;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, ZenReconTargetNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenReconShipDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x16u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x16;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, ZenReconTargetNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(ZenReconShipDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) = EntityDeathRecord_stage_count(ZenReconShipDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(ZenReconShipDeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19E1B4u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x19E1B4u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(ZenReconShipDeathRecord_VA) = EntityDeathRecord_ground_count(ZenReconShipDeathRecord_VA) + 1u;
 	GameObjectTypeUse(4u, 0x22u);
 	GameObjectTypeUse(4u, 0x54u);
@@ -48635,7 +48643,7 @@ void PodScoutSpaceDestroy(uint32_t entity, uint32_t entry)
 		PodScoutSpace_call_strike_sound(entity) = 0u;
 	}
 	EntityDestroyed(entity);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 }
 
 /* The PodScoutSpace type's state machine: how its objects answer each message in each state
@@ -48769,7 +48777,7 @@ uint32_t PodScoutSpace_StateMachine(uint32_t entry, uint32_t object, uint32_t st
 /* The PodScoutSpace type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t PodScoutSpace_Startup(void)
 {
-	uint32_t boost_motion = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, handle = 0, model = 0, object_handle = 0, pod_scout_space_dummy_scout_beacon_node = 0, pod_scout_space_earjet_l_node = 0, pod_scout_space_earjet_r_node = 0, pod_scout_space_footjet_l_node = 0, pod_scout_space_footjet_r_node = 0, pod_scout_space_scene = 0, pod_scout_space_spec_target_node = 0, pod_scout_space_target_node = 0, pose_motion = 0, stage_count = 0;
+	uint32_t boost_motion = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, handle = 0, model = 0, motion = 0, object_handle = 0, pod_scout_space_dummy_scout_beacon_node = 0, pod_scout_space_earjet_l_node = 0, pod_scout_space_earjet_r_node = 0, pod_scout_space_footjet_l_node = 0, pod_scout_space_footjet_r_node = 0, pod_scout_space_scene = 0, pod_scout_space_spec_target_node = 0, pod_scout_space_target_node = 0, pose_motion = 0, stage_count = 0;
 
 	DustEffectTypesUse();
 	pod_scout_space_scene = vcMultiSubObjectCreateByName(PodScoutNameText_VA);
@@ -48811,65 +48819,65 @@ uint32_t PodScoutSpace_Startup(void)
 	PodScoutSpaceTargetNode = pod_scout_space_target_node;
 	x86_rep_stos32(PodScoutSpaceDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutSpaceDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodScoutSpaceDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) = EntityDeathRecord_stage_count(PodScoutSpaceDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodScoutSpaceDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodScoutSpacePodSpaceDeathText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PodScoutSpacePodSpaceDeathText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(PodScoutSpaceDeathRecord_VA) = EntityDeathRecord_ground_count(PodScoutSpaceDeathRecord_VA) + 1u;
 	GameObjectTypeUse(4u, 0x52u);
 	GameObjectTypeUse(4u, 0x20u);
@@ -49102,12 +49110,12 @@ uint32_t EntityFireGunAndMissiles(uint32_t own_handle, uint32_t arg1, uint32_t a
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(entity_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(entity_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(entity_handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(entity_2)))), 0x3E99999Au);
 		result = WeaponFire(MEM32(entity_2 + 0x26Cu), 1u, Entity_flags(entity_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, entity_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
-	if ((MEM8(Entity_flags_VA(entity_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(entity_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(entity_handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(entity_2)))), 0x3E99999Au);
 		result = EntityViewConeContains(entity_2, local->at_0[0]);
@@ -49130,7 +49138,7 @@ uint32_t EntityStartFading(uint32_t entity, uint32_t entry)
 	vcSceneObjectChangeFlags(Entity_model(entity), 0x10u, 0u);
 	ObjectFadeOut(Entity_model(entity), MEM32(EntitySpec_fade_time(Entity_spec(entity))));
 	fade_time = EntitySpec_fade_time(Entity_spec(entity));
-	MEM32(entry_2 + 0x18u) = MEM32(fade_time) + 0x21u;
+	GameObjectEntry_timer(entry_2) = MEM32(fade_time) + 0x21u;
 	return fade_time;
 }
 
@@ -49425,7 +49433,7 @@ typedef volatile struct
 uint32_t Gladiator_Startup(void)
 {
 	Gladiator_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, gladiator_chest_gun_node = 0, gladiator_chest_missile_left_node = 0, gladiator_chest_missile_right_node = 0, gladiator_hatches_open_motion = 0, gladiator_model = 0, gladiator_target_node = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, model_3 = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spread_vector = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_node = 0, turn_left = 0, turn_right = 0, vectors_left = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, gladiator_chest_gun_node = 0, gladiator_chest_missile_left_node = 0, gladiator_chest_missile_right_node = 0, gladiator_hatches_open_motion = 0, gladiator_model = 0, gladiator_target_node = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, model_3 = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spread_vector = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_node = 0, turn_left = 0, turn_right = 0, vectors_left = 0, walk = 0, walk_sumo_pack = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -49543,72 +49551,72 @@ uint32_t Gladiator_Startup(void)
 	GladiatorHatchesOpenMotion = gladiator_hatches_open_motion;
 	x86_rep_stos32(GladiatorDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(GladiatorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(GladiatorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(GladiatorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(GladiatorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(GladiatorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(GladiatorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(GladiatorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(GladiatorDeathRecord_VA);
 	EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) = EntityDeathRecord_stage_count(GladiatorDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(GladiatorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, GladiatorDeath1Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, GladiatorDeath1Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(GladiatorDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(GladiatorDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(GladiatorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, GladiatorDeath2Text_VA);
+	motion = vcObjectGet(9u, GladiatorDeath2Text_VA);
 	model = GladiatorModel;
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(GladiatorDeathRecord_VA) = EntityDeathRecord_ground_count(GladiatorDeathRecord_VA) + 1u;
 	gladiator_chest_gun_node = ObjectFindEmbeddedChildIndex(model, ChestGunText_VA);
 	handle = GladiatorModel;
@@ -49938,12 +49946,12 @@ uint32_t PodHeavyArtillerySpaceFire(uint32_t own_handle, uint32_t arg1, uint32_t
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(pod_heavy_artillery_space_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_heavy_artillery_space_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_heavy_artillery_space_2)))), 0x3E99999Au);
 		result = WeaponFire(PodHeavyArtillerySpace_particle_cannon(pod_heavy_artillery_space_2), 1u, Entity_flags(pod_heavy_artillery_space_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_heavy_artillery_space_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
-	if ((MEM8(Entity_flags_VA(pod_heavy_artillery_space_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_heavy_artillery_space_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(pod_heavy_artillery_space_2)))), 0x3E99999Au);
 		result = EntityViewConeContains(pod_heavy_artillery_space_2, local->at_0[0]);
@@ -50233,7 +50241,7 @@ typedef volatile struct
 uint32_t PodHeavyArtillerySpace_Startup(void)
 {
 	PodHeavyArtillerySpace_Startup_Locals *local = NULL;
-	uint32_t boost_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, earjet_left = 0, earjet_right = 0, ebx = 0, embedded_child_index = 0, esi = 0, footjet_left = 0, footjet_right = 0, frame = 0, frontgun_left = 0, handle = 0, launcher_node = 0, model = 0, model_2 = 0, object_handle = 0, pod_heavy_artillery_space_aim_head_override_motion = 0, pod_heavy_artillery_space_model = 0, pod_heavy_artillery_space_target_node = 0, pose_motion = 0, result = 0, spread_vector = 0, stage_count = 0, target = 0, tube_count = 0, tube_node = 0, vectors_left = 0;
+	uint32_t boost_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, earjet_left = 0, earjet_right = 0, ebx = 0, embedded_child_index = 0, esi = 0, footjet_left = 0, footjet_right = 0, frame = 0, frontgun_left = 0, handle = 0, launcher_node = 0, model = 0, model_2 = 0, motion = 0, object_handle = 0, pod_heavy_artillery_space_aim_head_override_motion = 0, pod_heavy_artillery_space_model = 0, pod_heavy_artillery_space_target_node = 0, pose_motion = 0, result = 0, spread_vector = 0, stage_count = 0, target = 0, tube_count = 0, tube_node = 0, vectors_left = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -50329,66 +50337,66 @@ uint32_t PodHeavyArtillerySpace_Startup(void)
 	x86_rep_stos32(PodHeavyArtillerySpaceDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtillerySpaceDeathRecord_VA);
 	tube_count = 1u;
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xDu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xD;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodHeavyArtillerySpaceDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) = EntityDeathRecord_stage_count(PodHeavyArtillerySpaceDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodHeavyArtillerySpaceDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodHeavyArtillerySpacePodSpaceDeathText_VA);
+	motion = vcObjectGet(9u, PodHeavyArtillerySpacePodSpaceDeathText_VA);
 	model = PodHeavyArtillerySpaceModel;
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(PodHeavyArtillerySpaceDeathRecord_VA) = EntityDeathRecord_ground_count(PodHeavyArtillerySpaceDeathRecord_VA) + 1u;
 	frontgun_left = ObjectFindEmbeddedChildIndex(model, FrontgunLeftText_VA);
 	handle = PodHeavyArtillerySpaceModel;
@@ -50685,12 +50693,12 @@ uint32_t PodLightArtillerySpaceFire(uint32_t own_handle, uint32_t arg1, uint32_t
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(pod_light_artillery_space_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_light_artillery_space_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_light_artillery_space_2)))), 0x3E99999Au);
 		result = WeaponFire(PodLightArtillerySpace_particle_cannon(pod_light_artillery_space_2), 1u, Entity_flags(pod_light_artillery_space_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_light_artillery_space_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
-	if ((MEM8(Entity_flags_VA(pod_light_artillery_space_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_light_artillery_space_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(pod_light_artillery_space_2)))), 0x3E99999Au);
 		result = EntityViewConeContains(pod_light_artillery_space_2, local->at_0[0]);
@@ -51009,7 +51017,7 @@ typedef volatile struct
 uint32_t PodLightArtillerySpace_Startup(void)
 {
 	PodLightArtillerySpace_Startup_Locals *local = NULL;
-	uint32_t boost_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, earjet_left = 0, earjet_right = 0, ebx = 0, edi = 0, embedded_child_index = 0, footjet_left = 0, footjet_right = 0, frame = 0, frontgun_left = 0, frontgun_right = 0, handle = 0, launcher_node = 0, model = 0, model_2 = 0, object_handle = 0, pod_light_artillery_space_aim_head_override_motion = 0, pod_light_artillery_space_model = 0, pod_light_artillery_space_target_node = 0, pose_motion = 0, result = 0, spread_vector = 0, stage_count = 0, target = 0, tube_node = 0, vectors_left = 0;
+	uint32_t boost_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, earjet_left = 0, earjet_right = 0, ebx = 0, edi = 0, embedded_child_index = 0, footjet_left = 0, footjet_right = 0, frame = 0, frontgun_left = 0, frontgun_right = 0, handle = 0, launcher_node = 0, model = 0, model_2 = 0, motion = 0, object_handle = 0, pod_light_artillery_space_aim_head_override_motion = 0, pod_light_artillery_space_model = 0, pod_light_artillery_space_target_node = 0, pose_motion = 0, result = 0, spread_vector = 0, stage_count = 0, target = 0, tube_node = 0, vectors_left = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -51104,66 +51112,66 @@ uint32_t PodLightArtillerySpace_Startup(void)
 	PodSpaceNodes_target(PodLightArtillerySpaceNodes_VA) = target;
 	x86_rep_stos32(PodLightArtillerySpaceDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtillerySpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xDu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xD;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodLightArtillerySpaceDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) = EntityDeathRecord_stage_count(PodLightArtillerySpaceDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodLightArtillerySpaceDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodLightArtillerySpacePodSpaceDeathText_VA);
+	motion = vcObjectGet(9u, PodLightArtillerySpacePodSpaceDeathText_VA);
 	model = PodLightArtillerySpaceModel;
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(PodLightArtillerySpaceDeathRecord_VA) = EntityDeathRecord_ground_count(PodLightArtillerySpaceDeathRecord_VA) + 1u;
 	frontgun_left = ObjectFindEmbeddedChildIndex(model, FrontgunLeftText_VA);
 	handle = PodLightArtillerySpaceModel;
@@ -51474,7 +51482,7 @@ uint32_t ZenCruiserMissileTurretFire(uint32_t own_handle, uint32_t arg1, uint32_
 		zen_cruiser_missile_turret_2 = GameObjectLastObject;
 	result = ObjectGetTargetHandle(zen_cruiser_missile_turret_2);
 	local->at_0[0] = result;
-	if ((MEM8(Entity_flags_VA(zen_cruiser_missile_turret_2)) & 4u) == 0u || (uint32_t)ZenCruiserMissileTurret_enabled(zen_cruiser_missile_turret_2) != 1u)
+	if ((((uint8_t)Entity_flags(zen_cruiser_missile_turret_2)) & 4u) == 0u || (uint32_t)ZenCruiserMissileTurret_enabled(zen_cruiser_missile_turret_2) != 1u)
 	{
 		g_esp = g_esp + 0x10u;
 		return result;
@@ -51822,7 +51830,7 @@ typedef volatile struct
 uint32_t ZenCruiserMissileTurret_Startup(void)
 {
 	ZenCruiserMissileTurret_Startup_Locals *local = NULL;
-	uint32_t child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, esi = 0, frame = 0, handle = 0, model = 0, model_2 = 0, model_3 = 0, object_handle = 0, result = 0, spread_vector = 0, stage_count = 0, tube_count = 0, tube_node = 0, vectors_left = 0, zen_cruiser_missile_turret_model = 0, zen_cruiser_missile_turret_target_node = 0, zen_cruiser_missile_turret_targetnode01_node = 0;
+	uint32_t child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, esi = 0, frame = 0, handle = 0, model = 0, model_2 = 0, model_3 = 0, motion = 0, object_handle = 0, result = 0, spread_vector = 0, stage_count = 0, tube_count = 0, tube_node = 0, vectors_left = 0, zen_cruiser_missile_turret_model = 0, zen_cruiser_missile_turret_target_node = 0, zen_cruiser_missile_turret_targetnode01_node = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -51870,26 +51878,26 @@ uint32_t ZenCruiserMissileTurret_Startup(void)
 	x86_rep_stos32(ZenCruiserMissileTurretDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenCruiserMissileTurretDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenCruiserMissileTurretDeathRecord_VA);
 	model_3 = model;
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, Targetnode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenCruiserMissileTurretDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenCruiserMissileTurretDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenCruiserMissileTurretDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, Targetnode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(ZenCruiserMissileTurretDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenCruiserMissileTurretDeathRecord_VA) = EntityDeathRecord_stage_count(ZenCruiserMissileTurretDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(ZenCruiserMissileTurretDeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x19EFD4u);
+	motion = vcObjectGet(9u, 0x19EFD4u);
 	model = ZenCruiserMissileTurretModel;
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(ZenCruiserMissileTurretDeathRecord_VA) = EntityDeathRecord_ground_count(ZenCruiserMissileTurretDeathRecord_VA) + 1u;
 	zen_cruiser_missile_turret_targetnode01_node = ObjectFindEmbeddedChildIndex(model, Targetnode01Text_VA);
 	ZenCruiserMissileTurretTargetnode01Node = zen_cruiser_missile_turret_targetnode01_node;
@@ -52196,12 +52204,12 @@ uint32_t PodHeavyArtilleryFire(uint32_t own_handle, uint32_t targets_1, uint32_t
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(pod_heavy_artillery_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_heavy_artillery_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_heavy_artillery_2)))), 0x3E99999Au);
 		result = WeaponFire(PodHeavyArtillery_particle_cannon(pod_heavy_artillery_2), 1u, Entity_flags(pod_heavy_artillery_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_heavy_artillery_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
-	if ((MEM8(Entity_flags_VA(pod_heavy_artillery_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_heavy_artillery_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(pod_heavy_artillery_2)))), 0x3E99999Au);
 		result = EntityViewConeContains(pod_heavy_artillery_2, local->at_0);
@@ -52574,7 +52582,7 @@ typedef volatile struct
 uint32_t PodHeavyArtillery_Startup(void)
 {
 	PodHeavyArtillery_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, launcher_node = 0, model = 0, model_2 = 0, object_handle = 0, per_tube_left = 0, pod_heavy_artillery_aim_head_override_motion = 0, pod_heavy_artillery_scene = 0, pod_heavy_artillery_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spread_entry = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_count = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, embedded_child_index = 0, empty_motion = 0, esi = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, launcher_node = 0, model = 0, model_2 = 0, motion = 0, per_tube_left = 0, pod_heavy_artillery_aim_head_override_motion = 0, pod_heavy_artillery_scene = 0, pod_heavy_artillery_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spread_entry = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_count = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -52722,80 +52730,80 @@ uint32_t PodHeavyArtillery_Startup(void)
 	x86_rep_stos32(PodHeavyArtilleryDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtilleryDeathRecord_VA);
 	tube_count = 1u;
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xDu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xD;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodHeavyArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodHeavyArtilleryDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) = EntityDeathRecord_stage_count(PodHeavyArtilleryDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodHeavyArtilleryDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodHeavyArtilleryPodDeathText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PodHeavyArtilleryPodDeathText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(PodHeavyArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(PodHeavyArtilleryDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(PodHeavyArtilleryDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodHeavyArtilleryPodDeath2Text_VA);
+	motion = vcObjectGet(9u, PodHeavyArtilleryPodDeath2Text_VA);
 	model = PodHeavyArtilleryScene;
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(PodHeavyArtilleryDeathRecord_VA) = EntityDeathRecord_ground_count(PodHeavyArtilleryDeathRecord_VA) + 1u;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, FrontgunLeftText_VA);
 	PodHeavyArtilleryFrontgunNodes(0) = embedded_child_index;
@@ -53128,7 +53136,7 @@ typedef volatile struct
 uint32_t ZenWarriorNoArmour_Startup(void)
 {
 	ZenWarriorNoArmour_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0, zen_warrior_no_armour_aim_motion = 0, zen_warrior_no_armour_lite_weapon_node = 0, zen_warrior_no_armour_model = 0, zen_warrior_no_armour_target_node = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0, zen_warrior_no_armour_aim_motion = 0, zen_warrior_no_armour_lite_weapon_node = 0, zen_warrior_no_armour_model = 0, zen_warrior_no_armour_target_node = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
@@ -53258,23 +53266,23 @@ uint32_t ZenWarriorNoArmour_Startup(void)
 	ZenWarriorNoArmourAimMotion = zen_warrior_no_armour_aim_motion;
 	x86_rep_stos32(ZenWarriorNoArmourDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenWarriorNoArmourDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenWarriorNoArmourDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xFFFFu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBF800000u;
+	EntityDeathStage_effect(death_stage) = -1;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -1.0;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(ZenWarriorNoArmourDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenWarriorNoArmourDeathRecord_VA) = EntityDeathRecord_stage_count(ZenWarriorNoArmourDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(ZenWarriorNoArmourDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenWarriorNoArmourZenWarriorLiteDieText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenWarriorNoArmourZenWarriorLiteDieText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(ZenWarriorNoArmourDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(ZenWarriorNoArmourDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(ZenWarriorNoArmourDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenWarriorNoArmourZenWarriorLiteDie2Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenWarriorNoArmourZenWarriorLiteDie2Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(ZenWarriorNoArmourDeathRecord_VA) = EntityDeathRecord_ground_count(ZenWarriorNoArmourDeathRecord_VA) + 1u;
 	zen_warrior_no_armour_lite_weapon_node = ObjectFindEmbeddedChildIndex(ZenWarriorNoArmourModel, LiteWeaponText_VA);
 	ZenWarriorNoArmourLiteWeaponNode = zen_warrior_no_armour_lite_weapon_node;
@@ -53906,7 +53914,7 @@ typedef volatile struct
 uint32_t ZenWarriorHeavy_Startup(void)
 {
 	ZenWarriorHeavy_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0, zen_warrior_heavy_aim_motion = 0, zen_warrior_heavy_heavy_weapon_node = 0, zen_warrior_heavy_model = 0, zen_warrior_heavy_target_node = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0, zen_warrior_heavy_aim_motion = 0, zen_warrior_heavy_heavy_weapon_node = 0, zen_warrior_heavy_model = 0, zen_warrior_heavy_target_node = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
@@ -54036,23 +54044,23 @@ uint32_t ZenWarriorHeavy_Startup(void)
 	ZenWarriorHeavyAimMotion = zen_warrior_heavy_aim_motion;
 	x86_rep_stos32(ZenWarriorHeavyDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenWarriorHeavyDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenWarriorHeavyDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xFFFFu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBF800000u;
+	EntityDeathStage_effect(death_stage) = -1;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -1.0;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(ZenWarriorHeavyDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenWarriorHeavyDeathRecord_VA) = EntityDeathRecord_stage_count(ZenWarriorHeavyDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(ZenWarriorHeavyDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenWarriorHeavyZenWarriorLiteDieText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenWarriorHeavyZenWarriorLiteDieText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(ZenWarriorHeavyDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(ZenWarriorHeavyDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(ZenWarriorHeavyDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenWarriorHeavyZenWarriorLiteDie2Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenWarriorHeavyZenWarriorLiteDie2Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(ZenWarriorHeavyDeathRecord_VA) = EntityDeathRecord_ground_count(ZenWarriorHeavyDeathRecord_VA) + 1u;
 	zen_warrior_heavy_heavy_weapon_node = ObjectFindEmbeddedChildIndex(ZenWarriorHeavyModel, HeavyWeaponText_VA);
 	ZenWarriorHeavyHeavyWeaponNode = zen_warrior_heavy_heavy_weapon_node;
@@ -54679,7 +54687,7 @@ typedef volatile struct
 uint32_t ZenWarriorLite_Startup(void)
 {
 	ZenWarriorLite_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0, zen_warrior_lite_aim_motion = 0, zen_warrior_lite_medium_weapon_node = 0, zen_warrior_lite_model = 0, zen_warrior_lite_target_node = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0, zen_warrior_lite_aim_motion = 0, zen_warrior_lite_medium_weapon_node = 0, zen_warrior_lite_model = 0, zen_warrior_lite_target_node = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
@@ -54809,23 +54817,23 @@ uint32_t ZenWarriorLite_Startup(void)
 	ZenWarriorLiteAimMotion = zen_warrior_lite_aim_motion;
 	x86_rep_stos32(ZenWarriorLiteDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenWarriorLiteDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenWarriorLiteDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xFFFFu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBF800000u;
+	EntityDeathStage_effect(death_stage) = -1;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -1.0;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(ZenWarriorLiteDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenWarriorLiteDeathRecord_VA) = EntityDeathRecord_stage_count(ZenWarriorLiteDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(ZenWarriorLiteDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenWarriorLiteZenWarriorLiteDieText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenWarriorLiteZenWarriorLiteDieText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(ZenWarriorLiteDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(ZenWarriorLiteDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(ZenWarriorLiteDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenWarriorLiteZenWarriorLiteDie2Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenWarriorLiteZenWarriorLiteDie2Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(ZenWarriorLiteDeathRecord_VA) = EntityDeathRecord_ground_count(ZenWarriorLiteDeathRecord_VA) + 1u;
 	zen_warrior_lite_medium_weapon_node = ObjectFindEmbeddedChildIndex(ZenWarriorLiteModel, MediumWeaponText_VA);
 	ZenWarriorLiteMediumWeaponNode = zen_warrior_lite_medium_weapon_node;
@@ -55635,10 +55643,10 @@ uint32_t ZenScoutShip_Startup(void)
 		}
 		x86_rep_stos32(ZenScoutShipDeathRecord_VA, 0u, 0x29u);
 		death_stage = EntityDeathRecord_stage_count(ZenScoutShipDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenScoutShipDeathRecord_VA);
-		MEM16(death_stage + 4u) = 0xFFFFu;
-		MEM16(death_stage + 6u) = 1u;
-		MEM32(death_stage) = 0xBF800000u;
-		MEM16(death_stage + 8u) = 0xFFFFu;
+		EntityDeathStage_effect(death_stage) = -1;
+		EntityDeathStage_count(death_stage) = 1;
+		EntityDeathStage_fraction(death_stage) = -1.0;
+		EntityDeathStage_node(death_stage) = -1;
 		stage_count = EntityDeathRecord_stage_count(ZenScoutShipDeathRecord_VA) + 1u;
 		EntityDeathRecord_stage_count(ZenScoutShipDeathRecord_VA) = stage_count;
 		return stage_count;
@@ -55657,10 +55665,10 @@ uint32_t ZenScoutShip_Startup(void)
 		}
 		x86_rep_stos32(ZenScoutShipDeathRecord_VA, 0u, 0x29u);
 		death_stage = EntityDeathRecord_stage_count(ZenScoutShipDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenScoutShipDeathRecord_VA);
-		MEM16(death_stage + 4u) = 0xFFFFu;
-		MEM16(death_stage + 6u) = 1u;
-		MEM32(death_stage) = 0xBF800000u;
-		MEM16(death_stage + 8u) = 0xFFFFu;
+		EntityDeathStage_effect(death_stage) = -1;
+		EntityDeathStage_count(death_stage) = 1;
+		EntityDeathStage_fraction(death_stage) = -1.0;
+		EntityDeathStage_node(death_stage) = -1;
 		stage_count = EntityDeathRecord_stage_count(ZenScoutShipDeathRecord_VA) + 1u;
 		EntityDeathRecord_stage_count(ZenScoutShipDeathRecord_VA) = stage_count;
 		return stage_count;
@@ -55681,10 +55689,10 @@ uint32_t ZenScoutShip_Startup(void)
 	}
 	x86_rep_stos32(ZenScoutShipDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenScoutShipDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenScoutShipDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xFFFFu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBF800000u;
-	MEM16(death_stage + 8u) = 0xFFFFu;
+	EntityDeathStage_effect(death_stage) = -1;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -1.0;
+	EntityDeathStage_node(death_stage) = -1;
 	stage_count = EntityDeathRecord_stage_count(ZenScoutShipDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenScoutShipDeathRecord_VA) = stage_count;
 	return stage_count;
@@ -55836,7 +55844,7 @@ void ZenShuttleSetCallbacks(uint32_t mode_slot, uint32_t entity, uint32_t entry,
 	Entity_aim(entity) = 0u;
 	Entity_fire(entity) = 0u;
 	Entity_special_action(entity) = 0u;
-	MEM32(entry_2 + 8u) = EntityUpdateStandard_VA;
+	GameObjectEntry_update(entry_2) = EntityUpdateStandard_VA;
 	flags = Entity_flags(entity) & ~0x60u;
 	Entity_motion_flags(entity) &= ~8u;
 	Entity_flags(entity) = flags;
@@ -55875,7 +55883,7 @@ uint32_t ZenShuttleEnterLanded(uint32_t entity, uint32_t entity_handle, uint32_t
 	Entity_aim(entity) = 0u;
 	Entity_fire(entity) = 0u;
 	Entity_special_action(entity) = 0u;
-	MEM32(entry_2 + 8u) = EntityUpdateStandard_VA;
+	GameObjectEntry_update(entry_2) = EntityUpdateStandard_VA;
 	motion_flags = Entity_motion_flags(entity);
 	model = Entity_model(entity);
 	Entity_flags(entity) &= ~0x60u;
@@ -56068,7 +56076,7 @@ uint32_t ZenShuttleSteeringFinished(uint32_t data, uint32_t entity, uint32_t ent
 		if (data != 0u)
 		{
 			data = ZenShuttleMotionWaitStart(entity_handle_3, entity, ZenShuttleCountdownMotion);
-			MEM32(entry_2 + 8u) = ZenShuttleMotionWaitUpdateToLanded_VA;
+			GameObjectEntry_update(entry_2) = ZenShuttleMotionWaitUpdateToLanded_VA;
 		}
 	}
 	return data;
@@ -56077,7 +56085,7 @@ uint32_t ZenShuttleSteeringFinished(uint32_t data, uint32_t entity, uint32_t ent
 /* The ZenShuttle type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenShuttle_Startup(void)
 {
-	uint32_t boost_motion = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion_a = 0, empty_motion_b = 0, flight_motion = 0, forward_motion = 0, handle = 0, hover_motion = 0, left_motion = 0, left_motion_alt = 0, model = 0, object_handle = 0, right_motion = 0, right_motion_alt = 0, stage_count = 0, zen_shuttle_countdown_motion = 0, zen_shuttle_flight_motion = 0, zen_shuttle_model = 0, zen_shuttle_reset_motion = 0, zen_shuttle_target_node = 0, zen_shuttle_thrust_node = 0, zen_shuttle_trail_node = 0;
+	uint32_t boost_motion = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion_a = 0, empty_motion_b = 0, flight_motion = 0, forward_motion = 0, handle = 0, hover_motion = 0, left_motion = 0, left_motion_alt = 0, model = 0, motion = 0, object_handle = 0, right_motion = 0, right_motion_alt = 0, stage_count = 0, zen_shuttle_countdown_motion = 0, zen_shuttle_flight_motion = 0, zen_shuttle_model = 0, zen_shuttle_reset_motion = 0, zen_shuttle_target_node = 0, zen_shuttle_thrust_node = 0, zen_shuttle_trail_node = 0;
 
 	DustEffectTypesUse();
 	zen_shuttle_model = vcMultiSubObjectCreateByName(ZenShuttleText_VA);
@@ -56140,57 +56148,57 @@ uint32_t ZenShuttle_Startup(void)
 	ZenShuttleTrailNode = zen_shuttle_trail_node;
 	x86_rep_stos32(ZenShuttleDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenShuttleDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, ZenShuttleDamage01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenShuttleDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, ZenShuttleDamage01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenShuttleDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 0x45u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3EB33333u;
+	EntityDeathStage_effect(death_stage) = 0x45;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.35f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, ZenShuttleDamageText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenShuttleDeathRecord_VA);
-	MEM16(death_stage + 4u) = 1u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 1;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenShuttleDeathRecord_VA);
-	MEM16(death_stage + 4u) = 1u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 1;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenShuttleDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x11u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x11;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(ZenShuttleDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) = EntityDeathRecord_stage_count(ZenShuttleDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(ZenShuttleDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenShuttleDeathText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenShuttleDeathText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(ZenShuttleDeathRecord_VA) = EntityDeathRecord_ground_count(ZenShuttleDeathRecord_VA) + 1u;
 	GameObjectTypeUse(4u, 0x11u);
 	GameObjectTypeUse(4u, 0x21u);
@@ -56960,7 +56968,7 @@ uint32_t ARMDTurretFire(uint32_t own_handle, uint32_t targets_1, uint32_t target
 		armd_turret_2 = GameObjectLastObject;
 	result = ObjectGetTargetHandle(armd_turret_2);
 	local->at_0 = result;
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(armd_turret_2));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(armd_turret_2));
 	if ((result & 4u) == 0u || (uint32_t)ARMDTurret_enabled(armd_turret_2) != 1u)
 	{
 		g_esp = g_esp + 0x10u;
@@ -57484,7 +57492,7 @@ typedef volatile struct
 uint32_t ARMDTurret_Startup(void)
 {
 	ARMDTurret_Startup_Locals *local = NULL;
-	uint32_t armd_turret_idle_motion = 0, armd_turret_lazer_node01_node = 0, armd_turret_model = 0, armd_turret_target_node = 0, armd_turret_zen_cruiser_turret_close_motion = 0, armd_turret_zen_cruiser_turret_idle_close_motion = 0, armd_turret_zen_cruiser_turret_open_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, frame = 0, model = 0, model_2 = 0, model_3 = 0, model_4 = 0, object_handle = 0, result = 0, stage_count = 0;
+	uint32_t armd_turret_idle_motion = 0, armd_turret_lazer_node01_node = 0, armd_turret_model = 0, armd_turret_target_node = 0, armd_turret_zen_cruiser_turret_close_motion = 0, armd_turret_zen_cruiser_turret_idle_close_motion = 0, armd_turret_zen_cruiser_turret_open_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, frame = 0, model = 0, model_2 = 0, model_3 = 0, model_4 = 0, motion = 0, result = 0, stage_count = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
@@ -57544,26 +57552,26 @@ uint32_t ARMDTurret_Startup(void)
 	x86_rep_stos32(ARMDTurretDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ARMDTurretDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ARMDTurretDeathRecord_VA);
 	model_4 = model_2;
-	MEM16(death_stage + 4u) = 1u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 1;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ARMDTurretDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ARMDTurretDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ARMDTurretDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xBu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0xB;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_4, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(ARMDTurretDeathRecord_VA);
 	EntityDeathRecord_stage_count(ARMDTurretDeathRecord_VA) = EntityDeathRecord_stage_count(ARMDTurretDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(ARMDTurretDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ARMDTurretZenCruiserTurretCloseSecondText_VA);
-	MEM32(death_motion) = object_handle;
+	motion = vcObjectGet(9u, ARMDTurretZenCruiserTurretCloseSecondText_VA);
+	DeathMotion_motion(death_motion) = motion;
 	model = ARMDTurretModel;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(ARMDTurretDeathRecord_VA) = EntityDeathRecord_ground_count(ARMDTurretDeathRecord_VA) + 1u;
 	armd_turret_lazer_node01_node = ObjectFindEmbeddedChildIndex(model, ArmdTurretLazerNode01Text_VA);
 	ARMDTurretLazerNode01Node = armd_turret_lazer_node01_node;
@@ -57734,7 +57742,7 @@ uint32_t ZenCruiserTurretFire(uint32_t own_handle, uint32_t targets_1, uint32_t 
 		zen_cruiser_turret_2 = GameObjectLastObject;
 	result = ObjectGetTargetHandle(zen_cruiser_turret_2);
 	local->at_0 = result;
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(zen_cruiser_turret_2));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(zen_cruiser_turret_2));
 	if ((result & 4u) == 0u || (uint32_t)ZenCruiserTurret_enabled(zen_cruiser_turret_2) != 1u)
 	{
 		g_esp = g_esp + 0x10u;
@@ -58239,7 +58247,7 @@ typedef volatile struct
 uint32_t ZenCruiserTurret_Startup(void)
 {
 	ZenCruiserTurret_Startup_Locals *local = NULL;
-	uint32_t child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, frame = 0, model = 0, model_2 = 0, model_3 = 0, object_handle = 0, result = 0, stage_count = 0, zen_cruiser_turret_close_motion = 0, zen_cruiser_turret_idle_close_motion = 0, zen_cruiser_turret_idle_motion = 0, zen_cruiser_turret_model = 0, zen_cruiser_turret_open_motion = 0, zen_cruiser_turret_target_node = 0, zen_cruiser_turret_zen_turret_lazer_node01_node = 0;
+	uint32_t child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, frame = 0, model = 0, model_2 = 0, model_3 = 0, motion = 0, result = 0, stage_count = 0, zen_cruiser_turret_close_motion = 0, zen_cruiser_turret_idle_close_motion = 0, zen_cruiser_turret_idle_motion = 0, zen_cruiser_turret_model = 0, zen_cruiser_turret_open_motion = 0, zen_cruiser_turret_target_node = 0, zen_cruiser_turret_zen_turret_lazer_node01_node = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
@@ -58299,25 +58307,25 @@ uint32_t ZenCruiserTurret_Startup(void)
 	x86_rep_stos32(ZenCruiserTurretDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenCruiserTurretDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenCruiserTurretDeathRecord_VA);
 	model_3 = model;
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(ZenCruiserTurretDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(ZenCruiserTurretDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(ZenCruiserTurretDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(ZenCruiserTurretDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenCruiserTurretDeathRecord_VA) = EntityDeathRecord_stage_count(ZenCruiserTurretDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(ZenCruiserTurretDeathRecord_VA);
-	object_handle = vcObjectGet(9u, 0x1A0BB0u);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, 0x1A0BB0u);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(ZenCruiserTurretDeathRecord_VA) = EntityDeathRecord_ground_count(ZenCruiserTurretDeathRecord_VA) + 1u;
 	zen_cruiser_turret_zen_turret_lazer_node01_node = ObjectFindEmbeddedChildIndex(ZenCruiserTurretModel, ZenTurretLazerNode01Text_VA);
 	ZenCruiserTurretZenTurretLazerNode01Node = zen_cruiser_turret_zen_turret_lazer_node01_node;
@@ -58486,7 +58494,7 @@ uint32_t SeaSergeantFire(uint32_t own_handle, uint32_t targets_1, uint32_t targe
 		sea_sergeant_2 = GameObjectLastObject;
 	result = ObjectGetTargetHandle(sea_sergeant_2);
 	local->at_0 = result;
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(sea_sergeant_2));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(sea_sergeant_2));
 	if ((result & 4u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(sea_sergeant_2)))), 0x3E99999Au);
@@ -58595,7 +58603,7 @@ void SeaSergeantInit(uint32_t mode_slot, uint32_t entity, uint32_t entry, uint32
 	Entity_aim(entity) = 0u;
 	Entity_fire(entity) = 0u;
 	Entity_special_action(entity) = 0u;
-	MEM32(entry_2 + 8u) = SeaSergeantUpdate_VA;
+	GameObjectEntry_update(entry_2) = SeaSergeantUpdate_VA;
 	flags = Entity_flags(entity) & ~0x60u;
 	Entity_motion_flags(entity) &= ~8u;
 	Entity_flags(entity) = flags;
@@ -58634,7 +58642,7 @@ uint32_t SeaSergeantEnterLanded(uint32_t entity, uint32_t entity_handle, uint32_
 	Entity_aim(entity) = 0u;
 	Entity_fire(entity) = 0u;
 	Entity_special_action(entity) = 0u;
-	MEM32(entry_2 + 8u) = SeaSergeantUpdate_VA;
+	GameObjectEntry_update(entry_2) = SeaSergeantUpdate_VA;
 	motion_flags = Entity_motion_flags(entity);
 	model = Entity_model(entity);
 	Entity_flags(entity) &= ~0x60u;
@@ -58847,7 +58855,7 @@ uint32_t SeaSergeantSteeringFinished(uint32_t data, uint32_t entity, uint32_t en
 		if (data != 0u)
 		{
 			data = SeaSergeantMotionWaitStart(entity_handle_3, entity, SeaSergeantWaitMotion);
-			MEM32(entry_2 + 8u) = SeaSergeantMotionWaitUpdateToLanded_VA;
+			GameObjectEntry_update(entry_2) = SeaSergeantMotionWaitUpdateToLanded_VA;
 		}
 	}
 	return data;
@@ -58856,7 +58864,7 @@ uint32_t SeaSergeantSteeringFinished(uint32_t data, uint32_t entity, uint32_t en
 /* The SeaSergeant type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t SeaSergeant_Startup(void)
 {
-	uint32_t boost_motion = 0, death_motion = 0, death_stage = 0, ebx = 0, edi = 0, embedded_child_index = 0, empty_motion_a = 0, empty_motion_b = 0, flight_motion = 0, forward_motion = 0, handle = 0, hover_motion = 0, launcher_node = 0, left_motion = 0, left_motion_alt = 0, model = 0, model_2 = 0, object_handle = 0, per_tube_left = 0, right_motion = 0, right_motion_alt = 0, sea_sergeant_flight_motion = 0, sea_sergeant_model = 0, sea_sergeant_reset_motion = 0, sea_sergeant_ss_left_missile_node = 0, sea_sergeant_ss_right_missile_node = 0, sea_sergeant_target_node = 0, sea_sergeant_wait_motion = 0, spread_entry = 0, stage_count = 0, tube_node = 0;
+	uint32_t boost_motion = 0, death_motion = 0, death_stage = 0, ebx = 0, edi = 0, embedded_child_index = 0, empty_motion_a = 0, empty_motion_b = 0, flight_motion = 0, forward_motion = 0, handle = 0, hover_motion = 0, launcher_node = 0, left_motion = 0, left_motion_alt = 0, model = 0, model_2 = 0, motion = 0, object_handle = 0, per_tube_left = 0, right_motion = 0, right_motion_alt = 0, sea_sergeant_flight_motion = 0, sea_sergeant_model = 0, sea_sergeant_reset_motion = 0, sea_sergeant_ss_left_missile_node = 0, sea_sergeant_ss_right_missile_node = 0, sea_sergeant_target_node = 0, sea_sergeant_wait_motion = 0, spread_entry = 0, stage_count = 0, tube_node = 0;
 	uint32_t t1 = 0;
 
 	DustEffectTypesUse();
@@ -58915,58 +58923,58 @@ uint32_t SeaSergeant_Startup(void)
 	SeaSergeantFlightMotion = sea_sergeant_flight_motion;
 	x86_rep_stos32(SeaSergeantDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(SeaSergeantDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, SeaSergeantDamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SeaSergeantDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, SeaSergeantDamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SeaSergeantDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, SeaSergeantDamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SeaSergeantDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SeaSergeantDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(SeaSergeantDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xDu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xD;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(SeaSergeantDeathRecord_VA);
 	EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) = EntityDeathRecord_stage_count(SeaSergeantDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(SeaSergeantDeathRecord_VA);
-	object_handle = vcObjectGet(9u, VehicleMilSeaSergeantDeathText_VA);
+	motion = vcObjectGet(9u, VehicleMilSeaSergeantDeathText_VA);
 	model = SeaSergeantModel;
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(SeaSergeantDeathRecord_VA) = EntityDeathRecord_ground_count(SeaSergeantDeathRecord_VA) + 1u;
 	sea_sergeant_ss_left_missile_node = ObjectFindEmbeddedChildIndex(model, SSLeftMissileText_VA);
 	handle = SeaSergeantModel;
@@ -59753,12 +59761,12 @@ uint32_t PodStandardWarriorSpaceFire(uint32_t own_handle, uint32_t targets_1, ui
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(pod_standard_warrior_space_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_standard_warrior_space_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_standard_warrior_space_2)))), 0x3E99999Au);
 		result = WeaponFire(PodStandardWarriorSpace_particle_cannon(pod_standard_warrior_space_2), 1u, Entity_flags(pod_standard_warrior_space_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_standard_warrior_space_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
-	if ((MEM8(Entity_flags_VA(pod_standard_warrior_space_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_standard_warrior_space_2)) & 8u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(pod_standard_warrior_space_2)))), 0x3E99999Au);
 		result = WeaponFire(PodStandardWarriorSpace_auto_cannon(pod_standard_warrior_space_2), 1u, Entity_flags(pod_standard_warrior_space_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_standard_warrior_space_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
@@ -60134,7 +60142,7 @@ typedef volatile struct
 uint32_t PodStandardWarriorSpace_Startup(void)
 {
 	PodStandardWarriorSpace_Startup_Locals *local = NULL;
-	uint32_t boost_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, earjet_left = 0, earjet_right = 0, embedded_child_index = 0, footjet_left = 0, footjet_right = 0, frame = 0, frontgun_left = 0, frontgun_right = 0, handle = 0, model = 0, model_2 = 0, object_handle = 0, pod_standard_warrior_space_aim_head_override_motion = 0, pod_standard_warrior_space_chingun_l_node = 0, pod_standard_warrior_space_chingun_r_node = 0, pod_standard_warrior_space_model = 0, pod_standard_warrior_space_target_node = 0, pose_motion = 0, result = 0, stage_count = 0, target = 0;
+	uint32_t boost_motion = 0, child_index = 0, death_motion = 0, death_stage = 0, earjet_left = 0, earjet_right = 0, embedded_child_index = 0, footjet_left = 0, footjet_right = 0, frame = 0, frontgun_left = 0, frontgun_right = 0, handle = 0, model = 0, model_2 = 0, motion = 0, object_handle = 0, pod_standard_warrior_space_aim_head_override_motion = 0, pod_standard_warrior_space_chingun_l_node = 0, pod_standard_warrior_space_chingun_r_node = 0, pod_standard_warrior_space_model = 0, pod_standard_warrior_space_target_node = 0, pose_motion = 0, result = 0, stage_count = 0, target = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x134u;
@@ -60257,66 +60265,66 @@ uint32_t PodStandardWarriorSpace_Startup(void)
 	PodSpaceNodes_target(PodStandardWarriorSpaceNodes_VA) = target;
 	x86_rep_stos32(PodStandardWarriorSpaceDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) + 1u;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorSpaceDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) = stage_count;
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorSpaceDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xDu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xD;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodStandardWarriorSpaceDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) = EntityDeathRecord_stage_count(PodStandardWarriorSpaceDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodStandardWarriorSpaceDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodStandardWarriorSpacePodSpaceDeathText_VA);
+	motion = vcObjectGet(9u, PodStandardWarriorSpacePodSpaceDeathText_VA);
 	model = PodStandardWarriorSpaceModel;
-	MEM32(death_motion + 4u) = 1u;
-	MEM32(death_motion) = object_handle;
+	DeathMotion_play_count(death_motion) = 1u;
+	DeathMotion_motion(death_motion) = motion;
 	EntityDeathRecord_ground_count(PodStandardWarriorSpaceDeathRecord_VA) = EntityDeathRecord_ground_count(PodStandardWarriorSpaceDeathRecord_VA) + 1u;
 	frontgun_left = ObjectFindEmbeddedChildIndex(model, FrontgunLeftText_VA);
 	handle = PodStandardWarriorSpaceModel;
@@ -60581,7 +60589,7 @@ typedef volatile struct
 uint32_t ZenWarriorScavenger_Startup(void)
 {
 	ZenWarriorScavenger_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, object_handle = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0, zen_warrior_scavenger_aim_motion = 0, zen_warrior_scavenger_lite_weapon_node = 0, zen_warrior_scavenger_model = 0, zen_warrior_scavenger_target_node = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, motion = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0, zen_warrior_scavenger_aim_motion = 0, zen_warrior_scavenger_lite_weapon_node = 0, zen_warrior_scavenger_model = 0, zen_warrior_scavenger_target_node = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
@@ -60711,23 +60719,23 @@ uint32_t ZenWarriorScavenger_Startup(void)
 	ZenWarriorScavengerAimMotion = zen_warrior_scavenger_aim_motion;
 	x86_rep_stos32(ZenWarriorScavengerDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(ZenWarriorScavengerDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(ZenWarriorScavengerDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xFFFFu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBF800000u;
+	EntityDeathStage_effect(death_stage) = -1;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -1.0;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(ZenWarriorScavengerDeathRecord_VA);
 	EntityDeathRecord_stage_count(ZenWarriorScavengerDeathRecord_VA) = EntityDeathRecord_stage_count(ZenWarriorScavengerDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(ZenWarriorScavengerDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenWarriorScavengerZenWarriorLiteDieText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenWarriorScavengerZenWarriorLiteDieText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(ZenWarriorScavengerDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(ZenWarriorScavengerDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(ZenWarriorScavengerDeathRecord_VA);
-	object_handle = vcObjectGet(9u, ZenWarriorScavengerZenWarriorLiteDie2Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, ZenWarriorScavengerZenWarriorLiteDie2Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(ZenWarriorScavengerDeathRecord_VA) = EntityDeathRecord_ground_count(ZenWarriorScavengerDeathRecord_VA) + 1u;
 	zen_warrior_scavenger_lite_weapon_node = ObjectFindEmbeddedChildIndex(ZenWarriorScavengerModel, LiteWeaponText_VA);
 	ZenWarriorScavengerLiteWeaponNode = zen_warrior_scavenger_lite_weapon_node;
@@ -61673,7 +61681,7 @@ typedef volatile struct
 uint32_t PodLightArtillery_Startup(void)
 {
 	PodLightArtillery_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, edi = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, launcher_node = 0, model = 0, object_handle = 0, per_tube_left = 0, pod_light_artillery_aim_head_override_motion = 0, pod_light_artillery_scene = 0, pod_light_artillery_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spread_entry = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, ebx = 0, edi = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, launcher_node = 0, model = 0, motion = 0, per_tube_left = 0, pod_light_artillery_aim_head_override_motion = 0, pod_light_artillery_scene = 0, pod_light_artillery_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, spread_entry = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, tube_node = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	uint32_t t1 = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
@@ -61820,79 +61828,79 @@ uint32_t PodLightArtillery_Startup(void)
 	PodLightArtilleryAimHeadOverrideMotion = pod_light_artillery_aim_head_override_motion;
 	x86_rep_stos32(PodLightArtilleryDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xDu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xD;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodLightArtilleryDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodLightArtilleryDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) = EntityDeathRecord_stage_count(PodLightArtilleryDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodLightArtilleryDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodLightArtilleryPodDeathText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PodLightArtilleryPodDeathText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(PodLightArtilleryDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(PodLightArtilleryDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(PodLightArtilleryDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodLightArtilleryPodDeath2Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PodLightArtilleryPodDeath2Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(PodLightArtilleryDeathRecord_VA) = EntityDeathRecord_ground_count(PodLightArtilleryDeathRecord_VA) + 1u;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(PodLightArtilleryScene, FrontgunLeftText_VA);
 	PodLightArtilleryFrontgunNodes(0) = embedded_child_index;
@@ -62355,7 +62363,7 @@ uint32_t CatsEye_StateMachine(uint32_t entry, uint32_t object, uint32_t state, u
 /* The CatsEye type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t CatsEye_Startup(void)
 {
-	uint32_t cats_eye_exhaust_l01_node = 0, cats_eye_exhaust_l02_node = 0, cats_eye_exhaust_r01_node = 0, cats_eye_exhaust_r02_node = 0, cats_eye_model = 0, cats_eye_spec_target_node = 0, cats_eye_target_node = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, handle = 0, model = 0, model_2 = 0, model_3 = 0, object_handle = 0, stage_count = 0;
+	uint32_t cats_eye_exhaust_l01_node = 0, cats_eye_exhaust_l02_node = 0, cats_eye_exhaust_r01_node = 0, cats_eye_exhaust_r02_node = 0, cats_eye_model = 0, cats_eye_spec_target_node = 0, cats_eye_target_node = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, handle = 0, model = 0, model_2 = 0, model_3 = 0, motion = 0, object_handle = 0, stage_count = 0;
 
 	DustEffectTypesUse();
 	cats_eye_model = vcMultiSubObjectCreateByName(VehicleMilCatsEyeText_VA);
@@ -62381,58 +62389,58 @@ uint32_t CatsEye_Startup(void)
 	CatsEyeMotions(6) = object_handle;
 	x86_rep_stos32(CatsEyeDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(CatsEyeDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F400000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.75;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(CatsEyeDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F400000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.75;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, DamageNode02Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(CatsEyeDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(CatsEyeDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(CatsEyeDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(CatsEyeDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x13u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x13;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_3, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(CatsEyeDeathRecord_VA);
 	EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) = EntityDeathRecord_stage_count(CatsEyeDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(CatsEyeDeathRecord_VA);
-	object_handle = vcObjectGet(9u, VehicleMilCatsEyeDeathText_VA);
+	motion = vcObjectGet(9u, VehicleMilCatsEyeDeathText_VA);
 	model = CatsEyeModel;
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(CatsEyeDeathRecord_VA) = EntityDeathRecord_ground_count(CatsEyeDeathRecord_VA) + 1u;
 	cats_eye_exhaust_l01_node = ObjectFindEmbeddedChildIndex(model, CatseyeExhaustL01Text_VA);
 	handle = CatsEyeModel;
@@ -62707,7 +62715,7 @@ void PodScoutDestroyEffects(uint32_t entity, uint32_t entry)
 		PodScout_radar_sound(entity) = 0u;
 	}
 	EntityDestroyed(entity);
-	MEM32(entry_2 + 8u) = 0u;
+	GameObjectEntry_update(entry_2) = 0u;
 }
 
 /* The PodScout type's state machine: how its objects answer each message in each state
@@ -62921,7 +62929,7 @@ uint32_t PodScout_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
 /* The PodScout type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t PodScout_Startup(void)
 {
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, object_handle = 0, pod_scout_dummy_scout_beacon_node = 0, pod_scout_scene = 0, pod_scout_target_node = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, ground_count = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, model_2 = 0, motion = 0, pod_scout_dummy_scout_beacon_node = 0, pod_scout_scene = 0, pod_scout_target_node = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 
 	DustEffectTypesUse();
 	pod_scout_scene = vcMultiSubObjectCreateByName(PodScoutText_VA);
@@ -63012,80 +63020,80 @@ uint32_t PodScout_Startup(void)
 	MechMotions_empty_motion(PodScoutMotions_VA) = empty_motion;
 	x86_rep_stos32(PodScoutDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xAu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xA;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodScoutDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodScoutDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) = EntityDeathRecord_stage_count(PodScoutDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodScoutDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodScoutDeathMotionText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PodScoutDeathMotionText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(PodScoutDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(PodScoutDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(PodScoutDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodScoutDeath2MotionText_VA);
+	motion = vcObjectGet(9u, PodScoutDeath2MotionText_VA);
 	model = PodScoutScene;
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	EntityDeathRecord_ground_count(PodScoutDeathRecord_VA) = EntityDeathRecord_ground_count(PodScoutDeathRecord_VA) + 1u;
 	pod_scout_dummy_scout_beacon_node = ObjectFindEmbeddedChildIndex(model, DummyScoutBeaconText_VA);
 	PodScoutDummyScoutBeaconNode = pod_scout_dummy_scout_beacon_node;
@@ -63394,12 +63402,12 @@ uint32_t PodStandardWarriorFire(uint32_t own_handle, uint32_t targets_1, uint32_
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(pod_standard_warrior_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_standard_warrior_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(pod_standard_warrior_2)))), PodFireSkillFactor_BITS);
 		result = WeaponFire(PodStandardWarrior_particle_cannon(pod_standard_warrior_2), 1u, Entity_flags(pod_standard_warrior_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_standard_warrior_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
-	if ((MEM8(Entity_flags_VA(pod_standard_warrior_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(pod_standard_warrior_2)) & 8u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(pod_standard_warrior_2)))), PodFireSkillFactor_BITS);
 		result = WeaponFire(PodStandardWarrior_auto_cannon(pod_standard_warrior_2), 1u, Entity_flags(pod_standard_warrior_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, pod_standard_warrior_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
@@ -63820,7 +63828,7 @@ typedef volatile struct
 uint32_t PodStandardWarrior_Startup(void)
 {
 	PodStandardWarrior_Startup_Locals *local = NULL;
-	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, object_handle = 0, pod_standard_warrior_aim_override_motion = 0, pod_standard_warrior_scene = 0, pod_standard_warrior_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
+	uint32_t alarm = 0, alarm_turn_left = 0, alarm_turn_right = 0, alert = 0, boost_back = 0, boost_forward = 0, boost_left = 0, boost_right = 0, child_index = 0, death_motion = 0, death_stage = 0, embedded_child_index = 0, empty_motion = 0, fall = 0, fall_back = 0, fall_forward = 0, fall_left = 0, fall_right = 0, frame = 0, ground_count = 0, handle = 0, idle = 0, idle_aiming = 0, land = 0, land_soft = 0, model = 0, motion = 0, pod_standard_warrior_aim_override_motion = 0, pod_standard_warrior_scene = 0, pod_standard_warrior_target_node = 0, result = 0, rise = 0, run = 0, run_back = 0, slide_back = 0, slide_forward = 0, slide_left = 0, slide_right = 0, stage_count = 0, strafe_left = 0, strafe_right = 0, thrust = 0, thrust_back = 0, thrust_forward = 0, thrust_left = 0, thrust_right = 0, turn_left = 0, turn_right = 0, walk = 0, walk_sumo_pack = 0;
 	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x134u;
@@ -63995,79 +64003,79 @@ uint32_t PodStandardWarrior_Startup(void)
 	PodStandardWarriorAimOverrideMotion = pod_standard_warrior_aim_override_motion;
 	x86_rep_stos32(PodStandardWarriorDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x42u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x42;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x56u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x56;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x44u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3E99999Au;
+	EntityDeathStage_effect(death_stage) = 0x44;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.3f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, DamageNode01Text_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0xDu;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0xD;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(PodStandardWarriorDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x57u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x57;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(PodStandardWarriorDeathRecord_VA);
 	EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) = EntityDeathRecord_stage_count(PodStandardWarriorDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(PodStandardWarriorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodStandardWarriorPodDeathText_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PodStandardWarriorPodDeathText_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	ground_count = EntityDeathRecord_ground_count(PodStandardWarriorDeathRecord_VA) + 1u;
 	EntityDeathRecord_ground_count(PodStandardWarriorDeathRecord_VA) = ground_count;
 	death_motion = ground_count * 8u + EntityDeathRecord_ground_motions_VA(PodStandardWarriorDeathRecord_VA);
-	object_handle = vcObjectGet(9u, PodStandardWarriorPodDeath2Text_VA);
-	MEM32(death_motion) = object_handle;
-	MEM32(death_motion + 4u) = 1u;
+	motion = vcObjectGet(9u, PodStandardWarriorPodDeath2Text_VA);
+	DeathMotion_motion(death_motion) = motion;
+	DeathMotion_play_count(death_motion) = 1u;
 	handle = PodStandardWarriorScene;
 	EntityDeathRecord_ground_count(PodStandardWarriorDeathRecord_VA) = EntityDeathRecord_ground_count(PodStandardWarriorDeathRecord_VA) + 1u;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(handle, FrontgunLeftText_VA);
@@ -64298,12 +64306,12 @@ uint32_t FighterPodFireGunAndMissiles(uint32_t own_handle, uint32_t targets_1, u
 			return result;
 		}
 	}
-	if ((MEM8(Entity_flags_VA(fighter_pod_2)) & 4u) != 0u)
+	if ((((uint8_t)Entity_flags(fighter_pod_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(fighter_pod_2)))), 0x3E99999Au);
 		result = WeaponFire(FighterPod_gun(fighter_pod_2), 1u, Entity_flags(fighter_pod_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, fighter_pod_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
 	}
-	if ((MEM8(Entity_flags_VA(fighter_pod_2)) & 8u) != 0u)
+	if ((((uint8_t)Entity_flags(fighter_pod_2)) & 8u) != 0u)
 	{
 		EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(fighter_pod_2)))), 0x3E99999Au);
 		result = EntityViewConeContains(fighter_pod_2, local->at_0);
@@ -64343,7 +64351,7 @@ uint32_t FighterPodFireGun(uint32_t target_slot, uint32_t entity_handle)
 	local->at_0 = result;
 	if (Entity_ai(fighter_pod_2) < 0)
 	{
-		if ((MEM8(Entity_flags_VA(fighter_pod_2)) & 4u) != 0u)
+		if ((((uint8_t)Entity_flags(fighter_pod_2)) & 4u) != 0u)
 		{
 			scaled_amount = EntityScaleBySkill(fighter_pod_handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(fighter_pod_2)))), 0x3E99999Au);
 			result = WeaponFire(FighterPod_gun(fighter_pod_2), 1u, Entity_flags(fighter_pod_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, fighter_pod_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
@@ -64354,7 +64362,7 @@ uint32_t FighterPodFireGun(uint32_t target_slot, uint32_t entity_handle)
 		result = ObjectPairIsVisibleByHandle(fighter_pod_handle, fighter_pod_2, result);
 		if (result != 0u)
 		{
-			if ((MEM8(Entity_flags_VA(fighter_pod_2)) & 4u) != 0u)
+			if ((((uint8_t)Entity_flags(fighter_pod_2)) & 4u) != 0u)
 			{
 				scaled_amount = EntityScaleBySkill(fighter_pod_handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(fighter_pod_2)))), 0x3E99999Au);
 				result = WeaponFire(FighterPod_gun(fighter_pod_2), 1u, Entity_flags(fighter_pod_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, fighter_pod_2 + 0x14u, 0u, float_to_bits((float)scaled_amount));
@@ -64708,7 +64716,7 @@ uint32_t FighterPod_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 /* The FighterPod type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t FighterPod_Startup(void)
 {
-	uint32_t death_motion = 0, death_stage = 0, ebp = 0, ebx = 0, edi = 0, embedded_child_index = 0, fighter_pod_front_gun_node = 0, fighter_pod_missile_l_node = 0, fighter_pod_missile_r_node = 0, fighter_pod_scene = 0, fighter_pod_spec_target_node = 0, fighter_pod_target_node = 0, fighter_pod_thruster1_node = 0, fighter_pod_thruster2_node = 0, fighter_pod_thruster3_node = 0, handle = 0, launcher_node = 0, model = 0, model_2 = 0, object_handle = 0, per_tube_left = 0, spread_entry = 0, stage_count = 0, tube_node = 0;
+	uint32_t death_motion = 0, death_stage = 0, ebp = 0, ebx = 0, edi = 0, embedded_child_index = 0, fighter_pod_front_gun_node = 0, fighter_pod_missile_l_node = 0, fighter_pod_missile_r_node = 0, fighter_pod_scene = 0, fighter_pod_spec_target_node = 0, fighter_pod_target_node = 0, fighter_pod_thruster1_node = 0, fighter_pod_thruster2_node = 0, fighter_pod_thruster3_node = 0, handle = 0, launcher_node = 0, model = 0, model_2 = 0, motion = 0, object_handle = 0, per_tube_left = 0, spread_entry = 0, stage_count = 0, tube_node = 0;
 	uint32_t t1 = 0;
 
 	DustEffectTypesUse();
@@ -64736,51 +64744,51 @@ uint32_t FighterPod_Startup(void)
 	FighterPodMotions(6) = object_handle;
 	x86_rep_stos32(FighterPodDeathRecord_VA, 0u, 0x29u);
 	death_stage = EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) * 3u * 4u + EntityDeathRecord_stages_VA(FighterPodDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x48u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0x3F000000u;
+	EntityDeathStage_effect(death_stage) = 0x48;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.5;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FighterPodDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x43u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0x43;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, DamageNodeText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FighterPodDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 2u;
-	MEM32(death_stage) = 0u;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 2;
+	EntityDeathStage_fraction(death_stage) = 0.0f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FighterPodDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0u;
-	MEM16(death_stage + 6u) = 4u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0;
+	EntityDeathStage_count(death_stage) = 4;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	stage_count = EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) + 1u;
 	EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) = stage_count;
 	death_stage = stage_count * 3u * 4u + EntityDeathRecord_stages_VA(FighterPodDeathRecord_VA);
-	MEM16(death_stage + 4u) = 0x10u;
-	MEM16(death_stage + 6u) = 1u;
-	MEM32(death_stage) = 0xBE4CCCCDu;
+	EntityDeathStage_effect(death_stage) = 0x10;
+	EntityDeathStage_count(death_stage) = 1;
+	EntityDeathStage_fraction(death_stage) = -0.2f;
 	embedded_child_index = ObjectFindEmbeddedChildIndex(model_2, TargetText_VA);
-	MEM16(death_stage + 8u) = embedded_child_index;
+	EntityDeathStage_node(death_stage) = embedded_child_index;
 	death_motion = EntityDeathRecord_ground_count(FighterPodDeathRecord_VA);
 	EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) = EntityDeathRecord_stage_count(FighterPodDeathRecord_VA) + 1u;
 	death_motion = death_motion * 8u + EntityDeathRecord_ground_motions_VA(FighterPodDeathRecord_VA);
-	object_handle = vcObjectGet(9u, FighterpodDeathText_VA);
+	motion = vcObjectGet(9u, FighterpodDeathText_VA);
 	model = FighterPodScene;
-	MEM32(death_motion) = object_handle;
+	DeathMotion_motion(death_motion) = motion;
 	ebp = 3u;
-	MEM32(death_motion + 4u) = 3u;
+	DeathMotion_play_count(death_motion) = 3u;
 	EntityDeathRecord_ground_count(FighterPodDeathRecord_VA) = EntityDeathRecord_ground_count(FighterPodDeathRecord_VA) + 1u;
 	fighter_pod_thruster1_node = ObjectFindEmbeddedChildIndex(model, Thruster1Text_VA);
 	handle = FighterPodScene;
@@ -65279,37 +65287,37 @@ uint32_t EntityGetAI(uint32_t entity)
    ReturnToOrigin goes back to. */
 uint32_t EntitySetOriginFromPathPoint(uint32_t entity, uint32_t data)
 {
-	uint32_t data_2 = 0, entity_2 = 0, entity_ai = 0;
+	uint32_t data_2 = 0, eax = 0, entity_ai = 0;
 
-	entity_2 = entity;
-	if (entity_2 != 0u)
+	eax = entity;
+	if (eax != 0u)
 	{
 		data_2 = data;
 		if (data_2 != 0u)
 		{
-			entity_2 = Entity_ai(entity_2);
-			if ((int32_t)entity_2 >= 0 && (int32_t)entity_2 < 0x26)
+			eax = Entity_ai(eax);
+			if ((int32_t)eax >= 0 && (int32_t)eax < 0x26)
 			{
-				entity_ai = ((entity_2 * 3u) << 8) + EntityAIs_VA;
+				entity_ai = ((eax * 3u) << 8) + EntityAIs_VA;
 				if (entity_ai != 0u)
 				{
-					entity_2 = MEM32(entity_ai + 0xC8u);
-					if (entity_2 != 0u)
+					eax = EntityAI_path(entity_ai);
+					if (eax != 0u)
 					{
-						entity_2 = NodeGetOwnPart(entity_2);
-						if (entity_2 != 0u)
+						eax = NodeGetOwnPart(eax);
+						if (eax != 0u)
 						{
-							MEM32(entity_ai + 0xA8u) = MEM32((MEM32(data_2) << 5) + MEM32(entity_2 + 8u));
-							MEM32(entity_ai + 0xACu) = MEM32((MEM32(data_2) << 5) + MEM32(entity_2 + 8u) + 4u);
-							entity_2 = MEM32((MEM32(data_2) << 5) + MEM32(entity_2 + 8u) + 8u);
-							MEM32(entity_ai + 0xB0u) = entity_2;
+							EntityAI_origin(entity_ai)[0] = MEMF((MEM32(data_2) << 5) + MEM32(eax + 8u));
+							EntityAI_origin(entity_ai)[1] = MEMF((MEM32(data_2) << 5) + MEM32(eax + 8u) + 4u);
+							eax = MEM32((MEM32(data_2) << 5) + MEM32(eax + 8u) + 8u);
+							EntityAI_origin_BITS(entity_ai)[2] = eax;
 						}
 					}
 				}
 			}
 		}
 	}
-	return entity_2;
+	return eax;
 }
 
 /* Answers a steering's report (SteeringFinish, message 0xF005) for the entity's AI: keeps how the move
@@ -65319,7 +65327,7 @@ uint32_t AIOnSteeringFinished(uint32_t result, uint32_t entity, uint32_t data)
 {
 	uint32_t zero = 0;
 	uint8_t arrival_flags = 0;
-	uint32_t activity = 0, entity_2 = 0, entity_ai = 0, flag = 0, state_flags = 0, steering_finished_message = 0;
+	uint32_t activity = 0, entity_2 = 0, entity_ai = 0, flag_8 = 0, state_flags = 0, steering_finished_message = 0;
 
 	entity_2 = entity;
 	if (entity_2 == 0u)
@@ -65330,35 +65338,35 @@ uint32_t AIOnSteeringFinished(uint32_t result, uint32_t entity, uint32_t data)
 	entity_ai = ((result * 3u) << 8) + EntityAIs_VA;
 	if (entity_ai == 0u)
 		return result;
-	result = MEM32(entity_ai + 0x10u);
+	result = EntityAI_steering_result_base(entity_ai);
 	steering_finished_message = data;
-	MEM32(entity_ai + 0xCu) = result;
+	EntityAI_steering_result_flags(entity_ai) = result;
 	if ((uint32_t)SteeringFinishedMessage_turn(steering_finished_message) != 0u)
 	{
-		MEM32(entity_ai + 4u) = MEM32(entity_ai + 4u) & ~0x40000u;
+		EntityAI_state_flags(entity_ai) &= ~0x40000u;
 		if ((uint32_t)SteeringFinishedMessage_succeeded(steering_finished_message) != 0u)
 		{
 			result = (result & ~0x200u) | 0x400u;
-			MEM32(entity_ai + 0xCu) = result;
+			EntityAI_steering_result_flags(entity_ai) = result;
 			return result;
 		}
 		result = (result & ~0x400u) | 0x200u;
-		MEM32(entity_ai + 0xCu) = result;
+		EntityAI_steering_result_flags(entity_ai) = result;
 		return result;
 	}
-	state_flags = MEM32(entity_ai + 4u) & ~4u;
-	MEM32(entity_ai + 4u) = state_flags;
+	state_flags = EntityAI_state_flags(entity_ai) & ~4u;
+	EntityAI_state_flags(entity_ai) = state_flags;
 	if ((uint32_t)SteeringFinishedMessage_succeeded(steering_finished_message) == 0u)
 		result = (result & ~0x100u) | 0x80u;
 	else
 		result = (result & ~0x80u) | 0x100u;
-	MEM32(entity_ai + 0xCu) = result;
+	EntityAI_steering_result_flags(entity_ai) = result;
 	if ((state_flags & 0x400000u) != 0u)
 	{
-		if ((int32_t)(MEM32(entity_ai + 0x278u) + 1u) < (int32_t)MEM32(entity_ai + 0x274u))
+		if ((int32_t)(EntityAI_route_index(entity_ai) + 1u) < EntityAI_route_count(entity_ai))
 		{
 			EntityUpdateMovement(entity_ai, entity_2, entity_ai + 0xD8u);
-			if (MEM32(entity_ai + 0xC8u) != 0u)
+			if (EntityAI_path(entity_ai) != 0u)
 			{
 				activity = AIGetActivity(entity_ai);
 				if (activity == 6u)
@@ -65366,12 +65374,12 @@ uint32_t AIOnSteeringFinished(uint32_t result, uint32_t entity, uint32_t data)
 			}
 			return AIStartActivity(entity_ai, 0u);
 		}
-		MEM32(entity_ai + 4u) = state_flags & ~0x400000u;
+		EntityAI_state_flags(entity_ai) = state_flags & ~0x400000u;
 	}
-	arrival_flags = (uint8_t)MEM32(entity_ai + 0x14u);
+	arrival_flags = (uint8_t)EntityAI_arrival_flags(entity_ai);
 	if ((arrival_flags & 1u) == 0u)
 	{
-		if (MEM32(entity_ai + 0xC8u) != 0u)
+		if (EntityAI_path(entity_ai) != 0u)
 		{
 			activity = AIGetActivity(entity_ai);
 			if (activity == 6u)
@@ -65379,19 +65387,19 @@ uint32_t AIOnSteeringFinished(uint32_t result, uint32_t entity, uint32_t data)
 		}
 		return AIStartActivity(entity_ai, 0u);
 	}
-	flag = arrival_flags & 8u;
+	flag_8 = arrival_flags & 8u;
 	if ((arrival_flags & 2u) != 0u)
 	{
-		zero = flag == 0u;
+		zero = flag_8 == 0u;
 		FlagsSetMask(entity_ai, 0x40u, zero);
 	}
-	if ((MEM8(entity_ai + 0x14u) & 4u) != 0u)
+	if ((((uint8_t)EntityAI_arrival_flags(entity_ai)) & 4u) != 0u)
 	{
-		zero = flag == 0u;
+		zero = flag_8 == 0u;
 		FlagsSetMask(entity_ai, 8u, zero);
 	}
-	SteeringDestroy(MEM32(entity_ai + 0x44u), 1u, 0u);
-	if (MEM32(entity_ai + 0xC8u) != 0u)
+	SteeringDestroy(EntityAI_owner(entity_ai), 1u, 0u);
+	if (EntityAI_path(entity_ai) != 0u)
 	{
 		activity = AIGetActivity(entity_ai);
 		if (activity == 6u)
@@ -65881,7 +65889,7 @@ void OnWeaponHitTriggerCountHit(uint32_t trigger_handle, uint32_t damage_type)
 		hits_needed = OnWeaponHitTrigger_hits_needed(on_weapon_hit_trigger);
 		hit_count = OnWeaponHitTrigger_hit_count(on_weapon_hit_trigger) + 1u;
 		OnWeaponHitTrigger_hit_count(on_weapon_hit_trigger) = hit_count;
-		if ((int32_t)hits_needed <= (int32_t)hit_count && (MEM8(Trigger_state_VA(on_weapon_hit_trigger)) & 2u) == 0u)
+		if ((int32_t)hits_needed <= (int32_t)hit_count && (((uint8_t)Trigger_state(on_weapon_hit_trigger)) & 2u) == 0u)
 			TriggerFlagSet(on_weapon_hit_trigger);
 	}
 }
@@ -66043,7 +66051,7 @@ uint32_t AIObjectChangeState(uint32_t result, uint32_t ai, uint32_t owner_entity
 				{
 				case 1:
 					result = EntityAI_path(entity_ai);
-					if (result != 0u || (MEM8(EntityAI_flags_VA(entity_ai)) & 8u) != 0u)
+					if (result != 0u || (((uint8_t)EntityAI_flags(entity_ai)) & 8u) != 0u)
 					{
 						state_flags = EntityAI_state_flags(entity_ai) & ~0x2000u;
 						EntityAI_timer(entity_ai) = 0u;
@@ -66090,7 +66098,7 @@ uint32_t AIObjectChangeState(uint32_t result, uint32_t ai, uint32_t owner_entity
 					return result;
 				case 3:
 					result = EntityAI_path(entity_ai);
-					if (result == 0u || (MEM8(EntityAI_flags_VA(entity_ai)) & 8u) != 0u)
+					if (result == 0u || (((uint8_t)EntityAI_flags(entity_ai)) & 8u) != 0u)
 					{
 						state_flags = EntityAI_state_flags(entity_ai) & ~0x2000u;
 						EntityAI_timer(entity_ai) = 0u;
@@ -66196,7 +66204,7 @@ void EntityEngageTarget(uint32_t ai, uint32_t owner_entity, uint32_t target_hand
 		return;
 	flags = (uint16_t)EntityAI_flags(entity_ai);
 	EntityAI_last_hostile(entity_ai) = entity_handle;
-	if (((flags >> 8) & 1u) != 0u || ((MEM8(EntityAI_target_flags_VA(entity_ai)) & 0x20u) != 0u && entity_handle != EntityAI_assigned_target(entity_ai)))
+	if (((flags >> 8) & 1u) != 0u || ((((uint8_t)EntityAI_target_flags(entity_ai)) & 0x20u) != 0u && entity_handle != EntityAI_assigned_target(entity_ai)))
 		return;
 	ObjectHandleIsAlive(EntityAI_target(entity_ai), &alive, &ignored, &ignored_2);
 	if (alive != 0u)
@@ -66311,7 +66319,7 @@ uint32_t EntityMoveAndTurnToPoint(uint32_t result, uint32_t ai, uint32_t owner_e
 	uint32_t entity = 0, entity_ai = 0, owner = 0, point_2 = 0;
 
 	entity_ai = ai;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) == 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) == 0u)
 	{
 		owner = EntityAI_owner(entity_ai);
 		point_2 = point;
@@ -66336,7 +66344,7 @@ uint32_t EntityStartFollowAtOffset(uint32_t result, uint32_t ai, uint32_t owner_
 	if (followed_handle_2 != 0u)
 	{
 		entity_ai = ai;
-		if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) == 0u)
+		if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) == 0u)
 		{
 			state_flags = EntityAI_state_flags(entity_ai);
 			owner = EntityAI_owner(entity_ai);
@@ -66605,7 +66613,7 @@ uint32_t EntityFollowPathToPoint(uint32_t ai_data, uint32_t entity, uint32_t fol
 	if (route_node_index != 0u)
 	{
 		entity_ai = ai_data_2;
-		if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) != 0u)
+		if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) != 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return route_node_index;
@@ -66653,7 +66661,7 @@ uint32_t EntityStepAlongPath(uint32_t result, uint32_t ai, uint32_t entity, uint
 	uint32_t destination = 0, entity_2 = 0, entity_ai = 0, is_far = 0, route_count = 0, route_index = 0, route_index_2 = 0, vector3 = 0;
 
 	entity_ai = ai;
-	if ((MEM8(EntityAI_flags_VA(entity_ai)) & 0x40u) != 0u || (MEM8(EntityAI_state_flags_VA(entity_ai)) & 4u) != 0u)
+	if ((((uint8_t)EntityAI_flags(entity_ai)) & 0x40u) != 0u || (((uint8_t)EntityAI_state_flags(entity_ai)) & 4u) != 0u)
 		return result;
 	entity_2 = entity;
 	vector3 = position;
@@ -66769,7 +66777,7 @@ void AIAttackAssignedTarget(uint32_t ai, uint32_t entity)
 				EntityAI_assigned_target(entity_ai) = assigned_target;
 				return;
 			}
-			if ((MEM8(EntityAI_state_flags_VA(entity_ai)) & 1u) != 0u)
+			if ((((uint8_t)EntityAI_state_flags(entity_ai)) & 1u) != 0u)
 				return;
 			engage_wait = EntityAI_engage_wait(entity_ai);
 			if (engage_wait < 3u)
@@ -67981,7 +67989,7 @@ uint32_t EntityMoveFlyingUpdateMotions(uint32_t entity, uint32_t spec)
 	if (Entity_pack(entity) == 1u)
 		motion = MEM32(motions + 0x18u);
 	velocity = entity + 0x14u;
-	result = (velocity & ~0xFFu) | MEM8(Entity_flags_VA(entity));
+	result = (velocity & ~0xFFu) | ((uint8_t)Entity_flags(entity));
 	ebx = 8u;
 	if ((int8_t)result < 0)
 	{
@@ -67993,7 +68001,7 @@ uint32_t EntityMoveFlyingUpdateMotions(uint32_t entity, uint32_t spec)
 		return result;
 	}
 	boost_status = (uint16_t)x87_status((double)Entity_control_boost(entity), 0.0f, 0u);
-	boost_status = (uint16_t)((boost_status & ~0xFFu) | MEM8(Entity_last_motion_flags_VA(entity)));
+	boost_status = (uint16_t)((boost_status & ~0xFFu) | ((uint8_t)Entity_last_motion_flags(entity)));
 	if (((boost_status >> 8) & 0x41u) != 0u)
 	{
 		if ((ebx & boost_status) != 0u)
@@ -68169,7 +68177,7 @@ uint32_t EntityMoveFlying(uint32_t own_handle)
 	Entity_roll_angle(entity_3) = roll_angle;
 	MatrixRotateZ(frame + 0x80u, float_to_bits((float)x87_round(f0 * 0.017453292f)));
 	result = SceneObjectSetTransform(Entity_model(entity_3), frame + 0x80u, frame + 0x10u);
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(entity_3));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(entity_3));
 	if ((result & 1u) == 0u)
 		result = EntityMoveFlyingUpdateMotions(entity_3, spec);
 	g_esp = g_esp + 0xC8u;
@@ -68599,7 +68607,7 @@ uint32_t VeritechMoveFighterUpdateMotions(uint32_t spec, uint32_t entity)
 		PlayerGetPad(result, &result, &ignored);
 		pad = result;
 	}
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(entity));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(entity));
 	if ((int8_t)result < 0)
 	{
 		control_boost = (double)Entity_control_boost(entity);
@@ -68610,7 +68618,7 @@ uint32_t VeritechMoveFighterUpdateMotions(uint32_t spec, uint32_t entity)
 		return result;
 	}
 	boost_status = (uint16_t)x87_status((double)Entity_control_boost(entity), 0.0f, 0u);
-	boost_status = (uint16_t)((boost_status & ~0xFFu) | MEM8(Entity_last_motion_flags_VA(entity)));
+	boost_status = (uint16_t)((boost_status & ~0xFFu) | ((uint8_t)Entity_last_motion_flags(entity)));
 	if (((boost_status >> 8) & 0x41u) != 0u)
 	{
 		if ((boost_status & 8u) != 0u)
@@ -68795,7 +68803,7 @@ uint32_t VeritechMoveFighter(uint32_t own_handle)
 	Entity_roll_angle(entity_3) = roll_angle;
 	MatrixRotateZ(frame + 0x80u, float_to_bits((float)f0));
 	result = SceneObjectSetTransform(Entity_model(entity_3), frame + 0x80u, frame + 0x10u);
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(entity_3));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(entity_3));
 	if ((result & 1u) == 0u)
 	{
 		result = spec;
@@ -69010,7 +69018,7 @@ void VehicleControlForce(uint32_t spec, uint32_t entity, uint32_t axes, uint32_t
 		Vector3_x(vector3_2) = (float)t3;
 		Vector3_y(vector3_2) = (float)t4;
 	}
-	if ((MEM8(Entity_last_motion_flags_VA(entity)) & 1u) == 0u && (double)Entity_control_boost(entity) == 0.0f)
+	if ((((uint8_t)Entity_last_motion_flags(entity)) & 1u) == 0u && (double)Entity_control_boost(entity) == 0.0f)
 	{
 		stack_1FFFFC = AccelerationDamping;
 		vector3_4 = force;
@@ -69273,7 +69281,7 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 	EntityIntegrateForce(entity_spec, vehicle_3, frame + 0x18u, frame + 0xCu, frame);
 	EntityIntegrateVehicleTurn(vehicle_3, frame + 0x70u, frame + 0x4Cu, local->at_48.u, frame + 0x94u, frame + 0xB8u, frame + 0x3Cu, frame + 0x28u);
 	EntitySweepCollisions(vehicle_handle, vehicle_3, spec, frame + 0xCu, frame);
-	if ((MEM8(Entity_last_motion_flags_VA(vehicle_3)) & 1u) != 0u && fabs((double)Entity_control_forward(vehicle_3)) == 0.0f && fabs((double)Entity_control_sideways(vehicle_3)) == 0.0f && fabs((double)Entity_control_jetpack(vehicle_3)) == 0.0f)
+	if ((((uint8_t)Entity_last_motion_flags(vehicle_3)) & 1u) != 0u && fabs((double)Entity_control_forward(vehicle_3)) == 0.0f && fabs((double)Entity_control_sideways(vehicle_3)) == 0.0f && fabs((double)Entity_control_jetpack(vehicle_3)) == 0.0f)
 	{
 		length = Vector3NormalizeReturnLength(frame + 0x30u, frame);
 		if (length < 6.0 && (double)local->at_30[1] > -0.766f)
@@ -69310,7 +69318,7 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 	Entity_roll_angle(vehicle_3) = roll_angle;
 	MatrixRotateZ(frame + 0x94u, float_to_bits((float)x87_round(f0 * 0.017453292f)));
 	result = SceneObjectSetTransform(Entity_model(vehicle_3), frame + 0x94u, vehicle_3 + 8u);
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(vehicle_3));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(vehicle_3));
 	if ((result & 1u) == 0u)
 	{
 		result = vehicle_3;
@@ -69781,7 +69789,7 @@ uint32_t ShipSelectMotion(uint32_t spec, uint32_t entity, uint32_t axes)
 		else
 			motion = MEM32(motions + 0xCu);
 	}
-	result = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity));
+	result = (eax & ~0xFFu) | ((uint8_t)Entity_flags(entity));
 	if ((int8_t)result < 0)
 	{
 		control_boost = (double)Entity_control_boost(entity);
@@ -69792,7 +69800,7 @@ uint32_t ShipSelectMotion(uint32_t spec, uint32_t entity, uint32_t axes)
 		return result;
 	}
 	boost_status = (uint16_t)x87_status((double)Entity_control_boost(entity), 0.0f, 0u);
-	boost_status = (uint16_t)((boost_status & ~0xFFu) | MEM8(Entity_last_motion_flags_VA(entity)));
+	boost_status = (uint16_t)((boost_status & ~0xFFu) | ((uint8_t)Entity_last_motion_flags(entity)));
 	if (((boost_status >> 8) & 0x41u) != 0u)
 	{
 		if ((boost_status & 8u) != 0u)
@@ -69952,7 +69960,7 @@ uint32_t EntityMoveShip(uint32_t own_handle)
 	Entity_roll_angle(entity_2) = roll_angle;
 	MatrixRotateZ(frame + 0x80u, float_to_bits((float)f0));
 	result = SceneObjectSetTransform(Entity_model(entity_2), frame + 0x80u, entity_2 + 8u);
-	result = (result & ~0xFFu) | MEM8(Entity_flags_VA(entity_2));
+	result = (result & ~0xFFu) | ((uint8_t)Entity_flags(entity_2));
 	if ((result & 1u) == 0u)
 	{
 		result = spec;

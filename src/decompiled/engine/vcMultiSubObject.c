@@ -187,7 +187,7 @@ uint32_t SceneGraphCollectValidObjects(uint32_t vc_scene_object, uint32_t query_
 	result = 0u;
 	local->at_0 = 0u;
 	local->at_4 = 0u;
-	if ((MEM8(vcSceneObject_flags_VA(vc_scene_object)) & 2u) == 0u)
+	if ((((uint8_t)vcSceneObject_flags(vc_scene_object)) & 2u) == 0u)
 	{
 		sphere = query_sphere;
 		light_ptr = vc_scene_object + 0xD8u;
@@ -495,7 +495,7 @@ uint32_t ObjectUpdateHitMatrices(uint32_t object)
 		eax = vcObjectCacheData;
 		local->at_0 = eax;
 	}
-	if ((MEM8(vcMultiSubObject_object_flags_VA(object)) & 4u) == 0u)
+	if ((((uint8_t)vcMultiSubObject_object_flags(object)) & 4u) == 0u)
 	{
 		g_esp = g_esp + 0x84u;
 		return eax;
@@ -859,7 +859,7 @@ void MultiSubObjectCollectElementIds(uint32_t handle)
 					material_ptr = vc_multi_sub_object + 0x47Cu;
 					do
 					{
-						if (MEM32(material_ptr) == material_handle)
+						if (MaterialInstance_material(material_ptr) == material_handle)
 							break;
 						material_ptr += 0x24u;
 						j++;
@@ -868,7 +868,7 @@ void MultiSubObjectCollectElementIds(uint32_t handle)
 				}
 				if (j == material_count)
 				{
-					MEM32(vc_multi_sub_object + material_count * 9u * 4u + 0x47Cu) = MEM32(element_ptr);
+					MaterialInstance_material(vc_multi_sub_object + 0x47Cu + material_count * 9u * 4u) = MEM32(element_ptr);
 					vcMultiSubObject_material_count(vc_multi_sub_object)++;
 				}
 				element_ptr += 0x24u;
@@ -2108,7 +2108,7 @@ uint32_t ObjectGetAttachPointBone(uint32_t handle, uint32_t slot)
 		vcObjectCacheHandle = main_object;
 		vc_multi_sub = MEM32((main_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(main_object >> 16)));
 		vcObjectCacheData = vc_multi_sub;
-		attach_bone = vcMultiSubNode_bone(vcMultiSub_attach_points(vc_multi_sub, (int32_t)slot));
+		attach_bone = vcMultiSubNode_bone(vc_multi_sub + 0x18u + (slot << 7));
 		return attach_bone;
 	}
 	vc_multi_sub_object = 0u;
@@ -2379,13 +2379,13 @@ void TransformTrackSample(uint32_t quaternion, uint32_t sampler, uint32_t positi
 		position_2 = transform_key + 0x10u;
 		next_position = next_position_2;
 		vector3_2 = position_3;
-		t1 = x87_round(FLOAT_AT(next_position + 8u) - FLOAT_AT(position_2 + 8u));
-		t2 = x87_round(x87_round(FLOAT_AT(next_position) - FLOAT_AT(position_2)) * fraction_2);
-		t3 = x87_round(x87_round(FLOAT_AT(next_position + 4u) - FLOAT_AT(position_2 + 4u)) * fraction_2);
+		t1 = x87_round(FLOAT_AT(next_position + 8u) - (double)Vector3_z(position_2));
+		t2 = x87_round(x87_round(FLOAT_AT(next_position) - (double)Vector3_x(position_2)) * fraction_2);
+		t3 = x87_round(x87_round(FLOAT_AT(next_position + 4u) - (double)Vector3_y(position_2)) * fraction_2);
 		t4 = x87_round(t1 * fraction_2);
-		t5 = x87_round(t2 + FLOAT_AT(position_2));
-		t6 = x87_round(t3 + FLOAT_AT(position_2 + 4u));
-		t7 = x87_round(t4 + FLOAT_AT(position_2 + 8u));
+		t5 = x87_round(t2 + (double)Vector3_x(position_2));
+		t6 = x87_round(t3 + (double)Vector3_y(position_2));
+		t7 = x87_round(t4 + (double)Vector3_z(position_2));
 		Vector3_x(vector3_2) = (float)t5;
 		Vector3_y(vector3_2) = (float)t6;
 		Vector3_z(vector3_2) = (float)t7;
@@ -2452,9 +2452,9 @@ void TransformStateBlend(uint32_t sampler_b, uint32_t sampler_a, uint32_t rotati
 uint32_t AnimationKeyframeInterpolate(uint32_t quaternion, uint32_t sampler, uint32_t position)
 {
 	uint32_t key_map = 0, no_blend = 0, sampled = 0, transform_key = 0, transform_key_2 = 0, vector3 = 0;
-	uint32_t position_2 = 0;
+	uint32_t position_4 = 0;
 
-	position_2 = position;
+	position_4 = position;
 	key_map = TransformTrackSampler_key_map(sampler);
 	no_blend = 0u;
 	if (MEM32(key_map) == 0xFFFFFFFFu)
@@ -2485,7 +2485,7 @@ uint32_t AnimationKeyframeInterpolate(uint32_t quaternion, uint32_t sampler, uin
 	if (no_blend == 0u)
 	{
 		QuaternionSlerp(quaternion, transform_key, transform_key_2, TransformTrackSampler_fraction_BITS(sampler));
-		VectorLerp(position_2, transform_key + 0x10u, transform_key_2 + 0x10u, TransformTrackSampler_fraction_BITS(sampler));
+		VectorLerp(position_4, transform_key + 0x10u, transform_key_2 + 0x10u, TransformTrackSampler_fraction_BITS(sampler));
 		sampled = 1u;
 		return sampled;
 	}
@@ -2505,7 +2505,7 @@ typedef volatile struct
 {
 	uint8_t gap_0[552];
 	uint32_t at_228;
-	uint32_t motion_flags_ptr;
+	uint32_t motion_flags_ptr;    /* into MotionListEntry, at 0x38 */
 	uint32_t at_230;
 	uint32_t at_234;
 	uint32_t parent_element;
@@ -2547,7 +2547,7 @@ typedef volatile struct
 	uint32_t position_element;
 	uint32_t position_element_2;
 	uint32_t at_328[2];
-	uint32_t motion_flags_ptr_2;
+	uint32_t motion_flags_ptr_2;    /* into MotionListEntry, at 0x38 */
 	union { uint32_t u; float f; } at_334;
 	uint32_t at_338[2];
 	uint32_t sampler_offset;
@@ -2726,7 +2726,7 @@ void MeshUpdateSkinning(uint32_t model)
 	local->at_328[0] = 0u;
 	if ((int32_t)raw_count <= 0)
 	{
-		MEM32(model_2 + 0xC0u) = MEM32(model_2 + 0xC0u) | 4u;
+		vcMultiSubObject_object_flags(model_2) |= 4u;
 		g_esp = g_esp + 0x358u;
 		return;
 	}
@@ -3106,7 +3106,7 @@ void MeshUpdateSkinning(uint32_t model)
 		local->parent_ptr = parent_ptr_2;
 		local->matrix_cursor = matrix_cursor;
 	} while ((int32_t)next_bone < (int32_t)raw_count_2);
-	MEM32(model_2 + 0xC0u) = MEM32(model_2 + 0xC0u) | 4u;
+	vcMultiSubObject_object_flags(model_2) |= 4u;
 	g_esp = g_esp + 0x358u;
 }
 
@@ -3223,10 +3223,10 @@ uint32_t MotionListCreateEntry(uint32_t handle, uint32_t priority)
 	MotionListInsertAt(i, vc_multi_sub_object_2);
 	entry_ptr = i * 0x44u + vc_multi_sub_object_2 + 0xF8u;
 	x86_rep_stos32(entry_ptr, 0u, 0x11u);
-	MEM32(entry_ptr + 0x20u) = vcGameTime;
-	MEM32(entry_ptr + 0x30u) = priority_2;
-	MEM32(entry_ptr + 0x1Cu) = 0x3F800000u;
-	MEM32(entry_ptr + 0x40u) = 0x3F800000u;
+	MotionListEntry_start_time(entry_ptr) = vcGameTime;
+	MotionListEntry_priority(entry_ptr) = priority_2;
+	MotionListEntry_speed(entry_ptr) = 1.0;
+	MotionListEntry_strength(entry_ptr) = 1.0;
 	result = entry_ptr;
 	return result;
 }
@@ -3302,22 +3302,22 @@ uint32_t ObjectMotionStart(uint32_t handle, uint32_t motion_handle, uint32_t arg
 	}
 	MotionListInsertAt(i, vc_multi_sub_object_2);
 	entry_ptr = i * 0x44u + vc_multi_sub_object_2 + 0xF8u;
-	MEM32(entry_ptr + 4u) = saved_arg2;
-	MEM32(entry_ptr) = motion_handle_2;
-	MEM32(entry_ptr + 8u) = edi;
-	MEM32(entry_ptr + 0xCu) = edi;
-	MEM32(entry_ptr + 0x10u) = edi;
-	MEM32(entry_ptr + 0x14u) = edi;
-	MEM32(entry_ptr + 0x18u) = edi;
-	MEM32(entry_ptr + 0x1Cu) = 0x3F800000u;
-	MEM32(entry_ptr + 0x20u) = vcGameTime;
-	MEM32(entry_ptr + 0x28u) = edi;
-	MEM32(entry_ptr + 0x2Cu) = edi;
-	MEM32(entry_ptr + 0x3Cu) = edi;
-	MEM32(entry_ptr + 0x24u) = blend_ms;
-	MEM32(entry_ptr + 0x30u) = priority_2;
-	MEM32(entry_ptr + 0x38u) = flags | 8u;
-	MEM32(entry_ptr + 0x40u) = 0x3F800000u;
+	MotionListEntry_second_motion(entry_ptr) = saved_arg2;
+	MotionListEntry_motion(entry_ptr) = motion_handle_2;
+	MotionListEntry_time(entry_ptr) = 0.0f;
+	MotionListEntry_second_time(entry_ptr) = 0.0f;
+	MotionListEntry_previous_time(entry_ptr) = 0.0f;
+	MotionListEntry_second_previous_time(entry_ptr) = 0.0f;
+	MotionListEntry_blend(entry_ptr) = 0.0f;
+	MotionListEntry_speed(entry_ptr) = 1.0;
+	MotionListEntry_start_time(entry_ptr) = vcGameTime;
+	MotionListEntry_fade_out_time(entry_ptr) = edi;
+	MotionListEntry_end_time(entry_ptr) = edi;
+	MotionListEntry_weight(entry_ptr) = 0.0f;
+	MotionListEntry_fade_in_time(entry_ptr) = blend_ms;
+	MotionListEntry_priority(entry_ptr) = priority_2;
+	MotionListEntry_flags(entry_ptr) = flags | 8u;
+	MotionListEntry_strength(entry_ptr) = 1.0;
 	return entry_ptr;
 }
 
@@ -3366,25 +3366,25 @@ uint32_t MotionListCreateEntryPlayOnce(uint32_t handle, uint32_t motion_handle, 
 	vc_motion_handle = motion_handle_2;
 	blend_time = blend_ms_2;
 	entry_cursor = entry_cursor * 0x44u + vc_multi_sub_object_2 + 0xF8u;
-	MEM32(entry_cursor) = vc_motion_handle;
-	MEM32(entry_cursor + 8u) = edi;
-	MEM32(entry_cursor + 4u) = edi;
-	MEM32(entry_cursor + 0xCu) = edi;
-	MEM32(entry_cursor + 0x18u) = edi;
-	MEM32(entry_cursor + 0x1Cu) = 0x3F800000u;
-	MEM32(entry_cursor + 0x10u) = edi;
-	MEM32(entry_cursor + 0x14u) = edi;
-	MEM32(entry_cursor + 0x20u) = vcGameTime;
-	MEM32(entry_cursor + 0x24u) = blend_time;
-	MEM32(entry_cursor + 0x28u) = blend_time;
+	MotionListEntry_motion(entry_cursor) = vc_motion_handle;
+	MotionListEntry_time(entry_cursor) = 0.0f;
+	MotionListEntry_second_motion(entry_cursor) = edi;
+	MotionListEntry_second_time(entry_cursor) = 0.0f;
+	MotionListEntry_blend(entry_cursor) = 0.0f;
+	MotionListEntry_speed(entry_cursor) = 1.0;
+	MotionListEntry_previous_time(entry_cursor) = 0.0f;
+	MotionListEntry_second_previous_time(entry_cursor) = 0.0f;
+	MotionListEntry_start_time(entry_cursor) = vcGameTime;
+	MotionListEntry_fade_in_time(entry_cursor) = blend_time;
+	MotionListEntry_fade_out_time(entry_cursor) = blend_time;
 	end_time = ObjectCacheGetDurationMs(vc_motion_handle);
-	start_time = MEM32(entry_cursor + 0x20u);
-	MEM32(entry_cursor + 0x3Cu) = edi;
+	start_time = MotionListEntry_start_time(entry_cursor);
+	MotionListEntry_weight(entry_cursor) = 0.0f;
 	end_time += start_time;
-	MEM32(entry_cursor + 0x30u) = priority_2;
-	MEM32(entry_cursor + 0x40u) = 0x3F800000u;
-	MEM32(entry_cursor + 0x2Cu) = end_time;
-	MEM32(entry_cursor + 0x38u) = 0x58u;
+	MotionListEntry_priority(entry_cursor) = priority_2;
+	MotionListEntry_strength(entry_cursor) = 1.0;
+	MotionListEntry_end_time(entry_cursor) = end_time;
+	MotionListEntry_flags(entry_cursor) = 0x58u;
 	return end_time;
 }
 
@@ -3431,25 +3431,25 @@ void ObjectMotionStartPlayOnce(uint32_t handle, uint32_t motion_handle, uint32_t
 	MotionListInsertAt(entry_cursor, vc_multi_sub_object_2);
 	vc_motion_handle = motion_handle_2;
 	entry_cursor = entry_cursor * 0x44u + vc_multi_sub_object_2 + 0xF8u;
-	MEM32(entry_cursor + 4u) = saved_arg2;
-	MEM32(entry_cursor) = vc_motion_handle;
-	MEM32(entry_cursor + 8u) = ebp;
-	MEM32(entry_cursor + 0xCu) = ebp;
-	MEM32(entry_cursor + 0x18u) = arg3;
-	MEM32(entry_cursor + 0x1Cu) = 0x3F800000u;
-	MEM32(entry_cursor + 0x10u) = ebp;
-	MEM32(entry_cursor + 0x14u) = ebp;
-	MEM32(entry_cursor + 0x20u) = vcGameTime;
+	MotionListEntry_second_motion(entry_cursor) = saved_arg2;
+	MotionListEntry_motion(entry_cursor) = vc_motion_handle;
+	MotionListEntry_time(entry_cursor) = 0.0f;
+	MotionListEntry_second_time(entry_cursor) = 0.0f;
+	MotionListEntry_blend_BITS(entry_cursor) = arg3;
+	MotionListEntry_speed(entry_cursor) = 1.0;
+	MotionListEntry_previous_time(entry_cursor) = 0.0f;
+	MotionListEntry_second_previous_time(entry_cursor) = 0.0f;
+	MotionListEntry_start_time(entry_cursor) = vcGameTime;
 	blend_ms_2 = blend_ms;
-	MEM32(entry_cursor + 0x24u) = blend_ms_2;
-	MEM32(entry_cursor + 0x28u) = blend_ms_2;
+	MotionListEntry_fade_in_time(entry_cursor) = blend_ms_2;
+	MotionListEntry_fade_out_time(entry_cursor) = blend_ms_2;
 	end_time = ObjectCacheGetDurationMs(vc_motion_handle);
-	end_time += MEM32(entry_cursor + 0x20u);
-	MEM32(entry_cursor + 0x3Cu) = ebp;
-	MEM32(entry_cursor + 0x2Cu) = end_time;
-	MEM32(entry_cursor + 0x30u) = priority;
-	MEM32(entry_cursor + 0x38u) = 0x5Cu;
-	MEM32(entry_cursor + 0x40u) = 0x3F800000u;
+	end_time += MotionListEntry_start_time(entry_cursor);
+	MotionListEntry_weight(entry_cursor) = 0.0f;
+	MotionListEntry_end_time(entry_cursor) = end_time;
+	MotionListEntry_priority(entry_cursor) = priority;
+	MotionListEntry_flags(entry_cursor) = 0x5Cu;
+	MotionListEntry_strength(entry_cursor) = 1.0;
 }
 
 /* Inserts a motion (arg1) into the object's motion list at the slot chosen by descending priority
@@ -3498,25 +3498,25 @@ uint32_t MotionListAdd(uint32_t handle, uint32_t motion_handle, uint32_t blend_m
 	vc_motion_handle = motion_handle_2;
 	blend_time = blend_ms_2;
 	entry_cursor = entry_cursor * 0x44u + vc_multi_sub_object_2 + 0xF8u;
-	MEM32(entry_cursor) = vc_motion_handle;
-	MEM32(entry_cursor + 8u) = edi;
-	MEM32(entry_cursor + 4u) = edi;
-	MEM32(entry_cursor + 0xCu) = edi;
-	MEM32(entry_cursor + 0x18u) = edi;
-	MEM32(entry_cursor + 0x1Cu) = 0x3F800000u;
-	MEM32(entry_cursor + 0x10u) = edi;
-	MEM32(entry_cursor + 0x14u) = edi;
-	MEM32(entry_cursor + 0x20u) = vcGameTime;
-	MEM32(entry_cursor + 0x24u) = blend_time;
-	MEM32(entry_cursor + 0x28u) = blend_time;
+	MotionListEntry_motion(entry_cursor) = vc_motion_handle;
+	MotionListEntry_time(entry_cursor) = 0.0f;
+	MotionListEntry_second_motion(entry_cursor) = edi;
+	MotionListEntry_second_time(entry_cursor) = 0.0f;
+	MotionListEntry_blend(entry_cursor) = 0.0f;
+	MotionListEntry_speed(entry_cursor) = 1.0;
+	MotionListEntry_previous_time(entry_cursor) = 0.0f;
+	MotionListEntry_second_previous_time(entry_cursor) = 0.0f;
+	MotionListEntry_start_time(entry_cursor) = vcGameTime;
+	MotionListEntry_fade_in_time(entry_cursor) = blend_time;
+	MotionListEntry_fade_out_time(entry_cursor) = blend_time;
 	end_time = ObjectCacheGetDurationMs(vc_motion_handle);
-	start_time = MEM32(entry_cursor + 0x20u);
-	MEM32(entry_cursor + 0x3Cu) = edi;
+	start_time = MotionListEntry_start_time(entry_cursor);
+	MotionListEntry_weight(entry_cursor) = 0.0f;
 	end_time += start_time;
-	MEM32(entry_cursor + 0x30u) = priority_2;
-	MEM32(entry_cursor + 0x40u) = 0x3F800000u;
-	MEM32(entry_cursor + 0x2Cu) = end_time;
-	MEM32(entry_cursor + 0x38u) = 0x5Au;
+	MotionListEntry_priority(entry_cursor) = priority_2;
+	MotionListEntry_strength(entry_cursor) = 1.0;
+	MotionListEntry_end_time(entry_cursor) = end_time;
+	MotionListEntry_flags(entry_cursor) = 0x5Au;
 	return end_time;
 }
 
@@ -3629,12 +3629,12 @@ uint32_t MotionListFindByMotion(uint32_t handle, uint32_t motion_handle)
 	entry = vc_multi_sub_object_2 + 0xF8u;
 	for (;;)
 	{
-		entry_motion = MEM32(entry);
-		if ((MEM8(entry + 0x38u) & 4u) != 0u)
+		entry_motion = MotionListEntry_motion(entry);
+		if ((((uint8_t)MotionListEntry_flags(entry)) & 4u) != 0u)
 		{
 			if (entry_motion == vc_motion_handle)
 				break;
-			entry_motion = MEM32(entry + 4u);
+			entry_motion = MotionListEntry_second_motion(entry);
 		}
 		if (entry_motion == vc_motion_handle)
 			break;
@@ -4167,7 +4167,7 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 	ObjectDrawFade_Locals *local = NULL;
 	bool L_12151C = false;
 	uint32_t zero = 0;
-	uint32_t camera_2 = 0, corner = 0, cull_code = 0, direction = 0, draw_record = 0, eax = 0, edx = 0, fade_end = 0, fade_time = 0, fading = 0, first_range = 0, forward = 0, frame = 0, group = 0, group_count = 0, group_offset = 0, group_offset_2 = 0, groups = 0, i = 0, ignored = 0, ignored_2 = 0, j = 0, lod_count = 0, lod_distance_ptr = 0, material_alpha_ptr = 0, now = 0, object_flags = 0, part = 0, vc_material = 0, vc_mesh = 0, vc_mesh_2 = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0, view_direction = 0;
+	uint32_t camera_2 = 0, corner = 0, cull_code = 0, direction = 0, draw_record = 0, eax = 0, edx = 0, fade_end = 0, fade_time = 0, fading = 0, first_range = 0, forward = 0, frame = 0, group = 0, group_count = 0, group_offset = 0, group_offset_2 = 0, groups = 0, i = 0, ignored = 0, ignored_2 = 0, j = 0, lod_count = 0, lod_distance_ptr = 0, material_alpha_ptr = 0, now = 0, object_flags = 0, part = 0, vc_material = 0, vc_material_2 = 0, vc_material_handle = 0, vc_mesh = 0, vc_mesh_2 = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0, view_direction = 0;
 	uint32_t list_index = 0, camera_5 = 0, point_2 = 0, skip_cull_2 = 0, camera_4 = 0, handle_2 = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
@@ -4307,24 +4307,24 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 		material_alpha_ptr = vc_multi_sub_object_2 + 0x49Cu;
 		do
 		{
-			vc_object_cache_handle = MEM32(material_alpha_ptr - 0x20u);
-			if (vc_object_cache_handle == vcObjectCacheHandle)
+			vc_material_handle = MEM32(material_alpha_ptr - 0x20u);
+			if (vc_material_handle == vcObjectCacheHandle)
 			{
-				vc_material = vcObjectCacheData;
+				vc_material_2 = vcObjectCacheData;
 				L_12151C = true;
 			}
-			if (L_12151C || (vc_object_cache_handle != 0u && (vc_object_cache_handle & ~0xFFFFFFu) == 0u))
+			if (L_12151C || (vc_material_handle != 0u && (vc_material_handle & ~0xFFFFFFu) == 0u))
 			{
 				if (!L_12151C)
 				{
-					vcObjectCacheHandle = vc_object_cache_handle;
-					edx = vcClassByType(vc_object_cache_handle >> 16);
-					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
-					vcObjectCacheData = vc_object_cache_data;
-					vc_material = vc_object_cache_data;
+					vcObjectCacheHandle = vc_material_handle;
+					edx = vcClassByType(vc_material_handle >> 16);
+					vc_material = MEM32((vc_material_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
+					vcObjectCacheData = vc_material;
+					vc_material_2 = vc_material;
 				}
 				L_12151C = false;
-				if (vc_material != 0u)
+				if (vc_material_2 != 0u)
 				{
 					fading = local->at_4;
 					MEM32(material_alpha_ptr - 0x1Cu) = fading;
@@ -4337,7 +4337,7 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 					}
 					if (fading == 0u)
 					{
-						if (MEM32(vc_material + 0x3Cu) != 1u)
+						if (vcMaterial_draw_list(vc_material_2) != 1u)
 						{
 							edx = camera_4;
 							list_index = 0u;
@@ -4360,7 +4360,7 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 					DrawRecord_draw(draw_record) = MeshDrawIndexed_VA;
 					DrawRecord_object(draw_record) = handle_2;
 					DrawRecord_part(draw_record) = part;
-					DrawRecord_sort_order(draw_record) = MEM32(vc_material + 0x40u);
+					DrawRecord_sort_order(draw_record) = vcMaterial_sort_order(vc_material_2);
 					edx = MEM32(material_alpha_ptr - 0x20u);
 					cull_code = local->at_C;
 					DrawRecord_sort_handle(draw_record) = edx;
@@ -4699,7 +4699,7 @@ uint32_t vcMultiSubObject_Copy(uint32_t handle, uint32_t source)
 				element_offset = 0u;
 				do
 				{
-					element_handle = MEM32(group_offset + element_offset + groups + 0x10u);
+					element_handle = MaterialInstance_material(groups + 0x10u + group_offset + element_offset);
 					if (MEM32(MEM32(stack + 0xCCu) + group_offset + element_offset + 0x10u) != element_handle)
 					{
 						MultiSubObjectSetElement(handle_2, i, j, element_handle);
