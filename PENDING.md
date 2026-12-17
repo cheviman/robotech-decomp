@@ -1270,6 +1270,10 @@ decompiled C as the game has them, none is decided):
   clear. Probably never reached; not checked.
 - **`ModelUpdateSubObjectTransforms` turns falling nodes by spin x seconds fallen each frame**, so the turn
   depends on the frame rate (the mission lane).
+- **Four `*Create` functions write through a null shot-record pointer when the object lookup fails**: the gun
+  pod, the turret cannon, the heavy shot and the direct fire (the weapons lane).
+- **`SetClearTimerActionApplyTimer` reads the caller's `ecx` as the timer slot when the component does not
+  resolve** (the weapons lane).
 - **11 functions read through a null handle, at 0 + offset** (`MEM32(0xECu)`, `MEM32(0x100u)`), as the original
   does; the effects lane's report lists them (to name here when its names are merged).
 

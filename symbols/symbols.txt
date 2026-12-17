@@ -9010,7 +9010,7 @@ param  ThrustEffect_StateMachine                    arg2  state
 param  ThrustEffect_StateMachine  arg3  message  GameObjectMessage   # message id at 0
 param  ThrustEffect_StateMachine                    arg4  data
 param  ThrustEffect_StateMachine                    arg5  time
-param  MissileLauncherInitialize  eax  spec  MissileLauncherData   # five fields copied from it
+param  MissileLauncherInitialize  eax  spec  WeaponStart   # its five words (owner, model, node, shell_node, ammo) are copied into the launcher; MissileLauncherData was wrong: the C reads them at +0, +4, +8, +0xC and +0x10 as the launcher's first words
 param  MissileLauncherInitialize  edx  object  MissileLauncher   # the launcher record being filled
 param  MissileLauncherWeaponSpecLookup              eax   object_handle   # bits 11..17 minus 5 pick the spec
 param  MissileLauncherWeaponSpecLookup  esi  object  MissileLauncher   # +0 and +0x1C get the spec
@@ -20190,15 +20190,15 @@ field   TurretCannonSpec  02C  shot_size  u32   # points at the size of a shot's
 field   TurretCannonConstants  038  shot_size  f32   # what TurretCannonSpec.shot_size points at (2 ARMDTurret and ZenCruiserTurret, 1 ZenReconShip, 0.75 ZenCruiserTurret1)
 field   MacIICannonConstants  034  shot_size  f32   # 1: MacIICannonWeapon_Fire hands it to vcBeamParticleSystemEmitParticle as its scale (the particle's +0x28, vcParticleSystemDraw's size)
 field   TurretCannonConstants  014  owner_reload  u32   # what TurretCannonSpec.owner_reload points at: the milliseconds the owning turret waits after a shot (1500 ARMDTurret and ZenCruiserTurret, 1000 ZenReconShip, 250 ZenCruiserTurret1)
-field   TurretCannonConstants  008  unused_second_word  f32   # unused: 0 in the four; WeaponSpec +4 and TurretCannonSpec +0xC point here and nothing reads either (the gaps lane's left.txt)
+field   TurretCannonConstants  008  min_range  f32   # the nearest distance the weapon is used from: WeaponSpec +4 (min_range) points here; AIChooseWeapon, AIMoveToNodeInSight and AIActionMoveTowardsTarget read it as the minimum range (0 in the four); nothing in the weapon's own code reads it
 field   TurretCannonConstants  03C  unused_after_shot_size  u32   # unused: 0 in the four; no register points at it and nothing reads it (decompiled C, recompiled C, Ghidra)
 field   TurretCannonConstants  0C4  unused_tail  u32   # unused: 0 in the four, the last word after alert_radius; no register points at it and nothing reads it
-field   GunConstants  00C  unused_second_word  f32   # unused: 0 in the 16; WeaponSpec +4 and GunSpec +0xC point here and nothing reads either (WeaponFire, WeaponFireCheck, the fire functions; the gaps lane's left.txt)
-field   GunPodConstants  010  unused_second_word  f32   # unused: 0 in the six; WeaponSpec +4 and GunPodSpec +0x10 point here and nothing reads either
-field   HeavyCannonConstants  00C  unused_second_word  f32   # unused: 300 in the five; WeaponSpec +4 and HeavyCannonSpec +0xC point here and nothing reads either
+field   GunConstants  00C  min_range  f32   # the nearest distance the weapon is used from: WeaponSpec +4 (min_range) points here; AIChooseWeapon, AIMoveToNodeInSight and AIActionMoveTowardsTarget read it as the minimum range (0 in the 16); nothing in the weapon's own code reads it
+field   GunPodConstants  010  min_range  f32   # the nearest distance the weapon is used from: WeaponSpec +4 (min_range) points here; AIChooseWeapon, AIMoveToNodeInSight and AIActionMoveTowardsTarget read it as the minimum range (0 in the six); nothing in the weapon's own code reads it
+field   HeavyCannonConstants  00C  min_range  f32   # the nearest distance the weapon is used from: WeaponSpec +4 (min_range) points here; AIChooseWeapon, AIMoveToNodeInSight and AIActionMoveTowardsTarget read it as the minimum range (300 in the five); nothing in the weapon's own code reads it
 field   HeavyCannonConstants  0BC  unused_tail  u32   # unused: 0 in the five, the last word after alert_radius; no register points at it and nothing reads it (decompiled C, recompiled C, Ghidra)
-field   PackWeaponConstants  008  unused_second_word  f32   # unused: 50 in both packs; WeaponSpec +4 points here and nothing reads it
-field   MacIICannonConstants  008  unused_second_word  f32   # unused: 750; WeaponSpec +4 points here (MacIICannonWeapon_Register) and nothing reads it
+field   PackWeaponConstants  008  min_range  f32   # the nearest distance the weapon is used from: WeaponSpec +4 (min_range) points here; AIChooseWeapon, AIMoveToNodeInSight and AIActionMoveTowardsTarget read it as the minimum range (50 in both packs); nothing in the weapon's own code reads it
+field   MacIICannonConstants  008  min_range  f32   # the nearest distance the weapon is used from: WeaponSpec +4 (min_range) points here; AIChooseWeapon, AIMoveToNodeInSight and AIActionMoveTowardsTarget read it as the minimum range (750); nothing in the weapon's own code reads it
 field   MacIICannonConstants  018  unused_shots  s32   # unused: 20, where the guns keep shots (GunConstants +0x18); MacIICannonWeapon_Create and _Fire read the record's +0x14, +0x20, +0x24, +0x30, +0x34 only and no register points here
 field   MacIICannonConstants  01C  unused_life  u32   # unused: 4000, where the guns keep a shot's life in milliseconds (GunConstants +0x1C); nothing points at it nor reads it
 field   MissileHullConstants  008  walks  s32   # EntitySpec.walks points here (the three missiles' registers: "the word +0xE8 points at"): 0, missiles fly
