@@ -55,13 +55,13 @@ uint32_t vcSnd_Create(void)
 /* The destroy callback of vcSnd: frees its sound channel (vcSndFreeData) and the record. */
 uint32_t vcSnd_Destroy(uint32_t snd)
 {
-	uint32_t eax = 0, snd_2 = 0;
+	uint32_t result = 0, snd_2 = 0;
 
 	snd_2 = snd;
 	vcSndFreeData(snd_2);
 	x86_call(crt_free, 0x0010DFF6u, 1, snd_2);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* Hands back the size of a vcSnd: 0x24 bytes. */

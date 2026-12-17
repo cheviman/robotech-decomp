@@ -237,7 +237,7 @@ void StringManagerInit(uint32_t entry_count, uint32_t vc_string_manager, uint32_
    record. */
 uint32_t vcStringManager_Destroy(uint32_t manager)
 {
-	uint32_t eax = 0, entries = 0, text = 0, vc_string_manager = 0;
+	uint32_t entries = 0, result = 0, text = 0, vc_string_manager = 0;
 
 	vc_string_manager = manager;
 	text = vcStringManager_text(vc_string_manager);
@@ -247,8 +247,8 @@ uint32_t vcStringManager_Destroy(uint32_t manager)
 	if (entries != 0u)
 		x86_call(crt_free, 0x00111B92u, 1, entries);
 	x86_call(crt_free, 0x00111B9Bu, 1, vc_string_manager);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* Hands back the size of a vcStringManager: its text's bytes (the first word) plus 0x14 bytes for each
