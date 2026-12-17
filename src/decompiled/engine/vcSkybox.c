@@ -12,18 +12,17 @@
 
 /* The vcSkybox class create: a zeroed record of 0x80 bytes (a count at +4 and the handles of its objects
    from +8). */
-uint32_t vcSkybox_Create(uint32_t edx)
+uint32_t vcSkybox_Create(void)
 {
 	uint32_t skybox = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0013668Cu, 2, 1u, 0x80u);
 	skybox = g_eax;
 	return skybox;
 }
 
 /* The vcSkybox class destroy: lets go of each of its objects (the count at +4) and frees it. */
-uint32_t vcSkybox_Destroy(uint32_t edx, uint32_t object)
+uint32_t vcSkybox_Destroy(uint32_t object)
 {
 	uint32_t i = 0, object_slot = 0, result = 0, vc_skybox = 0;
 
@@ -31,7 +30,6 @@ uint32_t vcSkybox_Destroy(uint32_t edx, uint32_t object)
 	i = 0u;
 	if (vcSkybox_object_count(vc_skybox) <= 0)
 	{
-		g_edx = edx;
 		x86_call(crt_free, 0x001366C0u, 1, vc_skybox);
 		result = g_eax;
 		return result;
@@ -43,7 +41,6 @@ uint32_t vcSkybox_Destroy(uint32_t edx, uint32_t object)
 		i++;
 		object_slot += 4u;
 	} while ((int32_t)i < vcSkybox_object_count(vc_skybox));
-	g_edx = edx;
 	x86_call(crt_free, 0x001366C0u, 1, vc_skybox);
 	result = g_eax;
 	return result;
@@ -340,7 +337,7 @@ uint32_t vcSkybox_Load(uint32_t handle, uint32_t file, uint32_t object)
 void vcSkybox_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSkybox_Create(g_edx);
+	g_eax = vcSkybox_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -351,7 +348,7 @@ void vcSkybox_Create_entry(void)
 void vcSkybox_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSkybox_Destroy(g_edx, ARG32(1));
+	g_eax = vcSkybox_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

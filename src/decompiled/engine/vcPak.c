@@ -11,11 +11,10 @@
 #include "decompiled.h"
 
 /* The create callback of vcPak: allocates its 0xC bytes, zeroed. */
-uint32_t vcPak_Create(uint32_t edx)
+uint32_t vcPak_Create(void)
 {
 	uint32_t vc_pak = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x00112B39u, 2, 1u, 0xCu);
 	vc_pak = g_eax;
 	return vc_pak;
@@ -24,23 +23,23 @@ uint32_t vcPak_Create(uint32_t edx)
 /* The destroy callback of vcPak: lets go of every object it holds and frees their list and the record. */
 uint32_t vcPak_Destroy(uint32_t pak)
 {
-	uint32_t eax = 0, edx = 0, i = 0, vc_pak = 0;
+	uint32_t eax = 0, i = 0, vc_pak = 0;
 
 	vc_pak = pak;
 	i = 0u;
-	if (vcPak_object_count(vc_pak) > 0)
+	if (vcPak_object_count(vc_pak) <= 0)
 	{
-		do
-		{
-			vcObjectRelease(MEM32(vcPak_objects(vc_pak) + i * 4u));
-			i++;
-		} while ((int32_t)i < vcPak_object_count(vc_pak));
+		x86_call(crt_free, 0x00112B6Fu, 1, vcPak_objects(vc_pak));
+		x86_call(crt_free, 0x00112B75u, 1, vc_pak);
+		eax = g_eax;
+		return eax;
 	}
-	edx = vcPak_objects(vc_pak);
-	g_edx = edx;
-	x86_call(crt_free, 0x00112B6Fu, 1, edx);
-	edx = g_edx;
-	g_edx = edx;
+	do
+	{
+		vcObjectRelease(MEM32(vcPak_objects(vc_pak) + i * 4u));
+		i++;
+	} while ((int32_t)i < vcPak_object_count(vc_pak));
+	x86_call(crt_free, 0x00112B6Fu, 1, vcPak_objects(vc_pak));
 	x86_call(crt_free, 0x00112B75u, 1, vc_pak);
 	eax = g_eax;
 	return eax;
@@ -98,17 +97,15 @@ uint32_t vcPak_GetSize(uint32_t pak, uint32_t what)
    are (the loading screen's progress). Hands back 1. */
 uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 {
-	uint32_t edx = 0, file_2 = 0, i = 0, object_count = 0, object_handle = 0, objects = 0, progress_callback = 0, until_progress = 0, vc_pak = 0;
+	uint32_t file_2 = 0, i = 0, object_count = 0, object_handle = 0, objects = 0, progress_callback = 0, until_progress = 0, vc_pak = 0;
 	uint32_t t1 = 0;
 
 	file_2 = file;
 	vc_pak = pak;
 	until_progress = 8u;
 	vcFileReadU32(file_2, vc_pak);
-	edx = g_edx;
 	object_count = vcPak_object_count(vc_pak);
 	MEM32(vc_pak + 0x4u) = object_count;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x00112C25u, 2, object_count, 4u);
 	objects = g_eax;
 	vcPak_objects(vc_pak) = objects;
@@ -190,7 +187,7 @@ uint32_t vcPakSetProgressCallback(uint32_t callback)
 void vcPak_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcPak_Create(g_edx);
+	g_eax = vcPak_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

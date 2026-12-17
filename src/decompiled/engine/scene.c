@@ -581,7 +581,7 @@ void SceneHitTreeNodeSweepSphere(uint32_t node, uint32_t query, uint32_t sphere,
 /* Walks the scene object hierarchy and inserts each object into vcSceneBoundsTree with vcQuadtreeInsert
    using the object's position (object+0x24) and half the diagonal of its bounds box (object+0x60, or -1
    when the box is empty), storing the returned handle at object+0xB4. */
-uint32_t SceneBoundsTreeInsertObjects(uint32_t edx, uint32_t node)
+void SceneBoundsTreeInsertObjects(uint32_t node)
 {
 	uint32_t box_max = 0, box_min = 0, child = 0, current_node = 0, entry = 0, first_entry = 0, object = 0, vc_quadtree_entry = 0;
 	uint32_t radius = 0, current_node_2 = 0;
@@ -610,8 +610,7 @@ uint32_t SceneBoundsTreeInsertObjects(uint32_t edx, uint32_t node)
 				}
 				else
 					radius = 0xBF800000u;
-				edx = vcSceneBoundsTree;
-				vcQuadtreeInsert(edx, object + 0x24u, radius, object, &vc_quadtree_entry, &edx);
+				vc_quadtree_entry = vcQuadtreeInsert(vcSceneBoundsTree, object + 0x24u, radius, object);
 				MEM32(object + 0xB4u) = vc_quadtree_entry;
 				entry = MEM32(entry + 0x14u);
 			} while (entry != first_entry);
@@ -620,25 +619,24 @@ uint32_t SceneBoundsTreeInsertObjects(uint32_t edx, uint32_t node)
 		if (child == 0u)
 			break;
 		if (MEM32(child + 4u) != 0u)
-			edx = SceneBoundsTreeInsertObjects(edx, child);
+			SceneBoundsTreeInsertObjects(child);
 		child = MEM32(current_node + 0x10u);
 		if (MEM32(child + 4u) != 0u)
-			edx = SceneBoundsTreeInsertObjects(edx, child);
+			SceneBoundsTreeInsertObjects(child);
 		child = MEM32(current_node + 0x14u);
 		if (MEM32(child + 4u) != 0u)
-			edx = SceneBoundsTreeInsertObjects(edx, child);
+			SceneBoundsTreeInsertObjects(child);
 		child = MEM32(current_node + 0x18u);
 		if (MEM32(child + 4u) == 0u)
 			break;
 		current_node_2 = child;
 	}
-	return edx;
 }
 
 /* Walks the scene object hierarchy and inserts each object into vcSceneHitTree with vcQuadtreeInsert
    using the object's position (object+0x24) and half the diagonal of its hit box (object+0x78, or -1
    when the box is empty), storing the returned handle at object+0xB8. */
-uint32_t SceneHitTreeInsertObjects(uint32_t edx, uint32_t node)
+void SceneHitTreeInsertObjects(uint32_t node)
 {
 	uint32_t box_max = 0, box_min = 0, child = 0, current_node = 0, entry = 0, first_entry = 0, object = 0, vc_quadtree_entry = 0;
 	uint32_t radius = 0, current_node_2 = 0;
@@ -667,8 +665,7 @@ uint32_t SceneHitTreeInsertObjects(uint32_t edx, uint32_t node)
 				}
 				else
 					radius = 0xBF800000u;
-				edx = vcSceneHitTree;
-				vcQuadtreeInsert(edx, object + 0x24u, radius, object, &vc_quadtree_entry, &edx);
+				vc_quadtree_entry = vcQuadtreeInsert(vcSceneHitTree, object + 0x24u, radius, object);
 				MEM32(object + 0xB8u) = vc_quadtree_entry;
 				entry = MEM32(entry + 0x14u);
 			} while (entry != first_entry);
@@ -677,19 +674,18 @@ uint32_t SceneHitTreeInsertObjects(uint32_t edx, uint32_t node)
 		if (child == 0u)
 			break;
 		if (MEM32(child + 4u) != 0u)
-			edx = SceneHitTreeInsertObjects(edx, child);
+			SceneHitTreeInsertObjects(child);
 		child = MEM32(current_node + 0x10u);
 		if (MEM32(child + 4u) != 0u)
-			edx = SceneHitTreeInsertObjects(edx, child);
+			SceneHitTreeInsertObjects(child);
 		child = MEM32(current_node + 0x14u);
 		if (MEM32(child + 4u) != 0u)
-			edx = SceneHitTreeInsertObjects(edx, child);
+			SceneHitTreeInsertObjects(child);
 		child = MEM32(current_node + 0x18u);
 		if (MEM32(child + 4u) == 0u)
 			break;
 		current_node_2 = child;
 	}
-	return edx;
 }
 
 typedef volatile struct
@@ -703,7 +699,7 @@ typedef volatile struct
 void SceneTreesRebuild(uint32_t world_size, uint32_t bounds_levels, uint32_t hit_levels)
 {
 	SceneTreesRebuild_Locals *local = NULL;
-	uint32_t edx = 0, frame = 0, ignored = 0, settings = 0, vc_quadtree = 0, vc_quadtree_2 = 0, vc_scene_bounds_tree = 0, vc_scene_hit_tree = 0, world_size_2 = 0;
+	uint32_t bounds_levels_2 = 0, frame = 0, settings = 0, vc_quadtree = 0, vc_quadtree_2 = 0, vc_scene_bounds_tree = 0, vc_scene_hit_tree = 0, world_size_2 = 0;
 	uint32_t hit_levels_2 = 0, world_size_3 = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -711,7 +707,7 @@ void SceneTreesRebuild(uint32_t world_size, uint32_t bounds_levels, uint32_t hit
 	local = (SceneTreesRebuild_Locals *)XBOX_PTR(frame);
 	world_size_3 = world_size;
 	hit_levels_2 = hit_levels;
-	edx = bounds_levels;
+	bounds_levels_2 = bounds_levels;
 	world_size_2 = world_size;
 	vc_quadtree = vcSceneBoundsTree;
 	vc_quadtree_2 = vcSceneHitTree;
@@ -720,17 +716,16 @@ void SceneTreesRebuild(uint32_t world_size, uint32_t bounds_levels, uint32_t hit
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
 	local->at_0[3] = world_size_2;
-	vcQuadtreeCreate(settings, edx, settings, 0x800u, &vc_scene_bounds_tree, &edx);
-	edx = hit_levels_2;
+	vc_scene_bounds_tree = vcQuadtreeCreate(settings, bounds_levels_2, settings, 0x800u);
 	settings = frame;
 	vcSceneBoundsTree = vc_scene_bounds_tree;
 	local->at_0[3] = world_size_3;
-	vcQuadtreeCreate(settings, edx, settings, 0x800u, &vc_scene_hit_tree, &edx);
+	vc_scene_hit_tree = vcQuadtreeCreate(settings, hit_levels_2, settings, 0x800u);
 	vcSceneHitTree = vc_scene_hit_tree;
-	edx = SceneBoundsTreeInsertObjects(edx, vcQuadtree_nodes(vc_quadtree));
-	edx = SceneHitTreeInsertObjects(edx, vcQuadtree_nodes(vc_quadtree_2));
-	vcQuadtreeDestroy(vc_quadtree, &ignored, &edx);
-	vcQuadtreeDestroy(vc_quadtree_2, &ignored, &edx);
+	SceneBoundsTreeInsertObjects(vcQuadtree_nodes(vc_quadtree));
+	SceneHitTreeInsertObjects(vcQuadtree_nodes(vc_quadtree_2));
+	vcQuadtreeDestroy(vc_scene_hit_tree, vc_quadtree);
+	vcQuadtreeDestroy(vc_scene_hit_tree, vc_quadtree_2);
 	g_esp = g_esp + 0x10u;
 }
 
@@ -827,9 +822,9 @@ void ObjectUpdateWorldTransform(uint32_t object, uint32_t parent_transform, uint
 
 /* The same for its hit bounds and vcSceneHitTree; with a radius under a ten-thousandth it moves an entry
    it has to a centre it did not work out (whatever its stack held) before letting go of it. */
-void vcSceneObjectInsertHitBounds(uint32_t object, uint32_t rotation, uint32_t position, uint32_t *p_eax, uint32_t *p_edx)
+uint32_t vcSceneObjectInsertHitBounds(uint32_t object, uint32_t rotation, uint32_t position)
 {
-	uint32_t box = 0, box_max = 0, box_min = 0, eax = 0, edx = 0, frame = 0, radius_bits = 0, vc_quadtree_entry = 0;
+	uint32_t box = 0, box_max = 0, box_min = 0, eax = 0, frame = 0, hit_bounds_min = 0, vc_quadtree_entry = 0;
 	uint32_t stack_24 = 0, position_2 = 0, rotation_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0;
 
@@ -837,10 +832,10 @@ void vcSceneObjectInsertHitBounds(uint32_t object, uint32_t rotation, uint32_t p
 	frame = g_esp;
 	rotation_2 = rotation;
 	position_2 = position;
-	edx = object + 0x78u;
-	if (!((double)vcSceneObject_hit_bounds_min(object)[0] > FLOAT_AT(edx + 0xCu)) || !(FLOAT_AT(edx + 4u) > FLOAT_AT(edx + 0x10u)) || !(FLOAT_AT(edx + 8u) > FLOAT_AT(edx + 0x14u)))
+	hit_bounds_min = object + 0x78u;
+	if (!((double)vcSceneObject_hit_bounds_min(object)[0] > FLOAT_AT(hit_bounds_min + 0xCu)) || !(FLOAT_AT(hit_bounds_min + 4u) > FLOAT_AT(hit_bounds_min + 0x10u)) || !(FLOAT_AT(hit_bounds_min + 8u) > FLOAT_AT(hit_bounds_min + 0x14u)))
 	{
-		box = edx;
+		box = hit_bounds_min;
 		box_max = box + 0xCu;
 		box_min = box;
 		f0 = x87_round(FLOAT_AT(box_max) - FLOAT_AT(box_min));
@@ -850,9 +845,8 @@ void vcSceneObjectInsertHitBounds(uint32_t object, uint32_t rotation, uint32_t p
 		stack_24 = float_to_bits((float)f0);
 		if (f0 >= 0.0001f)
 		{
-			vcBoxCenter(edx, frame + 0xCu);
+			vcBoxCenter(hit_bounds_min, frame + 0xCu);
 			vcTransformPoint(frame, rotation_2, frame + 0xCu, position_2);
-			edx = g_edx;
 		}
 	}
 	else
@@ -860,16 +854,14 @@ void vcSceneObjectInsertHitBounds(uint32_t object, uint32_t rotation, uint32_t p
 	eax = vcSceneObject_hit_bounds_entry(object);
 	if (eax != 0u)
 	{
-		vcQuadtreeMove(vcSceneHitTree, eax, frame, stack_24, &eax, &edx);
+		eax = vcQuadtreeMove(vcSceneHitTree, eax, frame, stack_24);
 		f0 = x87_float(stack_24);
 		t1 = 0.0001f;
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 		if (f0 < t1)
 			vcSceneObject_hit_bounds_entry(object) = 0u;
 		g_esp = g_esp + 0x18u;
-		*p_eax = eax;
-		*p_edx = edx;
-		return;
+		return eax;
 	}
 	f0 = x87_float(stack_24);
 	t2 = 0.0001f;
@@ -877,22 +869,18 @@ void vcSceneObjectInsertHitBounds(uint32_t object, uint32_t rotation, uint32_t p
 	if (!(f0 >= t2))
 	{
 		g_esp = g_esp + 0x18u;
-		*p_eax = eax;
-		*p_edx = edx;
-		return;
+		return eax;
 	}
-	radius_bits = stack_24;
-	vcQuadtreeInsert(vcSceneHitTree, frame, radius_bits, object, &vc_quadtree_entry, &radius_bits);
+	vc_quadtree_entry = vcQuadtreeInsert(vcSceneHitTree, frame, stack_24, object);
 	vcSceneObject_hit_bounds_entry(object) = vc_quadtree_entry;
 	g_esp = g_esp + 0x18u;
-	*p_eax = vc_quadtree_entry;
-	*p_edx = radius_bits;
+	return vc_quadtree_entry;
 }
 
 /* Inserts the object's bounds into the scene tree with vcSceneObjectInsertBounds and its hit bounds with
    vcSceneObjectInsertHitBounds, skipping each when the object's flags at +0x90 already have bit 2 or bit
    4 set. */
-void SceneObjectInsertBoundsAndHitBounds(uint32_t object, uint32_t rotation, uint32_t position, uint32_t *p_eax, uint32_t *p_edx)
+uint32_t SceneObjectInsertBoundsAndHitBounds(uint32_t eax, uint32_t object, uint32_t rotation, uint32_t position)
 {
 	uint8_t flags = 0;
 	uint32_t position_2 = 0, rotation_2 = 0, vc_scene_object = 0;
@@ -904,12 +892,11 @@ void SceneObjectInsertBoundsAndHitBounds(uint32_t object, uint32_t rotation, uin
 	if ((flags & 4u) == 0u)
 	{
 		g_esi = vc_scene_object;
-		x86_call(vcSceneObjectInsertBounds_entry, 0x0011A6D2u, 2, rotation_2, position_2);
-		*p_eax = g_eax;
-		*p_edx = g_edx;
+		eax = x86_call(vcSceneObjectInsertBounds_entry, 0x0011A6D2u, 2, rotation_2, position_2);
 	}
 	if ((flags & 0x10u) == 0u)
-		vcSceneObjectInsertHitBounds(vc_scene_object, rotation_2, position_2, p_eax, p_edx);
+		eax = vcSceneObjectInsertHitBounds(vc_scene_object, rotation_2, position_2);
+	return eax;
 }
 
 typedef volatile struct
@@ -1235,7 +1222,7 @@ uint32_t SceneSweepSphere(uint32_t trace, uint32_t hit_position)
 uint32_t SceneObjectUpdateTransformAndChildren(uint32_t handle, uint32_t object, uint32_t rotation, uint32_t position, uint32_t place_in_parent)
 {
 	uint8_t flag_bits = 0;
-	uint32_t child_handle = 0, child_object = 0, child_record = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, matrix3x3 = 0, moved_callback = 0, parent_3 = 0, parent_object = 0, result = 0, vc_scene_object = 0, vector3 = 0;
+	uint32_t child_handle = 0, child_object = 0, child_record = 0, handle_2 = 0, matrix3x3 = 0, moved_callback = 0, parent_3 = 0, parent_object = 0, result = 0, vc_scene_object = 0, vector3 = 0;
 	uint32_t object_3 = 0, flag_bits_2 = 0;
 
 	object_3 = object;
@@ -1255,7 +1242,7 @@ uint32_t SceneObjectUpdateTransformAndChildren(uint32_t handle, uint32_t object,
 		flag_bits = (uint8_t)flag_bits_2;
 	}
 	if ((flag_bits & 0x10u) == 0u)
-		vcSceneObjectInsertHitBounds(vc_scene_object, matrix3x3, vector3, &ignored, &ignored_2);
+		vcSceneObjectInsertHitBounds(vc_scene_object, matrix3x3, vector3);
 	vcSceneObject_rotation(vc_scene_object)[0] = Matrix3x3_xx(matrix3x3);
 	vcSceneObject_rotation(vc_scene_object)[1] = Matrix3x3_xy(matrix3x3);
 	vcSceneObject_rotation(vc_scene_object)[2] = Matrix3x3_xz(matrix3x3);
@@ -1431,13 +1418,13 @@ void SceneHitTreeNodeSweepSphere_entry(void)
 
 void SceneBoundsTreeInsertObjects_entry(void)
 {
-	g_edx = SceneBoundsTreeInsertObjects(g_edx, ARG32(0));
+	SceneBoundsTreeInsertObjects(ARG32(0));
 	g_esp += 4u;
 }
 
 void SceneHitTreeInsertObjects_entry(void)
 {
-	g_edx = SceneHitTreeInsertObjects(g_edx, ARG32(0));
+	SceneHitTreeInsertObjects(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -1477,30 +1464,22 @@ void ObjectUpdateWorldTransform_entry(void)
 void vcSceneObjectInsertHitBounds_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	vcSceneObjectInsertHitBounds(g_esi, ARG32(0), ARG32(1), &eax_out, &edx_out);
+	g_eax = vcSceneObjectInsertHitBounds(g_esi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 
 void SceneObjectInsertBoundsAndHitBounds_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	SceneObjectInsertBoundsAndHitBounds(ARG32(0), ARG32(1), ARG32(2), &eax_out, &edx_out);
+	g_eax = SceneObjectInsertBoundsAndHitBounds(g_eax, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 

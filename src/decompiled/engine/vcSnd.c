@@ -15,7 +15,7 @@
    format's byte rate and the size, plus 250. */
 uint32_t vcSnd_LoadChunk(uint32_t file, uint32_t snd)
 {
-	uint32_t bytes = 0, data = 0, data_size_ptr = 0, edx = 0, file_2 = 0, format = 0, vc_snd = 0;
+	uint32_t bytes = 0, data = 0, data_size_ptr = 0, file_2 = 0, format = 0, vc_snd = 0;
 
 	file_2 = file;
 	vc_snd = snd;
@@ -23,10 +23,7 @@ uint32_t vcSnd_LoadChunk(uint32_t file, uint32_t snd)
 	vcFileReadIfOpen(file_2, format, 0x12u);
 	data_size_ptr = format + 0x14u;
 	vcFileReadU32(file_2, data_size_ptr);
-	edx = g_edx;
-	g_edx = edx;
-	x86_call(crt_malloc, 0x0010CACAu, 1, MEM32(data_size_ptr));
-	data = g_eax;
+	data = x86_call(crt_malloc, 0x0010CACAu, 1, MEM32(data_size_ptr));
 	bytes = MEM32(data_size_ptr);
 	MEM32(format + 0x18u) = data;
 	vcFileReadIfOpen(file_2, data, bytes);
@@ -36,37 +33,32 @@ uint32_t vcSnd_LoadChunk(uint32_t file, uint32_t snd)
 }
 
 /* Frees a vcSnd's data and clears its fields from +8 on. */
-uint32_t vcSndFreeData(uint32_t edx, uint32_t snd)
+void vcSndFreeData(uint32_t snd)
 {
 	uint32_t vc_snd = 0;
 
 	vc_snd = snd;
-	g_edx = edx;
 	x86_call(crt_free, 0x0010CB11u, 1, vcSnd_data(vc_snd));
-	edx = g_edx;
 	x86_rep_stos32(vc_snd + 8u, 0u, 7u);
-	return edx;
 }
 
 /* The create callback of vcSnd: allocates its 0x24 bytes, zeroed. */
-uint32_t vcSnd_Create(uint32_t edx)
+uint32_t vcSnd_Create(void)
 {
 	uint32_t vc_snd = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0010DFD9u, 2, 1u, 0x24u);
 	vc_snd = g_eax;
 	return vc_snd;
 }
 
 /* The destroy callback of vcSnd: frees its sound channel (vcSndFreeData) and the record. */
-uint32_t vcSnd_Destroy(uint32_t edx, uint32_t snd)
+uint32_t vcSnd_Destroy(uint32_t snd)
 {
 	uint32_t eax = 0, snd_2 = 0;
 
 	snd_2 = snd;
-	edx = vcSndFreeData(edx, snd_2);
-	g_edx = edx;
+	vcSndFreeData(snd_2);
 	x86_call(crt_free, 0x0010DFF6u, 1, snd_2);
 	eax = g_eax;
 	return eax;
@@ -119,7 +111,7 @@ void vcSnd_LoadChunk_entry(void)
 void vcSndFreeData_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = vcSndFreeData(g_edx, ARG32(1));
+	vcSndFreeData(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -130,7 +122,7 @@ void vcSndFreeData_entry(void)
 void vcSnd_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSnd_Create(g_edx);
+	g_eax = vcSnd_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -141,7 +133,7 @@ void vcSnd_Create_entry(void)
 void vcSnd_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSnd_Destroy(g_edx, ARG32(1));
+	g_eax = vcSnd_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

@@ -11,29 +11,23 @@
 #include "decompiled.h"
 
 /* The create callback of vcMotionFiles: allocates its 0x20 bytes, zeroed. */
-uint32_t vcMotionFiles_Create(uint32_t edx)
+uint32_t vcMotionFiles_Create(void)
 {
 	uint32_t allocated = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0011CBE9u, 2, 1u, 0x20u);
 	allocated = g_eax;
 	return allocated;
 }
 
 /* The destroy callback of vcMotionFiles: frees its two tables (+0x1C and +0x18) and the record. */
-uint32_t vcMotionFiles_Destroy(uint32_t edx, uint32_t motion_files)
+uint32_t vcMotionFiles_Destroy(uint32_t motion_files)
 {
 	uint32_t freed = 0, vc_motion_files = 0;
 
 	vc_motion_files = motion_files;
-	g_edx = edx;
 	x86_call(crt_free, 0x0011CBFEu, 1, vcMotionFiles_quads(vc_motion_files));
-	edx = g_edx;
-	g_edx = edx;
 	x86_call(crt_free, 0x0011CC07u, 1, vcMotionFiles_motion_index(vc_motion_files));
-	edx = g_edx;
-	g_edx = edx;
 	x86_call(crt_free, 0x0011CC0Du, 1, vc_motion_files);
 	freed = g_eax;
 	return freed;
@@ -42,24 +36,19 @@ uint32_t vcMotionFiles_Destroy(uint32_t edx, uint32_t motion_files)
 /* The copy callback of vcMotionFiles: makes a new record with the other's 0x20 bytes and, when the other
    has a table of frames (+0x1C), a copy of it (0x20 bytes for each frame of each file). Hands back the
    new record. */
-uint32_t vcMotionFiles_Copy(uint32_t edx, uint32_t source)
+uint32_t vcMotionFiles_Copy(uint32_t source)
 {
 	uint8_t byte_count = 0;
 	uint32_t allocated = 0, allocated_quads = 0, byte_count_2 = 0, copy = 0, copy_length = 0, quads = 0, quads_copy = 0, result = 0, vc_motion_files = 0;
 
-	g_edx = edx;
-	x86_call(crt_malloc, 0x0011CC2Bu, 1, 0x20u);
-	allocated = g_eax;
-	edx = g_edx;
+	allocated = x86_call(crt_malloc, 0x0011CC2Bu, 1, 0x20u);
 	vc_motion_files = source;
 	copy = allocated;
 	x86_rep_movs32(copy, vc_motion_files, 8u);
 	if (MEM32(copy + 0x1Cu) != 0u)
 	{
 		byte_count_2 = (MEM32(copy + 0xCu) * MEM32(copy)) << 5;
-		g_edx = edx;
-		x86_call(crt_malloc, 0x0011CC57u, 1, byte_count_2);
-		allocated_quads = g_eax;
+		allocated_quads = x86_call(crt_malloc, 0x0011CC57u, 1, byte_count_2);
 		copy_length = byte_count_2;
 		MEM32(copy + 0x1Cu) = allocated_quads;
 		quads = vcMotionFiles_quads(vc_motion_files);
@@ -152,9 +141,10 @@ void MotionFilesReadQuads(uint32_t quad_count, uint32_t quads, uint32_t version_
 /* Fetches the object for the given handle through vcClassByType, stores its frame count, stride and
    index count, and allocates the frame buffer (count<<5 bytes) and index buffer with crt_malloc, copying
    the source data into the frame buffer when one is given. */
-uint32_t MotionFileSetupData(uint32_t ecx, uint32_t edx, uint32_t handle, uint32_t index_count, uint32_t stride, uint32_t file_count, uint32_t source)
+uint32_t MotionFileSetupData(uint32_t ecx, uint32_t handle, uint32_t index_count, uint32_t stride, uint32_t file_count, uint32_t source)
 {
-	uint32_t byte_count = 0, copy_length = 0, edx_2 = 0, motion_count = 0, motion_index = 0, quad_count = 0, quads = 0, quads_2 = 0, source_quads = 0, vc_motion_files = 0, vc_motion_files_2 = 0, vc_motion_files_handle = 0;
+	uint8_t copy_length_2 = 0;
+	uint32_t byte_count = 0, copy_length = 0, motion_count = 0, motion_index = 0, quad_count = 0, quads = 0, quads_2 = 0, source_2 = 0, source_quads = 0, vc_motion_files = 0, vc_motion_files_2 = 0, vc_motion_files_handle = 0;
 
 	vc_motion_files_handle = handle;
 	if (vc_motion_files_handle != vcObjectCacheHandle)
@@ -164,8 +154,7 @@ uint32_t MotionFileSetupData(uint32_t ecx, uint32_t edx, uint32_t handle, uint32
 		else
 		{
 			vcObjectCacheHandle = vc_motion_files_handle;
-			edx = vcClassByType(vc_motion_files_handle >> 16);
-			ecx = vcClass_instances(edx);
+			ecx = vcClass_instances(vcClassByType(vc_motion_files_handle >> 16));
 			vc_motion_files = MEM32((vc_motion_files_handle & 0xFFFFu) * 0x4Cu + ecx);
 			vcObjectCacheData = vc_motion_files;
 			vc_motion_files_2 = vc_motion_files;
@@ -178,25 +167,21 @@ uint32_t MotionFileSetupData(uint32_t ecx, uint32_t edx, uint32_t handle, uint32
 	if ((int32_t)quad_count <= 0)
 		return ecx;
 	byte_count = quad_count << 5;
-	g_edx = edx;
-	x86_call(crt_malloc, 0x0011CDCCu, 1, byte_count);
-	quads = g_eax;
-	edx_2 = source;
+	quads = x86_call(crt_malloc, 0x0011CDCCu, 1, byte_count);
+	source_2 = source;
 	vcMotionFiles_quads(vc_motion_files_2) = quads;
-	if (edx_2 != 0u)
+	if (source_2 != 0u)
 	{
 		copy_length = byte_count;
-		source_quads = edx_2;
-		edx_2 = copy_length;
+		source_quads = source_2;
+		copy_length_2 = (uint8_t)copy_length;
 		copy_length = copy_length >> 2;
 		quads_2 = quads;
 		x86_rep_movs32(quads_2, source_quads, copy_length);
 		x86_rep_movs8(quads_2 + copy_length * 4u, source_quads + copy_length * 4u, 0u);
 		motion_count = index_count;
 	}
-	g_edx = edx_2;
-	x86_call(crt_malloc, 0x0011CDFFu, 1, motion_count * 4u);
-	motion_index = g_eax;
+	motion_index = x86_call(crt_malloc, 0x0011CDFFu, 1, motion_count * 4u);
 	ecx = file_count;
 	vcMotionFiles_motion_index(vc_motion_files_2) = motion_index;
 	vcMotionFiles_quad_count(vc_motion_files_2) = quad_count;
@@ -409,7 +394,7 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
    7, vcMotionFilesReadIndexTable before) and the quads (MotionFilesReadQuads). Hands back 1. */
 uint32_t vcMotionFiles_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t motion_files)
 {
-	uint32_t animated_bone_count_ptr = 0, file_2 = 0, motion_count = 0, motion_count_ptr = 0, result = 0, vc_motion_files = 0, vc_motion_files_handle = 0, version_number = 0, version_number_2 = 0;
+	uint32_t animated_bone_count_ptr = 0, file_2 = 0, motion_count = 0, motion_count_ptr = 0, result = 0, vc_motion_files = 0, version_number = 0, version_number_2 = 0;
 	uint32_t version_2 = 0, handle_2 = 0;
 
 	handle_2 = handle;
@@ -430,8 +415,7 @@ uint32_t vcMotionFiles_Load(uint32_t handle, uint32_t file, uint32_t version, ui
 	vcFileReadU32(file_2, animated_bone_count_ptr);
 	vcFileReadU32(file_2, vc_motion_files + 0x10u);
 	motion_count = MEM32(motion_count_ptr);
-	vc_motion_files_handle = handle_2;
-	motion_count = MotionFileSetupData(motion_count, vc_motion_files_handle, vc_motion_files_handle, motion_count, MEM32(animated_bone_count_ptr), vcMotionFiles_frame_count(vc_motion_files), 0u);
+	motion_count = MotionFileSetupData(motion_count, handle_2, motion_count, MEM32(animated_bone_count_ptr), vcMotionFiles_frame_count(vc_motion_files), 0u);
 	version_number_2 = version_2;
 	if (version_number_2 >= 7u)
 		vcFileReadU32s(file_2, vcMotionFiles_motion_index(vc_motion_files), MEM32(motion_count_ptr));
@@ -446,7 +430,7 @@ uint32_t vcMotionFiles_Load(uint32_t handle, uint32_t file, uint32_t version, ui
 void vcMotionFiles_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMotionFiles_Create(g_edx);
+	g_eax = vcMotionFiles_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -457,7 +441,7 @@ void vcMotionFiles_Create_entry(void)
 void vcMotionFiles_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMotionFiles_Destroy(g_edx, ARG32(1));
+	g_eax = vcMotionFiles_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -468,7 +452,7 @@ void vcMotionFiles_Destroy_entry(void)
 void vcMotionFiles_Copy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMotionFiles_Copy(g_edx, ARG32(1));
+	g_eax = vcMotionFiles_Copy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -507,7 +491,7 @@ void MotionFilesReadQuads_entry(void)
 void MotionFileSetupData_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_ecx = MotionFileSetupData(g_ecx, g_edx, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_ecx = MotionFileSetupData(g_ecx, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
