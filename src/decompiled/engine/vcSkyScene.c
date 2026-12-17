@@ -118,7 +118,7 @@ typedef volatile struct
 void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 {
 	vcSkySceneDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, material_record = 0, object = 0, sky = 0, turned = 0, vc_object_cache_data = 0, vc_sky_scene = 0, vc_sky_scene_handle = 0;
+	uint32_t camera_2 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, material_record = 0, object = 0, sky = 0, turned = 0, vc_object_cache_data = 0, vc_sky_scene = 0, vc_sky_scene_handle = 0;
 	uint32_t z = 0, out = 0;
 	float stack = 0, y = 0, stack_B4 = 0;
 	float position = 0, position_2 = 0, position_3 = 0;
@@ -146,7 +146,6 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	position = Camera_position(camera_2)[0];
 	stack = (float)(double)(int32_t)vcSkyScene_scale(sky);
 	position_2 = Camera_position(camera_2)[1];
-	ebx = 1u;
 	turned = vcSkyScene_flags(sky) & 1u;
 	local->at_C[2] = Camera_time(camera_2) - 0x3E8u;
 	position_3 = Camera_position(camera_2)[2];
@@ -197,7 +196,6 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 				local->at_C[0] = vcSkyScene_object(sky);
 				RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
 			}
-			ebx = 1u;
 		}
 	}
 	else
@@ -225,55 +223,51 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 			local->at_C[0] = vcSkyScene_object(sky);
 			RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
 		}
-		ebx = 1u;
 	}
 	LightEnableFromObjectLists(0u, 0u, 0u);
-	eax = 3u;
 	if (vcRenderTextureStageStates(3) != 3u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | ebx;
-		vcRenderTextureStageStates(3) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 1u;
+		vcRenderTextureStageStates(3) = 3u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(3) = eax;
+		D3D__TextureState(3) = 3u;
 	}
-	if (vcRenderTextureStageStates(4) != eax)
+	if (vcRenderTextureStageStates(4) != 3u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | ebx;
-		vcRenderTextureStageStates(4) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 1u;
+		vcRenderTextureStageStates(4) = 3u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(4) = eax;
+		D3D__TextureState(4) = 3u;
 	}
-	eax = 4u;
 	if (vcRenderTextureStageStates(8) != 4u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | ebx;
-		vcRenderTextureStageStates(8) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 1u;
+		vcRenderTextureStageStates(8) = 4u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(8) = eax;
+		D3D__TextureState(8) = 4u;
 	}
 	x86_call(D3DDevice_DrawVertices, 0x001372F7u, 3, 5u, 0u, 0x1E6u);
 	TransformSet(0u, 0u);
-	eax = 2u;
 	if (vcRenderTextureStageStates(4) != 2u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | ebx;
-		vcRenderTextureStageStates(4) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 1u;
+		vcRenderTextureStageStates(4) = 2u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(4) = eax;
+		D3D__TextureState(4) = 2u;
 	}
-	if (vcRenderTextureStageStates(3) != eax)
+	if (vcRenderTextureStageStates(3) != 2u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | ebx;
-		vcRenderTextureStageStates(3) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 1u;
+		vcRenderTextureStageStates(3) = 2u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(3) = eax;
+		D3D__TextureState(3) = 2u;
 	}
-	if (vcRenderTextureStageStates(8) != ebx)
+	if (vcRenderTextureStageStates(8) != 1u)
 	{
-		d3_d_dirty_flags = D3D__DirtyFlags | ebx;
-		vcRenderTextureStageStates(8) = ebx;
+		d3_d_dirty_flags = D3D__DirtyFlags | 1u;
+		vcRenderTextureStageStates(8) = 1u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__TextureState(8) = ebx;
+		D3D__TextureState(8) = 1u;
 	}
 	g_esp = g_esp + 0x94u;
 }

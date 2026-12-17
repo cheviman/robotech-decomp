@@ -172,7 +172,7 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
    maximum). */
 uint32_t ShadowBoundsUpdate(uint32_t handle, uint32_t rotation, uint32_t position)
 {
-	uint32_t caster_position = 0, edi = 0, frame = 0, ignored = 0, rotation_matrix = 0, shadow = 0, vc_shadow = 0, vc_shadow_handle = 0;
+	uint32_t caster_position = 0, frame = 0, ignored = 0, rotation_matrix = 0, shadow = 0, vc_shadow = 0, vc_shadow_handle = 0;
 	uint32_t rotation_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0;
 
@@ -180,10 +180,9 @@ uint32_t ShadowBoundsUpdate(uint32_t handle, uint32_t rotation, uint32_t positio
 	frame = g_esp;
 	rotation_2 = rotation;
 	vc_shadow_handle = handle;
-	edi = 0u;
 	if (vc_shadow_handle != vcObjectCacheHandle)
 	{
-		if (vc_shadow_handle == edi || (vc_shadow_handle & ~0xFFFFFFu) != 0u)
+		if (vc_shadow_handle == 0u || (vc_shadow_handle & ~0xFFFFFFu) != 0u)
 			shadow = 0u;
 		else
 		{
@@ -497,9 +496,8 @@ uint32_t ShadowFillMaterialRelease(uint32_t edx)
    marking 0x248DC4 initialized. */
 uint32_t ShadowFillMaterialCreate(uint32_t edx)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, fill_record = 0, ignored = 0, material_handle = 0, name_text = 0, object_handle = 0, texture_record = 0;
+	uint32_t eax = 0, fill_record = 0, ignored = 0, material_handle = 0, name_text = 0, object_handle = 0, texture_record = 0;
 
-	edi = 0u;
 	ShadowMaterialsMade = 0u;
 	g_edx = edx;
 	eax = x86_call(D3DDevice_CreateTexture2, 0x0013E412u, 7, 0x200u, 0x200u, 1u, 1u, 1u, 6u, 3u);
@@ -509,62 +507,61 @@ uint32_t ShadowFillMaterialCreate(uint32_t edx)
 		eax = vcObjectCreate(2u);
 		material_handle = eax;
 		ShadowFillMaterial = material_handle;
-		if (material_handle != edi)
+		if (material_handle != 0u)
 		{
 			vcObjectCacheResolve(&eax, &ignored);
 			fill_record = eax;
 			vcObjectSetName(material_handle, ShadowFillMaterialText_VA);
-			ebx = 0x3F800000u;
-			MEM32(fill_record) = edi;
-			MEM32(fill_record + 4u) = edi;
-			MEM32(fill_record + 8u) = edi;
-			MEM32(fill_record + 0x24u) = edi;
-			MEM32(fill_record + 0x28u) = edi;
-			MEM32(fill_record + 0x2Cu) = edi;
+			MEM32(fill_record) = 0u;
+			MEM32(fill_record + 4u) = 0u;
+			MEM32(fill_record + 8u) = 0u;
+			MEM32(fill_record + 0x24u) = 0u;
+			MEM32(fill_record + 0x28u) = 0u;
+			MEM32(fill_record + 0x2Cu) = 0u;
 			MEM32(fill_record + 0x30u) = 0x3F800000u;
 			MEM32(fill_record + 0x34u) = 0x62u;
 			MEM32(fill_record + 0x60u) = 1u;
-			MEM32(fill_record + 0x38u) = edi;
-			MEM32(fill_record + 0x3Cu) = edi;
-			MEM32(fill_record + 0x40u) = edi;
-			MEM32(fill_record + 0x44u) = edi;
+			MEM32(fill_record + 0x38u) = 0u;
+			MEM32(fill_record + 0x3Cu) = 0u;
+			MEM32(fill_record + 0x40u) = 0u;
+			MEM32(fill_record + 0x44u) = 0u;
 			eax = vcObjectCreate(1u);
 			ShadowTextureObject = eax;
 			vcObjectCacheResolve(&eax, &ignored);
 			texture_record = eax;
-			name_text = x86_call(vcFormat_entry, 0x0013E49Eu, 2, FormatShadowRenderTexture_VA, edi);
+			name_text = x86_call(vcFormat_entry, 0x0013E49Eu, 2, FormatShadowRenderTexture_VA, 0u);
 			vcObjectSetName(ShadowTextureObject, name_text);
-			MEM32(texture_record + 4u) = edi;
+			MEM32(texture_record + 4u) = 0u;
 			MEM32(texture_record) = 0x221u;
-			MEM32(texture_record + 8u) = edi;
+			MEM32(texture_record + 8u) = 0u;
 			MEM32(texture_record + 0x18u) = 0x200u;
 			MEM32(texture_record + 0x1Cu) = 0x200u;
 			MEM32(texture_record + 0x20u) = 0x100000u;
 			MEM32(texture_record + 0x14u) = 1u;
 			MEM32(texture_record + 0x24u) = ShadowRenderTexture;
-			MEM32(texture_record + 0x10u) = edi;
+			MEM32(texture_record + 0x10u) = 0u;
 			eax = vcObjectCreate(2u);
 			ShadowDrawMaterial = eax;
-			if (eax != edi)
+			if (eax != 0u)
 			{
 				vcObjectSetName(eax, ShadowDrawMaterialText_VA);
 				eax = ShadowDrawMaterial;
 				vcObjectCacheResolve(&eax, &ignored);
 				object_handle = ShadowTextureObject;
-				MEM32(eax) = ebx;
-				MEM32(eax + 4u) = ebx;
-				MEM32(eax + 8u) = ebx;
-				MEM32(eax + 0x24u) = edi;
-				MEM32(eax + 0x28u) = edi;
-				MEM32(eax + 0x2Cu) = edi;
-				MEM32(eax + 0x30u) = ebx;
+				MEM32(eax) = 0x3F800000u;
+				MEM32(eax + 4u) = 0x3F800000u;
+				MEM32(eax + 8u) = 0x3F800000u;
+				MEM32(eax + 0x24u) = 0u;
+				MEM32(eax + 0x28u) = 0u;
+				MEM32(eax + 0x2Cu) = 0u;
+				MEM32(eax + 0x30u) = 0x3F800000u;
 				MEM32(eax + 0x34u) = 0x43u;
 				MEM32(eax + 0x60u) = 3u;
-				MEM32(eax + 0x38u) = edi;
-				MEM32(eax + 0x3Cu) = edi;
-				MEM32(eax + 0x40u) = edi;
+				MEM32(eax + 0x38u) = 0u;
+				MEM32(eax + 0x3Cu) = 0u;
+				MEM32(eax + 0x40u) = 0u;
 				MEM32(eax + 0x44u) = 4u;
-				eax = vcMaterialSetTexture(ShadowDrawMaterial, edi, object_handle);
+				eax = vcMaterialSetTexture(ShadowDrawMaterial, 0u, object_handle);
 				ShadowMaterialsMade = 1u;
 			}
 		}
@@ -754,19 +751,17 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 	RenderMaterialBind(frame + 0x90u, camera_3, &ignored, &ignored_2);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	TransformSet(frame + 0xF4u, 0u);
-	eax = 0x103u;
 	if (vcRenderTextureStageStates(21) != 0x103u)
 	{
 		d3_d_dirty_flags = D3D__DirtyFlags | 0x400u;
-		vcRenderTextureStageStates(21) = eax;
+		vcRenderTextureStageStates(21) = 0x103u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__TextureState(21) = eax;
+		D3D__TextureState(21) = 0x103u;
 	}
-	eax = 0x20000u;
 	if (vcRenderTextureStageStates(28) != 0x20000u)
 	{
-		vcRenderTextureStageStates(28) = eax;
-		x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0013EB69u, 2, 0u, eax);
+		vcRenderTextureStageStates(28) = 0x20000u;
+		x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0013EB69u, 2, 0u, 0x20000u);
 	}
 	eax = TerrainDrawTilesInBox(MEM32(shadow + 0xD8u), frame + 0x38u);
 	g_esp = g_esp + 0x134u;

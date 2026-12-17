@@ -960,22 +960,21 @@ uint32_t LevelObjectGetTypeFlags(void)
    0x1E6D98, 0x1E6D94, 0x1E6D64 and 0x1E6D60. */
 void LevelResetObjectTable(void)
 {
-	uint32_t cache_record = 0, cache_slot = 0, ebx = 0;
+	uint32_t cache_record = 0, cache_slot = 0;
 
 	cache_slot = ObjectPairCache_VA;
 	cache_record = ObjectPairCache_VA;
-	ebx = 0u;
 	do
 	{
 		x86_rep_stos32(cache_record, 0u, 0x3Au);
-		MEM32(cache_slot) = ebx;
-		cache_slot += 0xECu;
+		MEM32(cache_slot) = 0u;
 		cache_record += 0xE8u;
+		cache_slot += 0xECu;
 	} while ((int32_t)cache_record < 0x1EA230);
-	ObjectPairNextFree = ebx;
-	ObjectPairUnusedCount = ebx;
-	ObjectPairMeasureCount = ebx;
-	ObjectPairCacheHits = ebx;
+	ObjectPairNextFree = 0u;
+	ObjectPairUnusedCount = 0u;
+	ObjectPairMeasureCount = 0u;
+	ObjectPairCacheHits = 0u;
 }
 
 /* When the given level index is between 0x3B and 0x49, calls LevelUnlock, marks it finished with
@@ -1316,17 +1315,16 @@ typedef volatile struct
 uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t next_position)
 {
 	LevelClampObjectToBounds_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity_2 = 0, entity_position = 0, entity_position_2 = 0, frame = 0, radius = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0;
+	uint32_t eax = 0, ebx = 0, entity_2 = 0, entity_position = 0, entity_position_2 = 0, frame = 0, radius = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0;
 	float stack = 0;
 	float y = 0, y_2 = 0, z = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
+	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	local = (LevelClampObjectToBounds_Locals *)XBOX_PTR(frame);
 	entity_2 = entity;
-	ecx = 0u;
-	if (entity_2 != 0u || Entity_spec(entity_2) != ecx)
+	if (entity_2 != 0u || Entity_spec(entity_2) != 0u)
 	{
 		vector3_2 = velocity;
 		y = Vector3_y(vector3_2);
@@ -1338,12 +1336,11 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		vector3_3 = velocity;
 		entity_position = entity_position_2;
 		vector3_4 = next_position;
-		t1 = x87_round((double)Vector3_z(vector3_3) * x87_float(0x3D072B02u));
-		t2 = x87_round(x87_round((double)Vector3_x(vector3_3) * x87_float(0x3D072B02u)) + FLOAT_AT(entity_position));
-		t3 = x87_round(x87_round((double)Vector3_y(vector3_3) * x87_float(0x3D072B02u)) + FLOAT_AT(entity_position + 4u));
-		Vector3_z(vector3_4) = (float)x87_round(t1 + FLOAT_AT(entity_position + 8u));
-		Vector3_x(vector3_4) = (float)t2;
-		Vector3_y(vector3_4) = (float)t3;
+		t1 = x87_round(x87_round((double)Vector3_x(vector3_3) * x87_float(0x3D072B02u)) + FLOAT_AT(entity_position));
+		t2 = x87_round(x87_round((double)Vector3_y(vector3_3) * x87_float(0x3D072B02u)) + FLOAT_AT(entity_position + 4u));
+		Vector3_z(vector3_4) = (float)x87_round(x87_round((double)Vector3_z(vector3_3) * x87_float(0x3D072B02u)) + FLOAT_AT(entity_position + 8u));
+		Vector3_x(vector3_4) = (float)t1;
+		Vector3_y(vector3_4) = (float)t2;
 		LevelGetBounds(LevelInPlay, frame + 0xCu);
 		radius = EntitySpec_radius(Entity_spec(entity_2));
 		f0 = x87_round(FLOAT_AT(radius) + 0.0001f);
@@ -1354,49 +1351,49 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		local->at_C[4] = (float)x87_round((double)local->at_C[4] - f0);
 		local->at_C[5] = (float)x87_round((double)local->at_C[5] - f0);
 		f0 = FLOAT_AT(entity_position_2);
-		t4 = (double)local->at_C[0];
-		eax = (radius & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
-		if (f0 < t4)
+		t3 = (double)local->at_C[0];
+		eax = (radius & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
+		if (f0 < t3)
 		{
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
 		f0 = (double)Entity_position(entity_2)[1];
-		t5 = (double)local->at_C[1];
+		t4 = (double)local->at_C[1];
+		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
+		if (f0 < t4)
+		{
+			g_esp = g_esp + 0x24u;
+			return eax;
+		}
+		f0 = (double)Entity_position(entity_2)[2];
+		t5 = (double)local->at_C[2];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
 		if (f0 < t5)
 		{
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
-		f0 = (double)Entity_position(entity_2)[2];
-		t6 = (double)local->at_C[2];
+		f0 = FLOAT_AT(entity_position_2);
+		t6 = (double)local->at_C[3];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
-		if (f0 < t6)
+		if (f0 > t6)
 		{
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
-		f0 = FLOAT_AT(entity_position_2);
-		t7 = (double)local->at_C[3];
+		f0 = (double)Entity_position(entity_2)[1];
+		t7 = (double)local->at_C[4];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t7, 0u);
 		if (f0 > t7)
 		{
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
-		f0 = (double)Entity_position(entity_2)[1];
-		t8 = (double)local->at_C[4];
+		f0 = (double)Entity_position(entity_2)[2];
+		t8 = (double)local->at_C[5];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t8, 0u);
 		if (f0 > t8)
-		{
-			g_esp = g_esp + 0x24u;
-			return eax;
-		}
-		f0 = (double)Entity_position(entity_2)[2];
-		t9 = (double)local->at_C[5];
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t9, 0u);
-		if (f0 > t9)
 		{
 			g_esp = g_esp + 0x24u;
 			return eax;
@@ -1452,10 +1449,10 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			ebx = frame;
 			eax = frame;
 			f1 = x87_round(FLOAT_AT(ebx + 4u) * stack);
-			t10 = x87_round(FLOAT_AT(ebx + 8u) * stack);
+			t9 = x87_round(FLOAT_AT(ebx + 8u) * stack);
 			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack);
 			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t10;
+			MEMF(eax + 8u) = (float)t9;
 			VectorScaleAdd(vector3, entity_position_2, frame, 0x3D072B02u);
 		}
 		y_2 = local->at_0[1];

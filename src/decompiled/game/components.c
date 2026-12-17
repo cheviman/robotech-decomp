@@ -14,7 +14,7 @@
    handle lists at +0x24/+0x30 and -0x28/-0x34 left to drop zero entries with x86_rep_movs32. */
 void ComponentSlotCompact(uint32_t component_handle)
 {
-	uint32_t ebp = 0, entry_actions = 0, handle_slot = 0, i = 0, ignored = 0, ignored_2 = 0, object_group_component = 0;
+	uint32_t entry_actions = 0, handle_slot = 0, i = 0, ignored = 0, ignored_2 = 0, object_group_component = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0;
 
@@ -22,40 +22,39 @@ void ComponentSlotCompact(uint32_t component_handle)
 		GameObjectFromHandle(component_handle, &object_group_component, &ignored, &ignored_2);
 	else
 		object_group_component = GameObjectLastObject;
-	ebp = 0u;
 	if (object_group_component == 0u)
 		return;
 	entry_actions = object_group_component + 0xB4u;
 	stack = 0x10u;
 	do
 	{
-		if (MEM32(entry_actions - 0x6Cu) != ebp)
+		if (MEM32(entry_actions - 0x6Cu) != 0u)
 		{
 			i = 0u;
 			handle_slot = entry_actions;
 			do
 			{
-				if (MEM32(handle_slot) == ebp)
+				if (MEM32(handle_slot) == 0u)
 				{
 					if ((int32_t)i < 0xA)
 						x86_rep_movs32(handle_slot, handle_slot + 4u, 0xAu - i);
-					MEM32(entry_actions + 0x24u) = ebp;
+					MEM32(entry_actions + 0x24u) = 0u;
 				}
-				handle_slot += 4u;
 				i++;
+				handle_slot += 4u;
 			} while ((int32_t)i < 0xA);
 			i = 0u;
 			handle_slot = entry_actions - 0x28u;
 			do
 			{
-				if (MEM32(handle_slot) == ebp)
+				if (MEM32(handle_slot) == 0u)
 				{
 					if ((int32_t)i < 0xA)
 						x86_rep_movs32(handle_slot, handle_slot + 4u, 0xAu - i);
-					MEM32(entry_actions - 4u) = ebp;
+					MEM32(entry_actions - 4u) = 0u;
 				}
-				handle_slot += 4u;
 				i++;
+				handle_slot += 4u;
 			} while ((int32_t)i < 0xA);
 		}
 		t1 = stack;
@@ -310,27 +309,25 @@ uint32_t ObjectGroupComponent_Collect(uint32_t component_handle, uint32_t change
    0x22724C counter (incremented mod 0x1F4) into the message's +0x18. */
 void ObjectGroupComponentInitialize(uint32_t data, uint32_t component, uint32_t entry)
 {
-	uint8_t character = 0;
-	uint32_t advanced_offset = 0, ebx = 0, entries_left = 0, entry_triggers = 0, fill_pointer = 0, name_delta = 0, node = 0, tick_offset = 0;
+	uint32_t advanced_offset = 0, character = 0, entries_left = 0, entry_triggers = 0, fill_pointer = 0, name_delta = 0, node = 0, tick_offset = 0;
 	uint32_t t1 = 0;
 
 	node = ObjectGroupComponentStart_node(data);
-	data += 4u;
 	ObjectGroupComponent_node_handle(component) = node;
-	ebx = 0u;
+	data += 4u;
 	name_delta = component - data + 4u;
 	do
 	{
 		character = MEM8(data);
 		MEM8(name_delta + data) = character;
 		data++;
-	} while (character != ebx);
+	} while (character != 0u);
 	entry_triggers = component + 0x8Cu;
 	entries_left = 0x10u;
 	do
 	{
-		MEM32(entry_triggers - 0x44u) = ebx;
-		MEM32(entry_triggers + 0x50u) = ebx;
+		MEM32(entry_triggers - 0x44u) = 0u;
+		MEM32(entry_triggers + 0x50u) = 0u;
 		x86_rep_stos32(entry_triggers, 0u, 0xAu);
 		fill_pointer = entry_triggers;
 		t1 = entries_left;

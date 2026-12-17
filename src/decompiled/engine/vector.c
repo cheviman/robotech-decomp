@@ -562,12 +562,11 @@ void VectorListAddAverage(uint32_t vector_list, uint32_t vector3)
 	uint32_t ecx = 0, edx = 0;
 	uint32_t saved_ecx = 0;
 	float stack = 0;
-	uint32_t t2 = 0;
-	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t3 = 0, t4 = 0, t5 = 0;
+	uint32_t t1 = 0;
+	double f0 = 0, f1 = 0, f2 = 0;
 
-	ecx = 1u;
 	if ((int32_t)MEM32(vector_list + 0x18u) >= 1)
-		MEM32(vector_list + 0x18u) = ecx;
+		MEM32(vector_list + 0x18u) = 1u;
 	f0 = 0.0f;
 	MEM32(vector_list + 0x18u) = 0u;
 	f1 = 0.0f;
@@ -592,17 +591,13 @@ void VectorListAddAverage(uint32_t vector_list, uint32_t vector3)
 	edx++;
 	do
 	{
-		t1 = f2;
-		t2 = edx;
-		edx = t2 - 1u;
+		t1 = edx;
+		edx = t1 - 1u;
 		ecx -= 0xCu;
-		t3 = x87_round(f0 + FLOAT_AT(ecx + 8u));
-		f0 = t3;
-		t4 = t1;
-		t5 = x87_round(f1 + FLOAT_AT(ecx + 0xCu));
-		f1 = t5;
-		f2 = x87_round(t4 + FLOAT_AT(ecx + 0x10u));
-	} while (t2 != 1u);
+		f0 = x87_round(f0 + FLOAT_AT(ecx + 8u));
+		f1 = x87_round(f1 + FLOAT_AT(ecx + 0xCu));
+		f2 = x87_round(f2 + FLOAT_AT(ecx + 0x10u));
+	} while (t1 != 1u);
 	stack = (float)f2;
 	Vector3_x(vector3) = (float)x87_round(f0 / (double)(int32_t)saved_ecx);
 	Vector3_y(vector3) = (float)x87_round(f1 / (double)(int32_t)MEM32(vector_list + 0x18u));

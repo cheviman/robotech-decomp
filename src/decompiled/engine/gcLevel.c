@@ -139,12 +139,11 @@ typedef volatile struct
 uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32_t version, uint32_t level_record)
 {
 	gcLevel_Load_Locals *local = NULL;
-	uint32_t bounds_inset_a_ptr = 0, bounds_inset_b_ptr = 0, chosen_music_name = 0, corner = 0, date = 0, date_ptr = 0, entries_made = 0, entry_handle = 0, esi = 0, failure_voice_set_ptr = 0, file_object = 0, file_version = 0, frame = 0, gc_level = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_file = 0, level_music = 0, level_object_handle = 0, music_name = 0, node_handle = 0, node_handle_2 = 0, node_vc_object = 0, object_name = 0, object_type = 0, object_type_ptr = 0, old_music = 0, root_object = 0, root_objects = 0, root_objects_2 = 0, suffix = 0, types_left = 0, unused_after_object_types_ptr = 0;
+	uint32_t bounds_inset_a_ptr = 0, bounds_inset_b_ptr = 0, chosen_music_name = 0, corner = 0, date = 0, date_ptr = 0, entries_made = 0, entry_handle = 0, failure_voice_set_ptr = 0, file_object = 0, file_version = 0, frame = 0, gc_level = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_file = 0, level_music = 0, level_object_handle = 0, music_name = 0, node_handle = 0, node_handle_2 = 0, node_vc_object = 0, object_name = 0, object_type = 0, object_type_ptr = 0, old_music = 0, root_object = 0, root_objects = 0, root_objects_2 = 0, suffix = 0, types_left = 0, unused_after_object_types_ptr = 0;
 	uint32_t stack_B4 = 0, gravity_2 = 0, world_size = 0, level_record_2 = 0, version_2 = 0, file_3 = 0, level_handle_2 = 0;
 	float stack_B0 = 0;
-	uint32_t t4 = 0, t5 = 0;
+	uint32_t t1 = 0;
 	float level = 0, level_file_bounds_max = 0, level_file_bounds_max_2 = 0, level_file_bounds_min = 0, level_file_bounds_min_2 = 0;
-	double t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0xACu;
 	frame = g_esp;
@@ -154,23 +153,22 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	version_2 = version;
 	level_record_2 = level_record;
 	old_music = LevelMusic;
-	esi = 0u;
 	if (old_music != 0u)
 	{
 		MusicRelease(old_music, &ignored, &edx);
 		vcObjectRelease(LevelMusic);
-		LevelMusic = esi;
+		LevelMusic = 0u;
 		vcObjectReleaseQueued();
 	}
-	DemoPlaybackActive = esi;
-	PlayerCount = esi;
+	DemoPlaybackActive = 0u;
+	PlayerCount = 0u;
 	vcRandomReset();
 	LevelResetObjectTable();
 	file_version = version_2;
 	if (file_version <= 3u)
 	{
 		gc_level = level_record_2;
-		gcLevel_file_object(gc_level) = esi;
+		gcLevel_file_object(gc_level) = 0u;
 		level_file = file_3;
 	}
 	else
@@ -216,15 +214,12 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 		LevelFileBoundsMax(1) = level;
 		LevelFileBoundsMax(2) = level_file_bounds_max_2;
 		corner = frame + 0x1Cu;
-		t1 = x87_round(FLOAT_AT(corner + 8u) * FLOAT_AT(corner + 8u));
-		local->at_C.f = (float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round(FLOAT_AT(corner + 4u) * FLOAT_AT(corner + 4u)) + x87_round(FLOAT_AT(corner) * FLOAT_AT(corner))))));
+		local->at_C.f = (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(corner + 8u) * FLOAT_AT(corner + 8u)) + x87_round(x87_round(FLOAT_AT(corner + 4u) * FLOAT_AT(corner + 4u)) + x87_round(FLOAT_AT(corner) * FLOAT_AT(corner))))));
 		corner = frame + 0x10u;
-		t2 = x87_round(FLOAT_AT(corner + 8u) * FLOAT_AT(corner + 8u));
-		stack_B4 = float_to_bits((float)x87_round(sqrt(x87_round(t2 + x87_round(x87_round(FLOAT_AT(corner + 4u) * FLOAT_AT(corner + 4u)) + x87_round(FLOAT_AT(corner) * FLOAT_AT(corner)))))));
+		stack_B4 = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(corner + 8u) * FLOAT_AT(corner + 8u)) + x87_round(x87_round(FLOAT_AT(corner + 4u) * FLOAT_AT(corner + 4u)) + x87_round(FLOAT_AT(corner) * FLOAT_AT(corner)))))));
 		local->at_28 = frame;
 		corner = local->at_28;
-		t3 = x87_round(FLOAT_AT(corner + 8u) * FLOAT_AT(corner + 8u));
-		stack_B0 = (float)x87_round(sqrt(x87_round(t3 + x87_round(x87_round(FLOAT_AT(corner + 4u) * FLOAT_AT(corner + 4u)) + x87_round(FLOAT_AT(corner) * FLOAT_AT(corner))))));
+		stack_B0 = (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(corner + 8u) * FLOAT_AT(corner + 8u)) + x87_round(x87_round(FLOAT_AT(corner + 4u) * FLOAT_AT(corner + 4u)) + x87_round(FLOAT_AT(corner) * FLOAT_AT(corner))))));
 		if (x87_float(local->at_C.u) != stack_B0 || x87_float(stack_B4) != stack_B0)
 		{
 			if (!(x87_float(stack_B4) > x87_float(local->at_C.u)))
@@ -255,10 +250,10 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 			do
 			{
 				vcFileReadU32(level_file, object_type_ptr);
-				t4 = types_left;
-				types_left = t4 - 1u;
+				t1 = types_left;
+				types_left = t1 - 1u;
 				object_type_ptr += 4u;
-			} while (t4 != 1u);
+			} while (t1 != 1u);
 			file_version = version_2;
 		}
 		if (file_version > 6u)
@@ -316,9 +311,8 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	}
 	if (file_version >= 0xEu)
 		vcFileReadBytes(level_file, gc_level + 0x164u, 0x40u);
-	t5 = LevelUsesAltMusic;
 	chosen_music_name = gc_level + 0x164u;
-	if (t5 == 0u)
+	if ((uint32_t)LevelUsesAltMusic == 0u)
 		chosen_music_name = gc_level + 0x124u;
 	level_music = vcObjectGet(0x1Bu, chosen_music_name);
 	LevelMusic = level_music;

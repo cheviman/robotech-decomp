@@ -306,17 +306,16 @@ void CiviliansSetMotion(uint32_t handle, uint32_t motion_handle, uint32_t index)
    at 0x2720. */
 void CiviliansInitUnitPool(uint32_t handle)
 {
-	uint32_t edi = 0, next_unit = 0, unit = 0, units_left = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
+	uint32_t next_unit = 0, unit = 0, units_left = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
 	uint32_t t1 = 0;
 
 	vc_physique_manager_handle = handle;
-	edi = 0u;
 	if (vc_physique_manager_handle == vcObjectCacheHandle)
 	{
 		vc_physique_manager_2 = vcObjectCacheData;
 		unit = vc_physique_manager_2 + 0x320u;
 		vcPhysiqueManager_free_unit(vc_physique_manager_2) = unit;
-		MEM32(unit + 0x40u) = edi;
+		MEM32(unit + 0x40u) = 0u;
 		units_left = 0x7Fu;
 		do
 		{
@@ -325,20 +324,20 @@ void CiviliansInitUnitPool(uint32_t handle)
 			next_unit = unit + 0x48u;
 			MEM32(unit + 0x44u) = next_unit;
 			MEM32(unit + 0x88u) = unit;
-			MEM32(unit + 0x30u) = edi;
+			MEM32(unit + 0x30u) = 0u;
 			unit = next_unit;
 		} while (t1 != 1u);
-		MEM32(unit + 0x44u) = edi;
-		MEM32(unit + 0x30u) = edi;
-		vcPhysiqueManager_first_unit(vc_physique_manager_2) = edi;
+		MEM32(unit + 0x44u) = 0u;
+		MEM32(unit + 0x30u) = 0u;
+		vcPhysiqueManager_first_unit(vc_physique_manager_2) = 0u;
 		return;
 	}
-	if (vc_physique_manager_handle == edi || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
+	if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
 	{
 		vc_physique_manager_2 = 0u;
 		unit = vc_physique_manager_2 + 0x320u;
 		vcPhysiqueManager_free_unit(vc_physique_manager_2) = unit;
-		MEM32(unit + 0x40u) = edi;
+		MEM32(unit + 0x40u) = 0u;
 		units_left = 0x7Fu;
 		do
 		{
@@ -347,12 +346,12 @@ void CiviliansInitUnitPool(uint32_t handle)
 			next_unit = unit + 0x48u;
 			MEM32(unit + 0x44u) = next_unit;
 			MEM32(unit + 0x88u) = unit;
-			MEM32(unit + 0x30u) = edi;
+			MEM32(unit + 0x30u) = 0u;
 			unit = next_unit;
 		} while (t1 != 1u);
-		MEM32(unit + 0x44u) = edi;
-		MEM32(unit + 0x30u) = edi;
-		vcPhysiqueManager_first_unit(vc_physique_manager_2) = edi;
+		MEM32(unit + 0x44u) = 0u;
+		MEM32(unit + 0x30u) = 0u;
+		vcPhysiqueManager_first_unit(vc_physique_manager_2) = 0u;
 		return;
 	}
 	vcObjectCacheHandle = vc_physique_manager_handle;
@@ -361,7 +360,7 @@ void CiviliansInitUnitPool(uint32_t handle)
 	vc_physique_manager_2 = vc_physique_manager;
 	unit = vc_physique_manager_2 + 0x320u;
 	vcPhysiqueManager_free_unit(vc_physique_manager_2) = unit;
-	MEM32(unit + 0x40u) = edi;
+	MEM32(unit + 0x40u) = 0u;
 	units_left = 0x7Fu;
 	do
 	{
@@ -370,12 +369,12 @@ void CiviliansInitUnitPool(uint32_t handle)
 		next_unit = unit + 0x48u;
 		MEM32(unit + 0x44u) = next_unit;
 		MEM32(unit + 0x88u) = unit;
-		MEM32(unit + 0x30u) = edi;
+		MEM32(unit + 0x30u) = 0u;
 		unit = next_unit;
 	} while (t1 != 1u);
-	MEM32(unit + 0x44u) = edi;
-	MEM32(unit + 0x30u) = edi;
-	vcPhysiqueManager_first_unit(vc_physique_manager_2) = edi;
+	MEM32(unit + 0x44u) = 0u;
+	MEM32(unit + 0x30u) = 0u;
+	vcPhysiqueManager_first_unit(vc_physique_manager_2) = 0u;
 }
 
 typedef volatile struct
@@ -501,13 +500,12 @@ uint32_t CiviliansAllocUnit(uint32_t handle)
    pushes it onto the free list at 0x2724. */
 uint32_t CiviliansFreeUnit(uint32_t handle, uint32_t node)
 {
-	uint32_t cosmetic_unit = 0, ebx = 0, free_unit = 0, next = 0, previous = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
+	uint32_t cosmetic_unit = 0, free_unit = 0, next = 0, previous = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
 
 	vc_physique_manager_handle = handle;
-	ebx = 0u;
 	if (vc_physique_manager_handle != vcObjectCacheHandle)
 	{
-		if (vc_physique_manager_handle == ebx || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
+		if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
 			vc_physique_manager_2 = 0u;
 		else
 		{
@@ -520,33 +518,33 @@ uint32_t CiviliansFreeUnit(uint32_t handle, uint32_t node)
 	else
 		vc_physique_manager_2 = vcObjectCacheData;
 	cosmetic_unit = node;
-	if (cosmetic_unit == ebx || vc_physique_manager_2 == ebx)
+	if (cosmetic_unit == 0u || vc_physique_manager_2 == 0u)
 		return vc_physique_manager_2;
-	CosmeticUnit_model_index(cosmetic_unit) = ebx;
-	CosmeticUnit_state(cosmetic_unit) = ebx;
-	CosmeticUnit_swatch_index(cosmetic_unit) = ebx;
-	CosmeticUnit_state_time(cosmetic_unit) = ebx;
-	CosmeticUnit_lane_speed(cosmetic_unit) = ebx;
+	CosmeticUnit_model_index(cosmetic_unit) = 0u;
+	CosmeticUnit_state(cosmetic_unit) = 0u;
+	CosmeticUnit_swatch_index(cosmetic_unit) = 0u;
+	CosmeticUnit_state_time(cosmetic_unit) = 0u;
+	CosmeticUnit_lane_speed(cosmetic_unit) = 0u;
 	if (vcPhysiqueManager_first_unit(vc_physique_manager_2) == cosmetic_unit)
 		vcPhysiqueManager_first_unit(vc_physique_manager_2) = CosmeticUnit_next(cosmetic_unit);
 	previous = CosmeticUnit_previous(cosmetic_unit);
-	if (previous != ebx)
+	if (previous != 0u)
 		CosmeticUnit_next(previous) = CosmeticUnit_next(cosmetic_unit);
 	next = CosmeticUnit_next(cosmetic_unit);
-	if (next != ebx)
+	if (next != 0u)
 		CosmeticUnit_previous(next) = CosmeticUnit_previous(cosmetic_unit);
 	free_unit = vcPhysiqueManager_free_unit(vc_physique_manager_2);
-	if (free_unit != ebx)
+	if (free_unit != 0u)
 	{
 		CosmeticUnit_previous(free_unit) = cosmetic_unit;
 		CosmeticUnit_next(cosmetic_unit) = vcPhysiqueManager_free_unit(vc_physique_manager_2);
 		vcPhysiqueManager_free_unit(vc_physique_manager_2) = cosmetic_unit;
-		CosmeticUnit_previous(cosmetic_unit) = ebx;
+		CosmeticUnit_previous(cosmetic_unit) = 0u;
 		return vc_physique_manager_2;
 	}
 	vcPhysiqueManager_free_unit(vc_physique_manager_2) = cosmetic_unit;
-	CosmeticUnit_next(cosmetic_unit) = ebx;
-	CosmeticUnit_previous(cosmetic_unit) = ebx;
+	CosmeticUnit_next(cosmetic_unit) = 0u;
+	CosmeticUnit_previous(cosmetic_unit) = 0u;
 	return vc_physique_manager_2;
 }
 

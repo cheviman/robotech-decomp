@@ -13,25 +13,24 @@
 /* Allocates a zeroed Camera with an identity rotation and the time it was made. */
 uint32_t CameraCreate(uint32_t edx)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t eax = 0;
 
-	esi = 0u;
 	if ((uint32_t)CameraNotYetCreated != 0u)
-		CameraNotYetCreated = esi;
+		CameraNotYetCreated = 0u;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00112DCEu, 2, 1u, 0x2F0u);
 	eax = g_eax;
-	MEM32(eax) = esi;
-	MEM32(eax + 4u) = esi;
-	MEM32(eax + 8u) = esi;
-	MEM32(eax + 0x10u) = esi;
-	MEM32(eax + 0x14u) = esi;
-	MEM32(eax + 0x18u) = esi;
-	MEM32(eax + 0x20u) = esi;
-	MEM32(eax + 0x24u) = esi;
-	MEM32(eax + 0x28u) = esi;
-	MEM32(eax + 0x2ACu) = esi;
-	MEM32(eax + 0x2B0u) = esi;
+	MEM32(eax) = 0u;
+	MEM32(eax + 4u) = 0u;
+	MEM32(eax + 8u) = 0u;
+	MEM32(eax + 0x10u) = 0u;
+	MEM32(eax + 0x14u) = 0u;
+	MEM32(eax + 0x18u) = 0u;
+	MEM32(eax + 0x20u) = 0u;
+	MEM32(eax + 0x24u) = 0u;
+	MEM32(eax + 0x28u) = 0u;
+	MEM32(eax + 0x2ACu) = 0u;
+	MEM32(eax + 0x2B0u) = 0u;
 	MEM32(eax + 0xCu) = 0x3F800000u;
 	MEM32(eax + 0x1Cu) = 0x3F800000u;
 	MEM32(eax + 0x2Cu) = 0x3F800000u;
