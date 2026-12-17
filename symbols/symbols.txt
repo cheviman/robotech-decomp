@@ -34649,3 +34649,15 @@ local VeritechModelLoad 00043AAD eax model  # model_2 kept in the frame: the mod
 local VeritechModelLoad 00042ECD eax model  # model_2 kept in the frame: the model whose "target" node is found for each death stage
 local VeritechModelLoad 00043003 ecx model  # model_2 kept in the frame: the model whose "target" node is found for each death stage
 local VeritechModelLoad 000430D0 ecx model  # model_2 kept in the frame: the model whose "target" node is found for each death stage
+# second pass: the pad stick flags of the choice screen's other copy, the transform motion, the AI flags
+local VeritechPaintSelectUpdate 0004B089 edx pad0_left_y_pressed  # vcPad_pressed_left_y(vcPads(0)): pad 0's stick pressed along y (read with vcPad_left_y(vcPads(0)) for the sign)
+local VeritechPaintSelectUpdate 0004B083 esi pad1_left_y_pressed  # vcPad_pressed_left_y(vcPads(1))
+local VeritechPaintSelectUpdate 0004B07D edi pad2_left_y_pressed  # vcPad_pressed_left_y(vcPads(2))
+local VeritechPaintSelectUpdate 0004B2A6 edx pad0_left_x_pressed  # vcPad_pressed_left_x(vcPads(0)): read with vcPad_left_x(vcPads(0)) for the sign
+local VeritechPaintSelectUpdate 0004B2A0 esi pad1_left_x_pressed  # vcPad_pressed_left_x(vcPads(1))
+local VeritechPaintSelectUpdate 0004B29A edi pad2_left_x_pressed  # vcPad_pressed_left_x(vcPads(2))
+local Veritech_StateMachine 0004901E,00049026 edx transform_motion  # VeritechModel_to_fighter_motion or to_super_fighter_motion (by the pack): the motion VeritechStartTransformMotion plays
+local Veritech_StateMachine 00048F70,00048F78 ecx transform_motion  # VeritechModel_to_fighter_motion or to_super_fighter_motion (by the pack): the motion VeritechStartTransformMotion plays
+local EntityReadFromFile 000194D6,000194DA,000194E1 eax ai_flags  # EntityAI_flags: bit 0x200 set or cleared by the entity's type (handle & 0x3F800 == 0x13000), written back
+local EntityReadFromFile 0001943F eax target_type  # MEM32(target_type_ptr): the target type read from the file, moved up by 1 from 0x1F on for old files (version < 9)
+local EntityUpdateDustAndSplash 0001C1C0,0001C1FA ebx effect_kind  # kind: the kind of effect, handed on after the position is worked out

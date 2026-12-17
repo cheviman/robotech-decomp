@@ -5547,7 +5547,7 @@ void PlayerStateMachineInit(uint32_t player_object, uint32_t start, uint32_t ent
 	Player_sniper_zoom(player_object) = 0.3f;
 	Player_jetpack_latch(player_object) = 0u;
 	Player_flip_latch(player_object) = 0u;
-	MEM32(player_object + 0x3B0u) = 0u;
+	Player_next_aim_time(player_object) = 0u;
 	Player_start_mode(player_object) = 0u;
 	Player_start_unit(player_object) = 0x1Cu;
 	Player_no_ammo_sound_time(player_object) = time;

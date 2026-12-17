@@ -1111,7 +1111,7 @@ void WeaponHitTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry, uint3
 void WeaponHitTriggerTargetListAdd(uint32_t trigger, uint32_t trigger_handle)
 {
 	uint32_t zero = 0;
-	uint32_t carried_object = 0, eax = 0, ecx = 0, edx = 0, entity = 0, esi = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, j = 0, on_weapon_hit_trigger = 0, own_part = 0, own_part_2 = 0, trigger_handle_2 = 0, watched = 0, watched_2 = 0;
+	uint32_t carried_object = 0, eax = 0, ecx = 0, edx = 0, entity = 0, esi = 0, hit_trigger_index = 0, i = 0, ignored = 0, ignored_2 = 0, j = 0, on_weapon_hit_trigger = 0, own_part = 0, own_part_2 = 0, trigger_handle_2 = 0, watched = 0, watched_2 = 0;
 
 	trigger_handle_2 = trigger_handle;
 	on_weapon_hit_trigger = trigger;
@@ -1128,13 +1128,13 @@ void WeaponHitTriggerTargetListAdd(uint32_t trigger, uint32_t trigger_handle)
 			return;
 		own_part = NodeGetOwnPart(watched);
 		own_part_2 = own_part;
-		i_2 = 0u;
+		i = 0u;
 		if (own_part_2 == 0u)
 		{
-			OnWeaponHitTrigger_watched(on_weapon_hit_trigger) = i_2;
+			OnWeaponHitTrigger_watched(on_weapon_hit_trigger) = i;
 			return;
 		}
-		if ((int32_t)MEM32(own_part_2 + 0x350u) <= (int32_t)i_2)
+		if ((int32_t)MEM32(own_part_2 + 0x350u) <= (int32_t)i)
 			return;
 		esi = own_part_2 + 0x18u;
 		do
@@ -1166,8 +1166,8 @@ void WeaponHitTriggerTargetListAdd(uint32_t trigger, uint32_t trigger_handle)
 				}
 			}
 			esi += 4u;
-			i_2++;
-		} while ((int32_t)i_2 < (int32_t)MEM32(own_part_2 + 0x350u));
+			i++;
+		} while ((int32_t)i < (int32_t)MEM32(own_part_2 + 0x350u));
 		return;
 	}
 	PlayerStandInEntityNodeGetObject(watched, &carried_object, &ignored);
@@ -1199,19 +1199,19 @@ void WeaponHitTriggerTargetListAdd(uint32_t trigger, uint32_t trigger_handle)
 		entity = GameObjectLastObject;
 	if (entity == 0u)
 		return;
-	i = 0u;
+	hit_trigger_index = 0u;
 	edx = entity + 0x220u;
 	do
 	{
 		if (MEM32(edx) == 0u)
 		{
-			MEM32(entity + i * 4u + 0x220u) = trigger_handle_2;
+			Entity_hit_triggers(entity)[(int32_t)hit_trigger_index] = trigger_handle_2;
 			OnWeaponHitTrigger_registered(on_weapon_hit_trigger) = 1u;
 			return;
 		}
 		edx += 4u;
-		i++;
-	} while ((int32_t)i < 8);
+		hit_trigger_index++;
+	} while ((int32_t)hit_trigger_index < 8);
 	OnWeaponHitTrigger_registered(on_weapon_hit_trigger) = 1u;
 }
 
