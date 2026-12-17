@@ -34315,11 +34315,6 @@ param  ZenShuttleCollision_StateMachine  arg4  data  MessageWord  # the message'
 param  SeaSergeantCollisionSetShip  ecx  data  MessageWord  # the message's one word
 field  MissileSpec  00C  unused_after_thrust  u32  # points at MissileConstants +4: the Register functions store it and nothing reads it
 field  MissileConstants  004  unused_after_thrust  f32  # the word MissileSpec 0x0C points at; nothing reads it
-local ZenLightMissileTurret_StateMachine 000547CB ebp one  # the constant 1, returned and stored all over the machine
-local ZenLightMissileTurret_StateMachine 0005490D ebx zero_value  # the constant 0
-local ZenCruiserTurret1_StateMachine 000553EF esi one  # the constant 1
-local ZenCruiserTurret1_StateMachine 000552C5 edx zero_value  # the constant 0
-local Vehicle_StateMachine 00052CD8 esi zero_value  # the constant 0
 local Vehicle_StateMachine 00052CE2 eax id  # GameObjectMessage_id of the message
 local Vehicle_StateMachine 00052DC7 edx random_delay  # a random number mod 2000: the timer is it plus 1000
 local VehicleStartTumble 00052AAD,00052ADD,00052B09,00052B32,00052B55 edx random_remainder  # a random number mod 100 or 150, the speeds are made from
@@ -34363,7 +34358,6 @@ local EntityAddIncomingMissile 00059ACE,00059AFD,00059B21 edi free_slot  # the s
 local EntityAddIncomingMissile 00059AFF edx warheads  # the slot's missile's warheads
 local EntityOldestIncomingMissileSlot 00059A0E,00059A7C esi incoming_slot  # points at Entity.incoming_missiles (incoming_since is 0x10 on)
 local EntityOldestIncomingMissileSlot 000599D7,00059A72 ebp oldest_since  # the smallest incoming_since so far
-local EntityOldestIncomingMissileSlot 000599DA ebx zero_value  # the constant 0
 local EntityOldestIncomingMissileSlot 00059A36 ecx missile_target  # Missile.target of the slot's missile
 local EntityOldestIncomingMissileSlot 00059A46 edx warheads  # Missile.warheads
 local MissileIntegrateDrift 0005A174 ebx force  # the gravity force (0, -0.6 g, 0) on the frame
@@ -34372,21 +34366,11 @@ local MissileAdvance 0005A377 eax step_direction  # step_position less position,
 local MissileUpdateWarheads 0005A6A8 edx place_before  # MissileWarhead.place_before
 local MissileUpdateWarheads 0005A423,0005A43D edi flight_time  # the time less Missile.ignition_time
 local MissileUpdateWarheads 0005A4A2,0005AB03 edi warhead_place  # points at MissileWarhead.place; flying is 0x18 before it
-local ZenHeavyMissileTurretSetEnabled 000530EE edx one  # the constant 1
-local ZenLightMissileTurretSetEnabled 0005405E edx one  # the constant 1
-local ZenCruiserTurret1SetEnabled 0005501E edx one  # the constant 1
-local ZenHeavyMissileTurretInit 000537BD ebp zero_value  # the constant 0
 local ZenHeavyMissileTurretInit 0005380A eax launcher_node  # the model's launcher node
 local ZenLightMissileTurretInit 0005472C eax launcher_node  # the model's launcher node
-local ExcaliburInit 00069D2D ebp zero_value  # the constant 0
-local MissileBeginFlight 0005964C,00059696 edx zero_value  # the constant 0
-local MissileBeginFlight 00059788 edi zero_value  # the constant 0
-local MissileBeginFlight 00059802,00059827 ebp one  # the constant 1
 local MissileBeginFlight 000597EC eax type  # the object type of the launch's handle
 local VF1SXFighterSetMode 00055E90,00055E9E eax mode  # the weapon mode asked for, the message's word
 local VF1AXFighterSetMode 00056F00,00056F0E eax mode  # the weapon mode asked for, the message's word
-local VF1SXFighterUpdate 00056549 ebx zero_value  # the constant 0
-local VF1AXFighterUpdate 000575B9 ebx zero_value  # the constant 0
 local VF1SXFighterUpdate 000565AD edi boost_bits  # the float the exhaust effects are given (ThrustEffectSetBoost)
 local VF1AXFighterUpdate 0005761D edi boost_bits  # the float the exhaust effects are given (ThrustEffectSetBoost)
 local VF1SXFighterUpdate 000565DF eax status  # the x87 status of a speed compare
@@ -34394,10 +34378,6 @@ local VF1AXFighterUpdate 0005764F eax status  # the x87 status of a speed compar
 local ZenReconCollisionInit 0006A63D ecx start_mode  # EntityStart.mode of the entity's data: 0 starts the hull on its own, 1 with a ship
 local ZenShuttleCollisionInitialize 0006AF1D ecx start_mode  # EntityStart.mode of the entity's data: 0 starts the hull on its own, 1 with a ship
 local SeaSergeantCollisionInitialize 0006B74D ecx start_mode  # EntityStart.mode of the entity's data: 0 starts the hull on its own, 1 with a ship
-local ExcaliburHiro_Startup 00067BC9 ebx zero_value  # the constant 0
-local ExcaliburHiroBoss_Startup 00066C6F ebx zero_value  # the constant 0
-local ExcaliburHiroDisabled_Startup 00065D2F ebx zero_value  # the constant 0
-local Excalibur_Startup 00068B0F ebx zero_value  # the constant 0
 local ExcaliburHiro_Startup 00067BDF,00068002 esi model  # the block's model
 local ExcaliburHiroBoss_Startup 00066C85,000670A8 esi model  # the block's model
 local ExcaliburHiroDisabled_Startup 00065D45,00066168 esi model  # the block's model
@@ -34406,10 +34386,6 @@ local ExcaliburHiro_Startup 0006819F,000681C2 esi death_motion_slot  # points at
 local ExcaliburHiroBoss_Startup 00067245,00067268 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
 local ExcaliburHiroDisabled_Startup 00066305,00066328 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
 local Excalibur_Startup 000690E5,00069108 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
-local ExcaliburHiro_Startup 00068255 esi one_bits  # the bits of 1.0f
-local ExcaliburHiroBoss_Startup 000672FB esi one_bits  # the bits of 1.0f
-local ExcaliburHiroDisabled_Startup 000663BB esi one_bits  # the bits of 1.0f
-local Excalibur_Startup 0006919B esi one_bits  # the bits of 1.0f
 local ExcaliburHiro_Startup 00068023,0006805C,00068090,000680C7,000680F7,00068126,0006815F edi death_stage  # points at the death record's next stage
 local ExcaliburHiroBoss_Startup 000670C9,00067102,00067136,0006716A,0006719D,000671D1,00067205 edi death_stage  # points at the death record's next stage
 local ExcaliburHiroDisabled_Startup 00066189,000661C2,000661F6,0006622A,0006625D,00066291,000662C5 edi death_stage  # points at the death record's next stage
@@ -34426,10 +34402,6 @@ local ExcaliburHiro_Startup 00068269,0006829F,000683F9,0006842F edx barrels_left
 local ExcaliburHiroBoss_Startup 00067309,0006733F,00067499,000674CF edx barrels_left  # the four barrels of a tube being cleared
 local ExcaliburHiroDisabled_Startup 000663C9,000663FF,00066559,0006658F edx barrels_left  # the four barrels of a tube being cleared
 local Excalibur_Startup 000691A9,000691DF,00069339,0006936F edx barrels_left  # the four barrels of a tube being cleared
-local ZenHeavyMissileTurret_Startup 000531D1 ebx zero_value  # the constant 0
-local ZenLightMissileTurret_Startup 00054111 ebx zero_value  # the constant 0
-local VF1SXFighter_Startup 00055F73 ebx zero_value  # the constant 0
-local VF1AXFighter_Startup 00056FE3 ebx zero_value  # the constant 0
 local ZenHeavyMissileTurret_Startup 00053207 ebp model  # the block's model
 local ZenLightMissileTurret_Startup 00054147 ebp model  # the block's model
 local VF1SXFighter_Startup 0005601B ebp model  # the block's model
@@ -34442,14 +34414,10 @@ local ZenHeavyMissileTurret_Startup 000532ED,0005333C ecx barrel_spread  # point
 local ZenLightMissileTurret_Startup 0005422D,0005427C ecx barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
 local ZenHeavyMissileTurret_Startup 000532F2,00053342 edx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
 local ZenLightMissileTurret_Startup 00054232,00054282 edx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
-local ZenHeavyMissileTurret_Startup 000532F7 edi one_bits  # the bits of 1.0f
-local ZenLightMissileTurret_Startup 00054237 edi one_bits  # the bits of 1.0f
 local ZenHeavyMissileTurret_Startup 00053309,0005333F esi barrels_left  # the four barrels of a tube being cleared
 local ZenLightMissileTurret_Startup 00054249,0005427F esi barrels_left  # the four barrels of a tube being cleared
 local VF1SXFighter_Startup 000560E3 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
 local VF1AXFighter_Startup 00057153 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
-local VF1SXFighter_Startup 000561A9 esi one_bits  # the bits of 1.0f
-local VF1AXFighter_Startup 00057219 esi one_bits  # the bits of 1.0f
 local VF1SXFighter_Startup 0005619F,000561EC eax barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
 local VF1AXFighter_Startup 0005720F,0005725C eax barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
 local VF1SXFighter_Startup 000561A4,000561F2 ecx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
@@ -34465,9 +34433,7 @@ local ZenLightMissileTurret_Startup 0005428D ecx left_node  # the launcher's lef
 local EntityUpdateWalkerMotions 0004FD1F,0004FD84,0004FE05,0004FE6F,0004FEF9,0004FF60,0004FFBE,000500B1,000500BC,00050102,00050137,000501D8,00050220,00050258,000502B8,00050323,000503AA,00050415,000504A0,0005050D,00050574,000505B4,00050725,00050884,000509A6,000509DF,00050A0B,00050A8C,00050B1A,00050B91,00050C36,00050CE3,00050D1A,00050D9C,00050DD2 eax wanted_motion  # the MechMotions handle the entry is to play
 local EntityUpdateWalkerMotions 0004FB7B,0004FB83,0004FBE2 ebx idle_motion  # MechMotions.idle, idle_aiming or alarm: what it plays standing
 local EntityMoveHoverMotions 0004E758 edx hover_motion  # the motion picked by the speed forward (the record's +0, +8 or +0xC)
-local EntityMoveHoverMotions 0004E4CA ebx fade_ms  # 200: the fade in and fade out times of the entries
 local EntityMoveHoverMotions 0004E3D8,0004E3DC ebx pad  # the player's pad, 0 for others
-local EntityMoveHoverMotions 0004E4D5 esi keep_flags  # 0xFFFFFFAF: the entry flags kept
 local EntityMoveHoverMotions 0004E3C2,0004E3C8,0004E3CC esi is_player  # 1 when the controller's family is the player's (0x40000)
 local EntityControlForce 0004EF16,0004F087,0004F3E8 eax status  # the x87 status word of a compare
 local EntityControlForce 0004EF1F,0004EF49 eax force_limit  # EntitySpec brake or thrust, a pointer to the float the force is clamped to
@@ -34560,7 +34526,6 @@ local EntityUpdateWalkerMotions 00050E2D eax idle_motion  # the motion it stands
 local EntityUpdateWalkerMotions 0004FCD1 eax status  # the x87 status word of a compare
 local EntityUpdateWalkerMotions 0004FC35,0004FC5B,0004FC88 ebx axis  # the matrix row the speed is taken along
 local EntityUpdateWalkerMotions 00050005,00050CA5 ebx pad  # the player's pad number, the rumble's
-local EntityUpdateWalkerMotions 0005018D ebx one  # the constant 1, the bit tested in Entity.last_motion_flags
 local EntityUpdateWalkerMotions 0004FC23 edx matrix_rows  # points at the orientation passed in
 local EntityUpdateWalkerMotions 00050B21,00050B98,00050CED,00050D24,00050DA6,00050DDC edx idle_motion  # the motion it stands in, kept on the frame
 local EntityMoveHoverMotions 0004E2EC,0004E312,0004E33F ebx axis  # the matrix row the speed is taken along
@@ -34655,12 +34620,10 @@ local ExcaliburHiroDisabled_Shutdown 00066888,000668A7,000668B9,000668D7 esi dea
 local VF1SXFighter_Shutdown 00056470,0005648C,0005649E,000564BA esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
 local VF1AXFighter_Shutdown 000574E0,000574FC,0005750E,0005752A esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
 local ZenCruiserTurret1Fire 00054F59 ecx last_handle  # GameObjectLastHandle, compared with the target's
-local Vehicle_Load 00052ED1 ebp zero_value  # the constant 0
 local Vehicle_Load 00052EEC,00052EFD esi vehicle  # the loaded vehicle's object
 local Missile_ExplodeOnTarget 0005B616,0005B669 esi warhead_place_before  # points at MissileWarhead.place_before of the warhead being checked
 local MissileExpire 0005B6D6,0005B729 esi warhead_place_before  # points at MissileWarhead.place_before of the warhead being checked
 local Missile_DestroySceneObject 0005B7F5 eax missiles_alive  # MissilesAlive, counted down
-local Missile_DestroySceneObject 0005B77A edi zero_value  # the constant 0
 local EntityWeaponDestroy 000531AC eax result  # EntityDestroyed's result, handed back
 local ZenHeavyMissileTurret_Startup 000532AB edx model  # the block's model
 local ZenLightMissileTurret_Startup 000541EB edx model  # the block's model
