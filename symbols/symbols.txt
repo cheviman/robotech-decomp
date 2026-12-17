@@ -34248,3 +34248,629 @@ ret  vcTextureGetFrame                            eax                     =frame
 ret  vcTextureGetFrameData                        eax                     =frame_data               # the data of the frame at a time
 ret  vcTextureGetHeight                           eax                     =height                   # the texture's height field
 ret  vcTextureGetWidth                            eax                     =width                    # the texture's width field
+
+# ======== section e-armor (16-12-2026): entities.c, functions in build/tanda-1216/entities/e-armor.txt ========
+param  FemalePowerArmorAskVictory  ecx  model_constants   # the model constants; also the lookup's out, returned
+param  FemalePowerArmorEnterVictoryState  ecx  unused_slot   # only stored into a frame slot that is overwritten before any read
+param  MacIIFireWeapon  ecx  unused_slot   # only stored into a frame slot that is overwritten before any read
+param  PodOfficerSled_StateMachineCloneReturn  eax  result   # the joined piece returns what it was handed
+param  PodOfficerSled_StateMachineSetModeReturn  eax  result   # the joined piece returns what it was handed
+param  ZenReEntryPodBlast  ecx  unused_slot   # only stored into a frame slot that is overwritten before any read
+param  ZenReEntryPodEnterFlight  ecx  unused_slot   # only stored into a frame slot that is overwritten before any read
+param  ZenReEntryPodStartTakeoff  ecx  unused_slot   # only stored into a frame slot that is overwritten before any read
+param  ZenReconShipEnterFlight  ecx  unused_slot   # only stored into a frame slot that is overwritten before any read
+param  ZenReconShipStartTakeoff  ecx  unused_slot   # only stored into a frame slot that is overwritten before any read
+local  AttachedWeaponsDestroy  00077D32,00077D51  esi  handle_slot    # walks the child handles that are destroyed
+local  AttachedWeaponsDestroy  00077D38,00077D54  edi  handles_left    # counts down the child handles still to destroy
+local  AttachedWeaponsDestroy  00077D5D  eax  result    # what EntityDestroyed hands back, returned
+local  CollisionHullSceneObjectsClearFlags  0006C0BE,0006C0DA  edi  scene_object_slot    # walks the object's scene-object handles
+local  CollisionHullSceneObjectsSetFlags  0006C073,0006C096  edi  scene_object_slot    # walks the object's scene-object handles
+local  DestroidStartAiming  0007CB00,0007CB3B  eax  result    # the flags, then what the callee hands back; returned
+local  DestroidStopAiming  0007CB50,0007CB8B  eax  result    # the flags, then what the callee hands back; returned
+local  EntityDestroyWithAttachments  0007F562,0007F581  esi  handle_slot    # walks the child handles that are destroyed
+local  EntityDestroyWithAttachments  0007F568,0007F584  edi  handles_left    # counts down the child handles still to destroy
+local  EntityFireGun  0007DFF5,0007DFFE,0007E036,0007E06E  eax  result    # target handle, then visible/fired flags; returned
+local  EntityFireGunAndMissiles  000848E5,000848FE,0008495A,00084987,000849B6  eax  result    # target handle, then visible/fired flags; returned
+local  EntityPartsAimAtTarget  0007CBD9,0007CBE8,0007CC00,0007CC39  eax  target_or_node    # the target object, then what ObjectSetNodePosition hands back
+local  EntityPartsAimAtTarget  0007CBF4  ecx  aim_point    # the frame buffer WeaponComputeInterceptAimPoint writes the point into
+local  FemalePowerArmorChangeStateFromGround  0006FE90  edx  requested_state    # the state the message asks for
+local  FemalePowerArmorChangeStateFromGround  0006FEC7  edx  requested_state_less_one    # requested state - 1, the switch's next test
+local  FemalePowerArmorChangeStateFromThrusters  0006FEF2  eax  requested_state    # the state the message asks for
+local  FemalePowerArmorDestroyObjects  00070032,00070051  esi  handle_slot    # walks the child handles that are destroyed
+local  FemalePowerArmorDestroyObjects  00070038,00070054  edi  handles_left    # counts down the child handles still to destroy
+local  FemalePowerArmorDestroyObjects  00070057,00070073  esi  handle_slot    # walks the child handles that are destroyed
+local  FemalePowerArmorDestroyObjects  0007005D,00070076  edi  handles_left    # counts down the child handles still to destroy
+local  FemalePowerArmorDestroyObjectsForState  0006FF63  edx  requested_state    # the message's state: 0 or 1
+local  FemalePowerArmorEnterGroundState  00070B09,00070B16  eax  result    # the flags, then what the callee hands back; returned
+local  FemalePowerArmorFireAutoCannonsAndMissiles  0006FC00,0006FC13,0006FCB0,0006FCE8,0006FD1F,0006FD4E  eax  result    # target handle, then visible/fired flags; returned
+local  FemalePowerArmorFireAutoCannonsAndMissiles  0006FC62  ebx  accuracy_bits    # the scaled accuracy's bits, passed to both paired weapons' WeaponFire
+local  FemalePowerArmorFireLasersAndMissiles  0006FA70,0006FA83,0006FB20,0006FB58,0006FB8F,0006FBBE  eax  result    # target handle, then visible/fired flags; returned
+local  FemalePowerArmorFireLasersAndMissiles  0006FAD2  ebx  accuracy_bits    # the scaled accuracy's bits, passed to both paired weapons' WeaponFire
+local  FemalePowerArmorInit  00070DBD,00071039  ebp  own_handle    # this entity's handle
+local  FemalePowerArmorInit  0007110C  eax  start_mode    # the init data's start mode (+0x40)
+local  FemalePowerArmorInit  00071110  eax  start_mode_less_one    # start mode - 1, the switch's next test
+local  FemalePowerArmorSetWeaponMode  000700D4,00070239,0007024A  eax  result    # requested mode, flags, then StartAimMotion's result; returned
+local  FemalePowerArmorSetWeaponMode  000700E4  eax  requested_mode    # the weapon mode asked for
+local  FemalePowerArmorSetWeaponMode  0007010B  ecx  last_handle    # the handle the pool made last
+local  FemalePowerArmorSetWeaponMode  000701AB  ecx  last_handle    # the handle the pool made last
+local  FemalePowerArmorSpecialAction  0006F740,0006F74C,0006F75C  edx  weapon_mode    # the next weapon mode: (mode + 1) % 3
+local  FemalePowerArmorSpecialAction  0006F755  eax  next_mode    # weapon_mode + 1, taken mod 3
+local  FemalePowerArmorStartAimMotion  0006F933  eax  weapon_mode    # the mode the switch tests
+local  FemalePowerArmorStartAimMotion  0006F938,0006F97A  eax  result    # what ObjectSetNodeEnabled hands back, returned
+local  FemalePowerArmorStartAiming  0006F993,0006F9A3  eax  result    # the flags, then what the callee hands back; returned
+local  FemalePowerArmorUpdate  00070A03  ebx  boost    # passed to both ThrustEffectSetBoost
+local  FemalePowerArmorUpdate  00070A2A,00070A66  eax  result    # turn steering, then the callee's result; returned
+local  FemalePowerArmorUpdateThrusterEffects  0006F7B1,0006F7B5  eax  started_flags    # motion bits that changed and are now set
+local  FemalePowerArmorUpdateThrusterEffects  0006F7B3,0006F7B7  ecx  stopped_flags    # motion bits that changed and were set before
+local  FemalePowerArmor_Shutdown  0006ED58,0006ED77  esi  death_motion    # walks the record's DeathMotion list
+local  FemalePowerArmor_Shutdown  0006ED89,0006EDA7  esi  death_motion    # walks the record's DeathMotion list
+local  FemalePowerArmor_Shutdown  0006EDB9,0006EDD7  esi  death_motion    # walks the record's DeathMotion list
+local  FemalePowerArmor_Shutdown  0006EDE9,0006EE07  esi  death_motion    # walks the record's DeathMotion list
+local  FemalePowerArmor_Shutdown  0006EE19,0006EE37  esi  death_motion    # walks the record's DeathMotion list
+local  FemalePowerArmor_Shutdown  0006EE49,0006EE67  esi  death_motion    # walks the record's DeathMotion list
+local  FemalePowerArmor_Shutdown  0006EEC6  eax  result    # what GameObjectTypeRelease hands back, returned
+local  FemalePowerArmor_Startup  0006DF85  esi  model    # the type's model
+local  FemalePowerArmor_Startup  0006E3A5  ebp  model    # the type's model
+local  FemalePowerArmor_Startup  0006E3CC  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E405  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E439  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E46D  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E4A0  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E4D4  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E500,0006E514  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  FemalePowerArmor_Startup  0006E52B,0006E53F  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  FemalePowerArmor_Startup  0006E556  ebp  model    # the type's model
+local  FemalePowerArmor_Startup  0006E579  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E5AD  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E5E1  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E615  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E648  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E67C  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E6A8,0006E6BC  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  FemalePowerArmor_Startup  0006E6D3  ebp  model    # the type's model
+local  FemalePowerArmor_Startup  0006E6F6  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E72A  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E75E  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E78D  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E7C2  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E7F9  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  FemalePowerArmor_Startup  0006E824,0006E837  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  FemalePowerArmor_Startup  0006E9B3  edx  side_gun_right_node    # tube_nodes[1] = the side gun right node
+local  FemalePowerArmor_Startup  0006E9B9  eax  leg_gun_left_node    # tube_nodes[2] = the leg gun left node
+local  FemalePowerArmor_Startup  0006E9C4  ecx  leg_gun_right_node    # tube_nodes[3] = the leg gun right node
+local  FemalePowerArmor_Startup  0006EB4E  eax  result    # what the type's use/release chain returns
+local  FemalePowerArmor_StateMachine  000711B7  eax  message_id    # the message's id
+local  FemalePowerArmor_StateMachine  000713EC,00071532  eax  message_id    # the message's id
+local  FemalePowerArmor_StateMachine  00071733,00071739  eax  aiming_object    # the object passed twice to Start/StopAiming
+local  FemalePowerArmor_StateMachine  0007174F,00071754  eax  aiming_object    # the object passed twice to Start/StopAiming
+local  FlareBurnUpdate  000833E1  eax  new_position    # the frame vector the new position is built in
+local  FlareBurnUpdate  000834DC,000834E7  eax  result    # returned
+local  FlareExplode  000837AB  ebx  flare_velocity    # flare + 0x14
+local  FlareIgnite  00083503,0008351C  eax  flare_velocity    # flare + 0x14
+local  FlareIgnite  00083518  ebx  flare_velocity    # flare + 0x14
+local  FlareInitFromSpawn  00082E73,00082E7B  eax  owner_object    # the owner handle's object
+local  FlareLaunch  000835E0,00083600,00083639,0008364B,0008365E  ecx  last_handle    # the pool's last handle, compared with the controller
+local  FlareLaunch  00083690,000836A6  eax  flare_velocity    # flare + 0x14, the velocity built up
+local  FlareLaunch  0008369E  ebx  flare_velocity    # flare + 0x14, the velocity built up
+local  FlareLaunch  000836A2  ecx  launch_velocity    # the frame vector added to the velocity
+local  FlareLaunch  000836DE  ebx  player_velocity    # the launcher's velocity
+local  FlareUpdate  000832D3  eax  new_position    # the frame vector the new position is built in
+local  FlareUpdate  00083385  eax  new_z_bits    # the new position's z bits
+local  Flare_Shutdown  0008322F  eax  result    # what GameObjectTypeRelease hands back, returned
+local  Gladiator_Shutdown  00085978,00085997  esi  death_motion    # walks the record's DeathMotion list
+local  Gladiator_Shutdown  000859A9,000859C7  esi  death_motion    # walks the record's DeathMotion list
+local  Gladiator_Shutdown  00085A11  eax  result    # what GameObjectTypeRelease hands back, returned
+local  Gladiator_Startup  00085006  edx  model    # the type's model
+local  Gladiator_Startup  00085050  esi  model    # the model passed to ObjectSetNodeArray
+local  Gladiator_Startup  00085360  esi  model    # the type's model
+local  Gladiator_Startup  00085381  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Gladiator_Startup  000853B5  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Gladiator_Startup  000853E9  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Gladiator_Startup  0008541D  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Gladiator_Startup  0008544D  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Gladiator_Startup  00085481  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Gladiator_Startup  000854B8  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Gladiator_Startup  000854E4,000854F8  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  Gladiator_Startup  0008551B  esi  death_motion    # the DeathMotion (ground list) filled next
+local  Gladiator_Startup  0008557B,000855D2  ecx  tube_node    # walks MissileLauncherData.tube_nodes
+local  Gladiator_Startup  00085599,000855CF  edx  vectors_left    # counts the volley-spread vectors still to clear
+local  Gladiator_Startup  0008576A  eax  result    # what the type's use/release chain returns
+local  Gladiator_StateMachine  00084C00,00084F3A  ecx  state_number    # the state the dispatch tests
+local  Gladiator_StateMachine  00084C44  eax  message_id    # the message's id
+local  MacIIAim  0007F3B9,0007F3C8,0007F3E7,0007F40D  eax  target_or_node    # the target object, then what ObjectSetNodePosition hands back
+local  MacIIFireWeapon  0007F45E,0007F46A,0007F4D8  eax  result    # target handle, then visible/fired flags; returned
+local  MacIIUpdateFiring  00080015,0008035F  edi  own_handle    # this entity's handle, passed to EntityUpdate
+local  MacIIUpdateFiring  000800A0,000800AC,000800B8  ecx  exhaust_index    # index into MacIIExhaust02Node by fire mode
+local  MacIIUpdateFiring  000800CB,000800D7,000800E6  ecx  exhaust_index    # second index into MacIIExhaust02Node by fire mode
+local  MacIIUpdateFiring  000800F9,00080105  ecx  exhaust_index    # third index into MacIIExhaust02Node by fire mode
+local  MacIIUpdateFiring  00080108  ebx  exhaust_node    # MacIIExhaust02Node[fire mode]
+local  MacIIUpdateFiring  000801FB,00080218  ecx  forward_y    # element of the node's matrix: forward y
+local  MacIIUpdateFiring  00080202  edx  forward_z    # element of the node's matrix: forward z
+local  MacIIUpdateFiring  00080245,000802B7  edi  particles_left    # counts down the particles still to create
+local  MacIIUpdateFiring  00080263  ebx  forward    # the vector scaled along
+local  MacIIUpdateFiring  00080267,00080299,000802B2  ecx  exhaust_position    # the attached node's position, read as a vector
+local  MacIIUpdateFiring  0008026B  eax  particle_position    # the vector the new particle's position is written to
+local  MacIIUpdateFiring  000802FA  eax  forward_y    # element of the node's matrix: forward y
+local  MacIIUpdateFiring  000802FE,00080311  ecx  forward_z    # element of the node's matrix: forward z
+local  MacIIUpdateFiring  0008031C,0008034E  edi  particles_left    # counts down the particles still to create
+local  MacIIUpdateFiring  00080374  eax  update_result    # what EntityUpdate hands back
+local  MacII_Shutdown  0007FF34,0007FF57  esi  death_motion    # walks the record's DeathMotion list
+local  MacII_Shutdown  0007FF69,0007FF87  esi  death_motion    # walks the record's DeathMotion list
+local  MacII_Shutdown  0007FFE6  eax  result    # what GameObjectTypeRelease hands back, returned
+local  MacII_Startup  0007F5E1  esi  model    # the type's model
+local  MacII_Startup  0007F9A2  esi  model    # the type's model
+local  MacII_Startup  0007F9C3  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MacII_Startup  0007F9F9  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MacII_Startup  0007FA2F  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MacII_Startup  0007FA65  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MacII_Startup  0007FA98  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MacII_Startup  0007FACC  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MacII_Startup  0007FB02  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MacII_Startup  0007FB30,0007FB44  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  MacII_StateMachine  00080630,0008097E  ecx  state_number    # the state the dispatch tests
+local  MacII_StateMachine  00080674  eax  message_id    # the message's id
+local  MalePowerArmorChangeStateFromGround  00074F02  eax  requested_state_less_one    # requested state - 1
+local  MalePowerArmorChangeStateFromSecondThrusters  00074F82  eax  requested_state    # the state the message asks for
+local  MalePowerArmorChangeStateFromThrusters  00074F42  eax  requested_state    # the state the message asks for
+local  MalePowerArmorDestroyObjects  00075062,00075081  esi  handle_slot    # walks the child handles that are destroyed
+local  MalePowerArmorDestroyObjects  00075068,00075084  edi  handles_left    # counts down the child handles still to destroy
+local  MalePowerArmorDestroyObjects  00075087,000750A3  esi  handle_slot    # walks the child handles that are destroyed
+local  MalePowerArmorDestroyObjects  0007508D,000750A6  edi  handles_left    # counts down the child handles still to destroy
+local  MalePowerArmorFireRifleAndImpactCannon  00074D45,00074D4E,00074D87,00074DC3,00074E00,00074E38  eax  result    # target handle, then visible/fired flags; returned
+local  MalePowerArmorFireRifleAndLongGun  00074C05,00074C0E,00074C47,00074C83,00074CD5,00074D0D  eax  result    # target handle, then visible/fired flags; returned
+local  MalePowerArmorGorian_Shutdown  00072558,00072577  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmorGorian_Shutdown  00072589,000725A7  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmorGorian_Shutdown  000725B9,000725D7  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmorGorian_Shutdown  000725E9,00072607  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmorGorian_Shutdown  00072619,00072637  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmorGorian_Shutdown  00072649,00072667  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmorGorian_Shutdown  000726D8  eax  result    # what GameObjectTypeRelease hands back, returned
+local  MalePowerArmorGorian_Startup  000718C5  esi  model    # the type's model
+local  MalePowerArmorGorian_Startup  00071CF1  ebx  model    # the type's model
+local  MalePowerArmorGorian_Startup  00071D12  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071D4B  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071D7F  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071DB3  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071DE6  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071E15  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071E46,00071E5A  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  MalePowerArmorGorian_Startup  00071E7D  edi  death_motion    # the DeathMotion (ground list) filled next
+local  MalePowerArmorGorian_Startup  00071E94,00071EA8  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  MalePowerArmorGorian_Startup  00071EBF  ebx  model    # the type's model
+local  MalePowerArmorGorian_Startup  00071EE2  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071F16  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071F4A  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071F7C  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071FB1  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00071FE5  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00072011,00072025  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  MalePowerArmorGorian_Startup  0007203C  ebx  model    # the type's model
+local  MalePowerArmorGorian_Startup  0007205F  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00072093  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  000720C7  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  000720FB  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  0007212E  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  00072162  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmorGorian_Startup  0007218E,000721A2  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  MalePowerArmorInit  00075B80  eax  start_mode    # the init data's start mode (+0x40)
+local  MalePowerArmorInit  00075B84  eax  start_mode_less_one    # start mode - 1, the switch's next test
+local  MalePowerArmorSetWeaponMode  000750D4,0007514E,00075167  eax  result    # requested mode, flags, then StartAimMotion's result; returned
+local  MalePowerArmorSetWeaponMode  000750E4  eax  requested_mode    # the weapon mode asked for
+local  MalePowerArmorSpecialAction  0007461F  eax  next_mode    # weapon_mode + 1, taken mod 3
+local  MalePowerArmorStartAimMotion  00074AD3  eax  weapon_mode    # the mode the switch tests
+local  MalePowerArmorStartAimMotion  00074AD8,00074B0A  eax  result    # what ObjectSetNodeEnabled hands back, returned
+local  MalePowerArmorStartAiming  00074B23,00074B33  eax  result    # the flags, then what the callee hands back; returned
+local  MalePowerArmorUpdate  00074E9C,00074EA6,00074EE4,00074EED  eax  result    # weapon mode, seen time, steering; returned
+local  MalePowerArmorUpdateThrusterEffects  00074681,00074685  eax  started_flags    # motion bits that changed and are now set
+local  MalePowerArmorUpdateThrusterEffects  00074683,00074687  ecx  stopped_flags    # motion bits that changed and were set before
+local  MalePowerArmor_Shutdown  00073BE8,00073C07  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmor_Shutdown  00073C19,00073C37  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmor_Shutdown  00073C49,00073C67  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmor_Shutdown  00073C79,00073C97  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmor_Shutdown  00073CA9,00073CC7  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmor_Shutdown  00073CD9,00073CF7  esi  death_motion    # walks the record's DeathMotion list
+local  MalePowerArmor_Shutdown  00073D68  eax  result    # what GameObjectTypeRelease hands back, returned
+local  MalePowerArmor_Startup  00072F55  esi  model    # the type's model
+local  MalePowerArmor_Startup  00073381  ebx  model    # the type's model
+local  MalePowerArmor_Startup  000733A2  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  000733DB  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  0007340F  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  00073443  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  00073476  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  000734A5  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  000734D6,000734EA  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  MalePowerArmor_Startup  0007350D  edi  death_motion    # the DeathMotion (ground list) filled next
+local  MalePowerArmor_Startup  00073524,00073538  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  MalePowerArmor_Startup  0007354F  ebx  model    # the type's model
+local  MalePowerArmor_Startup  00073572  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  000735A6  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  000735DA  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  0007360C  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  00073641  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  00073675  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  000736A1,000736B5  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  MalePowerArmor_Startup  000736CC  ebx  model    # the type's model
+local  MalePowerArmor_Startup  000736EF  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  00073723  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  00073757  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  0007378B  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  000737BE  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  000737F2  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  MalePowerArmor_Startup  0007381E,00073832  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  MalePowerArmor_StateMachine  00075BC0,00076319  ecx  state_number    # the state the dispatch tests
+local  MalePowerArmor_StateMachine  00075C07  eax  message_id    # the message's id
+local  MalePowerArmor_StateMachine  00075E16  ebp  sender_handle    # the handle in the message data
+local  MalePowerArmor_StateMachine  00075E21,00075E32  edi  sender    # that handle's object
+local  MalePowerArmor_StateMachine  00075ECC,0007600D  eax  message_id    # the message's id
+local  MalePowerArmor_StateMachine  000761F8,000761FE  eax  aiming_object    # the object passed twice to Start/StopAiming
+local  MalePowerArmor_StateMachine  00076214,0007621A  eax  aiming_object    # the object passed twice to Start/StopAiming
+local  ObjectAimNodeUpdate  0007030B,00070329,00070348,00070373,0007038D,000704E3  eax  target_or_node    # the target object, then what ObjectSetNodePosition hands back
+local  ObjectAimNodeUpdate  00070320,00070331,0007033F,00070350  edi  target_object    # the object aimed at
+local  ObjectAimNodeUpdate  0007036A,00070428  eax  aim_mode    # the switch value that picks the aim
+local  ObjectUpdateTargetNodePositions  0008106B,0008107A,000810A2,000810EE  eax  target_or_node    # the target object, then what ObjectSetNodePosition hands back
+local  PlayerFemalePowerArmor_Shutdown  0006D5A3  eax  ground_index    # the record's ground_count: the next motion's index
+local  PlayerFemalePowerArmor_Shutdown  0006D5BB,0006D5D7  esi  death_motion    # walks the record's DeathMotion list
+local  PlayerFemalePowerArmor_Shutdown  0006D5E9,0006D607  esi  death_motion    # walks the record's DeathMotion list
+local  PlayerFemalePowerArmor_Shutdown  0006D619,0006D637  esi  death_motion    # walks the record's DeathMotion list
+local  PlayerFemalePowerArmor_Shutdown  0006D649,0006D667  esi  death_motion    # walks the record's DeathMotion list
+local  PlayerFemalePowerArmor_Shutdown  0006D679,0006D697  esi  death_motion    # walks the record's DeathMotion list
+local  PlayerFemalePowerArmor_Shutdown  0006D6A9,0006D6C7  esi  death_motion    # walks the record's DeathMotion list
+local  PlayerFemalePowerArmor_Shutdown  0006D708  eax  result    # what GameObjectTypeRelease hands back, returned
+local  PlayerFemalePowerArmor_Startup  0006C845  ebx  model    # the type's model
+local  PlayerFemalePowerArmor_Startup  0006CD57  ebx  model    # the type's model
+local  PlayerFemalePowerArmor_Startup  0006CD78  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PlayerFemalePowerArmor_Startup  0006CDA8  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PlayerFemalePowerArmor_Startup  0006CDDA  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PlayerFemalePowerArmor_Startup  0006CE0B,0006CE1F  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PlayerFemalePowerArmor_Startup  0006CE36,0006CE4A  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PlayerFemalePowerArmor_Startup  0006CE61  ebx  model    # the type's model
+local  PlayerFemalePowerArmor_Startup  0006CE84  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PlayerFemalePowerArmor_Startup  0006CEB4  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PlayerFemalePowerArmor_Startup  0006CEE6  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PlayerFemalePowerArmor_Startup  0006CF17,0006CF2B  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PlayerFemalePowerArmor_Startup  0006CF42  ebx  model    # the type's model
+local  PlayerFemalePowerArmor_Startup  0006CF65  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PlayerFemalePowerArmor_Startup  0006CF95  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PlayerFemalePowerArmor_Startup  0006CFC9  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PlayerFemalePowerArmor_Startup  0006CFF4,0006D007  edi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PlayerFemalePowerArmor_Startup  0006D183  edx  side_gun_right_node    # tube_nodes[1] = the side gun right node
+local  PlayerFemalePowerArmor_Startup  0006D189  eax  leg_gun_left_node    # tube_nodes[2] = the leg gun left node
+local  PlayerFemalePowerArmor_Startup  0006D194  ecx  leg_gun_right_node    # tube_nodes[3] = the leg gun right node
+local  PlayerFemalePowerArmor_Startup  0006D300  eax  result    # what the type's use/release chain returns
+local  PodHeavyArtillerySpaceFire  00085E45,00085E5E,00085EBA,00085EE7,00085F16  eax  result    # target handle, then visible/fired flags; returned
+local  PodHeavyArtillerySpaceStopAiming  00085DF3,00085E08  eax  result    # the flags, then what the callee hands back; returned
+local  PodHeavyArtillerySpace_Shutdown  00086B9C,00086BB8  esi  death_motion    # walks the record's DeathMotion list
+local  PodHeavyArtillerySpace_Shutdown  00086BCA,00086BE7  esi  death_motion    # walks the record's DeathMotion list
+local  PodHeavyArtillerySpace_Shutdown  00086C46  eax  result    # what GameObjectTypeRelease hands back, returned
+local  PodHeavyArtillerySpace_Startup  00086505  esi  model    # the type's model
+local  PodHeavyArtillerySpace_Startup  0008675D  esi  model    # the type's model
+local  PodHeavyArtillerySpace_Startup  0008677E  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodHeavyArtillerySpace_Startup  000867B7  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodHeavyArtillerySpace_Startup  000867EB  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodHeavyArtillerySpace_Startup  0008681D  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodHeavyArtillerySpace_Startup  00086854  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodHeavyArtillerySpace_Startup  00086884  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodHeavyArtillerySpace_Startup  000868B8  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodHeavyArtillerySpace_Startup  000868E3,000868F6  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PodHeavyArtillerySpace_Startup  0008699F,000869F2  ecx  tube_node    # walks MissileLauncherData.tube_nodes
+local  PodHeavyArtillerySpace_Startup  000869FD  ecx  launcher_node    # LauncherNodes[0], stored into tube_nodes[0]
+local  PodHeavyArtillerySpace_Startup  00086B00  eax  result    # what the type's use/release chain returns
+local  PodHeavyArtillerySpace_StateMachine  000861D4  eax  message_id    # the message's id
+local  PodLightArtillerySpaceFire  00087085,0008709E,000870FA,00087127,00087156  eax  result    # target handle, then visible/fired flags; returned
+local  PodLightArtillerySpace_Shutdown  00087E6C,00087E88  esi  death_motion    # walks the record's DeathMotion list
+local  PodLightArtillerySpace_Shutdown  00087E9A,00087EB7  esi  death_motion    # walks the record's DeathMotion list
+local  PodLightArtillerySpace_Shutdown  00087F16  eax  result    # what GameObjectTypeRelease hands back, returned
+local  PodLightArtillerySpace_Startup  000877B5  esi  model    # the type's model
+local  PodLightArtillerySpace_Startup  00087A0D  esi  model    # the type's model
+local  PodLightArtillerySpace_Startup  00087A2E  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodLightArtillerySpace_Startup  00087A67  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodLightArtillerySpace_Startup  00087A9B  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodLightArtillerySpace_Startup  00087ACD  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodLightArtillerySpace_Startup  00087B04  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodLightArtillerySpace_Startup  00087B34  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodLightArtillerySpace_Startup  00087B68  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodLightArtillerySpace_Startup  00087B94,00087BA8  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PodLightArtillerySpace_Startup  00087C20,00087C6C  ecx  spread_vector    # walks MissileLauncherData.volley_spread, one 3-float vector a step
+local  PodLightArtillerySpace_Startup  00087C39,00087C6F  esi  vectors_left    # counts the volley-spread vectors still to clear
+local  PodLightArtillerySpace_Startup  00087C7D  edx  launcher_node    # LauncherNodes[0], stored into tube_nodes[0]
+local  PodLightArtillerySpace_StateMachine  00087484  eax  message_id    # the message's id
+local  PodOfficerAimNodes  0007A067,0007A089,0007A0AA,0007A0FB  eax  target_or_node    # the target object, then what ObjectSetNodePosition hands back
+local  PodOfficerFire  00077A25,00077A3E,00077A9A,00077AEE  eax  result    # target handle, then visible/fired flags; returned
+local  PodOfficerSkarredDisabled_Shutdown  000789CC,000789E8  esi  death_motion    # walks the record's DeathMotion list
+local  PodOfficerSkarredDisabled_Shutdown  000789FA,00078A17  esi  death_motion    # walks the record's DeathMotion list
+local  PodOfficerSkarredDisabled_Shutdown  00078A61  eax  result    # what GameObjectTypeRelease hands back, returned
+local  PodOfficerSkarredDisabled_Startup  00078115  esi  model    # the type's model
+local  PodOfficerSkarredDisabled_Startup  00078525  esi  model    # the type's model
+local  PodOfficerSkarredDisabled_Startup  00078546  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarredDisabled_Startup  0007857F  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarredDisabled_Startup  000785B3  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarredDisabled_Startup  000785E7  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarredDisabled_Startup  0007861B  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarredDisabled_Startup  00078652  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarredDisabled_Startup  00078682  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarredDisabled_Startup  000786B6  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarredDisabled_Startup  000786EA  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarredDisabled_Startup  00078716,0007872A  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PodOfficerSkarredDisabled_StateMachine  00077DC6  eax  message_id    # the message's id
+local  PodOfficerSkarred_Shutdown  00079C9C,00079CB8  esi  death_motion    # walks the record's DeathMotion list
+local  PodOfficerSkarred_Shutdown  00079CCA,00079CE7  esi  death_motion    # walks the record's DeathMotion list
+local  PodOfficerSkarred_Shutdown  00079D31  eax  result    # what GameObjectTypeRelease hands back, returned
+local  PodOfficerSkarred_Startup  000793E5  esi  model    # the type's model
+local  PodOfficerSkarred_Startup  000797F5  esi  model    # the type's model
+local  PodOfficerSkarred_Startup  00079816  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarred_Startup  0007984F  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarred_Startup  00079883  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarred_Startup  000798B7  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarred_Startup  000798EB  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarred_Startup  00079922  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarred_Startup  00079952  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarred_Startup  00079986  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarred_Startup  000799BA  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSkarred_Startup  000799E6,000799FA  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PodOfficerSkarred_StateMachine  00079096  eax  message_id    # the message's id
+local  PodOfficerSledDestroy  00076A62,00076A81  esi  handle_slot    # walks the child handles that are destroyed
+local  PodOfficerSledDestroy  00076A68,00076A84  edi  handles_left    # counts down the child handles still to destroy
+local  PodOfficerSledDestroy  00076A87,00076AA3  esi  handle_slot    # walks the child handles that are destroyed
+local  PodOfficerSledDestroy  00076A8D,00076AA6  edi  handles_left    # counts down the child handles still to destroy
+local  PodOfficerSledEnableAimNodes  000763C6  eax  weapon_mode    # the mode the switch tests
+local  PodOfficerSledEnableAimNodes  000763CB,000763FD  eax  result    # what ObjectSetNodeEnabled hands back, returned
+local  PodOfficerSledFireArmCannonAndMissiles  00076665,0007667E,000766DA,00076707,00076736  eax  result    # target handle, then visible/fired flags; returned
+local  PodOfficerSledFireHeavyCannonAndMissiles  00076555,0007655E,00076596,000765D2,000765FF,0007662E  eax  result    # target handle, then visible/fired flags; returned
+local  PodOfficerSledSetWeaponMode  00076AE1  eax  requested_mode    # the weapon mode asked for
+local  PodOfficerSled_Shutdown  00077650,0007766C  esi  death_motion    # walks the record's DeathMotion list
+local  PodOfficerSled_Shutdown  0007767E,0007769A  esi  death_motion    # walks the record's DeathMotion list
+local  PodOfficerSled_Shutdown  000776F0  eax  result    # what GameObjectTypeRelease hands back, returned
+local  PodOfficerSled_Startup  00076FE5  esi  model    # the type's model
+local  PodOfficerSled_Startup  000771BC  esi  model    # the type's model
+local  PodOfficerSled_Startup  000771DD  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSled_Startup  00077216  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSled_Startup  0007724D  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSled_Startup  00077281  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSled_Startup  000772B1  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSled_Startup  000772E5  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficerSled_Startup  00077310,00077323  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PodOfficerSled_Startup  00077425,00077472  edx  tube_node    # walks MissileLauncherData.tube_nodes
+local  PodOfficerSled_Startup  00077439,0007746F  esi  vectors_left    # counts the volley-spread vectors still to clear
+local  PodOfficerSled_Startup  0007747D  ecx  launcher_node    # LauncherNodes[0], stored into tube_nodes[0]
+local  PodOfficerSled_StateMachine  00076C36  eax  message_id    # the message's id
+local  PodOfficerSled_StateMachine  00076EF6,00076F02  edx  next_mode    # (weapon_mode + 1) % 2
+local  PodOfficerStartAiming  00078D70,00078DAB  eax  result    # the flags, then what the callee hands back; returned
+local  PodOfficerStopAiming  00078DC0,00078DFB  eax  result    # the flags, then what the callee hands back; returned
+local  PodOfficer_Shutdown  0007B07C,0007B098  esi  death_motion    # walks the record's DeathMotion list
+local  PodOfficer_Shutdown  0007B0AA,0007B0C7  esi  death_motion    # walks the record's DeathMotion list
+local  PodOfficer_Shutdown  0007B128  eax  result    # what GameObjectTypeRelease hands back, returned
+local  PodOfficer_Startup  0007A795  esi  model    # the type's model
+local  PodOfficer_Startup  0007ABA5  esi  model    # the type's model
+local  PodOfficer_Startup  0007ABC6  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficer_Startup  0007ABFF  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficer_Startup  0007AC33  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficer_Startup  0007AC67  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficer_Startup  0007AC9B  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficer_Startup  0007ACD2  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficer_Startup  0007AD02  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficer_Startup  0007AD36  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficer_Startup  0007AD6A  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodOfficer_Startup  0007AD96,0007ADAA  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PodOfficer_StateMachine  0007A350,0007A6B5  ecx  state_number    # the state the dispatch tests
+local  PodOfficer_StateMachine  0007A396  eax  message_id    # the message's id
+local  PodScoutSpaceDestroy  00083C32,00083C51  esi  handle_slot    # walks the child handles that are destroyed
+local  PodScoutSpaceDestroy  00083C38,00083C54  edi  handles_left    # counts down the child handles still to destroy
+local  PodScoutSpaceUpdateScoutBeacon  00083AA0  eax  beacon_on    # the message's flag: 1 lights the beacon, 0 removes it
+local  PodScoutSpace_Shutdown  000843A0,000843BC  esi  death_motion    # walks the record's DeathMotion list
+local  PodScoutSpace_Shutdown  000843CE,000843EA  esi  death_motion    # walks the record's DeathMotion list
+local  PodScoutSpace_Startup  000840DB  esi  model    # the type's model
+local  PodScoutSpace_Startup  000840FF  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodScoutSpace_Startup  00084138  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodScoutSpace_Startup  0008416C  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodScoutSpace_Startup  000841A0  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodScoutSpace_Startup  000841D4  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodScoutSpace_Startup  0008420A  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodScoutSpace_Startup  0008423B  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  PodScoutSpace_Startup  0008426C,00084280  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  PodScoutSpace_StateMachine  00083C94,00083EE3  eax  sender    # the message's sender
+local  RaiderXInit  0007E18C  ebp  gun_right_node    # RaiderXGunRightNode
+local  RaiderX_Shutdown  0007EEFC,0007EF18  esi  death_motion    # walks the record's DeathMotion list
+local  RaiderX_Shutdown  0007EF2A,0007EF47  esi  death_motion    # walks the record's DeathMotion list
+local  RaiderX_Shutdown  0007EF88  eax  result    # what GameObjectTypeRelease hands back, returned
+local  RaiderX_Startup  0007E6A5  esi  model    # the type's model
+local  RaiderX_Startup  0007EAB9  esi  model    # the type's model
+local  RaiderX_Startup  0007EAD5  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  RaiderX_Startup  0007EB0E  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  RaiderX_Startup  0007EB42  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  RaiderX_Startup  0007EB76  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  RaiderX_Startup  0007EBA6  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  RaiderX_Startup  0007EBDD  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  RaiderX_Startup  0007EC11  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  RaiderX_Startup  0007EC3D,0007EC51  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  RaiderX_Startup  0007EC74  esi  death_motion    # the DeathMotion (ground list) filled next
+local  RaiderX_StateMachine  0007E280,0007E5C6  ecx  state_number    # the state the dispatch tests
+local  RaiderX_StateMachine  0007E2C6  eax  message_id    # the message's id
+local  RepCollisionHullInitialize  0006BF7D  ecx  start_mode    # EntityStart_mode, the switch
+local  RepCollisionHullSceneObjectsCreate  0006C131,0006C16A,0006C16E  ebp  multi_sub_object    # the cached multi-sub-object's data
+local  RepCollisionHullSceneObjectsCreate  0006C183,0006C1E0  esi  scene_object_slot    # walks the object's scene-object handles
+local  RepCollisionHullSetShip  0006BFA2  ecx  mode    # the message's mode, the switch
+local  RepCollisionHull_Shutdown  0006C100,0006C106  eax  result    # the scene, then vcObjectRelease's result; returned
+local  RepCollisionHull_Startup  0006C47E  ecx  cached_handle    # what vcObjectCacheHandle holds
+local  RepCollisionHull_Startup  0006C490,0006C4CB,0006C4CF  edi  multi_sub_object    # the cached multi-sub-object's data
+local  RepCollisionHull_Startup  0006C4A3  ecx  model    # the type's model
+local  RepCollisionHull_Startup  0006C4D1,0006C4F1  eax  scene_object_count    # the multi-sub-object's count at +0x104
+local  SeaSergeantCollisionChangeChildFlags  0006B803,0006B826  edi  scene_object_slot    # walks the object's scene-object handles
+local  SeaSergeantCollisionCreateSceneObjects  0006B871,0006B8AA,0006B8AE  ebp  multi_sub_object    # the cached multi-sub-object's data
+local  SeaSergeantCollisionCreateSceneObjects  0006B8C3,0006B920  esi  scene_object_slot    # walks the object's scene-object handles
+local  SeaSergeantCollision_Shutdown  0006B840,0006B846  eax  result    # the scene, then vcObjectRelease's result; returned
+local  SeaSergeantCollision_Startup  0006BBBE  ecx  cached_handle    # what vcObjectCacheHandle holds
+local  SeaSergeantCollision_Startup  0006BBD0,0006BC0B,0006BC0F  edi  multi_sub_object    # the cached multi-sub-object's data
+local  SeaSergeantCollision_Startup  0006BBE3  ecx  model    # the type's model
+local  SeaSergeantCollision_Startup  0006BC11,0006BC31  eax  scene_object_count    # the multi-sub-object's count at +0x104
+local  SpacePodDestroyed  000873D2,000873F1  esi  handle_slot    # walks the child handles that are destroyed
+local  SpacePodDestroyed  000873D8,000873F4  edi  handles_left    # counts down the child handles still to destroy
+local  SpacePodDestroyed  000873F7,00087413  esi  handle_slot    # walks the child handles that are destroyed
+local  SpacePodDestroyed  000873FD,00087416  edi  handles_left    # counts down the child handles still to destroy
+local  SpartanFire  0007CC74,0007CC8D,0007CCBE,0007CCED  eax  result    # target handle, then visible/fired flags; returned
+local  Spartan_Shutdown  0007DC2C,0007DC48  esi  death_motion    # walks the record's DeathMotion list
+local  Spartan_Shutdown  0007DC5A,0007DC77  esi  death_motion    # walks the record's DeathMotion list
+local  Spartan_Shutdown  0007DCC1  eax  result    # what GameObjectTypeRelease hands back, returned
+local  Spartan_Startup  0007D245  esi  model    # the type's model
+local  Spartan_Startup  0007D659  esi  model    # the type's model
+local  Spartan_Startup  0007D675  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Spartan_Startup  0007D6AE  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Spartan_Startup  0007D6E2  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Spartan_Startup  0007D716  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Spartan_Startup  0007D746  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Spartan_Startup  0007D77D  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Spartan_Startup  0007D7B1  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  Spartan_Startup  0007D7DD,0007D7F1  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  Spartan_Startup  0007D814  esi  death_motion    # the DeathMotion (ground list) filled next
+local  Spartan_Startup  0007D865,0007D8B2  edx  tube_node    # walks MissileLauncherData.tube_nodes
+local  Spartan_Startup  0007D879,0007D8AF  esi  vectors_left    # counts the volley-spread vectors still to clear
+local  Spartan_Startup  0007D8BD  ecx  missile_left_node    # SpartanMissileLeftNode, stored into tube_nodes[0]
+local  Spartan_StateMachine  0007CE30,0007D173  ecx  state_number    # the state the dispatch tests
+local  Spartan_StateMachine  0007CE76  eax  message_id    # the message's id
+local  UnitAimWeaponsAtTarget  00076499,000764A8,000764D5,00076518  eax  target_or_node    # the target object, then what ObjectSetNodePosition hands back
+local  UnitAimWeaponsAtTarget  000764BA  ecx  aim_mode    # MEM32 of the switch on the mode
+local  UnitDisableWeaponSlots  00076410,0007644B  eax  result    # the flags, then what the callee hands back; returned
+local  ZenCruiserMissileTurretAim  000882DB,000882EA,00088302,00088315  eax  target_or_node    # the target object, then what ObjectSetNodePosition hands back
+local  ZenCruiserMissileTurretAim  000882F6  ecx  aim_point    # the frame buffer WeaponComputeInterceptAimPoint writes the point into
+local  ZenCruiserMissileTurretFire  00088354,0008837E,000883AD  eax  result    # target handle, then visible/fired flags; returned
+local  ZenCruiserMissileTurretWeaponDeactivate  00088260,0008827B  eax  result    # the flags, then what the callee hands back; returned
+local  ZenCruiserMissileTurret_Shutdown  00088D2C  eax  ground_index    # the record's ground_count: the next motion's index
+local  ZenCruiserMissileTurret_Shutdown  00088D54,00088D77  esi  death_motion    # walks the record's DeathMotion list
+local  ZenCruiserMissileTurret_Shutdown  00088D89,00088DA7  esi  death_motion    # walks the record's DeathMotion list
+local  ZenCruiserMissileTurret_Shutdown  00088DC4  eax  result    # what GameObjectTypeRelease hands back, returned
+local  ZenCruiserMissileTurret_Startup  00088A21  edx  model    # the type's model
+local  ZenCruiserMissileTurret_Startup  00088A6B  esi  model    # the model, copied
+local  ZenCruiserMissileTurret_Startup  00088B08  edx  model    # the type's model
+local  ZenCruiserMissileTurret_Startup  00088B29  esi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenCruiserMissileTurret_Startup  00088B30  ebp  model    # the model, copied
+local  ZenCruiserMissileTurret_Startup  00088B5B  esi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenCruiserMissileTurret_Startup  00088B87,00088B9A  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  ZenCruiserMissileTurret_Startup  00088BA6  edx  model    # the type's model
+local  ZenCruiserMissileTurret_Startup  00088BE9,00088C1F  edx  vectors_left    # counts the volley-spread vectors still to clear
+local  ZenCruiserMissileTurret_Startup  00088CD9  eax  result    # what the type's use/release chain returns
+local  ZenReEntryPodDeathBurst  0007B51B  ebx  random_bits    # low byte of a random number, tested bit by bit
+local  ZenReEntryPodDeathBurst  0007B652,0007B673  eax  burst_count    # the burst count, then + 1
+local  ZenReEntryPodDeathBurst  0007B663  eax  result    # EntityBlowUp's out, returned
+local  ZenReEntryPodInit  0007B978  ecx  start_mode    # EntityStart_mode, the switch
+local  ZenReEntryPodStartLanding  0007BFD1  edi  landing_type    # the game object type the landings are listed in
+local  ZenReEntryPodStartLanding  0007BFD7  eax  landing_count    # the count at +0x28 of the landing type
+local  ZenReEntryPodStartLanding  0007BFDA,0007C0C8  ecx  landing_index    # counts the landings looked at
+local  ZenReEntryPodStartLanding  0007C014,0007C025  edx  landing    # the landing object
+local  ZenReEntryPodStartLanding  0007C045  ebx  landing_position    # the landing object + 8
+local  ZenReEntryPodStartLanding  0007C04D  eax  offset    # the frame vector from the position to the landing
+local  ZenReEntryPodStartLanding  0007C07B  ebx  offset    # the frame vector from the position to the landing
+local  ZenReEntryPodStartLanding  0007C07F  ecx  offset    # the frame vector from the position to the landing
+local  ZenReEntryPodStartLanding  0007C156  eax  best_landing    # the landing picked
+local  ZenReEntryPodStartLanding  0007C15A  ecx  landing_x    # the picked landing's +8
+local  ZenReEntryPodStartLanding  0007C164  edx  landing_z    # the picked landing's +0x10
+local  ZenReEntryPod_Shutdown  0007BF08,0007BF27  esi  death_motion    # walks the record's DeathMotion list
+local  ZenReEntryPod_Shutdown  0007BF39,0007BF57  esi  death_motion    # walks the record's DeathMotion list
+local  ZenReEntryPod_Shutdown  0007BF8F  eax  result    # what GameObjectTypeRelease hands back, returned
+local  ZenReEntryPod_Startup  0007BC46  esi  model    # the type's model
+local  ZenReEntryPod_Startup  0007BC67  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReEntryPod_Startup  0007BCA0  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReEntryPod_Startup  0007BCD4  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReEntryPod_Startup  0007BD03  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReEntryPod_Startup  0007BD3C  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReEntryPod_Startup  0007BD70  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReEntryPod_Startup  0007BD9C,0007BDB0  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  ZenReEntryPod_StateMachine  0007C217  eax  attacker_handle    # the handle in the damage message (+4)
+local  ZenReEntryPod_StateMachine  0007C32D,0007C341,0007C69C,0007C6BF  ecx  attacker_handle    # the message's handle (+4), passed on to the blast
+local  ZenReEntryPod_StateMachine  0007C330,0007C33C,0007C6B7,0007C6BF,0007C6CC  eax  attacker    # that handle's object
+local  ZenReEntryPod_StateMachine  0007C357,0007C438,0007C62D,0007C70D  eax  message_id    # the message's id
+local  ZenReEntryPod_StateMachine  0007C52D,0007C550  ecx  unused_slot    # only handed to the blast's unused register parameter
+local  ZenReEntryPod_StateMachine  0007C53D  eax  attacker_handle    # the handle in the damage message (+4)
+local  ZenReEntryPod_StateMachine  0007C548,0007C550,0007C55D  eax  attacker    # that handle's object
+local  ZenReEntryPod_StateMachine  0007C5D1,0007C5FF  eax  message_id    # the message's id
+local  ZenReEntryPod_StateMachine  0007C6AC  eax  attacker_handle    # the handle in the damage message (+4)
+local  ZenReEntryPod_StateMachine  0007C783  eax  attacker_handle    # the handle in the damage message (+4)
+local  ZenReEntryPod_StateMachine  0007C78E,0007C796,0007C7A7  eax  attacker    # that handle's object
+local  ZenReEntryPod_StateMachine  0007C79E  ecx  attacker_handle    # the message's handle (+4), passed on to the blast
+local  ZenReconShipConstruct  000817A6  eax  start_mode    # the start mode, the switch
+local  ZenReconShipDestroy  00081862,00081885  esi  handle_slot    # walks the child handles that are destroyed
+local  ZenReconShipDestroy  00081868,00081888  edi  handles_left    # counts down the child handles still to destroy
+local  ZenReconShipDestroy  00081870  eax  child_handle    # the handle read from the slot and destroyed
+local  ZenReconShipDestroy  0008188B,000818AB  esi  handle_slot    # walks the child handles that are destroyed
+local  ZenReconShipDestroy  00081891,000818AE  edi  handles_left    # counts down the child handles still to destroy
+local  ZenReconShipDestroy  00081896  eax  child_handle    # the handle read from the slot and destroyed
+local  ZenReconShipDestroy  000818B7  eax  result    # what EntityDestroyed hands back, returned
+local  ZenReconShipEnterLanded  000814BE  eax  result    # returned
+local  ZenReconShipExplode  00080D2B  ebx  random_bits    # low byte of a random number, tested bit by bit
+local  ZenReconShipExplode  00080F42  eax  delay_ms    # random * 500, stored as the time
+local  ZenReconShipFire  00081125,0008113E,000811EE,00081203,00081211,0008123E,0008126D  eax  result    # target handle, then visible/fired flags; returned
+local  ZenReconShipFire  00081174  ebp  accuracy_bits    # the scaled accuracy's bits, passed to both cannons' WeaponFire
+local  ZenReconShipStartAiming  00080F60,00080FAB  eax  result    # the flags, then what the callee hands back; returned
+local  ZenReconShipStartLanding  000822A1  edi  landing_type    # the game object type the landings are listed in
+local  ZenReconShipStartLanding  000822A7  eax  landing_count    # the count at +0x28 of the landing type
+local  ZenReconShipStartLanding  000822AA,00082398  ecx  landing_index    # counts the landings looked at
+local  ZenReconShipStartLanding  000822E4,000822F5  edx  landing    # the landing object
+local  ZenReconShipStartLanding  00082315  ebx  landing_position    # the landing object + 8
+local  ZenReconShipStartLanding  0008231D  eax  offset    # the frame vector from the position to the landing
+local  ZenReconShipStartLanding  0008234B  ebx  offset    # the frame vector from the position to the landing
+local  ZenReconShipStartLanding  0008234F  ecx  offset    # the frame vector from the position to the landing
+local  ZenReconShipStartLanding  00082426  eax  best_landing    # the landing picked
+local  ZenReconShipStartLanding  0008242A  ecx  landing_x    # the picked landing's +8
+local  ZenReconShipStartLanding  00082434  edx  landing_z    # the picked landing's +0x10
+local  ZenReconShipStopAiming  00080FC0,0008100B  eax  result    # the flags, then what the callee hands back; returned
+local  ZenReconShip_Shutdown  00082197,000821B7  esi  death_motion    # walks the record's DeathMotion list
+local  ZenReconShip_Shutdown  000821C9,000821E7  esi  death_motion    # walks the record's DeathMotion list
+local  ZenReconShip_Shutdown  00082258  eax  result    # what GameObjectTypeRelease hands back, returned
+local  ZenReconShip_Startup  00081965  esi  model    # the type's model
+local  ZenReconShip_Startup  00081C0A,00081C3F  esi  vectors_left    # counts the volley-spread vectors still to clear
+local  ZenReconShip_Startup  00081C4D  edx  missiles_left_node    # the missiles_left node, stored into tube_nodes[0]
+local  ZenReconShip_Startup  00081E40  esi  model    # the type's model
+local  ZenReconShip_Startup  00081E64  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReconShip_Startup  00081E98  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReconShip_Startup  00081ECA  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReconShip_Startup  00081EF9  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReconShip_Startup  00081F30  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReconShip_Startup  00081F66  edi  death_stage    # the EntityDeathStage filled next (stages + index * 12)
+local  ZenReconShip_Startup  00081F92,00081FA6  esi  death_motion    # the DeathMotion filled next: the record's count, then its slot
+local  ZenReconShip_StateMachine  000824E6  eax  message_id    # the message's id
+local  ZenReconShip_StateMachine  0008271A,00082894,00082941,0008296F,00082A7B  eax  message_id    # the message's id
+local  FemalePowerArmor_Startup  0006E947,0006E99C  eax  spread_vector    # walks MissileLauncherData.volley_spread, one 3-float vector a step
+local  FemalePowerArmor_Startup  0006E94C,0006E9A2  ecx  tube_node    # walks MissileLauncherData.tube_nodes
+local  FemalePowerArmor_Startup  0006E969,0006E99F  edx  vectors_left    # counts the volley-spread vectors still to clear
+local  FemalePowerArmor_StateMachine  00071349,000715BF,00071778  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  Gladiator_Startup  00085527  ecx  model    # the type's model
+local  Gladiator_Startup  00085576,000855CC  eax  spread_vector    # walks MissileLauncherData.volley_spread, one 3-float vector a step
+local  Gladiator_StateMachine  00084D32,00084E68  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  MacII_Startup  0007FB50  edx  model    # the type's model
+local  MacII_Startup  0007FD1E  eax  result    # what GameObjectTypeUse hands back, returned
+local  MacII_StateMachine  00080762,000808AC  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  MalePowerArmorGorian_Startup  00072348  eax  result    # what GameObjectTypeUse hands back, returned
+local  MalePowerArmor_Startup  000739D8  eax  result    # what GameObjectTypeUse hands back, returned
+local  MalePowerArmor_StateMachine  00075D2C,00075E89,00076088,0007623B  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  PlayerFemalePowerArmor_Startup  0006D11A,0006D16C  eax  spread_vector    # walks MissileLauncherData.volley_spread, one 3-float vector a step
+local  PlayerFemalePowerArmor_Startup  0006D11F,0006D172  ecx  tube_node    # walks MissileLauncherData.tube_nodes
+local  PlayerFemalePowerArmor_Startup  0006D139,0006D16F  edx  vectors_left    # counts the volley-spread vectors still to clear
+local  PodHeavyArtillerySpace_Startup  00086902  ecx  model    # the type's model
+local  PodHeavyArtillerySpace_Startup  0008699A,000869EC  eax  spread_vector    # walks MissileLauncherData.volley_spread, one 3-float vector a step
+local  PodHeavyArtillerySpace_Startup  000869B9,000869EF  edx  vectors_left    # counts the volley-spread vectors still to clear
+local  PodHeavyArtillerySpace_StateMachine  000862C2,0008640C  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  PodLightArtillerySpace_Startup  00087BB4  ecx  model    # the type's model
+local  PodLightArtillerySpace_Startup  00087C25,00087C72  edx  tube_node    # walks MissileLauncherData.tube_nodes
+local  PodLightArtillerySpace_Startup  00087DC5  eax  result    # what GameObjectTypeUse hands back, returned
+local  PodLightArtillerySpace_StateMachine  00087572,000876BC  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  PodOfficerSkarredDisabled_Startup  000787C7  eax  result    # what GameObjectTypeUse hands back, returned
+local  PodOfficerSkarredDisabled_StateMachine  00077EBA,00077FF1  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  PodOfficerSkarred_Startup  00079A97  eax  result    # what GameObjectTypeUse hands back, returned
+local  PodOfficerSkarred_StateMachine  0007918A,000792C1  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  PodOfficerSled_Startup  0007732F  edx  model    # the type's model
+local  PodOfficerSled_Startup  00077420,0007746C  ecx  spread_vector    # walks MissileLauncherData.volley_spread, one 3-float vector a step
+local  PodOfficerSled_Startup  000775BC  eax  result    # what GameObjectTypeUse hands back, returned
+local  PodOfficerSled_StateMachine  00076D2A,00076E74  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  PodOfficer_Startup  0007AE80  eax  result    # what GameObjectTypeUse hands back, returned
+local  PodOfficer_StateMachine  0007A48A,0007A5C1  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  RaiderX_Startup  0007ECF2  eax  result    # what GameObjectTypeUse hands back, returned
+local  RaiderX_StateMachine  0007E3BA,0007E4EF  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  Spartan_Startup  0007D820  edx  model    # the type's model
+local  Spartan_Startup  0007D860,0007D8AC  ecx  spread_vector    # walks MissileLauncherData.volley_spread, one 3-float vector a step
+local  Spartan_Startup  0007DA2C  eax  result    # what GameObjectTypeUse hands back, returned
+local  Spartan_StateMachine  0007CF67,0007D09C  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+local  ZenCruiserMissileTurret_Startup  00088BCF,00088C1C  eax  spread_vector    # walks MissileLauncherData.volley_spread, one 3-float vector a step
+local  ZenCruiserMissileTurret_Startup  00088BD4,00088C22  ecx  tube_node    # walks MissileLauncherData.tube_nodes
+local  ZenReEntryPod_StateMachine  0007C322  eax  attacker_handle    # the handle in the damage message (+4)
+local  ZenReconShip_Startup  00081BF2,00081C3C  ecx  spread_vector    # walks MissileLauncherData.volley_spread, one 3-float vector a step
+local  ZenReconShip_Startup  00081BF7,00081C42  edx  tube_node    # walks MissileLauncherData.tube_nodes
+local  ZenReconShip_Startup  0008202F  eax  result    # what GameObjectTypeUse hands back, returned
+local  ZenReconShip_StateMachine  000825D9,000826C5  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
