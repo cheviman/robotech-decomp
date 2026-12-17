@@ -188,10 +188,10 @@ void vcParticleSystemNewParticle(uint32_t position, uint32_t vc_particle_system,
    ones, with none alive. */
 void ObjectBuildElementFreeList(uint32_t vc_particle_system)
 {
-	uint32_t next_particle = 0, none = 0, particle = 0, particles_end = 0;
+	uint32_t edi = 0, next_particle = 0, particle = 0, particles_end = 0;
 
 	particle = vcParticleSystem_particles(vc_particle_system);
-	none = 0u;
+	edi = 0u;
 	vcParticle_next(particle) = 0u;
 	vcParticle_life_left_ms(particle) = -1;
 	particles_end = vcParticleSystem_particles(vc_particle_system) + vcParticleSystem_particle_capacity(vc_particle_system) * 9u * 8u;
@@ -203,12 +203,12 @@ void ObjectBuildElementFreeList(uint32_t vc_particle_system)
 		{
 			next_particle = particle + 0x48u;
 			MEM32(particle + 0x40u) = next_particle;
-			MEM32(particle + 0x30u) = none;
+			MEM32(particle + 0x30u) = edi;
 			particle = next_particle;
 		} while (particle != particles_end);
 	}
-	MEM32(particle + 0x40u) = none;
-	vcParticleSystem_live_count(vc_particle_system) = none;
+	MEM32(particle + 0x40u) = edi;
+	vcParticleSystem_live_count(vc_particle_system) = edi;
 }
 
 typedef volatile struct
@@ -1628,7 +1628,7 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 {
 	vcParticleSystemDraw_Locals *local = NULL;
 	uint16_t system_flags = 0;
-	uint32_t age_ms = 0, camera_2 = 0, camera_4 = 0, camera_5 = 0, color = 0, cull_mode = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, fade_in_ms = 0, fade_out_elapsed = 0, fade_out_ms = 0, frame = 0, frame_count = 0, frames_across = 0, frames_down = 0, ignored = 0, ignored_2 = 0, life_left_ms = 0, none = 0, object = 0, particle = 0, picture = 0, picture_column = 0, result = 0, vc_object_cache_data = 0, vc_particle_system = 0, vertices = 0;
+	uint32_t age_ms = 0, camera_2 = 0, camera_4 = 0, camera_5 = 0, color = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, fade_in_ms = 0, fade_out_elapsed = 0, fade_out_ms = 0, frame = 0, frame_count = 0, frames_across = 0, frames_down = 0, ignored = 0, ignored_2 = 0, life_left_ms = 0, object = 0, particle = 0, picture = 0, picture_column = 0, result = 0, vc_object_cache_data = 0, vc_particle_system = 0, vertices = 0;
 	uint32_t camera_6 = 0;
 	uint32_t t1 = 0, t7 = 0, t8 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0;
@@ -1640,9 +1640,9 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 	object = DrawRecord_object(item);
 	if (object != vcObjectCacheHandle)
 	{
-		none = 0u;
+		ecx = 0u;
 		if (object == 0u || (object & ~0xFFFFFFu) != 0u)
-			local->at_50[0] = none;
+			local->at_50[0] = ecx;
 		else
 		{
 			vcObjectCacheHandle = object;
@@ -1656,20 +1656,20 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 	{
 		vc_particle_system = vcObjectCacheData;
 		local->at_50[0] = vc_particle_system;
-		none = 0u;
+		ecx = 0u;
 	}
 	result = MEM32(vc_particle_system + 0x180u);
 	t1 = MEM32(result + 0x40u);
-	local->at_50[2] = none;
-	local->at_64 = none;
-	if (t1 == none)
+	local->at_50[2] = ecx;
+	local->at_64 = ecx;
+	if (t1 == ecx)
 	{
 		g_esp = g_esp + 0x180u;
 		return result;
 	}
 	fade_out_ms = MEM32(vc_particle_system + 0x118u);
 	local->at_174[0] = fade_out_ms;
-	if (fade_out_ms == none)
+	if (fade_out_ms == ecx)
 		local->at_74[1].u = 0u;
 	else
 	{
@@ -1681,7 +1681,7 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 	}
 	fade_in_ms = MEM32(vc_particle_system + 0x11Cu);
 	local->at_174[1] = fade_in_ms;
-	if (fade_in_ms == none)
+	if (fade_in_ms == ecx)
 		local->at_74[0].u = 0u;
 	else
 	{
@@ -2135,11 +2135,11 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 		x86_call(D3DDevice_SetRenderState_CullMode, 0x001440BFu, 1, 0u);
 	}
 	x86_call(D3DDevice_DrawVertices, 0x001440D3u, 3, 8u, local->at_0[0], local->at_64);
-	cull_mode = 0x901u;
+	eax = 0x901u;
 	if (vcRenderStates(147) != 0x901u)
 	{
-		vcRenderStates(147) = cull_mode;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x001440EDu, 1, cull_mode);
+		vcRenderStates(147) = eax;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x001440EDu, 1, eax);
 	}
 	result = WorldTransformSet(camera_4 + 0x150u);
 	g_esp = g_esp + 0x180u;

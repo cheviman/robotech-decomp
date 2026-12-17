@@ -78,7 +78,7 @@ typedef volatile struct
 uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 {
 	vcGeometryTrail_InUse_Locals *local = NULL;
-	uint32_t drift = 0, drift_2 = 0, eax = 0, elapsed_ms = 0, frame = 0, ignored = 0, ignored_2 = 0, newer = 0, none = 0, older = 0, older_2 = 0, position = 0, position_2 = 0, since_point_ms = 0, time_2 = 0, time_left_ms = 0, vc_geometry_trail = 0, vc_trail_point = 0, velocity = 0;
+	uint32_t drift = 0, drift_2 = 0, eax = 0, ebx = 0, elapsed_ms = 0, frame = 0, ignored = 0, ignored_2 = 0, newer = 0, older = 0, older_2 = 0, position = 0, position_2 = 0, since_point_ms = 0, time_2 = 0, time_left_ms = 0, vc_geometry_trail = 0, vc_trail_point = 0, velocity = 0;
 	uint32_t stack = 0;
 	float stack_200000 = 0;
 	uint8_t t1 = 0;
@@ -188,7 +188,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 		}
 	}
 	older_2 = vcTrailPoint_older(vcGeometryTrail_newest_point(vc_geometry_trail));
-	none = 0u;
+	ebx = 0u;
 	vcGeometryTrail_live_points(vc_geometry_trail) = 0;
 	if (vcTrailPoint_time_left_ms(older_2) > 0)
 	{
@@ -198,15 +198,15 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 				break;
 			time_left_ms = vcTrailPoint_time_left_ms(older_2) - elapsed_ms;
 			vcTrailPoint_time_left_ms(older_2) = time_left_ms;
-			if ((int32_t)none < (int32_t)time_left_ms)
+			if ((int32_t)ebx < (int32_t)time_left_ms)
 			{
 				vcGeometryTrail_live_points(vc_geometry_trail)++;
 				BoxAddPoint(eax, older_2, frame + 0xCu);
 			}
 			else
-				vcTrailPoint_time_left_ms(older_2) = none;
+				vcTrailPoint_time_left_ms(older_2) = ebx;
 			older_2 = vcTrailPoint_older(older_2);
-		} while ((int32_t)none < vcTrailPoint_time_left_ms(older_2));
+		} while ((int32_t)ebx < vcTrailPoint_time_left_ms(older_2));
 	}
 	BoxAddPoint(eax, vcGeometryTrail_newest_point(vc_geometry_trail), frame + 0xCu);
 	position_2 = vc_geometry_trail + 0x24u;
@@ -491,15 +491,15 @@ uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t obje
    (vcGeometryTrailSetPointCount) and copies the scene object part. */
 uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t none = 0, vc_class = 0, vc_geometry_trail = 0, vc_geometry_trail_2 = 0, vc_geometry_trail_4 = 0, vc_geometry_trail_handle = 0;
+	uint32_t edx = 0, vc_class = 0, vc_geometry_trail = 0, vc_geometry_trail_2 = 0, vc_geometry_trail_4 = 0, vc_geometry_trail_handle = 0;
 	uint32_t source_2 = 0;
 
 	source_2 = source;
 	vc_geometry_trail_handle = handle;
-	none = 0u;
+	edx = 0u;
 	if (vc_geometry_trail_handle != vcObjectCacheHandle)
 	{
-		if (vc_geometry_trail_handle == none || (vc_geometry_trail_handle & ~0xFFFFFFu) != 0u)
+		if (vc_geometry_trail_handle == edx || (vc_geometry_trail_handle & ~0xFFFFFFu) != 0u)
 			vc_geometry_trail = 0u;
 		else
 		{
@@ -513,11 +513,11 @@ uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 		vc_geometry_trail = vcObjectCacheData;
 	vc_geometry_trail_2 = source;
 	x86_rep_movs32(vc_geometry_trail, vc_geometry_trail_2, 0x4Du);
-	vcGeometryTrail_newest_point(vc_geometry_trail) = none;
-	vcGeometryTrail_points(vc_geometry_trail) = none;
-	vcGeometryTrail_material(vc_geometry_trail) = none;
-	vcGeometryTrail_point_count(vc_geometry_trail) = none;
-	vcGeometryTrail_live_points(vc_geometry_trail) = none;
+	vcGeometryTrail_newest_point(vc_geometry_trail) = edx;
+	vcGeometryTrail_points(vc_geometry_trail) = edx;
+	vcGeometryTrail_material(vc_geometry_trail) = edx;
+	vcGeometryTrail_point_count(vc_geometry_trail) = edx;
+	vcGeometryTrail_live_points(vc_geometry_trail) = edx;
 	vcGeometryTrailSetMaterial(vc_class, vc_geometry_trail_handle, vcGeometryTrail_material(vc_geometry_trail_2));
 	vc_geometry_trail_4 = source_2;
 	vcGeometryTrailSetPointCount(vc_geometry_trail_handle, vcGeometryTrail_point_count(vc_geometry_trail_4));
@@ -646,7 +646,7 @@ typedef volatile struct
 uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 {
 	vcGeometryTrailDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, camera_4 = 0, camera_rotation = 0, color = 0, color_2 = 0, color_3 = 0, cull_mode = 0, distance_fade = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, fade_elapsed = 0, fade_elapsed_2 = 0, fade_ms = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, life_ms = 0, live_points = 0, object = 0, point = 0, point_2 = 0, points_left = 0, result = 0, texture_coord = 0, texture_coord_2 = 0, time_left_ms = 0, time_left_ms_2 = 0, trail = 0, vc_object_cache_data = 0, vertex = 0, vertex_2 = 0, vertex_bytes = 0, vertex_count = 0, vertices = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, camera_4 = 0, camera_rotation = 0, color = 0, color_2 = 0, color_3 = 0, distance_fade = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, fade_elapsed = 0, fade_elapsed_2 = 0, fade_ms = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, life_ms = 0, live_points = 0, object = 0, point = 0, point_2 = 0, points_left = 0, result = 0, texture_coord = 0, texture_coord_2 = 0, time_left_ms = 0, time_left_ms_2 = 0, trail = 0, vc_object_cache_data = 0, vertex = 0, vertex_2 = 0, vertex_bytes = 0, vertex_count = 0, vertices = 0;
 	uint32_t camera_6 = 0;
 	uint32_t t26 = 0;
 	double f0 = 0, f1 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0;
@@ -1188,11 +1188,11 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 	edi = local->at_14.u;
 	x86_call(D3DDevice_DrawVertices, 0x0014743Au, 3, 6u, local->at_0, edi);
 	x86_call(D3DDevice_DrawVertices, 0x00147449u, 3, 6u, local->at_0 + edi, edi);
-	cull_mode = 0x901u;
+	eax = 0x901u;
 	if (vcRenderStates(147) != 0x901u)
 	{
-		vcRenderStates(147) = cull_mode;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x00147463u, 1, cull_mode);
+		vcRenderStates(147) = eax;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x00147463u, 1, eax);
 	}
 	result = WorldTransformSet(camera_2 + 0x150u);
 	g_esp = g_esp + 0x3110u;

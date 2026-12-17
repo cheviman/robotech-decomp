@@ -34259,10 +34259,8 @@ local vcBeamParticleSystem_GetSize 00137C34 eax size  # returned: its bytes plus
 local vcBeamParticleSystem_GetSize 00137C22 esi own_size  # particle_capacity * 0x4C + 0x1EC
 local vcBeamParticleSystemBuildFreeList 00137E30 eax particle  # walks the particles, linking them into the free list
 local vcBeamParticleSystemBuildFreeList 00137E55 ecx particles_end  # particles + particle_capacity * 0x4C
-local vcBeamParticleSystemBuildFreeList 00137E37 edi none  # 0, stored in life_left_ms, next, live_count
 local vcBeamParticleSystemBuildFreeList 00137E61 edx next_particle  # the next array element
 local vcBeamParticleSystemQueueDraw 0013919B eax object_record  # the drawn object, resolved; DrawRecord takes its field 0x40
-local vcBeamParticleSystemQueueDraw 00139045 edi none  # 0, compared with the handle and the counts
 local vcBeamParticleSystemQueueDraw 00139113 edx layer  # BoxGetCornersByDirection's edx, ArrayAppendSlot's first argument
 param  vcBeamParticleSystemComputeBounds  eax  vc_object_cache_handle  @vcBeamParticleSystem
 local vcBeamParticleSystemComputeBounds 001391F6 esi vc_beam_particle_system  # the handle's record
@@ -34297,7 +34295,6 @@ local vcBeamParticleSystem_InUse 00138DD5 ecx hit_x  # the hit point, into end_p
 local vcBeamParticleSystem_InUse 00138DDC edx hit_y
 local vcBeamParticleSystem_InUse 00138F87 ecx system_position_y  # position into last_position
 local vcBeamParticleSystem_InUse 00138F93 edx system_position_z
-local vcBeamParticleSystem_InUse 00138BD9 ecx none  # 0, the hit test's second argument
 local vcBeamParticleSystemAimBeams 00137EF6 eax result  # returned: the system, the direction or the particle's velocity
 local vcBeamParticleSystem_InUse 00138532 eax new_particle  # vcBeamParticleSystemNewParticle's eax: the position in, the particle out, 0 when full
 local vcBeamParticleSystem_InUse 0013867F eax particle_position  # next + 4: the start the particle grows from
@@ -34367,7 +34364,6 @@ local vcDecalMgr_GetSize 001301D3 ecx half_bytes  # the group capacity * 9, doub
 local vcDecalMgr_GetSize 001301C3 edi size  # returned
 local DecalMgrRecentAdd 001302D8 eax index  # the free place, then its byte offset
 local DecalMgrRecentAdd 001302E2 edx recent_time  # &recent[i].time, 0 is a free place
-local DecalMgrReset 001305DD ebp none  # 0
 local DecalMgrReset 00130691 esi group_offset
 local DecalMgrReset 001306C2 edi decals  # cleared
 local DecalMgrReset 00130631 ecx recent_words
@@ -34446,7 +34442,6 @@ local DecalMgrBuildPendingDecals 00131C86 eax column
 local DecalMgrBuildPendingDecals 00131C97 ecx last_row
 local DecalMgrBuildPendingDecals 00131C9B eax row
 local DecalMgrBuildPendingDecals 00131CB3 eax request_index
-local DecalMgrRetireExpired 00131CFD ecx none  # 0
 local DecalMgrRetireExpired 00131D60 ecx decal_group
 local DecalMgrRetireExpired 00131D63 ebx group_offset
 local DecalMgrRetireExpired 00131D67 edx remaining  # the group's count, counted down
@@ -34469,11 +34464,8 @@ local DecalMgrBuildVisibleList 00131EEE edx ring_slot
 local DecalMgrBuildVisibleList 00131EF3 eax decal_offset  # ring_slot * 0x10
 local DecalMgrBuildVisibleList 00131F11 edx visible_vertices
 local vcDecalMgrDraw 00142BA8 ecx cached_handle
-local vcDecalMgrDraw 00142BBB ebp none  # 0
 local vcDecalMgrDraw 00142BC2 edi vc_decal_mgr
 local vcDecalMgrDraw 00142C23 eax fog_enable  # vcRenderStates(92)
-local vcDecalMgrDraw 00142C28 edx enable  # 1
-local vcDecalMgrDraw 00142C78 edx src_blend  # 0x302 (source alpha), render state 62
 local vcDecalMgrDraw 00142CCB ebx decal_group
 local vcDecalMgrDraw 00142D00 esi triangles_drawn
 local vcDecalMgrDraw 00142D20 edx decals
@@ -34539,23 +34531,15 @@ local vcLineEffectDrawStreaks 001345CA edi box_width  # the spread, as an intege
 local vcLineEffectDrawStreaks 001345E6 ebx half_width_of_box  # box_width / 2
 local vcLineEffectDrawStreaks 001345EF ecx snapped  # the view's coordinate less half the box, snapped to a multiple of the box
 local vcLineEffectDrawStreaks 001345F3 eax magnitude  # |snapped| before the remainder
-local vcLineEffectDrawStreaks 00134612 ebx fog_enable  # 1, render state 92
 local vcLineEffectDrawStreaks 00134663 ecx fall_component  # walks fall_direction, one component per axis
 local vcLineEffectDrawStreaks 00134675 ecx view_2  # given to RenderMaterialBind
-local vcLineEffectDrawStreaks 00134678 edi none  # 0: cull none, fog color 0
 local vcLineEffectDrawStreaks 00134744 eax fog_start  # half the spread, render state 94
 local vcLineEffectDrawStreaks 0013476C eax fog_end  # the spread, render state 95
-local vcLineEffectDrawStreaks 0013474D ecx dirty_bits  # or-ed into D3D__DirtyFlags
 local vcLineEffectDrawStreaks 001347C8 ecx direction_y  # RibbonTrailCubeDirections entry, copied
 local vcLineEffectDrawStreaks 001347CB edx direction_z
-local vcLineEffectDrawStreaks 00134889 eax cull_mode  # 0x901, set back after the draw
 local vcLineEffectDrawQuads 001348CA esi line_effect  # the handle's record
 local vcLineEffectDrawQuads 00134DE5 edx line_effect  # the record read back at the end of a point
 local vcLineEffectDrawQuads 001349B0 ebx point_offset  # 0 (also the state values), then 4 per component
-local vcLineEffectDrawQuads 001349ED edx state_value  # 1, render state 59
-local vcLineEffectDrawQuads 00134A0C eax stage_value  # 2, texture stage state 18
-local vcLineEffectDrawQuads 00134A58 eax stage_value  # 4, texture stage state 16
-local vcLineEffectDrawQuads 00134A13 ecx dirty_bits  # or-ed into D3D__DirtyFlags
 local vcLineEffectDrawQuads 00134A82 edx point_count  # vertex space for 4 per point
 local vcLineEffectDrawQuads 00134AAB eax point_count
 local vcLineEffectDrawQuads 00134C7A edx color  # white, its alpha fading with the view's side
@@ -34582,7 +34566,6 @@ local vcParticleSystemNewParticle 001320E9 eax life_ms  # life_ms plus the rando
 local vcParticleSystemNewParticle 0013214A eax last_frame  # frames_across * frames_down - 1
 local ObjectBuildElementFreeList 00132260 eax particle  # walks the particles, linking them into the free list
 local ObjectBuildElementFreeList 00132293 ecx next_particle
-local ObjectBuildElementFreeList 00132268 edi none  # 0
 local ObjectBuildElementFreeList 00132286 esi particles_end  # particles + particle_capacity * 72
 local vcParticleSystem_InUse 001323CB edx since_spawn_ms  # time - last_spawn
 local vcParticleSystem_InUse 001323B6 esi spawn_count  # rate * elapsed, and the loop's bound
@@ -34634,7 +34617,6 @@ param  vcBeamParticleSystemNewParticle  eax  particle
 local vcBeamParticleSystemNewParticle 00137CC4 eax life_ms  # life_ms plus the random spread
 local vcBeamParticleSystemNewParticle 00137CF4 ecx velocity_y
 local vcParticleSystemDraw 001434DD edi vc_particle_system  # the draw item's record
-local vcParticleSystemDraw 001434EA ecx none  # 0
 local vcParticleSystemDraw 001436A3 eax system_flags
 local vcParticleSystemDraw 001438AE eax system_flags
 local vcParticleSystemDraw 00143553 eax fade_out_ms
@@ -34651,7 +34633,6 @@ local vcParticleSystemDraw 0014387A ecx age_ms  # life_ms - life_left_ms
 local vcParticleSystemDraw 00143873 edx color  # the particle's colour with the fade as alpha
 local vcParticleSystemDraw 0014367B esi particle  # the live list
 local vcParticleSystemDraw 00144036 esi particle
-local vcParticleSystemDraw 001440D9 eax cull_mode  # 0x901, set back after the draw
 local vcParticleSystem_InUse 00132301 eax movement  # position - last_position
 local vcParticleSystem_InUse 00132BBB eax bounds_min  # the box's two corners, less and plus the particle's size
 local vcParticleSystem_InUse 00132BF0 eax bounds_max
@@ -34720,7 +34701,6 @@ local vcSplineObject_Create 0012E967 esi spline_object
 local vcSplineObject_Destroy 0012E9BD eax result  # what crt_free leaves in eax, handed back
 local vcSplineObject_GetSize 0012E9E4 eax size  # vcObjectGetSize of the spline plus 0xD4
 local vcSplineObject_Copy 0012EA51 ebx spline_object  # the record the new handle resolves to
-local vcSplineObjectQueueDraw 0012EAD0 ebx none  # zero all along: compared with and stored for no part, no sort handle
 local vcSplineObjectQueueDraw 0012EAD6 esi spline_object  # the record the handle resolves to
 local vcSplineObjectQueueDraw 0012EB1B ebp clip_flags  # 0x7F, or 0x60 / 0x7F by BoxClassifyAgainstPlanes' answer, kept at +0x54 of the draw slot
 local vcSplineObjectQueueDraw 0012EB66 edx camera  # the view, both arguments of ArrayAppendSlot
@@ -34741,7 +34721,6 @@ local vcGeometryTrail_Destroy 0013BEF9 eax result  # what crt_free leaves in eax
 local vcGeometryTrail_Destroy 0013BEED edx object_handle  # the handle, handed to vcSceneObjectRemove
 local vcGeometryTrail_InUse 0013C110 eax drift  # the frame vector velocity * seconds goes into
 local vcGeometryTrail_InUse 0013BFC3 ebp elapsed_ms  # time - last_update: aged off every point
-local vcGeometryTrail_InUse 0013C18E ebx none  # zero all along: the live count's floor and a dead point's time
 local vcGeometryTrail_InUse 0013C154 ecx drift  # the drift vector, read back from the slot, added to each point
 local vcGeometryTrail_InUse 0013C015 edx since_point_ms  # time - last_point_time, against 1 / points_per_second
 local vcGeometryTrailQueueDraw 0013C27C ebx clip_flags  # 0x7F, or by BoxClassifyAgainstPlanes' answer; +0x54 of the draw slot
@@ -34758,7 +34737,6 @@ local vcGeometryTrailSetPointCount 0013C381 edx old_points  # handed to crt_free
 local vcGeometryTrailSetPointCount 0013C3AA edx points_left
 local vcGeometryTrailSetPointCount 0013C3CD edx ring_bytes  # ring size * 0x18
 local SceneObjectResetPointList 0013C4A6 eax now  # vcGameTime, stored as last_update and last_point_time
-local vcGeometryTrail_Copy 0013C57C edx none  # zero all along: clears the copy's points, material and counts
 local vcGeometryTrail_Register 0013C65A ecx file_tag  # the first two bytes of the tag "gt"
 local vcGeometryTrail_Register 0013C63A ecx name_word
 local vcGeometryTrail_Register 0013C626 edx descriptor_word  # the name's third word, then the tag's third byte
@@ -34773,7 +34751,6 @@ local vcGeometryTrailDraw 00146FC6 eax time_left_ms
 local vcGeometryTrailDraw 00147128 eax texture_coord  # the float written at a vertex's +0x10
 local vcGeometryTrailDraw 00147166 eax points_left
 local vcGeometryTrailDraw 001471A3 eax fade_elapsed  # fade_ms - time_left_ms, taken off the alpha
-local vcGeometryTrailDraw 0014744F eax cull_mode  # 0x901, D3DCULL
 local vcGeometryTrailDraw 001469C5 ecx fade_elapsed
 local vcGeometryTrailDraw 00146F4A ecx fade_elapsed
 local vcGeometryTrailDraw 001471A0 ecx time_left_ms

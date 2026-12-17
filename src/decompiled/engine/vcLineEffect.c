@@ -87,7 +87,7 @@ typedef volatile struct
 void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	vcLineEffectDrawStreaks_Locals *local = NULL;
-	uint32_t box_width = 0, cull_mode = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, direction_y = 0, direction_z = 0, dirty_bits = 0, eax = 0, ebx = 0, ecx = 0, eye_before = 0, fall_component = 0, fog_enable = 0, fog_end = 0, fog_start = 0, frame = 0, half_width_of_box = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, line_effect = 0, magnitude = 0, next_offset = 0, next_point = 0, none = 0, point = 0, point_count = 0, point_offset = 0, render_state_stack_index = 0, snapped = 0, value = 0, value_2 = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0, vector3 = 0, vertices = 0, view_2 = 0, view_2_2 = 0, view_base = 0, view_rotation = 0;
+	uint32_t box_width = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, direction_y = 0, direction_z = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, eye_before = 0, fall_component = 0, fog_end = 0, fog_start = 0, frame = 0, half_width_of_box = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, line_effect = 0, magnitude = 0, next_offset = 0, next_point = 0, point = 0, point_count = 0, point_offset = 0, render_state_stack_index = 0, snapped = 0, value = 0, value_2 = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0, vector3 = 0, vertices = 0, view_2 = 0, view_2_2 = 0, view_base = 0, view_rotation = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0;
 
 	g_esp = g_esp - 0x1B0u;
@@ -315,7 +315,7 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 			snapped -= x86_srem64((uint32_t)((int32_t)magnitude >> 31), magnitude, box_width);
 		i = local->at_114[0];
 		local->at_114[1] = half_width_of_box + snapped;
-		fog_enable = 1u;
+		ebx = 1u;
 		MEMF(frame + 0x16Cu + i * 4u) = (float)(double)(int32_t)local->at_114[1];
 		if (MEM32(vc_line_effect_2) == 1u)
 		{
@@ -335,7 +335,7 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 		view_base = local->at_144.u;
 	}
 	view_2_2 = local->at_19C[1];
-	none = 0u;
+	edi = 0u;
 	local->at_E4[1] = 0u;
 	local->at_E4[0] = MEM32(vc_line_effect_2 + 0x3Cu);
 	RenderMaterialBind(frame + 0xE4u, view_2_2, &ignored_2, &ignored);
@@ -343,8 +343,8 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 	VertexBufferSetStream(2u);
 	if (vcRenderStates(147) != 0u)
 	{
-		vcRenderStates(147) = none;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x001346B4u, 1, none);
+		vcRenderStates(147) = edi;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x001346B4u, 1, edi);
 	}
 	value = vcRenderStates(138);
 	f0_2 = x87_round(FLOAT_AT(vc_line_effect_2 + 0x10u) * 0.5);
@@ -367,16 +367,16 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 	RenderStateSave_state(RenderStateStack(render_state_stack_index)) = 0x5Cu;
 	vcRenderStateStackTop = render_state_stack_index;
 	RenderStateSave_value(RenderStateStack(render_state_stack_index)) = value_2;
-	if (value != none)
+	if (value != edi)
 	{
-		vcRenderStates(138) = none;
-		x86_call(D3DDevice_SetRenderState_FogColor, 0x00134744u, 1, none);
+		vcRenderStates(138) = edi;
+		x86_call(D3DDevice_SetRenderState_FogColor, 0x00134744u, 1, edi);
 	}
 	fog_start = local->at_144.u;
-	dirty_bits = 0x2000u;
+	ecx = 0x2000u;
 	if (fog_start != vcRenderStates(94))
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | dirty_bits;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | ecx;
 		vcRenderStates(94) = fog_start;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__RenderState(94) = fog_start;
@@ -384,17 +384,17 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 	fog_end = local->at_140;
 	if (fog_end != vcRenderStates(95))
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | dirty_bits;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | ecx;
 		vcRenderStates(95) = fog_end;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__RenderState(95) = fog_end;
 	}
-	if (vcRenderStates(92) != fog_enable)
+	if (vcRenderStates(92) != ebx)
 	{
-		d3_d_dirty_flags = D3D__DirtyFlags | dirty_bits;
-		vcRenderStates(92) = fog_enable;
+		d3_d_dirty_flags = D3D__DirtyFlags | ecx;
+		vcRenderStates(92) = ebx;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__RenderState(92) = fog_enable;
+		D3D__RenderState(92) = ebx;
 	}
 	local->at_144.u = frame + 0x154u;
 	local->at_140 = frame + 0x134u;
@@ -434,11 +434,11 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 		vector3 += 0xCu;
 	} while ((int32_t)vector3 < 0x1BADEC);
 	ecx = vcRenderStates(147);
-	cull_mode = 0x901u;
+	eax = 0x901u;
 	if (ecx != 0x901u)
 	{
-		vcRenderStates(147) = cull_mode;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x0013489Du, 1, cull_mode);
+		vcRenderStates(147) = eax;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x0013489Du, 1, eax);
 		ecx = g_ecx;
 	}
 	vcRenderRestoreStateStacks(&eax, &ecx, &ignored_3);
@@ -481,7 +481,7 @@ typedef volatile struct
 void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	vcLineEffectDrawQuads_Locals *local = NULL;
-	uint32_t camera = 0, camera_3 = 0, color = 0, cull_mode = 0, cull_state = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, dirty_bits = 0, eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, line_effect = 0, line_effect_2 = 0, next_point = 0, point_count = 0, point_count_2 = 0, point_count_3 = 0, point_offset = 0, position_index = 0, rotation = 0, stage_value = 0, state_value = 0, vc_line_effect = 0, vc_line_effect_handle = 0, vertices = 0;
+	uint32_t camera = 0, camera_3 = 0, color = 0, cull_mode = 0, cull_state = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, line_effect = 0, line_effect_2 = 0, next_point = 0, point_count = 0, point_count_2 = 0, point_count_3 = 0, point_offset = 0, position_index = 0, rotation = 0, vc_line_effect = 0, vc_line_effect_handle = 0, vertices = 0;
 	uint32_t view_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
@@ -542,37 +542,37 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 		vcRenderStates(147) = point_offset;
 		x86_call(D3DDevice_SetRenderState_CullMode, 0x001349E8u, 1, point_offset);
 	}
-	state_value = 1u;
+	edx = 1u;
 	if (vcRenderStates(59) != 1u)
 	{
-		vcRenderStates(59) = state_value;
+		vcRenderStates(59) = edx;
 		g_ecx = 0x40304u;
-		g_edx = state_value;
+		g_edx = edx;
 		x86_call(D3DDevice_SetRenderState_Simple, 0x00134A06u, 0);
 	}
-	stage_value = 2u;
-	dirty_bits = 0x800u;
+	eax = 2u;
+	ecx = 0x800u;
 	if (vcRenderTextureStageStates(18) != 2u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | dirty_bits;
-		vcRenderTextureStageStates(18) = stage_value;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | ecx;
+		vcRenderTextureStageStates(18) = eax;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(18) = stage_value;
+		D3D__TextureState(18) = eax;
 	}
 	if (vcRenderTextureStageStates(19) != point_offset)
 	{
-		d3_d_dirty_flags = D3D__DirtyFlags | dirty_bits;
+		d3_d_dirty_flags = D3D__DirtyFlags | ecx;
 		vcRenderTextureStageStates(19) = point_offset;
 		D3D__DirtyFlags = d3_d_dirty_flags;
 		D3D__TextureState(19) = point_offset;
 	}
-	stage_value = 4u;
+	eax = 4u;
 	if (vcRenderTextureStageStates(16) != 4u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | dirty_bits;
-		vcRenderTextureStageStates(16) = stage_value;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | ecx;
+		vcRenderTextureStageStates(16) = eax;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(16) = stage_value;
+		D3D__TextureState(16) = eax;
 	}
 	TransformSetOrDefault(point_offset);
 	point_count_3 = MEM32(line_effect + 0x14u);
