@@ -41,7 +41,7 @@ typedef volatile struct
 void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, uint32_t position)
 {
 	ModelDrawIndexed_Locals *local = NULL;
-	uint32_t bounds = 0, cached_handle = 0, camera_2 = 0, entry_ptr = 0, frame = 0, ignored = 0, ignored_2 = 0, index_ranges = 0, model = 0, next_entry = 0, plane_mask = 0, range_offset = 0, triangle_indices = 0, vc_class = 0, vc_mesh = 0, vc_ref_object = 0, vc_ref_object_2 = 0, vc_ref_object_handle = 0, vector3 = 0, world_center = 0;
+	uint32_t bounds = 0, cached_handle = 0, camera_2 = 0, entry_ptr = 0, frame = 0, index_ranges = 0, model = 0, next_entry = 0, plane_mask = 0, range_offset = 0, triangle_indices = 0, vc_class = 0, vc_mesh = 0, vc_ref_object = 0, vc_ref_object_2 = 0, vc_ref_object_handle = 0, vector3 = 0, world_center = 0;
 	uint32_t stack = 0, orientation_2 = 0, camera_3 = 0, stack_200000 = 0;
 	double f1 = 0, t1 = 0;
 
@@ -123,7 +123,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 				index_ranges += range_offset;
 				if (triangle_indices != 0u)
 				{
-					RenderMaterialBind(entry_ptr, camera_3, &ignored, &ignored_2);
+					RenderMaterialBind(entry_ptr, camera_3);
 					x86_call(D3DDevice_SetIndices, 0x00136041u, 2, 0u, vcRefObject_first_vertex(vc_ref_object_2) + MEM32(index_ranges));
 					x86_call(D3DDevice_DrawIndexedVertices, 0x00136050u, 3, 5u, MEM32(index_ranges + 0x10u), MEM32(index_ranges + 0x14u));
 				}

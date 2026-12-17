@@ -70,18 +70,21 @@ uint32_t AwardGrant(uint32_t award, uint32_t paint_design, uint32_t level)
    LevelGroupCompletedCountMinimum progress, queues the newly unlocked award entries into the 0x2B5E00
    table, and hands them to AwardGrant, earning paint designs with PaintDesignEarn when
    PaintDesignIsEarned says they are not held. */
-uint32_t AwardCheckUnlocks(void)
+void AwardCheckUnlocks(uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint16_t completed_count_2 = 0, level_completed_count = 0, rank_2 = 0, rank_3 = 0, tier_award = 0, tier_rank = 0, value = 0;
 	uint32_t completed_count = 0, earned = 0, eax = 0, ebx = 0, edi = 0, esi = 0, granted = 0, incremented = 0, level = 0, level_index = 0, mission_unlock_offset = 0, new_completed_count = 0, open = 0, raised = 0, raised_award = 0, rank = 0, rank_step = 0, stat_value = 0, unlock_count = 0, unlock_level = 0, unlocked = 0, veritech_choice = 0;
-	uint32_t level_4 = 0, paint_design = 0, award_2 = 0;
+	uint32_t stack = 0, paint_design = 0, award_2 = 0;
 	uint32_t jump_target = 0;
 
 	eax = MissionCompleted;
 	ebx = 0u;
 	MissionUnlockCount = 0u;
 	if (eax == 0u)
-		return eax;
+	{
+		*p_eax = eax;
+		return;
+	}
 	level = LevelGetCurrent();
 	new_completed_count = LevelGroupCompletedCountIncrement(level);
 	level_completed_count = (uint16_t)new_completed_count;
@@ -99,27 +102,27 @@ uint32_t AwardCheckUnlocks(void)
 			raised = PilotRankRaise(value);
 			if (raised != 0u)
 			{
-				level_4 = 0xFFFFFFFFu;
+				stack = 0xFFFFFFFFu;
 				paint_design = 0xFFFFFFFFu;
 				award_2 = 0x12u;
-				AwardGrant(award_2, paint_design, level_4);
+				AwardGrant(award_2, paint_design, stack);
 			}
 			break;
 		case 0x0180CEu:
-			level_4 = 0xFFFFFFFFu;
+			stack = 0xFFFFFFFFu;
 			paint_design = 3u;
 			award_2 = ebx;
-			AwardGrant(award_2, paint_design, level_4);
+			AwardGrant(award_2, paint_design, stack);
 			break;
 		case 0x0180D8u:
 			value = 2u;
 			raised = PilotRankRaise(value);
 			if (raised != 0u)
 				AwardGrant(0x12u, 0xFFFFFFFFu, 0xFFFFFFFFu);
-			level_4 = 0xFFFFFFFFu;
+			stack = 0xFFFFFFFFu;
 			paint_design = 0xFFFFFFFFu;
 			award_2 = 5u;
-			AwardGrant(award_2, paint_design, level_4);
+			AwardGrant(award_2, paint_design, stack);
 			break;
 		case 0x0180FFu:
 			value = 3u;
@@ -130,20 +133,20 @@ uint32_t AwardCheckUnlocks(void)
 				if (open != 0u)
 					AwardGrant(0x12u, 0xFFFFFFFFu, 0xFFFFFFFFu);
 			}
-			level_4 = 0xFFFFFFFFu;
+			stack = 0xFFFFFFFFu;
 			paint_design = 4u;
 			award_2 = 1u;
-			AwardGrant(award_2, paint_design, level_4);
+			AwardGrant(award_2, paint_design, stack);
 			break;
 		case 0x018134u:
 			value = 4u;
 			raised = PilotRankRaise(value);
 			if (raised != 0u)
 			{
-				level_4 = 0xFFFFFFFFu;
+				stack = 0xFFFFFFFFu;
 				paint_design = 0xFFFFFFFFu;
 				award_2 = 0x12u;
-				AwardGrant(award_2, paint_design, level_4);
+				AwardGrant(award_2, paint_design, stack);
 			}
 			break;
 		case 0x018151u:
@@ -154,37 +157,37 @@ uint32_t AwardCheckUnlocks(void)
 				granted = AwardGrant(0xCu, 0xFFFFFFFFu, 0xFFFFFFFFu);
 				if (granted != 0u && (uint16_t)rank_3 == 2u)
 				{
-					level_4 = 0x49u;
+					stack = 0x49u;
 					paint_design = 7u;
 					award_2 = 0xDu;
-					AwardGrant(award_2, paint_design, level_4);
+					AwardGrant(award_2, paint_design, stack);
 				}
 			}
 			break;
 		case 0x018193u:
-			level_4 = 0x43u;
+			stack = 0x43u;
 			paint_design = 0xFFFFFFFFu;
 			award_2 = 0xBu;
-			AwardGrant(award_2, paint_design, level_4);
+			AwardGrant(award_2, paint_design, stack);
 			break;
 		case 0x01819Bu:
 			value = 5u;
 			raised = PilotRankRaise(value);
 			if (raised != 0u)
 				AwardGrant(0x12u, 0xFFFFFFFFu, 0xFFFFFFFFu);
-			level_4 = 0xFFFFFFFFu;
+			stack = 0xFFFFFFFFu;
 			paint_design = 9u;
 			award_2 = 0xFu;
-			AwardGrant(award_2, paint_design, level_4);
+			AwardGrant(award_2, paint_design, stack);
 			break;
 		case 0x0181BFu:
 			veritech_choice = VeritechChoiceOfPlayer(ebx);
 			if (veritech_choice == 1u)
 			{
-				level_4 = 0x41u;
+				stack = 0x41u;
 				paint_design = 6u;
 				award_2 = 0xAu;
-				AwardGrant(award_2, paint_design, level_4);
+				AwardGrant(award_2, paint_design, stack);
 			}
 			break;
 		case 0x0181D5u:
@@ -194,10 +197,10 @@ uint32_t AwardCheckUnlocks(void)
 			rank = AwardRank(0x11u);
 			if ((int32_t)(((int16_t)rank + 1u) * 3u) <= (int32_t)(int16_t)completed_count_2)
 			{
-				level_4 = 0x3Fu;
+				stack = 0x3Fu;
 				paint_design = 0xAu;
 				award_2 = 0x11u;
-				AwardGrant(award_2, paint_design, level_4);
+				AwardGrant(award_2, paint_design, stack);
 			}
 			break;
 		case 0x018208u:
@@ -247,6 +250,7 @@ uint32_t AwardCheckUnlocks(void)
 			MissionUnlockCount = unlock_count + 1u;
 		}
 	}
+	stack = *p_ebp;
 	tier_award = 6u;
 	rank = AwardRank(6u);
 	rank_step = 0x32u;
@@ -291,6 +295,7 @@ uint32_t AwardCheckUnlocks(void)
 		}
 	}
 	rank = AwardRank(6u);
+	*p_ebp = stack;
 	if ((uint16_t)rank == 3u)
 	{
 		rank = AwardRank(7u);
@@ -346,7 +351,7 @@ uint32_t AwardCheckUnlocks(void)
 			}
 		}
 	}
-	return eax;
+	*p_eax = eax;
 }
 
 /* A message of the mission, by its text's number: adds the text to the mission log (MissionLogAddText);
@@ -2864,7 +2869,11 @@ void AwardGrant_entry(void)
 
 void AwardCheckUnlocks_entry(void)
 {
-	g_eax = AwardCheckUnlocks();
+	uint32_t eax_out = g_eax;
+	uint32_t ebp_out = g_ebp;
+	AwardCheckUnlocks(&eax_out, &ebp_out);
+	g_eax = eax_out;
+	g_ebp = ebp_out;
 	g_esp += 4u;
 }
 

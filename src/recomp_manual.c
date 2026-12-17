@@ -1,9 +1,9 @@
 /**
  *    Name:        recomp_manual.c
  *    Description: hand-written overrides of recompiled functions, and the indirect-call diagnostics
- *    Version:     0.4.0
+ *    Version:     0.5.0
  *    Created:     25-10-2026
- *    Modified:    08-12-2026
+ *    Modified:    17-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Started from xboxrecomp's templates/new-game/src/recomp_manual.c (MIT, see licenses/xboxrecomp.txt).
@@ -1119,6 +1119,69 @@ void DirectSoundCreate(void)
 void DirectSoundCreateBuffer(void)
 {
     dsound_DirectSoundCreateBuffer();
+}
+
+/* ── Bink ──────────────────────────────────────────────────── */
+
+#include "bink_bridge.h"
+
+/* The 9 Bink entries the game reaches (8 it calls, and BinkOpenDirectSound,
+ * whose address it hands BinkSetSoundSystem), answered by the port through its
+ * movie interface (bink_bridge.c says how). RAD's Bink is out of the build
+ * (CMakeLists.txt, ROBOTECH_BINK_OUT): none of its functions runs. */
+
+/* BinkSetSoundSystem (0x00171C80) */
+void BinkSetSoundSystem(void)
+{
+    bink_BinkSetSoundSystem();
+}
+
+/* BinkDoFrame (0x00172AA0) */
+void BinkDoFrame(void)
+{
+    bink_BinkDoFrame();
+}
+
+/* BinkWait (0x00173100) */
+void BinkWait(void)
+{
+    bink_BinkWait();
+}
+
+/* BinkSetVolume (0x00173410) */
+void BinkSetVolume(void)
+{
+    bink_BinkSetVolume();
+}
+
+/* BinkOpen (0x00173660) */
+void BinkOpen(void)
+{
+    bink_BinkOpen();
+}
+
+/* BinkCopyToBuffer (0x001745A0) */
+void BinkCopyToBuffer(void)
+{
+    bink_BinkCopyToBuffer();
+}
+
+/* BinkNextFrame (0x001745E0) */
+void BinkNextFrame(void)
+{
+    bink_BinkNextFrame();
+}
+
+/* BinkClose (0x00174780) */
+void BinkClose(void)
+{
+    bink_BinkClose();
+}
+
+/* BinkOpenDirectSound (0x00175370) */
+void BinkOpenDirectSound(void)
+{
+    bink_BinkOpenDirectSound();
 }
 
 /* ── ICALL failure logging ─────────────────────────────────── */

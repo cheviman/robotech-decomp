@@ -162,6 +162,11 @@ CMake 3.20 or newer, and Visual Studio Build Tools (MSVC, x64).
    is played. The XDK's DirectSound and the USB side of its XAPI are out of the build: the port answers
    what the game calls of them (`py -3 tools/console/xbox/tools/lib_boundary.py --each xdk --whole bink` lists each library's frontier).
 
+   The movies are the disc's turned into MPEG-1 with MP2 sound, which the port plays in RAD's Bink's
+   place: `py -3 tools/assets/movies.py` (a minute, with FFmpeg on the PATH) writes them into
+   `assets/movies/`, and `ROBOTECH_MOVIES_DIR` names another folder for them. Without them the game skips
+   its movies, as it skips any it cannot open.
+
 A build from a clean clone, with these steps, played the eleven scenarios there were frame for frame
 (30-11-2026), on one Windows machine and with the game's folder without its movies. **That was before
 `symbols/icall_targets.json` and `symbols/icall_sites.json` were in the repository**: with them the recompiled
@@ -419,8 +424,8 @@ licenses/               licenses of the code this project starts from
   registers and flags as variables and the Xbox's memory at the addresses the game expects; the C is
   compiled into a native executable. A function that is decompiled takes its recompiled version's place.
   Of the libraries the game linked statically, Direct3D, DirectSound, XAPI's USB side and the C runtime
-  are not run: the port answers what the game calls of them. Bink and the rest of XAPI run as recompiled
-  code too.
+  are not run: the port answers what the game calls of them. Nor is RAD's Bink (below). The rest of XAPI
+  runs as recompiled code too.
 - **Kernel.** The Xbox kernel calls the game imports are answered by the runtime with the host's
   operating system: files from `game/`, threads, events, memory.
 - **Graphics.** The game's Direct3D is not run either: each of its entries is answered on the host
@@ -429,6 +434,14 @@ licenses/               licenses of the code this project starts from
 - **Sound.** The game's DirectSound is not run: each of its entries is answered on the host, as the
   XDK's own would answer it, and each buffer the game fills is a voice of a mixer that reads it in the
   game's memory, decodes the Xbox's ADPCM and plays it through the host's audio device.
+- **Movies.** RAD's Bink is not run either: the 9 entries the game calls are answered on the host
+  (`src/bink_bridge.c`) and play the movies through the port's own movie interface (`src/movie/`), whose
+  backend decodes MPEG-1 video with MP2 sound (pl_mpeg). The disc's `.bik` files are turned into that
+  format when the assets are extracted (`tools/assets/movies.py`, with FFmpeg), into `assets/movies/`
+  (`ROBOTECH_MOVIES_DIR` names another folder; empty, the game plays none, as with a copy of the game
+  without them); the movies' sound is a voice of the same mixer. A build without `third_party/pl_mpeg/`
+  has a backend with no movies (`src/movie/movie_none.c`), and `-DROBOTECH_MOVIE_BACKEND=FILE.c` builds
+  another one.
 - **The game's files** are read where the game asks for them, from your copy, unchanged.
 
 ## Legal
@@ -443,6 +456,8 @@ licenses/               licenses of the code this project starts from
 - `tools/reference/xemu/xemu-reference.patch` changes xemu and is licensed as xemu is, GPL-2.0-or-later;
   xemu itself is not part of this repository, and neither are the console's MCPX ROM, BIOS or hard disk
   it runs with.
+- `third_party/pl_mpeg/pl_mpeg.h` is pl_mpeg by Dominic Szablewski (MIT; the licence is at the end of
+  the header), the movies' decoder.
 - `symbols/xdk_symbols.json` is the output of XbSymbolDatabase (MIT): names and addresses, no code.
 - `symbols/lib_matches.json` holds names and addresses only: the XDK's libraries are read on your
   machine, and no XDK code or file is part of this repository.

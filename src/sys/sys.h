@@ -2,9 +2,9 @@
  *    Name:        sys.h
  *    Description: what the port needs of the system it runs on -- files, the disk, the date, a lock --
  *                 as an interface of its own, with one backend a platform under it
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     29-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    17-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The port's answers to the console's libraries (xapi_bridge.c for XAPI's files, clock_bridge.c for
@@ -95,6 +95,10 @@ uint64_t  sys_time_now(void);
 /* What to add to a date in UTC to have the host's local time, as the host's time zone stands now
  * (its daylight time counted when it is in force), in 100 ns units; negative west of Greenwich. */
 int64_t   sys_time_local_offset(void);
+
+/* A clock that only goes forward, in 100 ns units from some moment of its own: for how long something
+ * took, never for a date (the host's date can be set back). */
+uint64_t  sys_time_ticks(void);
 
 /* ── A lock ──────────────────────────────────────────────────────────────────────────────────────── */
 

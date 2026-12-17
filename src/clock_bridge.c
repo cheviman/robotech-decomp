@@ -1,9 +1,9 @@
 /**
  *    Name:        clock_bridge.c
  *    Description: a clock tied to the frames presented, for runs compared frame for frame
- *    Version:     0.4.0
+ *    Version:     0.5.0
  *    Created:     25-10-2026
- *    Modified:    29-11-2026
+ *    Modified:    17-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The game reads two clocks. Its engine times itself with XAPI's QueryPerformanceCounter, an rdtsc on
@@ -132,6 +132,23 @@ uint64_t clock_VirtualTime(unsigned rate)
 uint64_t clock_FramesTime(unsigned rate)
 {
     return ticks_to((uint64_t)d3d11_FrameCount() * FRAME_TICKS, rate);
+}
+
+/* The time now in 1/rate of a second, for the port's own code that times itself (the movies,
+ * bink_bridge.c): while the clock is virtual, a read of the game's counter, which moves it on as the
+ * game's own reads do, so a wait on it ends with no frame presented; otherwise the host's clock that only
+ * goes forward. Only differences between two reads mean anything. */
+uint64_t clock_Read(unsigned rate)
+{
+    uint64_t frames, t;
+
+    if (clock_Virtual()) {
+        frames = (uint64_t)d3d11_FrameCount() * FRAME_TICKS;
+        s_counter = s_counter + READ_TICKS > frames ? s_counter + READ_TICKS : frames;
+        return ticks_to(s_counter, rate);
+    }
+    t = sys_time_ticks();
+    return t / FILETIME_HZ * rate + t % FILETIME_HZ * rate / FILETIME_HZ;
 }
 
 /* The virtual date: the day the XBE was built plus the frames presented. */

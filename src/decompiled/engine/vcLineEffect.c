@@ -87,7 +87,7 @@ typedef volatile struct
 void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	vcLineEffectDrawStreaks_Locals *local = NULL;
-	uint32_t box_width = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, direction_y = 0, direction_z = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, eye_before = 0, fall_component = 0, fog_end = 0, fog_start = 0, frame = 0, half_width_of_box = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, line_effect = 0, magnitude = 0, next_offset = 0, next_point = 0, point = 0, point_count = 0, point_offset = 0, render_state_stack_index = 0, snapped = 0, value = 0, value_2 = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0, vector3 = 0, vertices = 0, view_2 = 0, view_2_2 = 0, view_base = 0, view_rotation = 0;
+	uint32_t box_width = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, direction_y = 0, direction_z = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, eye_before = 0, fall_component = 0, fog_end = 0, fog_start = 0, frame = 0, half_width_of_box = 0, i = 0, ignored = 0, line_effect = 0, magnitude = 0, next_offset = 0, next_point = 0, point = 0, point_count = 0, point_offset = 0, render_state_stack_index = 0, snapped = 0, value = 0, value_2 = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0, vector3 = 0, vertices = 0, view_2 = 0, view_2_2 = 0, view_base = 0, view_rotation = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0;
 
 	g_esp = g_esp - 0x1B0u;
@@ -338,7 +338,7 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 	edi = 0u;
 	local->at_E4[1] = 0u;
 	local->at_E4[0] = MEM32(vc_line_effect_2 + 0x3Cu);
-	RenderMaterialBind(frame + 0xE4u, view_2_2, &ignored_2, &ignored);
+	RenderMaterialBind(frame + 0xE4u, view_2_2);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	VertexBufferSetStream(2u);
 	if (vcRenderStates(147) != 0u)
@@ -441,7 +441,7 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 		x86_call(D3DDevice_SetRenderState_CullMode, 0x0013489Du, 1, eax);
 		ecx = g_ecx;
 	}
-	vcRenderRestoreStateStacks(&eax, &ecx, &ignored_3);
+	vcRenderRestoreStateStacks(&eax, &ecx, &ignored);
 	g_esp = g_esp + 0x1B0u;
 	*p_eax = eax;
 	*p_ecx = ecx;
@@ -481,7 +481,7 @@ typedef volatile struct
 void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	vcLineEffectDrawQuads_Locals *local = NULL;
-	uint32_t camera = 0, camera_3 = 0, color = 0, cull_mode = 0, cull_state = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, line_effect = 0, line_effect_2 = 0, next_point = 0, point_count = 0, point_count_2 = 0, point_count_3 = 0, point_offset = 0, position_index = 0, rotation = 0, vc_line_effect = 0, vc_line_effect_handle = 0, vertices = 0;
+	uint32_t camera = 0, camera_3 = 0, color = 0, cull_mode = 0, cull_state = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, line_effect = 0, line_effect_2 = 0, next_point = 0, point_count = 0, point_count_2 = 0, point_count_3 = 0, point_offset = 0, position_index = 0, rotation = 0, vc_line_effect = 0, vc_line_effect_handle = 0, vertices = 0;
 	uint32_t view_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
@@ -535,7 +535,7 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 	point_offset = 0u;
 	local->at_4C[1] = 0u;
 	local->at_4C[0] = MEM32(line_effect + 0x3Cu);
-	RenderMaterialBind(frame + 0x4Cu, camera, &ignored_2, &ignored);
+	RenderMaterialBind(frame + 0x4Cu, camera);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	if (vcRenderStates(147) != 0u)
 	{

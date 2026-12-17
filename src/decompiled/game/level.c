@@ -331,20 +331,22 @@ void LevelProgressReset(void)
 }
 
 /* Whether no level of a chapter is finished yet. */
-uint32_t LevelChapterNotStarted(uint32_t chapter)
+void LevelChapterNotStarted(uint32_t chapter, uint32_t *p_eax, uint32_t *p_edi)
 {
-	uint32_t chapter_2 = 0, eax = 0, level = 0;
+	uint32_t chapter_2 = 0, level = 0;
 
 	chapter_2 = chapter;
-	eax = 1u;
+	*p_eax = 1u;
 	level = Levels_VA;
 	while (MEM32(level + 0x50u) != chapter_2 || (MEM8(level) & 1u) == 0u)
 	{
 		level += 0x54u;
 		if ((int32_t)level >= 0x1B0554)
-			return eax;
+		{
+			return;
+		}
 	}
-	return 0u;
+	*p_eax = 0u;
 }
 
 /* Meant to say whether the chapter has a level not finished: goes over Levels for one whose
@@ -364,6 +366,96 @@ uint32_t ChapterAlwaysHasUnfinishedLevel(uint32_t chapter)
 		level += 0x54u;
 	} while ((int32_t)level < 0x1B0554);
 	return 1u;
+}
+
+/* Plays the story's movie that goes before a level: a chapter's (M100, M200, M300, M400, M500) before
+   its first levels while LevelChapterNotStarted, and M103 and M104 before levels 2 and 4. */
+void LevelPlayMovie(uint32_t level, uint32_t *p_eax, uint32_t *p_edi)
+{
+	uint32_t eax = 0, ecx = 0, level_2 = 0;
+	uint32_t jump_target = 0;
+
+	if (Level_flags(Levels(0)) != 0xFFFFFFFFu)
+	{
+		level_2 = Levels_VA;
+		do
+		{
+			ecx = MEM32(level_2 + 0x54u);
+			level_2 += 0x54u;
+		} while (ecx != 0xFFFFFFFFu);
+	}
+	eax = level;
+	if (eax <= 0x2Cu)
+	{
+		eax = MEM8(eax + 0x254E0u);
+		jump_target = MEM32(eax * 4u + 0x254C0u);
+		switch (jump_target)
+		{
+		case 0x0253F6u:
+			LevelChapterNotStarted(0u, &eax, p_edi);
+			if (eax != 0u)
+			{
+				eax = MoviePlay(M100Text_VA, 1u, 0u);
+				*p_eax = eax;
+				return;
+			}
+			break;
+		case 0x02541Au:
+			eax = MoviePlay(M103Text_VA, 1u, 0u);
+			*p_eax = eax;
+			return;
+		case 0x02542Cu:
+			eax = MoviePlay(M104Text_VA, 1u, 0u);
+			*p_eax = eax;
+			return;
+		case 0x02543Eu:
+			LevelChapterNotStarted(1u, &eax, p_edi);
+			if (eax != 0u)
+			{
+				eax = MoviePlay(M200Text_VA, 1u, 0u);
+				*p_eax = eax;
+				return;
+			}
+			break;
+		case 0x02545Eu:
+			LevelChapterNotStarted(2u, &eax, p_edi);
+			if (eax != 0u)
+			{
+				eax = MoviePlay(M300Text_VA, 1u, 0u);
+				*p_eax = eax;
+				return;
+			}
+			break;
+		case 0x02547Eu:
+			LevelChapterNotStarted(3u, &eax, p_edi);
+			if (eax != 0u)
+			{
+				eax = MoviePlay(M400Text_VA, 1u, 0u);
+				*p_eax = eax;
+				return;
+			}
+			break;
+		case 0x02549Eu:
+			LevelChapterNotStarted(4u, &eax, p_edi);
+			if (eax != 0u)
+				eax = MoviePlay(M500Text_VA, 1u, 0u);
+			break;
+		case 0x0254BDu:
+			break;
+		}
+	}
+	*p_eax = eax;
+}
+
+/* Plays the story's last movie (M500Post) once the last level is finished. */
+uint32_t LevelPlayEndMovie(uint32_t level)
+{
+	uint32_t eax = 0;
+
+	eax = LevelCurrent * 0x54u;
+	if ((MEM8(eax + Levels_VA) & 1u) != 0u && level == 0x31u)
+		eax = MoviePlay(M500PostText_VA, 1u, 0u);
+	return eax;
 }
 
 /* Returns the flags word of Levels(level_index), or of Levels(LevelCurrent) when level_index is
@@ -1602,13 +1694,42 @@ void LevelProgressReset_entry(void)
 
 void LevelChapterNotStarted_entry(void)
 {
-	g_eax = LevelChapterNotStarted(ARG32(0));
+	uint32_t eax_out = g_eax;
+	uint32_t edi_out = g_edi;
+	LevelChapterNotStarted(ARG32(0), &eax_out, &edi_out);
+	g_eax = eax_out;
+	g_edi = edi_out;
 	g_esp += 4u;
 }
 
 void ChapterAlwaysHasUnfinishedLevel_entry(void)
 {
 	g_eax = ChapterAlwaysHasUnfinishedLevel(ARG32(0));
+	g_esp += 4u;
+}
+
+void LevelPlayMovie_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi;
+	uint32_t eax_out = g_eax;
+	uint32_t edi_out = g_edi;
+	LevelPlayMovie(ARG32(0), &eax_out, &edi_out);
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_eax = eax_out;
+	g_edi = edi_out;
+	g_esp += 4u;
+}
+
+void LevelPlayEndMovie_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = LevelPlayEndMovie(ARG32(0));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
 	g_esp += 4u;
 }
 

@@ -3,7 +3,7 @@
 #              toolkit's runtime libraries)
 # Version:     0.1.0
 # Created:     25-10-2026
-# Modified:    01-12-2026
+# Modified:    17-12-2026
 # Author:      Sebastian Toyos
 #
 # Started from xboxrecomp's templates/new-game/CMakeLists.txt (MIT, see licenses/xboxrecomp.txt). The
@@ -86,6 +86,16 @@ xbox_libraries_out(RECOMP_GEN_SOURCES
     LIBRARIES ${ROBOTECH_XDK_OUT}
     HAND ${XDK_HAND_SOURCES})
 
+# RAD's Bink, out the same way (PENDING, decision 7): the 9 entries the game reaches are answered by
+# src/bink_bridge.c through the port's movie interface (src/movie/movie.h), and the 14 files of
+# src/recomp/gen/bink/ leave the build, so none of RAD's code is in the executable.
+set(ROBOTECH_BINK_OUT bink bink16 bink16m bink16mx bink16x2 bink32 bink32a bink32m bink32mx bink32x2
+    bink4444 bink5551 binkdata binkyuy2)
+xbox_libraries_out(RECOMP_GEN_SOURCES
+    GENERATED "${CMAKE_CURRENT_SOURCE_DIR}/src/recomp/gen/bink"
+    LIBRARIES ${ROBOTECH_BINK_OUT}
+    HAND ${XDK_HAND_SOURCES})
+
 # The game's functions written by hand (src/game/, by subject), each in its
 # recompiled version's place
 file(GLOB_RECURSE GAME_HAND_SOURCES CONFIGURE_DEPENDS "src/game/*.c")
@@ -93,6 +103,18 @@ file(GLOB_RECURSE GAME_HAND_SOURCES CONFIGURE_DEPENDS "src/game/*.c")
 # The game's functions the decompiler writes (tools/decompile.py build, a file per subject), each in its
 # recompiled version's place too
 file(GLOB_RECURSE DECOMPILED_SOURCES CONFIGURE_DEPENDS "src/decompiled/*.c")
+
+# The movies' backend: MPEG-1 and MP2 through pl_mpeg (third_party/pl_mpeg, MIT, one header). Without the
+# header the build has one with no movies, and the game goes on past each as the original does past one
+# missing from the disc. -DROBOTECH_MOVIE_BACKEND=FILE.c builds another one of src/movie/movie.h
+if(DEFINED ROBOTECH_MOVIE_BACKEND)
+    message(STATUS "the movies' backend: ${ROBOTECH_MOVIE_BACKEND}")
+elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/pl_mpeg/pl_mpeg.h")
+    set(ROBOTECH_MOVIE_BACKEND src/movie/movie_mpeg1.c)
+else()
+    set(ROBOTECH_MOVIE_BACKEND src/movie/movie_none.c)
+    message(STATUS "third_party/pl_mpeg/pl_mpeg.h is not there: this build plays no movies (src/movie/movie_none.c)")
+endif()
 
 # Core game sources
 set(GAME_SOURCES
@@ -108,6 +130,10 @@ set(GAME_SOURCES
     src/input_bridge.c
     src/dsound_bridge.c
     src/sound_mixer.c
+    # the game's Bink answered at its API, and the port's movie interface (src/movie/movie.h): one
+    # backend a format (ROBOTECH_MOVIE_BACKEND, above)
+    src/bink_bridge.c
+    ${ROBOTECH_MOVIE_BACKEND}
     # keeps xboxrecomp's emulated APU (xemu's, LGPL) out of the link: nothing starts it
     src/apu_out.c
     src/clock_bridge.c
@@ -156,6 +182,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     # decompiled.h and x86.h, for the decompiled C
     ${CMAKE_CURRENT_SOURCE_DIR}/src/decompiled
     ${XBOXRECOMP_DIR}/include
+    # pl_mpeg.h, for the movies' backend
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/pl_mpeg
 )
 
 # Windows SDK libraries needed at link time

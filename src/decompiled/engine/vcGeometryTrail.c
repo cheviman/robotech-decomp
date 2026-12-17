@@ -1165,7 +1165,7 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 	x86_rep_movs32(local->at_3C, local->at_5C, local->at_88[2] >> 2);
 	DoNothing();
 	camera_2 = camera_6;
-	RenderMaterialBind(local->at_88[0] + 0xBCu, camera_2, &ignored, &ignored_2);
+	RenderMaterialBind(local->at_88[0] + 0xBCu, camera_2);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	TransformSetOrDefault(0u);
 	WorldTransformSet(0u);

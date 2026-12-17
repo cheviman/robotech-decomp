@@ -587,10 +587,10 @@ typedef volatile struct
 /* Calls XLaunchNewImageA with no image (NULL: the dashboard) and a launch record whose words are 2, 0,
    0x55 and the number it is given: the 16 KB blocks the storage device is short of for the saved games
    (MainMenuScreenUpdate passes the blocks they need minus what the device's game takes). */
-uint32_t SystemLaunchDashboardForBlocks(uint32_t blocks_needed)
+void SystemLaunchDashboardForBlocks(uint32_t blocks_needed)
 {
 	SystemLaunchDashboardForBlocks_Locals *local = NULL;
-	uint32_t blocks_needed_2 = 0, frame = 0, launch_result = 0;
+	uint32_t blocks_needed_2 = 0, frame = 0;
 
 	g_esp = g_esp - 0xC00u;
 	frame = g_esp;
@@ -600,9 +600,8 @@ uint32_t SystemLaunchDashboardForBlocks(uint32_t blocks_needed)
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0x55u;
 	local->blocks_needed = blocks_needed_2;
-	launch_result = x86_call(XLaunchNewImageA, 0x0012E0A5u, 2, 0u, frame);
+	x86_call(XLaunchNewImageA, 0x0012E0A5u, 2, 0u, frame);
 	g_esp = g_esp + 0xC00u;
-	return launch_result;
 }
 
 typedef volatile struct
@@ -1351,7 +1350,7 @@ void StorageDeviceGetDriveLetterName_entry(void)
 void SystemLaunchDashboardForBlocks_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SystemLaunchDashboardForBlocks(ARG32(0));
+	SystemLaunchDashboardForBlocks(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

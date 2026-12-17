@@ -12,7 +12,7 @@ py -3 tools/assets/extract.py --check
 ```
 
 The first runs every extractor (80 s); the second builds the game's bytes again from `assets/` alone
-and compares them with the game's files (3 minutes). Python 3.14 with numpy; no other package.
+and compares them with the game's files (3 minutes). Python 3.14 with numpy; no other package, and FFmpeg for the movies (a minute more).
 
 ## What is extracted (29-11-2026)
 
@@ -26,6 +26,7 @@ and compares them with the game's files (3 minutes). Python 3.14 with numpy; no 
 | `sounds.py` | 879 `.vo`, 28 `.moo`, 1,526 vcSnd, 59 vcSFXBank, 58 vcMusic | `voices/` 879 WAV, `music/` 153 WAV in 7 sets, `sounds/` 61 WAV and each level's list of names | every file and record identical |
 | `levels.py` | the 59 `.lvl` | `levels/<level>.txt`: the level's settings and its 29,208 game objects, 404,860 fields, every one named | the 59 files identical |
 | `ai.py` | `aidata.spt` | `ai/aidata.txt`: 34 rules, 27 states, 9 behaviours, 10 themes | the file identical |
+| `movies.py` | the 20 `.bik` in `vcMovie/` (1.06 GB, Bink) | `movies/`: 20 `.mpg`, MPEG-1 video with MP2 sound (794 MB), the format the port plays (`src/movie/`); names in lower case | not the bytes (the picture is encoded again, SSIM 0.987-0.990 at the default quality): each movie's size, frames, rate and sound against its Bink |
 
 `vc2.py` is what they share: the container (`VC2\x1a`, a record's header, how records are found), the
 game's paths, and the index of a kind (`assets/<kind>/index.txt`: a line per record of the game's
@@ -62,8 +63,10 @@ every record of its class is read to the offset its header ends at.
   at their place. What is missing is the last step: a `.pak`, a `.lvl` and a `.txr` assembled from the
   assets of every kind, and the vcPak's own list (88 records: a count and its objects).
 - **The game does not load `assets/`**: it reads its own files, as before.
-- **Movies**: the 20 `.bik` (1 GB, Bink, 640x448, one stereo track) are not touched. An open format is
-  a lossy recompression; not decided.
+- **Movies** (17-12-2026): `movies.py` needs FFmpeg (on the PATH, or `FFMPEG` naming its `ffmpeg`), whose
+  decoder of Bink reads the disc's files; FFmpeg is a tool of the extraction and never part of the port.
+  The format is the default proposed to Sebas (decision 7 left it open); the conversion is lossy. MPEG-1
+  has no rate of 4 a second: robo-legal's 4 frames become 24, each shown six times, as long.
 - **A mesh's materials are "slot N"**: the mesh has only how many; their names are in the vcMultiSub
   or vcObject that draws it. A skinned mesh's positions are in each bone's space and the skeleton is in
   the model: the glTF shows them in the first bone's (the exact tables are in `extras`). No glTF was

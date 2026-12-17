@@ -1150,7 +1150,7 @@ void CampaignProgressReset(void)
 
 /* Allocates the saved-games buffer with crt_calloc, resets campaign progress through
    CampaignProgressReset, and copies the JACKText string into the state block at 0x1EA31C. */
-uint32_t SavedGamesInit(void)
+void SavedGamesInit(uint32_t *p_eax, uint32_t *p_edi)
 {
 	uint8_t character = 0;
 	uint32_t i = 0, storage_device_saved_games = 0, storage_device_saved_games_count = 0;
@@ -1161,7 +1161,10 @@ uint32_t SavedGamesInit(void)
 	storage_device_saved_games = g_eax;
 	StorageDeviceSavedGames = storage_device_saved_games;
 	if (storage_device_saved_games == 0u)
-		return storage_device_saved_games;
+	{
+		*p_eax = storage_device_saved_games;
+		return;
+	}
 	SavedGamesResetSlots();
 	CampaignProgressReset();
 	i = 0u;
@@ -1172,7 +1175,7 @@ uint32_t SavedGamesInit(void)
 		i++;
 	} while (character != 0u);
 	i = 1u;
-	return i;
+	*p_eax = i;
 }
 
 /* A jump to SavedGamesTaskUpdate (0x2EA80); nothing calls it. */
@@ -1640,7 +1643,7 @@ void SavedGamesScreenDeleteSelected(uint32_t parent, uint32_t screen)
 	new_selection &= (negative ^ overflow) - 1u;
 	object_handle = MEM32(load_game_screen + 0x168u);
 	MEM32(load_game_screen + 0x128u) = new_selection;
-	MenuListScreenSetSelectedUnchecked(object_handle, new_selection, &ignored, &ignored_3, &ignored_5);
+	MenuListScreenSetSelectedUnchecked(object_handle, new_selection, &ignored_3, &ignored_5);
 	SavedGamesListRefresh(&ignored_3, &load_game_screen);
 	g_esp = g_esp + 0x108u;
 }
@@ -2070,12 +2073,15 @@ void CampaignProgressReset_entry(void)
 
 void SavedGamesInit_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SavedGamesInit();
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi;
+	uint32_t eax_out = g_eax;
+	uint32_t edi_out = g_edi;
+	SavedGamesInit(&eax_out, &edi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
-	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_edi = edi_out;
 	g_esp += 4u;
 }
 

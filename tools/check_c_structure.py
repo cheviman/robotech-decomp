@@ -2,9 +2,9 @@
 Name:        check_c_structure.py
 Description: checks that the ifs, loops, switches and control variables of the decompiled C go where the
              original's jumps go, in every function of the build
-Version:     0.1.1
+Version:     0.2.0
 Created:     30-11-2026
-Modified:    08-12-2026
+Modified:    17-12-2026
 Author:      Sebastian Toyos
 
 Decompiles the game again as `decompile.py build` does, into OUT_DIR, and compares two things in each
@@ -24,6 +24,11 @@ Two ways, each with its own code:
   the same value over the same cases (then each case), or end the same way. Only a test that does nothing
   is passed over, and told: one whose two ways lead to the very same step, which is looked at, and made
   of registers, constants and plain operations alone (IDLE_OPS), so that leaving it out is no loss either.
+  Its reads of memory count as that where reading does nothing else (cleanup.has_effect): the rule the
+  elimination leaves out a read nobody uses by, in the statements of the graph walked here. A test is the
+  one place such a read stays, as a jump is no statement to leave out (vcMovieDrawFrame's "FrameNum ==
+  Frames", which picks a result no caller reads; GameLaunch's look at its launch data, for an argument
+  GameMain does not take). One at a place where reading does something is still a difference.
   There is no list of functions it is for, and nothing else of theirs is passed over.
   The same thing is the graph's own: its very statement, return or value switched on, and in a condition
   its very registers and reads, as the writer names variables and fields by those objects, not by what they
@@ -93,15 +98,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import decompile                                        # noqa: E402  (the game's: it finds the core's)
 import decompiled_c                                     # noqa: E402
-from decompiler import floats, gotos, structure         # noqa: E402
+from decompiler import cleanup, floats, gotos, structure  # noqa: E402
 from v60 import ir                                      # noqa: E402
 
 RUNS = 100                  # of each function, the core's number
 WALK_LIMIT = 2000000        # states the walk of one function may look at
 SPINS = "goes round for ever, doing nothing"    # the one way to stop that is right, where both do it
 GOING = 4                   # the steps before a difference the report tells
-# the operations a test that does nothing may have: no read of memory, call of a helper, division (which can
-# stop the program) or comparison of floats (which leaves the x87's status behind)
+# the operations a test that does nothing may have: no call of a helper, division (which can stop the program)
+# or comparison of floats (which leaves the x87's status behind); a read of memory only where reading does
+# nothing else (Machine.find_idle)
 IDLE_OPS = frozenset(("add", "sub", "and", "or", "xor", "not", "neg", "shl", "shr", "sar", "zext", "sext", "trunc",
                       "eq", "ne", "lt", "le", "ult", "ule"))
 
@@ -243,6 +249,7 @@ class Machine:
         END:", ObjectGetSoundSlotIndex), and no if is written for it."""
         tests = [at for at, what in enumerate(self.steps) if what[0] == "test" and all(
             node.name in IDLE_OPS if isinstance(node, ir.Op) else
+            not cleanup.has_effect(node) if isinstance(node, ir.Load) else
             isinstance(node, (ir.Const, ir.Reg, ir.Flag, ir.Temp, ir.Stack))
             for part in what[1][1:] for node in ir.walk(part))]
         more = True

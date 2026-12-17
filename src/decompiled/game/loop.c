@@ -627,9 +627,9 @@ void GameQuitClear(void)
    setup, LevelAIInitialize) then runs GameLoopRun, and afterwards tears it down with
    ScreenShowCenteredMessage, vcPadRumbleStopAll, vcPadPlaybackClose, SpeechStreamClose,
    SoundSystemReset, AwardCheckUnlocks, GameObjectsDestroyAll, ObjectiveListReset and TimerTableReset. */
-uint32_t GameSessionRun(void)
+void GameSessionRun(uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebp, uint32_t *p_edi)
 {
-	uint32_t edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level = 0, level_flags = 0, player = 0, player_count = 0, player_handle = 0, session_opens_with_cinema = 0;
+	uint32_t esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level = 0, level_flags = 0, player = 0, player_count = 0, player_handle = 0, session_opens_with_cinema = 0;
 
 	esi = 0u;
 	GameQuitRequested = 0u;
@@ -686,7 +686,7 @@ uint32_t GameSessionRun(void)
 	}
 	LevelAIInitialize();
 	GameObjectsUpdate(&ignored, &ignored_2);
-	ScreenFamilyClearEntries(&ignored, &ignored_4);
+	ScreenFamilyClearEntries(&ignored, p_edi);
 	VersusFogSet();
 	PlayerShotStatsReset();
 	LevelMusicPlayAction(ignored, LevelInPlay, 0xFFFFFFFFu);
@@ -698,9 +698,9 @@ uint32_t GameSessionRun(void)
 	SessionOpensWithCinema = session_opens_with_cinema;
 	GameLoopExit = esi;
 	GameLoopRun(GameUpdate_VA, GameSessionCheckEnd_VA, GameSessionFrame_VA, &ignored, &ignored_3);
-	ScreenShowCenteredMessage(esi, &ignored, &edx, &esi);
-	vcPadRumbleStopAll(&ignored, &edx);
-	vcPadPlaybackClose(edx);
+	ScreenShowCenteredMessage(esi, &ignored, p_edx, &esi, p_edi);
+	vcPadRumbleStopAll(&ignored, p_edx);
+	vcPadPlaybackClose(&ignored, p_edx);
 	GameplayLevelSetOn(esi);
 	MissionTime = vcGameTime;
 	ControllerItemsDisabledClear();
@@ -708,16 +708,16 @@ uint32_t GameSessionRun(void)
 	LevelMusicPlayAction(ignored, LevelInPlay, 0xFFFFFFFEu);
 	SoundSystemReset();
 	SoundUpdate(&ignored, &ignored_3);
-	LevelAIShutdown(&ignored, &ignored_4);
-	AwardCheckUnlocks();
+	LevelAIShutdown(&ignored, p_edi);
+	AwardCheckUnlocks(&ignored, p_ebp);
 	vcObjectRelease(LevelInPlay);
 	LevelInPlay = esi;
-	GameObjectsDestroyAll();
+	GameObjectsDestroyAll(&ignored, p_edx);
 	GameObjectClearQueue();
 	Players(1) = esi;
 	Players(0) = esi;
 	ObjectiveListReset();
-	return TimerTableReset();
+	*p_eax = TimerTableReset();
 }
 
 /* Makes the name of the next screenshot ("\Screen%05d.tga", the first number whose file does not exist
@@ -754,6 +754,552 @@ uint32_t ScreenshotSave(void)
 	DoNothing();
 	g_esp = g_esp + 0x100u;
 	return eax;
+}
+
+/* Plays the movies of the TDK, Harmony and Vicious Cycle logos and the intro (MoviePlay with the skip
+   allowed), clearing and showing the screen after each. */
+uint32_t GameLogosPlay(void)
+{
+	uint32_t eax = 0, ignored = 0;
+
+	MoviePlay(TDKLogoText_VA, 1u, 1u);
+	vcScreenClear(vcViewportRect_VA, 1u, 0u, 1u, 0u);
+	x86_call(vcScreenShow_entry, 0x000124F7u, 0);
+	MoviePlay(HarmonyLogoText_VA, 1u, 1u);
+	vcScreenClear(vcViewportRect_VA, 1u, 0u, 1u, 0u);
+	x86_call(vcScreenShow_entry, 0x00012521u, 0);
+	MoviePlay(VCLogoText_VA, 1u, 1u);
+	vcScreenClear(vcViewportRect_VA, 1u, 0u, 1u, 0u);
+	x86_call(vcScreenShow_entry, 0x00012548u, 0);
+	MoviePlay(0x18EED8u, 1u, 1u);
+	vcScreenClear(vcViewportRect_VA, 1u, 0u, 1u, 0u);
+	x86_call(vcScreenShow_entry, 0x00012572u, 0);
+	vcScreenClear(vcViewportRect_VA, 1u, 0u, 1u, 0u);
+	x86_call(vcScreenShow_entry, 0x0001258Bu, 0);
+	SoundUpdate(&eax, &ignored);
+	return eax;
+}
+
+typedef volatile struct
+{
+	double seconds;
+} LegalScreenPlay_Locals;
+
+/* Plays the legal screen's movie (RoboLegal), keeps it on for the time at 0x18EF08, and clears the
+   screen twice. */
+uint32_t LegalScreenPlay(void)
+{
+	LegalScreenPlay_Locals *local = NULL;
+	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, main_pak = 0;
+	double seconds = 0;
+
+	g_esp = g_esp - 8u;
+	frame = g_esp;
+	local = (LegalScreenPlay_Locals *)XBOX_PTR(frame);
+	vcScreenClear(vcViewportRect_VA, 1u, 0u, 1u, 0u);
+	x86_call(vcScreenShow_entry, 0x000125BCu, 0);
+	MoviePlay(RoboLegalText_VA, 0u, 0u);
+	PerformanceCounterGetSeconds(&ignored, &seconds);
+	local->seconds = seconds;
+	eax = vcDefault_ReturnOne();
+	if (eax != 0u)
+	{
+		main_pak = vcObjectGet(0x1Cu, 0x18EF10u);
+		MainPak = main_pak;
+	}
+	do
+	{
+		PerformanceCounterGetSeconds(&ignored, &seconds);
+	} while (x87_round(seconds - local->seconds) < 5.0);
+	SoundUpdate(&ignored, &ignored_2);
+	vcScreenClear(vcViewportRect_VA, 1u, 0u, 1u, 0u);
+	x86_call(vcScreenShow_entry, 0x00012627u, 0);
+	vcScreenClear(vcViewportRect_VA, 1u, 0u, 1u, 0u);
+	x86_call(vcScreenShow_entry, 0x00012640u, 0);
+	eax = g_eax;
+	g_esp = g_esp + 8u;
+	return eax;
+}
+
+typedef volatile struct
+{
+	uint8_t gap_0[16];
+	uint32_t at_10[3];
+	uint8_t gap_1C[4];
+	uint32_t at_20;
+} GameMain_Locals;
+
+/* The program's main: opens the screen, shows the legal screen and the logos, starts the text, the
+   classes, the AI pool, the camera, the objective and timer tables and the stats, then loops until the
+   quit flag: the main menu (GameRun), the level's movie, the loading screen, the level (GameSessionRun,
+   the recorded demo of it when DemoPlaybackWanted), the end movie and the mission complete screen
+   (GameRun), and the next level (LevelNext). */
+void GameMain(void)
+{
+	GameMain_Locals *local = NULL;
+	bool L_012D4A = false, L_012D62 = false, L_012D84 = false;
+	uint32_t camera = 0, camera_3 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, level = 0, level_3 = 0, level_in_play = 0, level_on = 0, level_was_finished = 0, message_number = 0, next_level = 0, object_handle = 0, object_handle_3 = 0;
+	uint32_t stack_E8 = 0, camera_5 = 0, stack_F0 = 0, stack_F4 = 0, stack_F8 = 0, stack_10C = 0;
+
+	g_esp = g_esp - 0xE4u;
+	frame = g_esp;
+	local = (GameMain_Locals *)XBOX_PTR(frame);
+	ebx = 0u;
+	edi = frame;
+	x86_rep_stos32(edi, 0u, 9u);
+	edi += 0x24u;
+	stack_F8 = 0u;
+	stack_F4 = 0u;
+	local->at_10[0] = 1u;
+	SavedGamesInit(&ignored, &edi);
+	x86_call(vcScreenOpen_entry, 0x00012694u, 0);
+	vcScreenGetRect(GameScreenRect_VA);
+	SoundUpdate(&ignored, &ignored_2);
+	TexturesPathSet(0x18EF6Cu);
+	SoundsPathSet(0x18EF5Cu);
+	LegalScreenPlay();
+	GameLogosPlay();
+	vcTextInit();
+	StringTableInit();
+	GameClassesRegister();
+	AIDataCreateInstance();
+	EntityAIPoolInitialize();
+	camera = CameraCreate();
+	camera_3 = camera;
+	camera_5 = camera_3;
+	GameMainCamera = camera_3;
+	CameraSetPerspective(camera_3, 0x41F00000u, 0x48C35000u, 0x42820000u, GameScreenRect_VA);
+	Camera_position(camera_3)[0] = 0.0f;
+	Camera_position(camera_3)[1] = 1e+04;
+	Camera_position(camera_3)[2] = 0.0f;
+	CameraBuildViewProjectionMatrices(camera_3, camera_3 + 0xCu, camera_3);
+	GameSystemsInit();
+	ObjectiveListReset();
+	TimerTableReset();
+	StatsInit(0x80u, 0u);
+	PadOpenStateReset();
+	GameQuitClear();
+	StringTableGet();
+	ebp = 0u;
+	if ((uint32_t)GameQuitRequested != 0u)
+	{
+		StatsShutdown();
+		PlayerUnitObjectsRelease();
+		GameSystemsShutdown();
+		AIStatesShutdown();
+		AIStatesAndRulesClear();
+		MovementPatternFigureNodesDestroyAll();
+		CameraFree(ignored, camera_3);
+		vcObjectReleaseQueued();
+		LevelShutdown();
+		StringTableRelease();
+		vcTextShutdown();
+		eax = MainPak;
+		if (eax != ebx)
+			vcObjectRelease(eax);
+		RenderDeviceStateClearAndReleaseVertexBuffers();
+		g_esp = g_esp + 0xE4u;
+		SavedGamesFree();
+		return;
+	}
+	for (;;)
+	{
+		stack_E8 = ebx;
+		if ((uint32_t)GameMainSkipMenu == ebx)
+		{
+			RenderStatesSetForDrawing();
+			ScreenShowCenteredMessage(1u, &ignored, &ignored_2, &ignored_3, &ignored_4);
+			edi = frame;
+			x86_rep_stos32(edi, 0u, 9u);
+			esi = 1u;
+			local->at_10[0] = 1u;
+			local->at_10[1] = 5u;
+			edi += 0x24u;
+			eax = vcDefault_ReturnOne();
+			if (eax == 0u)
+				stack_10C = MenuText_VA;
+			else
+				stack_10C = MenuFText_VA;
+			object_handle = vcObjectGet(0x20u, stack_10C);
+			local->at_20 = object_handle;
+			vcObjectReleaseQueued();
+			LevelMusicPlayAction(object_handle, local->at_20, 0xFFFFFFFFu);
+			vcScreenGetRect(frame);
+			local->at_10[0] = esi;
+			local->at_10[1] = ebx;
+			local->at_10[2] = 0xFFFFFFFFu;
+			GameObjectCreate(0xDu, ebx, frame, 0x24u, &object_handle, &ignored_5, &ignored_2);
+			esi = object_handle;
+			SavedGamesTaskStart();
+			do
+			{
+				message_number = SavedGamesTaskUpdate();
+			} while (message_number != 0u);
+			MainMenuScreenSetupForObject(esi, ebp);
+			GameRun(esi);
+			ScreenShowCenteredMessage(ebx, &ignored, &ignored_2, &esi, &edi);
+			eax = ScreenGetStartPort(esi);
+			stack_E8 = eax;
+			MemoryUnitsUnmountAll();
+			GameplayLevelSetOn(ebx);
+			GameObjectDestroy(esi, &ignored, &ignored_5);
+			GameObjectsDestroyAll(&ignored, &ignored_2);
+			GameObjectsUnloadAll();
+			vcObjectReleaseQueued();
+			RenderStatesSetForDrawing();
+			camera_3 = camera_5;
+		}
+		else
+			LevelSetCurrent(0x38u);
+		vcPadClearPresses(0xFFFFFFFFu, &ignored, &edi);
+		stack_F0 = 0xAu;
+		level = LevelGetCurrent();
+		level = LevelGet(level);
+		level_3 = level;
+		level = LevelGetCurrent();
+		LevelPlayMovie(level, &ignored, &edi);
+		if ((uint32_t)GameQuitRequested != ebx)
+			break;
+		for (;;)
+		{
+			vcPadSetVibrationEnabled(ebx, &ignored, &ignored_5, &ignored_2);
+			level = LevelGetCurrent();
+			local->at_20 = level;
+			if ((int32_t)MEM32(0x1AEC9Cu) <= 1)
+				local->at_10[2] = stack_E8;
+			else
+				local->at_10[2] = 0xFFFFFFFFu;
+			GameObjectCreate(0xDu, 0xDu, frame, 0x24u, &object_handle, &ignored_5, &ignored_2);
+			edi = object_handle;
+			LoadingScreenRender(edi);
+			LoadingScreenRender(edi);
+			eax = vcDefault_ReturnOne();
+			if (eax != 0u && stack_F8 == ebx)
+			{
+				object_handle = vcObjectGet(0x1Cu, HudPakName_VA);
+				stack_F8 = object_handle;
+			}
+			level = LevelGetCurrent();
+			if (level != 0x38u)
+			{
+				level = LevelGetCurrent();
+				eax = LevelBuildFilePath(level);
+				x86_call(crt_strncpy, 0x000129EAu, 3, frame + 0x24u, eax, 0x40u);
+				if ((uint32_t)DemoPlaybackWanted == ebx)
+				{
+					eax = LevelInPlay;
+					if (eax != ebx)
+					{
+						vcObjectRelease(eax);
+						LevelInPlay = ebx;
+						vcObjectReleaseQueued();
+					}
+					stack_10C = frame + 0x24u;
+					level_in_play = vcObjectGet(0x20u, stack_10C);
+					LevelInPlay = level_in_play;
+					vcObjectReleaseQueued();
+				}
+				else
+				{
+					x86_call(crt_sprintf, 0x00012A0Du, 3, frame + 0xA4u, 0x18EF34u, frame + 0x24u);
+					vcPadRecordOpen(frame + 0xA4u, 1u);
+					eax = LevelInPlay;
+					if (eax != ebx)
+					{
+						vcObjectRelease(eax);
+						LevelInPlay = ebx;
+						vcObjectReleaseQueued();
+					}
+					stack_10C = frame + 0x24u;
+					level_in_play = vcObjectGet(0x20u, stack_10C);
+					LevelInPlay = level_in_play;
+					vcObjectReleaseQueued();
+					DemoPlaybackSetActive(1u);
+				}
+			}
+			else if ((uint32_t)DemoPlaybackWanted == ebx)
+			{
+				eax = LevelInPlay;
+				if (eax != ebx)
+				{
+					vcObjectRelease(eax);
+					LevelInPlay = ebx;
+					vcObjectReleaseQueued();
+				}
+				stack_10C = CommandLineLevelName_VA;
+				level_in_play = vcObjectGet(0x20u, stack_10C);
+				LevelInPlay = level_in_play;
+				vcObjectReleaseQueued();
+			}
+			else
+			{
+				x86_call(crt_sprintf, 0x0001294Du, 3, frame + 0x64u, 0x18EF34u, CommandLineLevelName_VA);
+				vcPadRecordOpen(frame + 0x64u, 1u);
+				eax = LevelInPlay;
+				if (eax != ebx)
+				{
+					vcObjectRelease(eax);
+					LevelInPlay = ebx;
+					vcObjectReleaseQueued();
+				}
+				stack_10C = CommandLineLevelName_VA;
+				level_in_play = vcObjectGet(0x20u, stack_10C);
+				LevelInPlay = level_in_play;
+				vcObjectReleaseQueued();
+				DemoPlaybackSetActive(1u);
+			}
+			eax = LevelHasTwoPlayerStandIns();
+			esi = eax;
+			level = LevelGetCurrent();
+			level_was_finished = LevelIsFinished(level);
+			LevelWasFinished = level_was_finished;
+			PlayerSetupUnit(ebx, esi);
+			PlayerSetupUnit(1u, esi);
+			LoadingScreenSetVisible(1u);
+			eax = ChapterLoadingScreenIsConfirmed(edi);
+			if (eax == 0u)
+			{
+				do
+				{
+					level_on = GameplayLevelIsOn();
+					if (level_on != 0u || (uint32_t)GameMainSkipMenu != ebx)
+						break;
+					vcPadUpdate();
+					LoadingScreenRender(edi);
+					eax = ChapterLoadingScreenIsConfirmed(edi);
+				} while (eax == 0u);
+			}
+			GameObjectDestroy(edi, &ignored, &ignored_5);
+			vcPadClearPresses(0xFFFFFFFFu, &ignored, &edi);
+			edx = VibrationOn;
+			vcPadSetVibrationEnabled(edx, &ignored, &ignored_5, &edx);
+			if (LevelInPlay != ebx)
+			{
+				MissionTime = ebx;
+				SniperModelsClear(FirstPlayerSniperModels_VA);
+				SniperModelsClear(SecondPlayerSniperModels_VA);
+				GameSessionRun(&ignored, &edx, &level_3, &edi);
+				level = LevelGetCurrent();
+				if (level == 0x3Au)
+				{
+					LevelSetCurrent(ebx);
+					vcPadPlaybackClose(&ignored, &edx);
+					vcPadPlaybackOpen(ebx, ebx, ebx, ebx, ebx, ebx, &ignored, &edx);
+					vcPadSetVibrationEnabled(VibrationOn, &ignored, &ignored_5, &edx);
+				}
+				vcObjectRelease(LevelInPlay);
+				LevelInPlay = ebx;
+			}
+			GameMainSkipMenu = ebx;
+			vcPadRecordClose(edx);
+			vcPadPlaybackOpen(ebx, ebx, ebx, ebx, ebx, ebx, &ignored, &ignored_2);
+			vcPadUpdate();
+			eax = MEM32(level_3);
+			if ((eax & 2u) != 0u)
+			{
+				MEM32(level_3) = eax & ~2u;
+				StatsSlotValuesRestoreOrAllocate(ebx);
+				GameObjectsDestroyAll(&ignored, &ignored_2);
+				GameObjectsUnloadAll();
+				eax = vcDefault_ReturnOne();
+				if (eax == 0u)
+					RenderStatesSetForDrawing();
+				if ((uint32_t)GameQuitRequested != ebx)
+					break;
+				continue;
+			}
+			eax = vcDefault_ReturnOne();
+			if (eax != 0u)
+			{
+				vcObjectRelease(stack_F8);
+				stack_F8 = ebx;
+			}
+			PlayerUnitObjectsRelease();
+			GameObjectsDestroyAll(&ignored, &ignored_2);
+			GameObjectsUnloadAll();
+			RenderStatesSetForDrawing();
+			vcObjectReleaseQueued();
+			vcPadClearPresses(0xFFFFFFFFu, &ignored, &edi);
+			if ((uint32_t)MissionCompleted == ebx || (MEM32(level_3) & 0x100000u) != 0u)
+				stack_10C = ebx;
+			else
+				stack_10C = 1u;
+			StatsSlotValuesRestoreOrAllocate(stack_10C);
+			L_012D4A = (MEM32(level_3) & 0x100000u) != 0u;
+			if (L_012D4A)
+				break;
+			if ((uint32_t)MissionCompleted != ebx)
+			{
+				level = LevelGetCurrent();
+				LevelPlayEndMovie(level);
+			}
+			eax = vcDefault_ReturnOne();
+			if (eax == 0u)
+				ebp = stack_F4;
+			else
+			{
+				object_handle = vcObjectGet(0x20u, ScreenExitFText_VA);
+				ebp = object_handle;
+				stack_F4 = ebp;
+			}
+			SavedGamesTaskStart();
+			x86_rep_stos32(frame, 0u, 9u);
+			local->at_10[0] = 1u;
+			local->at_10[2] = 0xFFFFFFFFu;
+			GameObjectCreate(0xDu, 0x16u, frame, 0x24u, &object_handle, &ignored_5, &ignored_2);
+			object_handle_3 = object_handle;
+			ScreenRenderFrame(object_handle_3);
+			ScreenRenderFrame(object_handle_3);
+			MissionCompleteScreenSetHeld(object_handle_3, ebx);
+			GameRun(object_handle_3);
+			MemoryUnitsUnmountAll();
+			eax = MissionCompleteScreenGetResult(object_handle_3);
+			edi = eax;
+			GameObjectDestroy(object_handle_3, &ignored, &ignored_5);
+			if (ebp != ebx)
+			{
+				vcObjectRelease(ebp);
+				stack_F4 = ebx;
+			}
+			PlayerUnitObjectsRelease();
+			GameObjectsDestroyAll(&ignored, &ignored_2);
+			GameObjectsUnloadAll();
+			vcObjectReleaseQueued();
+			RenderStatesSetForDrawing();
+			vcPadClearPresses(0xFFFFFFFFu, &ignored, &edi);
+			L_012D62 = edi == 0xFFFFFFFFu;
+			if (L_012D62)
+				break;
+			level = LevelGetCurrent();
+			next_level = LevelNext(level);
+			L_012D84 = next_level == 0xFFFFFFFFu;
+			if (L_012D84)
+				break;
+			LevelSetCurrent(next_level);
+			level = LevelGetCurrent();
+			level = LevelGet(level);
+			level_3 = level;
+			level = LevelGetCurrent();
+			LevelPlayMovie(level, &ignored, &edi);
+			if ((uint32_t)GameQuitRequested != ebx)
+				break;
+		}
+		if (L_012D4A || !L_012D62)
+		{
+			if (L_012D4A || !L_012D84)
+			{
+				if (!L_012D4A)
+				{
+					camera_3 = camera_5;
+					break;
+				}
+				L_012D4A = false;
+				MEM32(level_3) = MEM32(level_3) & ~0x100000u;
+				ScreenShowCenteredMessage(1u, &ignored, &ignored_2, &ignored_3, &edi);
+			}
+			L_012D84 = false;
+			if ((uint32_t)GameQuitRequested == ebx)
+			{
+				ebp = stack_F0;
+				camera_3 = camera_5;
+				continue;
+			}
+			camera_3 = camera_5;
+			break;
+		}
+		L_012D62 = false;
+		if ((uint32_t)MissionCompleted == ebx)
+		{
+			stack_F0 = 0xAu;
+			if ((uint32_t)GameQuitRequested == ebx)
+			{
+				ebp = stack_F0;
+				camera_3 = camera_5;
+				continue;
+			}
+			camera_3 = camera_5;
+			break;
+		}
+		level = LevelGetCurrent();
+		stack_F0 = 0xDu;
+		if (level == 0x31u)
+		{
+			if ((uint32_t)GameQuitRequested == ebx)
+			{
+				ebp = stack_F0;
+				camera_3 = camera_5;
+				continue;
+			}
+			camera_3 = camera_5;
+			break;
+		}
+		stack_F0 = 0xAu;
+		if ((uint32_t)GameQuitRequested == ebx)
+		{
+			ebp = stack_F0;
+			camera_3 = camera_5;
+			continue;
+		}
+		camera_3 = camera_5;
+		break;
+	}
+	eax = stack_F8;
+	if (eax == ebx)
+	{
+		StatsShutdown();
+		PlayerUnitObjectsRelease();
+		GameSystemsShutdown();
+		AIStatesShutdown();
+		AIStatesAndRulesClear();
+		MovementPatternFigureNodesDestroyAll();
+		CameraFree(ignored, camera_3);
+		vcObjectReleaseQueued();
+		LevelShutdown();
+		StringTableRelease();
+		vcTextShutdown();
+		eax = MainPak;
+		if (eax != ebx)
+			vcObjectRelease(eax);
+		RenderDeviceStateClearAndReleaseVertexBuffers();
+		g_esp = g_esp + 0xE4u;
+		SavedGamesFree();
+		return;
+	}
+	vcObjectRelease(eax);
+	StatsShutdown();
+	PlayerUnitObjectsRelease();
+	GameSystemsShutdown();
+	AIStatesShutdown();
+	AIStatesAndRulesClear();
+	MovementPatternFigureNodesDestroyAll();
+	CameraFree(ignored, camera_3);
+	vcObjectReleaseQueued();
+	LevelShutdown();
+	StringTableRelease();
+	vcTextShutdown();
+	eax = MainPak;
+	if (eax != ebx)
+		vcObjectRelease(eax);
+	RenderDeviceStateClearAndReleaseVertexBuffers();
+	g_esp = g_esp + 0xE4u;
+	SavedGamesFree();
+}
+
+/* Sets the textures' and the resources' paths, reads the launch info (XGetLaunchInfo: only a launch of
+   kind 3 hands its data on), runs GameMain with it, then GameShutdownSubsystems. */
+uint32_t GameLaunch(void)
+{
+	uint32_t eax = 0, frame = 0;
+
+	g_esp = g_esp - 0xC04u;
+	frame = g_esp;
+	TexturesPathSet(0x18EF6Cu);
+	GameInitializeSubsystems(0x18EF7Cu);
+	eax = x86_call(XGetLaunchInfo, 0x00012E3Cu, 2, frame, frame + 4u);
+	GameMain();
+	GameShutdownSubsystems();
+	g_esp = g_esp + 0xC04u;
+	return 0u;
 }
 
 typedef volatile struct
@@ -1146,7 +1692,7 @@ void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 												{
 													MEM32(esi + 0x18u) = 0xFFFFFFFFu;
 													local->at_18[2] = MEM32(esi);
-													GameObjectDeliver(pool, frame, frame + 0x18u, 0u, &ignored, &ignored_2, &ignored_3);
+													GameObjectDeliver(pool, frame, frame + 0x18u, 0u, &ignored_2, &ignored_3, &ignored);
 													esi = local->at_0;
 												}
 											}
@@ -1155,7 +1701,7 @@ void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 											{
 												x86_icall(update_function, 0x0001DAD3u, 0x0001DAD5u, 5, esi, object, GameObjectTime, local->elapsed, local->at_14.u);
 												if ((MEM8(esi + 0x10u) & 1u) != 0u)
-													GameObjectChangeState(esi, object, &ignored_2, &ignored_3);
+													GameObjectChangeState(esi, object, &ignored_3, &ignored);
 											}
 										}
 									}
@@ -1207,11 +1753,11 @@ typedef volatile struct
 
 /* Destroys every object, forced, freeing their entries, and calls each type's all_destroyed after;
    GameObjectTime and vcGameTime back to 0. */
-uint32_t GameObjectsDestroyAll(void)
+void GameObjectsDestroyAll(uint32_t *p_eax, uint32_t *p_edx)
 {
 	GameObjectsDestroyAll_Locals *local = NULL;
 	uint16_t entry_index = 0, next_index = 0;
-	uint32_t eax = 0, ebp = 0, entries = 0, entries_left = 0, entry = 0, esi = 0, family_cursor = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pool = 0, pool_cleanup = 0;
+	uint32_t eax = 0, ebp = 0, edx = 0, entries = 0, entries_left = 0, entry = 0, esi = 0, family_cursor = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pool = 0, pool_cleanup = 0;
 	uint32_t stack_2C = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -1226,7 +1772,8 @@ uint32_t GameObjectsDestroyAll(void)
 	do
 	{
 		eax = MEM32(family_cursor);
-		stack_2C = eax + 0x10u;
+		edx = eax + 0x10u;
+		stack_2C = edx;
 		if (eax != ebp)
 		{
 			local->at_0[2] = 0x7Fu;
@@ -1272,7 +1819,7 @@ uint32_t GameObjectsDestroyAll(void)
 								MEM32(entry) = MEM32(entry) & 0x807FFFFFu;
 							}
 							handle = MEM32(esi);
-							GameObjectEntryFree(handle);
+							edx = GameObjectEntryFree(handle);
 							t2 = local->at_0[1];
 							entry_index = (uint16_t)next_index;
 							local->at_0[1] = t2 - 1u;
@@ -1280,7 +1827,10 @@ uint32_t GameObjectsDestroyAll(void)
 					}
 					pool_cleanup = MEM32(pool + 0x14u);
 					if (pool_cleanup != ebp)
+					{
 						x86_icall(pool_cleanup, 0x0001E2DFu, 0x0001E2E1u, 0);
+						edx = g_edx;
+					}
 				}
 				t3 = local->at_0[2];
 				eax = t3 - 1u;
@@ -1293,7 +1843,8 @@ uint32_t GameObjectsDestroyAll(void)
 		local->at_0[3] = family_cursor;
 	} while ((int32_t)family_cursor < 0x2B5E00);
 	g_esp = g_esp + 0x28u;
-	return eax;
+	*p_eax = eax;
+	*p_edx = edx;
 }
 
 /* Frees every entry of every type, alive or free (GameObjectEntryDestruct), and every pool, and forgets
@@ -1438,7 +1989,7 @@ uint32_t GameSessionShutdown(uint32_t edx, uint32_t edi)
 
 	if ((uint32_t)VibrationOn != 0u)
 		vcPadSetVibrationEnabled(1u, &ignored, &ignored_2, &edx);
-	vcPadPlaybackClose(edx);
+	vcPadPlaybackClose(&ignored, &edx);
 	GameplayLevelSetOn(0u);
 	LevelMusicPlayAction(ignored, LevelInPlay, 0xFFFFFFFEu);
 	SoundSystemReset();
@@ -1446,7 +1997,7 @@ uint32_t GameSessionShutdown(uint32_t edx, uint32_t edi)
 	LevelAIShutdown(&ignored, &edi);
 	vcObjectRelease(LevelInPlay);
 	LevelInPlay = 0u;
-	GameObjectsDestroyAll();
+	GameObjectsDestroyAll(&ignored, &ignored_3);
 	GameObjectClearQueue();
 	Players(1) = 0u;
 	Players(0) = 0u;
@@ -2202,7 +2753,7 @@ uint32_t GameTimeRefreshStoredTime(void)
 }
 
 /* Resets campaign, level, and stats progress, sets level 0, and sets the saved game name to JACK. */
-uint32_t GameProgressReset(void)
+void GameProgressReset(uint32_t *p_eax, uint32_t *p_ebp)
 {
 	CampaignProgressReset();
 	LevelProgressReset();
@@ -2210,7 +2761,7 @@ uint32_t GameProgressReset(void)
 	StatsSlotValuesRestoreOrAllocate(1u);
 	LevelSetCurrent(0u);
 	SavedGameSetName(JACKText_VA);
-	return VeritechChoicesReset();
+	VeritechChoicesReset(p_eax, p_ebp);
 }
 
 /* stores mode in the global at 0x20F1FC that GameModeGet returns. */
@@ -2402,7 +2953,7 @@ void PerformanceCounterGetSeconds(uint32_t *p_eax, double *p_seconds)
    screen rectangle, the object system and scene, then registers every engine class (vcTexture to
    vcPhysiqueManager and vcSFXBank), starts the storage devices (StorageDevicesInit) and the pads
    (vcPadRumbleInit); answers 1. */
-uint32_t GameInitializeSubsystems(uint32_t arg0)
+void GameInitializeSubsystems(uint32_t arg0)
 {
 	uint32_t edx = 0;
 	uint32_t data_dir = 0;
@@ -2448,13 +2999,12 @@ uint32_t GameInitializeSubsystems(uint32_t arg0)
 	edx = StorageDevicesInit();
 	vcSFXBank_Register();
 	vcPadRumbleInit();
-	return 1u;
 }
 
 /* Shuts the game subsystems down in order with vcObjectReleaseQueued, SoundSystemShutdown,
    LightQuadtreeDestroy, StorageDevicesFree, vcPadRumbleStopAll, vcSceneShutdown, vcObjectSystemShutdown
    and GameShutdownPlatform, returning 1. */
-uint32_t GameShutdownSubsystems(void)
+void GameShutdownSubsystems(void)
 {
 	uint32_t edx = 0, ignored = 0;
 
@@ -2497,7 +3047,6 @@ uint32_t GameShutdownSubsystems(void)
 	vcObjectSystemShutdown();
 	DoNothing();
 	GameShutdownPlatform();
-	return 1u;
 }
 
 void CinemaSkipSet_entry(void)
@@ -2563,12 +3112,18 @@ void GameQuitClear_entry(void)
 
 void GameSessionRun_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = GameSessionRun();
+	uint32_t ebx_kept = g_ebx, esi_kept = g_esi;
+	uint32_t eax_out = g_eax;
+	uint32_t edx_out = g_edx;
+	uint32_t ebp_out = g_ebp;
+	uint32_t edi_out = g_edi;
+	GameSessionRun(&eax_out, &edx_out, &ebp_out, &edi_out);
 	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
 	g_esi = esi_kept;
-	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_edx = edx_out;
+	g_ebp = ebp_out;
+	g_edi = edi_out;
 	g_esp += 4u;
 }
 
@@ -2576,6 +3131,50 @@ void ScreenshotSave_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = ScreenshotSave();
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
+void GameLogosPlay_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = GameLogosPlay();
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
+void LegalScreenPlay_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = LegalScreenPlay();
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
+void GameMain_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	GameMain();
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
+void GameLaunch_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = GameLaunch();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2618,11 +3217,15 @@ void GameObjectsInit_entry(void)
 void GameObjectsDestroyAll_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = GameObjectsDestroyAll();
+	uint32_t eax_out = g_eax;
+	uint32_t edx_out = g_edx;
+	GameObjectsDestroyAll(&eax_out, &edx_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_edx = edx_out;
 	g_esp += 4u;
 }
 
@@ -2905,12 +3508,15 @@ void GameTimeRefreshStoredTime_entry(void)
 
 void GameProgressReset_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = GameProgressReset();
+	uint32_t ebx_kept = g_ebx, esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t ebp_out = g_ebp;
+	GameProgressReset(&eax_out, &ebp_out);
 	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_ebp = ebp_out;
 	g_esp += 4u;
 }
 
@@ -3038,7 +3644,7 @@ void PerformanceCounterGetSeconds_entry(void)
 void GameInitializeSubsystems_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = GameInitializeSubsystems(ARG32(0));
+	GameInitializeSubsystems(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3049,7 +3655,7 @@ void GameInitializeSubsystems_entry(void)
 void GameShutdownSubsystems_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = GameShutdownSubsystems();
+	GameShutdownSubsystems();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

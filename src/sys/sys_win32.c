@@ -2,9 +2,9 @@
  *    Name:        sys_win32.c
  *    Description: the port's system interface (sys.h) on Windows: files, the disk, the date and the
  *                 lock from Win32
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     29-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    17-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The only file of the interface that calls Windows. A game path becomes a host path through
@@ -267,6 +267,19 @@ int64_t sys_time_local_offset(void)
         default:                    minutes = 0; break;
     }
     return -(int64_t)minutes * 600000000ll;       /* Windows counts the bias from local to UTC */
+}
+
+uint64_t sys_time_ticks(void)
+{
+    static LARGE_INTEGER rate;
+    LARGE_INTEGER now;
+
+    if (!rate.QuadPart)
+        QueryPerformanceFrequency(&rate);
+    QueryPerformanceCounter(&now);
+    /* whole seconds and what is left apart, so the product does not overflow */
+    return (uint64_t)(now.QuadPart / rate.QuadPart) * 10000000u
+         + (uint64_t)(now.QuadPart % rate.QuadPart) * 10000000u / (uint64_t)rate.QuadPart;
 }
 
 /* ── A lock ──────────────────────────────────────────────────────────────────────────────────────── */
