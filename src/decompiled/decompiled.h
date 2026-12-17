@@ -27,7 +27,7 @@
 
 uint32_t CinemaSkipSet(uint32_t skipping);
 uint32_t GameUpdate(void);
-uint32_t GameMainLoopStep(uint32_t eax);
+uint32_t GameMainLoopStep(uint32_t paused);
 uint32_t GameSessionCheckEnd(uint32_t ecx);
 uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp);
 void GameQuitClear(void);
