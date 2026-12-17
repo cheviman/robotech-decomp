@@ -223,29 +223,29 @@ void TrainingBeacon_Register(uint32_t family)
 	GameObjectFamily_types(family)[5] = TrainingBeaconType_VA;
 	ItemSpec_hit_points(TrainingBeaconSpec_VA) = 0u;
 	ItemSpec_radius(TrainingBeaconSpec_VA) = 0u;
-	MEM32(TrainingBeaconSpec_VA + 0x8u) = 0u;
+	ItemSpec_unused(TrainingBeaconSpec_VA) = 0u;
 	ItemSpec_blast(TrainingBeaconSpec_VA) = 0u;
 	ItemSpec_hit_points(TrainingBeaconSpec_VA) = TrainingBeaconConstants_VA;
 	ItemSpec_radius(TrainingBeaconSpec_VA) = ItemConstants_radius_VA(TrainingBeaconConstants_VA);
-	MEM32(TrainingBeaconSpec_VA + 0x8u) = ItemConstants_unused_VA(TrainingBeaconConstants_VA);
+	ItemSpec_unused(TrainingBeaconSpec_VA) = ItemConstants_unused_VA(TrainingBeaconConstants_VA);
 }
 
 /* copies Male01Pilot3Text into the object's +0x5C name buffer, points the object at the 0x2272EC text
    table and the PunyHumanPickupUpdate callback, and sets the +0xE flag from the object's +0x4C pointer. */
 void PunyHumanPickupInitialize(uint32_t data, uint32_t object, uint32_t entry)
 {
-	uint8_t ecx = 0;
-	uint32_t eax = 0, edx = 0, flags = 0, flags_2 = 0, present = 0;
+	uint8_t character = 0;
+	uint32_t copy_offset = 0, flags = 0, flags_2 = 0, present = 0, source = 0;
 
 	ItemInitialize(object, data);
-	eax = Male01Pilot3Text_VA;
-	edx = object + 0x5Cu - Male01Pilot3Text_VA;
+	source = Male01Pilot3Text_VA;
+	copy_offset = object + 0x5Cu - Male01Pilot3Text_VA;
 	do
 	{
-		ecx = MEM8(eax);
-		MEM8(edx + eax) = ecx;
-		eax++;
-	} while (ecx != 0u);
+		character = MEM8(source);
+		MEM8(copy_offset + source) = character;
+		source++;
+	} while (character != 0u);
 	present = Item_present(object);
 	Item_motions(object) = PunyHumanPickupMotions_VA;
 	GameObjectEntry_update(entry) = PunyHumanPickupUpdate_VA;
@@ -410,8 +410,8 @@ uint32_t PunyHumanPickup_Shutdown(void)
    vcObject, copies the passed string into the +0x5C name buffer, and applies its scene flags and user. */
 void PilotTextSetText(uint32_t object_handle, uint32_t name)
 {
-	uint8_t ecx = 0;
-	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, multi_sub_object_handle = 0, multi_sub_object_handle_2 = 0, name_3 = 0, puny_human_pickup = 0, puny_human_pickup_2 = 0, puny_human_pickup_handle = 0, scene_2 = 0;
+	uint8_t character = 0;
+	uint32_t copy_offset = 0, ignored = 0, ignored_2 = 0, multi_sub_object_handle = 0, multi_sub_object_handle_2 = 0, name_3 = 0, puny_human_pickup = 0, puny_human_pickup_2 = 0, puny_human_pickup_handle = 0, scene_2 = 0, source = 0;
 
 	puny_human_pickup_handle = object_handle;
 	if (puny_human_pickup_handle != GameObjectLastHandle)
@@ -430,14 +430,14 @@ void PilotTextSetText(uint32_t object_handle, uint32_t name)
 	if (scene_2 != 0u)
 		vcObjectRelease(scene_2);
 	Item_scene(puny_human_pickup_2) = multi_sub_object_handle_2;
-	eax = name_3;
-	edx = puny_human_pickup_2 + 0x5Cu - name_3;
+	source = name_3;
+	copy_offset = puny_human_pickup_2 + 0x5Cu - name_3;
 	do
 	{
-		ecx = MEM8(eax);
-		MEM8(edx + eax) = ecx;
-		eax++;
-	} while (ecx != 0u);
+		character = MEM8(source);
+		MEM8(copy_offset + source) = character;
+		source++;
+	} while (character != 0u);
 	SceneObjectSetTransform(Item_scene(puny_human_pickup_2), puny_human_pickup_2 + 0x18u, puny_human_pickup_2 + 0xCu);
 	vcSceneObjectChangeFlags(Item_scene(puny_human_pickup_2), 0u, 0x1014u);
 	vcSceneObjectSetUser(Item_scene(puny_human_pickup_2), puny_human_pickup_handle);
@@ -447,7 +447,7 @@ void PilotTextSetText(uint32_t object_handle, uint32_t name)
 /* Reads an object of the PunyHumanPickup type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t PunyHumanPickup_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t eax = 0, edi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, object_handle = 0, object_handle_3 = 0, version_2 = 0;
+	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, model_name = 0, object_handle = 0, object_handle_3 = 0, puny_human_pickup = 0, version_2 = 0;
 
 	file_2 = file;
 	version_2 = version;
@@ -456,12 +456,12 @@ uint32_t PunyHumanPickup_Load(uint32_t file, uint32_t type, uint32_t version)
 	if (version_2 == 0u)
 		return object_handle_3;
 	if (object_handle_3 != GameObjectLastHandle)
-		GameObjectFromHandle(object_handle_3, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_3, &puny_human_pickup, &ignored, &ignored_2);
 	else
-		eax = GameObjectLastObject;
-	edi = eax + 0x5Cu;
-	vcFileReadBytes(file_2, edi, 0x40u);
-	PilotTextSetText(object_handle_3, edi);
+		puny_human_pickup = GameObjectLastObject;
+	model_name = puny_human_pickup + 0x5Cu;
+	vcFileReadBytes(file_2, model_name, 0x40u);
+	PilotTextSetText(object_handle_3, model_name);
 	return object_handle_3;
 }
 
@@ -480,13 +480,13 @@ void PunyHumanPickup_Register(uint32_t family)
 	GameObjectFamily_types(family)[4] = PunyHumanPickupType_VA;
 	ItemSpec_hit_points(PunyHumanPickupSpec_VA) = 0u;
 	ItemSpec_radius(PunyHumanPickupSpec_VA) = 0u;
-	MEM32(PunyHumanPickupSpec_VA + 0x8u) = 0u;
+	ItemSpec_unused(PunyHumanPickupSpec_VA) = 0u;
 	PunyHumanPickupMotions(0) = 0u;
 	PunyHumanPickupMotions(1) = 0u;
 	ItemSpec_blast(PunyHumanPickupSpec_VA) = 0u;
 	ItemSpec_hit_points(PunyHumanPickupSpec_VA) = PunyHumanPickupConstants_VA;
 	ItemSpec_radius(PunyHumanPickupSpec_VA) = ItemConstants_radius_VA(PunyHumanPickupConstants_VA);
-	MEM32(PunyHumanPickupSpec_VA + 0x8u) = ItemConstants_unused_VA(PunyHumanPickupConstants_VA);
+	ItemSpec_unused(PunyHumanPickupSpec_VA) = ItemConstants_unused_VA(PunyHumanPickupConstants_VA);
 	ItemSpec_blast(PunyHumanPickupSpec_VA) = PunyHumanPickupBlast_VA;
 	PunyHumanPickupMotions(2) = 0u;
 }
@@ -522,7 +522,7 @@ uint32_t ZenCratesMunitionsPickup_Shutdown(void)
    installs ItemUpdate at edi+8 as the update callback. */
 void ZenCratesMunitionsPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entity_handle, uint32_t entry)
 {
-	uint32_t attach_offset = 0, ecx = 0, entity_handle_2 = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, position = 0, present = 0;
+	uint32_t attach_offset = 0, entity_handle_2 = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, node_position = 0, position = 0, present = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -547,11 +547,11 @@ void ZenCratesMunitionsPickupUpdateState(uint32_t start, uint32_t pickup, uint32
 	vcSceneObjectSetUser(Item_scene(item), entity_handle_2);
 	SceneObjectGetAttachedTransform(Item_scene(item), ZenCratesMunitionsPickupPickupNode, frame + 0xCu, frame, &ignored, &ignored_2);
 	position = item + 0xCu;
-	ecx = frame;
+	node_position = frame;
 	attach_offset = item + 0x3Cu;
-	f1 = x87_round(FLOAT_AT(position + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(attach_offset) = (float)x87_round(FLOAT_AT(position) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(position + 4u) - FLOAT_AT(node_position + 4u));
+	t1 = x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(node_position + 8u));
+	MEMF(attach_offset) = (float)x87_round(FLOAT_AT(position) - FLOAT_AT(node_position));
 	MEMF(attach_offset + 4u) = (float)f1;
 	MEMF(attach_offset + 8u) = (float)t1;
 	GameObjectEntry_update(entry) = ItemUpdate_VA;
@@ -698,13 +698,13 @@ void ZenCratesMunitionsPickup_Register(uint32_t family)
 	ItemSpec_hit_points(ZenCratesMunitionsPickupSpec_VA) = 0u;
 	ItemSpec_radius(ZenCratesMunitionsPickupSpec_VA) = 0u;
 	ZenCratesMunitionsPickupBlast(0) = 0u;
-	MEM32(ZenCratesMunitionsPickupSpec_VA + 0x8u) = 0u;
+	ItemSpec_unused(ZenCratesMunitionsPickupSpec_VA) = 0u;
 	ZenCratesMunitionsPickupBlast(1) = 0u;
 	ItemSpec_blast(ZenCratesMunitionsPickupSpec_VA) = 0u;
 	ZenCratesMunitionsPickupBlast(2) = 0u;
 	ItemSpec_hit_points(ZenCratesMunitionsPickupSpec_VA) = ZenCratesMunitionsPickupConstants_VA;
 	ItemSpec_radius(ZenCratesMunitionsPickupSpec_VA) = ItemConstants_radius_VA(ZenCratesMunitionsPickupConstants_VA);
-	MEM32(ZenCratesMunitionsPickupSpec_VA + 0x8u) = ItemConstants_unused_VA(ZenCratesMunitionsPickupConstants_VA);
+	ItemSpec_unused(ZenCratesMunitionsPickupSpec_VA) = ItemConstants_unused_VA(ZenCratesMunitionsPickupConstants_VA);
 	ZenCratesMunitionsPickupBlast(0) = ZenCratesMunitionsPickupBlastConstants_VA;
 	ZenCratesMunitionsPickupBlast(1) = ZenCratesMunitionsPickupBlastConstants_VA + 0x4u;
 	ZenCratesMunitionsPickupBlast(2) = ZenCratesMunitionsPickupBlastConstants_VA + 0x8u;
@@ -741,7 +741,7 @@ uint32_t ZenCratesPickup_Shutdown(void)
    esi+0x3C, and installs ItemUpdate at edi+8 as the update callback. */
 void ZenCratesPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entry)
 {
-	uint32_t attach_offset = 0, ecx = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, position = 0;
+	uint32_t attach_offset = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, node_position = 0, position = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -762,11 +762,11 @@ void ZenCratesPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entry)
 	}
 	SceneObjectGetAttachedTransform(Item_scene(item), ZenCratesPickupPickupNode, frame + 0xCu, frame, &ignored, &ignored_2);
 	position = item + 0xCu;
-	ecx = frame;
+	node_position = frame;
 	attach_offset = item + 0x3Cu;
-	f1 = x87_round(FLOAT_AT(position + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(attach_offset) = (float)x87_round(FLOAT_AT(position) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(position + 4u) - FLOAT_AT(node_position + 4u));
+	t1 = x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(node_position + 8u));
+	MEMF(attach_offset) = (float)x87_round(FLOAT_AT(position) - FLOAT_AT(node_position));
 	MEMF(attach_offset + 4u) = (float)f1;
 	MEMF(attach_offset + 8u) = (float)t1;
 	GameObjectEntry_update(entry) = ItemUpdate_VA;
@@ -890,11 +890,11 @@ void ZenCratesPickup_Register(uint32_t family)
 	GameObjectFamily_types(family)[2] = ZenCratesPickupType_VA;
 	ItemSpec_hit_points(ZenCratesPickupSpec_VA) = 0u;
 	ItemSpec_radius(ZenCratesPickupSpec_VA) = 0u;
-	MEM32(ZenCratesPickupSpec_VA + 0x8u) = 0u;
+	ItemSpec_unused(ZenCratesPickupSpec_VA) = 0u;
 	ItemSpec_blast(ZenCratesPickupSpec_VA) = 0u;
 	ItemSpec_hit_points(ZenCratesPickupSpec_VA) = ZenCratesPickupConstants_VA;
 	ItemSpec_radius(ZenCratesPickupSpec_VA) = ItemConstants_radius_VA(ZenCratesPickupConstants_VA);
-	MEM32(ZenCratesPickupSpec_VA + 0x8u) = ItemConstants_unused_VA(ZenCratesPickupConstants_VA);
+	ItemSpec_unused(ZenCratesPickupSpec_VA) = ItemConstants_unused_VA(ZenCratesPickupConstants_VA);
 }
 
 /* Calls ItemInitialize, installs ItemUpdate as the update callback at esi+8, and sets the pickup's
@@ -1085,11 +1085,11 @@ void NoseconePickup_Register(uint32_t family)
 	GameObjectFamily_types(family)[1] = NoseconePickupType_VA;
 	ItemSpec_hit_points(NoseconePickupSpec_VA) = 0u;
 	ItemSpec_radius(NoseconePickupSpec_VA) = 0u;
-	MEM32(NoseconePickupSpec_VA + 0x8u) = 0u;
+	ItemSpec_unused(NoseconePickupSpec_VA) = 0u;
 	ItemSpec_blast(NoseconePickupSpec_VA) = 0u;
 	ItemSpec_hit_points(NoseconePickupSpec_VA) = NoseconePickupConstants_VA;
 	ItemSpec_radius(NoseconePickupSpec_VA) = ItemConstants_radius_VA(NoseconePickupConstants_VA);
-	MEM32(NoseconePickupSpec_VA + 0x8u) = ItemConstants_unused_VA(NoseconePickupConstants_VA);
+	ItemSpec_unused(NoseconePickupSpec_VA) = ItemConstants_unused_VA(NoseconePickupConstants_VA);
 }
 
 /* Calls ItemInitialize, installs ItemUpdate as the update callback at esi+8, and sets the capsule's
@@ -1254,11 +1254,11 @@ void SpyCapsule_Register(uint32_t family)
 	GameObjectFamily_types(family)[0] = SpyCapsuleType_VA;
 	ItemSpec_hit_points(SpyCapsuleSpec_VA) = 0u;
 	ItemSpec_radius(SpyCapsuleSpec_VA) = 0u;
-	MEM32(SpyCapsuleSpec_VA + 0x8u) = 0u;
+	ItemSpec_unused(SpyCapsuleSpec_VA) = 0u;
 	ItemSpec_blast(SpyCapsuleSpec_VA) = 0u;
 	ItemSpec_hit_points(SpyCapsuleSpec_VA) = SpyCapsuleConstants_VA;
 	ItemSpec_radius(SpyCapsuleSpec_VA) = ItemConstants_radius_VA(SpyCapsuleConstants_VA);
-	MEM32(SpyCapsuleSpec_VA + 0x8u) = ItemConstants_unused_VA(SpyCapsuleConstants_VA);
+	ItemSpec_unused(SpyCapsuleSpec_VA) = ItemConstants_unused_VA(SpyCapsuleConstants_VA);
 }
 
 void ItemFamilyRegister_entry(void)

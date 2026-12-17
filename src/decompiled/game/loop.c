@@ -47,7 +47,7 @@ uint32_t CinemaSkipSet(uint32_t skipping)
 uint32_t GameUpdate(void)
 {
 	uint32_t zero = 0;
-	uint32_t confirm_dialog_screen_handle = 0, eax = 0, ecx = 0, edx = 0, events = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, paused = 0, player_handle = 0, port_2 = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0, volume = 0;
+	uint32_t cinema = 0, confirm_dialog_screen_handle = 0, eax = 0, ecx = 0, edx = 0, events = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, paused = 0, player_handle = 0, port_2 = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0, volume = 0;
 	uint32_t stack = 0;
 	double ignored64 = 0;
 
@@ -96,8 +96,8 @@ uint32_t GameUpdate(void)
 			ScreenSetPort(confirm_dialog_screen_handle, port_2);
 		}
 	}
-	ecx = CinemaPlaying;
-	if (ecx == 0u)
+	cinema = CinemaPlaying;
+	if (cinema == 0u)
 	{
 		if ((uint32_t)CinemaSkipping != 1u)
 		{
@@ -130,7 +130,7 @@ uint32_t GameUpdate(void)
 		{
 			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
 			{
-				events = CinemaNodeEventListFromHandle(ecx);
+				events = CinemaNodeEventListFromHandle(cinema);
 				if ((int32_t)MEM32(events + 0x10u) <= 0x1F4 || (uint32_t)CinemaSkipping != 0u)
 				{
 					if (CinemaPlaying == 0u)
@@ -168,7 +168,7 @@ uint32_t GameUpdate(void)
 				}
 				else
 				{
-					events = CinemaNodeEventListFromHandle(ecx);
+					events = CinemaNodeEventListFromHandle(cinema);
 					if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
 						CinemaSkipSet(1u);
 					if (CinemaPlaying == 0u)
@@ -186,7 +186,7 @@ uint32_t GameUpdate(void)
 			eax = eax * 0x210u;
 			if (MEM32(eax + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
 			{
-				events = CinemaNodeEventListFromHandle(ecx);
+				events = CinemaNodeEventListFromHandle(cinema);
 				if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
 					CinemaSkipSet(1u);
 				if (CinemaPlaying == 0u)
@@ -202,7 +202,7 @@ uint32_t GameUpdate(void)
 				zero = MEM32(eax + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
 				if (zero == 0u)
 				{
-					events = CinemaNodeEventListFromHandle(ecx);
+					events = CinemaNodeEventListFromHandle(cinema);
 					if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
 						CinemaSkipSet(1u);
 				}
@@ -237,15 +237,15 @@ uint32_t GameUpdate(void)
    Players(n) whose PlayerPorts pad is not vcPadIsOpen (via ScreenCreateTextObjectFromEntity and
    ScreenSetPort), handles pause input with CinemaSkipSet, then runs EntityAIPoolUpdate, TimerUpdateAll,
    GameObjectsUpdate, TimedEventsSetTime and QuadtreeRefreshObjects. */
-uint32_t GameMainLoopStep(uint32_t eax)
+uint32_t GameMainLoopStep(uint32_t paused)
 {
 	uint32_t zero = 0;
-	uint32_t confirm_dialog_screen_handle = 0, eax_2 = 0, ecx = 0, edx = 0, events = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, player_handle = 0, port = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0, volume = 0;
+	uint32_t cinema = 0, confirm_dialog_screen_handle = 0, eax = 0, ecx = 0, edx = 0, events = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, player_handle = 0, port = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0, volume = 0;
 	uint32_t stack = 0;
 	double ignored64 = 0;
 
-	if (eax != 0u)
-		return eax;
+	if (paused != 0u)
+		return paused;
 	screen_handle = GamePauseScreen;
 	if (screen_handle != 0u)
 	{
@@ -288,8 +288,8 @@ uint32_t GameMainLoopStep(uint32_t eax)
 			ScreenSetPort(confirm_dialog_screen_handle, port);
 		}
 	}
-	ecx = CinemaPlaying;
-	if (ecx == 0u)
+	cinema = CinemaPlaying;
+	if (cinema == 0u)
 	{
 		if ((uint32_t)CinemaSkipping != 1u)
 		{
@@ -316,13 +316,13 @@ uint32_t GameMainLoopStep(uint32_t eax)
 	}
 	else
 	{
-		eax_2 = PlayerPorts(0);
+		eax = PlayerPorts(0);
 		SessionOpensWithCinema = 0u;
-		if ((int32_t)eax_2 < 0)
+		if ((int32_t)eax < 0)
 		{
 			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
 			{
-				events = CinemaNodeEventListFromHandle(ecx);
+				events = CinemaNodeEventListFromHandle(cinema);
 				if ((int32_t)MEM32(events + 0x10u) <= 0x1F4 || (uint32_t)CinemaSkipping != 0u)
 				{
 					if (CinemaPlaying == 0u)
@@ -360,7 +360,7 @@ uint32_t GameMainLoopStep(uint32_t eax)
 				}
 				else
 				{
-					events = CinemaNodeEventListFromHandle(ecx);
+					events = CinemaNodeEventListFromHandle(cinema);
 					if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
 						CinemaSkipSet(1u);
 					if (CinemaPlaying == 0u)
@@ -375,10 +375,10 @@ uint32_t GameMainLoopStep(uint32_t eax)
 		}
 		else
 		{
-			eax_2 = eax_2 * 0x210u;
-			if (MEM32(eax_2 + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
+			eax = eax * 0x210u;
+			if (MEM32(eax + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
 			{
-				events = CinemaNodeEventListFromHandle(ecx);
+				events = CinemaNodeEventListFromHandle(cinema);
 				if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
 					CinemaSkipSet(1u);
 				if (CinemaPlaying == 0u)
@@ -391,10 +391,10 @@ uint32_t GameMainLoopStep(uint32_t eax)
 			}
 			else
 			{
-				zero = MEM32(eax_2 + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
+				zero = MEM32(eax + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
 				if (zero == 0u)
 				{
-					events = CinemaNodeEventListFromHandle(ecx);
+					events = CinemaNodeEventListFromHandle(cinema);
 					if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
 						CinemaSkipSet(1u);
 				}
@@ -421,8 +421,8 @@ uint32_t GameMainLoopStep(uint32_t eax)
 	player_handle = Players(1);
 	if (player_handle != 0u)
 		PlayerCameraUpdateByHandle(player_handle);
-	QuadtreeRefreshObjects(&eax_2, &ignored_3);
-	return eax_2;
+	QuadtreeRefreshObjects(&eax, &ignored_3);
+	return eax;
 }
 
 /* The session's once-a-frame callback, which GameLoopRun calls after the frame's ticks: begins the
@@ -433,11 +433,11 @@ uint32_t GameMainLoopStep(uint32_t eax)
    its failure check when vcPadPlaybackInputTime is set (a demo interrupted by a pad, or ended). */
 uint32_t GameSessionCheckEnd(uint32_t ecx)
 {
-	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, volume = 0;
+	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, match_over = 0, volume = 0;
 	double ignored64 = 0;
 
-	VersusCheckMatchEnd(&eax, &ecx);
-	if (eax != 0u)
+	VersusCheckMatchEnd(&match_over, &ecx);
+	if (match_over != 0u)
 		MissionEndStart(1u, 0xFFFFFFFFu, &ignored, &ecx);
 	SoundFadeAndReleaseBuffers(&ignored, &ecx);
 	if ((uint32_t)CinemaSkipping != 0u && CinemaPlaying == 0u)
@@ -463,7 +463,7 @@ uint32_t GameSessionCheckEnd(uint32_t ecx)
    screenshot (ScreenshotSave) when 0x1BC410 is set. */
 uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 {
-	uint32_t confirm_dialog_screen = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_3 = 0, demo_active = 0, eax = 0, ecx = 0, edi = 0, edx_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, is_open = 0, level = 0, modal_result = 0, paused = 0, player_handle = 0, port = 0, screen = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0;
+	uint32_t confirm_dialog_screen = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_3 = 0, demo_active = 0, eax = 0, edi = 0, edx_2 = 0, handle_type = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, is_open = 0, level = 0, modal_result = 0, paused = 0, player_handle = 0, port = 0, screen = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0;
 	uint32_t stack_C = 0;
 
 	eax = SessionOpensWithCinema;
@@ -494,10 +494,10 @@ uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 				if (confirm_dialog_screen_handle_3 == edi)
 				{
 					screen_handle = GamePauseScreen;
-					ecx = screen_handle & 0x3F800u;
-					if (ecx == 0xD800u)
+					handle_type = screen_handle & 0x3F800u;
+					if (handle_type == 0xD800u)
 					{
-						ebp = MissionFailedVoiceUpdate(ecx, edx_2, ebp, screen_handle);
+						ebp = MissionFailedVoiceUpdate(handle_type, edx_2, ebp, screen_handle);
 						screen_handle = GamePauseScreen;
 					}
 					GameObjectSendMessage(0x32CBu, edi, screen_handle, edi, edi, 0u, &ignored, &ignored_4, &ignored_2);
@@ -637,7 +637,7 @@ void GameQuitClear(void)
    SoundSystemReset, AwardCheckUnlocks, GameObjectsDestroyAll, ObjectiveListReset and TimerTableReset. */
 uint32_t GameSessionRun(void)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level = 0, level_flags = 0, player = 0, player_handle = 0, session_opens_with_cinema = 0;
+	uint32_t edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level = 0, level_flags = 0, player = 0, player_count = 0, player_handle = 0, session_opens_with_cinema = 0;
 
 	esi = 0u;
 	GameQuitRequested = 0u;
@@ -657,12 +657,12 @@ uint32_t GameSessionRun(void)
 		PlayerControlsOnSet(esi);
 	}
 	MenuScreenSetCurrent(esi);
-	eax = PlayerCount;
+	player_count = PlayerCount;
 	CinemaSkipping = esi;
 	MissionCompleted = esi;
 	HUDVisible = 1u;
 	VersusWinner = 0xFFFFFFFFu;
-	if (eax != 2u || Players(1) == esi)
+	if (player_count != 2u || Players(1) == esi)
 		vcSoundSetPlayerCount(1u);
 	else
 	{
@@ -734,18 +734,18 @@ uint32_t GameSessionRun(void)
    and then one more each time) and hands it to DoNothing: the capture itself is not in the shipped game. */
 uint32_t ScreenshotSave(uint32_t edx)
 {
-	uint32_t eax = 0, edx_2 = 0, frame = 0, screenshot_number = 0;
+	uint32_t eax = 0, file_name = 0, frame = 0, next_number = 0, screenshot_number = 0;
 
 	g_esp = g_esp - 0x100u;
 	frame = g_esp;
-	eax = ScreenshotNumber;
+	next_number = ScreenshotNumber;
 	screenshot_number = 0u;
-	if (eax != 0xFFFFFFFFu)
+	if (next_number != 0xFFFFFFFFu)
 	{
-		eax++;
-		ScreenshotNumber = eax;
+		next_number++;
+		ScreenshotNumber = next_number;
 		g_edx = edx;
-		eax = x86_call(crt_sprintf, 0x000124B4u, 3, frame, ScreenshotFileNameFormat_VA, eax);
+		eax = x86_call(crt_sprintf, 0x000124B4u, 3, frame, ScreenshotFileNameFormat_VA, next_number);
 		DoNothing();
 		g_esp = g_esp + 0x100u;
 		return eax;
@@ -758,9 +758,9 @@ uint32_t ScreenshotSave(uint32_t edx)
 		do
 		{
 			screenshot_number++;
-			edx_2 = frame;
-			g_edx = edx_2;
-			x86_call(crt_sprintf, 0x00012485u, 3, edx_2, ScreenshotFileNameFormat_VA, screenshot_number);
+			file_name = frame;
+			g_edx = file_name;
+			x86_call(crt_sprintf, 0x00012485u, 3, file_name, ScreenshotFileNameFormat_VA, screenshot_number);
 			eax = vcFileExists(frame);
 		} while (eax != 0u);
 	}
@@ -772,10 +772,17 @@ uint32_t ScreenshotSave(uint32_t edx)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
-	uint32_t at_8[7];
+	uint32_t entry_count;
+	uint32_t pool;
+	uint32_t at_8;
+	uint32_t center_y;
+	uint32_t at_10;
+	uint32_t direction_x;
+	uint32_t direction_y;
+	uint32_t at_1C[2];
 	uint32_t at_24[13];
-	uint32_t at_58[2];
+	uint32_t at_58;
+	uint32_t attacker_handle;
 	union { uint32_t u; float f; } at_60;
 	uint32_t at_64[4];
 	float at_74[3];
@@ -793,24 +800,24 @@ typedef volatile struct
 uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacker, uint32_t center, uint32_t damage, uint32_t inner_radius, uint32_t outer_radius, uint32_t skip_handles, uint32_t skip_count, uint32_t line_of_sight)
 {
 	GameObjectsSendRadialMessage_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, flags = 0, frame = 0, game_object_family = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, type_count = 0, user = 0;
-	uint32_t stack_BC = 0, receiver = 0, sender = 0, stack_1FFFE4 = 0, outer_radius_2 = 0, inner_radius_2 = 0, damage_2 = 0, center_2 = 0, attacker_2 = 0, attacker_handle_2 = 0;
+	uint32_t attacker_handle_2 = 0, attacker_handle_3 = 0, attacker_object = 0, center_2 = 0, center_3 = 0, center_x = 0, center_y = 0, center_z = 0, direction_x = 0, direction_y = 0, eax = 0, ebx = 0, edx = 0, entry_count = 0, entry_index = 0, flags = 0, frame = 0, game_object_family = 0, handle = 0, handle_type = 0, hit_x = 0, hit_z = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_skip = 0, object = 0, offset_vector = 0, offset_vector_2 = 0, pool = 0, pool_index = 0, skip_slot = 0, skips_left = 0, target = 0, target_model = 0, target_position = 0, type_count = 0, user = 0;
+	uint32_t stack_BC = 0, handle_3 = 0, attacker_handle_5 = 0, skips_left_2 = 0, outer_radius_2 = 0, inner_radius_2 = 0, damage_2 = 0, center_4 = 0, attacker_2 = 0, attacker_handle_4 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
 
 	g_esp = g_esp - 0xA8u;
 	frame = g_esp;
 	local = (GameObjectsSendRadialMessage_Locals *)XBOX_PTR(frame);
-	attacker_handle_2 = attacker_handle;
+	attacker_handle_4 = attacker_handle;
 	attacker_2 = attacker;
-	center_2 = center;
+	center_4 = center;
 	damage_2 = damage;
 	inner_radius_2 = inner_radius;
 	outer_radius_2 = outer_radius;
-	stack_1FFFE4 = skip_count;
+	skips_left_2 = skip_count;
 	ebx = 0u;
 	game_object_family = GameObjectFamilies(2);
-	eax = 0u;
+	pool_index = 0u;
 	x86_rep_stos32(frame + 0x58u, 0u, 0xAu);
 	local->at_24[0] = 0u;
 	local->at_24[1] = 0u;
@@ -823,105 +830,105 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 	local->at_24[8] = 0u;
 	local->at_24[9] = 0u;
 	local->at_24[10] = 0u;
-	local->at_58[0] = 0x20u;
+	local->at_58 = 0x20u;
 	t1 = GameObjectFamily_type_count(game_object_family);
 	local->at_24[12] = 0u;
 	if ((int32_t)t1 <= 0)
 	{
 		g_esp = g_esp + 0xA8u;
-		return eax;
+		return pool_index;
 	}
 	local->at_84 = 0x10u;
 	do
 	{
-		ecx = MEM32(local->at_84 + game_object_family);
-		local->at_0[1] = ecx;
-		if (ecx != ebx)
+		pool = MEM32(local->at_84 + game_object_family);
+		local->pool = pool;
+		if (pool != ebx)
 		{
-			eax = MEM32(ecx + 0x28u);
-			edx = 0u;
-			local->at_0[0] = eax;
+			entry_count = MEM32(pool + 0x28u);
+			entry_index = 0u;
+			local->entry_count = entry_count;
 			local->at_24[11] = 0u;
-			if ((int32_t)ebx < (int32_t)eax)
+			if ((int32_t)ebx < (int32_t)entry_count)
 			{
 				for (;;)
 				{
-					esi = MEM32((MEM32(ecx) + 0x1Cu) * edx + MEM32(ecx + 0x24u));
-					local->at_90[4] = esi;
-					if ((int32_t)(esi & 0x7F800000u) > 0)
+					handle = MEM32((MEM32(pool) + 0x1Cu) * entry_index + MEM32(pool + 0x24u));
+					local->at_90[4] = handle;
+					if ((int32_t)(handle & 0x7F800000u) > 0)
 					{
-						if (esi != GameObjectLastHandle)
+						if (handle != GameObjectLastHandle)
 						{
-							GameObjectFromHandle(esi, &object, &ignored, &ignored_2);
+							GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 							local->at_8C = object;
-							edi = object;
+							target = object;
 						}
 						else
 						{
-							edi = GameObjectLastObject;
-							local->at_8C = edi;
+							target = GameObjectLastObject;
+							local->at_8C = target;
 						}
-						eax = ((int32_t)esi >> 11) & 0x7Fu;
+						handle_type = ((int32_t)handle >> 11) & 0x7Fu;
 						local->at_90[3] = ebx;
-						if ((int32_t)eax >= 0x46 && (int32_t)eax <= 0x4D)
+						if ((int32_t)handle_type >= 0x46 && (int32_t)handle_type <= 0x4D)
 							local->at_90[3] = 1u;
-						flags = vcSceneObjectGetFlags(MEM32(edi + 0x194u));
+						flags = vcSceneObjectGetFlags(MEM32(target + 0x194u));
 						if ((flags & 0x10u) == 0u)
 						{
-							ebx = stack_1FFFE4;
+							skips_left = skips_left_2;
 							i = 0u;
-							if ((int32_t)ebx > 0)
+							if ((int32_t)skips_left > 0)
 							{
-								edx = ebx - 1u;
+								last_skip = skips_left - 1u;
 								do
 								{
-									edi = skip_handles + i * 4u;
-									if (esi == MEM32(edi))
+									skip_slot = skip_handles + i * 4u;
+									if (handle == MEM32(skip_slot))
 									{
 										local->at_90[3] = 1u;
-										if ((int32_t)i < (int32_t)edx)
+										if ((int32_t)i < (int32_t)last_skip)
 										{
-											x86_rep_movs32(edi, edi + 4u, edx - i);
-											esi = local->at_90[4];
+											x86_rep_movs32(skip_slot, skip_slot + 4u, last_skip - i);
+											handle = local->at_90[4];
 										}
-										i = ebx;
-										edx--;
-										ebx--;
+										i = skips_left;
+										last_skip--;
+										skips_left--;
 									}
 									i++;
-								} while ((int32_t)i < (int32_t)ebx);
-								edi = local->at_8C;
-								stack_1FFFE4 = ebx;
+								} while ((int32_t)i < (int32_t)skips_left);
+								target = local->at_8C;
+								skips_left_2 = skips_left;
 							}
 							if (local->at_90[3] == 0u)
 							{
-								local->at_90[3] = edi + 8u;
+								local->at_90[3] = target + 8u;
 								if (line_of_sight != 1u)
 								{
 									local->at_90[4] = frame + 0x90u;
-									ebx = local->at_90[3];
-									ecx = center_2;
-									eax = local->at_90[4];
-									f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-									t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-									MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-									MEMF(eax + 4u) = (float)f1;
-									MEMF(eax + 8u) = (float)t2;
+									target_position = local->at_90[3];
+									center_3 = center_4;
+									offset_vector_2 = local->at_90[4];
+									f1 = x87_round(FLOAT_AT(target_position + 4u) - FLOAT_AT(center_3 + 4u));
+									t2 = x87_round(FLOAT_AT(target_position + 8u) - FLOAT_AT(center_3 + 8u));
+									MEMF(offset_vector_2) = (float)x87_round(FLOAT_AT(target_position) - FLOAT_AT(center_3));
+									MEMF(offset_vector_2 + 4u) = (float)f1;
+									MEMF(offset_vector_2 + 8u) = (float)t2;
 									local->at_90[4] = frame + 0x90u;
-									ebx = local->at_90[4];
-									t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
-									f0 = x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
+									offset_vector = local->at_90[4];
+									t3 = x87_round(FLOAT_AT(offset_vector + 8u) * FLOAT_AT(offset_vector + 8u));
+									f0 = x87_round(t3 + x87_round(x87_round(FLOAT_AT(offset_vector + 4u) * FLOAT_AT(offset_vector + 4u)) + x87_round(FLOAT_AT(offset_vector) * FLOAT_AT(offset_vector))));
 									if (!(0.0f >= f0))
 									{
 										f0 = x87_round(sqrt(f0));
 										f1 = x87_round(1.0 / f0);
 										f3 = f1;
-										t4 = x87_round(FLOAT_AT(ebx + 8u) * f3);
-										t5 = x87_round(FLOAT_AT(ebx + 4u) * f1);
-										t6 = x87_round(f3 * FLOAT_AT(ebx));
-										MEMF(ebx + 8u) = (float)t4;
-										MEMF(ebx + 4u) = (float)t5;
-										MEMF(ebx) = (float)t6;
+										t4 = x87_round(FLOAT_AT(offset_vector + 8u) * f3);
+										t5 = x87_round(FLOAT_AT(offset_vector + 4u) * f1);
+										t6 = x87_round(f3 * FLOAT_AT(offset_vector));
+										MEMF(offset_vector + 8u) = (float)t4;
+										MEMF(offset_vector + 4u) = (float)t5;
+										MEMF(offset_vector) = (float)t6;
 										local->at_88 = (float)f0;
 									}
 									else
@@ -932,104 +939,104 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 											local->at_60.f = (float)x87_round(x87_round(1.0 - x87_round(x87_round((double)local->at_88 - x87_float(inner_radius_2)) / x87_round(x87_float(outer_radius_2) - x87_float(inner_radius_2)))) * x87_float(damage_2));
 										else
 											local->at_60.u = damage_2;
-										ecx = MEM32(local->at_8C + 0x194u);
-										eax = center_2;
-										local->at_64[1] = MEM32(eax);
-										edx = MEM32(eax + 4u);
-										eax = MEM32(eax + 8u);
-										local->at_64[2] = edx;
+										target_model = MEM32(local->at_8C + 0x194u);
+										center_2 = center_4;
+										local->at_64[1] = MEM32(center_2);
+										center_y = MEM32(center_2 + 4u);
+										center_z = MEM32(center_2 + 8u);
+										local->at_64[2] = center_y;
 										stack_BC = frame + 0x58u;
-										local->at_64[0] = ecx;
-										ecx = attacker_handle_2;
-										receiver = esi;
-										local->at_58[1] = ecx;
-										local->at_64[3] = eax;
-										sender = ecx;
+										local->at_64[0] = target_model;
+										attacker_handle_3 = attacker_handle_4;
+										handle_3 = handle;
+										local->attacker_handle = attacker_handle_3;
+										local->at_64[3] = center_z;
+										attacker_handle_5 = attacker_handle_3;
 										local->at_74[0] = (float)-x87_float(local->at_90[0]);
 										local->at_74[1] = (float)-x87_float(local->at_90[1]);
 										local->at_74[2] = (float)-x87_float(local->at_90[2]);
-										GameObjectSendMessage(0xF001u, sender, receiver, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
+										GameObjectSendMessage(0xF001u, attacker_handle_5, handle_3, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 									}
 								}
 								else
 								{
 									local->at_90[4] = frame + 0x90u;
-									ebx = local->at_90[3];
-									ecx = center_2;
-									eax = local->at_90[4];
-									f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-									t7 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-									MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-									MEMF(eax + 4u) = (float)f1;
-									MEMF(eax + 8u) = (float)t7;
+									target_position = local->at_90[3];
+									center_3 = center_4;
+									offset_vector_2 = local->at_90[4];
+									f1 = x87_round(FLOAT_AT(target_position + 4u) - FLOAT_AT(center_3 + 4u));
+									t7 = x87_round(FLOAT_AT(target_position + 8u) - FLOAT_AT(center_3 + 8u));
+									MEMF(offset_vector_2) = (float)x87_round(FLOAT_AT(target_position) - FLOAT_AT(center_3));
+									MEMF(offset_vector_2 + 4u) = (float)f1;
+									MEMF(offset_vector_2 + 8u) = (float)t7;
 									local->at_90[4] = frame + 0x90u;
-									ebx = local->at_90[4];
-									t8 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
-									f0 = x87_round(t8 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
+									offset_vector = local->at_90[4];
+									t8 = x87_round(FLOAT_AT(offset_vector + 8u) * FLOAT_AT(offset_vector + 8u));
+									f0 = x87_round(t8 + x87_round(x87_round(FLOAT_AT(offset_vector + 4u) * FLOAT_AT(offset_vector + 4u)) + x87_round(FLOAT_AT(offset_vector) * FLOAT_AT(offset_vector))));
 									if (!(0.0f >= f0))
 									{
 										f0 = x87_round(sqrt(f0));
 										f1 = x87_round(1.0 / f0);
 										f3 = f1;
-										t9 = x87_round(FLOAT_AT(ebx + 8u) * f3);
-										t10 = x87_round(FLOAT_AT(ebx + 4u) * f1);
-										t11 = x87_round(f3 * FLOAT_AT(ebx));
-										MEMF(ebx + 8u) = (float)t9;
-										MEMF(ebx + 4u) = (float)t10;
-										MEMF(ebx) = (float)t11;
+										t9 = x87_round(FLOAT_AT(offset_vector + 8u) * f3);
+										t10 = x87_round(FLOAT_AT(offset_vector + 4u) * f1);
+										t11 = x87_round(f3 * FLOAT_AT(offset_vector));
+										MEMF(offset_vector + 8u) = (float)t9;
+										MEMF(offset_vector + 4u) = (float)t10;
+										MEMF(offset_vector) = (float)t11;
 										local->at_80.f = (float)f0;
 									}
 									else
 										local->at_80.f = (float)f0;
 									if (x87_round(x87_float(outer_radius_2) * 1e+01) >= x87_float(local->at_80.u))
 									{
-										eax = center_2;
+										center_2 = center_4;
 										f0 = x87_float(local->at_80.u);
-										ecx = MEM32(eax);
-										edx = MEM32(eax + 4u);
-										local->at_8[2] = MEM32(eax + 8u);
-										local->at_8[5] = local->at_90[2];
-										local->at_8[0] = ecx;
-										ecx = local->at_90[0];
-										local->at_8[1] = edx;
-										edx = local->at_90[1];
-										local->at_8[3] = ecx;
-										local->at_8[4] = edx;
+										center_x = MEM32(center_2);
+										center_y = MEM32(center_2 + 4u);
+										local->at_10 = MEM32(center_2 + 8u);
+										local->at_1C[0] = local->at_90[2];
+										local->at_8 = center_x;
+										direction_x = local->at_90[0];
+										local->center_y = center_y;
+										direction_y = local->at_90[1];
+										local->direction_x = direction_x;
+										local->direction_y = direction_y;
 										if (!(f0 < x87_float(outer_radius_2)))
-											local->at_8[6] = outer_radius_2;
+											local->at_1C[1] = outer_radius_2;
 										else
-											local->at_8[6] = local->at_80.u;
-										eax = attacker_2;
-										if (eax == 0u)
+											local->at_1C[1] = local->at_80.u;
+										attacker_object = attacker_2;
+										if (attacker_object == 0u)
 											local->at_24[0] = 0u;
 										else
-											local->at_24[0] = MEM32(eax + 0x194u);
+											local->at_24[0] = MEM32(attacker_object + 0x194u);
 										local->at_24[2] = 0xF00u;
 										SceneHitTreeRaycast(frame + 8u, 0u, frame + 0x24u, &eax, &ignored);
 										if (eax != 0u)
 										{
 											user = vcSceneObjectGetUser(local->at_24[3]);
-											if (user == esi)
+											if (user == handle)
 											{
 												if (!(x87_float(local->at_24[4]) <= x87_float(inner_radius_2)))
 													local->at_60.f = (float)x87_round(x87_round(1.0 - x87_round(x87_round(x87_float(local->at_24[4]) - x87_float(inner_radius_2)) / x87_round(x87_float(outer_radius_2) - x87_float(inner_radius_2)))) * x87_float(damage_2));
 												else
 													local->at_60.u = damage_2;
-												ecx = local->at_24[8];
-												eax = attacker_handle_2;
+												hit_x = local->at_24[8];
+												attacker_handle_2 = attacker_handle_4;
 												local->at_64[0] = local->at_24[3];
 												local->at_64[2] = local->at_24[9];
 												stack_BC = frame + 0x58u;
-												local->at_64[1] = ecx;
-												ecx = local->at_24[10];
-												receiver = esi;
-												local->at_58[1] = eax;
-												local->at_64[3] = ecx;
-												sender = eax;
+												local->at_64[1] = hit_x;
+												hit_z = local->at_24[10];
+												handle_3 = handle;
+												local->attacker_handle = attacker_handle_2;
+												local->at_64[3] = hit_z;
+												attacker_handle_5 = attacker_handle_2;
 												local->at_74[0] = (float)-x87_float(local->at_90[0]);
 												local->at_74[1] = (float)-x87_float(local->at_90[1]);
 												local->at_74[2] = (float)-x87_float(local->at_90[2]);
-												GameObjectSendMessage(0xF001u, sender, receiver, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
+												GameObjectSendMessage(0xF001u, attacker_handle_5, handle_3, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 											}
 										}
 									}
@@ -1037,30 +1044,32 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 							}
 						}
 					}
-					eax = local->at_0[0];
+					entry_count = local->entry_count;
 					ebx = 0u;
-					edx = local->at_24[11] + 1u;
-					local->at_24[11] = edx;
-					if ((int32_t)eax <= (int32_t)edx)
+					entry_index = local->at_24[11] + 1u;
+					local->at_24[11] = entry_index;
+					if ((int32_t)entry_count <= (int32_t)entry_index)
 						break;
-					ecx = local->at_0[1];
+					pool = local->pool;
 				}
 				game_object_family = GameObjectFamilies(2);
 			}
 		}
 		type_count = GameObjectFamily_type_count(game_object_family);
 		edx = local->at_84 + 4u;
-		eax = local->at_24[12] + 1u;
-		local->at_24[12] = eax;
+		pool_index = local->at_24[12] + 1u;
+		local->at_24[12] = pool_index;
 		local->at_84 = edx;
-	} while ((int32_t)eax < (int32_t)type_count);
+	} while ((int32_t)pool_index < (int32_t)type_count);
 	g_esp = g_esp + 0xA8u;
-	return eax;
+	return pool_index;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t at_0;
+	uint32_t elapsed;
+	uint32_t at_8[3];
 	union { uint32_t u; float f; } at_14;
 	uint32_t at_18[3];
 	uint32_t game_object_time;
@@ -1074,8 +1083,8 @@ typedef volatile struct
 void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	GameObjectsUpdate_Locals *local = NULL;
-	uint16_t eax_2 = 0, ebx = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, game_object_time = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint16_t entry_index = 0, next_index = 0;
+	uint32_t ecx = 0, elapsed = 0, entries = 0, entries_left = 0, esi = 0, family = 0, family_cursor = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, pool = 0, pool_count = 0, pool_index = 0, time_left = 0, update_function = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 	double f0 = 0;
@@ -1083,117 +1092,113 @@ void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 	g_esp = g_esp - 0x2Cu;
 	frame = g_esp;
 	local = (GameObjectsUpdate_Locals *)XBOX_PTR(frame);
-	game_object_time = vcGameTime;
-	edx = GameObjectTime;
-	t1 = game_object_time;
-	ecx = t1 - edx;
-	local->at_0[1] = ecx;
-	if (t1 == edx)
+	*p_eax = vcGameTime;
+	*p_edx = GameObjectTime;
+	t1 = *p_eax;
+	elapsed = t1 - *p_edx;
+	local->elapsed = elapsed;
+	if (t1 == *p_edx)
 	{
 		g_esp = g_esp + 0x2Cu;
-		*p_eax = game_object_time;
-		*p_ecx = ecx;
-		*p_edx = edx;
+		*p_ecx = elapsed;
 		return;
 	}
-	local->at_14.u = ecx;
+	local->at_14.u = elapsed;
 	f0 = (double)(int32_t)local->at_14.u;
-	if ((int32_t)ecx < 0)
+	if ((int32_t)elapsed < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	ecx = 0u;
-	edx = GameObjectFamilies_VA + 0x4u;
-	GameObjectTime = game_object_time;
+	family_cursor = GameObjectFamilies_VA + 0x4u;
+	GameObjectTime = *p_eax;
 	local->at_14.f = (float)x87_round(f0 * 0.001f);
 	local->at_28 = 0u;
-	local->game_object_time = game_object_time;
+	local->game_object_time = *p_eax;
 	local->at_18[1] = 0u;
 	local->at_18[0] = 0xFFFBu;
-	local->at_0[4] = GameObjectFamilies_VA + 0x4u;
+	local->at_8[2] = GameObjectFamilies_VA + 0x4u;
 	for (;;)
 	{
-		eax = MEM32(edx);
-		stack = eax + 0x10u;
-		if (eax != ecx)
+		family = MEM32(family_cursor);
+		stack = family + 0x10u;
+		if (family != ecx)
 		{
-			t2 = MEM32(eax + 0x20Cu);
-			local->at_0[3] = ecx;
+			t2 = MEM32(family + 0x20Cu);
+			local->at_8[1] = ecx;
 			if ((int32_t)ecx < (int32_t)t2)
 			{
 				do
 				{
-					ebp = MEM32(stack);
-					if (ebp != 0u)
+					pool = MEM32(stack);
+					if (pool != 0u)
 					{
-						ecx = MEM32(ebp + 0x34u);
-						eax_2 = MEM16(ebp + 0x32u);
-						if ((int32_t)ecx > 0)
+						entries_left = MEM32(pool + 0x34u);
+						entry_index = MEM16(pool + 0x32u);
+						if ((int32_t)entries_left > 0)
 						{
-							local->at_0[2] = ecx;
+							local->at_8[0] = entries_left;
 							do
 							{
-								edx = MEM32(ebp + 0x24u);
-								esi = (MEM32(ebp) + 0x1Cu) * (int16_t)eax_2;
-								eax = MEM32(esi + edx);
-								ebx = MEM16(esi + edx + 0x14u);
-								esi += edx;
-								local->at_0[0] = esi;
-								if ((eax & 0x7F800000u) != 0u)
+								entries = MEM32(pool + 0x24u);
+								esi = (MEM32(pool) + 0x1Cu) * (int16_t)entry_index;
+								handle = MEM32(esi + entries);
+								next_index = MEM16(esi + entries + 0x14u);
+								esi += entries;
+								local->at_0 = esi;
+								if ((handle & 0x7F800000u) != 0u)
 								{
-									if ((MEM8(ebp + 0x20u) & 2u) == 0u)
+									if ((MEM8(pool + 0x20u) & 2u) == 0u)
 									{
-										edi = esi + 0x1Cu;
+										object = esi + 0x1Cu;
 										if ((MEM8(esi + 0x10u) & 2u) == 0u)
 										{
-											eax = MEM32(esi + 0x18u);
-											if ((int32_t)eax >= 0)
+											time_left = MEM32(esi + 0x18u);
+											if ((int32_t)time_left >= 0)
 											{
-												eax -= local->at_0[1];
-												MEM32(esi + 0x18u) = eax;
-												if ((int32_t)eax <= 0)
+												time_left -= local->elapsed;
+												MEM32(esi + 0x18u) = time_left;
+												if ((int32_t)time_left <= 0)
 												{
 													MEM32(esi + 0x18u) = 0xFFFFFFFFu;
 													local->at_18[2] = MEM32(esi);
-													GameObjectDeliver(ebp, frame, frame + 0x18u, 0u, &ignored, &ignored_2, &ignored_3);
-													esi = local->at_0[0];
+													GameObjectDeliver(pool, frame, frame + 0x18u, 0u, &ignored, &ignored_2, &ignored_3);
+													esi = local->at_0;
 												}
 											}
-											eax = MEM32(esi + 8u);
-											if (eax != 0u)
+											update_function = MEM32(esi + 8u);
+											if (update_function != 0u)
 											{
-												x86_icall(eax, 0x0001DAD3u, 0x0001DAD5u, 5, esi, edi, GameObjectTime, local->at_0[1], local->at_14.u);
+												x86_icall(update_function, 0x0001DAD3u, 0x0001DAD5u, 5, esi, object, GameObjectTime, local->elapsed, local->at_14.u);
 												if ((MEM8(esi + 0x10u) & 1u) != 0u)
-													GameObjectChangeState(esi, edi, &ignored_2, &ignored_3);
+													GameObjectChangeState(esi, object, &ignored_2, &ignored_3);
 											}
 										}
 									}
 								}
 								else
-									GameObjectEntryFree(eax);
-								t3 = local->at_0[2];
-								eax_2 = (uint16_t)ebx;
-								local->at_0[2] = t3 - 1u;
+									GameObjectEntryFree(handle);
+								t3 = local->at_8[0];
+								entry_index = (uint16_t)next_index;
+								local->at_8[0] = t3 - 1u;
 							} while (t3 != 1u);
-							edx = local->at_0[4];
+							family_cursor = local->at_8[2];
 						}
 					}
-					ecx = MEM32(edx);
-					esi = MEM32(ecx + 0x20Cu);
-					eax = local->at_0[3] + 1u;
-					local->at_0[3] = eax;
+					ecx = MEM32(family_cursor);
+					pool_count = MEM32(ecx + 0x20Cu);
+					pool_index = local->at_8[1] + 1u;
+					local->at_8[1] = pool_index;
 					stack = stack + 4u;
-				} while ((int32_t)eax < (int32_t)esi);
+				} while ((int32_t)pool_index < (int32_t)pool_count);
 			}
 		}
-		edx += 4u;
-		local->at_0[4] = edx;
-		if ((int32_t)edx >= 0x2B5E00)
+		family_cursor += 4u;
+		local->at_8[2] = family_cursor;
+		if ((int32_t)family_cursor >= 0x2B5E00)
 			break;
 		ecx = 0u;
 	}
 	g_esp = g_esp + 0x2Cu;
-	*p_eax = eax;
 	*p_ecx = ecx;
-	*p_edx = edx;
 	GameObjectDeliverQueued(p_eax, p_ecx, p_edx);
 }
 
@@ -1208,7 +1213,9 @@ typedef volatile struct
 {
 	uint32_t at_0[4];
 	uint32_t at_10;
-	uint32_t at_14[4];
+	uint32_t at_14[2];
+	uint32_t handle;
+	uint32_t at_20;
 	uint16_t at_24;
 } GameObjectsDestroyAll_Locals;
 
@@ -1217,8 +1224,8 @@ typedef volatile struct
 uint32_t GameObjectsDestroyAll(void)
 {
 	GameObjectsDestroyAll_Locals *local = NULL;
-	uint16_t eax_2 = 0, ebx = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint16_t entry_index = 0, next_index = 0;
+	uint32_t eax = 0, ebp = 0, entries = 0, entries_left = 0, entry = 0, esi = 0, family_cursor = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pool = 0, pool_cleanup = 0;
 	uint32_t stack_2C = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -1226,78 +1233,79 @@ uint32_t GameObjectsDestroyAll(void)
 	frame = g_esp;
 	local = (GameObjectsDestroyAll_Locals *)XBOX_PTR(frame);
 	ebp = 0u;
-	ecx = GameObjectFamilies_VA + 0x4u;
+	family_cursor = GameObjectFamilies_VA + 0x4u;
 	vcGameTime = 0u;
 	GameObjectTime = 0u;
 	local->at_0[3] = GameObjectFamilies_VA + 0x4u;
 	do
 	{
-		eax = MEM32(ecx);
+		eax = MEM32(family_cursor);
 		stack_2C = eax + 0x10u;
 		if (eax != ebp)
 		{
 			local->at_0[2] = 0x7Fu;
 			do
 			{
-				edi = MEM32(stack_2C);
-				if (edi != ebp)
+				pool = MEM32(stack_2C);
+				if (pool != ebp)
 				{
-					ecx = MEM32(edi + 0x34u);
-					eax_2 = MEM16(edi + 0x32u);
-					if ((int32_t)ebp < (int32_t)ecx)
+					entries_left = MEM32(pool + 0x34u);
+					entry_index = MEM16(pool + 0x32u);
+					if ((int32_t)ebp < (int32_t)entries_left)
 					{
-						local->at_0[1] = ecx;
+						local->at_0[1] = entries_left;
 						do
 						{
-							edx = MEM32(edi + 0x24u);
-							esi = (MEM32(edi) + 0x1Cu) * (int16_t)eax_2;
-							ebx = MEM16(esi + edx + 0x14u);
-							esi += edx;
+							entries = MEM32(pool + 0x24u);
+							esi = (MEM32(pool) + 0x1Cu) * (int16_t)entry_index;
+							next_index = MEM16(esi + entries + 0x14u);
+							esi += entries;
 							local->at_10 = 1u;
 							t1 = MEM32(esi) & 0x7F800000u;
-							eax = esi;
-							local->at_0[0] = eax;
+							entry = esi;
+							local->at_0[0] = entry;
 							if (t1 != 0u)
 							{
 								if (MEM32(esi + 4u) != ebp)
 								{
-									eax = MEM32(esi);
-									local->at_14[3] = GameObjectTime;
-									local->at_14[2] = eax;
+									handle = MEM32(esi);
+									local->at_20 = GameObjectTime;
+									local->handle = handle;
 									local->at_24 = ebp;
 									local->at_14[0] = 0xFFFAu;
 									local->at_14[1] = ebp;
 									MEM16(esi + 0xCu) = 0x7FFFu;
-									GameObjectDeliver(edi, frame, frame + 0x14u, frame + 0x10u, &ignored, &ignored_2, &ignored_3);
-									eax = local->at_0[0];
+									GameObjectDeliver(pool, frame, frame + 0x14u, frame + 0x10u, &ignored, &ignored_2, &ignored_3);
+									entry = local->at_0[0];
 								}
-								if (MEM32(eax) == GameObjectLastHandle)
+								if (MEM32(entry) == GameObjectLastHandle)
 								{
 									GameObjectLastHandle = ebp;
 									GameObjectLastObject = ebp;
 								}
-								MEM32(eax) = MEM32(eax) & 0x807FFFFFu;
+								MEM32(entry) = MEM32(entry) & 0x807FFFFFu;
 							}
-							GameObjectEntryFree(MEM32(esi));
+							handle = MEM32(esi);
+							GameObjectEntryFree(handle);
 							t2 = local->at_0[1];
-							eax_2 = (uint16_t)ebx;
+							entry_index = (uint16_t)next_index;
 							local->at_0[1] = t2 - 1u;
 						} while (t2 != 1u);
 					}
-					edi = MEM32(edi + 0x14u);
-					if (edi != ebp)
-						x86_icall(edi, 0x0001E2DFu, 0x0001E2E1u, 0);
+					pool_cleanup = MEM32(pool + 0x14u);
+					if (pool_cleanup != ebp)
+						x86_icall(pool_cleanup, 0x0001E2DFu, 0x0001E2E1u, 0);
 				}
 				t3 = local->at_0[2];
 				eax = t3 - 1u;
 				stack_2C = stack_2C + 4u;
 				local->at_0[2] = eax;
 			} while (t3 != 1u);
-			ecx = local->at_0[3];
+			family_cursor = local->at_0[3];
 		}
-		ecx += 4u;
-		local->at_0[3] = ecx;
-	} while ((int32_t)ecx < 0x2B5E00);
+		family_cursor += 4u;
+		local->at_0[3] = family_cursor;
+	} while ((int32_t)family_cursor < 0x2B5E00);
 	g_esp = g_esp + 0x28u;
 	return eax;
 }
@@ -1306,79 +1314,79 @@ uint32_t GameObjectsDestroyAll(void)
    the families. */
 uint32_t GameObjectsShutdown(uint32_t edx)
 {
-	uint16_t eax_2 = 0, edi = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx_2 = 0, esi = 0, game_object_family_entry = 0;
-	uint32_t stack = 0;
+	uint16_t entry_index = 0, next_index = 0;
+	uint32_t ecx = 0, entries = 0, entries_left = 0, family = 0, family_cursor = 0, game_object_family_entry = 0, pool = 0, pool_2 = 0, pool_offset = 0, pool_offset_2 = 0;
+	uint32_t family_cursor_2 = 0;
 	uint32_t t1 = 0;
 
-	eax = GameObjectFamilies_VA + 0x4u;
-	stack = GameObjectFamilies_VA + 0x4u;
+	family_cursor = GameObjectFamilies_VA + 0x4u;
+	family_cursor_2 = GameObjectFamilies_VA + 0x4u;
 	do
 	{
-		if (MEM32(eax) != 0u)
+		if (MEM32(family_cursor) != 0u)
 		{
-			ebp = 0x10u;
+			pool_offset = 0x10u;
 			do
 			{
-				esi = MEM32(MEM32(eax) + ebp);
-				if (esi != 0u)
+				pool_2 = MEM32(MEM32(family_cursor) + pool_offset);
+				if (pool_2 != 0u)
 				{
-					ebx = MEM32(esi + 0x34u);
-					eax_2 = MEM16(esi + 0x32u);
-					if ((int32_t)ebx > 0)
+					entries_left = MEM32(pool_2 + 0x34u);
+					entry_index = MEM16(pool_2 + 0x32u);
+					if ((int32_t)entries_left > 0)
 					{
 						do
 						{
-							ecx = (MEM32(esi) + 0x1Cu) * (int16_t)eax_2;
-							edx_2 = MEM32(esi + 0x24u);
-							edi = MEM16(ecx + edx_2 + 0x14u);
-							ecx += edx_2;
+							ecx = (MEM32(pool_2) + 0x1Cu) * (int16_t)entry_index;
+							entries = MEM32(pool_2 + 0x24u);
+							next_index = MEM16(ecx + entries + 0x14u);
+							ecx += entries;
 							edx = GameObjectEntryDestruct(ecx);
-							t1 = ebx;
-							ebx = t1 - 1u;
-							eax_2 = (uint16_t)edi;
+							t1 = entries_left;
+							entries_left = t1 - 1u;
+							entry_index = (uint16_t)next_index;
 						} while (t1 != 1u);
 					}
-					eax_2 = MEM16(esi + 0x30u);
-					if (eax_2 != 0xFFFFu)
+					entry_index = MEM16(pool_2 + 0x30u);
+					if (entry_index != 0xFFFFu)
 					{
 						do
 						{
-							edx_2 = MEM32(esi + 0x24u);
-							ecx = (MEM32(esi) + 0x1Cu) * (int16_t)eax_2;
-							edi = MEM16(ecx + edx_2 + 0x14u);
-							ecx += edx_2;
+							entries = MEM32(pool_2 + 0x24u);
+							ecx = (MEM32(pool_2) + 0x1Cu) * (int16_t)entry_index;
+							next_index = MEM16(ecx + entries + 0x14u);
+							ecx += entries;
 							edx = GameObjectEntryDestruct(ecx);
-							eax_2 = (uint16_t)edi;
-						} while (edi != 0xFFFFu);
+							entry_index = (uint16_t)next_index;
+						} while (next_index != 0xFFFFu);
 					}
 				}
-				eax = stack;
-				ebp += 4u;
-			} while ((int32_t)ebp < 0x20C);
+				family_cursor = family_cursor_2;
+				pool_offset += 4u;
+			} while ((int32_t)pool_offset < 0x20C);
 		}
-		eax += 4u;
-		stack = eax;
-	} while ((int32_t)eax < 0x2B5E00);
+		family_cursor += 4u;
+		family_cursor_2 = family_cursor;
+	} while ((int32_t)family_cursor < 0x2B5E00);
 	game_object_family_entry = GameObjectFamilies_VA;
 	do
 	{
-		esi = 0x10u;
+		pool_offset_2 = 0x10u;
 		do
 		{
-			eax = MEM32(game_object_family_entry);
-			if (eax != 0u)
+			family = MEM32(game_object_family_entry);
+			if (family != 0u)
 			{
-				eax = MEM32(eax + esi);
-				if (eax != 0u)
+				pool = MEM32(family + pool_offset_2);
+				if (pool != 0u)
 				{
 					g_edx = edx;
-					x86_call(crt_free, 0x0001E4ABu, 1, MEM32(eax + 0x24u));
+					x86_call(crt_free, 0x0001E4ABu, 1, MEM32(pool + 0x24u));
 					edx = g_edx;
 				}
 			}
-			esi += 4u;
-		} while ((int32_t)esi < 0x20C);
+			pool_offset_2 += 4u;
+		} while ((int32_t)pool_offset_2 < 0x20C);
 		game_object_family_entry += 4u;
 	} while ((int32_t)game_object_family_entry < 0x2B5E00);
 	x86_rep_stos32(GameObjectFamilies_VA, 0u, 0x20u);
@@ -1580,8 +1588,8 @@ uint32_t SoundShutdown(uint32_t ecx)
 uint32_t GameFrameProcess(void)
 {
 	uint8_t draw_flags = 0;
-	uint32_t attached_handle = 0, camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, node_kind = 0, player_handle = 0, screen = 0, screen_2 = 0, screen_handle = 0;
-	uint32_t saved_eax = 0, attached_handle_2 = 0;
+	uint32_t attached_handle = 0, camera = 0, eax = 0, ecx = 0, entry_count = 0, handle = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, node_kind = 0, player_handle = 0, pool = 0, screen = 0, screen_2 = 0, screen_handle = 0;
+	uint32_t entry_count_2 = 0, attached_handle_2 = 0;
 
 	screen_handle = GameRootScreen;
 	if (screen_handle != GameObjectLastHandle)
@@ -1625,26 +1633,26 @@ uint32_t GameFrameProcess(void)
 	GameObjectSendMessage(0x32C9u, 0u, GameRootScreen, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
 	ScreenUpdate(Screen_camera(screen_2), &ignored_3, &ignored);
 	LightingRenderStatesReset(Screen_camera(screen_2), &ignored_3, &ecx);
-	ebx = GameObjectFamily_types(GameObjectFamilies(11))[16];
-	eax = MEM32(ebx + 0x28u);
+	pool = GameObjectFamily_types(GameObjectFamilies(11))[16];
+	entry_count = MEM32(pool + 0x28u);
 	i = 0u;
-	saved_eax = eax;
-	if ((int32_t)eax > 0)
+	entry_count_2 = entry_count;
+	if ((int32_t)entry_count > 0)
 	{
 		do
 		{
-			ecx = MEM32(ebx + 0x24u);
-			edi = MEM32((MEM32(ebx) + 0x1Cu) * i + ecx);
-			if ((int32_t)(edi & 0x7F800000u) > 0)
+			ecx = MEM32(pool + 0x24u);
+			handle = MEM32((MEM32(pool) + 0x1Cu) * i + ecx);
+			if ((int32_t)(handle & 0x7F800000u) > 0)
 			{
-				GameObjectGetAttachedObject(edi, &attached_handle, &ecx);
+				GameObjectGetAttachedObject(handle, &attached_handle, &ecx);
 				attached_handle_2 = attached_handle;
-				WaterNodeGetKind(edi, &node_kind, &ecx);
+				WaterNodeGetKind(handle, &node_kind, &ecx);
 				if (node_kind == 2u)
 					LensFlareDraw(attached_handle_2, MEM32(screen_2 + 0x10u), &ignored_3, &ecx, &screen_2);
 			}
 			i++;
-		} while ((int32_t)i < (int32_t)saved_eax);
+		} while ((int32_t)i < (int32_t)entry_count_2);
 	}
 	GameObjectSendMessage(0x32CAu, 0u, GameRootScreen, 0u, 0u, 0u, &ignored_3, &ecx, &ignored_2);
 	TextObjectDrawPendingAligned(ignored_3, ecx);
@@ -1709,7 +1717,7 @@ void GameFrameUpdateStateFlagAndNotify(uint32_t view)
 uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 {
 	uint8_t draw_flags = 0;
-	uint32_t camera = 0, confirm_dialog_screen_handle = 0, eax = 0, ecx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, player = 0, player_handle = 0, rotation = 0, screen = 0, screen_2 = 0, screen_handle_2 = 0, view = 0;
+	uint32_t callback = 0, callback_arg = 0, camera = 0, confirm_dialog_screen_handle = 0, ecx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, player = 0, player_handle = 0, present_callback = 0, rotation = 0, screen = 0, screen_2 = 0, screen_handle_2 = 0, view = 0;
 	uint32_t saved_ebx = 0, receiver = 0;
 
 	screen_handle_2 = screen_handle;
@@ -1766,12 +1774,12 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 	GameObjectSendMessage(0x32C9u, 0u, screen_handle_2, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
 	ScreenUpdate(Screen_camera(screen_2), &ignored_3, &ignored);
 	LightingRenderStatesReset(Screen_camera(screen_2), &ignored_3, &ignored);
-	eax = GameAfterRenderCallback;
-	if (eax != 0u)
+	callback = GameAfterRenderCallback;
+	if (callback != 0u)
 	{
-		ecx = GameAfterRenderCallbackArg;
-		if (ecx != 0u)
-			x86_icall(eax, 0x000241E2u, 0x000241E4u, 1, ecx);
+		callback_arg = GameAfterRenderCallbackArg;
+		if (callback_arg != 0u)
+			x86_icall(callback, 0x000241E2u, 0x000241E4u, 1, callback_arg);
 	}
 	if (view != 0u)
 		GameFrameUpdateStateFlagAndNotify(view);
@@ -1803,9 +1811,9 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 	DoNothingStub();
 	ScreenShow(&ignored_3, &ignored_2);
 	SoundUpdate(&ignored_3, &ignored_2);
-	eax = GameAfterPresentCallback;
-	if (eax != 0u)
-		x86_icall(eax, 0x000242A5u, 0x000242A7u, 0);
+	present_callback = GameAfterPresentCallback;
+	if (present_callback != 0u)
+		x86_icall(present_callback, 0x000242A5u, 0x000242A7u, 0);
 	return ebx;
 }
 
@@ -1963,10 +1971,10 @@ uint32_t GameIsPaused(void)
    by MEM32(0x1E62D8), and returns that buffer; called from StringTableInit. */
 uint32_t StringTableFormatEntry(uint32_t edx)
 {
-	uint32_t eax = 0, ecx = 0, edx_2 = 0;
+	uint32_t ecx = 0, edx_2 = 0, language_index = 0;
 
-	eax = StringTableLanguage - 1u;
-	if (eax > 5u)
+	language_index = StringTableLanguage - 1u;
+	if (language_index > 5u)
 	{
 		ecx = MEM32(StringTableBaseName_VA + 0x4u);
 		edx_2 = MEM32(StringTableBaseName_VA + 0x8u);
@@ -1975,7 +1983,7 @@ uint32_t StringTableFormatEntry(uint32_t edx)
 		MEM32(StringTableEntryName_VA + 0x8u) = edx_2;
 		return StringTableEntryName_VA;
 	}
-	switch (eax)
+	switch (language_index)
 	{
 	case 0:
 		g_edx = edx;
@@ -2061,7 +2069,7 @@ void PadOpenStateChangeNotify(uint32_t *p_eax, uint32_t *p_edx)
 {
 	PadOpenStateChangeNotify_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t eax = 0, edi = 0, edx = 0, frame = 0, ignored = 0, pad_open_state_index = 0;
+	uint32_t frame = 0, ignored = 0, new_state = 0, now = 0, pad_open_state_index = 0, was_open = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -2069,29 +2077,27 @@ void PadOpenStateChangeNotify(uint32_t *p_eax, uint32_t *p_edx)
 	pad_open_state_index = 0u;
 	do
 	{
-		edi = PadOpenStates(pad_open_state_index);
-		vcPadIsOpen(pad_open_state_index, &eax, &edx);
-		if (edi != eax)
+		was_open = PadOpenStates(pad_open_state_index);
+		vcPadIsOpen(pad_open_state_index, p_eax, p_edx);
+		if (was_open != *p_eax)
 		{
-			edx = vcGameTime;
-			zero = edi == 0u;
-			eax = zero;
+			now = vcGameTime;
+			zero = was_open == 0u;
+			new_state = zero;
 			local->at_0[0] = 0u;
 			local->at_0[1] = 0u;
 			local->pad_open_state_index = 0u;
-			local->at_0[0] = edx;
-			zero = eax == 0u;
-			edx = frame;
-			PadOpenStates(pad_open_state_index) = eax;
+			local->at_0[0] = now;
+			zero = new_state == 0u;
+			*p_edx = frame;
+			PadOpenStates(pad_open_state_index) = new_state;
 			local->at_0[1] = (zero == 0u) + 1u;
 			local->pad_open_state_index = pad_open_state_index;
-			GameObjectSendMessage(0xF00Au, 0u, 0u, edx, 0xCu, 0u, &eax, &ignored, &edx);
+			GameObjectSendMessage(0xF00Au, 0u, 0u, *p_edx, 0xCu, 0u, p_eax, &ignored, p_edx);
 		}
 		pad_open_state_index++;
 	} while ((int32_t)pad_open_state_index < 4);
 	g_esp = g_esp + 0xCu;
-	*p_eax = eax;
-	*p_edx = edx;
 }
 
 /* Stores vcPadIsOpen for each of the four ports into the pad-open table and clears

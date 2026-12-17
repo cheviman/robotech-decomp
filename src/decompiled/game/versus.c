@@ -14,10 +14,10 @@
    sets VersusWinner to the player who reached the limit and clears the flag at 0x1B09B0, returning 1
    when the match is decided and 0 while both players are below the limit; with fewer than two players it
    returns 1 when ObjectHandleIsAlive on player 0's field at 0x44 returns 0. */
-void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
+void VersusCheckMatchEnd(uint32_t *p_match_over, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t alive = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0, stat_value = 0;
+	uint32_t alive = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, player_handle = 0, stat_value = 0;
 	uint32_t entity_handle_3 = 0;
 
 	if (PlayerCount >= 2)
@@ -29,7 +29,7 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 			ecx = VersusKillLimit;
 			if ((int32_t)stat_value < (int32_t)ecx)
 			{
-				*p_eax = 0u;
+				*p_match_over = 0u;
 				*p_ecx = ecx;
 				return;
 			}
@@ -39,8 +39,8 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 				entity_handle = 0u;
 			else if (player_handle != GameObjectLastHandle)
 			{
-				GameObjectFromHandle(player_handle, &player, &ecx, &ignored);
-				entity_handle = Player_entity_handle(player);
+				GameObjectFromHandle(player_handle, p_match_over, &ecx, &ignored);
+				entity_handle = Player_entity_handle(*p_match_over);
 			}
 			else
 				entity_handle = Player_entity_handle(GameObjectLastObject);
@@ -58,8 +58,8 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 				entity_handle = 0u;
 			else if (player_handle != GameObjectLastHandle)
 			{
-				GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored);
-				entity_handle = Player_entity_handle(player);
+				GameObjectFromHandle(player_handle, p_match_over, &ignored_2, &ignored);
+				entity_handle = Player_entity_handle(*p_match_over);
 			}
 			else
 				entity_handle = Player_entity_handle(GameObjectLastObject);
@@ -69,30 +69,30 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 			{
 				ecx = VeritechAskVictory(ecx, entity_handle_3);
 				HUDVisible = 0u;
-				*p_eax = 1u;
+				*p_match_over = 1u;
 				*p_ecx = ecx;
 				return;
 			}
 			ecx = FemalePowerArmorAskVictory(ecx, entity_handle_3);
 		}
 		HUDVisible = 0u;
-		*p_eax = 1u;
+		*p_match_over = 1u;
 		*p_ecx = ecx;
 		return;
 	}
 	player_handle = Players(0);
 	if (player_handle != GameObjectLastHandle)
-		GameObjectFromHandle(player_handle, &player, &ecx, &ignored);
+		GameObjectFromHandle(player_handle, p_match_over, &ecx, &ignored);
 	else
-		player = GameObjectLastObject;
-	ObjectHandleIsAlive(Player_entity_handle(player), &alive, &ecx, &ignored);
+		*p_match_over = GameObjectLastObject;
+	ObjectHandleIsAlive(Player_entity_handle(*p_match_over), &alive, &ecx, &ignored);
 	if (alive != 0u)
 	{
-		*p_eax = 0u;
+		*p_match_over = 0u;
 		*p_ecx = ecx;
 		return;
 	}
-	*p_eax = 1u;
+	*p_match_over = 1u;
 	*p_ecx = ecx;
 }
 
@@ -101,44 +101,52 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
    ObjectHandleIsAlive. */
 uint32_t VersusCheckMatchEndSinglePlayer(void)
 {
-	uint32_t alive = 0, eax = 0, ignored = 0, ignored_2 = 0, player_handle = 0;
+	uint32_t alive = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0;
 
 	player_handle = Players(0);
 	if (player_handle != GameObjectLastHandle)
 	{
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = player_handle;
-		GameObjectFromHandle(MEM32(g_esp), &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(MEM32(g_esp), &player, &ignored, &ignored_2);
 		g_esp = g_esp + 4u;
 	}
 	else
-		eax = GameObjectLastObject;
+		player = GameObjectLastObject;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = MEM32(eax + 0x44u);
+	MEM32(g_esp) = MEM32(player + 0x44u);
 	ObjectHandleIsAlive(MEM32(g_esp), &alive, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	if (alive != 0u)
-		return 0u;
-	return 1u;
+	{
+		player = 0u;
+		return player;
+	}
+	player = 1u;
+	return player;
 }
 
 /* The tail of VersusCheckMatchEnd's one-player branch, entered with the player's handle already in eax:
    the same end as VersusCheckMatchEndSinglePlayer. */
-uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t eax)
+uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t player_handle)
 {
-	uint32_t alive = 0, ignored = 0, ignored_2 = 0, object = 0;
+	uint32_t alive = 0, ignored = 0, ignored_2 = 0, player = 0;
 
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	GameObjectFromHandle(MEM32(g_esp), &object, &ignored, &ignored_2);
+	MEM32(g_esp) = player_handle;
+	GameObjectFromHandle(MEM32(g_esp), &player, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = MEM32(object + 0x44u);
+	MEM32(g_esp) = MEM32(player + 0x44u);
 	ObjectHandleIsAlive(MEM32(g_esp), &alive, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	if (alive != 0u)
-		return 0u;
-	return 1u;
+	{
+		player = 0u;
+		return player;
+	}
+	player = 1u;
+	return player;
 }
 
 /* Sets the fog of a two-player match when its Reduced Visibility option is on (VersusHighFogDistance
@@ -147,7 +155,7 @@ uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t eax)
    the option off it leaves the fog as it is. */
 uint32_t VersusFogSet(void)
 {
-	uint32_t eax = 0, ignored = 0, level_fog_end = 0;
+	uint32_t eax = 0, fog_colour = 0, ignored = 0, level_fog_end = 0;
 	uint32_t jump_target = 0;
 	double f0 = 0, t1 = 0;
 
@@ -171,49 +179,49 @@ uint32_t VersusFogSet(void)
 	switch (jump_target)
 	{
 	case 0x027325u:
-		eax = 0xFFC8D1F2u;
+		fog_colour = 0xFFC8D1F2u;
 		level_fog_end = VersusHighFogDistance_BITS;
-		LevelFogColor = eax;
+		LevelFogColor = fog_colour;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = level_fog_end;
-		eax = FogParametersSet(0x42700000u, level_fog_end, eax);
+		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
 		return eax;
 	case 0x027361u:
-		eax = 0xFF625762u;
+		fog_colour = 0xFF625762u;
 		level_fog_end = VersusHighFogDistance_BITS;
-		LevelFogColor = eax;
+		LevelFogColor = fog_colour;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = level_fog_end;
-		eax = FogParametersSet(0x42700000u, level_fog_end, eax);
+		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
 		return eax;
 	case 0x027368u:
-		eax = 0xFF3A254Bu;
+		fog_colour = 0xFF3A254Bu;
 		level_fog_end = VersusHighFogDistance_BITS;
-		LevelFogColor = eax;
+		LevelFogColor = fog_colour;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = level_fog_end;
-		eax = FogParametersSet(0x42700000u, level_fog_end, eax);
+		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
 		return eax;
 	case 0x02736Fu:
-		eax = 0xFFDC7927u;
+		fog_colour = 0xFFDC7927u;
 		level_fog_end = VersusHighFogDistance_BITS;
-		LevelFogColor = eax;
+		LevelFogColor = fog_colour;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = level_fog_end;
-		eax = FogParametersSet(0x42700000u, level_fog_end, eax);
+		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
 		return eax;
 	case 0x027376u:
-		eax = 0xFF8C1808u;
+		fog_colour = 0xFF8C1808u;
 		level_fog_end = VersusHighFogDistance_BITS;
-		LevelFogColor = eax;
+		LevelFogColor = fog_colour;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = level_fog_end;
-		eax = FogParametersSet(0x42700000u, level_fog_end, eax);
+		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
 		return eax;
 	case 0x02737Du:
 		LevelFogOn = 0u;
@@ -245,57 +253,62 @@ uint32_t PlayerShotStatsReset(void)
 uint32_t VersusResultGetScores(uint32_t shots_fired, uint32_t shots_hit, uint32_t missiles_fired, uint32_t missiles_hit)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t eax = 0, missiles_fired_2 = 0, missiles_hit_2 = 0, shots_fired_2 = 0, shots_hit_2 = 0, stat_value = 0, stat_value_2 = 0;
+	uint32_t player_counts = 0, stat_value = 0, stat_value_2 = 0, surprise_player = 0;
 
-	shots_fired_2 = shots_fired;
-	if (shots_fired_2 != 0u)
+	player_counts = shots_fired;
+	if (player_counts != 0u)
 	{
-		MEM32(shots_fired_2) = PlayerShotsFired(0);
-		MEM32(shots_fired_2 + 4u) = PlayerShotsFired(1);
+		PlayerCounts_by_player(player_counts)[0] = PlayerShotsFired(0);
+		PlayerCounts_by_player(player_counts)[1] = PlayerShotsFired(1);
 	}
-	shots_hit_2 = shots_hit;
-	if (shots_hit_2 != 0u)
+	player_counts = shots_hit;
+	if (player_counts != 0u)
 	{
-		MEM32(shots_hit_2) = PlayerShotsHit(0);
-		MEM32(shots_hit_2 + 4u) = PlayerShotsHit(1);
+		PlayerCounts_by_player(player_counts)[0] = PlayerShotsHit(0);
+		PlayerCounts_by_player(player_counts)[1] = PlayerShotsHit(1);
 	}
-	missiles_fired_2 = missiles_fired;
-	if (missiles_fired_2 != 0u)
+	player_counts = missiles_fired;
+	if (player_counts != 0u)
 	{
-		MEM32(missiles_fired_2) = PlayerMissilesFired(0);
-		MEM32(missiles_fired_2 + 4u) = PlayerMissilesFired(1);
+		PlayerCounts_by_player(player_counts)[0] = PlayerMissilesFired(0);
+		PlayerCounts_by_player(player_counts)[1] = PlayerMissilesFired(1);
 	}
-	missiles_hit_2 = missiles_hit;
-	if (missiles_hit_2 != 0u)
+	player_counts = missiles_hit;
+	if (player_counts != 0u)
 	{
-		MEM32(missiles_hit_2) = PlayerMissilesHit(0);
-		MEM32(missiles_hit_2 + 4u) = PlayerMissilesHit(1);
+		PlayerCounts_by_player(player_counts)[0] = PlayerMissilesHit(0);
+		PlayerCounts_by_player(player_counts)[1] = PlayerMissilesHit(1);
 	}
-	eax = VersusSurprisePlayer;
-	if (eax != 0u)
+	surprise_player = VersusSurprisePlayer;
+	if (surprise_player != 0u)
 	{
-		if (eax != 1u)
-			return 0u;
+		if (surprise_player != 1u)
+		{
+			surprise_player = 0u;
+			return surprise_player;
+		}
 		stat_value = StatsGetValue(0x42u);
 		stat_value_2 = stat_value;
 		stat_value = StatsGetValue(0x41u);
 		overflow = x86_overflow_sub32(stat_value, stat_value_2, 0u);
 		negative = (stat_value - stat_value_2) >> 31;
-		return negative ^ overflow;
+		surprise_player = negative ^ overflow;
+		return surprise_player;
 	}
 	stat_value = StatsGetValue(0x42u);
 	stat_value_2 = stat_value;
 	stat_value = StatsGetValue(0x41u);
 	overflow = x86_overflow_sub32(stat_value_2, stat_value, 0u);
 	negative = (stat_value_2 - stat_value) >> 31;
-	return negative ^ overflow;
+	surprise_player = negative ^ overflow;
+	return surprise_player;
 }
 
 /* Not a function: the return of VersusResultGetScores, which the disassembler cut off as a function of
    its own: a lone ret. Nothing calls it. */
-uint32_t VersusResultGetScoresReturn(uint32_t eax)
+uint32_t VersusResultGetScoresReturn(uint32_t result)
 {
-	return eax;
+	return result;
 }
 
 /* Sets VersusSurprisePlayer to the player (0 or 1) whose first kill came when the other was one kill

@@ -15,14 +15,14 @@
 uint32_t vcFileCreateSuccess(uint32_t name)
 {
 	uint32_t carry = 0;
-	uint32_t eax = 0, name_2 = 0;
+	uint32_t created = 0, name_2 = 0;
 
 	name_2 = name;
-	eax = vcFileCreate(vcPadRecordingFile_VA, name_2);
-	carry = eax != 0u;
-	eax = 0u - eax;
-	eax = 0u - (eax - eax - carry);
-	return eax;
+	created = vcFileCreate(vcPadRecordingFile_VA, name_2);
+	carry = created != 0u;
+	created = 0u - created;
+	created = 0u - (created - created - carry);
+	return created;
 }
 
 typedef volatile struct

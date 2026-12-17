@@ -14,13 +14,13 @@
    too. */
 uint32_t gcComponent_Create(uint32_t edx)
 {
-	uint32_t eax = 0;
+	uint32_t component = 0;
 
 	g_edx = edx;
 	x86_call(crt_calloc, 0x000D6F79u, 2, 1u, 4u);
-	eax = g_eax;
-	MEM32(eax) = 0u;
-	return eax;
+	component = g_eax;
+	MEM32(component) = 0u;
+	return component;
 }
 
 /* Frees a gcComponent. gcAIData uses it too. */
@@ -38,12 +38,12 @@ uint32_t gcComponent_Destroy(uint32_t edx, uint32_t component)
    back the changed bits it was given with its. */
 uint32_t gcComponent_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, object_handle = 0;
+	uint32_t changed_bits = 0, object_handle = 0;
 
 	object_handle = gcComponent_object_handle(object);
-	eax = GameObjectCollect(object_handle, list);
-	eax |= changed;
-	return eax;
+	changed_bits = GameObjectCollect(object_handle, list);
+	changed_bits |= changed;
+	return changed_bits;
 }
 
 /* Reads a gcComponent: makes the object it holds from the file (GameObjectLoad), keeps its handle and,
@@ -55,7 +55,7 @@ uint32_t gcComponent_Load(uint32_t file, uint32_t out)
 
 	out_2 = out;
 	GameObjectLoad(file, &object_handle, &ignored);
-	MEM32(out_2) = object_handle;
+	gcComponent_object_handle(out_2) = object_handle;
 	if (object_handle != 0u)
 		NodeSendMoved(object_handle);
 	return 1u;

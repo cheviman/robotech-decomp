@@ -42,14 +42,14 @@ uint32_t vcLight_Create(uint32_t edx)
 /* The destroy callback of vcLight: takes its entry (+0x3C) out of the lights' quadtree and frees it. */
 uint32_t vcLight_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, ignored = 0, vc_light = 0;
+	uint32_t ignored = 0, result = 0, vc_light = 0;
 
 	vc_light = object;
 	vcQuadtreeRemove(vcLightQuadtree, vcLight_quadtree_entry(vc_light), &ignored, &edx);
 	g_edx = edx;
 	x86_call(crt_free, 0x0012803Bu, 1, vc_light);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* Hands back the size of a vcLight: 0x40 bytes. */
@@ -72,25 +72,25 @@ uint32_t LightQuadtreeDestroy(uint32_t edx)
    quadtree (+0x3C), which the copy has not got. Hands back the new record. */
 uint32_t vcLight_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t vc_light = 0, vc_light_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_light_handle = handle;
+	if (vc_light_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			eax = 0u;
+		if (vc_light_handle == 0u || (vc_light_handle & ~0xFFFFFFu) != 0u)
+			vc_light = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
-			vcObjectCacheData = eax;
+			vcObjectCacheHandle = vc_light_handle;
+			vc_light = MEM32((vc_light_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_light_handle >> 16)));
+			vcObjectCacheData = vc_light;
 		}
 	}
 	else
-		eax = vcObjectCacheData;
-	x86_rep_movs32(eax, source, 0x10u);
-	MEM32(eax + 0x3Cu) = 0u;
-	return eax;
+		vc_light = vcObjectCacheData;
+	x86_rep_movs32(vc_light, source, 0x10u);
+	vcLight_quadtree_entry(vc_light) = 0u;
+	return vc_light;
 }
 
 typedef volatile struct
@@ -103,51 +103,51 @@ typedef volatile struct
 uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 {
 	QuadtreeObjectInsert_Locals *local = NULL;
-	uint32_t eax = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, position_2 = 0, vc_class = 0, vc_instance = 0, vc_quadtree_entry = 0;
+	uint32_t frame = 0, ignored = 0, quadtree_entry = 0, vc_class = 0, vc_instance = 0, vc_light = 0, vc_light_handle = 0, vc_quadtree_entry = 0, vector3 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (QuadtreeObjectInsert_Locals *)XBOX_PTR(frame);
 	vc_instance = vcObjectCacheHandle;
-	handle_2 = handle;
-	if (handle_2 != vc_instance)
+	vc_light_handle = handle;
+	if (vc_light_handle != vc_instance)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_light_handle == 0u || (vc_light_handle & ~0xFFFFFFu) != 0u)
+			vc_light = 0u;
 		else
 		{
-			vc_class = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = handle_2;
+			vc_class = vcClassByType(vc_light_handle >> 16);
+			vcObjectCacheHandle = vc_light_handle;
 			vc_instance = vcClass_instances(vc_class);
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vc_instance);
-			vcObjectCacheData = esi;
+			vc_light = MEM32((vc_light_handle & 0xFFFFu) * 0x4Cu + vc_instance);
+			vcObjectCacheData = vc_light;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
+		vc_light = vcObjectCacheData;
 	local->at_0[0] = 0u;
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
-	if ((MEM8(esi + 0x2Cu) & 1u) != 0u)
+	if ((MEM8(vcLight_list_flags_VA(vc_light)) & 1u) != 0u)
 	{
 		g_esp = g_esp + 0xCu;
 		return vc_instance;
 	}
-	position_2 = position;
-	if (position_2 != 0u)
+	vector3 = position;
+	if (vector3 != 0u)
 	{
-		MEM32(esi + 0xCu) = MEM32(position_2);
-		MEM32(esi + 0x10u) = MEM32(position_2 + 4u);
-		MEM32(esi + 0x14u) = MEM32(position_2 + 8u);
+		vcLight_position(vc_light)[0] = Vector3_x(vector3);
+		vcLight_position(vc_light)[1] = Vector3_y(vector3);
+		vcLight_position(vc_light)[2] = Vector3_z(vector3);
 	}
-	eax = MEM32(esi + 0x3Cu);
-	MEM32(esi + 0x18u) = 0x48F42400u;
-	if (eax == 0u)
+	quadtree_entry = vcLight_quadtree_entry(vc_light);
+	vcLight_radius(vc_light) = 5e+05;
+	if (quadtree_entry == 0u)
 	{
-		vcQuadtreeInsert(vcLightQuadtree, frame, 0x48F42400u, handle_2, &vc_quadtree_entry, &ignored);
-		MEM32(esi + 0x3Cu) = vc_quadtree_entry;
+		vcQuadtreeInsert(vcLightQuadtree, frame, 0x48F42400u, vc_light_handle, &vc_quadtree_entry, &ignored);
+		vcLight_quadtree_entry(vc_light) = vc_quadtree_entry;
 	}
-	vc_instance = SceneBoundsTreeGiveLight(handle_2);
+	vc_instance = SceneBoundsTreeGiveLight(vc_light_handle);
 	g_esp = g_esp + 0xCu;
 	return vc_instance;
 }
@@ -157,57 +157,57 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
    SceneBoundsTreeGiveLight. */
 uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_quadtree_entry = 0;
-	uint32_t stack_1FFFF8 = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, light = 0, new_position = 0, vc_class = 0, vc_light_handle = 0, vc_quadtree_entry = 0;
+	uint32_t radius_3 = 0;
 
-	stack_1FFFF8 = radius;
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	radius_3 = radius;
+	vc_light_handle = handle;
+	if (vc_light_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_light_handle == 0u || (vc_light_handle & ~0xFFFFFFu) != 0u)
+			light = 0u;
 		else
 		{
-			vc_class = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-			vcObjectCacheData = esi;
+			vc_class = vcClassByType(vc_light_handle >> 16);
+			vcObjectCacheHandle = vc_light_handle;
+			light = MEM32((vc_light_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = light;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	eax = MEM32(esi + 0x28u);
+		light = vcObjectCacheData;
+	eax = vcLight_enabled(light);
 	if (eax == 0u)
 		return eax;
-	edi = position;
-	if (edi == 0u)
-		edi = esi + 0xCu;
+	new_position = position;
+	if (new_position == 0u)
+		new_position = light + 0xCu;
 	if (x87_float(radius) < 0.0f)
-		stack_1FFFF8 = MEM32(esi + 0x18u);
-	if (MEM32(esi + 0x3Cu) != 0u)
+		radius_3 = vcLight_radius_BITS(light);
+	if (vcLight_quadtree_entry(light) != 0u)
 	{
-		if ((MEM8(esi + 0x2Cu) & 1u) == 0u)
-			SceneBoundsTreeGiveLight(handle_2);
-		vcQuadtreeMove(vcLightQuadtree, MEM32(esi + 0x3Cu), edi, stack_1FFFF8, &ignored_2, &ignored);
-		MEM32(esi + 0xCu) = MEM32(edi);
-		MEM32(esi + 0x10u) = MEM32(edi + 4u);
-		MEM32(esi + 0x14u) = MEM32(edi + 8u);
-		MEM32(esi + 0x18u) = stack_1FFFF8;
-		eax = SceneBoundsTreeGiveLight(handle_2);
+		if ((MEM8(vcLight_list_flags_VA(light)) & 1u) == 0u)
+			SceneBoundsTreeGiveLight(vc_light_handle);
+		vcQuadtreeMove(vcLightQuadtree, vcLight_quadtree_entry(light), new_position, radius_3, &ignored_2, &ignored);
+		vcLight_position(light)[0] = MEMF(new_position);
+		vcLight_position(light)[1] = MEMF(new_position + 4u);
+		vcLight_position(light)[2] = MEMF(new_position + 8u);
+		vcLight_radius_BITS(light) = radius_3;
+		eax = SceneBoundsTreeGiveLight(vc_light_handle);
 		return eax;
 	}
-	vcQuadtreeInsert(vcLightQuadtree, edi, stack_1FFFF8, handle_2, &vc_quadtree_entry, &ignored);
-	MEM32(esi + 0x3Cu) = vc_quadtree_entry;
-	MEM32(esi + 0xCu) = MEM32(edi);
-	MEM32(esi + 0x10u) = MEM32(edi + 4u);
-	MEM32(esi + 0x14u) = MEM32(edi + 8u);
-	MEM32(esi + 0x18u) = stack_1FFFF8;
-	return SceneBoundsTreeGiveLight(handle_2);
+	vcQuadtreeInsert(vcLightQuadtree, new_position, radius_3, vc_light_handle, &vc_quadtree_entry, &ignored);
+	vcLight_quadtree_entry(light) = vc_quadtree_entry;
+	vcLight_position(light)[0] = MEMF(new_position);
+	vcLight_position(light)[1] = MEMF(new_position + 4u);
+	vcLight_position(light)[2] = MEMF(new_position + 8u);
+	vcLight_radius_BITS(light) = radius_3;
+	return SceneBoundsTreeGiveLight(vc_light_handle);
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	union { uint32_t u; float f; } at_0[3];
 } QuadtreeObjectSetEnabled_Locals;
 
 /* Removes the object from the quadtree with vcQuadtreeRemove and clears its node when the flag argument
@@ -216,69 +216,69 @@ typedef volatile struct
 void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 {
 	QuadtreeObjectSetEnabled_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, enabled_2 = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_quadtree = 0, vc_quadtree_entry = 0;
+	uint32_t centre = 0, enabled_2 = 0, entry = 0, frame = 0, ignored = 0, ignored_2 = 0, light = 0, light_radius = 0, vc_class = 0, vc_light_handle = 0, vc_quadtree = 0, vc_quadtree_entry = 0;
 	uint32_t radius = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (QuadtreeObjectSetEnabled_Locals *)XBOX_PTR(frame);
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_light_handle = handle;
+	if (vc_light_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_light_handle == 0u || (vc_light_handle & ~0xFFFFFFu) != 0u)
+			light = 0u;
 		else
 		{
-			vc_class = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-			vcObjectCacheData = esi;
+			vc_class = vcClassByType(vc_light_handle >> 16);
+			vcObjectCacheHandle = vc_light_handle;
+			light = MEM32((vc_light_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = light;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	if ((MEM8(esi + 0x24u) & 4u) == 0u)
+		light = vcObjectCacheData;
+	if ((MEM8(vcLight_flags_VA(light)) & 4u) == 0u)
 	{
 		radius = 0x48F42400u;
-		local->at_0[0] = 0u;
-		local->at_0[1] = 0u;
-		local->at_0[2] = 0u;
+		local->at_0[0].u = 0u;
+		local->at_0[1].u = 0u;
+		local->at_0[2].u = 0u;
 	}
 	else
 	{
-		ecx = MEM32(esi + 0x18u);
-		local->at_0[0] = MEM32(esi + 0xCu);
-		radius = ecx;
-		local->at_0[1] = MEM32(esi + 0x10u);
-		local->at_0[2] = MEM32(esi + 0x14u);
+		light_radius = vcLight_radius_BITS(light);
+		local->at_0[0].f = vcLight_position(light)[0];
+		radius = light_radius;
+		local->at_0[1].f = vcLight_position(light)[1];
+		local->at_0[2].f = vcLight_position(light)[2];
 	}
 	enabled_2 = enabled;
 	if (enabled_2 == 0u)
 	{
-		eax = MEM32(esi + 0x3Cu);
-		if (eax != 0u)
+		entry = vcLight_quadtree_entry(light);
+		if (entry != 0u)
 		{
-			vcQuadtreeRemove(vcLightQuadtree, eax, &ignored_2, &ignored);
-			MEM32(esi + 0x3Cu) = 0u;
+			vcQuadtreeRemove(vcLightQuadtree, entry, &ignored_2, &ignored);
+			vcLight_quadtree_entry(light) = 0u;
 		}
-		MEM32(esi + 0x28u) = enabled_2;
+		vcLight_enabled(light) = enabled_2;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
 	vc_quadtree = vcLightQuadtree;
-	t1 = MEM32(esi + 0x3Cu);
-	ecx = frame;
+	t1 = vcLight_quadtree_entry(light);
+	centre = frame;
 	if (t1 == 0u)
 	{
-		vcQuadtreeMove(vc_quadtree, 0u, ecx, radius, &ignored_2, &ignored);
-		MEM32(esi + 0x28u) = enabled_2;
+		vcQuadtreeMove(vc_quadtree, 0u, centre, radius, &ignored_2, &ignored);
+		vcLight_enabled(light) = enabled_2;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	vcQuadtreeInsert(vc_quadtree, ecx, radius, handle_2, &vc_quadtree_entry, &ignored);
-	MEM32(esi + 0x28u) = enabled_2;
-	MEM32(esi + 0x3Cu) = vc_quadtree_entry;
+	vcQuadtreeInsert(vc_quadtree, centre, radius, vc_light_handle, &vc_quadtree_entry, &ignored);
+	vcLight_enabled(light) = enabled_2;
+	vcLight_quadtree_entry(light) = vc_quadtree_entry;
 	g_esp = g_esp + 0xCu;
 }
 
@@ -286,113 +286,113 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
    allows, inserts it with vcQuadtreeInsert and then with SceneBoundsTreeGiveLight. */
 void SceneObjectInsertIntoTrees(uint32_t handle)
 {
-	uint32_t esi = 0, handle_2 = 0, ignored = 0, vc_class = 0, vc_quadtree_entry = 0;
+	uint32_t ignored = 0, vc_class = 0, vc_light = 0, vc_light_handle = 0, vc_quadtree_entry = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_light_handle = handle;
+	if (vc_light_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_light_handle == 0u || (vc_light_handle & ~0xFFFFFFu) != 0u)
+			vc_light = 0u;
 		else
 		{
-			vc_class = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-			vcObjectCacheData = esi;
+			vc_class = vcClassByType(vc_light_handle >> 16);
+			vcObjectCacheHandle = vc_light_handle;
+			vc_light = MEM32((vc_light_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_light;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	if (MEM32(esi + 0x28u) == 0u || (MEM8(esi + 0x2Cu) & 1u) != 0u)
+		vc_light = vcObjectCacheData;
+	if (vcLight_enabled(vc_light) == 0u || (MEM8(vcLight_list_flags_VA(vc_light)) & 1u) != 0u)
 		return;
-	if (MEM32(esi + 0x3Cu) == 0u)
+	if (vcLight_quadtree_entry(vc_light) == 0u)
 	{
-		vcQuadtreeInsert(vcLightQuadtree, esi + 0xCu, MEM32(esi + 0x18u), handle_2, &vc_quadtree_entry, &ignored);
-		MEM32(esi + 0x3Cu) = vc_quadtree_entry;
+		vcQuadtreeInsert(vcLightQuadtree, vc_light + 0xCu, vcLight_radius_BITS(vc_light), vc_light_handle, &vc_quadtree_entry, &ignored);
+		vcLight_quadtree_entry(vc_light) = vc_quadtree_entry;
 	}
-	SceneBoundsTreeGiveLight(handle_2);
+	SceneBoundsTreeGiveLight(vc_light_handle);
 }
 
 /* Adds object edi to one of two lists on esi (chosen by the flags at object+0x2C), returning early if it
    is already present, otherwise computing a position from the object matrix at edx+0xC and the list
    matrix at esi+4 when the flag bits at edx+0x24 call for it (or calling
    Matrix3x3MultiplyVectorTransposed) and storing the vcObjectAddRef result in the list. */
-void SceneObjectListAdd(uint32_t edx, uint32_t query, uint32_t edi)
+void SceneObjectListAdd(uint32_t vc_light, uint32_t query, uint32_t light_handle)
 {
-	uint8_t eax = 0;
-	uint32_t eax_2 = 0, ebx = 0, ecx = 0, frame = 0, i = 0, ignored = 0, ignored_3 = 0, object_handle = 0;
+	uint8_t light_flags = 0;
+	uint32_t box_position = 0, box_rotation = 0, frame = 0, i = 0, ignored = 0, ignored_3 = 0, light_position = 0, listed_cursor = 0, local_vector = 0, object_handle = 0, offset = 0, offset_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	if ((MEM8(edx + 0x2Cu) & 1u) == 0u)
+	if ((MEM8(vcLight_list_flags_VA(vc_light)) & 1u) == 0u)
 	{
 		i = 0u;
-		if ((int32_t)MEM32(query + 0x50u) > 0)
+		if (LightQuery_present_count(query) > 0)
 		{
-			ecx = MEM32(query + 0x54u);
+			listed_cursor = LightQuery_present_handles(query);
 			do
 			{
-				if (MEM32(ecx) == edi)
+				if (MEM32(listed_cursor) == light_handle)
 				{
 					g_esp = g_esp + 0xCu;
 					return;
 				}
-				ecx += 4u;
+				listed_cursor += 4u;
 				i++;
-			} while ((int32_t)i < (int32_t)MEM32(query + 0x50u));
+			} while ((int32_t)i < LightQuery_present_count(query));
 		}
-		eax = (uint8_t)MEM32(edx + 0x24u);
-		if ((eax & 4u) == 0u)
+		light_flags = (uint8_t)vcLight_flags(vc_light);
+		if ((light_flags & 4u) == 0u)
 		{
-			if ((eax & 8u) != 0u)
-				Matrix3x3MultiplyVectorTransposed(edx + 0x30u, query + 4u, edx + 0xCu, &ignored_3, &ignored);
-			object_handle = vcObjectAddRef(edi);
-			MEM32(MEM32(query + 0x40u) + MEM32(query + 0x38u) * 4u) = object_handle;
-			MEM32(query + 0x38u) = MEM32(query + 0x38u) + 1u;
+			if ((light_flags & 8u) != 0u)
+				Matrix3x3MultiplyVectorTransposed(vc_light + 0x30u, query + 4u, vc_light + 0xCu, &ignored_3, &ignored);
+			object_handle = vcObjectAddRef(light_handle);
+			MEM32(LightQuery_handles(query) + LightQuery_count(query) * 4u) = object_handle;
+			LightQuery_count(query)++;
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		ebx = edx + 0xCu;
-		ecx = query + 0x28u;
-		eax_2 = frame;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax_2) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-		MEMF(eax_2 + 4u) = (float)f1;
-		MEMF(eax_2 + 8u) = (float)t1;
-		eax_2 = edx + 0x30u;
-		ebx = query + 4u;
-		ecx = frame;
-		f1 = x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx))));
-		t2 = x87_round(x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx))));
-		MEMF(eax_2) = (float)x87_round(x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-		MEMF(eax_2 + 4u) = (float)f1;
-		MEMF(eax_2 + 8u) = (float)t2;
-		object_handle = vcObjectAddRef(edi);
-		MEM32(MEM32(query + 0x40u) + MEM32(query + 0x38u) * 4u) = object_handle;
-		MEM32(query + 0x38u) = MEM32(query + 0x38u) + 1u;
+		light_position = vc_light + 0xCu;
+		box_position = query + 0x28u;
+		offset = frame;
+		f1 = x87_round(FLOAT_AT(light_position + 4u) - FLOAT_AT(box_position + 4u));
+		t1 = x87_round(FLOAT_AT(light_position + 8u) - FLOAT_AT(box_position + 8u));
+		MEMF(offset) = (float)x87_round(FLOAT_AT(light_position) - FLOAT_AT(box_position));
+		MEMF(offset + 4u) = (float)f1;
+		MEMF(offset + 8u) = (float)t1;
+		local_vector = vc_light + 0x30u;
+		box_rotation = query + 4u;
+		offset_2 = frame;
+		f1 = x87_round(x87_round(FLOAT_AT(box_rotation + 0x1Cu) * FLOAT_AT(offset_2 + 8u)) + x87_round(x87_round(FLOAT_AT(box_rotation + 0x10u) * FLOAT_AT(offset_2 + 4u)) + x87_round(FLOAT_AT(box_rotation + 4u) * FLOAT_AT(offset_2))));
+		t2 = x87_round(x87_round(FLOAT_AT(box_rotation + 0x20u) * FLOAT_AT(offset_2 + 8u)) + x87_round(x87_round(FLOAT_AT(box_rotation + 0x14u) * FLOAT_AT(offset_2 + 4u)) + x87_round(FLOAT_AT(box_rotation + 8u) * FLOAT_AT(offset_2))));
+		MEMF(local_vector) = (float)x87_round(x87_round(FLOAT_AT(box_rotation + 0x18u) * FLOAT_AT(offset_2 + 8u)) + x87_round(x87_round(FLOAT_AT(box_rotation + 0xCu) * FLOAT_AT(offset_2 + 4u)) + x87_round(FLOAT_AT(box_rotation) * FLOAT_AT(offset_2))));
+		MEMF(local_vector + 4u) = (float)f1;
+		MEMF(local_vector + 8u) = (float)t2;
+		object_handle = vcObjectAddRef(light_handle);
+		MEM32(LightQuery_handles(query) + LightQuery_count(query) * 4u) = object_handle;
+		LightQuery_count(query)++;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
 	i = 0u;
-	if ((int32_t)MEM32(query + 0x58u) > 0)
+	if (LightQuery_second_present_count(query) > 0)
 	{
-		ecx = MEM32(query + 0x5Cu);
+		listed_cursor = LightQuery_second_present_handles(query);
 		do
 		{
-			if (MEM32(ecx) == edi)
+			if (MEM32(listed_cursor) == light_handle)
 			{
 				g_esp = g_esp + 0xCu;
 				return;
 			}
-			ecx += 4u;
+			listed_cursor += 4u;
 			i++;
-		} while ((int32_t)i < (int32_t)MEM32(query + 0x58u));
+		} while ((int32_t)i < LightQuery_second_present_count(query));
 	}
-	object_handle = vcObjectAddRef(edi);
-	MEM32(MEM32(query + 0x4Cu) + MEM32(query + 0x44u) * 4u) = object_handle;
-	MEM32(query + 0x44u) = MEM32(query + 0x44u) + 1u;
+	object_handle = vcObjectAddRef(light_handle);
+	MEM32(LightQuery_second_handles(query) + LightQuery_second_count(query) * 4u) = object_handle;
+	LightQuery_second_count(query)++;
 	g_esp = g_esp + 0xCu;
 }
 
@@ -403,72 +403,74 @@ void SceneObjectListAdd(uint32_t edx, uint32_t query, uint32_t edi)
 void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, uint32_t flagged_only)
 {
 	uint32_t zero = 0;
-	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, flagged_only_2 = 0, frame = 0, intersects = 0, overlaps = 0, query_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
-	uint32_t saved_eax = 0, inside_2 = 0, node_2 = 0;
+	uint8_t list_flags = 0;
+	uint32_t child = 0, current_node = 0, entry = 0, first_entry = 0, flagged_only_2 = 0, frame = 0, intersects = 0, light = 0, light_handle = 0, light_query = 0, node_inside = 0, object = 0, overlaps = 0, vc_light = 0, vc_object_cache_data = 0;
+	uint32_t first_entry_2 = 0, inside_2 = 0, node_2 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
 	node_2 = node;
 	inside_2 = inside;
-	query_2 = query;
-	ebp = inside;
-	edi = node;
-	if (ebp == 0u)
+	light_query = query;
+	node_inside = inside;
+	current_node = node;
+	if (node_inside == 0u)
 	{
-		overlaps = SphereOverlapTest(MEM32(query_2), edi + 0x1Cu);
+		overlaps = SphereOverlapTest(LightQuery_sphere(light_query), current_node + 0x1Cu);
 		if (overlaps == 0u)
 		{
 			g_esp = g_esp + 0x10u;
 			return;
 		}
 	}
-	eax = MEM32(edi);
-	saved_eax = eax;
-	if (eax != 0u)
+	first_entry = vcQuadtreeNode_first_entry(current_node);
+	first_entry_2 = first_entry;
+	if (first_entry != 0u)
 	{
-		ebp = eax;
+		entry = first_entry;
 		do
 		{
-			vc_object_cache_handle = MEM32(ebp + 0x10u);
-			if (vc_object_cache_handle != vcObjectCacheHandle)
+			object = vcQuadtreeEntry_object(entry);
+			if (object != vcObjectCacheHandle)
 			{
-				if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
-					edi = 0u;
+				if (object == 0u || (object & ~0xFFFFFFu) != 0u)
+					light = 0u;
 				else
 				{
-					vcObjectCacheHandle = vc_object_cache_handle;
-					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
+					vcObjectCacheHandle = object;
+					vc_object_cache_data = MEM32((object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(object >> 16)));
 					vcObjectCacheData = vc_object_cache_data;
-					edi = vc_object_cache_data;
+					light = vc_object_cache_data;
 				}
 			}
 			else
-				edi = vcObjectCacheData;
-			eax_2 = (uint8_t)MEM32(edi + 0x2Cu);
-			if ((eax_2 & 1u) == 0u)
+				light = vcObjectCacheData;
+			list_flags = (uint8_t)MEM32(light + 0x2Cu);
+			if ((list_flags & 1u) == 0u)
 			{
-				if (flagged_only == 0u || (eax_2 & 2u) != 0u)
+				if (flagged_only == 0u || (list_flags & 2u) != 0u)
 				{
-					zero = MEM32(query_2 + 0x38u) - MEM32(query_2 + 0x3Cu) == 0u;
+					zero = (uint32_t)LightQuery_count(light_query) - LightQuery_capacity(light_query) == 0u;
 					if (zero == 0u)
 					{
 						if (inside_2 != 0u)
 						{
-							edx = edi;
-							SceneObjectListAdd(edx, query_2, MEM32(ebp + 0x10u));
+							vc_light = light;
+							light_handle = vcQuadtreeEntry_object(entry);
+							SceneObjectListAdd(vc_light, light_query, light_handle);
 						}
 						else
 						{
-							overlaps = SphereOverlapTest(MEM32(query_2), ebp);
+							overlaps = SphereOverlapTest(LightQuery_sphere(light_query), entry);
 							if (overlaps != 0u)
 							{
-								CollisionTransformSegmentToLocalSpace(query_2 + 4u, frame, ebp, query_2 + 0x28u);
-								intersects = SphereIntersectsBox(frame, MEM32(query_2 + 0x34u));
+								CollisionTransformSegmentToLocalSpace(light_query + 4u, frame, entry, light_query + 0x28u);
+								intersects = SphereIntersectsBox(frame, LightQuery_box(light_query));
 								if (intersects != 0u)
 								{
-									edx = edi;
-									SceneObjectListAdd(edx, query_2, MEM32(ebp + 0x10u));
+									vc_light = light;
+									light_handle = vcQuadtreeEntry_object(entry);
+									SceneObjectListAdd(vc_light, light_query, light_handle);
 								}
 							}
 						}
@@ -477,64 +479,78 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 			}
 			else
 			{
-				zero = MEM32(query_2 + 0x44u) - MEM32(query_2 + 0x48u) == 0u;
+				zero = (uint32_t)LightQuery_second_count(light_query) - LightQuery_second_capacity(light_query) == 0u;
 				if (zero == 0u)
 				{
 					if (inside_2 != 0u)
 					{
-						edx = edi;
-						SceneObjectListAdd(edx, query_2, MEM32(ebp + 0x10u));
+						vc_light = light;
+						light_handle = vcQuadtreeEntry_object(entry);
+						SceneObjectListAdd(vc_light, light_query, light_handle);
 					}
 					else
 					{
-						overlaps = SphereOverlapTest(MEM32(query_2), ebp);
+						overlaps = SphereOverlapTest(LightQuery_sphere(light_query), entry);
 						if (overlaps != 0u)
 						{
-							CollisionTransformSegmentToLocalSpace(query_2 + 4u, frame, ebp, query_2 + 0x28u);
-							intersects = SphereIntersectsBox(frame, MEM32(query_2 + 0x34u));
+							CollisionTransformSegmentToLocalSpace(light_query + 4u, frame, entry, light_query + 0x28u);
+							intersects = SphereIntersectsBox(frame, LightQuery_box(light_query));
 							if (intersects != 0u)
 							{
-								edx = edi;
-								SceneObjectListAdd(edx, query_2, MEM32(ebp + 0x10u));
+								vc_light = light;
+								light_handle = vcQuadtreeEntry_object(entry);
+								SceneObjectListAdd(vc_light, light_query, light_handle);
 							}
 						}
 					}
 				}
 			}
-			if (MEM32(query_2 + 0x44u) == MEM32(query_2 + 0x48u) && MEM32(query_2 + 0x38u) == MEM32(query_2 + 0x3Cu))
+			if ((uint32_t)LightQuery_second_count(light_query) == (uint32_t)LightQuery_second_capacity(light_query) && (uint32_t)LightQuery_count(light_query) == (uint32_t)LightQuery_capacity(light_query))
 			{
 				g_esp = g_esp + 0x10u;
 				return;
 			}
-			ebp = MEM32(ebp + 0x14u);
-		} while (ebp != saved_eax);
-		ebp = inside_2;
-		edi = node_2;
+			entry = vcQuadtreeEntry_next(entry);
+		} while (entry != first_entry_2);
+		node_inside = inside_2;
+		current_node = node_2;
 	}
-	eax = MEM32(edi + 0xCu);
-	if (eax == 0u)
+	child = vcQuadtreeNode_children(current_node)[0];
+	if (child == 0u)
 	{
 		g_esp = g_esp + 0x10u;
 		return;
 	}
 	flagged_only_2 = flagged_only;
-	if (MEM32(eax + 4u) != 0u)
-		SceneGraphCollectObjects(eax, query_2, ebp, flagged_only_2);
-	eax = MEM32(edi + 0x10u);
-	if (MEM32(eax + 4u) != 0u)
-		SceneGraphCollectObjects(eax, query_2, ebp, flagged_only_2);
-	eax = MEM32(edi + 0x14u);
-	if (MEM32(eax + 4u) != 0u)
-		SceneGraphCollectObjects(eax, query_2, ebp, flagged_only_2);
-	eax = MEM32(edi + 0x18u);
-	if (MEM32(eax + 4u) != 0u)
-		SceneGraphCollectObjects(eax, query_2, ebp, flagged_only_2);
+	if (MEM32(child + 4u) != 0u)
+		SceneGraphCollectObjects(child, light_query, node_inside, flagged_only_2);
+	child = vcQuadtreeNode_children(current_node)[1];
+	if (MEM32(child + 4u) != 0u)
+		SceneGraphCollectObjects(child, light_query, node_inside, flagged_only_2);
+	child = vcQuadtreeNode_children(current_node)[2];
+	if (MEM32(child + 4u) != 0u)
+		SceneGraphCollectObjects(child, light_query, node_inside, flagged_only_2);
+	child = vcQuadtreeNode_children(current_node)[3];
+	if (MEM32(child + 4u) != 0u)
+		SceneGraphCollectObjects(child, light_query, node_inside, flagged_only_2);
 	g_esp = g_esp + 0x10u;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[13];
+	uint32_t at_0;
+	float element;
+	float element_2;
+	float element_3;
+	float element_4;
+	float element_5;
+	float element_6;
+	float element_7;
+	float element_8;
+	float element_9;
+	float position_x;
+	float position_y;
+	float position_z;
 	uint32_t box;
 	uint32_t at_38;
 	uint32_t capacity;
@@ -554,7 +570,8 @@ typedef volatile struct
 uint32_t SceneGraphCollectObjectsWithTransform(uint32_t matrix, uint32_t position, uint32_t box, uint32_t sphere, uint32_t capacity, uint32_t handles, uint32_t second_capacity, uint32_t second_handles, uint32_t present_count, uint32_t present_handles, uint32_t second_present_count, uint32_t second_present_handles, uint32_t flagged_only, uint32_t count, uint32_t second_count)
 {
 	SceneGraphCollectObjectsWithTransform_Locals *local = NULL;
-	uint32_t count_2 = 0, eax = 0, ecx = 0, edx = 0, frame = 0, matrix_2 = 0, position_2 = 0, second_count_2 = 0, sphere_2 = 0, vc_quadtree = 0;
+	uint32_t count_2 = 0, frame = 0, matrix3x3 = 0, second_count_2 = 0, sphere_2 = 0, vc_quadtree = 0, vector3 = 0;
+	float element = 0, element_2 = 0, position_x = 0, position_y = 0, position_z = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
@@ -566,36 +583,36 @@ uint32_t SceneGraphCollectObjectsWithTransform(uint32_t matrix, uint32_t positio
 	local->present_count = present_count;
 	local->present_handles = present_handles;
 	local->second_present_count = second_present_count;
-	matrix_2 = matrix;
-	edx = MEM32(matrix_2);
+	matrix3x3 = matrix;
+	element = Matrix3x3_xx(matrix3x3);
 	local->second_present_handles = second_present_handles;
-	ecx = MEM32(matrix_2 + 4u);
-	local->at_0[1] = edx;
-	edx = MEM32(matrix_2 + 8u);
-	local->at_0[2] = ecx;
-	ecx = MEM32(matrix_2 + 0xCu);
-	local->at_0[3] = edx;
-	edx = MEM32(matrix_2 + 0x10u);
-	local->at_0[4] = ecx;
-	ecx = MEM32(matrix_2 + 0x14u);
-	local->at_0[5] = edx;
-	edx = MEM32(matrix_2 + 0x18u);
-	local->at_0[6] = ecx;
-	ecx = MEM32(matrix_2 + 0x1Cu);
-	local->at_0[7] = edx;
-	edx = MEM32(matrix_2 + 0x20u);
-	position_2 = position;
-	local->at_0[8] = ecx;
-	ecx = MEM32(position_2);
-	local->at_0[9] = edx;
-	edx = MEM32(position_2 + 4u);
-	eax = MEM32(position_2 + 8u);
-	local->at_0[10] = ecx;
-	local->at_0[11] = edx;
+	element_2 = Matrix3x3_xy(matrix3x3);
+	local->element = element;
+	element = Matrix3x3_xz(matrix3x3);
+	local->element_2 = element_2;
+	element_2 = Matrix3x3_yx(matrix3x3);
+	local->element_3 = element;
+	element = Matrix3x3_yy(matrix3x3);
+	local->element_4 = element_2;
+	element_2 = Matrix3x3_yz(matrix3x3);
+	local->element_5 = element;
+	element = Matrix3x3_zx(matrix3x3);
+	local->element_6 = element_2;
+	element_2 = Matrix3x3_zy(matrix3x3);
+	local->element_7 = element;
+	element = Matrix3x3_zz(matrix3x3);
+	vector3 = position;
+	local->element_8 = element_2;
+	position_x = Vector3_x(vector3);
+	local->element_9 = element;
+	position_y = Vector3_y(vector3);
+	position_z = Vector3_z(vector3);
+	local->position_x = position_x;
+	local->position_y = position_y;
 	sphere_2 = sphere;
-	local->at_0[12] = eax;
+	local->position_z = position_z;
 	local->box = box;
-	local->at_0[0] = sphere_2;
+	local->at_0 = sphere_2;
 	vc_quadtree = vcLightQuadtree;
 	local->at_38 = 0u;
 	local->at_44 = 0u;
@@ -626,8 +643,8 @@ typedef volatile struct
 uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambient, uint32_t scale, uint32_t alpha, uint32_t lights, uint32_t lights_end)
 {
 	LightListComputeColor_Locals *local = NULL;
-	uint8_t eax = 0;
-	uint32_t ambient_2 = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, lights_end_2 = 0, normal_2 = 0, position_2 = 0, scale_2 = 0;
+	uint8_t light_flags = 0;
+	uint32_t ambient_2 = 0, colour_sum = 0, colour_sum_2 = 0, colour_sum_3 = 0, frame = 0, light_colour = 0, light_cursor = 0, light_vector = 0, lights_end_2 = 0, normal_2 = 0, offset = 0, offset_2 = 0, offset_3 = 0, packed_colour = 0, position_2 = 0, scale_2 = 0, vc_light = 0;
 	uint32_t stack_1FFFEC = 0, stack_1FFFF0 = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
@@ -636,90 +653,90 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 	local = (LightListComputeColor_Locals *)XBOX_PTR(frame);
 	stack_1FFFEC = lights;
 	lights_end_2 = lights_end;
-	edi = lights;
+	light_cursor = lights;
 	local->at_C[0] = 0u;
 	local->at_C[1] = 0u;
 	local->at_C[2] = 0u;
-	if (edi != lights_end_2)
+	if (light_cursor != lights_end_2)
 	{
 		do
 		{
-			esi = MEM32(edi);
-			eax = (uint8_t)MEM32(esi + 0x24u);
-			local->at_C[3] = esi;
-			if ((eax & 4u) == 0u)
+			vc_light = MEM32(light_cursor);
+			light_flags = (uint8_t)MEM32(vc_light + 0x24u);
+			local->at_C[3] = vc_light;
+			if ((light_flags & 4u) == 0u)
 			{
-				if ((eax & 8u) != 0u)
+				if ((light_flags & 8u) != 0u)
 				{
 					normal_2 = normal;
-					ecx = esi + 0x30u;
-					local->at_1C.f = (float)x87_round(x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(ecx))));
+					light_vector = vc_light + 0x30u;
+					local->at_1C.f = (float)x87_round(x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(light_vector + 8u)) + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(light_vector + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(light_vector))));
 					f0 = x87_float(local->at_1C.u);
 					stack_1FFFEC = float_to_bits((float)-f0);
 				}
 				if (x87_float(stack_1FFFEC) > 0.0f)
 				{
 					local->at_28 = frame + 0xCu;
-					ebx = local->at_C[3];
-					ecx = local->at_28;
-					eax_2 = frame + 0xCu;
-					t1 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFEC)) + FLOAT_AT(ecx));
-					t2 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFEC)) + FLOAT_AT(ecx + 4u));
-					MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFEC)) + FLOAT_AT(ecx + 8u));
-					MEMF(eax_2) = (float)t1;
-					MEMF(eax_2 + 4u) = (float)t2;
+					light_colour = local->at_C[3];
+					colour_sum_2 = local->at_28;
+					colour_sum_3 = frame + 0xCu;
+					t1 = x87_round(x87_round(FLOAT_AT(light_colour) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2));
+					t2 = x87_round(x87_round(FLOAT_AT(light_colour + 4u) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2 + 4u));
+					MEMF(colour_sum_3 + 8u) = (float)x87_round(x87_round(FLOAT_AT(light_colour + 8u) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2 + 8u));
+					MEMF(colour_sum_3) = (float)t1;
+					MEMF(colour_sum_3 + 4u) = (float)t2;
 				}
 			}
 			else
 			{
-				local->at_28 = esi + 0x30u;
+				local->at_28 = vc_light + 0x30u;
 				position_2 = position;
-				ecx = local->at_28;
-				eax_2 = frame;
-				f1 = x87_round(FLOAT_AT(position_2 + 4u) - FLOAT_AT(ecx + 4u));
-				t3 = x87_round(FLOAT_AT(position_2 + 8u) - FLOAT_AT(ecx + 8u));
-				MEMF(eax_2) = (float)x87_round(FLOAT_AT(position_2) - FLOAT_AT(ecx));
-				MEMF(eax_2 + 4u) = (float)f1;
-				MEMF(eax_2 + 8u) = (float)t3;
-				ebx = frame;
-				f0 = x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
+				light_vector = local->at_28;
+				offset_3 = frame;
+				f1 = x87_round(FLOAT_AT(position_2 + 4u) - FLOAT_AT(light_vector + 4u));
+				t3 = x87_round(FLOAT_AT(position_2 + 8u) - FLOAT_AT(light_vector + 8u));
+				MEMF(offset_3) = (float)x87_round(FLOAT_AT(position_2) - FLOAT_AT(light_vector));
+				MEMF(offset_3 + 4u) = (float)f1;
+				MEMF(offset_3 + 8u) = (float)t3;
+				offset = frame;
+				f0 = x87_round(x87_round(FLOAT_AT(offset + 8u) * FLOAT_AT(offset + 8u)) + x87_round(x87_round(FLOAT_AT(offset + 4u) * FLOAT_AT(offset + 4u)) + x87_round(FLOAT_AT(offset) * FLOAT_AT(offset))));
 				if (!(0.0f >= f0))
 				{
 					f0 = x87_round(sqrt(f0));
 					f1 = x87_round(1.0 / f0);
 					f3 = f1;
-					t4 = x87_round(FLOAT_AT(ebx + 4u) * f1);
-					t5 = x87_round(f3 * FLOAT_AT(ebx));
-					MEMF(ebx + 8u) = (float)x87_round(FLOAT_AT(ebx + 8u) * f3);
-					MEMF(ebx + 4u) = (float)t4;
-					MEMF(ebx) = (float)t5;
+					t4 = x87_round(FLOAT_AT(offset + 4u) * f1);
+					t5 = x87_round(f3 * FLOAT_AT(offset));
+					MEMF(offset + 8u) = (float)x87_round(FLOAT_AT(offset + 8u) * f3);
+					MEMF(offset + 4u) = (float)t4;
+					MEMF(offset) = (float)t5;
 					local->at_20[1] = (float)f0;
 				}
 				else
 					local->at_20[1] = (float)f0;
-				if ((MEM8(esi + 0x24u) & 0x10u) != 0u || !((double)local->at_20[1] > FLOAT_AT(esi + 0x18u)))
+				if ((MEM8(vc_light + 0x24u) & 0x10u) != 0u || !((double)local->at_20[1] > FLOAT_AT(vc_light + 0x18u)))
 				{
 					normal_2 = normal;
-					ecx = frame;
-					local->at_20[0] = (float)x87_round(x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(ecx))));
+					offset_2 = frame;
+					local->at_20[0] = (float)x87_round(x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(offset_2 + 8u)) + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(offset_2 + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(offset_2))));
 					f0 = (double)local->at_20[0];
 					stack_1FFFEC = float_to_bits((float)-f0);
 					if (x87_float(stack_1FFFEC) > 0.0f)
 					{
 						local->at_28 = frame + 0xCu;
-						ebx = local->at_C[3];
-						ecx = local->at_28;
-						eax_2 = frame + 0xCu;
-						t1 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFEC)) + FLOAT_AT(ecx));
-						t2 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFEC)) + FLOAT_AT(ecx + 4u));
-						MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFEC)) + FLOAT_AT(ecx + 8u));
-						MEMF(eax_2) = (float)t1;
-						MEMF(eax_2 + 4u) = (float)t2;
+						light_colour = local->at_C[3];
+						colour_sum_2 = local->at_28;
+						colour_sum_3 = frame + 0xCu;
+						t1 = x87_round(x87_round(FLOAT_AT(light_colour) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2));
+						t2 = x87_round(x87_round(FLOAT_AT(light_colour + 4u) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2 + 4u));
+						MEMF(colour_sum_3 + 8u) = (float)x87_round(x87_round(FLOAT_AT(light_colour + 8u) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2 + 8u));
+						MEMF(colour_sum_3) = (float)t1;
+						MEMF(colour_sum_3 + 4u) = (float)t2;
 					}
 				}
 			}
-			edi += 4u;
-		} while (edi != lights_end_2);
+			light_cursor += 4u;
+		} while (light_cursor != lights_end_2);
 		if (!(x87_float(local->at_C[0]) < 0.0f))
 		{
 			if (x87_float(local->at_C[0]) > 1.0)
@@ -742,15 +759,15 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 		else
 			local->at_C[2] = 0u;
 	}
-	ebx = frame + 0xCu;
+	colour_sum = frame + 0xCu;
 	scale_2 = scale;
 	ambient_2 = ambient;
-	eax_2 = frame + 0xCu;
-	t6 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(scale_2 + 4u)) + FLOAT_AT(ambient_2 + 4u));
-	t7 = x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(scale_2 + 8u)) + FLOAT_AT(ambient_2 + 8u));
-	MEMF(eax_2) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(scale_2)) + FLOAT_AT(ambient_2));
-	MEMF(eax_2 + 8u) = (float)t7;
-	MEMF(eax_2 + 4u) = (float)t6;
+	colour_sum_3 = frame + 0xCu;
+	t6 = x87_round(x87_round(FLOAT_AT(colour_sum + 4u) * FLOAT_AT(scale_2 + 4u)) + FLOAT_AT(ambient_2 + 4u));
+	t7 = x87_round(x87_round(FLOAT_AT(colour_sum + 8u) * FLOAT_AT(scale_2 + 8u)) + FLOAT_AT(ambient_2 + 8u));
+	MEMF(colour_sum_3) = (float)x87_round(x87_round(FLOAT_AT(colour_sum) * FLOAT_AT(scale_2)) + FLOAT_AT(ambient_2));
+	MEMF(colour_sum_3 + 8u) = (float)t7;
+	MEMF(colour_sum_3 + 4u) = (float)t6;
 	if (!(x87_float(local->at_C[0]) < 0.0f))
 	{
 		if (x87_float(local->at_C[0]) > 1.0)
@@ -775,8 +792,9 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 	stack_1FFFF0 = x87_fist((float)x87_round(x87_float(local->at_C[0]) * 255.0), 0x20u);
 	local->at_C[3] = x87_fist((float)x87_round(x87_float(local->at_C[1]) * 255.0), 0x20u);
 	local->at_1C.u = x87_fist((float)x87_round(x87_float(local->at_C[2]) * 255.0), 0x20u);
+	packed_colour = (((((x87_fist((float)x87_round(x87_float(alpha) * 255.0), 0x20u) << 8) + stack_1FFFF0) << 8) + local->at_C[3]) << 8) + local->at_1C.u;
 	g_esp = g_esp + 0x30u;
-	return (((((x87_fist((float)x87_round(x87_float(alpha) * 255.0), 0x20u) << 8) + stack_1FFFF0) << 8) + local->at_C[3]) << 8) + local->at_1C.u;
+	return packed_colour;
 }
 
 typedef volatile struct
@@ -790,14 +808,14 @@ typedef volatile struct
 uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_t sphere)
 {
 	ObjectArrayFilterValidObjects_Locals *local = NULL;
-	uint32_t count_2 = 0, eax = 0, ebx = 0, frame = 0, handles_2 = 0, i = 0, intersection = 0, vc_object_cache_handle = 0;
+	uint32_t count_2 = 0, frame = 0, handles_2 = 0, i = 0, intersection = 0, kept_count = 0, light = 0, vc_object_cache_handle = 0;
 	uint32_t handle_2 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
 	local = (ObjectArrayFilterValidObjects_Locals *)XBOX_PTR(frame);
 	count_2 = count;
-	ebx = 0u;
+	kept_count = 0u;
 	i = 0u;
 	handles_2 = handles;
 	if ((int32_t)count_2 > 0)
@@ -810,22 +828,22 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 			if (vc_object_cache_handle != vcObjectCacheHandle)
 			{
 				if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
-					eax = 0u;
+					light = 0u;
 				else
 				{
 					vcObjectCacheHandle = vc_object_cache_handle;
-					eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
-					vcObjectCacheData = eax;
+					light = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
+					vcObjectCacheData = light;
 				}
 			}
 			else
-				eax = vcObjectCacheData;
-			if (MEM32(eax + 0x28u) != 0u)
+				light = vcObjectCacheData;
+			if (MEM32(light + 0x28u) != 0u)
 			{
-				local->at_0[3] = MEM32(eax + 0x18u);
-				local->at_0[0] = MEM32(eax + 0xCu);
-				local->at_0[1] = MEM32(eax + 0x10u);
-				local->at_0[2] = MEM32(eax + 0x14u);
+				local->at_0[3] = MEM32(light + 0x18u);
+				local->at_0[0] = MEM32(light + 0xCu);
+				local->at_0[1] = MEM32(light + 0x10u);
+				local->at_0[2] = MEM32(light + 0x14u);
 				intersection = SphereIntersectClassify(frame, sphere);
 				if (intersection == 0u)
 				{
@@ -834,8 +852,8 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 				}
 				else
 				{
-					MEM32(handles_2 + ebx * 4u) = MEM32(handles_2 + i * 4u);
-					ebx++;
+					MEM32(handles_2 + kept_count * 4u) = MEM32(handles_2 + i * 4u);
+					kept_count++;
 				}
 			}
 			else
@@ -846,17 +864,16 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 			i++;
 		} while ((int32_t)i < (int32_t)count_2);
 	}
-	if ((int32_t)ebx < (int32_t)count_2)
-		x86_rep_stos32(handles_2 + ebx * 4u, 0u, count_2 - ebx);
+	if ((int32_t)kept_count < (int32_t)count_2)
+		x86_rep_stos32(handles_2 + kept_count * 4u, 0u, count_2 - kept_count);
 	g_esp = g_esp + 0x10u;
-	return ebx;
+	return kept_count;
 }
 
 typedef volatile struct
 {
 	uint8_t gap_0[4];
-	float at_4;
-	uint32_t at_8[2];
+	float at_4[3];
 } vcLight_Load_Locals;
 
 /* The load callback of vcLight: reads its record by the version (two triples, its words and its flags at
@@ -865,8 +882,9 @@ typedef volatile struct
 uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
 	vcLight_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, version_2 = 0;
-	uint32_t saved_eax = 0, position = 0, handle_2 = 0;
+	uint32_t file_2 = 0, flags_field = 0, frame = 0, ignored = 0, ignored_2 = 0, light = 0, light_flags = 0, position_field = 0, radius_field = 0, version_2 = 0;
+	uint32_t radius_field_2 = 0, position_field_2 = 0, handle_2 = 0;
+	float colour_blue = 0, colour_green = 0;
 
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
@@ -876,41 +894,41 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	file_2 = file;
 	if (version_2 >= 2u)
 	{
-		esi = object;
-		FileReadTriples(file_2, esi, 1u, &ignored, &ignored_2);
+		light = object;
+		FileReadTriples(file_2, light, 1u, &ignored, &ignored_2);
 	}
 	else
 	{
 		FileReadQuads(file_2, frame + 4u, 1u);
-		esi = object;
-		ecx = local->at_8[0];
-		MEMF(esi) = (float)(double)local->at_4;
-		edx = local->at_8[1];
-		MEM32(esi + 4u) = ecx;
-		MEM32(esi + 8u) = edx;
+		light = object;
+		colour_green = local->at_4[1];
+		vcLight_colour(light)[0] = (float)(double)local->at_4[0];
+		colour_blue = local->at_4[2];
+		vcLight_colour(light)[1] = colour_green;
+		vcLight_colour(light)[2] = colour_blue;
 	}
-	eax = esi + 0xCu;
-	position = eax;
-	FileReadTriples(file_2, eax, 1u, &ignored, &ignored_2);
-	eax = esi + 0x18u;
-	saved_eax = eax;
-	vcFileReadU32(file_2, eax);
+	position_field = light + 0xCu;
+	position_field_2 = position_field;
+	FileReadTriples(file_2, position_field, 1u, &ignored, &ignored_2);
+	radius_field = light + 0x18u;
+	radius_field_2 = radius_field;
+	vcFileReadU32(file_2, radius_field);
 	if (version_2 < 3u)
 		vcFileReadU32(file_2, frame);
-	vcFileReadU32(file_2, esi + 0x1Cu);
-	vcFileReadU32(file_2, esi + 0x20u);
-	ebx = esi + 0x24u;
-	vcFileReadU32(file_2, ebx);
-	vcFileReadU32(file_2, esi + 0x28u);
-	vcFileReadU32(file_2, esi + 0x2Cu);
+	vcFileReadU32(file_2, light + 0x1Cu);
+	vcFileReadU32(file_2, light + 0x20u);
+	flags_field = light + 0x24u;
+	vcFileReadU32(file_2, flags_field);
+	vcFileReadU32(file_2, light + 0x28u);
+	vcFileReadU32(file_2, light + 0x2Cu);
 	if (version_2 < 2u)
 		vcFileReadU32(file_2, frame);
-	ebx = MEM32(ebx);
-	if (ebx == 8u)
-		MEM32(saved_eax) = 0x48F42400u;
-	if ((ebx & 8u) == 0u)
+	light_flags = MEM32(flags_field);
+	if (light_flags == 8u)
+		MEM32(radius_field_2) = 0x48F42400u;
+	if ((light_flags & 8u) == 0u)
 	{
-		QuadtreeObjectMove(handle_2, position, 0xBF800000u);
+		QuadtreeObjectMove(handle_2, position_field_2, 0xBF800000u);
 		g_esp = g_esp + 0x14u;
 		return 1u;
 	}
@@ -922,7 +940,9 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 typedef volatile struct
 {
 	uint32_t at_0[4];
-	uint32_t at_10[3];
+	uint32_t at_10;
+	uint32_t name_head;
+	uint32_t at_18;
 	uint8_t gap_1C[28];
 	uint32_t at_38;
 	uint8_t gap_3C[4];
@@ -938,16 +958,16 @@ typedef volatile struct
 void vcLight_Register(void)
 {
 	vcLight_Register_Locals *local = NULL;
-	uint32_t ecx = 0, edx = 0, frame = 0, vc_light_quadtree = 0;
+	uint32_t bounds = 0, edx = 0, frame = 0, name_head = 0, vc_light_quadtree = 0;
 
 	g_esp = g_esp - 0x6Cu;
 	frame = g_esp;
 	local = (vcLight_Register_Locals *)XBOX_PTR(frame);
 	edx = MEM32(VcLightText_VA + 0x4u);
 	x86_rep_stos32(frame + 0x10u, 0u, 0x17u);
-	ecx = MEM32(VcLightText_VA);
+	name_head = MEM32(VcLightText_VA);
 	local->at_40[0] = 0u;
-	local->at_10[0] = 3u;
+	local->at_10 = 3u;
 	local->at_38 = 3u;
 	local->at_40[3] = vcDefault_ReturnArg3_VA;
 	local->at_64 = vcLight_GetSize_VA;
@@ -955,15 +975,15 @@ void vcLight_Register(void)
 	local->at_5C = vcLight_Copy_VA;
 	local->at_40[2] = vcLight_Destroy_VA;
 	local->at_40[4] = vcLight_Load_VA;
-	local->at_10[1] = ecx;
-	local->at_10[2] = edx;
+	local->name_head = name_head;
+	local->at_18 = edx;
 	vcRegisterClass(frame + 0x10u, 0x10u);
-	ecx = frame;
+	bounds = frame;
 	local->at_0[0] = 0u;
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
 	local->at_0[3] = 0x48F42400u;
-	vcQuadtreeCreate(ecx, 5u, ecx, 0x10u, &vc_light_quadtree, &edx);
+	vcQuadtreeCreate(bounds, 5u, bounds, 0x10u, &vc_light_quadtree, &edx);
 	vcLightQuadtree = vc_light_quadtree;
 	g_esp = g_esp + 0x6Cu;
 }
@@ -981,38 +1001,38 @@ typedef volatile struct
    a light (directional lights scaled by the entry's direction and distance-attenuated lights compared
    against the radius at +0x18), then clamps each channel to 0..1, scales by 255 and packs them into a
    0xRRGGBBAA color returned in eax. */
-uint32_t LightListComputePackedColor(uint32_t base_color, uint32_t ecx, uint32_t edx, uint32_t position, uint32_t normal)
+uint32_t LightListComputePackedColor(uint32_t base_color, uint32_t lights, uint32_t lights_end, uint32_t position, uint32_t normal)
 {
 	LightListComputePackedColor_Locals *local = NULL;
-	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx_2 = 0, edi = 0, esi = 0, frame = 0, normal_2 = 0, position_2 = 0;
+	uint8_t light_flags = 0;
+	uint32_t base_blue = 0, base_green = 0, colour_sum = 0, colour_sum_2 = 0, frame = 0, light_colour = 0, light_cursor = 0, light_vector = 0, normal_2 = 0, offset = 0, offset_2 = 0, offset_3 = 0, position_2 = 0, vc_light = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x38u;
 	frame = g_esp;
 	local = (LightListComputePackedColor_Locals *)XBOX_PTR(frame);
-	edi = ecx;
+	light_cursor = lights;
 	local->at_C[0] = MEM32(base_color);
-	ecx_2 = MEM32(base_color + 4u);
-	eax = MEM32(base_color + 8u);
-	local->at_C[1] = ecx_2;
-	local->at_C[2] = eax;
-	if (edi != edx)
+	base_green = MEM32(base_color + 4u);
+	base_blue = MEM32(base_color + 8u);
+	local->at_C[1] = base_green;
+	local->at_C[2] = base_blue;
+	if (light_cursor != lights_end)
 	{
 		do
 		{
-			esi = MEM32(edi);
-			eax_2 = (uint8_t)MEM32(esi + 0x24u);
-			local->at_18[0].u = esi;
-			if ((eax_2 & 4u) == 0u)
+			vc_light = MEM32(light_cursor);
+			light_flags = (uint8_t)MEM32(vc_light + 0x24u);
+			local->at_18[0].u = vc_light;
+			if ((light_flags & 4u) == 0u)
 			{
-				if ((eax_2 & 8u) != 0u)
+				if ((light_flags & 8u) != 0u)
 				{
-					local->at_28[0] = esi + 0x30u;
+					local->at_28[0] = vc_light + 0x30u;
 					normal_2 = normal;
-					ecx_2 = local->at_28[0];
-					t1 = x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(ecx_2 + 8u));
-					local->at_18[1].f = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(ecx_2))));
+					light_vector = local->at_28[0];
+					t1 = x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(light_vector + 8u));
+					local->at_18[1].f = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(light_vector + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(light_vector))));
 					f0 = x87_float(local->at_18[1].u);
 					local->at_30 = (float)-f0;
 				}
@@ -1020,75 +1040,75 @@ uint32_t LightListComputePackedColor(uint32_t base_color, uint32_t ecx, uint32_t
 				{
 					local->at_28[1] = frame + 0xCu;
 					local->at_28[0] = frame + 0xCu;
-					ebx = local->at_18[0].u;
-					ecx_2 = local->at_28[1];
-					eax = local->at_28[0];
-					t2 = x87_round(FLOAT_AT(ebx + 8u) * (double)local->at_30);
-					t3 = x87_round(x87_round(FLOAT_AT(ebx) * (double)local->at_30) + FLOAT_AT(ecx_2));
-					t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)local->at_30) + FLOAT_AT(ecx_2 + 4u));
-					MEMF(eax + 8u) = (float)x87_round(t2 + FLOAT_AT(ecx_2 + 8u));
-					MEMF(eax) = (float)t3;
-					MEMF(eax + 4u) = (float)t4;
+					light_colour = local->at_18[0].u;
+					colour_sum = local->at_28[1];
+					colour_sum_2 = local->at_28[0];
+					t2 = x87_round(FLOAT_AT(light_colour + 8u) * (double)local->at_30);
+					t3 = x87_round(x87_round(FLOAT_AT(light_colour) * (double)local->at_30) + FLOAT_AT(colour_sum));
+					t4 = x87_round(x87_round(FLOAT_AT(light_colour + 4u) * (double)local->at_30) + FLOAT_AT(colour_sum + 4u));
+					MEMF(colour_sum_2 + 8u) = (float)x87_round(t2 + FLOAT_AT(colour_sum + 8u));
+					MEMF(colour_sum_2) = (float)t3;
+					MEMF(colour_sum_2 + 4u) = (float)t4;
 				}
 			}
 			else
 			{
-				local->at_28[0] = esi + 0x30u;
+				local->at_28[0] = vc_light + 0x30u;
 				local->at_28[1] = frame;
 				position_2 = position;
-				ecx_2 = local->at_28[0];
-				eax = local->at_28[1];
-				f1 = x87_round(FLOAT_AT(position_2 + 4u) - FLOAT_AT(ecx_2 + 4u));
-				t5 = x87_round(FLOAT_AT(position_2 + 8u) - FLOAT_AT(ecx_2 + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(position_2) - FLOAT_AT(ecx_2));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t5;
+				light_vector = local->at_28[0];
+				offset_2 = local->at_28[1];
+				f1 = x87_round(FLOAT_AT(position_2 + 4u) - FLOAT_AT(light_vector + 4u));
+				t5 = x87_round(FLOAT_AT(position_2 + 8u) - FLOAT_AT(light_vector + 8u));
+				MEMF(offset_2) = (float)x87_round(FLOAT_AT(position_2) - FLOAT_AT(light_vector));
+				MEMF(offset_2 + 4u) = (float)f1;
+				MEMF(offset_2 + 8u) = (float)t5;
 				local->at_28[0] = frame;
-				ebx = local->at_28[0];
-				t6 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
-				f0 = x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
+				offset_3 = local->at_28[0];
+				t6 = x87_round(FLOAT_AT(offset_3 + 8u) * FLOAT_AT(offset_3 + 8u));
+				f0 = x87_round(t6 + x87_round(x87_round(FLOAT_AT(offset_3 + 4u) * FLOAT_AT(offset_3 + 4u)) + x87_round(FLOAT_AT(offset_3) * FLOAT_AT(offset_3))));
 				if (!(0.0f >= f0))
 				{
 					f0 = x87_round(sqrt(f0));
 					f1 = x87_round(1.0 / f0);
 					f3 = f1;
-					t7 = x87_round(FLOAT_AT(ebx + 8u) * f3);
-					t8 = x87_round(FLOAT_AT(ebx + 4u) * f1);
-					t9 = x87_round(f3 * FLOAT_AT(ebx));
-					MEMF(ebx + 8u) = (float)t7;
-					MEMF(ebx + 4u) = (float)t8;
-					MEMF(ebx) = (float)t9;
+					t7 = x87_round(FLOAT_AT(offset_3 + 8u) * f3);
+					t8 = x87_round(FLOAT_AT(offset_3 + 4u) * f1);
+					t9 = x87_round(f3 * FLOAT_AT(offset_3));
+					MEMF(offset_3 + 8u) = (float)t7;
+					MEMF(offset_3 + 4u) = (float)t8;
+					MEMF(offset_3) = (float)t9;
 					local->at_18[3].f = (float)f0;
 				}
 				else
 					local->at_18[3].f = (float)f0;
-				if ((MEM8(esi + 0x24u) & 0x10u) != 0u || !(x87_float(local->at_18[3].u) > FLOAT_AT(esi + 0x18u)))
+				if ((MEM8(vc_light + 0x24u) & 0x10u) != 0u || !(x87_float(local->at_18[3].u) > FLOAT_AT(vc_light + 0x18u)))
 				{
 					local->at_28[0] = frame;
 					normal_2 = normal;
-					ecx_2 = local->at_28[0];
-					t10 = x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(ecx_2 + 8u));
-					local->at_18[2].f = (float)x87_round(t10 + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(ecx_2))));
+					offset = local->at_28[0];
+					t10 = x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(offset + 8u));
+					local->at_18[2].f = (float)x87_round(t10 + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(offset + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(offset))));
 					f0 = x87_float(local->at_18[2].u);
 					local->at_30 = (float)-f0;
 					if ((double)local->at_30 > 0.0f)
 					{
 						local->at_28[1] = frame + 0xCu;
 						local->at_28[0] = frame + 0xCu;
-						ebx = local->at_18[0].u;
-						ecx_2 = local->at_28[1];
-						eax = local->at_28[0];
-						t2 = x87_round(FLOAT_AT(ebx + 8u) * (double)local->at_30);
-						t3 = x87_round(x87_round(FLOAT_AT(ebx) * (double)local->at_30) + FLOAT_AT(ecx_2));
-						t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)local->at_30) + FLOAT_AT(ecx_2 + 4u));
-						MEMF(eax + 8u) = (float)x87_round(t2 + FLOAT_AT(ecx_2 + 8u));
-						MEMF(eax) = (float)t3;
-						MEMF(eax + 4u) = (float)t4;
+						light_colour = local->at_18[0].u;
+						colour_sum = local->at_28[1];
+						colour_sum_2 = local->at_28[0];
+						t2 = x87_round(FLOAT_AT(light_colour + 8u) * (double)local->at_30);
+						t3 = x87_round(x87_round(FLOAT_AT(light_colour) * (double)local->at_30) + FLOAT_AT(colour_sum));
+						t4 = x87_round(x87_round(FLOAT_AT(light_colour + 4u) * (double)local->at_30) + FLOAT_AT(colour_sum + 4u));
+						MEMF(colour_sum_2 + 8u) = (float)x87_round(t2 + FLOAT_AT(colour_sum + 8u));
+						MEMF(colour_sum_2) = (float)t3;
+						MEMF(colour_sum_2 + 4u) = (float)t4;
 					}
 				}
 			}
-			edi += 4u;
-		} while (edi != edx);
+			light_cursor += 4u;
+		} while (light_cursor != lights_end);
 	}
 	if (!(x87_float(local->at_C[0]) < 0.0f))
 	{
@@ -1149,11 +1169,22 @@ void LightsDisableAll(void)
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t at_0;
+	float at_4;
+	float colour_green;
+	float at_C;
+	uint32_t at_10;
 	uint8_t gap_14[12];
 	uint32_t at_20;
 	uint8_t gap_24[12];
-	uint32_t at_30[8];
+	uint32_t at_30;
+	float at_34;
+	float vector_y;
+	float vector_z;
+	float vector_x;
+	float vector_y_2;
+	uint32_t vector_z_2;
+	uint32_t light_range;
 	uint8_t gap_50[4];
 	uint32_t at_54[2];
 } LightSetFromObject_Locals;
@@ -1163,46 +1194,47 @@ typedef volatile struct
 void LightSetFromObject(uint32_t vc_light, uint32_t light_index)
 {
 	LightSetFromObject_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t frame = 0, light_range = 0, vector_z_2 = 0;
 	uint8_t t1 = 0;
+	float colour_green = 0, vector_x = 0, vector_y = 0, vector_y_2 = 0, vector_z = 0;
 
 	g_esp = g_esp - 0x68u;
 	frame = g_esp;
 	local = (LightSetFromObject_Locals *)XBOX_PTR(frame);
 	x86_rep_stos32(frame, 0u, 0x1Au);
-	ecx = MEM32(vc_light + 0x4u);
-	local->at_0[1] = MEM32(vc_light);
-	local->at_0[3] = MEM32(vc_light + 0x8u);
+	colour_green = vcLight_colour(vc_light)[1];
+	local->at_4 = vcLight_colour(vc_light)[0];
+	local->at_C = vcLight_colour(vc_light)[2];
 	t1 = MEM8(vcLight_flags_VA(vc_light)) & 4u;
-	local->at_0[2] = ecx;
-	local->at_0[4] = 0x3F800000u;
-	local->at_30[0] = 0x3F800000u;
+	local->colour_green = colour_green;
+	local->at_10 = 0x3F800000u;
+	local->at_30 = 0x3F800000u;
 	local->at_20 = 0x3F800000u;
 	local->at_54[0] = 0x3F800000u;
 	local->at_54[1] = 0u;
 	if (t1 == 0u)
 	{
-		eax = MEM32(vc_light + 0xCu);
-		ecx = MEM32(vc_light + 0x10u);
-		edx = MEM32(vc_light + 0x14u);
-		local->at_30[4] = eax;
-		local->at_30[5] = ecx;
-		local->at_0[0] = 3u;
-		local->at_30[6] = edx;
-		g_edx = edx;
+		vector_x = vcLight_position(vc_light)[0];
+		vector_y = vcLight_position(vc_light)[1];
+		vector_z_2 = vcLight_position_BITS(vc_light)[2];
+		local->vector_x = vector_x;
+		local->vector_y_2 = vector_y;
+		local->at_0 = 3u;
+		local->vector_z_2 = vector_z_2;
+		g_edx = vector_z_2;
 		x86_call(D3DDevice_SetLight, 0x0013D317u, 2, light_index, frame);
 		g_esp = g_esp + 0x68u;
 		return;
 	}
-	eax = MEM32(vc_light + 0x10u);
-	local->at_30[1] = MEM32(vc_light + 0xCu);
-	ecx = MEM32(vc_light + 0x14u);
-	edx = MEM32(vc_light + 0x18u);
-	local->at_30[2] = eax;
-	local->at_30[3] = ecx;
-	local->at_0[0] = 1u;
-	local->at_30[7] = edx;
-	g_edx = edx;
+	vector_y_2 = vcLight_position(vc_light)[1];
+	local->at_34 = vcLight_position(vc_light)[0];
+	vector_z = vcLight_position(vc_light)[2];
+	light_range = vcLight_radius_BITS(vc_light);
+	local->vector_y = vector_y_2;
+	local->vector_z = vector_z;
+	local->at_0 = 1u;
+	local->light_range = light_range;
+	g_edx = light_range;
 	x86_call(D3DDevice_SetLight, 0x0013D2E7u, 2, light_index, frame);
 	g_esp = g_esp + 0x68u;
 }
@@ -1220,7 +1252,7 @@ typedef volatile struct
 void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t count)
 {
 	LightEnableFromObjectLists_Locals *local = NULL;
-	uint32_t count_2 = 0, d3_d_dirty_flags = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, i = 0, i_2 = 0, i_3 = 0, light_enabled_index = 0, light_handle_index = 0, light_handle_index_2 = 0, light_handle_index_3 = 0, more_lights_2 = 0, vc_light = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t count_2 = 0, d3_d_dirty_flags = 0, enabled_count = 0, first_cursor = 0, frame = 0, handle = 0, i = 0, i_2 = 0, i_3 = 0, light_enabled_index = 0, light_handle_index = 0, light_handle_index_2 = 0, light_handle_index_3 = 0, lighting = 0, mark_cursor = 0, marked_handle = 0, more_lights_2 = 0, second_cursor = 0, vc_light = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, was_enabled = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0;
 
@@ -1240,32 +1272,32 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 	stack = 0u;
 	if (count_2 == 0u)
 	{
-		eax = 0u;
-		if (vcRenderStates(102) != eax)
+		lighting = 0u;
+		if (vcRenderStates(102) != lighting)
 		{
 			d3_d_dirty_flags = D3D__DirtyFlags | 0x1200u;
-			vcRenderStates(102) = eax;
+			vcRenderStates(102) = lighting;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__RenderState(102) = eax;
+			D3D__RenderState(102) = lighting;
 		}
 		g_esp = g_esp + 0x20u;
 		return;
 	}
-	ebx = lights;
-	if (ebx != i)
+	first_cursor = lights;
+	if (first_cursor != i)
 	{
-		edx = ebx;
+		mark_cursor = first_cursor;
 		if ((int32_t)i < (int32_t)count_2)
 		{
 			do
 			{
-				ecx = MEM32(edx);
-				if (ecx == 0u)
+				marked_handle = MEM32(mark_cursor);
+				if (marked_handle == 0u)
 					break;
 				light_handle_index = 0u;
 				do
 				{
-					if (LightHandles(light_handle_index) == ecx)
+					if (LightHandles(light_handle_index) == marked_handle)
 					{
 						if (light_handle_index == 0xFFFFFFFFu)
 							break;
@@ -1274,7 +1306,7 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 					}
 					light_handle_index++;
 				} while ((int32_t)light_handle_index < 8);
-				edx += 4u;
+				mark_cursor += 4u;
 				i++;
 			} while ((int32_t)i < (int32_t)count);
 		}
@@ -1283,18 +1315,18 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 	if (more_lights_2 != 0u)
 	{
 		i = 0u;
-		edx = more_lights_2;
+		mark_cursor = more_lights_2;
 		if ((int32_t)count > 0)
 		{
 			do
 			{
-				ecx = MEM32(edx);
-				if (ecx == 0u)
+				marked_handle = MEM32(mark_cursor);
+				if (marked_handle == 0u)
 					break;
 				light_handle_index = 0u;
 				do
 				{
-					if (LightHandles(light_handle_index) == ecx)
+					if (LightHandles(light_handle_index) == marked_handle)
 					{
 						if (light_handle_index == 0xFFFFFFFFu)
 							break;
@@ -1303,19 +1335,19 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 					}
 					light_handle_index++;
 				} while ((int32_t)light_handle_index < 8);
-				edx += 4u;
+				mark_cursor += 4u;
 				i++;
 			} while ((int32_t)i < (int32_t)count);
 		}
 	}
-	if (ebx != 0u)
+	if (first_cursor != 0u)
 	{
 		i_3 = 0u;
 		if ((int32_t)count > 0)
 		{
 			do
 			{
-				vc_object_cache_handle = MEM32(ebx);
+				vc_object_cache_handle = MEM32(first_cursor);
 				if (vc_object_cache_handle == 0u)
 					break;
 				light_handle_index_3 = 0u;
@@ -1357,14 +1389,14 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 						else
 							vc_light = vcObjectCacheData;
 						LightSetFromObject(vc_light, light_handle_index_2);
-						edx = MEM32(ebx);
+						handle = MEM32(first_cursor);
 						MEM32(frame + light_handle_index_2 * 4u) = 1u;
-						LightHandles(light_handle_index_2) = edx;
+						LightHandles(light_handle_index_2) = handle;
 						break;
 					}
 					break;
 				}
-				ebx += 4u;
+				first_cursor += 4u;
 				i_3++;
 			} while ((int32_t)i_3 < (int32_t)count);
 		}
@@ -1372,12 +1404,12 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 	if (more_lights_2 != 0u)
 	{
 		i_2 = 0u;
-		edi = more_lights_2;
+		second_cursor = more_lights_2;
 		if ((int32_t)count > 0)
 		{
 			do
 			{
-				vc_object_cache_handle = MEM32(edi);
+				vc_object_cache_handle = MEM32(second_cursor);
 				if (vc_object_cache_handle == 0u)
 					break;
 				light_handle_index_3 = 0u;
@@ -1419,26 +1451,26 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 						else
 							vc_light = vcObjectCacheData;
 						LightSetFromObject(vc_light, light_handle_index_2);
-						edx = MEM32(edi);
+						handle = MEM32(second_cursor);
 						MEM32(frame + light_handle_index_2 * 4u) = 1u;
-						LightHandles(light_handle_index_2) = edx;
+						LightHandles(light_handle_index_2) = handle;
 						break;
 					}
 					break;
 				}
-				edi += 4u;
+				second_cursor += 4u;
 				i_2++;
 			} while ((int32_t)i_2 < (int32_t)count);
 		}
 	}
 	light_enabled_index = 0u;
-	edi = 0u;
+	enabled_count = 0u;
 	do
 	{
-		if ((int32_t)count <= (int32_t)edi)
+		if ((int32_t)count <= (int32_t)enabled_count)
 		{
-			eax = LightEnabled(light_enabled_index);
-			if (eax != 0u)
+			was_enabled = LightEnabled(light_enabled_index);
+			if (was_enabled != 0u)
 			{
 				LightEnabled(light_enabled_index) = 0u;
 				x86_call(D3DDevice_LightEnable, 0x0013D5BDu, 2, light_enabled_index, 0u);
@@ -1447,10 +1479,10 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 		else
 		{
 			t1 = MEM32(frame + light_enabled_index * 4u);
-			eax = LightEnabled(light_enabled_index);
+			was_enabled = LightEnabled(light_enabled_index);
 			if (t1 == 0u)
 			{
-				if (eax != 0u)
+				if (was_enabled != 0u)
 				{
 					LightEnabled(light_enabled_index) = 0u;
 					x86_call(D3DDevice_LightEnable, 0x0013D5BDu, 2, light_enabled_index, 0u);
@@ -1458,12 +1490,12 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 			}
 			else
 			{
-				if (eax == 0u)
+				if (was_enabled == 0u)
 				{
 					LightEnabled(light_enabled_index) = 1u;
 					x86_call(D3DDevice_LightEnable, 0x0013D593u, 2, light_enabled_index, 1u);
 				}
-				edi++;
+				enabled_count++;
 				stack = stack + 1u;
 			}
 		}
@@ -1471,24 +1503,24 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 	} while ((int32_t)light_enabled_index < 8);
 	if ((int32_t)stack <= 0)
 	{
-		eax = 0u;
-		if (vcRenderStates(102) != eax)
+		lighting = 0u;
+		if (vcRenderStates(102) != lighting)
 		{
 			d3_d_dirty_flags = D3D__DirtyFlags | 0x1200u;
-			vcRenderStates(102) = eax;
+			vcRenderStates(102) = lighting;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__RenderState(102) = eax;
+			D3D__RenderState(102) = lighting;
 		}
 		g_esp = g_esp + 0x20u;
 		return;
 	}
-	eax = 1u;
-	if (vcRenderStates(102) != eax)
+	lighting = 1u;
+	if (vcRenderStates(102) != lighting)
 	{
 		d3_d_dirty_flags = D3D__DirtyFlags | 0x1200u;
-		vcRenderStates(102) = eax;
+		vcRenderStates(102) = lighting;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__RenderState(102) = eax;
+		D3D__RenderState(102) = lighting;
 	}
 	g_esp = g_esp + 0x20u;
 }

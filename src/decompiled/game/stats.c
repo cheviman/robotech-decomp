@@ -15,23 +15,23 @@
    is not 0. */
 uint32_t StatsSlotValuesRestoreOrAllocate(uint32_t allocate)
 {
-	uint32_t allocate_2 = 0, eax = 0, esi = 0, stat_entry = 0;
+	uint32_t allocate_2 = 0, stat_entry = 0, stat_number = 0, stat_offset = 0;
 
 	allocate_2 = allocate;
-	esi = 0u;
+	stat_offset = 0u;
 	do
 	{
-		eax = MEM32(esi + SavedStatIds_VA);
+		stat_number = MEM32(stat_offset + SavedStatIds_VA);
 		if (allocate_2 == 0u)
-			stat_entry = StatsSetValue(eax, 0u, MEM32(esi + SavedGameStats_VA));
+			stat_entry = StatsSetValue(stat_number, 0u, MEM32(stat_offset + SavedGameStats_VA));
 		else
 		{
-			stat_entry = StatsAllocSlot(eax);
+			stat_entry = StatsAllocSlot(stat_number);
 			if (stat_entry != 0u)
-				MEM32(esi + SavedGameStats_VA) = StatEntry_count(stat_entry);
+				MEM32(stat_offset + SavedGameStats_VA) = StatEntry_count(stat_entry);
 		}
-		esi += 4u;
-	} while ((int32_t)esi < 0x74);
+		stat_offset += 4u;
+	} while ((int32_t)stat_offset < 0x74);
 	return stat_entry;
 }
 
@@ -44,10 +44,10 @@ uint32_t StatsIndexFromHandle(uint32_t handle)
 
 /* allocates the Stats array of StatsCount entries (count, default 0x80) of 12 bytes each, stores arg1 in
    0x1EA63C and marks every slot free */
-uint32_t StatsInit(uint32_t count, uint32_t arg1)
+uint32_t StatsInit(uint32_t count, uint32_t init_argument)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, stats = 0, stats_2 = 0, stats_count = 0;
+	uint32_t byte_size = 0, clear_count = 0, eax = 0, init_argument_2 = 0, init_argument_3 = 0, stats = 0, stats_2 = 0, stats_count = 0, stats_left = 0;
 	uint32_t t1 = 0;
 
 	stats_count = count;
@@ -56,35 +56,35 @@ uint32_t StatsInit(uint32_t count, uint32_t arg1)
 	StatsReady = 0u;
 	if ((int32_t)stats_count <= 0)
 		stats_count = 0x80u;
-	ecx = arg1;
+	init_argument_2 = init_argument;
 	overflow = 0u;
-	negative = ecx >> 31;
-	esi = (stats_count * 3u) << 2;
+	negative = init_argument_2 >> 31;
+	byte_size = (stats_count * 3u) << 2;
 	StatsCount = stats_count;
-	edx = ((negative ^ overflow) - 1u) & ecx;
-	StatsInitArgument = edx;
-	g_edx = edx;
-	x86_call(crt_malloc, 0x00030411u, 1, esi);
+	init_argument_3 = ((negative ^ overflow) - 1u) & init_argument_2;
+	StatsInitArgument = init_argument_3;
+	g_edx = init_argument_3;
+	x86_call(crt_malloc, 0x00030411u, 1, byte_size);
 	eax = g_eax;
 	stats = eax;
 	eax = 0u;
 	Stats = stats;
 	if (stats == 0u)
 		return eax;
-	ecx = esi >> 2;
+	clear_count = byte_size >> 2;
 	stats_2 = stats;
 	StatsFirstEmpty = eax;
-	x86_rep_stos32(stats_2, eax, ecx);
-	x86_rep_stos8(stats_2 + ecx * 4u, eax, 0u);
-	ecx = StatsCount;
-	if ((int32_t)ecx > 0)
+	x86_rep_stos32(stats_2, eax, clear_count);
+	x86_rep_stos8(stats_2 + clear_count * 4u, eax, 0u);
+	stats_left = StatsCount;
+	if ((int32_t)stats_left > 0)
 	{
 		eax = stats;
 		do
 		{
 			MEM32(eax) = 0xFFFFFFFFu;
-			t1 = ecx;
-			ecx = t1 - 1u;
+			t1 = stats_left;
+			stats_left = t1 - 1u;
 			eax += 0xCu;
 		} while (t1 != 1u);
 	}
@@ -95,18 +95,18 @@ uint32_t StatsInit(uint32_t count, uint32_t arg1)
 /* frees the Stats array and clears 0x1EA634 */
 uint32_t StatsShutdown(uint32_t edx)
 {
-	uint32_t eax = 0;
+	uint32_t block = 0;
 
-	eax = Stats;
+	block = Stats;
 	StatsReady = 0u;
-	if (eax != 0u)
+	if (block != 0u)
 	{
 		g_edx = edx;
-		x86_call(crt_free, 0x00030479u, 1, eax);
-		eax = g_eax;
+		x86_call(crt_free, 0x00030479u, 1, block);
+		block = g_eax;
 		Stats = 0u;
 	}
-	return eax;
+	return block;
 }
 
 /* bounds-checks an index against StatsCount, returns the Stats slot, and marks it used (0xFFFFFFFE) if
@@ -188,28 +188,28 @@ uint32_t StatsGetSlot(uint32_t stat_index)
 /* frees every Stats slot from index 0 up to StatsCount and sets 0x1EA644 to 0 */
 void StatsResetAllSlots(void)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, i = 0;
+	uint32_t count_ptr = 0, esi = 0, i = 0, stat_count = 0;
 
-	edx = StatsCount;
+	stat_count = StatsCount;
 	esi = 0u;
 	i = 0u;
-	if ((int32_t)edx <= 0)
+	if ((int32_t)stat_count <= 0)
 	{
 		StatsFirstEmpty = esi;
 		return;
 	}
-	eax = Stats + 8u;
+	count_ptr = Stats + 8u;
 	do
 	{
-		if ((int32_t)esi <= (int32_t)i && (int32_t)i < (int32_t)edx)
+		if ((int32_t)esi <= (int32_t)i && (int32_t)i < (int32_t)stat_count)
 		{
-			MEM32(eax - 8u) = 0xFFFFFFFFu;
-			MEM32(eax - 4u) = esi;
-			MEM32(eax) = esi;
+			MEM32(count_ptr - 8u) = 0xFFFFFFFFu;
+			MEM32(count_ptr - 4u) = esi;
+			MEM32(count_ptr) = esi;
 		}
-		eax += 0xCu;
+		count_ptr += 0xCu;
 		i++;
-	} while ((int32_t)i < (int32_t)edx);
+	} while ((int32_t)i < (int32_t)stat_count);
 	StatsFirstEmpty = esi;
 }
 
