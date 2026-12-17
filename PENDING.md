@@ -163,6 +163,30 @@ makes a file worse, and verify_c puts no function in another group.
     - an interview and a level's movie;
     - q3's blocks in the Intro's dark scenes.
   - The PENDING lines that change when it lands are in that report's §8.
+- **Seven fixed limits can be raised, in lane m-limits** (17-12-2026; `keep/m-limits` a362e03). It goes into main
+  with merge-tools' merge.
+  - The seven: missiles 130, decals 100, decal triangles 2,500, decal requests 16, decal spots 48, sound
+    voices 64 and targets 30.
+  - Each is set by `ROBOTECH_LIMIT_<NAME>`. Unset, it is the original's count.
+  - `symbols/limits.txt` lists them, `tools/limits.py` checks them, and `src/port_limits.c` sets them.
+  - The 14 scenarios and check_pads pass as before.
+  - No scripted run reaches an original limit. A scenario that plays a level through would show one.
+  - Left: the AI pool (38), with its rows and the pair cache (58 × 58).
+  - The report is `build/tanda-1216/m-limits/report.md`.
+  - **Waiting on Sebas:** whether any limit is on by default, and whether the AI pool comes before or after the
+    port.
+- **A second world in the same process, in lane m-worlds** (17-12-2026; `keep/m-worlds` 1214f6c). It goes into
+  main with merge-tools' merge.
+  - The game and the port are compiled once and linked twice: the exe is world A, `robotech_world.dll` is
+    world B, headless, with its own guest memory, registers and runtime.
+  - The two take turns at each Present. The decompiled C, the recompiled C and xboxrecomp do not change.
+  - With `ROBOTECH_SECOND_WORLD=1`, all 14 scenarios pass and B's state, sound and saves are A's byte for byte.
+  - B costs 1.5 to 6.9 ms a frame and 120 MB.
+  - The report is `build/tanda-1216/m-worlds/report.md`.
+  - **Waiting on Sebas:**
+    - what the second world is for: look-ahead for the AI, rollback, a peer for net play, or a check of the
+      port against itself. That decides lockstep against parallel;
+    - in live play, whether B runs on the virtual clock or is fed A's clock.
 
 ## To decide (Sebas)
 
