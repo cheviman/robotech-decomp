@@ -5213,29 +5213,29 @@ field  Trigger  34  first_listed    u32  @Trigger   # a Boolean trigger's first 
 field  Trigger  38  next_listed     u32  @Trigger   # the next in its owner's list: Trigger_Collect resolves it with GameObjectFromHandle
 field  Trigger  3C  previous_listed u32  @Trigger   # the one before it (TriggerDestroyTree reads it through GameObjectLastObject)
 struct  PlayerProximityTrigger  88  Trigger   # Trigger 1: true while the first player's entity is within a sphere (optionally a cone of it) or an oriented box (719 in the levels)
-field   PlayerProximityTrigger  40  point         f32[3]  # the sphere's centre
+field   PlayerProximityTrigger  40  point         Vector3  # the sphere's centre
 field   PlayerProximityTrigger  4C  radius        f32     # 125.0 at its start
 field   PlayerProximityTrigger  50  cone_angle    f32     # degrees: when it is not negative the player must also be within it of the direction the player's entity faces (acos of the dot product times 57.3); -1.0 for no limit
 field   PlayerProximityTrigger  54  flat          u32     # not 0: the cone ignores height
 field   PlayerProximityTrigger  58  use_box       u32     # 0 the sphere, else the box
-field   PlayerProximityTrigger  5C  box_min       f32[3]  # the box in its own frame (FileReadBox); from version 3
-field   PlayerProximityTrigger  68  box_max       f32[3]
+field   PlayerProximityTrigger  5C  box_min       Vector3  # the box in its own frame (FileReadBox); from version 3
+field   PlayerProximityTrigger  68  box_max       Vector3
 field   PlayerProximityTrigger  74  box_heading   f32     # the box's turn, read from version 4 (a value inside -1 to 1 means none)
 field   PlayerProximityTrigger  78  box_pitch     f32
-field   PlayerProximityTrigger  7C  box_center    f32[3]  # made by PlayerProximityTrigger_Load: the middle of box_min and box_max, the box's pivot
+field   PlayerProximityTrigger  7C  box_center    Vector3  # made by PlayerProximityTrigger_Load: the middle of box_min and box_max, the box's pivot
 struct  ObjectiveStateTrigger  4C  Trigger   # Trigger 2
 field   ObjectiveStateTrigger  40  objective      s32     # the objective's number (ObjectiveGetEntry)
 field   ObjectiveStateTrigger  48  state          s32     # what it waits for: 2 the objective is not done yet, 0 it is done and succeeded, 1 it is done and failed (the entry's +0xC done and +0x10 succeeded; CompleteObjectiveAction sets both)
 struct  EntityProximityTrigger  84  Trigger   # Trigger 3: true while a watched object, or any live entity of side -1 when none, is within a sphere or an oriented box (409 in the levels)
 field   EntityProximityTrigger  40  watched       u32     # a PlayerStandInEntityNode's handle: it is what must be inside; 0: any entity of side -1 with hit points (EntityProximityTriggerUpdate). A file under version 3 names the entity and the load looks its node up (PlayerStandInEntityNodeFindByEntity); message 0xF009 swaps it
-field   EntityProximityTrigger  44  point         f32[3]  # the sphere's centre
+field   EntityProximityTrigger  44  point         Vector3  # the sphere's centre
 field   EntityProximityTrigger  50  radius        f32
-field   EntityProximityTrigger  54  box_min       f32[3]  # the box (from version 1), in its own frame
-field   EntityProximityTrigger  60  box_max       f32[3]
+field   EntityProximityTrigger  54  box_min       Vector3  # the box (from version 1), in its own frame
+field   EntityProximityTrigger  60  box_max       Vector3
 field   EntityProximityTrigger  6C  box_heading   f32     # the box's turn (from version 2)
 field   EntityProximityTrigger  70  box_pitch     f32
 field   EntityProximityTrigger  74  use_box       u32     # 0 the sphere, else the box
-field   EntityProximityTrigger  78  box_center    f32[3]  # made by EntityProximityTrigger_Load: the middle of the box (the pivot of its turn)
+field   EntityProximityTrigger  78  box_center    Vector3  # made by EntityProximityTrigger_Load: the middle of the box (the pivot of its turn)
 struct  OnTimeTrigger  50  Trigger   # Trigger 4: true by a timer (350 in the levels)
 field   OnTimeTrigger  40  timer          s32         # the timer's number: a slot of TimerSlotAllocate, or when component_timer is set an index of the owning component's timers (+0xA04)
 field   OnTimeTrigger  44  time           s32         # milliseconds; the timer's +0xC compared with it
@@ -5676,7 +5676,7 @@ field   ItemConstants  000  hit_points  f32          # what ItemSpec.hit_points 
 struct  Item  5C                                     # an item's object: what ItemInitialize makes of its start (position and angles); each of the 6 types registers 0x5C bytes
 field   Item  00  spec         u32 ItemSpec          # its type's ItemSpec (the state machine's message 0xFFFF sets it)
 field   Item  08  flags        u32                   # bit 4: ZenCratesMunitionsPickupTakeDamage sends the blast when the hit points run out (ZenCratesMunitionsPickupUpdateState sets it); the state machines' first messages set and clear bits 1 and 2
-field   Item  0C  position     f32[3]                # from the start's first three words
+field   Item  0C  position     Vector3                # from the start's first three words
 field   Item  18  rotation     f32[9]                # a matrix made from the start's angles (MatrixSetEulerAngles)
 field   Item  48  hit_points   f32                   # starts as the number ItemSpec.hit_points points at; each 0xF001 message (its damage at +8) takes from it (ZenCratesMunitionsPickupTakeDamage)
 field   Item  54  scene  u32  @vcSceneObject  # the clone of the type's scene object (vcObjectClone), placed with SceneObjectSetTransform and attached by SceneObjectAttach
@@ -19755,7 +19755,7 @@ field   MessagePortraitElement  080  corner_slide_y s32  # in y (taken off that 
 field   MessagePortraitElement  084  flash_count    s32  # how many times it has flashed, up to 3
 field   MessagePortraitElement  088  flash_time     u32  # the game time of the next toggle: 0xA5 ms after the last
 field   Item  004  motions        u32   # the table of the motions it plays: ItemStartMotion takes its first two words (the one to start and the one to end with); 0 at its start
-field   Item  03C  attach_offset  f32[3]  # where a scene object attached to it goes: 0 in x and z, the object's height in y (NoseconePickupSetOffsetFromBounds); 0 at its start
+field   Item  03C  attach_offset  Vector3  # where a scene object attached to it goes: 0 in x and z, the object's height in y (NoseconePickupSetOffsetFromBounds); 0 at its start
 field   Item  058  attach_time    u32   # the game time its scene object was last put at its place (SceneObjectAttach)
 field   Building  030  start_time  u32  # the game time it was initialized at (BuildingInitialize's argument)
 field   Building  054  destroy_done  u32  # 1 once BuildingStateDestroy has run: BuildingCreateSceneObject then puts the scene object 1000 lower
@@ -46367,3 +46367,168 @@ local  vcMesh_Create  0013FF67  eax  vc_mesh  vcMesh  # its bounds and hit_bound
 local  vcMultiSubObject_Copy  001219F1,00121A3F,00121AFA  esi  object_data  vcMultiSubObject  # hit_radius, lights, taken_lights copied
 local  MeshLockVertexBuffer  0013515D,0013519C  esi  vc_mesh  vcMesh  # its vertex_buffer_set, first_vertex, format_flags
 local  ArrayAppendSlot  00112F14  ebx  camera  Camera  # its list counts, records and sorted arrays (+0x2D0 to +0x2EC)
+
+
+# ======== typing ty-screens (17-12-2026): game/screens.c, screen_elements.c, mission.c, actions.c, triggers.c, loop.c, saves.c, level.c, components.c, items.c, stats.c, versus.c, timers.c ========
+# What the memory lines of these files read through, by a STRUCT on the local that holds it (the sixth word, tools/typed_locals.py)
+# or a structure on the parameter; a line repeats the name the C already gives the local. Read by Claude in lane ty-screens.
+param  GameObjectsSendRadialMessage  arg2  center  Vector3  # the blast's centre: its x, y and z are read (FLOAT_AT(center), +4, +8) and taken from each target's position
+local  GameObjectsSendRadialMessage  0001B443,0001B466  ecx  pool  GameObjectType  # GameObjectFamily.types[n] of the Entity family: entries_made (+0x28), size (+0) and entries (+0x24) walk its pool
+local  GameObjectsSendRadialMessage  0001B497,0001B4AE,0001B51A  edi  target  Entity  # an object of the Entity family's pools (GameObjectFamilies(2)): model at +0x194, position at +8
+local  GameObjectsSendRadialMessage  0001B543,0001B6C6  ebx  target_position  Vector3  # the target's position (Entity +8), read x, y, z
+local  GameObjectsSendRadialMessage  0001B546,0001B6C9  ecx  center  Vector3  # the blast's centre
+local  GameObjectsSendRadialMessage  0001B5D7,0001B78C  eax  center  Vector3  # the blast's centre, its three floats copied into the message
+local  GameObjectsSendRadialMessage  0001B549,0001B6CC  eax  offset_vector  Vector3  # the frame's vector the target's position less the centre is written to
+local  GameObjectsSendRadialMessage  0001B56C,0001B6EF  ebx  offset_vector  Vector3  # the same vector, normalised in place
+local  MainMenuScreenSetup  0003511F,00035187,000351FF,00035275,000352F7,0003530F,00035337,0003535F  ebp  main_menu_screen  MainMenuScreen  # the screen (arg0) kept in ebp: MenuVeritechSetVisible hands ebp back as it got it, and the setup goes on writing +0x128 and reading +0x12C, +0x130
+local  MainMenuScreenSetup  0003523C,0003524E,00035260  ebp  main_menu_screen  MainMenuScreen  # LevelRangeSet hands ebp back as it got it
+local  EntityProximityTriggerUpdate  0002C80A  edi  entity_type  GameObjectType  # GameObjectFamily.types[n] of the Entity family: its pool walked (entries_made +0x28, size +0, entries +0x24)
+local  EntityProximityTriggerUpdate  0002C848,0002C859  ecx  entity  Entity  # an object of the Entity family's pools: side (+0x184) -1 and hit points (+0x174) above 0, then its position (+8)
+local  EntityProximityTriggerUpdate  0002C8B0  eax  sphere_offset  Vector3  # the frame's vector: the sphere's centre less the entity's position
+local  EntityProximityTriggerUpdate  0002C8DE  ebx  offset_left  Vector3  # the same vector, its squared length
+local  EntityProximityTriggerUpdate  0002C8E2  ecx  offset_right  Vector3  #
+local  EntityProximityTriggerUpdate  0002C94C  eax  box_offset  Vector3  # the frame's vector: the box's centre less the entity's position
+local  EntityProximityTriggerUpdate  0002C97A  ebx  box_offset_left  Vector3  # the same vector, its squared length
+local  EntityProximityTriggerUpdate  0002C97E  ecx  box_offset_right  Vector3  #
+local  EntityProximityTriggerUpdate  0002C4F7  ecx  watched_position  Vector3  # NodeGetObjectPosition's out vector (frame+0x30)
+local  EntityProximityTriggerUpdate  0002C4FB  eax  watched_sphere_offset  Vector3  # the frame's vector the sphere's centre less it goes to
+local  EntityProximityTriggerUpdate  0002C60A  ecx  watched_box_position  Vector3  # NodeGetObjectPosition's out vector
+local  EntityProximityTriggerUpdate  0002C60E  eax  watched_box_offset  Vector3  # the frame's vector the box's centre less it goes to
+local  PlayerProximityTriggerUpdate  0002C0BF  ebx  point  Vector3  # the sphere's centre (+0x40), from the frame
+local  PlayerProximityTriggerUpdate  0002C0C3  ecx  entity_position  Vector3  # the player's entity's position (+8), from the frame
+local  PlayerProximityTriggerUpdate  0002C0C7  eax  sphere_offset  Vector3  # the frame's vector: the sphere's centre less the entity's position
+local  PlayerProximityTriggerUpdate  0002C0F5  ebx  offset_left  Vector3  # the same vector, its squared length
+local  PlayerProximityTriggerUpdate  0002C0F9  ecx  offset_right  Vector3  #
+local  PlayerProximityTriggerUpdate  0002BF1D  ebx  entity_box_position  Vector3  # the entity's position, from the frame
+local  PlayerProximityTriggerUpdate  0002BF25  eax  box_offset  Vector3  # the frame's vector: the entity's position less the box's centre
+local  PlayerProximityTriggerUpdate  0002BF6E  ebx  rotated_offset  Vector3  # Matrix3x3MultiplyVector's result: the offset in the box's frame
+local  PlayerProximityTriggerUpdate  0002BF76  eax  local_position  Vector3  # the frame's vector: that plus the box's centre
+local  RadarElementDrawContacts  000EDFCE,000EDFD3,000EDFF3,000EDFF8  eax  player_object  Player  # the element's player: its entity_handle (+0x44)
+local  RadarElementDrawContacts  000EDFAC,000EDFC5  ebx  radar_player  Player  # the element's player: its entity_handle (+0x44) handed to EntityOldestIncomingMissileSlot
+local  RadarElementDrawContacts  000EE053,000EE05B  eax  missile  Missile  # the object of a handle of Entity.incoming_missiles (@Missile): its position (+8) copied
+local  RadarElementDrawContacts  000EE08F  ebx  contact_position  Vector3  # the missile's position, copied to the frame
+local  RadarElementDrawContacts  000EE093  ecx  own_position  Vector3  # the entity's position (+8)
+local  RadarElementDrawContacts  000EE097  eax  difference  Vector3  # the frame's vector the missile less the entity goes to
+local  RadarElementDrawContacts  000EE12E  ecx  difference  Vector3  # that vector, turned by the matrix
+local  RadarElementDrawContacts  000EE126  eax  rotated  Vector3  # the frame's vector the matrix times it goes to
+local  RadarElementDrawContacts  000EE12A  ebx  rotation  Matrix3x3  # the frame's matrix (+0x18): nine floats by rows, multiplied into the difference
+local  PickupReticleElement_DrawVisibleReticles  000E9E14  edi  type_list  GameObjectType  # GameObjectFamily.types[n] of the Item family (GameObjectFamilies(6)): its pool walked
+local  PickupReticleElement_DrawVisibleReticles  000E9F1B  ebp  type_list  GameObjectType  # the same, the second walk
+local  PickupReticleElement_DrawVisibleReticles  000E9E50,000E9E58  eax  target  Item  # an object of the Item family's pools: scene (+0x54), flags (+8), position (+0xC)
+local  PickupReticleElement_DrawVisibleReticles  000E9F65,000E9F76  edi  target  Item  # the same, the second walk
+local  PickupReticleElement_DrawVisibleReticles  000E9FD7,000EA085  ecx  camera  Camera  # the player's view's camera (Player +0x50, PlayerView.camera): its position (+0) and its viewport's width and height (+0x2C8, +0x2CC)
+local  FriendlyReticleElementGatherTargets  000E60E4,000E61D4  edi  type_list  GameObjectType  # GameObjectFamily.types[n], of the Entity family (+8) then of the Structure family (+0x14): its pool walked
+local  FriendlyReticleElementGatherTargets  000E62AB,000E63A6  ebx  type_list  GameObjectType  # the same, the second walk
+local  FriendlyReticleElementGatherTargets  000E6120,000E6128,000E62E7,000E62EF  eax  object  Entity  # an object of the Entity family's pools (GameObjectFamilies +8): its friendly_reticle (+0x240) tested, its position (+8) handed on
+local  FriendlyReticleElementGatherTargets  000E6208,000E6210,000E63E2,000E63EA  eax  object  Structure  # an object of the Structure family's pools (GameObjectFamilies +0x14): its family_word (+0x44) tested, the object itself is the position (+0)
+local  SavedGamesListRefresh  000BBACD  esi  load_screen  LoadGameScreen  # MenuListScreenGetText hands esi back as it got it: the screen the list goes on reading (+0x128, +0x138, +0x168)
+local  SaveGameScreenRebuildList  000BD403  esi  save_game_screen  SaveGameScreen  # MenuListScreenGetText hands esi back as it got it: the screen (+0x128, +0x13C, +0x178)
+field  AIAssignBFOAction  58  target_type  s32  # copied to the AI's target_type (EntityAI +0x84): the Entity type it picks its target among, negative for none, when it is not -1 the assignment is kept (AIAssignBFOActionApply)
+local  AIAssignBFOActionApply  000E166C,000E167A  eax  player  Player  # the BFO handle's object when its family is 1: a Player, whose entity_handle (+0x44) becomes the AI's assigned target
+param  OrientSpawnActionOffsetSpawnPositions  arg2  new_position  Vector3  # the position the node is moved to: its x, y and z less the node's
+local  OrientSpawnActionOffsetSpawnPositions  000A0585  ebx  new_position  Vector3  # the new position, from the frame
+local  OrientSpawnActionOffsetSpawnPositions  000A0589  ecx  position  Vector3  # the node's position (Node +0x7C)
+local  OrientSpawnActionOffsetSpawnPositions  000A058D  eax  position_delta  Vector3  # the frame's vector the new position less the node's goes to
+local  OrientSpawnActionOffsetSpawnPositions  000A05C3  eax  spawn_point  SpawnPoint  # one of the node's 0x30-byte points (the table at +8 of the list, 0x30 bytes a point): its position moved by the delta
+local  OrientSpawnActionOffsetSpawnPositions  000A05D5  eax  spawn_point  SpawnPoint  # the same point, written
+local  OrientSpawnActionOffsetSpawnPositions  000A05D1  ecx  position_delta  Vector3  # the delta, from the frame
+local  OrientSpawnActionSpawn  000E367F  ebx  direction  Vector3  # the frame's vector (the player's forward), normalised, scaled by the distance
+local  OrientSpawnActionSpawn  000E3683  eax  offset  Vector3  # the frame's vector the scaled direction goes to
+local  OrientSpawnActionSpawn  000E36BC  ebx  position  Vector3  # the player's entity's position (Entity +8)
+local  OrientSpawnActionSpawn  000E36C0  ecx  offset  Vector3  # the offset, from the frame
+local  OrientSpawnActionSpawn  000E36C4  eax  spawn_position  Vector3  # the frame's vector the position plus the offset goes to
+local  OrientSpawnActionOffsetSpawnPositions  000A05CD  ebx  spawn_point  SpawnPoint  # the same point, read
+local  GameObjectsUpdate  0001DA05  eax  family  GameObjectFamily  # the family the cursor over GameObjectFamilies points at: its pools (types, +0x10)
+local  GameObjectsUpdate  0001DB01  ecx  family  GameObjectFamily  # the same family, read again for its type_count (+0x20C)
+local  GameObjectsUpdate  0001DA2A  ebp  pool  GameObjectType  # GameObjectFamily.types[n]: count (+0x34), first (+0x32), size (+0), entries (+0x24), flags (+0x20)
+local  GameObjectsUpdate  0001DA5E  esi  entry  GameObjectEntry  # entries + (size + 0x1C) * index: the entry, its timer (+0x18), update (+8), flags (+0x10)
+local  GameObjectsUpdate  0001DAB2  esi  entry  GameObjectEntry  # the same entry, from the frame after GameObjectDeliver
+local  GameObjectsDestroyAll  0001E1F0  eax  family  GameObjectFamily  # the family the cursor over GameObjectFamilies points at
+local  GameObjectsDestroyAll  0001E214  edi  pool  GameObjectType  # GameObjectFamily.types[n]: count (+0x34), first (+0x32), size (+0), entries (+0x24), all_destroyed (+0x14)
+local  GameObjectsDestroyAll  0001E244  esi  entry  GameObjectEntry  # entries + (size + 0x1C) * index: the entry, its handle (+0), state machine (+4), state (+0xC)
+local  GameObjectsDestroyAll  0001E254,0001E29D  eax  entry  GameObjectEntry  # the same entry, kept on the frame over GameObjectDeliver
+local  GameObjectsShutdown  0001E402  esi  pool  GameObjectType  # GameObjectFamily.types[n]: count (+0x34), first (+0x32), first_free (+0x30), size (+0), entries (+0x24)
+local  GameObjectsShutdown  0001E495  eax  family  GameObjectFamily  # GameObjectFamilies[n], in the loop that frees the pools
+local  GameObjectsShutdown  0001E49B  eax  pool  GameObjectType  # GameObjectFamily.types[n]: its entries (+0x24) freed
+local  GameObjectDrawRadarMarker  000EDB9F,000EDBA4,000EDBC4,000EDBC9  eax  player_object  Player  # the element's player: its entity_handle (+0x44)
+local  GameObjectDrawRadarMarker  000EDC12  ebx  marker_position  Vector3  # the given position, from the frame
+local  GameObjectDrawRadarMarker  000EDC16  ecx  own_position  Vector3  # the player's entity's position (+8)
+local  GameObjectDrawRadarMarker  000EDC1A  eax  difference  Vector3  # the frame's vector the position less the entity's goes to
+local  GameObjectDrawRadarMarker  000EDC88  ebx  direction  Vector3  # that vector made a unit one, at the frame
+local  GameObjectDrawRadarMarker  000EDC8C  eax  scaled  Vector3  # the frame's vector it times the radar's range goes to
+local  FriendlyReticleElementUpdateTargetSlot  000E5FA3  ebx  slot_position  Vector3  # the slot's position (FriendlyReticleSlot +4): VectorDistance and PositionInterpolateClamped take it, its x written back
+local  PointHistoryAddAndAverage  000E7C74,000E7CC0  ebx  sum  Vector3  # the frame's sum of the points so far, scaled by 1 / count at the end
+local  PointHistoryAddAndAverage  000E7C78  ecx  point_ptr  Vector3  # the history's point added next
+local  PointHistoryAddAndAverage  000E7C7C  eax  sum_ptr  Vector3  # the sum, written
+local  TargetLockDrawBracket  000E8758  ebx  player_position  Vector3  # the entity's position (+8)
+local  LevelGetBounds  0002703C,0002706A  eax  level_object  gcLevel  # the object of the level handle (vcInstance.object of its class's instance): its scene bounds (+0x40, +0x4C) are copied out
+local  SavedGamesFillDeviceEntry  0002E8BD  ebp  device_record  DeviceSavedGames  # StorageDeviceSavedGames + device_index * 0x370C: the device's row, its free_space (+0x3708) and status (+0x3704)
+local  RadarElementBuildTargetTransform  000EE5BC,000EE5C1,000EE5E1,000EE5E6  eax  player_object  Player  # the element's player: its entity_handle (+0x44)
+local  RadarElementBuildTargetTransform  000EE64E  ebx  target_position  Vector3  # the objective's position, from the frame
+local  RadarElementBuildTargetTransform  000EE652  ecx  own_position  Vector3  # the player's entity's position (+8)
+local  RadarElementBuildTargetTransform  000EE656  eax  difference  Vector3  # the frame's vector the target less the entity goes to
+local  RadarElementDrawTarget  000EE7A1,000EE7A6,000EE7C6,000EE7CB  eax  player_object  Player  # the element's player: its entity_handle (+0x44)
+local  RadarElementDrawTarget  000EE89D  ebx  target_position  Vector3  # the target's position, from the frame
+local  RadarElementDrawTarget  000EE8A1  ecx  own_position  Vector3  # the player's entity's position (+8)
+local  RadarElementDrawTarget  000EE8A5  eax  difference  Vector3  # the frame's vector the target less the entity goes to
+local  RadarElementMaxProximityOfType  000EEA32  esi  type_list  GameObjectType  # GameObjectFamily.types[entity_type] of the Entity family: its pool walked
+local  RadarElementMaxProximityOfType  000EEA68,000EEA70  eax  object  Entity  # an object of that Entity type's pool: its position (+8)
+local  RadarElementMaxProximityOfType  000EEA8A  ebx  object_position  Vector3  # the object's position (+8), from the frame
+local  RadarElementMaxProximityOfType  000EEA8E  ecx  own_position  Vector3  # the player's entity's position (+8), from the frame
+local  EntityHealthTrigger_CheckCondition  00103F55,00103F66,00103FB4,00103FC5  edi  entity  Entity  # the watched handle's object when its family is 2, or the entity of the watched Player (family 1): its hit_points (+0x174) and its spec's most
+local  EntityHealthTrigger_CheckCondition  00103F82,00103F93  ebp  player  Player  # the watched handle's object when its family is 1: its entity_handle (+0x44)
+local  EntityHealthTrigger_CheckCondition  00103FF4,00104005  edi  structure  Structure  # the watched handle's object when its family is 5: its hit_points (+0x34)
+local  EntityHealthTrigger_CheckCondition  0010410D,0010411E  edi  item  Item  # the watched handle's object when its family is 6: its hit_points (+0x48)
+local  EntityProximityTrigger_Load  0002C292,0002C2A3  esi  entity_proximity_trigger  EntityProximityTrigger  # the object of the handle the load made: its fields filled from the file, box_center (+0x78) made from the box
+local  SetHealthAction_Apply  000DF2D3,000DF2DB  eax  entity  Entity  # second_target resolved when its family is 2: its hit_points (+0x174) set
+local  SetHealthAction_Apply  000DF309,000DF311  eax  player  Player  # second_target resolved when its family is 1: its entity_handle (+0x44) read
+local  SetHealthAction_Apply  000DF32C,000DF334  eax  entity  Entity  # that Player's entity: its hit_points (+0x174) set
+local  SetHealthAction_Apply  000DF362  eax  structure  Structure  # second_target when its family is 5 and it is the cached handle: its hit_points (+0x34) set
+local  SetHealthAction_Apply  000DF376  eax  structure  Structure  # the same, resolved by GameObjectFromHandle
+local  SetHealthAction_Apply  000DF3D6,000DF3DE  eax  entity  Entity  # a spawn group member's Entity: its hit_points (+0x174) set
+local  SetHealthAction_Apply  000DF410  eax  item  Item  # second_target when its family is 6 and it is the cached handle: its hit_points (+0x48) set
+local  SetHealthAction_Apply  000DF425  eax  item  Item  # the same, resolved by GameObjectFromHandle
+local  PlayerActionSetTargetFlag  000E1FC5,000E1FCA  eax  first_player  Player  # Players(0)'s object: its entity_handle (+0x44) read
+local  PlayerActionSetTargetFlag  000E1FF1,000E1FF6  eax  first_player  Player  # the same, resolved again: its entity_handle (+0x44) read
+local  PlayerActionSetTargetFlag  000E1FE9,000E2002  eax  player_entity  Entity  # the first player's entity (Player.entity_handle resolved): its flags (+4) get 0x20
+local  PlayerProximityTrigger_Load  0002BC18,0002BC29  esi  player_proximity_trigger  PlayerProximityTrigger  # the object of the handle BooleanTrigger_Load made: point (+0x40), box_min (+0x5C), box_max (+0x68), box_center (+0x7C) filled
+local  PlayerProximityTrigger_Load  0002BC7B  ebp  box_min  Vector3  # the trigger's box_min (+0x5C), filled by FileReadBox
+local  RadarElementInit  000ED8C4  ebp  game_object_entry  GameObjectEntry  # arg0, the element's entry: its timer (+0x18) set to -1
+local  FriendlyReticleElementFindTargets  000E5675,000E5764  edi  type_list  GameObjectType  # GameObjectFamily.types[n] of the Entity family, then of the Structure family: entries_made (+0x28), size (+0), entries (+0x24)
+local  FriendlyReticleElementFindTargets  000E56B0,000E56B8  eax  object  Entity  # an object of the Entity family (GameObjectFamilies +8): its friendly_reticle (+0x240) tested, its position (+8) handed on
+local  FriendlyReticleElementFindTargets  000E5798,000E57A0  eax  object  Structure  # an object of the Structure family (GameObjectFamilies +0x14): its family_word (+0x44) tested, the object itself handed on as the position (+0)
+local  ObjectGroupComponentRunRules  00105369,0010537A  edi  trigger  Trigger  # the entry's trigger: asked 0x1F40, its flags (+0x20) bit 2 turns the answer round
+local  ObjectGroupComponentRunRules  00105405,00105419  eax  action  Action  # the entry's action: its component (+0x44) set, its done (+0x40) cleared
+local  AISetTransformAction_SendTransform  000E04B3,000E04BB  eax  entity  Entity  # the carried object when its family is 2: its flags (+4) lose 0x20
+local  AISetTransformAction_SendTransform  000E04F5,000E0506  esi  player  Player  # the carried object when its family is 1: its entity_handle (+0x44), its controls (+0x48) compared with 5
+local  AISetTransformAction_SendTransform  000E051E,000E0526  eax  entity  Entity  # that Player's entity (entity_handle resolved): its flags (+4) get or lose 0x20
+local  HealthBarDraw  000EB807,000EB82B  ecx  entity  Entity  # the element's player's entity (Player.entity_handle resolved): pack_armor (+0x17C), hit_points (+0x174)
+local  ZenCratesPickupUpdateState  001064CE  ebx  position  Vector3  # the pickup's position (Item +0xC), kept in the frame: the minuend of the attach offset
+local  ZenCratesPickupUpdateState  001064D2  ecx  node_position  Vector3  # the frame vector SceneObjectGetAttachedTransform filled for the pickup node
+local  ZenCratesPickupUpdateState  001064D6  eax  attach_offset  Vector3  # the pickup's attach_offset (Item +0x3C): position less node_position
+local  ZenCratesMunitionsPickupUpdateState  00106083  ebx  position  Vector3  # the pickup's position (Item +0xC), kept in the frame: the minuend of the attach offset
+local  ZenCratesMunitionsPickupUpdateState  00106087  ecx  node_position  Vector3  # the frame vector SceneObjectGetAttachedTransform filled for the pickup node
+local  ZenCratesMunitionsPickupUpdateState  0010608B  eax  attach_offset  Vector3  # the pickup's attach_offset (Item +0x3C): position less node_position
+local  EntityHealthTrigger_Load  001042A9,001042BA  edi  entity_health_trigger  EntityHealthTrigger  # the object of the handle BooleanTrigger_Load made: percent (+0x44) and below (+0x48) read into, watched (+0x40) set
+local  ObjectGroupComponent_Load  000D738C  edi  component  ObjectGroupComponent  # the component's record (the cached branch): its node_handle (+0) set
+local  ObjectGroupComponent_Load  000D73AD  edi  component  ObjectGroupComponent  # the same record, resolved by GameObjectFromHandle: its node_handle (+0) set
+local  ObjectGroupComponent_Load  000D73C9,000D73DA  ebp  component  ObjectGroupComponent  # the component's record: its entries (+0x44, 0x9C each), timers (+0xA04), enabled (+0xA44)
+local  OrientSpawnAction_Load  000E34F8,000E3509  esi  orient_spawn_action  OrientSpawnAction  # the object of the handle Action_Load made: heading (+0x50) and distance (+0x54) read into, target (+0x48) read
+local  ObjectiveEntrySet  00027BFE  eax  objective  Objective  # lea eax, [index*3*8 + Objectives]: the Objective it fills, active (+0), text (+4), detail_text (+8), required (+0x14)
+local  CompleteObjectiveAction_Load  000E2C8E,000E2C9F  esi  complete_objective_action  CompleteObjectiveAction  # the object of the handle AIEnabledAction_Load made: its fields from +0x50 read into, text (+0x64), portrait (+0x16C) set
+local  PostObjectiveAction_Load  000E2FFE,000E300F  ebx  post_objective_action  PostObjectiveAction  # the object of the handle AIEnabledAction_Load made: text (+0x54), detail_text (+0x58), portrait (+0x168) set
+local  FreezePlayerActionApplyFreeze  000E24DE,000E24EF  esi  entry_player  Player  # the object of a Players table handle: its entity_handle (+0x44) read
+local  LevelClampObjectToBounds  000C7E63  edi  entity_position  Vector3  # entity + 8: the entity's position (Entity +8), kept in the frame
+local  LevelClampObjectToBounds  000C7E82  ecx  entity_position  Vector3  # the same address, from the frame: the base of the three adds
+local  LevelClampObjectToBounds  000C7E7E  ebx  velocity_vector  Vector3  # arg1 (the velocity) read again from the arguments: its three floats scaled by 0.033
+local  LevelClampObjectToBounds  000C7E86  eax  next_position_vector  Vector3  # arg2 (next_position) read again from the arguments: the three sums written
+local  PositionInterpolateClamped  000E5A64  eax  direction  Vector3  # the frame's vector from start to end, written as end - start
+local  PositionInterpolateClamped  000E5AB2  ebx  direction  Vector3  # the same vector, read again to scale it by the fraction
+local  HealthBarInit  000EB749,000EB74E,000EB772,000EB777  eax  player  Player  # the element's player (its own_handle resolved): its entity_handle (+0x44) read
+local  HealthBarInit  000EB767,000EB783  eax  entity  Entity  # the player's entity: its spec (+0) read
+local  PackArmorBarInit  000E4C19,000E4C1E,000E4C42,000E4C47  eax  player  Player  # the element's player (its own_handle resolved): its entity_handle (+0x44) read
+local  PackArmorBarInit  000E4C37,000E4C53  eax  entity  Entity  # the player's entity: its spec (+0) and pack (+0x180) read
+local  SniperChargeGaugeInit  000EC146,000EC14B,000EC16F,000EC174  eax  player  Player  # the element's player (its own_handle resolved): its entity_handle (+0x44) read
+local  SniperChargeGaugeInit  000EC164,000EC180  eax  entity  Entity  # the player's entity: its spec (+0) read
+local  GunAmmoGaugeElementInit  000ECAE6,000ECAEB,000ECB0F,000ECB14  eax  player  Player  # the element's player (its own_handle resolved): its entity_handle (+0x44) read
+local  GunAmmoGaugeElementInit  000ECB04,000ECB20  eax  entity  Entity  # the player's entity: its spec (+0) read
