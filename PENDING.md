@@ -130,6 +130,19 @@ the one to hold to is for Sebas to say.
 
 Parts of 3 and 6 that do not cross can go earlier. Naming the locals alone does not bring the port nearer.
 
+**Round 6 in lanes (16 and 17-12-2026), not in main yet.** Each lane was measured on its own base. None of them
+makes a file worse, and verify_c puts no function in another group.
+- The naming round (18 section lanes and 4 naming lanes, merged at `da1277f`) brings the C to 67.9% of the
+  lines (123,962 of 182,571).
+- On top of it, 12 tool lanes and 7 typing lanes: each moves the C 0.1 to 2 points, and every one passes
+  check_c_structure.
+- **`da1277f` does not build** (17-12-2026): 426 errors, an accessor assigned or subscripted that is not an
+  lvalue or an array (C2106 278, C2109 124; triggers.c, vcParticleSystem.c, vcGeometryTrail.c, pad.c,
+  camera.c, vcLight.c and others), and 6 calls of `x87_round` with one argument too few. The round's rule
+  had no game build. So main stays at the C of 9-12-2026.
+- The merge of all of them, with the game built, the scenarios and check_pads, is lane merge-tools. Its notes
+  are in `build/tanda-1216/TOOLS-notes.md`.
+
 ## To decide (Sebas)
 
 Answered: 1 to 7 (8-12-2026 the last four). The other proposals are only that.
@@ -156,6 +169,18 @@ Answered: 1 to 7 (8-12-2026 the last four). The other proposals are only that.
    is not all decompiled; here the structures go over to the host's memory, which takes away the console's
    64 MB limit ("The Xbox's memory left behind", below, as Sebas said it on 28-10-2026), **before the port
    starts** (Sebas, 8-12-2026): it is part of (c).
+   **Moved after the port (Sebas, 17-12-2026)**: "mirando a nivel port lo necesario para primero hacer el
+   port, y despues seguir". The port starts with the state in the guest's memory, as TMNT's and OutRunners'
+   did. The structures go over to the host's memory after it. That move's plan (stages 0-7, its eight
+   decisions D1-D8 still open) is in `build/tanda-1216/host-memory/plan.md`. What a port needs first:
+   (f), Bink and XAPI's rest at their API, and a game played by hand.
+   - Three things the guest's memory held back, and what is being tried for each (17-12-2026):
+     - the fixed limits of the engine (objects, missiles, particles): raised behind `ROBOTECH_LIMIT_*`
+       settings, off by default (lane m-limits);
+     - two worlds in one process: a second guest memory with its own registers, switched in, behind
+       `ROBOTECH_SECOND_WORLD` (lane m-worlds);
+     - the main menu, the start and the movies (the 18 entries still recompiled): Bink out (lane m-bink).
+     Their branches are not in main yet.
 3. **(d)** How the assets are loaded: (A) the disc's own files, which already have names, with textures and
    sounds that can be replaced (S, and M for the replacing); (B) the same, with edited assets put back into
    those files (L); (C) the open formats straight (XL: some 29 readers, 121 types of level object, glTF with
@@ -176,6 +201,15 @@ Answered: 1 to 7 (8-12-2026 the last four). The other proposals are only that.
    extracted. By licences, size and what is lost. **Answered (Sebas, 8-12-2026): Bink out, free formats,
    behind an interface**: the movies turned into an open format as the assets are extracted, and the game's
    calls of Bink go to an interface of the port's that plays them. Which format is still to choose.
+   **Proposed (17-12-2026, lane m-bink)**: MPEG-1 with MP2, decoded by `pl_mpeg.h` (MIT, one C99 header, no
+   build of its own). Measured with FFmpeg 8.0.1 on Intro.bik and m104.bik:
+   - MPEG-1 + MP2: 32.8 MB and 8.4 MB, against Bink's 30.8 and 22.0. SSIM against Bink's frames 0.984 and
+     0.987. One thread decodes it as fast as Bink.
+   - AV1 with Opus: 8.8 and 1.3 MB at about the same SSIM, but about 7 times the decoding, and dav1d is about
+     100,000 lines with assembly and a meson build.
+   - Theora: FFmpeg 8 could not read what its own encoder wrote, so it was not measured.
+
+   Waiting on Sebas: the format, and downloading `pl_mpeg.h`.
 8. **Licences**: the executable has xboxrecomp's `apu_core.c`, which is LGPL-2.1 or later (checked: a text
    only that file has is in it), and neither the README nor `licenses/` says so. xemu's DSP is GPL and would
    make the build GPL. Proposed: the APU out if nothing needs it any more, or the licence met; the DSP only
@@ -1255,6 +1289,27 @@ Found as the CRT went over (8-12-2026), not decided either:
   `tolower` reads below its table, so some are changed by 0x20 and some are not, by what the XBE holds there
   (`src/crt_bridge.c` keeps it, `UPPER_BELOW_ZERO`). Whether the game lowers a string with such a byte was
   not looked at.
+
+Found in the naming round of 16-12-2026 (the section lanes read these functions line by line; all are in the
+decompiled C as the game has them, none is decided):
+- **The AI group is not sorted by nearness**: `AIGroupSortNearestFirst` (0x9E2B5-0x9E2DA) takes the object from
+  the leader's handle for every member, so every distance is 0 and the members stay as they were. Checked in the
+  disassembly.
+- **A sound's play time looks inverted**: bytes per second x 1000 / data size, where the time is the data size
+  over the bytes per second. Checked in the disassembly; what the game does with the time was not followed.
+- **The subtitles screen, on an early exit, passes a pointer where the "left pressed" flag goes**, which would
+  select the first option. The original executable does the same (`SubtitlesScreenReadPad`).
+- **`ObjectGroupComponentInitialize` clears the triggers list twice and never the actions list.**
+- **`PlayerKeepInsideHeight` hands the entity pointer to `HUDScreenSetBoundaryWarning`** when the player flag is
+  clear. Probably never reached; not checked.
+- **`ModelUpdateSubObjectTransforms` turns falling nodes by spin x seconds fallen each frame**, so the turn
+  depends on the frame rate (the mission lane).
+- **Four `*Create` functions write through a null shot-record pointer when the object lookup fails**: the gun
+  pod, the turret cannon, the heavy shot and the direct fire (the weapons lane).
+- **`SetClearTimerActionApplyTimer` reads the caller's `ecx` as the timer slot when the component does not
+  resolve** (the weapons lane).
+- **11 functions read through a null handle, at 0 + offset** (`MEM32(0xECu)`, `MEM32(0x100u)`), as the original
+  does; the effects lane's report lists them (to name here when its names are merged).
 
 From Asomodai's recomp (`robotech-battlecry-xbox-recomp`, `docs/research/AUDIO_REGION_FIX.md`, 23-11-2026; not
 checked here):
