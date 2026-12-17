@@ -1,9 +1,9 @@
 """
 Name:        scenario.py
 Description: runs the game through scripted scenarios and compares every dumped frame with the reference
-Version:     0.6.0
+Version:     0.7.0
 Created:     25-10-2026
-Modified:    01-12-2026
+Modified:    17-12-2026
 Author:      Sebastian Toyos
 
 A scenario (tests/scenarios/NAME.txt) is a pad script by frame, how many
@@ -44,7 +44,8 @@ Scenario lines (# starts a comment):
     frames  N        run until frame N is presented
     dump    K        dump every K-th frame
     movies  no       run from a copy of the game without its movies (analysis/game_nomovies,
-                     made from game/ the first time), which boots to the menu in seconds
+                     made from game/ the first time), and none of the ones converted from the disc
+                     (ROBOTECH_MOVIES_DIR empty, src/bink_bridge.c), which boots to the menu in seconds
     saves   compare  compare the files the game saved too (their hashes, by path)
     fixes   on       run with the port's fixes of the game's own bugs (src/port_fixes.c), for the
                      scenario of a fix; without the line they are off (ROBOTECH_FIXES=0), since the
@@ -364,6 +365,8 @@ def run(name, sc):
         "ROBOTECH_D3D11_DUMP_EVERY": str(sc["dump"]),
         "ROBOTECH_EXIT_FRAME": str(sc["frames"]),
         "ROBOTECH_GAME_DIR": game_dir(sc["movies"]),
+        # the movies converted from the disc (tools/assets/movies.py): none where the game has none
+        **({"ROBOTECH_MOVIES_DIR": ""} if sc["movies"] == "no" else {}),
         # its own empty save folder: what the game finds saved changes its menus
         "ROBOTECH_SAVE_DIR": saves,
         "ROBOTECH_FIXES": "1" if sc["fixes"] == "on" else "0",

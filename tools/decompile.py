@@ -2,9 +2,9 @@
 Name:        decompile.py
 Description: the game's functions decompiled to C by arcade-decomp's decompiler (tools/core) through the
              x86 frontend (console-decomp's, tools/console/x86)
-Version:     0.4.5
+Version:     0.5.0
 Created:     26-10-2026
-Modified:    08-12-2026
+Modified:    17-12-2026
 Author:      Sebastian Toyos
 
 The recompiled C (xboxrecomp) runs the game an instruction at a time; this is its way to C a person reads:
@@ -62,7 +62,7 @@ from decompiler.gotos import GotoError                                          
 from v60 import ir                                                       # noqa: E402
 from x86 import arguments, disassembler, function, lift, recompiled      # noqa: E402
 from x86 import emit                                                     # noqa: E402
-from x86 import library_abi                                              # noqa: E402
+from x86 import answered, library_abi                                    # noqa: E402
 from x86.driver import Analysis, Flow, NoNames, call_results, called_from_outside, calls_of, classify  # noqa: E402
 from x86.driver import deep, describe, entry_text, outside_signatures, outside_summary               # noqa: E402
 from x86.driver import overlapping_slots, targets_of, typed_accesses, with_jit                       # noqa: E402
@@ -99,6 +99,7 @@ def check():
     of_subject = left_alone(sym)[1]
     summaries = recompiled.Summaries(program, call_targets_seen(),
                                      lambda entry: of_subject(entry).startswith(("xdk/d3d8", "xdk/dsound")))
+    summaries.answered = answered.contracts(program, answered_by_hand(sym, of_subject))
     builder = function.Builder(program, certain_icalls(program, summaries))
     reasons = collections.Counter()
     examples = {}
@@ -179,6 +180,17 @@ def left_alone(sym):
         position = bisect.bisect_right(starts, address) - 1
         return files[position][1] if position >= 0 else ""
     return found, subject
+
+
+def answered_by_hand(sym, of_subject):
+    """The libraries' entries src/recomp_manual.c answers by hand (a `void NAME(void)` of a function in a file of
+    the XDK's or Bink's that does not call NAME_gen, the library's own code, after it): their machine code no
+    longer runs, so where it cannot be followed their convention says what a call of them does (answered.py)."""
+    text = COMMENT_OR_LITERAL.sub(" ", open(MANUAL, encoding="utf-8").read())
+    wrapped = set(re.findall(r"\b(\w+)_gen\b", text))
+    names = {name: address for address, name in sym["func"].items()}
+    return {names[name] for name in re.findall(r"(?m)^void (\w+)\(void\)\s*$", text)
+            if name in names and name not in wrapped and of_subject(names[name]).startswith(library_abi.LIBRARIES)}
 
 
 MEMORY_REFUSED = set()  # the ones whose C the writer refused as lifted: all their stack in memory (write)
@@ -521,6 +533,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
     ported = {entry for entry, name in names.items() if name in fixed}
     summaries = recompiled.Summaries(program, call_targets_seen(),
                                      lambda entry: of_subject(entry).startswith(("xdk/d3d8", "xdk/dsound")))
+    summaries.answered = answered.contracts(program, answered_by_hand(sym, of_subject))
     SCANNED[0] = summaries
     builder = function.Builder(program)
     icalls = certain_icalls(program, summaries)

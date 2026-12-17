@@ -1,9 +1,9 @@
 /**
  *    Name:        sound_mixer.c
  *    Description: the host's mixer of the game's sounds: voices read from guest memory, mixed to 48 kHz stereo
- *    Version:     0.2.0
+ *    Version:     0.3.0
  *    Created:     26-10-2026
- *    Modified:    30-11-2026
+ *    Modified:    17-12-2026
  *    Author:      Sebastian Toyos
  *
  *    What the console's audio processor did for the game's DirectSound, done on the host: each voice reads
@@ -21,6 +21,9 @@
  *    frames, as the XDK's DirectSound counts them (it converts bytes to frames as bytes / block << 6):
  *    the header's sample first, then 63 of the 64 nibbles. The last nibble is not heard, as in xemu's
  *    APU and vgmstream.
+ *
+ *    A voice may also read PCM16 from the host's memory, a ring its owner fills as it plays (the movies'
+ *    sound, which the port decodes itself: bink_bridge.c); past what is filled it is silent.
  *
  *    ROBOTECH_RECORD_SOUND=<file> records the run's sound for tools/record_sound.py, which has the format:
  *    the calls (dsound_bridge.c hands each one over), what each voice plays of its data (a hash of the
@@ -371,6 +374,11 @@ static void frame_at(MixerVoice *v, uint32_t f, float out[2])
 
     switch (v->encoding) {
     case MIXER_PCM16:
+        if (v->host) {
+            for (ch = 0; ch < v->channels; ch++)
+                out[ch] = f < v->filled ? v->host[(f % v->ring) * v->channels + ch] * (1.0f / 32768.0f) : 0.0f;
+            break;
+        }
         for (ch = 0; ch < v->channels; ch++) {
             int16_t s;
 
@@ -424,7 +432,7 @@ static int mix_voice(MixerVoice *v, float (*acc)[2], unsigned n)
         float t = (uint32_t)v->cursor * (1.0f / 4294967296.0f);
         float a[2], b[2];
 
-        if (s_record.path && f / MIXER_ADPCM_BLOCK != v->heard.block)
+        if (s_record.path && !v->host && f / MIXER_ADPCM_BLOCK != v->heard.block)
             hear_block(v, f / MIXER_ADPCM_BLOCK, s_counts.frames + i);
         frame_at(v, f, a);
         frame_at(v, f1, b);

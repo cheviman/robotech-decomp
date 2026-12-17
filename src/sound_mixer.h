@@ -1,9 +1,9 @@
 /**
  *    Name:        sound_mixer.h
  *    Description: the host's mixer of the game's sounds: voices read from guest memory, mixed to 48 kHz stereo
- *    Version:     0.2.0
+ *    Version:     0.3.0
  *    Created:     26-10-2026
- *    Modified:    30-11-2026
+ *    Modified:    17-12-2026
  *    Author:      Sebastian Toyos
  */
 #ifndef SOUND_MIXER_H
@@ -37,6 +37,12 @@ typedef struct MixerVoice {
     double ratio;               /* the frequency asked for over rate: 1 plays as recorded */
     float gain[2][2];           /* gain[channel][side]: side 0 the left, 1 the right */
     unsigned number;            /* which sound it is, for the recording */
+    /* or, in place of `data`, PCM16 in the host's memory (a movie's sound, bink_bridge.c): a ring of `ring`
+     * frames, the voice's frame f at f % ring, which the owner fills as it plays; a frame past the `filled`
+     * first ones is silence. Such a voice is not in the recording's lines, only in the mix it measures. */
+    const int16_t *host;
+    uint32_t ring;
+    uint64_t filled;
 
     /* the mixer's */
     int playing;
