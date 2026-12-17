@@ -1116,6 +1116,11 @@ colours, flat shading, lights past the eighth), and nobody has measured what of 
 ## Beside the port
 
 - **Its structures in the host's memory**, below.
+- **The fixed limits** (17-12-2026): seven are raised by `ROBOTECH_LIMIT_<NAME>` (`symbols/limits.txt`,
+  README), unset the original's. Left: the AI pool (38) with its behaviours, groups, timed events and event
+  data, and the pair cache (58), which needs a home inside another home and a field offset that follows
+  the count (M-L); a scenario that plays a level through, as none of the scripted ones reaches an original
+  limit (S-M). The census and the runs: the m-limits lane's report.
 - Real types, `bool`, enums, masks, names for types and messages, and readable floats. L-XL. Today every
   local and parameter is a `uint32_t` or a `double`.
 - The registers as parameters and results, the repeated blocks, the nesting, the long declarations. M-L.
