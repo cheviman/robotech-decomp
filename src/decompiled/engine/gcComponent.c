@@ -19,7 +19,7 @@ uint32_t gcComponent_Create(uint32_t edx)
 	g_edx = edx;
 	x86_call(crt_calloc, 0x000D6F79u, 2, 1u, 4u);
 	component = g_eax;
-	MEM32(component) = 0u;
+	gcComponent_object_handle(component) = 0u;
 	return component;
 }
 

@@ -512,15 +512,15 @@ uint32_t vcRefObjectCreateFromObject(uint32_t handle)
 	vcObjectSetName(object_handle_2, object_name);
 	ModelSetReference(object_handle_2, vcObject_model(vc_object));
 	i = 0u;
-	if (vcObject_child_count(vc_object) <= 0)
+	if (vcObject_material_count(vc_object) <= 0)
 		return object_handle_2;
 	child_ptr = vc_object + 0xC0u;
 	do
 	{
-		ObjectCacheSetEntryObject(object_handle_2, i, MEM32(child_ptr));
+		ObjectCacheSetEntryObject(object_handle_2, i, MaterialInstance_material(child_ptr));
 		i++;
 		child_ptr += 0x24u;
-	} while ((int32_t)i < vcObject_child_count(vc_object));
+	} while ((int32_t)i < vcObject_material_count(vc_object));
 	return object_handle_2;
 }
 

@@ -2592,7 +2592,7 @@ uint32_t vcMeshSetShaderConstants(uint32_t object, uint32_t material)
 	g_ecx = constant_register;
 	g_edx = constant_data;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x00146107u, 0);
-	vc_object_cache_handle = MEM32(vc_object + 0x1F4u);
+	vc_object_cache_handle = vcObject_lights(vc_object)[0];
 	local->at_C[0] = 0u;
 	local->at_C[1] = 0u;
 	local->at_C[2] = 0u;

@@ -58,12 +58,12 @@ uint32_t vcStringManager_Create(uint32_t edx)
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00111939u, 2, 1u, 0x18u);
 	vc_string_manager = g_eax;
-	MEM32(vc_string_manager) = 0u;
-	MEM32(vc_string_manager + 4u) = 0u;
-	MEM32(vc_string_manager + 8u) = 0u;
-	MEM32(vc_string_manager + 0x10u) = 0u;
-	MEM32(vc_string_manager + 0xCu) = 0u;
-	MEM32(vc_string_manager + 0x14u) = 0u;
+	vcStringManager_text_size(vc_string_manager) = 0;
+	vcStringManager_text(vc_string_manager) = 0u;
+	vcStringManager_text_used(vc_string_manager) = 0;
+	vcStringManager_entry_count(vc_string_manager) = 0;
+	vcStringManager_entries(vc_string_manager) = 0u;
+	vcStringManager_free_index(vc_string_manager) = 0;
 	return vc_string_manager;
 }
 
@@ -298,21 +298,21 @@ void StringTableSet(uint32_t table)
 uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 {
 	uint8_t byte_value = 0, count_low_byte = 0;
-	uint32_t buffer_ptr = 0, dest_record = 0, ecx = 0, edi = 0, entries = 0, entry_offset = 0, handle_2 = 0, i = 0, text = 0, text_size = 0, vc_object_cache_data = 0, vc_string_manager = 0;
+	uint32_t buffer_ptr = 0, dest_record = 0, ecx = 0, edi = 0, entries = 0, entry_offset = 0, i = 0, text = 0, text_2 = 0, text_size = 0, vc_string_manager = 0, vc_string_manager_2 = 0, vc_string_manager_handle = 0;
 	uint32_t stack = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_string_manager_handle = handle;
+	if (vc_string_manager_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
+		if (vc_string_manager_handle == 0u || (vc_string_manager_handle & ~0xFFFFFFu) != 0u)
 			stack = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			edx = vcClassByType(handle_2 >> 16);
-			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
-			vcObjectCacheData = vc_object_cache_data;
-			stack = vc_object_cache_data;
+			vcObjectCacheHandle = vc_string_manager_handle;
+			edx = vcClassByType(vc_string_manager_handle >> 16);
+			vc_string_manager = MEM32((vc_string_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
+			vcObjectCacheData = vc_string_manager;
+			stack = vc_string_manager;
 		}
 		edi = stack;
 	}
@@ -334,28 +334,28 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 		g_edx = edx;
 		x86_call(crt_free, 0x00111C4Au, 1, buffer_ptr);
 	}
-	vc_string_manager = source;
-	text_size = vcStringManager_text_size(vc_string_manager);
-	StringManagerInit(text_size, vcStringManager_entry_count(vc_string_manager), edi, text_size);
-	entries = vcStringManager_entries(vc_string_manager);
+	vc_string_manager_2 = source;
+	text_size = vcStringManager_text_size(vc_string_manager_2);
+	StringManagerInit(text_size, vcStringManager_entry_count(vc_string_manager_2), edi, text_size);
+	entries = vcStringManager_entries(vc_string_manager_2);
 	edi = MEM32(edi + 0xCu);
 	dest_record = stack;
-	ecx = (vcStringManager_entry_count(vc_string_manager) * 5u) << 2;
+	ecx = (vcStringManager_entry_count(vc_string_manager_2) * 5u) << 2;
 	count_low_byte = (uint8_t)ecx;
 	ecx = ecx >> 2;
 	x86_rep_movs32(edi, entries, ecx);
 	x86_rep_movs8(edi + ecx * 4u, entries + ecx * 4u, 0u);
-	ecx = vcStringManager_text_size(vc_string_manager);
-	text = vcStringManager_text(vc_string_manager);
-	edi = MEM32(dest_record + 4u);
+	ecx = vcStringManager_text_size(vc_string_manager_2);
+	text_2 = vcStringManager_text(vc_string_manager_2);
+	text = vcStringManager_text(dest_record);
 	byte_value = (uint8_t)ecx;
 	ecx = ecx >> 2;
-	x86_rep_movs32(edi, text, ecx);
-	x86_rep_movs8(edi + ecx * 4u, text + ecx * 4u, byte_value & 3u);
-	MEM32(dest_record + 0x14u) = vcStringManager_free_index(vc_string_manager);
-	MEM32(dest_record + 8u) = vcStringManager_text_used(vc_string_manager);
+	x86_rep_movs32(text, text_2, ecx);
+	x86_rep_movs8(text + ecx * 4u, text_2 + ecx * 4u, byte_value & 3u);
+	vcStringManager_free_index(dest_record) = vcStringManager_free_index(vc_string_manager_2);
+	vcStringManager_text_used(dest_record) = vcStringManager_text_used(vc_string_manager_2);
 	i = 0u;
-	if ((uint32_t)vcStringManager_entry_count(vc_string_manager) == 0u)
+	if ((uint32_t)vcStringManager_entry_count(vc_string_manager_2) == 0u)
 	{
 		buffer_ptr = 0u;
 		return buffer_ptr;
@@ -363,8 +363,8 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 	entry_offset = 0u;
 	do
 	{
-		buffer_ptr = vcStringManager_entries(vc_string_manager) + entry_offset;
-		ecx = MEM32(dest_record + 0xCu) + entry_offset;
+		buffer_ptr = vcStringManager_entries(vc_string_manager_2) + entry_offset;
+		ecx = vcStringManager_entries(dest_record) + entry_offset;
 		do
 		{
 			byte_value = MEM8(buffer_ptr);
@@ -372,10 +372,10 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 			MEM8(ecx) = byte_value;
 			ecx++;
 		} while (byte_value != 0u);
-		MEM32(MEM32(dest_record + 0xCu) + entry_offset + 0x10u) = MEM32(vcStringManager_entries(vc_string_manager) + entry_offset + 0x10u);
+		MEM32(vcStringManager_entries(dest_record) + entry_offset + 0x10u) = MEM32(vcStringManager_entries(vc_string_manager_2) + entry_offset + 0x10u);
 		i++;
 		entry_offset += 0x14u;
-	} while (i < (uint32_t)vcStringManager_entry_count(vc_string_manager));
+	} while (i < (uint32_t)vcStringManager_entry_count(vc_string_manager_2));
 	buffer_ptr = 0u;
 	return buffer_ptr;
 }
@@ -384,26 +384,26 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
    and the offset) from where its texts start. 0 for a number past its count or a record without a text. */
 void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t cached_handle = 0, eax = 0, ecx = 0, manager_2 = 0, number_2 = 0, record = 0, vc_class = 0, vc_object_cache_data = 0;
+	uint32_t cached_handle = 0, eax = 0, ecx = 0, number_2 = 0, record = 0, text_2 = 0, vc_class = 0, vc_string_manager = 0, vc_string_manager_handle = 0;
 
-	manager_2 = manager;
+	vc_string_manager_handle = manager;
 	ecx = vcObjectCacheData;
 	cached_handle = vcObjectCacheHandle;
-	if (manager_2 != cached_handle)
+	if (vc_string_manager_handle != cached_handle)
 	{
-		if (manager_2 == 0u || (manager_2 & ~0xFFFFFFu) != 0u)
+		if (vc_string_manager_handle == 0u || (vc_string_manager_handle & ~0xFFFFFFu) != 0u)
 		{
 			record = 0u;
-			if (manager_2 != cached_handle)
+			if (vc_string_manager_handle != cached_handle)
 			{
-				if (manager_2 == 0u || (manager_2 & ~0xFFFFFFu) != 0u)
+				if (vc_string_manager_handle == 0u || (vc_string_manager_handle & ~0xFFFFFFu) != 0u)
 					*p_edx = 0u;
 				else
 				{
-					vc_class = vcClassByType(manager_2 >> 16);
-					cached_handle = manager_2;
+					vc_class = vcClassByType(vc_string_manager_handle >> 16);
+					cached_handle = vc_string_manager_handle;
 					vcObjectCacheHandle = cached_handle;
-					ecx = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+					ecx = MEM32((vc_string_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 					vcObjectCacheData = ecx;
 					*p_edx = ecx;
 				}
@@ -413,10 +413,10 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text,
 		}
 		else
 		{
-			vc_class = vcClassByType(manager_2 >> 16);
-			cached_handle = manager_2;
+			vc_class = vcClassByType(vc_string_manager_handle >> 16);
+			cached_handle = vc_string_manager_handle;
 			vcObjectCacheHandle = cached_handle;
-			ecx = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			ecx = MEM32((vc_string_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ecx;
 			record = ecx;
 			*p_edx = ecx;
@@ -425,16 +425,16 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text,
 	else
 	{
 		record = ecx;
-		if (manager_2 != cached_handle)
+		if (vc_string_manager_handle != cached_handle)
 		{
-			if (manager_2 == 0u || (manager_2 & ~0xFFFFFFu) != 0u)
+			if (vc_string_manager_handle == 0u || (vc_string_manager_handle & ~0xFFFFFFu) != 0u)
 				*p_edx = 0u;
 			else
 			{
-				vc_class = vcClassByType(manager_2 >> 16);
-				cached_handle = manager_2;
+				vc_class = vcClassByType(vc_string_manager_handle >> 16);
+				cached_handle = vc_string_manager_handle;
 				vcObjectCacheHandle = cached_handle;
-				ecx = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+				ecx = MEM32((vc_string_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 				vcObjectCacheData = ecx;
 				*p_edx = ecx;
 			}
@@ -450,7 +450,7 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text,
 		*p_ecx = ecx;
 		return;
 	}
-	if (manager_2 == cached_handle)
+	if (vc_string_manager_handle == cached_handle)
 	{
 		*p_edx = MEM32(ecx + 0xCu);
 		eax = (number_2 * 5u) << 2;
@@ -461,13 +461,13 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text,
 			*p_ecx = ecx;
 			return;
 		}
-		ecx = MEM32(record + 4u);
-		eax = MEM32(MEM32(record + 0xCu) + eax + 0x10u) + ecx;
+		text_2 = vcStringManager_text(record);
+		eax = MEM32(vcStringManager_entries(record) + eax + 0x10u) + text_2;
 		*p_text = eax;
-		*p_ecx = ecx;
+		*p_ecx = text_2;
 		return;
 	}
-	if (manager_2 == 0u || (manager_2 & ~0xFFFFFFu) != 0u)
+	if (vc_string_manager_handle == 0u || (vc_string_manager_handle & ~0xFFFFFFu) != 0u)
 	{
 		ecx = 0u;
 		*p_edx = MEM32(ecx + 0xCu);
@@ -479,16 +479,16 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text,
 			*p_ecx = ecx;
 			return;
 		}
-		ecx = MEM32(record + 4u);
-		eax = MEM32(MEM32(record + 0xCu) + eax + 0x10u) + ecx;
+		text_2 = vcStringManager_text(record);
+		eax = MEM32(vcStringManager_entries(record) + eax + 0x10u) + text_2;
 		*p_text = eax;
-		*p_ecx = ecx;
+		*p_ecx = text_2;
 		return;
 	}
-	vcObjectCacheHandle = manager_2;
-	vc_object_cache_data = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(manager_2 >> 16)));
-	vcObjectCacheData = vc_object_cache_data;
-	ecx = vc_object_cache_data;
+	vcObjectCacheHandle = vc_string_manager_handle;
+	vc_string_manager = MEM32((vc_string_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_string_manager_handle >> 16)));
+	vcObjectCacheData = vc_string_manager;
+	ecx = vc_string_manager;
 	*p_edx = MEM32(ecx + 0xCu);
 	eax = (number_2 * 5u) << 2;
 	if ((int32_t)MEM32(*p_edx + eax + 0x10u) <= -1)
@@ -498,10 +498,10 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text,
 		*p_ecx = ecx;
 		return;
 	}
-	ecx = MEM32(record + 4u);
-	eax = MEM32(MEM32(record + 0xCu) + eax + 0x10u) + ecx;
+	text_2 = vcStringManager_text(record);
+	eax = MEM32(vcStringManager_entries(record) + eax + 0x10u) + text_2;
 	*p_text = eax;
-	*p_ecx = ecx;
+	*p_ecx = text_2;
 }
 
 /* Resolves an object handle with vcClassByType, adds a named string (arg1) and its text (arg2) to the
@@ -510,21 +510,21 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text,
 void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint8_t character = 0, character_2 = 0;
-	uint32_t byte_count = 0, eax = 0, ecx = 0, edi = 0, edx = 0, i = 0, record = 0, text_2 = 0, text_bytes = 0, vc_class = 0;
-	uint32_t saved_eax = 0, name_2 = 0, object_handle_2 = 0;
+	uint32_t byte_count = 0, eax = 0, ecx = 0, edi = 0, edx = 0, entry_count = 0, entry_count_2 = 0, free_index = 0, free_index_2 = 0, record = 0, text_2 = 0, text_bytes = 0, vc_class = 0, vc_string_manager_handle = 0;
+	uint32_t free_index_3 = 0, name_2 = 0, object_handle_2 = 0;
 
 	object_handle_2 = object_handle;
 	name_2 = name;
-	edi = object_handle;
-	if (edi != vcObjectCacheHandle)
+	vc_string_manager_handle = object_handle;
+	if (vc_string_manager_handle != vcObjectCacheHandle)
 	{
-		if (edi == 0u || (edi & ~0xFFFFFFu) != 0u)
+		if (vc_string_manager_handle == 0u || (vc_string_manager_handle & ~0xFFFFFFu) != 0u)
 			record = 0u;
 		else
 		{
-			vc_class = vcClassByType(edi >> 16);
-			vcObjectCacheHandle = edi;
-			record = MEM32((edi & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vc_class = vcClassByType(vc_string_manager_handle >> 16);
+			vcObjectCacheHandle = vc_string_manager_handle;
+			record = MEM32((vc_string_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = record;
 		}
 	}
@@ -539,62 +539,62 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 		eax++;
 	} while (character != 0u);
 	text_bytes = eax - edx + 4u;
-	eax = MEM32(record + 0x14u);
-	saved_eax = eax;
-	if (MEM32(record + 0x10u) <= eax)
+	free_index = vcStringManager_free_index(record);
+	free_index_3 = free_index;
+	if ((uint32_t)vcStringManager_entry_count(record) <= free_index)
 		ObjectStringTableReserve(0x324u, record, 0xAu);
-	if (MEM32(record) <= MEM32(record + 8u) + text_bytes)
+	if ((uint32_t)vcStringManager_text_size(record) <= vcStringManager_text_used(record) + text_bytes)
 	{
-		ecx = MEM32(record + 0x10u);
-		eax = ecx - 1u;
-		edx = MEM32(record + 0xCu) + eax * 5u * 4u + 0x10u;
+		entry_count_2 = vcStringManager_entry_count(record);
+		eax = entry_count_2 - 1u;
+		edx = vcStringManager_entries(record) + eax * 5u * 4u + 0x10u;
 		while ((int32_t)MEM32(edx) <= -1)
 		{
 			eax--;
 			edx -= 0x14u;
 		}
-		ObjectStringTableReserve((((ecx - eax) * 5u) << 4) + text_bytes + 4u, record, 0u);
-		edi = object_handle_2;
+		ObjectStringTableReserve((((entry_count_2 - eax) * 5u) << 4) + text_bytes + 4u, record, 0u);
+		vc_string_manager_handle = object_handle_2;
 	}
-	edx = MEM32(record + 0x14u);
-	eax = edx + 1u;
-	if (MEM32(record + 0x10u) <= eax)
-		eax = edx;
+	free_index_2 = vcStringManager_free_index(record);
+	eax = free_index_2 + 1u;
+	if ((uint32_t)vcStringManager_entry_count(record) <= eax)
+		eax = free_index_2;
 	else
 	{
-		ecx = MEM32(record + 0xCu) + eax * 5u * 4u + 0x10u;
+		ecx = vcStringManager_entries(record) + eax * 5u * 4u + 0x10u;
 		for (;;)
 		{
 			if ((int32_t)MEM32(ecx) > -1)
 			{
-				edi = object_handle_2;
+				vc_string_manager_handle = object_handle_2;
 				break;
 			}
 			eax++;
 			ecx += 0x14u;
-			if (MEM32(record + 0x10u) <= eax)
+			if ((uint32_t)vcStringManager_entry_count(record) <= eax)
 			{
-				edi = object_handle_2;
-				eax = edx;
+				vc_string_manager_handle = object_handle_2;
+				eax = free_index_2;
 				break;
 			}
 		}
 	}
-	if (eax <= edx)
+	if (eax <= free_index_2)
 	{
-		MEM32(MEM32(record + 0xCu) + edx * 5u * 4u + 0x10u) = MEM32(record + 8u);
-		MEM32(record + 8u) = MEM32(record + 8u) + text_bytes;
+		MEM32(vcStringManager_entries(record) + free_index_2 * 5u * 4u + 0x10u) = vcStringManager_text_used(record);
+		vcStringManager_text_used(record) += text_bytes;
 	}
 	else
 	{
 		byte_count = text_bytes;
-		edi = MEM32(MEM32(record + 0xCu) + eax * 5u * 4u + 0x10u);
+		edi = MEM32(vcStringManager_entries(record) + eax * 5u * 4u + 0x10u);
 		ObjectStringTableOpenGap(record, eax, byte_count);
-		MEM32(MEM32(record + 0xCu) + MEM32(record + 0x14u) * 5u * 4u + 0x10u) = edi;
-		edi = object_handle_2;
+		MEM32(vcStringManager_entries(record) + vcStringManager_free_index(record) * 5u * 4u + 0x10u) = edi;
+		vc_string_manager_handle = object_handle_2;
 	}
 	edx = text_2;
-	eax = MEM32(MEM32(record + 0xCu) + MEM32(record + 0x14u) * 5u * 4u + 0x10u) + MEM32(record + 4u);
+	eax = MEM32(vcStringManager_entries(record) + vcStringManager_free_index(record) * 5u * 4u + 0x10u) + vcStringManager_text(record);
 	do
 	{
 		character = MEM8(edx);
@@ -603,7 +603,7 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 		eax++;
 	} while (character != 0u);
 	ecx = name_2;
-	edx = MEM32(record + 0xCu) + MEM32(record + 0x14u) * 5u * 4u;
+	edx = vcStringManager_entries(record) + vcStringManager_free_index(record) * 5u * 4u;
 	do
 	{
 		character_2 = MEM8(ecx);
@@ -611,40 +611,40 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 		MEM8(edx) = character_2;
 		edx++;
 	} while (character_2 != 0u);
-	edx = MEM32(record + 0x10u);
-	i = 0u;
-	if (edx == 0u)
+	entry_count = vcStringManager_entry_count(record);
+	free_index = 0u;
+	if (entry_count == 0u)
 	{
-		i = edx;
-		MEM32(record + 0x14u) = i;
-		vcObjectMarkChanged(edi);
+		free_index = entry_count;
+		vcStringManager_free_index(record) = free_index;
+		vcObjectMarkChanged(vc_string_manager_handle);
 		edx = g_edx;
-		eax = saved_eax;
+		eax = free_index_3;
 		*p_eax = eax;
 		*p_edx = edx;
 		return;
 	}
-	ecx = MEM32(record + 0xCu) + 0x10u;
+	ecx = vcStringManager_entries(record) + 0x10u;
 	do
 	{
 		if (MEM32(ecx) == 0xFFFFFFFFu)
 		{
-			MEM32(record + 0x14u) = i;
-			vcObjectMarkChanged(edi);
+			vcStringManager_free_index(record) = free_index;
+			vcObjectMarkChanged(vc_string_manager_handle);
 			edx = g_edx;
-			eax = saved_eax;
+			eax = free_index_3;
 			*p_eax = eax;
 			*p_edx = edx;
 			return;
 		}
-		i++;
+		free_index++;
 		ecx += 0x14u;
-	} while (i < MEM32(record + 0x10u));
-	i = edx;
-	MEM32(record + 0x14u) = i;
-	vcObjectMarkChanged(edi);
+	} while (free_index < (uint32_t)vcStringManager_entry_count(record));
+	free_index = entry_count;
+	vcStringManager_free_index(record) = free_index;
+	vcObjectMarkChanged(vc_string_manager_handle);
 	edx = g_edx;
-	eax = saved_eax;
+	eax = free_index_3;
 	*p_eax = eax;
 	*p_edx = edx;
 }

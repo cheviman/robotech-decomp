@@ -125,7 +125,7 @@ uint32_t vcSceneExport_Reload(uint32_t file, uint32_t object)
    back the new record. */
 uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t clone_handle = 0, entry_handle = 0, entry_offset = 0, i = 0, new_entry = 0, new_export = 0, object_count = 0, object_name = 0, result_export = 0, source_entry = 0, vc_class = 0, vc_scene_export = 0, vc_scene_export_handle = 0;
+	uint32_t entry_handle = 0, entry_offset = 0, i = 0, new_entry = 0, new_export = 0, object = 0, object_count = 0, object_name = 0, result_export = 0, source_entry = 0, vc_class = 0, vc_scene_export = 0, vc_scene_export_handle = 0;
 	uint32_t i_2 = 0;
 
 	vc_scene_export_handle = handle;
@@ -160,14 +160,14 @@ uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
 		entry_offset = i * 8u;
 		source_entry = vcSceneExport_objects(vc_scene_export) + entry_offset;
 		new_entry = vcSceneExport_objects(new_export) + entry_offset;
-		entry_handle = MEM32(source_entry);
+		entry_handle = vcSceneExportEntry_object(source_entry);
 		if (entry_handle != 0u)
 		{
-			clone_handle = vcObjectClone(entry_handle);
-			MEM32(new_entry) = clone_handle;
-			MEM32(new_entry + 4u) = MEM32(source_entry + 4u);
-			object_name = vcObjectGetName(MEM32(source_entry));
-			vcObjectSetName(MEM32(new_entry), object_name);
+			object = vcObjectClone(entry_handle);
+			vcSceneExportEntry_object(new_entry) = object;
+			MEM32(new_entry + 0x4u) = MEM32(source_entry + 0x4u);
+			object_name = vcObjectGetName(vcSceneExportEntry_object(source_entry));
+			vcObjectSetName(vcSceneExportEntry_object(new_entry), object_name);
 			i = i_2;
 		}
 		i++;
@@ -182,7 +182,7 @@ uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
    1. */
 uint32_t vcSceneExport_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t edx = 0, export_entry = 0, file_2 = 0, i = 0, object_count_ptr = 0, object_handle = 0, vc_scene_export = 0;
+	uint32_t edx = 0, export_entry = 0, file_2 = 0, i = 0, object_2 = 0, object_count_ptr = 0, vc_scene_export = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
@@ -201,8 +201,8 @@ uint32_t vcSceneExport_Load(uint32_t handle, uint32_t file, uint32_t version, ui
 	{
 		do
 		{
-			object_handle = vcObjectLoad(file_2);
-			MEM32(export_entry) = object_handle;
+			object_2 = vcObjectLoad(file_2);
+			vcSceneExportEntry_object(export_entry) = object_2;
 			vcFileReadU32(file_2, export_entry + 4u);
 			i++;
 			export_entry += 8u;

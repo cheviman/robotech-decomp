@@ -72,14 +72,14 @@ void ListAppend(uint32_t edx, uint32_t list, uint32_t value)
 	x86_call(crt_malloc, 0x00118D08u, 1, 0xCu);
 	new_node = g_eax;
 	container = list_2;
-	MEM32(new_node) = 0u;
-	MEM32(new_node + 8u) = 0u;
-	MEM32(new_node + 4u) = 0u;
+	ContainerEntry_value(new_node) = 0u;
+	ContainerEntry_previous(new_node) = 0u;
+	ContainerEntry_next(new_node) = 0u;
 	value_2 = value;
 	if (Container_first(container) != 0u)
 	{
-		MEM32(new_node) = value_2;
-		MEM32(new_node + 8u) = Container_last(container);
+		ContainerEntry_value(new_node) = value_2;
+		ContainerEntry_previous(new_node) = Container_last(container);
 		ContainerEntry_next(Container_last(container)) = new_node;
 		Container_last(container) = new_node;
 		Container_current(container) = new_node;
@@ -89,7 +89,7 @@ void ListAppend(uint32_t edx, uint32_t list, uint32_t value)
 	Container_first(container) = new_node;
 	Container_last(container) = new_node;
 	Container_current(container) = new_node;
-	MEM32(new_node) = value_2;
+	ContainerEntry_value(new_node) = value_2;
 	Container_count(container)++;
 }
 
