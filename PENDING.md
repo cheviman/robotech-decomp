@@ -209,7 +209,7 @@ Answered: 1 to 7 (8-12-2026 the last four). The other proposals are only that.
      100,000 lines with assembly and a meson build.
    - Theora: FFmpeg 8 could not read what its own encoder wrote, so it was not measured.
 
-   Waiting on Sebas: the format, and downloading `pl_mpeg.h`.
+   **Answered (Sebas, 17-12-2026): MPEG-1 with MP2 and `pl_mpeg.h`**, its download approved ("sisi").
 8. **Licences**: the executable has xboxrecomp's `apu_core.c`, which is LGPL-2.1 or later (checked: a text
    only that file has is in it), and neither the README nor `licenses/` says so. xemu's DSP is GPL and would
    make the build GPL. Proposed: the APU out if nothing needs it any more, or the licence met; the DSP only
