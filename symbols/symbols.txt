@@ -34252,6 +34252,7 @@ ret  vcTextureGetWidth                            eax                     =width
 
 
 
+
 # ======== section s-objects (16-12-2026): game/objects.c ========
 # parameters and results the C still named after a register, and handles whose structure was missing
 param PlayerRequestModeInControls arg0 object_handle @Player   # reads its +0x48 controls and +0x44 entity_handle
@@ -34310,11 +34311,9 @@ local ObjectGetTargetHandles 0001914A ebx handle_count   # how many it gives, an
 local ObjectGetTargetHandles 00019177 edi handle_ptr
 local TimedEventRowFindFirst 0001CA92 ecx in_use_ptr
 local TimedEventRowFindNext 0001CAE4 ecx in_use_ptr
-local TimedEventPoolsReset 0001CB51 ecx cleared
 local TimedEventPoolsReset 0001CB60 edx slots_left
 local TimedEventPoolsReset 0001CB95 edi data_left
 local TimedEventPoolsReset 0001CB90 esi event_data
-local TimedEventPoolsReset 0001CBA1 eax cleared_data
 local TimedEventRowCount 0001CC28 eax in_use_ptr
 local TimedEventRowCount 0001CC2D edx blocks_left
 local EventDataRowCount 0001CD08 eax in_use_ptr
@@ -34339,10 +34338,6 @@ local GameObjectEntryFree 0001D45F ebx stride
 local GameObjectEntryFree 0001D464 eax entry
 local GameObjectEntryFree 0001D467 edx next_index
 local GameObjectRegisterFamily 0001D4E0 eax type_offset
-local GameObjectRegisterFamily 0001D4E9 esi cleared
-local GameObjectRegisterFamily 0001D4FC edi no_index
-local GameObjectFromHandle 0001D5D5 eax no_object
-local GameObjectChangeState 0001D5EB ebp no_value
 local GameObjectQueueMessage 0001D692 ebx queued_size
 local GameObjectQueueMessage 0001D6AB eax new_queue
 local GameObjectQueueMessage 0001D6BD edx queue_slot_ptr
@@ -34362,8 +34357,6 @@ local GameObjectDeliverQueued 0001D8E3 ebx messages_left
 local GameObjectDeliverQueued 0001D90F ecx entry
 local GameObjectDeliverQueued 0001D925 eax receiver_2
 local GameObjectTypeUse 0001DB89 esi type_record
-local GameObjectTypeUse 0001DB8D eax type_users
-local GameObjectTypeRelease 0001DBE2 eax type_users
 local GameObjectTypeRelease 0001DBF1 esi type_shutdown
 local GameObjectSetFlags 0001DC1B edx type_record
 local GameObjectSetFlags 0001DC2A eax entry_offset
@@ -34385,7 +34378,6 @@ local GameObjectCollect 0001DE10 esi entry
 local GameObjectCollect 0001DE31 eax entry_flags
 local GameObjectCollect 0001DE3E eax collect
 local GameObjectCollect 0001DE4D eax collect_answer
-local GameObjectEntryDestroy 0001DE8B esi cleared
 local GameObjectEntryDestroy 0001DE93 ecx time
 local GameObjectCreate 0001DF24 ebp type_record
 local GameObjectCreate 0001DF28 ebx handle
@@ -34396,27 +34388,21 @@ local GameObjectCreate 0001DFD4 ecx used_words
 local GameObjectCreate 0001DFD8 edx used_bytes
 local GameObjectCreate 0001DFDD edi pool_destination
 local GameObjectCreate 0001DFE8 ecx old_pool_2
-local GameObjectCreate 0001DFEB esi cleared
 local GameObjectCreate 0001DF77 edx next_free
 local GameObjectCreate 0001E070 eax first_entry
-local GameObjectCreate 0001E074 ecx no_value
 local GameObjectCreate 0001E097 edx stride
 local GameObjectCreate 0001E0AC ecx last_entry
-local GameObjectCreate 0001E0D3 eax no_sender
 local GameObjectCreate 0001E100 ecx data_size
 local GameObjectDestroy 0001E180 edx destroyed_handle_2
 local GameObjectDestroy 0001E19F eax type_record
-local GameObjectEntryDestruct 0001E33E ebx cleared
 local GameObjectEntryDestruct 0001E357 edx time
 local GameObjectEntryDestruct 0001E3B9 eax type_users
 local GameObjectEntryDestruct 0001E3C8 esi type_shutdown
-local GameObjectUnloadFamily 0001E4F5 ebp cleared
 local GameObjectUnloadFamily 0001E529 esi type_pool
 local GameObjectUnloadFamily 0001E531 eax index
 local GameObjectUnloadFamily 0001E539 edx entries
 local GameObjectUnloadFamily 0001E53F ecx entry
 local GameObjectUnloadFamily 0001E553 eax free_index
-local GameObjectUnloadFamily 0001E557 ebx end_index
 local GameObjectUnloadFamily 0001E567 edx entries
 local GameObjectUnloadFamily 0001E56D ecx free_entry
 local GameObjectUnloadFamily 0001E570 edi next_free
@@ -34427,10 +34413,8 @@ local GameObjectUnloadFamily 0001E5E1 eax released_users
 local GameObjectUnloadFamily 0001E5F0 edi type_shutdown
 local ScreenDrawElementsUnderScene 00020634 esi element_ptr
 local ScreenDrawElementsUnderScene 00020637 ebx elements_left
-local ScreenDrawElementsUnderScene 00020640 eax element_handle
 local ScreenDrawElementsOverScene 000206A4 esi element_ptr
 local ScreenDrawElementsOverScene 000206A7 ebx elements_left
-local ScreenDrawElementsOverScene 000206B0 eax element_handle
 local PlayerViewUpdateFromNode 00020F93 ecx last_handle
 local PlayerViewUpdateFromNode 00020FC2 eax entity
 local CameraSwingTowardTarget 00021795 ecx own_position_ptr
@@ -34476,7 +34460,6 @@ local GameObjectSetTextAndLayout 00023E40 edx character
 local GameObjectSetTextAndLayout 00023E6B eax box_top
 local GameObjectSetTextAndLayout 00023EB7 eax new_top
 local GameObjectLastSetTimer 00024000 eax object
-local PlayerViewResetFromSniper 00024B22 edi cleared
 local EntityViewConeContains 0002A87B ebx to_target_ptr
 local EntityViewConeContains 0002A87F ecx forward_ptr
 local GameObjectGetFlagState 0002D311 eax flags
@@ -34507,7 +34490,6 @@ local NodeSetCollidable 00038C4C edi carried_family
 local NodeSetCollidable 00038C73 eax negated_collidable
 local NodeSetCollidable 00038C1E esi child_handle
 local GameObjectUpdateHierarchyTransforms 00038EF0 eax offset_ptr
-local NodeInitFromStart 000390C9 ebx cleared
 local NodeInitFromStart 000390E1 eax name_ptr
 local NodeInitFromStart 000390E3 edi copy_offset
 local NodeInitFromStart 000390E5 ecx character
@@ -34574,7 +34556,6 @@ local PlayerStandInEntityNodeCreatePlayer 0004C815 ecx character
 local GameObjectCreateWithString 0004C8F4 eax name_ptr
 local GameObjectCreateWithString 0004C8FC edx copy_ptr
 local GameObjectCreateWithString 0004C901 ecx character
-local EntityComputeGroundTurnAcceleration 0004F5A6 edx no_flags
 local FemalePowerArmorFindTargetInCone 000706AF edx type_offset
 local FemalePowerArmorFindTargetInCone 000706C6 edi type_record
 local FemalePowerArmorFindTargetInCone 000706EB esi handle
@@ -34591,7 +34572,6 @@ local FemalePowerArmorUpdateTarget 000708D3 ecx since_1
 local FemalePowerArmorUpdateTarget 000708EF ecx since_2
 local FemalePowerArmorUpdateTarget 0007089A eax target_object
 local GameObjectUpdateNodeTowardsTarget 00075264 eax next_case
-local GameObjectSetNodePositionFromTarget 00084869 eax target_object
 local EntityAIPoolFindFirstActive 0009B5C1 ecx ai_handle_ptr
 local AISetTarget 0009B88F eax target_object
 local EntityAIPoolReleaseAll 0009B9F3 ebx ai_ptr
@@ -34624,8 +34604,6 @@ local ObjectHandleGetOrientation 0009CFD5 eax object
 local ObjectHandleGetOrientation 0009CF1F eax owner
 local ObjectHandleGetForward 0009D05D eax type_case
 local ObjectHandleGetForward 0009D09D esi out_direction
-local EventDataClear 0009D0D4 ecx cleared
-local EventDataCreate 0009D112 ecx cleared
 local TimedEventQueue 0009D1D8 eax queued_event
 local TimedEventSendNow 0009D220 eax delivery_result
 local AIGroupRunLeader 0009E1C1 esi velocity_ptr
@@ -34640,7 +34618,6 @@ local SpawnGroupNodeChangeMembersFlags 0009F128 eax member
 local WaterNodeCopy 000A36CE eax source_handle
 local WaterNodeCopy 000A36DA edi clone
 local GameObjectSetRect 000A513C eax object
-local AIUpdateTarget 000A6471 edi in_sight_bit
 local PathGraphNodeSortNeighbours 000A9B03 edi neighbour_ptr
 local PathGraphNodeSortNeighbours 000A9B0C edx neighbour
 local PathGraphNodeSortNeighbours 000A9B1C ebx open_flag
@@ -34649,7 +34626,6 @@ local PathGraphNodeSortNeighbours 000A9B74 esi out_neighbour_ptr
 local PathGraphNodeSortNeighbours 000A9B77 eax sorted_neighbour
 local AIRouteStartIsFar 000A9BAF ebx route_start_ptr
 local AISetPathNode 000AA1D6 eax node_offset
-local AIAssignPath 000AA413 ebp cleared
 local AIAssignPath 000AA489 eax path_direction
 local AIAssignPath 000AA49B eax state_flags
 local AIAssignPath 000AA51A eax flag_value
@@ -34658,7 +34634,6 @@ local AIAssignPath 000AA61B ecx node_count
 local AIAssignPath 000AA61E edx node_offset
 local AIAssignPath 000AA61D eax next_index
 local AIFindRouteToPoint 000AA684 esi ai_ptr
-local AIFindRouteToPoint 000AA6A9 ebx cleared
 local AIFindRouteToPoint 000AA7EF eax route_length
 local AIFindRouteToPoint 000AA76A eax nearest_node
 local CameraNodeDraw 000AD04A ebx rotation_ptr
@@ -34674,7 +34649,6 @@ local CameraNodeBuildTransform 000AD68F eax angle_delta_ptr
 local CameraNodeBuildTransform 000AD6B1 esi moved_handle
 local SceneObjectSendUserMessage 000C75DC ecx sender_2
 local SceneObjectSendUserMessage 000C75E4 esi hit_mesh
-local EntityComputeRollAcceleration 000C76D5 edx cleared
 local EntityComputeRollAcceleration 000C770E ecx new_motion_flags
 local LightNodeInit 000C812B eax light_record
 local LightNodeDraw 000C81CD ebp light_record
@@ -34712,7 +34686,6 @@ local MaintainDistSteeringPickPoint 000D6C25 eax point_ptr
 local ObjectGroupComponentReleaseUnusedTimers 000D7615 eax timer_ptr
 local ObjectGroupComponentReleaseUnusedTimers 000D7629 ecx i
 local GameObjectGetTransformInto 000D77DC eax object
-local ZenCratesMunitionsPickupTakeDamage 000D79AD edx cleared
 local ItemStartMotion 000D7A6E ecx wanted_motion
 local ItemFindNearestWithinRange 000D7B99 ebp type_record
 local ItemFindNearestWithinRange 000D7BA4 eax made_count
@@ -34721,7 +34694,6 @@ local ItemFindNearestWithinRange 000D7BE5 edi item
 local ItemFindNearestWithinRange 000D7C19 ecx item_position_ptr
 local ItemFindNearestWithinRange 000D7CA3 eax next_type
 local ItemUpdateFall 000D7CED ebp carrier
-local ItemUpdateFall 000D7D0B ebx cleared
 local ItemUpdateFall 000D7E51 eax forward_x
 local ItemUpdateFall 000D7E5D ecx forward_y
 local ItemUpdateFall 000D7E54 edx forward_z
@@ -34769,7 +34741,6 @@ local RadarElementDrawBlips 000EE4EC ebx line_color
 local RadarElementDrawBlips 000EE55C eax next_type
 local EntityComputeFlyingTurnAcceleration 000EFA5A edx limit_ptr
 local VeritechComputeFighterTurnAcceleration 000F0CA5 edi limit_ptr
-local EntityComputeVehicleTurnAcceleration 000F23B6 edx no_flags
 local EntityIntegrateVehicleTurn 000F257D eax turn_step_ptr
 local EntityIntegrateVehicleTurn 000F2661 ebx forward_row_ptr
 local EntitySweepCollisions 000F28E9 eax out_ptr
@@ -34813,8 +34784,6 @@ local EntityComputeShipTurnAcceleration 000F4A88 ecx limit_ptr_2
 local EntityIntegrateForce 000F4B8C ebx force_step_ptr
 local EntityIntegrateForce 000F4C32 eax clamped
 local BuildingCreateBlasts 000FDFC4 ebx blasts_left
-local BuildingCreateBlasts 000FDFD6 ecx created_handle
-local EntityToEntityProximityTriggerClassifyPair 0010267C edi cleared
 local EntityToEntityProximityTriggerClassifyPair 00102690 eax second_object
 local EntityToEntityProximityTriggerClassifyPair 001026E8 eax first_object
 local EntityToEntityProximityTriggerClassifyPair 0010274F ecx second_family
@@ -34836,7 +34805,6 @@ local CameraDrawQueued 001130F4 eax item
 local ObjectFadeOut 0011F46C eax scene_object
 local GameObjectHandleIsValid 00018B6C eax object
 local TimedEventRowFindNext 0001CAD4 eax slot
-local TimedEventPoolsReset 0001CB59 esi no_row
 local EventDataAlloc 0001CE78 eax found_slot
 local TimedEventFindFirstDue 0001CF0C ecx slot
 local TimedEventFindFirstDue 0001CF5D eax next_slot
@@ -34932,7 +34900,6 @@ local FemalePowerArmorFindTargetInCone 00070743 ebx to_object_ptr
 local FemalePowerArmorUpdateTarget 0007088B eax earliest
 local FemalePowerArmorUpdateTarget 000708B6 ecx since_0
 local GameObjectUpdateNodeTowardsTarget 00075346 eax orientation_word
-local EntityAIPoolFindFirstActive 0009B5B4 eax index
 local ObjectHandleIsAlive 0009C6E0 eax handle
 local ObjectHandleGetPosition 0009C7BA eax type_case
 local GameObjectHandleGetSide 0009C97A eax type_case
@@ -34957,7 +34924,6 @@ local LightNodeDraw 000C827B ebx direction_ptr
 local LightNodeDraw 000C827F ecx origin_ptr_2
 local LightNodeDraw 000C8283 eax end_ptr
 local MacIICannonWeaponImpact 000C9273 eax surface
-local GameObjectListAdd 000D2E11 eax listed
 local TriggerFindComponent 000D320C eax component
 local MoveToPointSteeringSeekForce 000D375C eax to_destination_ptr
 local MoveToPointSteeringSeekForce 000D3877 eax velocity_z
@@ -35024,7 +34990,6 @@ local EntityToEntityProximityTriggerClassifyPair 001026D5 ecx first_family
 local CameraDrawQueued 001130B7 esi item_ptr
 local CameraDrawQueued 001130C3 ebx end_ptr
 local CameraSwingTowardTarget 00021791 ebx target_position_ptr
-local CameraUpdateView 00021A7F ebx cleared
 local GameObjectRegisterFamily 0001D507 edx type_record
 local GameObjectListRemove 000D2E9B edi walked
 local GameObjectListRemove 000D2F3F edi walked
@@ -35033,6 +34998,4 @@ local GameObjectListRemove 000D2F71 eax next_handle
 local GameObjectListRemove 000D2F80 eax next_object
 local GameObjectListRemove 000D2F96 eax previous_handle
 local GameObjectListRemove 000D2FA5 eax previous_object
-local GameObjectAttachChild 00038698 eax no_sibling
 local PlayerViewUpdateWinner 0002198E ebx forward_ptr
-local GameObjectUpdateHierarchyTransforms 00038E85 edx no_object
