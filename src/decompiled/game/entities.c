@@ -12215,7 +12215,7 @@ void VeritechChoiceScreenDrawStatBar(uint8_t alpha, uint32_t color, uint32_t x, 
    (PlayerPadCheck). */
 uint32_t VeritechChoiceUpdate(uint32_t screen)
 {
-	uint32_t eax = 0, edx = 0, fade = 0, ignored = 0, ignored_2 = 0, is_open = 0, open_port_count = 0, string_table = 0, string_table_2 = 0, text = 0, veritech_choice_screen = 0;
+	uint32_t answer = 0, edx = 0, fade = 0, ignored = 0, ignored_2 = 0, is_open = 0, open_port_count = 0, string_table = 0, string_table_2 = 0, text = 0, veritech_choice_screen = 0;
 
 	string_table = StringTableGet();
 	string_table_2 = string_table;
@@ -12235,8 +12235,8 @@ uint32_t VeritechChoiceUpdate(uint32_t screen)
 			if (is_open == 0u)
 				return PlayerPadCheck();
 			vcStringManagerGetText(string_table_2, 0x43Cu, &text, &ignored_2, &ignored);
-			ScreenCreateTextObject(0u, text, 3u, 0u, 1u, 0xFFFFFFFFu, &eax, &ignored);
-			return eax;
+			ScreenCreateTextObject(0u, text, 3u, 0u, 1u, 0xFFFFFFFFu, &answer, &ignored);
+			return answer;
 		}
 	}
 	return PlayerPadCheck();

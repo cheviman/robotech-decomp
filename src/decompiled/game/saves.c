@@ -1573,7 +1573,7 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 void SavedGamesScreenDeleteSelected(uint32_t parent, uint32_t screen)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_3 = 0, eax = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, load_game_screen = 0, load_game_screen_handle = 0, message_number = 0, object_handle = 0, selected = 0, string_table = 0, string_table_2 = 0, text = 0;
+	uint32_t answer = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_3 = 0, eax = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, load_game_screen = 0, load_game_screen_handle = 0, message_number = 0, object_handle = 0, selected = 0, string_table = 0, string_table_2 = 0, text = 0;
 	uint32_t text_3 = 0, parent_2 = 0;
 	uint64_t stack = 0, stack_11C = 0;
 	double seconds = 0;
@@ -1594,8 +1594,8 @@ void SavedGamesScreenDeleteSelected(uint32_t parent, uint32_t screen)
 	g_edx = edx;
 	x86_call(crt_sprintf, 0x000BBC11u, 3, edx, text, text_3);
 	load_game_screen_handle = parent_2;
-	ScreenCreateTextObject(load_game_screen_handle, frame + 4u, 6u, 0u, 0u, MEM32(load_game_screen + 0x18u), &eax, &edx);
-	if (eax == 2u)
+	ScreenCreateTextObject(load_game_screen_handle, frame + 4u, 6u, 0u, 0u, MEM32(load_game_screen + 0x18u), &answer, &edx);
+	if (answer == 2u)
 	{
 		g_esp = g_esp + 0x108u;
 		return;

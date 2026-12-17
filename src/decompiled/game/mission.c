@@ -2194,7 +2194,7 @@ void MissionMenuScrollBarCreate(uint32_t data, uint32_t time, uint32_t chapter_s
 void MissionMenuScrollBarDraw(uint32_t chapter_switch_screen, uint32_t screen_handle)
 {
 	uint32_t eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	uint32_t saved_eax = 0, screen_handle_2 = 0;
+	uint32_t draw_word = 0, screen_handle_2 = 0;
 	double ignored64 = 0;
 
 	screen_handle_2 = screen_handle;
@@ -2202,7 +2202,7 @@ void MissionMenuScrollBarDraw(uint32_t chapter_switch_screen, uint32_t screen_ha
 	vcSprite_width(ChapterSwitchScreenHeaderLeftSprite_VA) = 162.0;
 	vcSprite_width(ChapterSwitchScreenHeaderRightSprite_VA) = 162.15f;
 	eax = ChapterSwitchScreen_bar_x(chapter_switch_screen) + 0x10u;
-	saved_eax = eax;
+	draw_word = eax;
 	QuadDrawClipped(ChapterSwitchScreenHeaderLeftSprite_VA, float_to_bits((float)x87_round((double)(int32_t)eax - 1.15f)), float_to_bits((float)(double)(int32_t)ChapterSwitchScreen_bar_y(chapter_switch_screen)), &ignored, &ignored_2, &ignored_3);
 	QuadDrawClipped(ChapterSwitchScreenHeaderRightSprite_VA, float_to_bits((float)x87_round(x87_round(x87_round((double)(int32_t)ChapterSwitchScreen_bar_x(chapter_switch_screen) + (double)vcSprite_width(ChapterSwitchScreenHeaderLeftSprite_VA)) + 16.0) - 2.15f)), float_to_bits((float)(double)(int32_t)ChapterSwitchScreen_bar_y(chapter_switch_screen)), &ignored, &ignored_2, &ignored_3);
 	if (ChapterSwitchScreen_left_arrow(chapter_switch_screen) != 0u)
@@ -2220,7 +2220,7 @@ void MissionMenuScrollBarDraw(uint32_t chapter_switch_screen, uint32_t screen_ha
 		QuadDrawClipped(ChapterSwitchScreenScrollLeftActiveSprite_VA, float_to_bits((float)x87_round(x87_round(x87_round((double)(int32_t)ChapterSwitchScreen_bar_x(chapter_switch_screen) + 24.0) - 3.0) + 2.0)), float_to_bits((float)(double)(int32_t)ChapterSwitchScreen_bar_y(chapter_switch_screen)), &ignored, &ignored_2, &ignored_3);
 	if (ChapterSwitchScreen_scroll_right(chapter_switch_screen) != 0u && ChapterSwitchScreen_buttons_shown(chapter_switch_screen) != 0u && ChapterSwitchScreen_right_arrow(chapter_switch_screen) != 0u)
 		QuadDrawClipped(ChapterSwitchScreenScrollRightActiveSprite_VA, float_to_bits((float)x87_round(x87_round(x87_round((double)(int32_t)ChapterSwitchScreen_bar_x(chapter_switch_screen) + 265.0) - 16.0) + 4.0)), float_to_bits((float)(double)(int32_t)ChapterSwitchScreen_bar_y(chapter_switch_screen)), &ignored, &ignored_2, &ignored_3);
-	ScreenDrawElements(screen_handle_2, saved_eax);
+	ScreenDrawElements(screen_handle_2, draw_word);
 }
 
 /* It updates the scroll offsets at +0x78 and +0x7C of a mission menu item based on the item's flag at
