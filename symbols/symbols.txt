@@ -7632,10 +7632,10 @@ param  ScreenElementFreeCamera  arg0  element_handle  @ScreenElement  # resolved
 param  ScreenElementSetVisible  arg0  element_handle  @ScreenElement  # resolved; flag 2 is its hidden flag; +0x18 flags (3): 3 of 3 named; 46 callers hide or show every kind of element (shared code of the family)
 param  ScreenElementSetVisible                      arg1  visible   # 0 hides (sets flag 2)
 param  ScreenElementIsVisible  arg0  element_handle  @ScreenElement  # resolved; flag 2 tested
-param  ScreenElementSendSelect                      arg0  element   # the message's target
-param  ScreenElementSendSelect                      arg1  screen   # the message's sender, its screen
-param  ScreenElementSendDeselect                    arg0  element   # the message's target
-param  ScreenElementSendDeselect                    arg1  screen   # the message's sender, its screen
+param  ScreenElementSendSelect                      arg0  screen   # the message's sender, its screen (the callers give the screen's handle first)
+param  ScreenElementSendSelect                      arg1  element   # the message's target: the element told it is chosen or not
+param  ScreenElementSendDeselect                    arg0  screen   # the message's sender, its screen (the callers give the screen's handle first)
+param  ScreenElementSendDeselect                    arg1  element   # the message's target: the element told it is chosen or not
 param  ScreenFadeElementDraw  eax  fade  ScreenFadeElement   # its colour +0x2C and alpha +0x34
 param  ScreenFadeElement_StateMachine  arg0  entry  GameObjectEntry   # standard shape
 param  ScreenFadeElement_StateMachine             arg1  object  ScreenFadeElement  # standard shape; ScreenElement 24's state machine gets its own record (GameObjectType size 0x3C = the struct's); untyped
@@ -20050,7 +20050,9 @@ field   NamedObjectRow  00  objects  u32[2]            # their vcObject handles 
 field   AIRule  4   has_conditions      u32         # the file's second word: 1 in the 25 rules of aidata.spt that have conditions (tag 0xD0), 0 in the 9 without (LookAround, FindPath, FollowPath, FindSpline, FollowSpline, FollowMovementPattern, ReturnToOrigin, MaintainDist, DropTarget); AIRulesClear clears it, nothing reads it (AIRuleConditionsHold goes by condition_count)
 field   AIRule  44  condition_cursor    s32         # the slot AIRuleGetCondition last handed out (AIRuleConditionsHold walks them 0 to condition_count); nothing reads it back
 field   AIRule  7E  unused_tail         u8[50]      # unused: gcAIDataReadRules reads 50 bytes of name (to +0x7E) and nothing writes or reads +0x7E to +0xB0 (AIRulesClear, AIRuleFindByName, AIRunRule, AIRunRulesOfClass, AIRuleConditionsHold checked); .bss, zero in all 200
-field   EntityAI  C    unused_head       u32[3]     # unused: +0xC, +0x10 and +0x14 are only zeroed by EntityAIInit and copied by EntityAICopy; neither the level (EntityReadFromFile) nor a theme writes them and no AI function reads them
+field   EntityAI  C    steering_result_flags  u32  # how the last move or turn steering ended: AIOnSteeringFinished starts it from +0x10 and sets 0x200 or 0x400 (a move: its second control word is 0 or not) and 0x80 or 0x100 (a turn); zeroed by EntityAIInit, copied by EntityAICopy
+field   EntityAI  10   steering_result_base   u32  # the flags AIOnSteeringFinished starts +0xC from (copied into it first); only zeroed by EntityAIInit and copied by EntityAICopy, nothing in the AI writes it
+field   EntityAI  14   arrival_flags          u32  # what to do when the steering ends: AIStartLanding sets 1 (0x41 and more bits by what the landing needs), AIStartTakeOff 9; AIOnSteeringFinished reads the low byte: 1 carries out the arrival orders, 2 and 4 set or clear the entity's flags 0x40 and 8 by bit 8
 field   EntityAI  18   move_flags        u32        # the flags of the MoveToPointSteering it starts next: EntityStartMoveToPoint hands them as its start word 6 (MoveToPointSteering.flags); AIUpdate clears it each run, EntityStartFollowAtOffset sets 0xF0, AIGroupUpdate 0x1078, EntityStepAlongPath clears 6
 field   EntityAI  1C   turn_flags        u32        # the flags of its TurnToTargetSteering (TurnToTargetSteering.flags): EntityReplaceTurnToTargetSteering sets 2 or 0x10 and EntityReplaceTurnSteering 0x10 before handing it over; bit 1 set when it moves along a path or to a node (EntityStartFollowAtOffset, AIMoveToNodeInSight); AIUpdate clears it each run
 field   EntityAI  38   skill_tier        s32        # skill in five steps, 0 to 4 (EntityAISetSkillTier: skill 1 and 2 give 1, 3 gives 2, 4 gives 3, 5 gives 4), redone by EntityAIInit and EntityAICopy; the level's and the theme's second word land here too (1, 3 in "Enemy turret (ship)"); no reader found
@@ -23659,7 +23661,7 @@ comment MissionCompleteScreenDrawList Draws the mission complete screen's rows w
 00032FF0  func  MissionCompleteScreenInit
 comment MissionCompleteScreenInit Sets up the MissionCompleteScreen from LevelGetCurrent and LevelGetChapter, clears MissionCompleteScreenSectionCounts_VA and MissionCompleteScreenSectionCursors_VA, lays out the rects with vcRectSet/vcRectOffset/vcRectCopy and vcScreenGetRect, and creates the screen's button/label objects with GameObjectCreate (touching MissionCompleteScreenCursorSound_VA and the screen's cursor, chapter and level fields).
 000336A0  func  TextDrawInRectAdvance
-comment TextDrawInRectAdvance Draws text in a rectangle with vcTextSetSize and vcTextDrawInRect and returns the advanced x position from the drawn width.
+comment TextDrawInRectAdvance Draws text in a rectangle with vcTextSetSize and vcTextDrawInRect and returns the y below it: y plus the lines drawn times the size.
 000337F0  func  ChapterLoadingScreenRelease
 comment ChapterLoadingScreenRelease Destroys the game objects held at fields +0x140 and +0x154 with GameObjectDestroy, releases the global vcObject at 0x1EA9C0 with vcObjectRelease, and clears 0x1EA854.
 00033870  func  ChapterLoadingScreenDraw
@@ -34106,7 +34108,7 @@ ret  TargetListPositiveTeamGetEntries             eax                     =targe
 ret  TeamCountWithinRadius                        eax                     =team_count               # how many of the team are within distance
 ret  TerrainGetCellValue                          eax                     =cell_value               # the grid byte of the cell
 ret  TerrainGetHeightAtPoint                      f0                      =height                   # the height at the point, -1 outside
-ret  TextDrawInRectAdvance                        eax                     =next_x                   # the x after the text drawn
+ret  TextDrawInRectAdvance                        eax                     =next_y                   # the y below the text drawn: y plus the lines drawn times the size, or y itself when there is no text
 ret  TextEntryScreenIsConfirmed                   eax                     =confirmed                # whether ENTER confirmed it
 ret  TextLabelElementGetText                      eax                     =text_id                  # the string id at +0x28
 ret  TextLabelElementGetTextWidth                 f0                      =text_width               # the width of the element's text
@@ -41759,8 +41761,6 @@ field VeritechMode 08 arm_heading_min u32    # the Guardian's: points at BoneArm
 field VeritechMode 0C arm_heading_max u32    # the Guardian's: BoneArmRightForeLimits[1], the angle ObjectUpdateTargetAngleTimedEffect allows
 param ObjectUpdateTargetAngleTimedEffect arg0 entity_handle @Veritech  # the Guardian's aim function (Entity.aim): it takes the gun out with VeritechGuardianGunsOut
 # VeritechInitialize stores into the fixed specs the address of the matching word of the veritech's constants
-field EntitySpec 20 unused_after_boost u32          # points at VeritechConstants.unused_after_boost
-field EntitySpec C8 unused_after_camera_back u32    # points at VeritechConstants.unused_after_camera_back
 # the register webs named from what the code does with them (a register that holds one constant, and the merged returns, are left)
 local PlayerUpdateAiming 000178B0,000178D1,00017903 ecx last_handle  # GameObjectLastHandle read once and compared with the handles resolved after it
 local PlayerUpdateAiming 000178C1,000178D7,00017909,00017921 esi player_object  # the Player the handle resolves to: +0x44 its unit, +0x3B0/+0x3B4 its aim timers
