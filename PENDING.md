@@ -136,12 +136,33 @@ makes a file worse, and verify_c puts no function in another group.
   lines (123,962 of 182,571).
 - On top of it, 12 tool lanes and 7 typing lanes: each moves the C 0.1 to 2 points, and every one passes
   check_c_structure.
-- **`da1277f` does not build** (17-12-2026): 426 errors, an accessor assigned or subscripted that is not an
-  lvalue or an array (C2106 278, C2109 124; triggers.c, vcParticleSystem.c, vcGeometryTrail.c, pad.c,
-  camera.c, vcLight.c and others), and 6 calls of `x87_round` with one argument too few. The round's rule
-  had no game build. So main stays at the C of 9-12-2026.
+- **`da1277f` builds once `pipeline.py` writes the generated code again** (corrected 17-12-2026). The close
+  built it with the main checkout's `src/recomp/gen/` from 9-12-2026, which git ignores. Its `symbols.h` has
+  none of the round's accessor macros, so the build gave 426 errors: C2106 278, C2109 124, and 6 calls of
+  `x87_round`. m-bink built `57877df` on top of it after a fresh pipeline, and all 14 scenarios passed.
+  - A fresh pipeline writes crt_fpclear, crt_cfltcvt_init, crt_fpmath and crt_purecall into `gen/xdk/crt.c`,
+    which is out of the build. The game then stops at boot on `crt_fpmath`.
+  - The lanes move the four into `game/unsorted.c` by hand.
+  - The repository's fix is still to make.
+  - Main stays at the C of 9-12-2026 until the round's merge passes.
 - The merge of all of them, with the game built, the scenarios and check_pads, is lane merge-tools. Its notes
   are in `build/tanda-1216/TOOLS-notes.md`.
+- **Bink is out, in lane m-bink** (17-12-2026; `keep/m-bink` bf21d19, console `m-bink` 203d500). It goes into
+  main with merge-tools' merge.
+  - `src/bink_bridge.c` answers Bink's 9 entries through the port's movie interface, `src/movie/movie.h`.
+  - The movies play as MPEG-1 with MP2 through pl_mpeg, in `third_party/pl_mpeg/`, its SHA-256 pinned.
+  - `tools/assets/movies.py` converts the disc's 20 `.bik`.
+  - RAD's 14 files are out of the build (`ROBOTECH_BINK_OUT`).
+  - The 18 entries that waited for Bink are C now: code_left gives 0 bytes.
+  - The 14 scenarios and check_pads, 0 of 23 failing, pass.
+  - In a run from boot, the logos and the Intro play with their sound and no frame dropped.
+  - Sebas still has to check these by hand, as listed in `build/tanda-1216/m-bink/report.md` §6:
+    - the movies on the real clock;
+    - their sound level against the original;
+    - skipping a movie;
+    - an interview and a level's movie;
+    - q3's blocks in the Intro's dark scenes.
+  - The PENDING lines that change when it lands are in that report's §8.
 
 ## To decide (Sebas)
 
