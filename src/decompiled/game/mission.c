@@ -1838,7 +1838,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 								eax = port_3;
 								if ((int32_t)eax < 0)
 								{
-									if (vcPad_read_before(vcPads(0))[6] != 0u || (double)vcPad_left_y(vcPads(0)) > 0.0f || vcPad_read_before(vcPads(1))[6] != 0u || (double)vcPad_left_y(vcPads(1)) > 0.0f || vcPad_read_before(vcPads(2))[6] != 0u || (double)vcPad_left_y(vcPads(2)) > 0.0f || vcPad_read_before(vcPads(3))[6] != 0u)
+									if (vcPadReading_up(vcPad_read_before_VA(vcPads(0))) != 0u || (double)vcPad_left_y(vcPads(0)) > 0.0f || vcPadReading_up(vcPad_read_before_VA(vcPads(1))) != 0u || (double)vcPad_left_y(vcPads(1)) > 0.0f || vcPadReading_up(vcPad_read_before_VA(vcPads(2))) != 0u || (double)vcPad_left_y(vcPads(2)) > 0.0f || vcPadReading_up(vcPad_read_before_VA(vcPads(3))) != 0u)
 										stack_C = 1u;
 									else
 									{
@@ -1851,7 +1851,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 								else
 								{
 									eax = eax * 0x210u;
-									if (MEM8(eax + (vcPad_read_before_VA(vcPads_VA) + 0x6u)) != 0u)
+									if (MEM8(eax + vcPadReading_up_VA(vcPad_read_before_VA(vcPads_VA))) != 0u)
 										stack_C = 1u;
 									else
 									{
@@ -1865,7 +1865,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 								ebx = 0u;
 								if ((int32_t)ecx < 0)
 								{
-									if (vcPad_read_before(vcPads(0))[7] != 0u || (double)vcPad_left_y(vcPads(0)) < 0.0f || vcPad_read_before(vcPads(1))[7] != 0u || (double)vcPad_left_y(vcPads(1)) < 0.0f || vcPad_read_before(vcPads(2))[7] != 0u || (double)vcPad_left_y(vcPads(2)) < 0.0f || vcPad_read_before(vcPads(3))[7] != 0u)
+									if (vcPadReading_down(vcPad_read_before_VA(vcPads(0))) != 0u || (double)vcPad_left_y(vcPads(0)) < 0.0f || vcPadReading_down(vcPad_read_before_VA(vcPads(1))) != 0u || (double)vcPad_left_y(vcPads(1)) < 0.0f || vcPadReading_down(vcPad_read_before_VA(vcPads(2))) != 0u || (double)vcPad_left_y(vcPads(2)) < 0.0f || vcPadReading_down(vcPad_read_before_VA(vcPads(3))) != 0u)
 										stack = 1u;
 									else
 									{
@@ -1878,7 +1878,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 								else
 								{
 									vc_pad_offset = ecx * 0x210u;
-									if (MEM8(vc_pad_offset + (vcPad_read_before_VA(vcPads_VA) + 0x7u)) != 0u)
+									if (MEM8(vc_pad_offset + vcPadReading_down_VA(vcPad_read_before_VA(vcPads_VA))) != 0u)
 										stack = 1u;
 									else
 									{
@@ -1890,7 +1890,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 								}
 								if ((int32_t)ecx < (int32_t)ebx)
 								{
-									if (vcPad_read_before(vcPads(0))[9] != 0u || (double)vcPad_left_x(vcPads(0)) > 0.0f || vcPad_read_before(vcPads(1))[9] != 0u || (double)vcPad_left_x(vcPads(1)) > 0.0f || vcPad_read_before(vcPads(2))[9] != 0u || (double)vcPad_left_x(vcPads(2)) > 0.0f || vcPad_read_before(vcPads(3))[9] != 0u)
+									if (vcPadReading_right(vcPad_read_before_VA(vcPads(0))) != 0u || (double)vcPad_left_x(vcPads(0)) > 0.0f || vcPadReading_right(vcPad_read_before_VA(vcPads(1))) != 0u || (double)vcPad_left_x(vcPads(1)) > 0.0f || vcPadReading_right(vcPad_read_before_VA(vcPads(2))) != 0u || (double)vcPad_left_x(vcPads(2)) > 0.0f || vcPadReading_right(vcPad_read_before_VA(vcPads(3))) != 0u)
 										ebp = 1u;
 									else
 									{
@@ -1904,7 +1904,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 								else
 								{
 									vc_pad_offset = ecx * 0x210u;
-									if (MEM8(vc_pad_offset + (vcPad_read_before_VA(vcPads_VA) + 0x9u)) != 0u)
+									if (MEM8(vc_pad_offset + vcPadReading_right_VA(vcPad_read_before_VA(vcPads_VA))) != 0u)
 										ebp = 1u;
 									else
 									{
@@ -1917,7 +1917,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 								}
 								if ((int32_t)ecx < (int32_t)ebx)
 								{
-									if (vcPad_read_before(vcPads(0))[8] != 0u || (double)vcPad_left_x(vcPads(0)) < 0.0f || vcPad_read_before(vcPads(1))[8] != 0u || (double)vcPad_left_x(vcPads(1)) < 0.0f || vcPad_read_before(vcPads(2))[8] != 0u || (double)vcPad_left_x(vcPads(2)) < 0.0f || vcPad_read_before(vcPads(3))[8] != 0u)
+									if (vcPadReading_left(vcPad_read_before_VA(vcPads(0))) != 0u || (double)vcPad_left_x(vcPads(0)) < 0.0f || vcPadReading_left(vcPad_read_before_VA(vcPads(1))) != 0u || (double)vcPad_left_x(vcPads(1)) < 0.0f || vcPadReading_left(vcPad_read_before_VA(vcPads(2))) != 0u || (double)vcPad_left_x(vcPads(2)) < 0.0f || vcPadReading_left(vcPad_read_before_VA(vcPads(3))) != 0u)
 										ebx = 1u;
 									else
 									{
@@ -1929,7 +1929,7 @@ void MissionSelectMenuUpdate(uint32_t level_select_screen, uint32_t own_handle, 
 								else
 								{
 									vc_pad_offset = ecx * 0x210u;
-									if (MEM8(vc_pad_offset + (vcPad_read_before_VA(vcPads_VA) + 0x8u)) != 0u)
+									if (MEM8(vc_pad_offset + vcPadReading_left_VA(vcPad_read_before_VA(vcPads_VA))) != 0u)
 										ebx = 1u;
 									else
 									{

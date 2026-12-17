@@ -15,24 +15,24 @@
 uint32_t MovieSkipPressed(uint32_t any_button)
 {
 	uint32_t zero = 0;
-	uint32_t ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_pad_pressed_a_ptr = 0, vc_pad_pressed_start_ptr = 0;
+	uint32_t ecx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad3_pressed = 0, pad3_start = 0, pressed_2 = 0, pressed_3 = 0, vc_pad_pressed_a_ptr = 0, vc_pad_pressed_start_ptr = 0;
 	uint32_t stack = 0;
 
-	edx = vcPad_pressed_start(vcPads(3));
+	pad3_start = vcPad_pressed_start(vcPads(3));
 	if (any_button == 0u)
 	{
-		esi = vcPad_pressed_a(vcPads(3));
-		edi = vcPad_pressed_start(vcPads(2));
-		ebx = vcPad_pressed_a(vcPads(2));
+		pad3_pressed = vcPad_pressed_a(vcPads(3));
+		pressed_2 = vcPad_pressed_start(vcPads(2));
+		pressed_3 = vcPad_pressed_a(vcPads(2));
 		ecx = 0u;
 		vc_pad_pressed_start_ptr = vcPad_pressed_start_VA(vcPads_VA);
 		for (;;)
 		{
 			if ((int32_t)vc_pad_pressed_start_ptr < 0x2BE1F0)
 			{
-				if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || ebx != 0u || edi != 0u || esi != 0u)
+				if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || pressed_3 != 0u || pressed_2 != 0u || pad3_pressed != 0u)
 					break;
-				zero = edx == 0u;
+				zero = pad3_start == 0u;
 			}
 			else
 			{
@@ -51,16 +51,16 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 		return 1u;
 	}
 	ecx = vcPad_pressed_back(vcPads(3));
-	esi = vcPad_pressed_right_thumb(vcPads(3));
-	edi = vcPad_pressed_left_thumb(vcPads(3));
-	ebx = vcPad_pressed_right_trigger(vcPads(3));
+	pad3_pressed = vcPad_pressed_right_thumb(vcPads(3));
+	pressed_2 = vcPad_pressed_left_thumb(vcPads(3));
+	pressed_3 = vcPad_pressed_right_trigger(vcPads(3));
 	stack = 0u;
 	vc_pad_pressed_a_ptr = vcPad_pressed_a_VA(vcPads_VA);
 	for (;;)
 	{
 		if ((int32_t)vc_pad_pressed_a_ptr < 0x2BE1DC)
 		{
-			if (vcPad_pressed_x(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_y(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_white(vcPads(0)) != 0u || vcPad_pressed_black(vcPads(0)) != 0u || vcPad_pressed_left_trigger(vcPads(0)) != 0u || vcPad_pressed_right_trigger(vcPads(0)) != 0u || vcPad_pressed_left_thumb(vcPads(0)) != 0u || vcPad_pressed_right_thumb(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_x(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_y(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_white(vcPads(1)) != 0u || vcPad_pressed_black(vcPads(1)) != 0u || vcPad_pressed_left_trigger(vcPads(1)) != 0u || vcPad_pressed_right_trigger(vcPads(1)) != 0u || vcPad_pressed_left_thumb(vcPads(1)) != 0u || vcPad_pressed_right_thumb(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_x(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_y(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_white(vcPads(2)) != 0u || vcPad_pressed_black(vcPads(2)) != 0u || vcPad_pressed_left_trigger(vcPads(2)) != 0u || vcPad_pressed_right_trigger(vcPads(2)) != 0u || vcPad_pressed_left_thumb(vcPads(2)) != 0u || vcPad_pressed_right_thumb(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_x(vcPads(3)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_y(vcPads(3)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_white(vcPads(3)) != 0u || vcPad_pressed_black(vcPads(3)) != 0u || vcPad_pressed_left_trigger(vcPads(3)) != 0u || ebx != 0u || edi != 0u || esi != 0u || edx != 0u)
+			if (vcPad_pressed_x(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_y(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_white(vcPads(0)) != 0u || vcPad_pressed_black(vcPads(0)) != 0u || vcPad_pressed_left_trigger(vcPads(0)) != 0u || vcPad_pressed_right_trigger(vcPads(0)) != 0u || vcPad_pressed_left_thumb(vcPads(0)) != 0u || vcPad_pressed_right_thumb(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_x(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_y(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_white(vcPads(1)) != 0u || vcPad_pressed_black(vcPads(1)) != 0u || vcPad_pressed_left_trigger(vcPads(1)) != 0u || vcPad_pressed_right_trigger(vcPads(1)) != 0u || vcPad_pressed_left_thumb(vcPads(1)) != 0u || vcPad_pressed_right_thumb(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_x(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_y(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_white(vcPads(2)) != 0u || vcPad_pressed_black(vcPads(2)) != 0u || vcPad_pressed_left_trigger(vcPads(2)) != 0u || vcPad_pressed_right_trigger(vcPads(2)) != 0u || vcPad_pressed_left_thumb(vcPads(2)) != 0u || vcPad_pressed_right_thumb(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_x(vcPads(3)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_y(vcPads(3)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_white(vcPads(3)) != 0u || vcPad_pressed_black(vcPads(3)) != 0u || vcPad_pressed_left_trigger(vcPads(3)) != 0u || pressed_3 != 0u || pressed_2 != 0u || pad3_pressed != 0u || pad3_start != 0u)
 				break;
 			zero = ecx == 0u;
 		}
@@ -85,13 +85,13 @@ uint32_t MovieSkipPressed(uint32_t any_button)
    BinkOpenDirectSound). */
 void vcMovieSetSoundSystem(uint32_t edx)
 {
-	uint32_t eax = 0;
+	uint32_t direct_sound = 0;
 
-	eax = DirectSound;
-	if (eax != 0u)
+	direct_sound = DirectSound;
+	if (direct_sound != 0u)
 	{
 		g_edx = edx;
-		x86_call(BinkSetSoundSystem, 0x00118714u, 2, BinkOpenDirectSound_VA, eax);
+		x86_call(BinkSetSoundSystem, 0x00118714u, 2, BinkOpenDirectSound_VA, direct_sound);
 	}
 }
 
@@ -101,10 +101,10 @@ uint32_t vcMovieIsPlaying(uint32_t movie)
 	uint32_t carry = 0;
 	uint32_t eax = 0;
 
-	eax = MEM32(movie);
+	eax = vcMovie_bink(movie);
 	if (eax == 0u)
 		return 0u;
-	carry = MEM32(eax + 0xCu) < MEM32(eax + 8u);
+	carry = BINK_frame_num(eax) < BINK_frames(eax);
 	eax = 0u - (eax - eax - carry);
 	return eax;
 }
@@ -112,31 +112,31 @@ uint32_t vcMovieIsPlaying(uint32_t movie)
 /* Writes where a movie is: the data's folder, the platform's, vcMovie and the name. */
 uint32_t vcMoviePath(uint32_t edx, uint32_t buffer, uint32_t name)
 {
-	uint8_t ecx = 0;
-	uint32_t data_dir = 0, eax = 0, edx_2 = 0, name_2 = 0;
-	uint32_t name_3 = 0, saved_eax = 0;
+	uint8_t character = 0;
+	uint32_t data_dir = 0, dest_ptr = 0, name_2 = 0, result = 0;
+	uint32_t name_3 = 0, result_2 = 0;
 
 	name_2 = name;
 	if (name_2 == 0u)
 	{
-		eax = vcGetDataDir();
-		edx_2 = buffer;
+		result = vcGetDataDir();
+		dest_ptr = buffer;
 		do
 		{
-			ecx = MEM8(eax);
-			eax++;
-			MEM8(edx_2) = ecx;
-			edx_2++;
-		} while (ecx != 0u);
-		return eax;
+			character = MEM8(result);
+			result++;
+			MEM8(dest_ptr) = character;
+			dest_ptr++;
+		} while (character != 0u);
+		return result;
 	}
 	name_3 = name_2;
-	eax = vcGetPlatformName();
-	saved_eax = eax;
+	result = vcGetPlatformName();
+	result_2 = result;
 	data_dir = vcGetDataDir();
 	g_edx = edx;
-	eax = x86_call(crt_sprintf, 0x00140754u, 5, buffer, FormatMoviePath_VA, data_dir, saved_eax, name_3);
-	return eax;
+	result = x86_call(crt_sprintf, 0x00140754u, 5, buffer, FormatMoviePath_VA, data_dir, result_2, name_3);
+	return result;
 }
 
 void MovieSkipPressed_entry(void)

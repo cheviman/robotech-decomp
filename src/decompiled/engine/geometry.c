@@ -171,7 +171,7 @@ uint32_t SphereSweepAgainstBox(uint32_t box, uint32_t transform, uint32_t positi
 {
 	SphereSweepAgainstBox_Locals *local = NULL;
 	bool L_11B3D8 = false;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, hit_object = 0, level_box = 0, level_box_2 = 0, matrix3x3 = 0, matrix3x3_2 = 0, maximum = 0, scene_sweep = 0, vector3 = 0;
+	uint32_t axis = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, hit_object = 0, level_box = 0, level_box_2 = 0, matrix3x3 = 0, matrix3x3_2 = 0, maximum = 0, other_axis = 0, scene_sweep = 0, vector3 = 0;
 	uint32_t position_2 = 0, transform_2 = 0, box_2 = 0;
 	double dot = 0, f0 = 0, f1 = 0, ray_distance = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
 
@@ -270,14 +270,14 @@ uint32_t SphereSweepAgainstBox(uint32_t box, uint32_t transform, uint32_t positi
 					ecx = local->at_1C[1];
 					local->at_0[0].f = (float)f0;
 					eax = local->at_1C[0];
-					edi = MEM32(edx);
+					other_axis = MEM32(edx);
 					local->at_8[1] = ecx;
 					local->at_8[0] = eax;
 					maximum = level_box + 0xCu;
-					ecx = MEM32(edx - 4u);
+					axis = MEM32(edx - 4u);
 					level_box_2 = level_box;
 					local->at_8[2] = local->at_1C[2];
-					eax = VectorClampToBounds(ecx, frame + 8u, level_box_2, frame + 0x1Cu, edi, maximum);
+					eax = VectorClampToBounds(axis, frame + 8u, level_box_2, frame + 0x1Cu, other_axis, maximum);
 					L_11B3D8 = eax != 0u;
 					if (!L_11B3D8)
 					{

@@ -1843,8 +1843,8 @@ field    vcPad  1C8  pressed_at_white           u32   # the white button
 field    vcPad  1CC  pressed_at_black           u32   # the black button
 field    vcPad  1D0  pressed_at_start           u32   # START
 field    vcPad  1D4  pressed_at_back            u32   # BACK
-field    vcPad  1E0  read_before                u8[24]# the read before the last, which the next read moves here
-field    vcPad  1F8  read                       u8[24]# the pad as vcPadRead last read it: the sticks as bytes, the buttons 0 to 255
+field    vcPad  1E0  read_before                vcPadReading# the read before the last, which the next read moves here
+field    vcPad  1F8  read                       vcPadReading# the pad as vcPadRead last read it: the sticks as bytes, the buttons 0 to 255
 
 # The vehicles' parameters: each vehicle type's file keeps 62 constants (floats and counts) in .rdata after its
 # model's and its shadow's names, and its registering function stores the address of each in the type's record.
@@ -15164,7 +15164,7 @@ field   StructureStart  34  part_hit_points  f32     # the Building's part_hit_p
 # ======== The structures the parameters point at (sessions10 fields_2, 29-11-2026) ========
 struct  vcSnd  24                              # a vcSnd's record (vcSnd_Create: 0x24 bytes): the wave of a sound file, which a vcSound plays
 field   vcSnd  00  flags        u32            # the file's one word: bit 0 set sends it to the voices from 8 up (8 to 15 flat, 16 to 63 positional), clear to voices 0 to 7 (SoundVoiceFindIdle, SoundVoiceFindOldest)
-field   vcSnd  08  format       u8[18]         # the wave's 0x12-byte format (vcSnd_LoadChunk reads it here)
+field   vcSnd  08  format       WaveFormatEx         # the wave's 0x12-byte format (vcSnd_LoadChunk reads it here)
 field   vcSnd  1C  data_size    u32            # the bytes of its data
 field   vcSnd  20  data         u32            # its data, from malloc: the buffer SoundVoicePlayOnce gives the voice (vcSndFreeData frees it)
 struct  vcSound  48                            # a vcSound's record (vcSound_GetSize 0x48): a sound the game plays or places in the world
@@ -15215,7 +15215,7 @@ field   vcMotionFiles  1C  quads         u32   # the quads, from malloc (MotionF
 struct  vcStringManager  18                    # a vcStringManager's record (vcStringManager_Create: 0x18 bytes)
 field   vcStringManager  00  text_size    s32  # the bytes of its text
 field   vcStringManager  04  text         u32  # its text, from malloc
-field   vcStringManager  0C  entries      u32  # its table of entries, 0x14 bytes each, from malloc
+field   vcStringManager  0C  entries      u32 vcStringManagerEntry  # its table of entries, 0x14 bytes each, from malloc
 field   vcStringManager  10  entry_count  s32  # how many entries
 struct  vcPak  C                               # a vcPak's record (vcPak_Create: 0xC bytes): a pack of objects loaded together
 field   vcPak  00  object_count  s32           # how many objects it holds
@@ -34248,3 +34248,456 @@ ret  vcTextureGetFrame                            eax                     =frame
 ret  vcTextureGetFrameData                        eax                     =frame_data               # the data of the frame at a time
 ret  vcTextureGetHeight                           eax                     =height                   # the texture's height field
 ret  vcTextureGetWidth                            eax                     =width                    # the texture's width field
+
+# ======== section s-engine-io (16-12-2026): engine/vcObject.c, objects.c, vector.c, vcSound.c, vcMusic.c, vcSFXBank.c, vcSnd.c, pad.c, storage.c, vcStringManager.c, list.c, movie.c, vcPak.c, files.c, gcComponent.c, random.c ========
+param  ListGetFirst  arg0  list  Container   # the list whose first node is handed back and made current
+param  ListGetNext  arg0  list  Container   # its current node is advanced
+param  ListAppend  arg0  list  Container   # the list the new node goes to
+param  ListAppend  arg1  value   # the word the new node holds
+ret    ListGetFirst  ecx  =list_out   # the list again, as it was handed in
+ret    ListGetNext  ecx  =list_out   # the list again, as it was handed in
+struct  vcMovie  4   # an open movie: its Bink handle first
+field   vcMovie  0  bink  u32 BINK   # what BinkOpen gave
+struct  BINK  10   # Bink's handle, its first four words (vcMovieIsPlaying reads two)
+field   BINK  0  width  u32
+field   BINK  4  height  u32
+field   BINK  8  frames  u32   # how many frames the movie has
+field   BINK  C  frame_num  u32   # the frame it is at
+param  vcMovieIsPlaying  arg0  movie  vcMovie   # its first word is the Bink handle
+param  gcComponent_Load  arg3  out  gcComponent   # receives the handle GameObjectLoad returns
+param  vcSnd_LoadChunk  arg3  snd  vcSnd   # the record filled
+field   vcSnd  04  play_time_ms  u32   # how long a placed sound stays in use: the format's byte rate * 1000 / data_size + 250 (vcSnd_LoadChunk; SoundQueueAtPoint adds it to the time it queues)
+struct  WaveFormatEx  12   # Windows' WAVEFORMATEX, the 18 bytes a sound file and SoundSystemInit fill
+field   WaveFormatEx  0  format_tag  u16
+field   WaveFormatEx  2  channels  u16
+field   WaveFormatEx  4  samples_per_sec  u32
+field   WaveFormatEx  8  avg_bytes_per_sec  u32
+field   WaveFormatEx  C  block_align  u16
+field   WaveFormatEx  E  bits_per_sample  u16
+field   WaveFormatEx  10  extra_size  u16
+param  StringTableFindIndex  edi  bank  vcSFXBank   # its table (offsets) and sound_data (the names' bytes) are searched
+param  StringTableAddString  ebx  bank  vcSFXBank   # the bank the name is added to
+param  ObjectStringTableOpenGap  esi  string_manager  vcStringManager   # its entries and text move
+param  ObjectStringTableReserve  ebx  string_manager  vcStringManager   # its text and entry table grow
+param  ObjectStringTableReserve  edx  extra_bytes   # the bytes its text grows by
+param  vcStringManager_Load  arg0  handle   # given to ObjectAddString for each entry of a version 0 file
+param  vcStringManager_Load  arg1  file   # vcFileReadU32 and vcFileReadIfOpen read from it
+param  vcStringManager_Load  arg2  version   # 0 means the entries come one by one with their text
+param  vcStringManager_Load  arg3  manager  vcStringManager   # the record read into
+param  vcStringManager_Load  arg4  unused_4   # never read: stored in the frame only
+param  vcStringManager_Load  arg5  unused_5
+param  vcStringManager_Load  arg6  unused_6
+# vector.c
+param  VectorNormalize  arg0  vector  Vector3   # three floats read and normalised in place
+param  VectorAngleLessThan  arg1  entity  Entity   # position +8, the forward axis +0x38 +0x44 +0x50 (orientation)
+param  VectorAngleLessThan  arg2  point  Vector3   # the direction from the entity to it is measured
+param  MatrixBuildOrthonormalBasis  arg0  out  Matrix3x3   # nine floats written +0..+0x20
+param  MatrixBuildOrthonormalBasis  arg1  eye  Vector3
+param  MatrixBuildOrthonormalBasis  arg2  target  Vector3
+param  Vector3ResolveAxisLimits  arg3  matrix  Matrix3x3   # three axis rows at 0, 0xC, 0x18
+param  Matrix4x4Determinant  arg0  matrix  Matrix4x4
+param  Matrix4x4Invert  arg0  out  Matrix4x4   # sixteen floats written, identity when singular
+param  Matrix4x4Invert  arg1  matrix  Matrix4x4
+param  Matrix4x4ExtractSubmatrix  arg0  matrix  Matrix4x4
+param  OrthonormalBasisBuildFromDirection  arg0  matrix  Matrix3x3
+param  OrthonormalBasisBuildFromDirection  arg1  direction  Vector3
+param  DirectionBuildRandomSpread  arg0  direction  Vector3
+param  DirectionBuildRandomSpread  arg1  matrix  Matrix3x3
+param  VectorComputeCrossAndDot  arg0  plane  Plane   # normal +0, distance +0xC written
+param  VectorComputeCrossAndDot  arg1  point_a  Vector3
+param  VectorComputeCrossAndDot  arg2  point_b  Vector3
+param  VectorComputeCrossAndDot  arg3  point_c  Vector3
+ret    Matrix3x3MultiplyVectorTransposed  ecx  =vector_ptr   # the vector's address, left in ecx
+param  VectorClampToBounds  ecx  axis   # the component clamped (vector + axis*4)
+param  VectorClampToBounds  edi  other_axis
+param  VectorClampToBounds  ebx  minimum  Vector3   # the lower bounds
+ret    VectorNormalize  eax  =fpu_status   # fnstsw's word, left in eax
+ret    FileReadTriples  eax  =words_read   # vcFileReadU32s's answer
+# vcObject.c, vcMusic.c, storage.c, pad.c
+param  EffectSpawnInstancesFromBoxFiltered  esi  vc_object  vcObject   # the vcObject whose slot lists at +0x1E8 and +0x1F4 are filtered
+param  vcObject_Reload  arg0  handle
+param  vcObject_Reload  arg1  file
+param  vcObject_Reload  arg2  version
+param  vcObject_Reload  arg3  object  vcObject   # the record: its model +0xBC, its children from +0xC0
+param  vcObject_Reload  arg4  unused_4
+param  vcObject_Reload  arg5  unused_5
+param  vcObject_Reload  arg6  unused_6
+param  vcObject_Load  arg0  handle
+param  vcObject_Load  arg1  file
+param  vcObject_Load  arg2  version
+param  vcObject_Load  arg3  object  vcObject   # the record the file fills: matrix +0, position +0x24, flags +0x90, children +0xC0
+param  vcObject_Load  arg4  unused_4
+param  vcObject_Load  arg5  unused_5
+param  vcObject_Load  arg6  unused_6
+param  MusicFileCancelAndClose  arg0  music  vcMusic   # its handles at +0xA4, +0xC4
+param  vcMusic_LoadChunk  arg3  music  vcMusic   # the music record the chunk fills
+param  StorageDeviceMount  esi  storage_device  vcStorageDevice
+param  StorageSaveGameReadFileInfo  eax  device
+param  StorageSaveGameReadFileInfo  ecx  save_index
+param  PadRumbleSlotStart  esi  step   # the effect's step started
+param  PadSetVibration  eax  effect   # left in eax: the slot's effect
+param  PadSetVibration  ecx  intensity   # left in ecx: the slot's intensity
+param  CircularBufferRead  eax  ring_size   # the ring's bytes, where the offset wraps
+param  CircularBufferRead  edx  byte_count   # the bytes read
+param  StorageDeviceQueryFreeSpace  esi  storage_device  vcStorageDevice   # its drive's sizes are written at +0x20..+0x34
+struct  vcPadReading  18   # a pad as vcPadRead reads it: a byte a control, in vcPad's order
+field   vcPadReading  00  left_x  u8
+field   vcPadReading  01  right_x  u8
+field   vcPadReading  02  left_y  u8
+field   vcPadReading  03  right_y  u8
+field   vcPadReading  04  left_thumb  u8
+field   vcPadReading  05  right_thumb  u8
+field   vcPadReading  06  up  u8
+field   vcPadReading  07  down  u8
+field   vcPadReading  08  left  u8
+field   vcPadReading  09  right  u8
+field   vcPadReading  0A  left_trigger  u8
+field   vcPadReading  0C  right_trigger  u8
+field   vcPadReading  0E  x  u8
+field   vcPadReading  0F  a  u8
+field   vcPadReading  10  y  u8
+field   vcPadReading  11  b  u8
+field   vcPadReading  12  white  u8
+field   vcPadReading  13  black  u8
+field   vcPadReading  14  start  u8
+field   vcPadReading  15  back  u8
+param  vcPadRead  arg1  read  vcPadReading
+param  vcPadReadHasInput  arg0  pad_state  vcPadReading
+param VectorListAddAverage eax vector_list  # its count at +0x18, the vectors from +0x1C
+local vcMovieSetSoundSystem 00118700 eax direct_sound  # DirectSound, the IDirectSound given to BinkSetSoundSystem
+local gcComponent_Create 000D6F74 eax component  # crt_calloc'ed 4 bytes, its one word zeroed
+local gcComponent_Collect 000D708C,000D7098 eax changed_bits  # GameObjectCollect's bits ORed with changed
+local vcSnd_LoadChunk 0010CAB8 edi data_size_ptr  # format + 0x14: the record's data_size, read from the file
+local vcSnd_LoadChunk 0010CAC5,0010CAF2 eax data  # crt_malloc'ed data_size bytes, the wave's data, read into it
+local vcSnd_Create 0010DFD4 eax vc_snd  # the 0x24 bytes crt_calloc hands back
+local vcPak_Create 00112B34 eax vc_pak  # the 0xC bytes crt_calloc hands back
+local vcPak_Collect 00112B8F,00112BA5 ebx changed_bits  # changed ORed with each object's vcObjectCollectChanged
+local vcPak_GetSize 00112BCF,00112BED ebx pak_size  # 0xC plus 4 per object, plus each object's size
+local vcPak_Load 00112C45,00112C66 eax progress_callback  # vcPakProgressCallback, called every eighth object
+local vcPak_Load 00112C0E,00112C3F,00112C57 ebx until_progress  # counts down from 8 to the next progress call
+local vcPak_Reload 00112CA7,00112CC8 eax progress_callback  # vcPakProgressCallback, called every eighth object
+local vcPak_Reload 00112C7B,00112CA4,00112CB9 ebx until_progress  # counts down from 8 to the next progress call
+local vcFileCreateSuccess 001127FA,00112802,00112806 eax created  # whether vcFileCreate gave a handle (made 0 or 1)
+local vcSFXBank_GetSize 0013CE2B,0013CE39 eax bank_size  # 0x110 plus the sound data's size
+local vcSFXBank_Create 0013CFB9,0013D0DA eax new_bank  # the 0x110 bytes crt_calloc hands back
+local vcSFXBank_Create 0013CFC2 ebx bank  # the new bank, the table the names are added to
+local vcSFXBank_Create 0013CFBE esi bank_handle  # the handle given to StringTableAddString
+local StringTableFindIndex 0013CE75 eax comparison  # crt_stricmp's answer: 0 where the names match
+local StringTableAddObjectName 0013D19F,0013D1D1,0013D1DC ebx bank  # the bank record the handle resolves to
+local StringTableAddObjectName 0013D1ED,0013D200 eax index  # where the name is in the bank's table (StringTableAddString)
+local ObjectStringTableOpenGap 001118A7,00111900 ebx entry_offset  # index * 0x14: the entry's place in the entry table
+local vcStringManager_Create 00111934 eax vc_string_manager  # the 0x18 bytes crt_calloc hands back, cleared
+local vcGenerateUniqueRandomName 0011216F esi searched_handle  # the object whose names are searched
+local vcObject_Create 0013A718,0013A72F eax vc_object  # the 0x21C bytes crt_calloc hands back
+local vcObject_Create 0013A71D esi new_object  # the new vcObject, initialised by vcSceneObjectInit and handed back
+local vcObject_Destroy 0013A762,0013A77A,0013A791,0013A7A7,0013A7B1,0013A7C7 edi handle_ptr  # a child's or a listed object's handle slot, released
+local vcObject_Collect 0013A7FC,0013A821 ebp changed_bits  # changed ORed with the model's and each child's collect
+local vcObject_Collect 0013A80E,0013A82D edi child_ptr  # the child slot (0x24 bytes apart from +0xC0)
+local EffectSpawnInstancesFromBoxFiltered 0013A85E ebx second_slots  # matrix + 0x1F4: the three-slot list filtered
+local EffectSpawnInstancesFromBoxFiltered 0013A871 ebp first_slots  # matrix + 0x1E8: the other three-slot list
+local EffectSpawnInstancesFromBoxFiltered 0013A843,0013A8C0 eax collected  # SceneGraphCollectObjectsWithTransform's answer (0 where skipped)
+local vcObject_GetSize 0013A952,0013A971 ebx child_ptr  # the child slot
+local vcObject_GetSize 0013A945,0013A965 edi total_size  # 0x21C plus the model's and each child's size
+local vcObject_GetSize 0013A8E5,0013A913,0013A91F,0013A979,0013A97F eax vc_model  # the model's record the handle resolves to
+local vcObject_Reload 0013A9A7,0013A9D5,0013A9DF,0013AA3A eax model_record  # the model's record the handle resolves to
+local vcObjectGetOrCreateByName 0010E233 esi name_ptr  # the name given
+local vcObjectGetOrCreateByName 0010E240,0010E257 ecx character  # the name's bytes, copied or scanned
+local vcObjectTransformPoint 001255F9 edx position_ptr  # the object's position at +0x264F8
+local vcObjectCacheFindNamedEntryIndex 00112036,00112074 edi entry_ptr  # walks the 0x14-byte entries, their name first
+local vcObjectCacheFindNamedEntryIndex 00112044,0011205F esi entry_name_ptr  # the entry's name walked by the compare
+local vcObjectCacheFindNamedEntryIndex 00112046,00112052 ebx name_char  # a byte of name
+local vcObjectCacheFindNamedEntryIndex 00112048,00112055 edx name_char_2  # the same byte
+local vcObjectCacheFindStringEntryIndex 001120F0 edx text_offset  # the entry's text offset, -1 for a free one
+local vcObjectCacheFindStringEntryIndex 00112103,00112110 edx entry_char_copy  # the same character, kept for the zero test
+local vcObjectCacheFindStringEntryIndex 001120A0,001120D7,001120DB edi vc_string_manager  # the record of object_handle
+local vcObjectCacheFindStringEntryIndex 001120E9,00112132 ebp entry_offset_ptr  # walks the entries' text offsets
+local vcObjectCacheFindStringEntryIndex 00112101,0011210D ebx entry_char  # a character of the entry's text in the pool
+local vcObjectCacheFindStringEntryIndex 001120FB,0011211A esi text_ptr  # text walked by the compare
+local vcObjectAssignRef 00126C9C edi field_ptr  # where the handle is stored
+local StorageDeviceComputeReadBufferBlocks 000BCD5F,000BCD65,000BCD6A edi extra_block  # 1 when the size is not a whole number of 16 KB blocks
+local StorageDeviceMount 0012DAF3 edi root_path  # the record's drive root, after its drive letter
+local StorageDeviceMount 0012DAE9 ebx drive_letter  # the letter XMountMUA gave
+local StorageDevicesApplyChanges 0012DB8B,0012DC70 ebp unit_offset  # the units' records, past the hard disk's, 0x3DC40 each
+local StorageDevicesApplyChanges 0012DC0F esi storage_device  # the removed unit's record
+local StorageDevicesInit 0012DCA7 esi root_path  # the hard disk's drive root
+local StorageDevicesEnumerate 0012DD22,0012DD86 edi unit_offset  # the units' records, 0x3DC40 each
+local StorageDevicesEnumerate 0012DD26 ecx port  # the unit's controller port
+local StorageDevicesUnmountAll 0012DDBE,0012DE42 ebp unit_offset  # the units' records, 0x3DC40 each
+local StorageDevicesUnmountAll 0012DDC9 esi record  # the unit's record (its own fields at +0x3DC40)
+local StorageDevicesUnmountAll 0012DE06 edi root_path  # its drive root
+local StorageEventTake 0012DE8A eax event  # vcStorageEvent
+local StorageDeviceIsReady 0012DEE0,0012DEF0,0012DEF6 eax storage_device  # the device's record
+local StorageDeviceGetFreeSpace 0012DF10,0012DF20,0012DF24,0012DF28 eax storage_device  # the device's record
+local StorageDeviceGetFileCount 0012DF40,0012DF49,0012DF4C eax storage_device  # the device's record
+local StorageDeviceGetReadBufferSize 0012DFB0,0012DFBC,0012DFC4 eax storage_device  # the device's record
+local StorageDeviceCopyFileEntry 0012DF61 ecx save_count  # the device's saved games
+local StringUtf16ToAnsi 0012DFD4,0012DFEF eax code_unit  # a UTF-16 code unit of source
+local StringUtf16ToAnsi 0012DFD0,0012DFF3 ecx source_ptr  # walks source
+local StringUtf16ToAnsi 0012DFDC,0012DFF6 edx destination_ptr  # walks destination
+local SystemLaunchDashboardForBlocks 0012E0A0 eax launch_result  # what XLaunchNewImageA hands back
+local MemoryUnitUpdateDeviceChanges 0012E15D,0012E1D1 edi unit_count  # vcMemoryUnitCount
+local MemoryUnitUpdateDeviceChanges 0012E179,0012E17F,0012E19F,0012E1A5,0012E1E9,0012E1F0,0012E210,0012E217 esi unit_bit  # the unit's bit in the masks
+local StorageDeviceDeleteSaveGame 0012E8F3 esi storage_device  # the device's record
+local PadQueryCapabilities 0010F881,0010F892 esi pad_port  # the port, then its offset in PadRumbleSlots
+local vcPadReset 0011134D esi read_before_ptr  # the pad's read before the last
+local vcPadReset 00111353 ebx read_ptr  # the pad's last read
+local vcPadReset 00111344 edx pad_offset  # port * 0x210
+local vcPadClearPresses 001113BB,001113CB,001113E2,001113FB ecx flags_left  # counts the 0x18 pairs of flags cleared
+local vcPadRecordClose 00111770,00111779 eax was_open  # vcPadRecordIsOpen
+local vcPadPlaybackOpen 001117BB,001117C7,001117FE eax recording_name  # name, or vcInputRecordingFileName
+local vcPadCloseAll 001123E1,001123F3 esi handle_offset  # walks vcPadHandles
+local vcPadCloseAll 001123E3,001123EE eax pad_handle  # the port's handle
+local vcPadUpdateDevices 00112460 ebx port_bit  # the port's bit in XGetDeviceChanges' masks
+local vcPadUpdateDevices 00112464 ebp removed_bit  # port_bit where the pad was taken out
+local vcPadUpdateDevices 00112441,0011250D esi calibration_offset  # the port's vcPadCalibration, 0x1C each
+local vcPadCalibrate 0011254F,0011255E,001125EF,001125FE esi dead_zone  # 10000 until both ends of both axes were seen, 4096 after
+local vcPadReadHasInput 00112919,0011297A,0011297D eax units_changed  # MemoryUnitAnyDeviceChanged's answer
+local vcPadInitPlatform 001129D5,00112A5B esi calibration_offset  # the port's vcPadCalibration, 0x1C each
+local MusicPause 0012997D,001299B4,001299B8 esi vc_music  # the record of handle
+local MusicResume 00129A0D,00129A44,00129A48 esi vc_music  # the record of handle
+local MusicRelease 00129ABD,00129AF4,00129AF8 esi vc_music  # the record of handle
+local VectorNormalize 00011AA2 eax fpu_status  # x87_status after the length's compare
+local FileReadMatrix 0011545C eax words_read  # vcFileReadU32s's answer
+local IntegerLog2 001153F4,00115400 ecx remaining  # value halved until zero
+local IntegerLog2 001153F6,00115402 eax log2  # the halvings counted
+local VectorHalfDistance 000DC3AF ebx second_point  # points + 0xC
+local vcObjectSetObjectCount 0012569A,001256B9,001256CE,001256EC edi slot_ptr  # walks the object handles at +0x2A528
+local vcObjectSetObjectCount 00125640,00125673,0012567E esi record  # the record of handle
+local vcObjectSetObjectCount 00125630,001256F3 ecx object_handle  # handle's copy, given to vcObjectMarkChanged
+local vcObjectSetEntryCount 0012571E,00125755,00125759 esi record  # the record of handle
+local vcObjectSetReferenceArray 00133C5F,00133C96,00133C9A esi record  # the record of handle
+local vcObjectSetReferenceArray 00133CA3 eax references  # the crt_calloc of count 8-byte slots
+local vcObjectGetFirstReference 00133D10,00133D3E,00133D48,00133D81 eax record  # the record of the object found
+local vcDefault_CollectFirstChild 0013EE08 edx child_handle  # the object's first word
+local vcDefault_CollectFirstChild 0013EE0C,0013EE18 eax child_changed  # the child's changed bits, ORed with changed
+local vcObjectEntryAllocBuffers 00141517,0014154E,00141552 edi vc_model  # the record of the entry's object
+local vcObjectEntryAllocBuffers 001414FF,0014150F esi sub_object_ptr  # groups + index * 0x138
+local vcObjectCacheResolveFields 000270EC,0002711A eax record  # the record of handle
+local vcObjectCacheResolve entry eax object_handle  # *p_eax
+local vcObjectCacheResolve 00107EB8,00107EEE eax record  # the answer
+local vcObjectTransformPoint 001255AC,001255DA,001255E4 eax record  # the record of handle
+local vcObjectDraw 00141280,00141293 ebx sub_object_ptr  # walks the model's sub objects, 0x138 apart
+local MovieSkipPressed 00016706 edx pad3_start  # vcPad_pressed_start of pad 3
+local MovieSkipPressed 0001671C,00016A51 esi pad3_pressed  # a press of pad 3 kept in a register (A, or the right thumb)
+local MovieSkipPressed 00016722,00016A57 edi pressed_2  # another press kept (pad 2's START, or pad 3's left thumb)
+local MovieSkipPressed 00016728,00016A5D ebx pressed_3  # another (pad 2's A, or pad 3's right trigger)
+local vcMoviePath 00140739,0014074F,00140758,00140763 eax result  # the data's folder walked, or the platform's name, then sprintf's answer: what is handed back
+local vcMoviePath 0014075D,00140766 edx dest_ptr  # walks buffer
+local vcMoviePath 00140761 ecx character  # a byte of the folder
+local ListAppend 00118D03 eax new_node  # the 12 bytes crt_malloc gives
+local ObjectStringTableOpenGap 001118C7 edi gap_ptr  # where the gap opens, cleared
+local ObjectStringTableOpenGap 001118CA edx count_low_byte  # byte_count's low byte, the bytes past the dwords
+local ObjectStringTableReserve 0011196B,0011198B,001119D8,001119FF edi dest_ptr  # where the clear and the copy write
+local ObjectStringTableReserve 00111964,001119D1 esi count_low_byte  # the low byte of the bytes cleared
+local ObjectStringTableReserve 00111986,001119FA eax copy_low_byte  # the low byte of the bytes copied
+local ObjectStringTableReserve 00111A17,00111A4A esi buffer_ptr  # the old text, the old entries, then the new entry walked
+local ObjectStringTableReserve 0011195B,001119BF eax block  # a heap block: crt_calloc's answer, or the old entries
+local vcStringManager_Copy 00111C2D,00111C3D,00111CB7,00111CC2,00111CE6 eax buffer_ptr  # the old entries and text freed, then the source's name walked
+local vcStringManager_Copy 00111C68 ebx dest_record  # the record copied into
+local vcStringManager_Copy 00111CAF,00111CDC esi entry_offset  # i * 0x14
+local vcStringManager_Copy 00111C72 eax count_low_byte  # the entries' byte count's low byte
+local vcStringManager_Copy 00111C89,00111CC0 edx byte_value  # the text count's low byte, then a byte of a name
+local vcStringManagerGetText 00111CFC,00111D2D,00111D73 esi cached_handle  # vcObjectCacheHandle, or manager once cached
+local vcStringManagerGetText 00111D07,00111D41,00111D47 ebx record  # the record of manager, 0 for none
+local ObjectAddString 00111E10,00111E44,00111E4F ebx record  # the record of object_handle
+local ObjectAddString 00111E6C esi text_bytes  # text's length + 4: the bytes it takes
+local ObjectAddString 00111E60,00111F50 ecx character  # a byte of text
+local ObjectAddString 00111F70 eax character_2  # a byte of name
+local vcStringManager_Load 00112300 ecx total_entries  # its entry_count
+local StringTableAddString 0013CEC1 ecx character  # a byte of name, counting its length
+local StringTableAddString 0013CF2A,0013CF32,0013CF6E,0013CF7A ecx copy_count  # the bytes (then dwords) to copy
+local StringTableAddString 0013CF78 edx copy_low_byte  # its low byte, the bytes past the dwords
+local StringTableAddString 0013CEA4,0013CF57 esi source_ptr  # name, or the old data copied into the new buffer
+local StringTableAddString 0013CF0C ebp growth_bytes  # edi + 0x7F rounded down to 128: what the data grows by
+local vcMusic_Create 0013EC97 eax record  # the record's bytes crt_calloc gives
+local CircularBufferRead 0012948D,001294B1 eax ring_offset  # *offset, then where the read ends
+local CircularBufferRead 0012948B,001294BE ebx ring_bytes  # the ring's size, then the bytes left in it past the offset
+local CircularBufferRead 00129493 esi source_ptr  # buffer + offset, where the read starts
+local CircularBufferRead 001294DA edi destination_rest  # past the first piece
+local CircularBufferRead 0012949E,001294A2,001294C0,001294C4,001294DD,001294E1 ecx copy_count  # bytes, then dwords, to copy
+local CircularBufferRead 001294A0,001294C2,001294DF eax copy_low_byte  # the count's low byte, the bytes past the dwords
+local MusicPlayPart 0012984D,00129884,00129888 esi vc_music  # the record of handle
+local MusicPlayPart 0012989B ebx current_part  # +0x88, the part playing
+local MusicPlayPart 001298A2,001298B0 edi new_part  # part
+local MusicPlayPart 001298E7,001298F2 edx stopped_part  # +0x88 again, its buffer stopped
+local MusicSetBufferVolumes 00129BE8 esi ds_volume  # volume as DirectSound's hundredths of a decibel
+local MusicSetBufferVolumes 00129C02,00129C13 ebx buffers_left  # counts the three part buffers
+local MusicSetBufferVolumes 00129B7F,00129BB6,00129BBA,00129BFF,00129C10 edi buffer_ptr  # the record, then its part buffers from +4
+local MusicBufferDestroy 001293C1,00129425,0012945B esi buffer_ptr  # the record, then its part buffers from +4
+local MusicBufferDestroy 00129428,0012945E edi parts_left  # counts the three parts
+local StorageDeviceQueryFreeSpace 0012DA72 ecx total_bytes_high  # GetDiskFreeSpaceExA's total size, high word
+local StorageDeviceQueryFreeSpace 0012DA76 edx free_bytes_low  # its free room, low word
+local StorageDevicesEnumerate 0012DCF7,0012DD2F,0012DD36 eax device_mask  # XGetDevices' mask, then the unit's bit
+local StorageDevicesEnumerate 0012DD31 edx slot  # i & 1
+local StorageDevicesApplyChanges 0012DB92 ecx port  # unit / 2
+local StorageSaveGameReadFileInfo 0012E2CC ebx file_handle  # CreateFileA's handle of the data file
+local StorageSaveGameReadFileInfo 0012E287 edi storage_device  # the device's record
+local StorageSaveGameReadFileInfo 0012E327,0012E342 edx time_byte  # a byte of the save's time (minute, then day)
+local StorageSaveGameReadFileInfo 0012E356 edx year  # the time's year
+local StorageDeviceScanSaveGames 0012E3A4 esi storage_device  # the device's record
+local StorageDeviceScanSaveGames 0012E423 ecx save_count  # save_count + 1, stored back
+local StorageDeviceScanSaveGames 0012E458,0012E481 ebp found_name_ptr  # the find data's save names (UTF-16), 0x344 bytes apart
+local StorageDeviceReadSaveGame 0012E4C8,0012E5BC edx storage_device  # the device's record
+local StorageDeviceReadSaveGame 0012E572 ebx data_ptr  # buffer
+local StorageDeviceWriteSaveGame 0012E635,0012E83D ebp file_handle  # CreateFileA's handle of the data file, 0 before
+local StorageDeviceWriteSaveGame 0012E7F5 edi data_size  # size
+local StorageDeviceWriteSaveGame 0012E7FC ebx data_ptr  # data
+local StorageDeviceWriteSaveGame 0012E66C,0012E6D7 eax time_part  # the local time's hour, then its minute
+local StorageDeviceWriteSaveGame 0012E775,0012E7B5,0012E7F0,0012E838,0012E853,0012E86D,0012E8A1 eax result  # what each XAPI call answers
+local SoundPlayPositional 0010D9E8,0010DA1E,0010DA27 edi vc_sound  # the record of sound_handle
+local SoundPlayPositional 0010DA76 ecx game_time  # vcGameTime
+local SoundPlayPositional 0010DAD1 ebx buffer  # the chosen voice's IDirectSoundBuffer
+local SoundSystemRestartBuffers 0010D055,0010D09F ebx voices_left  # counts the 64 voices
+local SoundSystemRestartBuffers 0010D0B4,0010D0CB esi play_flags  # 1 when the speech is to loop
+local SoundVoiceFindOldest 0010CB3B,0010CB47,0010CB50 edi last_voice  # the last voice of the vcSnd's range
+local SoundVoiceFindOldest 0010CB68 esi start_time  # the voice's start_time
+local SoundVoiceFindOldest 0010CB23,0010CB7E ebx oldest_time  # time, then the oldest start_time seen
+local SoundVoiceFindOldest 0010CB5A,0010CB64,0010CB81 edx voice_time_ptr  # walks the voices' start_time, 0x28 apart
+local SoundVoiceChoose 0010D0FC,0010D133,0010D137 edi snd_record  # the record of sound's vcSnd
+local SoundSlotPlayBuffer 0010E786,0010E7B8 esi vc_sound  # the record of sound_handle
+local SoundSlotPlayObject 0010E7F6,0010E828 esi vc_sound  # the record of sound_handle
+local vcSoundPlayAtPointHeld 0010F23C,0010F26E,0010F279 ecx vc_sound  # the record of sound_handle
+local SoundVoicePlayOnce 0010D285 ebx buffer  # the voice's IDirectSoundBuffer
+local SoundVoicePlayOnce 0010D282,0010D28C esi voice_ptr  # SoundVoices + voice * 0x28
+local SoundSystemUpdate 0010D51F,0010D7B9 ebp ended_count_copy  # ended_count, the handles to stop
+local SoundQueueAtPoint 0010EFC9,0010F006,0010F057,0010F091,0010F0CD ecx cached_record  # vcObjectCacheData
+local QuadtreeRefreshObjects 0010EB3F,0010EB76,0010EB7A,0010ED2F,0010ED61,0010ED6C esi sound_record  # the record of a pending sound
+local SpeechStreamRefill 0010CDF0,0010CE7C esi chunk_ptr  # the half of SpeechStreamData read into
+local ObjectAddRefSlot 0013AF04,0013AF3A,0013AF43 edi vc_object  # the record of handle
+local vcObjectQueueDraw 0013B9F8,0013BA27,0013BA32 esi record  # the record of handle
+local vcObjectQueueDraw 0013BA41,0013BA6E,0013BAA5 ebp model_record  # the record of the model (+0xBC), 0 before
+local vcObjectQueueDraw 0013BA34,0013BBE0 eax flags  # +0x1E0
+local SceneObjectCopyBoundsAndChildCount 0013B232,0013B26C,0013B270 esi vc_object  # the record of handle
+local SceneObjectCopyBoundsAndChildCount 0013B356,0013B384,0013B38F edi model_record  # the record of model_handle
+local SceneObjectCopyBoundsAndChildCount 0013B2DC,0013B2F4,0013B3AD,0013B3CB ebx child_ptr  # the child slot (0x24 bytes apart from +0xC0)
+local SceneObjectCopyBoundsAndChildCount 0013B224,0013B245 ecx cached_handle  # vcObjectCacheHandle
+local SceneObjectCopyBoundsAndChildCount 0013B391 eax model_child_count  # the model's +4
+local PadSetVibration 0010F7E0 ebp random_max  # the random speed's upper bound (the step value's second byte)
+local PadSetVibration 0010F827 edx feedback_status  # XINPUT_FEEDBACK's dwStatus
+local vcPadRumbleUpdate 0010FABC,0010FB56 ebp rumble_step_ptr  # the slot's effect step
+local vcPadRumbleUpdate 0010FACA,0010FAE6,0010FB0D,0010FB16 edi next_step  # the step to move to, -1 to stay
+local vcPadRumbleUpdate 0010FB59 edx intensity  # the slot's intensity
+local vcPadRead 00112698 eax pad_handle  # the port's XInput handle
+local vcPadRead 0011272D eax thumb_ly  # XINPUT_GAMEPAD's sThumbLY
+local vcPadRead 00112731 ecx thumb_rx  # XINPUT_GAMEPAD's sThumbRX
+local vcPadRead 00112745 edx thumb_ry  # XINPUT_GAMEPAD's sThumbRY
+local vcPadRead 0011275E eax buttons  # the low byte of XINPUT_GAMEPAD's wButtons
+local vcStringManager_Load 00112249 edi text_buffer  # crt_malloc's buffer, the entry's text read into it
+local ObjectStringTableReserve 001119A8 ebp added_entries  # entry_count, the entries the table grows by
+local SoundStreamBufferUpdate 001295E8 esi read_size  # the part's size rounded up to 0x800
+local StorageDeviceCreateSaveGame 0002E377,0002E390,0002E3B7,0002E3C5,0002E400 ecx character  # each byte of the name being walked
+local StorageDeviceCreateSaveGame 0002E3CF ecx suffix_dwords  # the number suffix's whole words
+local StorageDeviceCreateSaveGame 0002E2E9,0002E3F7 ebp name_number  # tried as a suffix until the name is free
+local StorageDeviceCreateSaveGame 0002E3C4,0002E3C8 edi name_end_ptr  # walks to the name's end, where the suffix goes
+local VectorAngleLessThan 0001BF04,0001BF9E,0001BFA7 eax difference_ptr  # point - position, in the frame
+local VectorAngleLessThan 0001BF5D ebx dot_a_ptr  # first operand of the dot product
+local VectorAngleLessThan 0001BF61 ecx dot_b_ptr  # second operand of the dot product
+local Vector3Distance 001155E4 eax difference_ptr  # point_a - point_b, in the frame
+local Vector3Distance 00115612 ebx dot_a_ptr  # first operand of the dot product
+local Vector3Distance 00115616 ecx dot_b_ptr  # second operand of the dot product
+local Vector3DistanceSquared 00115654 eax difference_ptr  # point_a - point_b, in the frame
+local Vector3DistanceSquared 00115682 ebx dot_a_ptr  # first operand of the dot product
+local Vector3DistanceSquared 00115686 ecx dot_b_ptr  # second operand of the dot product
+local MatrixBuildOrthonormalBasis 0003CD6C,0003CDB9,0003CE1A eax cross_out_ptr  # where each cross product is written
+local MatrixBuildOrthonormalBasis 0003CDB1,0003CE12 ebx cross_a_ptr  # its left operand
+local MatrixBuildOrthonormalBasis 0003CDB5,0003CE16 ecx cross_b_ptr  # its right operand
+local OrthonormalBasisBuildFromDirection 0011587D,001158D6 eax cross_out_ptr  # where each cross product is written
+local OrthonormalBasisBuildFromDirection 00115875 ebx cross_a_ptr  # the reference axis
+local OrthonormalBasisBuildFromDirection 001158D2 ecx cross_b_ptr  # the second cross product's right operand
+local VectorComputeCrossAndDot 001304F9,00130527 eax difference_ptr  # b - a and c - b, in the frame
+local VectorComputeCrossAndDot 00130555 ebx cross_a_ptr  # the cross product's left operand, b - a
+local VectorComputeCrossAndDot 00130559 ecx cross_b_ptr  # its right operand, c - b
+local VectorClosestPointOnSegment 0011B944 eax difference_ptr  # point - start, in the frame
+local VectorClosestPointOnSegment 0011B96E ecx dot_ptr  # the same, dotted with direction
+local VectorClosestPointOnSegment 0011B996 edx projection_bits  # the projection on direction, as bits
+local Vector3ResolveAxisLimits 000C7AED eax velocity_ptr  # entity +0x14
+local Vector3ResolveAxisLimits 000C7B00,000C7B30,000C7B67 ecx velocity_ptr_2  # its copy, dotted with each axis
+local Matrix4x4Invert 00114C82,00114D00 ebx out_ptr  # walks a column of out
+local Matrix4x4Invert 00114C8A,00114C90 ecx submatrix_ptr  # the 3x3 in the frame
+local Matrix4x4Invert 00114CA7,00114CED edx parity  # (row + column) & 1, the cofactor's sign
+local Matrix4x4ExtractSubmatrix 00114B07,00114B5B ebp skip_row  # row
+local Matrix4x4ExtractSubmatrix 00114B19,00114B5F edi skip_column  # column
+local Matrix4x4ExtractSubmatrix 00114B0E,00114B63,00114B6D ebx dest_row_offset  # 3 times the row written
+local Matrix4x4ExtractSubmatrix 00114B0B,00114B70,00114B7E ecx source_row  # 0 to 3
+local Matrix4x4ExtractSubmatrix 00114B14,00114B34,00114B3A edx dest_column  # 0 to 2
+local Matrix4x4ExtractSubmatrix 00114B1D,00114B24,00114B2A esi dest_row_base  # where this source row goes
+local EffectInstanceOrientFromPosition 0013B103,0013B161,0013B1C2 eax cross_out_ptr  # where each cross product is written
+local EffectInstanceOrientFromPosition 0013B0FB,0013B159,0013B1BA ebx cross_a_ptr  # its left operand
+local EffectInstanceOrientFromPosition 0013B15D,0013B1BE ecx cross_b_ptr  # its right operand
+local CollisionSweepObjectHierarchy 0013ACC9,0013AD00,0013AD0D,0013AD52,0013AD56 edi cached_record  # the record of handle, then of its model
+local CollisionSweepObjectHierarchy 0013AE09,0013AECB esi node_ptr  # walks the model's hit nodes, 0x80 apart
+local vcObjectSetMorphBlend 0013B65C,0013B68A,0013B694 eax vc_object  # the record of handle
+local EffectPiecesActivate 0013B6CC,0013B6FA,0013B704 eax vc_object  # the record of handle
+local vcObject_Load 0013B92C,0013B943 ebp child_ptr  # the child slot, 0x24 bytes apart from +0xC0
+local vcObject_Load 0013B95F ebx version_2  # version, compared with 5, 6, 7 and 9
+local PadRumbleSlotStart 0010F71F,0010F738 eax frames  # the step's frames, 1 more when it is not a marker
+local VectorClampToBounds 00119B03,00119B1D,00119B35,00119B50,00119B57 eax bound_bits  # the minimum or maximum component copied to out
+local VectorClampToBounds 00119AF7,00119B20 ebp inside  # 1 while the vector was already inside both bounds, what the function returns
+local SpatialTreeCollectNearPoint 0010EA21,0010EA39,0010EA4D eax child  # one of the node's three children, at +0xC, +0x10 and +0x14
+local SpatialTreeCollectNearPoint 0010E967,0010EA61 edi tree_node  # the node being visited, then the next one at its +0x18
+local SpatialTreeCollectNearPoint 0010E977,0010E9C3 ebx point_ptr  # the point the distance is taken from: the node's at +0x1C, then each item's
+local SpatialTreeCollectNearPoint 0010E9B7 ebp first_item  # the node's ring of items, at its +0
+local SpatialTreeCollectNearPoint 0010E9BD,0010EA16 edx item  # the item being tested, then the ring's next at +0x14
+local vcSoundPlayAtPoint 0010F1B0,0010F20C,0010F21E eax result  # the function's eax: the sound's handle, then what the play or the queue hands back
+local vcSoundPlayAtPoint 0010F1BC,0010F1EE,0010F1F9 ecx vc_sound  # the sound's record, 0 for no handle
+local vcSoundPlayAtPointHeld 0010F230,0010F28A eax result  # the function's eax: the sound's handle, then what SoundQueueAtPoint hands back
+local SoundSlotPlayBuffer 0010E770,0010E779,0010E7CD eax result  # the function's eax: SoundPaused, the sound's handle, then the voice SoundVoicePlayOnce gave
+local SoundSlotPlayObject 0010E7E0,0010E7E9,0010E837 eax result  # what p_eax gets: SoundPaused, the sound's handle, then the voice played
+local SoundVoicePlayOnce 0010D25B,0010D279,0010D2CF,0010D2DC,0010D2F0,0010D330,0010D348 eax result  # what p_voice gets, 0 on a failure; holds the game time and DirectSound's answers on the way
+local ObjectRemoveFromQuadtree 0010F2A0,0010F2E1,0010F2F5,0010F304 eax result  # the function's eax: the object's handle, then its quadtree entry
+local ObjectRemoveFromQuadtree 0010F2B2,0010F2E9,0010F2ED esi vc_sound  # the sound object's record
+local SoundSlotSetObject 0010E69E,0010E6D5,0010E6D9 edi vc_sound  # the sound slot's record
+local SoundSlotPlayVoice 0010E85D,0010E88F esi vc_sound  # the sound slot's record
+local SoundObjectSetRange 0010F3BC,0010F3EA,0010F3F4 eax vc_sound  # the sound's record
+local SoundObjectSetRange 0010F40F ecx quadtree_entry  # the record's quadtree entry, at +0x3C
+local SoundObjectGetRange 0010F44C,0010F47A,0010F484 eax vc_sound  # the sound's record
+local ObjectStopSoundChannelBuffer 0010E8CC,0010E8FA eax vc_sound  # the object's record
+local SoundChannelStopBuffer 0010CC07 ecx voice_serial  # the voice slot's serial, compared with the id's
+local SoundChannelStopBuffer 0010CC1D edi buffer  # the voice's DirectSound buffer
+local SoundChannelStopBuffer 0010CC04,0010CC0E esi voice_ptr  # the voice's slot: its index * 5, then its address
+local SoundVoicePlayLooped 0010D3E2,0010D3EC esi voice_ptr  # the voice's slot: its index * 5, then its address
+local SoundVoicePlayLooped 0010D3E5 ebx buffer  # the voice's DirectSound buffer
+local SoundVoicesDuck 0010C982 edi volume  # the volume set on each voice, in hundredths of a decibel below full
+local SoundFadeAndReleaseBuffers 0010CA19,0010CA2D esi voice_offset  # a voice slot's offset, 0x28 a slot
+local SoundStopAllVoices 0010D012,0010D016 edx voice_buffer  # the voice's DirectSound buffer
+local DirectSoundReleaseBuffers 0010C90F edi voice_ptr  # the voice's slot, cleared (0xA words)
+local DirectSoundReleaseBuffers 0010C934,0010C93B edx speech_buffer  # SpeechStreamBuffer
+local vcSoundListMove 0010E410 edx audible_count  # SoundAudibleCount
+local vcSoundListMove 0010E44B ecx last_index  # SoundAudibleCount - 1
+local SoundsPathSet 0010E2C0,0010E2D5 eax source_ptr  # path, walked a character at a time
+local SoundsPathSet 0010E2D0 ecx character  # the character being copied
+local SoundsPathSet 0010E2C9 edx dest_delta  # SoundsPath's address - path's, to write through eax
+local vcSound_GetSize 0010E166,0010E175,0010E17D eax size  # 0x48 bytes of its own, plus its snd's
+local vcSound_Copy 0010F4BF,0010F4F1,0010F4FC ebx copy_record  # the destination sound's record, returned
+local SpeechStreamPlay 0010CCA6,0010CCC0 esi play_flags  # 1 (looping) while the stream has bytes left
+local vcObject_Copy 0013B7A0,0013B7D3,0013B7DE ebx copy_record  # the destination object's record, returned
+local vcObject_Copy 0013B807,0013B81D ecx child_ptr  # the copy's child slots, 0x24 apart, from +0xC0
+local vcObject_Copy 0013B840,0013B85E edi source_child_ptr  # the source's child slots, 0x24 apart, from +0xC0
+local vcObject_Reload 0013A997,0013AA19,0013AA31 ebx object_ptr  # the object's record, then its child slots
+local RayIntersectObjectHierarchy 0013ABB8,0013AC90 edi node_ptr  # the model's nodes, 0x80 apart
+local RayIntersectObjectHierarchy 0013AA69,0013AAA0,0013AAAD,0013AAF2,0013AAF6 esi cached_record  # the object's record, then its model's
+local SceneObjectSetChild 0013B4C5 eax old_child  # the handle the slot held, released
+local SceneObjectSetChild 0013B4C2 edx child_offset  # index * 9 words: a child slot is 0x24 bytes
+local ObjectDrawIndexed 0014641B ecx model  # the record's model handle, at +0xBC
+local ObjectDrawIndexed 00146485,001464C4 ebp model_record  # the model's record
+local vcObjectCacheFindNamedEntryIndex 00112029,0011207E eax entry_count  # the manager's count, at +0x10
+local vcPadRumbleUpdate 0010FB50 ecx effect  # the slot's effect number
+local vcPadRecordSetActive 00111870,00111879 eax result  # the function's eax: vcPadRecordIsOpen, then active
+local vcPadPlaybackSetActive 00111820,00111829 eax result  # the function's eax: vcPadPlaybackIsOpen, then active
+local vcPadPlaybackReadFrame 001128ED eax result  # what vcFileReadIfOpen hands back
+local vcPadClearPresses 001113E0,001113F8 eax twice_ptr  # walks the port's double-press flags
+local vcPadClearPresses 001113D0,001113FE edx pad_twice_ptr  # the port's, 0x210 apart
+local vcPadUpdateDevices 001124E4 eax pad_handle  # what XInputOpen gave
+local ListRemoveCurrent 00118DC1,00118DC5 edx current  # the list's current node
+local vcGenerateUniqueRandomName 0011215D,00112192 edx name_number  # the random number % 100000
+local StringManagerInit 00111AA9,00111AEC,00111B12,00111B39 eax block_ptr  # crt_calloc's block: the text's, then the entries', walked one entry at a time
+local MemoryUnitUpdateDeviceChanges 0012E0C7,0012E0E2,0012E103 eax device_mask  # XGetDeviceChanges' insertions, then the units removed
+local StorageDevicesUnmountAll 0012DDA1,0012DE41 eax units  # the unit count, then the units done so far
+local StorageDeviceQueryFreeSpace 0012DA61 edi root_path  # the device's root, its record + 1
+local StorageDeviceCopyFileEntry 0012DF54,0012DF65 eax device_offset  # the device's offset (0x3DC40 apart), then its address
+local StorageSaveGameReadFileInfo 0012E338,0012E34C ecx time_part  # a part of the file's time, on its way to the entry
+local SaveGameCalculateSignature 0012DB23 eax begin_result  # XCalculateSignatureBegin's answer
+local SaveGameCalculateSignature 0012DB28 esi signature_handle  # the same, -1 when it failed
+local vcMusic_Register 0013ED14 eax name_low  # the first four bytes of the class's name, "vcMusic"
+local vcMusic_Register 0013ED01 ecx name_high  # the last four
+local vcMusic_Register 0013ED6E,0013ED81 edx name_ptr  # the copy on the stack, handed to vcRegisterClass

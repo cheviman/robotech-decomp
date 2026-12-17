@@ -12914,7 +12914,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 		eax = MEM32(veritech_choice_screen + 0x18u);
 		if ((int32_t)eax < 0)
 		{
-			if (vcPad_read_before(vcPads(0))[9] != 0u || (double)vcPad_left_x(vcPads(0)) > 0.0f || vcPad_read_before(vcPads(1))[9] != 0u || (double)vcPad_left_x(vcPads(1)) > 0.0f || vcPad_read_before(vcPads(2))[9] != 0u || (double)vcPad_left_x(vcPads(2)) > 0.0f || vcPad_read_before(vcPads(3))[9] != 0u)
+			if (vcPadReading_right(vcPad_read_before_VA(vcPads(0))) != 0u || (double)vcPad_left_x(vcPads(0)) > 0.0f || vcPadReading_right(vcPad_read_before_VA(vcPads(1))) != 0u || (double)vcPad_left_x(vcPads(1)) > 0.0f || vcPadReading_right(vcPad_read_before_VA(vcPads(2))) != 0u || (double)vcPad_left_x(vcPads(2)) > 0.0f || vcPadReading_right(vcPad_read_before_VA(vcPads(3))) != 0u)
 			{
 				screen_handle_2 = local->screen_handle;
 				ScreenElementSendSelect(screen_handle_2, MEM32(veritech_choice_screen + 0x164u), &ignored, &ignored_3);
@@ -12937,7 +12937,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 		else
 		{
 			eax = eax * 0x210u;
-			if (MEM8(eax + (vcPad_read_before_VA(vcPads_VA) + 0x9u)) != 0u)
+			if (MEM8(eax + vcPadReading_right_VA(vcPad_read_before_VA(vcPads_VA))) != 0u)
 			{
 				screen_handle_2 = local->screen_handle;
 				ScreenElementSendSelect(screen_handle_2, MEM32(veritech_choice_screen + 0x164u), &ignored, &ignored_3);
@@ -12960,7 +12960,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 		eax = MEM32(veritech_choice_screen + 0x18u);
 		if ((int32_t)eax < 0)
 		{
-			if (vcPad_read_before(vcPads(0))[8] != 0u || (double)vcPad_left_x(vcPads(0)) < 0.0f || vcPad_read_before(vcPads(1))[8] != 0u || (double)vcPad_left_x(vcPads(1)) < 0.0f || vcPad_read_before(vcPads(2))[8] != 0u || (double)vcPad_left_x(vcPads(2)) < 0.0f || vcPad_read_before(vcPads(3))[8] != 0u)
+			if (vcPadReading_left(vcPad_read_before_VA(vcPads(0))) != 0u || (double)vcPad_left_x(vcPads(0)) < 0.0f || vcPadReading_left(vcPad_read_before_VA(vcPads(1))) != 0u || (double)vcPad_left_x(vcPads(1)) < 0.0f || vcPadReading_left(vcPad_read_before_VA(vcPads(2))) != 0u || (double)vcPad_left_x(vcPads(2)) < 0.0f || vcPadReading_left(vcPad_read_before_VA(vcPads(3))) != 0u)
 			{
 				ScreenElementSendSelect(screen_handle_2, MEM32(veritech_choice_screen + 0x160u), &ignored, &ignored_3);
 				g_esp = g_esp + 0x20u;
@@ -12978,7 +12978,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 			return;
 		}
 		eax = eax * 0x210u;
-		if (MEM8(eax + (vcPad_read_before_VA(vcPads_VA) + 0x8u)) != 0u)
+		if (MEM8(eax + vcPadReading_left_VA(vcPad_read_before_VA(vcPads_VA))) != 0u)
 		{
 			ScreenElementSendSelect(screen_handle_2, MEM32(veritech_choice_screen + 0x160u), &ignored, &ignored_3);
 			g_esp = g_esp + 0x20u;
@@ -13221,7 +13221,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 	eax = Screen_port(veritech_choice_screen);
 	if ((int32_t)eax < 0)
 	{
-		if (vcPad_read_before(vcPads(0))[9] != 0u || (double)vcPad_left_x(vcPads(0)) > 0.0f || vcPad_read_before(vcPads(1))[9] != 0u || (double)vcPad_left_x(vcPads(1)) > 0.0f || vcPad_read_before(vcPads(2))[9] != 0u || (double)vcPad_left_x(vcPads(2)) > 0.0f || vcPad_read_before(vcPads(3))[9] != 0u)
+		if (vcPadReading_right(vcPad_read_before_VA(vcPads(0))) != 0u || (double)vcPad_left_x(vcPads(0)) > 0.0f || vcPadReading_right(vcPad_read_before_VA(vcPads(1))) != 0u || (double)vcPad_left_x(vcPads(1)) > 0.0f || vcPadReading_right(vcPad_read_before_VA(vcPads(2))) != 0u || (double)vcPad_left_x(vcPads(2)) > 0.0f || vcPadReading_right(vcPad_read_before_VA(vcPads(3))) != 0u)
 		{
 			screen_handle_2 = local->screen_handle;
 			ScreenElementSendSelect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[13], &ignored, &ignored_3);
@@ -13244,7 +13244,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 	else
 	{
 		eax = eax * 0x210u;
-		if (MEM8(eax + (vcPad_read_before_VA(vcPads_VA) + 0x9u)) != 0u)
+		if (MEM8(eax + vcPadReading_right_VA(vcPad_read_before_VA(vcPads_VA))) != 0u)
 		{
 			screen_handle_2 = local->screen_handle;
 			ScreenElementSendSelect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[13], &ignored, &ignored_3);
@@ -13267,7 +13267,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 	eax = Screen_port(veritech_choice_screen);
 	if ((int32_t)eax < 0)
 	{
-		if (vcPad_read_before(vcPads(0))[8] != 0u || (double)vcPad_left_x(vcPads(0)) < 0.0f || vcPad_read_before(vcPads(1))[8] != 0u || (double)vcPad_left_x(vcPads(1)) < 0.0f || vcPad_read_before(vcPads(2))[8] != 0u || (double)vcPad_left_x(vcPads(2)) < 0.0f || vcPad_read_before(vcPads(3))[8] != 0u)
+		if (vcPadReading_left(vcPad_read_before_VA(vcPads(0))) != 0u || (double)vcPad_left_x(vcPads(0)) < 0.0f || vcPadReading_left(vcPad_read_before_VA(vcPads(1))) != 0u || (double)vcPad_left_x(vcPads(1)) < 0.0f || vcPadReading_left(vcPad_read_before_VA(vcPads(2))) != 0u || (double)vcPad_left_x(vcPads(2)) < 0.0f || vcPadReading_left(vcPad_read_before_VA(vcPads(3))) != 0u)
 		{
 			ScreenElementSendSelect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[12], &ignored, &ignored_3);
 			g_esp = g_esp + 0x20u;
@@ -13285,7 +13285,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 		return;
 	}
 	eax = eax * 0x210u;
-	if (MEM8(eax + (vcPad_read_before_VA(vcPads_VA) + 0x8u)) != 0u)
+	if (MEM8(eax + vcPadReading_left_VA(vcPad_read_before_VA(vcPads_VA))) != 0u)
 	{
 		ScreenElementSendSelect(screen_handle_2, VeritechChoiceScreen_widgets(veritech_choice_screen)[12], &ignored, &ignored_3);
 		g_esp = g_esp + 0x20u;
