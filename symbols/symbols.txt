@@ -41369,3 +41369,302 @@ local  AIAnswerStateRequest  0001EAD8  edx  owner_entity
 param   ObjectPairMeasure  ecx  distance_initial   # the frame word the distance is measured into starts as this
 param   AIGroupSortNearestFirst  edi  passthrough   # saved and handed back untouched
 param   WeightedAverageFree  edx  passthrough   # kept across the two frees and handed back
+# ======== section s-players (16-12-2026): game/players.c, game/loop.c, game/components.c ========
+param  GameMainLoopStep  eax  paused   # GameIsPaused()'s result, passed in eax by the update step that falls into this one: a non-zero value ends the step (as GameUpdate does)
+# locals
+local  ComponentSlotCompact                         000D7193,000D71FF  ebx  entry_actions              # component + 0xB4 = entries[0].actions, stepped 0x9C an entry: -0x28 is its triggers, -0x6C its used flag
+local  ComponentSlotCompact                         000D71A8,000D71CB  edx  handle_slot                # walks a handle list (the actions, then the triggers): an empty slot is closed over by shifting the rest down
+local  ComponentSlotCompact                         000D71D5,000D71F3  edx  handle_slot                # walks a handle list (the actions, then the triggers): an empty slot is closed over by shifting the rest down
+local  ComponentRemoveTrigger                       000D728E,000D7296  eax  component                  # the component's record (first look: null check)
+local  ComponentRemoveTrigger                       000D72B8,000D72C0  eax  component                  # the component's record, resolved again in the loop
+local  ComponentRemoveTrigger                       000D72CE,000D72D6  eax  trigger_slot               # walks the entry's triggers looking for the handle to remove
+local  ComponentRemoveTrigger                       000D72C8  ecx  group_entry                # the ObjectGroupEntry: component + entry_offset + 0x44; its triggers are at +0x48
+local  ComponentRemoveTrigger                       000D72AE,000D72DE  edi  entry_offset               # 0, 0x9C ... 0x9C0: which of the 16 entries
+local  ObjectGroupComponent_Load                    000D73C9,000D73DA  ebp  component                  # the component's record, resolved from its handle
+local  ObjectGroupComponent_Load                    000D738C  edi  component                  # the record again (the other branch's read of the same value, overwritten at once)
+local  ObjectGroupComponent_Load                    000D739E,000D73B9,000D748B  edi  entry_offset               # 0, 0x9C ... 0x9C0: the entry being read
+local  ObjectGroupComponent_Load                    000D74AA,000D74D3  edi  timers_left                # counts the 16 timer slots down
+local  ObjectGroupComponent_Load                    000D7370,000D73BD  esi  component_handle           # what GameObjectCreateInFile made: handed to TriggerSetOwner and TimerSlotAllocate, returned
+local  ObjectGroupComponent_Load                    000D73DC  esi  used_ptr                   # &entry.used: read from the file, then tested
+local  ObjectGroupComponent_Load                    000D7417,000D7447  esi  trigger_slot               # walks the entry's ten triggers (+0x48): each loaded and given the component as owner
+local  ObjectGroupComponent_Load                    000D7451,000D7481  esi  action_slot                # walks the entry's ten actions (+0x70)
+local  ObjectGroupComponent_Load                    000D74A4,000D74D0  esi  timer_slot                 # walks the component's 16 timers (+0xA04)
+local  ObjectGroupComponent_Collect                 000D753E,000D758C,000D75AC  ebp  any_changed                # ORs in what each GameObjectCollect answered: returned
+local  ObjectGroupComponent_Collect                 000D7577,000D7591  edi  slots_left                 # counts the ten slots of a handle list down
+local  ObjectGroupComponent_Collect                 000D759B,000D75B1  edi  slots_left                 # 
+local  ObjectGroupComponent_Collect                 000D7559,000D758E,000D75B4,000D75BC  esi  handle_slot                # walks an entry's triggers, then its actions (+0x28), then on to the next entry (+0x9C)
+local  ObjectGroupComponent_Collect                 000D7598,000D75AE  esi  handle_slot                # 
+local  ObjectGroupComponentInitialize               00105210  eax  advanced_offset            # ObjectGroupComponentTickOffset + 0x41, taken modulo 500
+local  ObjectGroupComponentInitialize               001051D3,001051F6  ebp  entries_left               # counts the 16 entries down
+local  ObjectGroupComponentInitialize               001051C3  ecx  character                  # the byte of the name being copied: the copy stops after its 0
+local  ObjectGroupComponentInitialize               001051BB  edx  name_delta                 # component's name field minus the source: source + this is where each byte goes
+local  ObjectGroupComponentInitialize               001051CD,001051F0  edx  entry_triggers             # component + 0x8C = entries[0].triggers, stepped 0x9C an entry: -0x44 is its used flag, +0x50 its fired flag
+local  ObjectGroupComponentInitialize               00105219  edx  tick_offset                # the advanced offset modulo 500: kept in ObjectGroupComponentTickOffset and the entry's timer
+local  ObjectGroupComponentInitialize               001051E9  edi  fill_pointer               # the list rep stos clears (the entry's triggers, once more)
+local  ObjectGroupComponentDestroyEntries           0010524E,0010529B  ebp  entries_left               # counts the 16 entries down
+local  ObjectGroupComponentDestroyEntries           00105248,00105295  ebx  entry_actions              # component + 0xB4 = entries[0].actions, stepped 0x9C an entry
+local  ObjectGroupComponentDestroyEntries           00105256,00105272  edi  slots_left                 # counts the ten slots of a list down
+local  ObjectGroupComponentDestroyEntries           00105277,00105292  edi  slots_left                 # 
+local  ObjectGroupComponentDestroyEntries           001052A8,001052D3  edi  timers_left                # counts the 16 timers down
+local  ObjectGroupComponentDestroyEntries           00105253,0010526F  esi  trigger_slot               # the entry's triggers (actions - 0x28): each handle destroyed
+local  ObjectGroupComponentDestroyEntries           00105275,0010528F  esi  action_slot                # the entry's actions: each handle destroyed
+local  ObjectGroupComponentDestroyEntries           001052A2,001052D0  esi  timer_slot                 # the component's timers (+0xA04): each given back
+local  ObjectGroupComponentDestroyEntries           00105260  eax  handle                     # a trigger's handle, destroyed unless 0
+local  ObjectGroupComponentDestroyEntries           00105280  eax  handle                     # an action's handle
+local  ObjectGroupComponentDestroyEntries           001052B0  eax  timer_index                # the slot's timer, -1 for none: TimerGet's argument
+local  ObjectGroupComponentRunRules                 001053AD  eax  answer                     # the byte the 0x1F40 message leaves in its reply: bit 1 is the trigger's answer
+local  ObjectGroupComponentRunRules                 00105405,00105419  eax  action                     # the action's record: its component (+0x44) and its done flag (+0x40)
+local  ObjectGroupComponentRunRules                 00105346,0010538E  ebp  trigger_count              # triggers the entry has (non-zero handles)
+local  ObjectGroupComponentRunRules                 00105344,001053BD  ebx  true_count                 # triggers whose answer is what they need (flag bit 1 turns it round): the entry fires when all are
+local  ObjectGroupComponentRunRules                 001053F2,00105464  ebx  slots_left                 # counts the ten action slots down
+local  ObjectGroupComponentRunRules                 00105369,0010537A  edi  trigger                    # the trigger's record: its flags at +0x20
+local  ObjectGroupComponentRunRules                 001053EF,00105461  edi  action_slot                # the entry's actions (fired flag - 0x28): each given its component and told 0x2328
+local  ObjectGroupComponentRunRules                 0010535B  esi  trigger_handle             # one of the entry's triggers
+local  ObjectGroupComponentRunRules                 001053F7  esi  action_handle              # one of the entry's actions
+local  ObjectGroupComponentSetEnabled               001054C8  ecx  command                    # message 0x2AFA's data: 1 enables, 0 turns the flag over
+local  ObjectGroupComponentForwardMessage           00105597  eax  handle                     # a trigger's handle in the entry
+local  ObjectGroupComponentForwardMessage           001055C1  eax  handle                     # an action's handle
+local  ObjectGroupComponentForwardMessage           00105592,001055B2  edi  slots_left                 # counts the ten slots of a handle list down
+local  ObjectGroupComponentForwardMessage           001055BC,001055DC  edi  slots_left                 # 
+local  ObjectGroupComponentForwardMessage           00105568,0010558F,001055AF,001055DF,001055E7  esi  entry_cursor               # points into the current entry: its start, its triggers' slots (+0x48), back to its start, then the next entry (+0x9C)
+local  ObjectGroupComponentForwardMessage           001055B9,001055D9  esi  action_slot                # the entry's actions (+0x70)
+local  PlayerSetupUnit                              00017AE8  eax  old_unit_object            # PlayerUnitObjects(player_index): the vcObject the last unit held, released
+local  PlayerSetupUnit                              00017B37  eax  chosen_type                # PlayerChosenEntityTypes: -1 for none, else the unit type the player picked
+local  PlayerSetupUnit                              00017B82  eax  chosen_pack                # PlayerChosenPacks: 2 clears the mode asked of the entity
+local  PlayerSetupUnit                              00017C1B  eax  unit_type                  # the type being made (local at +0), looked up in the two-player and model tables
+local  PlayerSetupUnit                              00017C6B  eax  unit_type                  # 
+local  PlayerSetupUnit                              00017D56  eax  entity_spec                # the entity's spec (+0): its +0x30 raises the unit onto the ground
+local  PlayerSetupUnit                              00017DB9  eax  requested_mode             # the mode EntityRequestMode asks of the unit, when above 0
+local  PlayerSetupUnit                              00017E27  eax  unit_object                # the vcObject got for the unit's model, 0 for none: kept in PlayerUnitObjects
+local  PlayerSetupUnit                              00017BA1  ebp  pitch_ptr                  # the stand-in node's pitch (+0xB0), which MatrixGetHeadingPitchRoll writes
+local  PlayerSetupUnit                              00017AE4,00017D3D  ebx  player_index               # the parameter: indexes Players, PlayerPorts and the chosen tables
+local  PlayerSetupUnit                              00017DCE  ecx  chosen_paint               # PlayerChosenPaints: -1 for none, else the paint SkinTextApplyToHandle applies
+local  PlayerSetupUnit                              00017B9A  edi  roll_ptr                   # the stand-in node's roll (+0xB4), which MatrixGetHeadingPitchRoll writes
+local  PlayerSetupUnit                              00017D13,00017D24  edi  unit                       # the entity just made
+local  PlayerSetupUnit                              00017D05,00017D3D  esi  unit_handle                # the handle GameObjectCreate gave the entity
+local  PlayerViewDestroy                            0002105E  eax  hud_handle                 # the view's HUD (+0x34C), destroyed and cleared
+local  PlayerCameraSetMode                          000229A9  eax  viewport_bottom            # the camera viewport's bottom (+0x2CC): compared with the screen's, then halved
+local  PlayerCameraSetMode                          000229D8  eax  viewport_bottom            # 
+local  PlayerCameraSetMode                          000229F8  eax  rect_copy                  # the frame rect the viewport is copied into (HUDScreenPlaceElements takes it)
+local  PlayerCameraSetMode                          00022927,00022941  ecx  last_handle                # GameObjectLastHandle: the cached handle the resolves compare with
+local  PlayerCameraSetMode                          000229CC  edi  viewport_top               # the camera viewport's top (+0x2C4): compared with the screen's, then moved down half
+local  PlayerCameraSetMode                          000229ED  edx  viewport_ptr               # the camera + 0x2C0: its viewport rect
+local  PlayerCameraUpdate                           00022B04,00022B3B,00022B42  ecx  wipe_edge                  # the winner wipe's moving edge: the viewport's top or bottom, 7 a frame toward its limit
+local  PlayerCameraUpdate                           00022B18,00022B1F  ecx  wipe_edge                  # 
+local  PlayerCameraUpdate                           00022BE4  ecx  wipe_edge                  # VersusWinnerWipeEdge: the edge the loser's view is set to
+local  PlayerCameraUpdate                           00022B14  edx  wipe_limit                 # where the wipe stops: the screen rect's bottom
+local  PlayerCameraUpdate                           00022B37  edx  wipe_limit                 # where the wipe stops: the screen rect's top
+local  PlayerCameraCreate                           00022EEB,00022EFB  eax  history_ptr                # walks the view's history (+0x1C), each place zeroed
+local  PlayerCameraCreate                           00022F29  eax  screen_bottom              # the screen rect's bottom, halved for a split view
+local  PlayerCameraCreate                           00022F3C  eax  screen_bottom              # 
+local  PlayerCameraCreate                           00022E00,00022E2F,00022E50  ecx  last_handle                # GameObjectLastHandle: the cached handle the resolves compare with
+local  PlayerCameraCreate                           00022EEE,00022EFE  ecx  history_left               # counts the 60 history places down
+local  PlayerCameraCreate                           00022E91  esi  player_view                # the view's record: embedded in the Player at +0x50
+local  PlayerViewRender                             000211B1  eax  object_count               # how many nodes the Node family's type 16 holds (+0x28)
+local  PlayerViewRender                             00021240  eax  sniper_screen_handle       # the view's sniper screen (+0x348), sent 0x32CA
+local  PlayerViewRender                             00021274  eax  hud_handle                 # the view's HUD (+0x34C), sent 0x32CA
+local  PlayerViewRender                             000211AE  ebx  node_type                  # the node family's type 16: its instances (+0x24), their size (+0x1C) and count (+0x28)
+local  PlayerViewRender                             000211CD  edi  node_handle                # an instance's handle: used when its type bits are set
+local  PlayerUpdateLockOnTarget                     0002B99D,0002B9AE  ebx  target_list                # the positive or the negative target list (by the entity's side): handles
+local  PlayerUpdateLockOnTarget                     0002BA00  eax  target_handle              # the list's handle being weighed
+local  PlayerUpdateLockOnTarget                     0002BA73  eax  screen_y                   # where the candidate's position projects to on the screen (y): must lie inside the viewport
+local  PlayerUpdateLockOnTarget                     0002BA9D  eax  lock_time                  # the candidate's +0x1D8: when it was last locked (0 for not in view): the oldest is taken first
+local  PlayerUpdateLockOnTarget                     0002BB78  eax  best_target                # the candidate chosen: its lock time is set to now
+local  PlayerUpdateLockOnTarget                     0002BA64  ecx  screen_x                   # where the candidate's position projects to on the screen (x)
+local  PlayerUpdateLockOnTarget                     0002BB70  ecx  best_handle                # the handle of the candidate chosen: becomes the entity's lock target
+local  PlayerUpdateLockOnTarget                     0002BA5A  ebp  target_position            # the candidate's position (+8)
+local  PlayerUpdateLockOnTarget                     0002BA17,0002BA28  esi  target                     # the candidate's record
+local  PlayerPadCheck                               000358E6,0003592C  edx  pad_port                   # the player's pad port (PlayerPorts): the text object is shown on that port
+local  StatsSetPadPresses                           0003D36F,0003D384  edi  pressed_ptr                # walks the pad's pressed-button counts (from pressed_left_x), each stored as a statistic
+local  PlayerKeepInsideBounds                       0003D5F4,0003D60C,0003D614,0003D619  eax  bounds_bits                # the player's bounds_bits (+0x3FC), a bit set or cleared by where the entity is against the level's box
+local  PlayerKeepInsideBounds                       0003D648,0003D660,0003D668,0003D66D  eax  bounds_bits                # 
+local  PlayerKeepInsideBounds                       0003D7B3,0003D7CB,0003D7D3,0003D7D7  eax  bounds_bits                # 
+local  PlayerKeepInsideBounds                       0003D806,0003D81E,0003D826,0003D82B  eax  bounds_bits                # 
+local  PlayerKeepInsideBounds                       0003D57D,0003D6D9,0003D72D,0003D783,0003D8F2,0003D9BA,0003DA81  edi  at_edge                    # 1 once a control was held back because the entity is at an edge of the level's box: the warning is on
+local  PlayerControlsReadSecondTrigger              0003DC0F  edi  now                        # vcGameTime: compared with when the lock-on may repeat
+local  PlayerControlsReadSecondTrigger              0003DC3D,0003DC76,0003DD25  ecx  b_disabled                 # ControllerItems_b: when set the B button does nothing
+local  PlayerControlsReadSecondTrigger              0003DC17,0003DC1F  eax  entity                     # the entity the handle resolves to: EntityAcquireTarget takes it
+local  PlayerSniperControls                         0003E587,0003E58E  eax  stick_left                 # 1 when the right stick is pushed left (right_x < 0): AimTargetSelectNearest's arg2
+local  PlayerSniperControls                         0003E677,0003E67E  eax  stick_left                 # 
+local  PlayerSniperControls                         0003DE25,0003DE56  ebp  pad_offset                 # the player's pad port * 0x210: the offset of its pad's record in vcPads
+local  PlayerSniperControls                         0003E60B,0003E612  ebp  stick_down                 # 1 when the right stick is pushed down (right_y < 0), in the repeat's call
+local  PlayerSniperControls                         0003E505  ebx  right_stick_disabled       # ControllerItems_right_stick: when set the right stick does not move the lock
+local  PlayerSniperControls                         0003E5EA  ebx  right_stick_disabled       # 
+local  PlayerSniperControls                         0003E567,0003E56E  ecx  stick_right                # 1 when the right stick is pushed right (right_x > 0)
+local  PlayerSniperControls                         0003E653,0003E65A  ecx  stick_right                # 
+local  PlayerSniperControls                         0003E50B,0003E549  edx  stick_up                   # 1 when the right stick is pushed up (right_y > 0)
+local  PlayerSniperControls                         0003E62F,0003E636  edx  stick_up                   # 
+local  PlayerSniperControls                         0003E427  esi  pad_offset                 # the pad's record offset kept in the frame, read back
+local  PlayerControlsReadButtons                    0003EF8E,0003EF95  eax  stick_left                 # 1 when the right stick is pushed left (right_x < 0): AimTargetSelectNearest's arg2
+local  PlayerControlsReadButtons                    0003F072,0003F079  eax  stick_left                 # 
+local  PlayerControlsReadButtons                    0003EF2E,0003EF35  ebx  stick_down                 # 1 when the right stick is pushed down (right_y < 0): its arg5
+local  PlayerControlsReadButtons                    0003F012,0003F019  ebx  stick_down                 # 
+local  PlayerControlsReadButtons                    0003EF6E,0003EF75  ecx  stick_right                # 1 when the right stick is pushed right (right_x > 0): its arg3
+local  PlayerControlsReadButtons                    0003F052,0003F059  ecx  stick_right                # 
+local  PlayerControlsReadButtons                    0003EB33  edx  now                        # vcGameTime: the request's time is it + 500, the lock-on repeat is measured from it
+local  PlayerControlsReadButtons                    0003EF4E,0003EF55  edx  stick_up                   # 1 when the right stick is pushed up (right_y > 0): its arg4
+local  PlayerControlsReadButtons                    0003F032,0003F039  edx  stick_up                   # 
+local  PlayerControlsReadButtons                    0003F0B3  edi  pad_port                   # the player's pad, read back from the frame: StatsSetPadPresses's port, GameSetPaused's, the offset's
+local  PlayerControlsReadButtons                    0003EF11  esi  right_stick_disabled       # ControllerItems_right_stick: when set the right stick does not move the lock
+local  PlayerControlsReadButtons                    0003EFF5  esi  right_stick_disabled       # 
+local  PlayerRespawnUnit                            0003F282,0003F2AD  ebx  player_index               # 0 for the first player, 1 for the second (Players(1) is the handle): PlayerStandInEntityNodeFindNthPlayer's and the chosen tables' index
+local  PlayerRespawnUnit                            0003F50A,0003F5DD  ebx  player_index               # 
+local  PlayerRespawnUnit                            0003F2F5  eax  chosen_type                # PlayerChosenEntityTypes: -1 for none
+local  PlayerRespawnUnit                            0003F336  eax  chosen_pack                # PlayerChosenPacks: 2 clears the mode asked of the entity
+local  PlayerRespawnUnit                            0003F38F  eax  instance_count             # how many instances the node type holds (+0x28)
+local  PlayerRespawnUnit                            0003F448  eax  spawn_handle               # the spawn point picked (a PointNode of kind 7), 0 for none
+local  PlayerRespawnUnit                            0003F50E  eax  unit_type                  # the type being made: the model tables are looked up by it
+local  PlayerRespawnUnit                            0003F5F6  eax  entity_spec                # the new entity's spec (+0): its +0x30 raises the unit onto the ground
+local  PlayerRespawnUnit                            0003F656  ecx  chosen_paint               # PlayerChosenPaints: -1 for none
+local  PlayerRespawnUnit                            0003F59D  ecx  unit_type                  # the type, handed to GameObjectCreate
+local  PlayerRespawnUnit                            0003F384  edi  node_type                  # one of the node family's types (a record with its instances at +0x24, count +0x28)
+local  PlayerRespawnUnit                            0003F5BE,0003F5CF  edi  unit                       # the entity just made
+local  PlayerRespawnUnit                            0003F3AB  esi  node_handle                # the first word of an instance of the type: its handle, in use when its type bits are set
+local  PlayerRespawnUnit                            0003F5B0,0003F5DD  esi  unit_handle                # what GameObjectCreate gave the entity
+local  PlayerRespawnUnit                            0003F6B3  ebp  player_record              # the player's record (the function's last parameter, read back from the stack)
+local  PlayerRespawnUnit                            0003F6BA  ebx  player_view                # the player's view: the record embedded at +0x50
+local  PlayerRespawnUnit                            0003F6D1  ecx  rect_copy                  # the frame rect the viewport is copied into (HUDScreenPlaceElements takes it)
+local  PlayerRespawnUnit                            0003F6C7  eax  viewport_ptr               # the camera + 0x2C0: its viewport rect
+local  PlayerRespawnUnit                            0003F6F3  edx  hud_handle                 # the player's HUD (+0x39C), handed to HUDScreenPlaceElements
+local  PlayerRespawnUnit                            0003F701  eax  unit_model                 # the new entity's scene object (+0x194)
+local  PlayerRespawnUnit                            0003F711  ecx  unit_model                 # 
+local  PlayerRespawnUnit                            0003F722  eax  unit_type                  # 
+local  PlayerRespawnUnit                            0003F791,0003F7AB  ecx  last_handle                # GameObjectLastHandle: the cached handle the resolves compare with
+local  PlayerBattloidControls                       0003FBF1  ecx  pad_a_ptr                  # &the pad's a button state (offset + vcPad_a): the jetpack reads it
+local  CameraUpdateHistoryAndSmoothing              000213A0,000213CC  ecx  last_handle                # GameObjectLastHandle: the cached handle the resolves compare with
+local  CameraUpdateHistoryAndSmoothing              0002140A,00021411  ecx  history_limit              # the entity spec's camera lag, at most 60: how many of the last places are averaged
+local  CameraUpdateHistoryAndSmoothing              00021420,00021429  ecx  copy_size                  # the bytes, then the words rep movs moves when the history is shifted down
+local  CameraUpdateHistoryAndSmoothing              0002146C,00021471  ecx  copy_size                  # 
+local  CameraUpdateHistoryAndSmoothing              00021519  ecx  history_place              # the history place being added into the sum
+local  CameraUpdateHistoryAndSmoothing              000213B3  eax  player_handle              # the view's player (+8)
+local  CameraUpdateHistoryAndSmoothing              000213E0  eax  player_handle              # 
+local  CameraUpdateHistoryAndSmoothing              000213C2,000213C7  eax  player                     # the view's player record
+local  CameraUpdateHistoryAndSmoothing              000213E7,000213EC  eax  player                     # 
+local  CameraUpdateHistoryAndSmoothing              00021416  eax  history_count              # how many places the history holds (+0x18)
+local  CameraUpdateHistoryAndSmoothing              000214AD,000214D9  eax  history_count              # 
+local  CameraUpdateHistoryAndSmoothing              000214DD  eax  history_count              # 
+local  CameraUpdateHistoryAndSmoothing              0002151D  eax  sum_ptr                    # the three-float sum the places are added into
+local  CameraUpdateHistoryAndSmoothing              00021427  eax  size_bytes                 # the shift's size in bytes: its low two bits are the bytes left after the words
+local  CameraUpdateHistoryAndSmoothing              0002146F  eax  size_bytes                 # 
+local  CameraUpdateHistoryAndSmoothing              00021515  ebx  sum_ptr                    # 
+local  CameraUpdateHistoryAndSmoothing              0002155B  ebx  sum_ptr                    # 
+local  CameraUpdateHistoryAndSmoothing              0002142F  edi  shift_dest                 # the start of the history (+0x1C): the places are moved down to it
+local  CameraUpdateHistoryAndSmoothing              00021477  edi  shift_dest                 # 
+local  CameraUpdateHistoryAndSmoothing              0002150E,0002153F  edi  history_ptr                # walks the history, 12 bytes a place
+local  CameraUpdateHistoryAndSmoothing              000213BC,000213D2,00021400  edx  entity                     # the player's unit: its spec says how many places to average
+local  CameraUpdateHistoryAndSmoothing              0002142C  esi  shift_source               # the history one place on (+0x28 or +0x34)
+local  CameraUpdateHistoryAndSmoothing              00021474  esi  shift_source               # 
+local  PadCountOpenPorts                            000248E2,000248F3  edi  open_count                 # +1 for each of the 4 pad ports vcPadIsOpen says is open
+local  PadGetNthOpenPort                            00024901,0002491F  edi  ports_left                 # the nth asked for, counted down by each open port until it reaches 0
+local  AnyPadStartOrAPressed                        000249C0  edx  pad3_start                 # [0x2be820] = the pressed-start field of the 4th pad record (the C names it vcPad_pressed_start(vcPads(3)))
+local  AnyPadStartOrAPressed                        000249C7  ebx  pad2_a                     # the pressed-a field of the 3rd pad record
+local  AnyPadStartOrAPressed                        000249D6  edi  pad2_start                 # the pressed-start field of the 3rd pad record
+local  AnyPadStartOrAPressed                        000249CF  esi  pad3_a                     # the pressed-a field of the 4th pad record
+local  AnyPadStartOrAPressed                        000249DC,00024A33  ecx  port                       # the pad port the loop is on: starts at 0, +1 each pass, stored to *found_port
+local  PlayerHitsAdd                                000284F1  ecx  missiles_hit               # PlayerMissilesHit(player_index) read before the shots are added, then the missiles
+local  PlayerUnitObjectsRelease                     00017F80  eax  unit_object                # the first unit scene object, released when it is not 0
+local  PlayerSumoBattloidControls                   0003FE37  ecx  pad_a_ptr                  # &the pad's a button state (offset + vcPad_a): the jetpack reads it
+local  PlayerGuardianControls                       0003FF00  edi  now                        # vcGameTime, read once at the start of the frame
+local  PlayerGuardianControls                       0004000B,0004001E  eax  speed_up_time              # when the speed-up button was pressed (now), or the stored PlayerGuardianSpeedUpTime
+local  PlayerGuardianControls                       0004002B,0004003F  ecx  speed_down_time            # the same for the speed-down button
+local  PlayerFighterControls                        0004033D  edx  triggers_disabled          # ControllerItems_triggers: the demo/tutorial lock on the triggers
+local  PlayerBattloidNoTerrainControls              00040553  eax  left_y_disabled            # ControllerItems_left_y: the lock on the left stick's up/down
+local  PlayerSumoBattloidNoTerrainControls          000407C3  eax  left_y_disabled            # 
+local  Player_Update                                000409A4,000409C5  ecx  last_handle                # GameObjectLastHandle: the cached handle the resolves compare with
+local  Player_Update                                000409AE  esi  player_handle              # the first word of the object's entry: the player's own handle
+local  Player_Update                                000409BB,000409C0  eax  player_object              # the player's object (what the handle resolves to)
+local  Player_Update                                000409DD,000409E2  eax  player_object              # 
+local  Player_Update                                000409B5,000409CB,000409F6  edi  resolved_object            # the last object resolved: the player's, then the entity's (+0x44 handle) the rest of the frame uses
+local  PlayerSetControls                            00040C34  eax  new_controls               # MEM32(data): the controls mode (0..10) the player is switching to
+local  PlayerSetControls                            00040C50,00040C6A  ecx  last_handle                # GameObjectLastHandle: the cached handle the resolves compare with
+local  PlayerSetControls                            00040DAE,00040DC8  ecx  last_handle                # 
+local  PlayerSetControls                            00040E2E,00040E48  ecx  last_handle                # 
+local  PlayerSetControls                            00040C7E,00040C97  eax  entity                     # the player's unit: its +0x20.. control fields are cleared when the mode goes idle
+local  PlayerSetControls                            00040DDC,00040DF5  eax  entity                     # 
+local  PlayerSetControls                            00040E5C,00040E75  eax  entity                     # 
+local  GameUpdate                                   000111A5  ecx  cinema                     # CinemaPlaying: the handle of the cinema being played, 0 when none
+local  GameMainLoopStep                             000111A5  ecx  cinema                     # CinemaPlaying: the handle of the cinema being played, 0 when none
+local  GameObjectsUpdate                            0001D9B0  ecx  elapsed                    # game time - GameObjectTime (the last update's), in milliseconds; seconds of it go to the update functions
+local  GameObjectsUpdate                            0001D9DA,0001DAF5,0001DB1D  edx  family_cursor              # walks GameObjectFamilies, 4 bytes a family
+local  GameObjectsUpdate                            0001DA05  eax  family                     # the family record the cursor points at (0 = unused)
+local  GameObjectsUpdate                            0001DB03  esi  pool_count                 # the family's count of pools (+0x20C)
+local  GameObjectsUpdate                            0001DB09  eax  pool_index                 # the pool being updated, counted up to pool_count
+local  GameObjectsUpdate                            0001DA2A  ebp  pool                       # the pool of game objects (page header: entry size +0, flags +0x20, entries +0x24)
+local  GameObjectsUpdate                            0001DA34  ecx  entries_left               # the pool's number of entries (+0x34), counted down
+local  GameObjectsUpdate                            0001DA39,0001DAE9  eax  entry_index                # the entry's index in the pool: the pool's first (+0x32), then each entry's link (+0x14)
+local  GameObjectsUpdate                            0001DA59  ebx  next_index                 # the next entry's index, read from the entry's link (+0x14) before the entry is handled
+local  GameObjectsUpdate                            0001DA4A  edx  entries                    # the pool's entry array (+0x24)
+local  GameObjectsUpdate                            0001DA56  eax  handle                     # the entry's handle word: its type and index bits say whether it is alive
+local  GameObjectsUpdate                            0001DA7C  edi  object                     # the game object's body, 0x1C bytes into the entry
+local  GameObjectsUpdate                            0001DA81,0001DA88  eax  time_left                  # the entry's countdown (+0x18) minus the elapsed time; at 0 the message is delivered
+local  GameObjectsUpdate                            0001DAB9  eax  update_function            # the entry's update callback (+8)
+local  GameObjectsDestroyAll                        0001E1D8,0001E2FB,0001E2FF  ecx  family_cursor              # walks GameObjectFamilies, 4 bytes a family
+local  GameObjectsDestroyAll                        0001E214  edi  pool                       # the pool of game objects
+local  GameObjectsDestroyAll                        0001E2D8  edi  pool_cleanup               # the pool's cleanup callback (+0x14), called when the pool has been emptied
+local  GameObjectsDestroyAll                        0001E21E  ecx  entries_left               # the pool's number of entries (+0x34), counted down
+local  GameObjectsDestroyAll                        0001E223,0001E2CC  eax  entry_index                # the entry's index in the pool: the pool's first (+0x32), then each entry's link (+0x14)
+local  GameObjectsDestroyAll                        0001E23F  ebx  next_index                 # the next entry's index, read from the entry's link before the entry is freed
+local  GameObjectsDestroyAll                        0001E233  edx  entries                    # the pool's entry array (+0x24)
+local  GameObjectsDestroyAll                        0001E254,0001E29D  eax  entry                      # the entry being destroyed (also reloaded from the stack after the delivery)
+local  GameObjectsDestroyAll                        0001E267  eax  handle                     # the entry's handle word
+local  GameObjectsDestroyAll                        0001E2C0  eax  handle                     # 
+local  GameObjectsShutdown                          0001E3E4,0001E462,0001E471  eax  family_cursor              # walks GameObjectFamilies, 4 bytes a family
+local  GameObjectsShutdown                          0001E3F5,0001E466  ebp  pool_offset                # offset of the pool in the family (0x10 + 4 each)
+local  GameObjectsShutdown                          0001E402  esi  pool                       # the pool of game objects
+local  GameObjectsShutdown                          0001E490,0001E4AE  esi  pool_offset                # the same offset again, in the loop that frees the pools' entry arrays
+local  GameObjectsShutdown                          0001E409,0001E42E  ebx  entries_left               # the pool's number of entries (+0x34), counted down
+local  GameObjectsShutdown                          0001E40E,0001E42F  eax  entry_index                # the entry's index in the pool: the pool's first (+0x32 / +0x30), then each entry's link
+local  GameObjectsShutdown                          0001E433,0001E45E  eax  entry_index                # 
+local  GameObjectsShutdown                          0001E422  edi  next_index                 # the next entry's index, read from the entry's link before the entry is destructed
+local  GameObjectsShutdown                          0001E44E  edi  next_index                 # 
+local  GameObjectsShutdown                          0001E41F  edx  entries                    # the pool's entry array (+0x24)
+local  GameObjectsShutdown                          0001E442  edx  entries                    # 
+local  GameObjectsShutdown                          0001E495  eax  family                     # the family record in the freeing loop
+local  GameObjectsShutdown                          0001E49B  eax  pool                       # the pool whose entry array (+0x24) is freed
+local  GameObjectsSendRadialMessage                 0001B3F6,0001B7FC  eax  pool_index                 # the pool of the family being walked, counted up to the family's type count
+local  GameObjectsSendRadialMessage                 0001B451  eax  entry_count                # the pool's number of entry slots (+0x28)
+local  GameObjectsSendRadialMessage                 0001B7D9  eax  entry_count                # 
+local  GameObjectsSendRadialMessage                 0001B454,0001B7DC  edx  entry_index                # the entry in the pool, counted up to entry_count
+local  GameObjectsSendRadialMessage                 0001B443,0001B466  ecx  pool                       # the pool of game objects
+local  GameObjectsSendRadialMessage                 0001B47B,0001B50E  esi  handle                     # the entry's handle: the candidate for the blast
+local  GameObjectsSendRadialMessage                 0001B497,0001B4AE,0001B51A  edi  target                     # the object the handle resolves to
+local  GameObjectsSendRadialMessage                 0001B4B5  eax  handle_type                # the type bits of the handle (>> 11, & 0x7F): 0x46..0x4D are the ones the blast ignores
+local  GameObjectsSendRadialMessage                 0001B4E3,0001B513  ebx  skips_left                 # how many handles are still in the skip list
+local  GameObjectsSendRadialMessage                 0001B4EC,0001B514  edx  last_skip                  # index of the skip list's last handle: a found handle is closed over by moving the rest down
+local  GameObjectsSendRadialMessage                 0001B4F3  edi  skip_slot                  # skip_handles + 4 * index
+local  GameObjectsSendRadialMessage                 0001B549  eax  offset_vector              # &the vector from the blast centre to the target: it is normalised in place
+local  GameObjectsSendRadialMessage                 0001B543  ebx  target_position            # the target's position (object + 8)
+local  GameObjectsSendRadialMessage                 0001B546  ecx  center                     # the blast centre
+local  GameObjectsSendRadialMessage                 0001B56C  ebx  offset_vector              # 
+local  GameObjectsSendRadialMessage                 0001B6CC  eax  offset_vector              # 
+local  GameObjectsSendRadialMessage                 0001B6C6  ebx  target_position            # 
+local  GameObjectsSendRadialMessage                 0001B6C9  ecx  center                     # 
+local  GameObjectsSendRadialMessage                 0001B6EF  ebx  offset_vector              # 
+local  GameObjectsSendRadialMessage                 0001B5D7  eax  center                     # 
+local  GameObjectsSendRadialMessage                 0001B5DD  ecx  center_x                   # 
+local  GameObjectsSendRadialMessage                 0001B5E2  edx  center_y                   # 
+local  GameObjectsSendRadialMessage                 0001B78C  eax  center                     # 
+local  GameObjectsSendRadialMessage                 0001B786  ecx  target_model               # the target's scene object (+0x194)
+local  GameObjectsSendRadialMessage                 0001B794  edx  center_y                   # 
+local  GameObjectsSendRadialMessage                 0001B797  eax  center_z                   # 
+local  GameObjectsSendRadialMessage                 0001B5F9  ecx  direction_x                # the normalised offset, stored negated into the message
+local  GameObjectsSendRadialMessage                 0001B5FF  edx  direction_y                # 
+local  GameObjectsSendRadialMessage                 0001B618  eax  attacker_object            # the attacker's object: its scene object (+0x194) is skipped by the raycast
+local  GameObjectsSendRadialMessage                 0001B69B  eax  attacker_handle            # the attacker_handle argument, put in the message as the sender
+local  GameObjectsSendRadialMessage                 0001B7A6  ecx  attacker_handle            # 
+local  GameObjectsSendRadialMessage                 0001B698  ecx  hit_x                      # the raycast's hit point (x), put in the message as the position
+local  GameObjectsSendRadialMessage                 0001B6B0  ecx  hit_z                      # the raycast's hit point (z)
+local  GameFrameProcess                             0002025E  ebx  pool                       # the pool of the family GameObjectFamilies(11) type 16 (the lens flares): its entries are walked
+local  GameFrameProcess                             00020261  eax  entry_count                # the pool's number of entry slots (+0x28)
+local  GameFrameProcess                             0002027D  edi  handle                     # the entry's handle word: its type and index bits say whether it is alive
+local  GameFrameRender                              000241CB  eax  callback                   # GameAfterRenderCallback: called after the frame is drawn, with its argument
+local  GameFrameRender                              000241D7  ecx  callback_arg               # GameAfterRenderCallbackArg
+local  GameFrameRender                              0002429C  eax  present_callback           # GameAfterPresentCallback: called after the frame is presented
+local  PadOpenStateChangeNotify                     00024950  edi  was_open                   # PadOpenStates(port): whether the port was open the last time it was looked at
+local  PadOpenStateChangeNotify                     00024964  edx  now                        # vcGameTime, put in the message as when the state changed
+local  PadOpenStateChangeNotify                     0002496E  eax  new_state                  # 1 when the port was closed (so it has just opened), else 0: stored as the port's state and sent
+local  StringTableFormatEntry                       00024725  eax  language_index             # StringTableLanguage - 1: which language's name format (deu, itl, esp, frn, jpn, dch) is used
+local  GameSessionFrame                             000114C6  ecx  handle_type                # the type bits of the screen handle (& 0x3F800): 0xD800 is the mission-failed screen
+local  GameSessionRun                               000116F1  eax  player_count               # PlayerCount: 2 for a two-player game
+local  ScreenshotSave                               00012440,0001249E  eax  next_number                # ScreenshotNumber + 1: the number the file name is formatted with
+local  ScreenshotSave                               00012476  edx  file_name                  # the buffer on the stack the screenshot's file name is formatted into
