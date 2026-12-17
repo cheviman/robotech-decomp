@@ -4878,9 +4878,9 @@ void OrientSpawnActionSpawn(uint32_t object)
 	position = entity_2 + 8u;
 	offset_2 = frame + 0xCu;
 	spawn_position = frame;
-	f1 = x87_round(FLOAT_AT(position + 4u) + FLOAT_AT(offset_2 + 4u));
-	t2 = x87_round(FLOAT_AT(position + 8u) + FLOAT_AT(offset_2 + 8u));
-	MEMF(spawn_position) = (float)x87_round(FLOAT_AT(position) + FLOAT_AT(offset_2));
+	f1 = x87_round((double)Vector3_y(position) + FLOAT_AT(offset_2 + 4u));
+	t2 = x87_round((double)Vector3_z(position) + FLOAT_AT(offset_2 + 8u));
+	MEMF(spawn_position) = (float)x87_round((double)Vector3_x(position) + FLOAT_AT(offset_2));
 	MEMF(spawn_position + 4u) = (float)f1;
 	MEMF(spawn_position + 8u) = (float)t2;
 	f0 = x87_round((double)LevelBoundsMax(0) - 1e+02);

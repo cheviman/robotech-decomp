@@ -1309,7 +1309,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	damage_record = data;
 	hit_points = x87_round((double)Building_hit_points(building_2) - (double)DamageData_amount(damage_record));
 	main_multi_sub = main_object_ref;
-	stack_104 = DamageData_position_BITS(damage_record)[1];
+	stack_104 = Vector3_y_BITS(DamageData_position_VA(damage_record));
 	Building_hit_points(building_2) = (float)hit_points;
 	if (hit_points <= 0.0f && stack_FC == 0u)
 	{

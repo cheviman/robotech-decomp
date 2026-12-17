@@ -15,7 +15,7 @@
 uint32_t EntityComputeLeadPoint(uint32_t shooter_position, uint32_t shooter_velocity, uint32_t target, uint32_t speed, uint32_t aim_point)
 {
 	uint16_t compare_status = 0;
-	uint32_t entity = 0, frame = 0, relative_position = 0, relative_position_2 = 0, relative_position_3 = 0, relative_velocity = 0, relative_velocity_2 = 0, relative_velocity_3 = 0, target_point = 0, target_point_2 = 0, target_point_3 = 0, vector3 = 0, vector3_2 = 0, velocity = 0;
+	uint32_t entity = 0, frame = 0, relative_position = 0, relative_position_2 = 0, relative_position_3 = 0, relative_velocity = 0, relative_velocity_2 = 0, relative_velocity_3 = 0, target_point = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, velocity = 0;
 	float stack_1C = 0, stack = 0, stack_1FFFF4 = 0, stack_1FFFF8 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -23,20 +23,20 @@ uint32_t EntityComputeLeadPoint(uint32_t shooter_position, uint32_t shooter_velo
 	frame = g_esp;
 	entity = target;
 	velocity = entity + 0x14u;
-	vector3 = shooter_velocity;
+	vector3_2 = shooter_velocity;
 	relative_velocity_3 = frame;
-	f1 = x87_round(FLOAT_AT(velocity + 4u) - (double)Vector3_y(vector3));
-	t1 = x87_round(FLOAT_AT(velocity + 8u) - (double)Vector3_z(vector3));
-	MEMF(relative_velocity_3) = (float)x87_round(FLOAT_AT(velocity) - (double)Vector3_x(vector3));
+	f1 = x87_round((double)Vector3_y(velocity) - (double)Vector3_y(vector3_2));
+	t1 = x87_round((double)Vector3_z(velocity) - (double)Vector3_z(vector3_2));
+	MEMF(relative_velocity_3) = (float)x87_round((double)Vector3_x(velocity) - (double)Vector3_x(vector3_2));
 	MEMF(relative_velocity_3 + 4u) = (float)f1;
 	MEMF(relative_velocity_3 + 8u) = (float)t1;
-	target_point_3 = entity + 0xB8u;
-	target_point = target_point_3;
-	vector3 = shooter_position;
+	target_point = entity + 0xB8u;
+	vector3 = target_point;
+	vector3_2 = shooter_position;
 	relative_position_3 = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(target_point + 4u) - (double)Vector3_y(vector3));
-	t2 = x87_round(FLOAT_AT(target_point + 8u) - (double)Vector3_z(vector3));
-	MEMF(relative_position_3) = (float)x87_round(FLOAT_AT(target_point) - (double)Vector3_x(vector3));
+	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
+	t2 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
+	MEMF(relative_position_3) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
 	MEMF(relative_position_3 + 4u) = (float)f1;
 	MEMF(relative_position_3 + 8u) = (float)t2;
 	relative_velocity = frame;
@@ -55,12 +55,12 @@ uint32_t EntityComputeLeadPoint(uint32_t shooter_position, uint32_t shooter_velo
 		stack_1C = (float)f0;
 		if (!(f0 >= 0.0f))
 		{
-			vector3_2 = aim_point;
-			Vector3_x(vector3_2) = MEMF(target_point_3);
-			Vector3_y(vector3_2) = Entity_target_point(entity)[1];
-			Vector3_z(vector3_2) = Entity_target_point(entity)[2];
+			vector3_3 = aim_point;
+			Vector3_x(vector3_3) = Vector3_x(target_point);
+			Vector3_y(vector3_3) = Vector3_y(Entity_target_point_VA(entity));
+			Vector3_z(vector3_3) = Vector3_z(Entity_target_point_VA(entity));
 			g_esp = g_esp + 0x18u;
-			return vector3_2;
+			return vector3_3;
 		}
 		f0 = stack_1FFFF8;
 		f0 = x87_round(1.0 / x87_round(f0 + f0));
@@ -72,33 +72,33 @@ uint32_t EntityComputeLeadPoint(uint32_t shooter_position, uint32_t shooter_velo
 		{
 			if (((compare_status >> 8) & 1u) != 0u)
 			{
-				vector3_2 = aim_point;
-				Vector3_x(vector3_2) = MEMF(target_point_3);
-				Vector3_y(vector3_2) = Entity_target_point(entity)[1];
-				Vector3_z(vector3_2) = Entity_target_point(entity)[2];
+				vector3_3 = aim_point;
+				Vector3_x(vector3_3) = Vector3_x(target_point);
+				Vector3_y(vector3_3) = Vector3_y(Entity_target_point_VA(entity));
+				Vector3_z(vector3_3) = Vector3_z(Entity_target_point_VA(entity));
 				g_esp = g_esp + 0x18u;
-				return vector3_2;
+				return vector3_3;
 			}
 			stack_1FFFF4 = (float)f0;
 			if (f0 <= 0.0001f)
 			{
-				vector3_2 = aim_point;
-				Vector3_x(vector3_2) = MEMF(target_point_3);
-				Vector3_y(vector3_2) = Entity_target_point(entity)[1];
-				Vector3_z(vector3_2) = Entity_target_point(entity)[2];
+				vector3_3 = aim_point;
+				Vector3_x(vector3_3) = Vector3_x(target_point);
+				Vector3_y(vector3_3) = Vector3_y(Entity_target_point_VA(entity));
+				Vector3_z(vector3_3) = Vector3_z(Entity_target_point_VA(entity));
 				g_esp = g_esp + 0x18u;
-				return vector3_2;
+				return vector3_3;
 			}
 			relative_velocity = frame;
-			target_point_2 = target_point_3;
-			vector3_2 = aim_point;
-			t3 = x87_round(x87_round(FLOAT_AT(relative_velocity) * stack_1FFFF4) + FLOAT_AT(target_point_2));
-			t4 = x87_round(x87_round(FLOAT_AT(relative_velocity + 4u) * stack_1FFFF4) + FLOAT_AT(target_point_2 + 4u));
-			Vector3_z(vector3_2) = (float)x87_round(x87_round(FLOAT_AT(relative_velocity + 8u) * stack_1FFFF4) + FLOAT_AT(target_point_2 + 8u));
-			Vector3_x(vector3_2) = (float)t3;
-			Vector3_y(vector3_2) = (float)t4;
+			vector3_2 = target_point;
+			vector3_3 = aim_point;
+			t3 = x87_round(x87_round(FLOAT_AT(relative_velocity) * stack_1FFFF4) + (double)Vector3_x(vector3_2));
+			t4 = x87_round(x87_round(FLOAT_AT(relative_velocity + 4u) * stack_1FFFF4) + (double)Vector3_y(vector3_2));
+			Vector3_z(vector3_3) = (float)x87_round(x87_round(FLOAT_AT(relative_velocity + 8u) * stack_1FFFF4) + (double)Vector3_z(vector3_2));
+			Vector3_x(vector3_3) = (float)t3;
+			Vector3_y(vector3_3) = (float)t4;
 			g_esp = g_esp + 0x18u;
-			return vector3_2;
+			return vector3_3;
 		}
 		if (((compare_status >> 8) & 1u) != 0u || stack_1FFFF8 < f0)
 		{
@@ -106,75 +106,75 @@ uint32_t EntityComputeLeadPoint(uint32_t shooter_position, uint32_t shooter_velo
 			stack_1FFFF4 = (float)f0;
 			if (f0 <= 0.0001f)
 			{
-				vector3_2 = aim_point;
-				Vector3_x(vector3_2) = MEMF(target_point_3);
-				Vector3_y(vector3_2) = Entity_target_point(entity)[1];
-				Vector3_z(vector3_2) = Entity_target_point(entity)[2];
+				vector3_3 = aim_point;
+				Vector3_x(vector3_3) = Vector3_x(target_point);
+				Vector3_y(vector3_3) = Vector3_y(Entity_target_point_VA(entity));
+				Vector3_z(vector3_3) = Vector3_z(Entity_target_point_VA(entity));
 				g_esp = g_esp + 0x18u;
-				return vector3_2;
+				return vector3_3;
 			}
 			relative_velocity = frame;
-			target_point_2 = target_point_3;
-			vector3_2 = aim_point;
-			t3 = x87_round(x87_round(FLOAT_AT(relative_velocity) * stack_1FFFF4) + FLOAT_AT(target_point_2));
-			t4 = x87_round(x87_round(FLOAT_AT(relative_velocity + 4u) * stack_1FFFF4) + FLOAT_AT(target_point_2 + 4u));
-			Vector3_z(vector3_2) = (float)x87_round(x87_round(FLOAT_AT(relative_velocity + 8u) * stack_1FFFF4) + FLOAT_AT(target_point_2 + 8u));
-			Vector3_x(vector3_2) = (float)t3;
-			Vector3_y(vector3_2) = (float)t4;
+			vector3_2 = target_point;
+			vector3_3 = aim_point;
+			t3 = x87_round(x87_round(FLOAT_AT(relative_velocity) * stack_1FFFF4) + (double)Vector3_x(vector3_2));
+			t4 = x87_round(x87_round(FLOAT_AT(relative_velocity + 4u) * stack_1FFFF4) + (double)Vector3_y(vector3_2));
+			Vector3_z(vector3_3) = (float)x87_round(x87_round(FLOAT_AT(relative_velocity + 8u) * stack_1FFFF4) + (double)Vector3_z(vector3_2));
+			Vector3_x(vector3_3) = (float)t3;
+			Vector3_y(vector3_3) = (float)t4;
 			g_esp = g_esp + 0x18u;
-			return vector3_2;
+			return vector3_3;
 		}
 		stack_1FFFF4 = (float)f0;
 		if (f0 <= 0.0001f)
 		{
-			vector3_2 = aim_point;
-			Vector3_x(vector3_2) = MEMF(target_point_3);
-			Vector3_y(vector3_2) = Entity_target_point(entity)[1];
-			Vector3_z(vector3_2) = Entity_target_point(entity)[2];
+			vector3_3 = aim_point;
+			Vector3_x(vector3_3) = Vector3_x(target_point);
+			Vector3_y(vector3_3) = Vector3_y(Entity_target_point_VA(entity));
+			Vector3_z(vector3_3) = Vector3_z(Entity_target_point_VA(entity));
 			g_esp = g_esp + 0x18u;
-			return vector3_2;
+			return vector3_3;
 		}
 		relative_velocity = frame;
-		target_point_2 = target_point_3;
-		vector3_2 = aim_point;
-		t3 = x87_round(x87_round(FLOAT_AT(relative_velocity) * stack_1FFFF4) + FLOAT_AT(target_point_2));
-		t4 = x87_round(x87_round(FLOAT_AT(relative_velocity + 4u) * stack_1FFFF4) + FLOAT_AT(target_point_2 + 4u));
-		Vector3_z(vector3_2) = (float)x87_round(x87_round(FLOAT_AT(relative_velocity + 8u) * stack_1FFFF4) + FLOAT_AT(target_point_2 + 8u));
-		Vector3_x(vector3_2) = (float)t3;
-		Vector3_y(vector3_2) = (float)t4;
+		vector3_2 = target_point;
+		vector3_3 = aim_point;
+		t3 = x87_round(x87_round(FLOAT_AT(relative_velocity) * stack_1FFFF4) + (double)Vector3_x(vector3_2));
+		t4 = x87_round(x87_round(FLOAT_AT(relative_velocity + 4u) * stack_1FFFF4) + (double)Vector3_y(vector3_2));
+		Vector3_z(vector3_3) = (float)x87_round(x87_round(FLOAT_AT(relative_velocity + 8u) * stack_1FFFF4) + (double)Vector3_z(vector3_2));
+		Vector3_x(vector3_3) = (float)t3;
+		Vector3_y(vector3_3) = (float)t4;
 		g_esp = g_esp + 0x18u;
-		return vector3_2;
+		return vector3_3;
 	}
 	if (!(fabs(stack_1FFFF4) > 0.0001f))
 	{
-		vector3_2 = aim_point;
-		Vector3_x(vector3_2) = MEMF(target_point_3);
-		Vector3_y(vector3_2) = Entity_target_point(entity)[1];
-		Vector3_z(vector3_2) = Entity_target_point(entity)[2];
+		vector3_3 = aim_point;
+		Vector3_x(vector3_3) = Vector3_x(target_point);
+		Vector3_y(vector3_3) = Vector3_y(Entity_target_point_VA(entity));
+		Vector3_z(vector3_3) = Vector3_z(Entity_target_point_VA(entity));
 		g_esp = g_esp + 0x18u;
-		return vector3_2;
+		return vector3_3;
 	}
 	f0 = -x87_round((double)stack / stack_1FFFF4);
 	stack_1FFFF4 = (float)f0;
 	if (f0 <= 0.0001f)
 	{
-		vector3_2 = aim_point;
-		Vector3_x(vector3_2) = MEMF(target_point_3);
-		Vector3_y(vector3_2) = Entity_target_point(entity)[1];
-		Vector3_z(vector3_2) = Entity_target_point(entity)[2];
+		vector3_3 = aim_point;
+		Vector3_x(vector3_3) = Vector3_x(target_point);
+		Vector3_y(vector3_3) = Vector3_y(Entity_target_point_VA(entity));
+		Vector3_z(vector3_3) = Vector3_z(Entity_target_point_VA(entity));
 		g_esp = g_esp + 0x18u;
-		return vector3_2;
+		return vector3_3;
 	}
 	relative_velocity = frame;
-	target_point_2 = target_point_3;
-	vector3_2 = aim_point;
-	t3 = x87_round(x87_round(FLOAT_AT(relative_velocity) * stack_1FFFF4) + FLOAT_AT(target_point_2));
-	t4 = x87_round(x87_round(FLOAT_AT(relative_velocity + 4u) * stack_1FFFF4) + FLOAT_AT(target_point_2 + 4u));
-	Vector3_z(vector3_2) = (float)x87_round(x87_round(FLOAT_AT(relative_velocity + 8u) * stack_1FFFF4) + FLOAT_AT(target_point_2 + 8u));
-	Vector3_x(vector3_2) = (float)t3;
-	Vector3_y(vector3_2) = (float)t4;
+	vector3_2 = target_point;
+	vector3_3 = aim_point;
+	t3 = x87_round(x87_round(FLOAT_AT(relative_velocity) * stack_1FFFF4) + (double)Vector3_x(vector3_2));
+	t4 = x87_round(x87_round(FLOAT_AT(relative_velocity + 4u) * stack_1FFFF4) + (double)Vector3_y(vector3_2));
+	Vector3_z(vector3_3) = (float)x87_round(x87_round(FLOAT_AT(relative_velocity + 8u) * stack_1FFFF4) + (double)Vector3_z(vector3_2));
+	Vector3_x(vector3_3) = (float)t3;
+	Vector3_y(vector3_3) = (float)t4;
 	g_esp = g_esp + 0x18u;
-	return vector3_2;
+	return vector3_3;
 }
 
 typedef volatile struct
@@ -190,7 +190,7 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 {
 	WeaponComputeInterceptAimPoint_Locals *local = NULL;
 	uint16_t compare_status = 0;
-	uint32_t aim_offset = 0, aim_offset_2 = 0, aim_offset_3 = 0, entity = 0, entity_3 = 0, entity_ai = 0, entity_ai_2 = 0, frame = 0, out_vector = 0, position = 0, relative_velocity = 0, relative_velocity_2 = 0, relative_velocity_3 = 0, scattered_point = 0, speed_2 = 0, target_point = 0, vector3 = 0, vector3_3 = 0, velocity = 0, velocity_2 = 0, velocity_scatter = 0;
+	uint32_t aim_offset = 0, aim_offset_2 = 0, aim_offset_3 = 0, entity = 0, entity_3 = 0, entity_ai = 0, entity_ai_2 = 0, frame = 0, out_vector = 0, position_2 = 0, relative_velocity = 0, relative_velocity_2 = 0, relative_velocity_3 = 0, scattered_point = 0, speed_2 = 0, target_point = 0, vector3 = 0, vector3_4 = 0, velocity_2 = 0, velocity_3 = 0, velocity_scatter = 0;
 	uint32_t aim_point_2 = 0, speed_3 = 0, target_2 = 0;
 	float stack = 0, stack_3C = 0, stack_40 = 0, stack_200000 = 0;
 	float y = 0, z = 0;
@@ -212,9 +212,9 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 	entity_ai_2 = entity_ai;
 	if (entity_ai_2 == 0u || (Entity_flags(entity) & 0x88000u) != 0u)
 	{
-		vector3_3 = aim_point;
+		vector3_4 = aim_point;
 		speed_2 = speed;
-		eax = EntityComputeLeadPoint(entity + 8u, entity + 0x14u, target_2, speed_2, vector3_3);
+		eax = EntityComputeLeadPoint(entity + 8u, entity + 0x14u, target_2, speed_2, vector3_4);
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
@@ -262,33 +262,33 @@ uint32_t WeaponComputeInterceptAimPoint(uint32_t eax, uint32_t ecx, uint32_t sho
 	Entity_aim_scatter_y(entity) = (float)f0;
 	entity_3 = target_2;
 	target_point = entity_3 + 0xB8u;
-	if ((fabs(x87_round((double)Entity_aim_scatter_point(entity)[0] - (double)Entity_target_point(entity_3)[0])) > 1.0 || fabs(x87_round((double)Entity_aim_scatter_point(entity)[1] - (double)Entity_target_point(entity_3)[1])) > 1.0 || fabs(x87_round((double)Entity_aim_scatter_point(entity)[2] - (double)Entity_target_point(entity_3)[2])) > 1.0) && fabs((double)Entity_aim_scatter_x(entity)) <= 0.5 && fabs((double)Entity_aim_scatter_y(entity)) <= 0.5)
+	if ((fabs(x87_round((double)Vector3_x(Entity_aim_scatter_point_VA(entity)) - (double)Vector3_x(Entity_target_point_VA(entity_3)))) > 1.0 || fabs(x87_round((double)Vector3_y(Entity_aim_scatter_point_VA(entity)) - (double)Vector3_y(Entity_target_point_VA(entity_3)))) > 1.0 || fabs(x87_round((double)Vector3_z(Entity_aim_scatter_point_VA(entity)) - (double)Vector3_z(Entity_target_point_VA(entity_3)))) > 1.0) && fabs((double)Entity_aim_scatter_x(entity)) <= 0.5 && fabs((double)Entity_aim_scatter_y(entity)) <= 0.5)
 	{
 		random_spread = vcRandomCosmeticSpread();
 		Entity_aim_scatter_x(entity) = (float)x87_round(random_spread * (double)EntityAI_aim_scatter(entity_ai_2));
 		random_unit = vcRandomCosmeticUnit();
 		Entity_aim_scatter_y(entity) = (float)x87_round(x87_round(x87_round(random_unit * (double)EntityAI_aim_scatter(entity_ai_2)) * 0.25) * 3.0);
 	}
-	Entity_aim_scatter_point(entity)[0] = MEMF(target_point);
+	Vector3_x(Entity_aim_scatter_point_VA(entity)) = Vector3_x(target_point);
 	velocity_scatter = Entity_aim_scatter_x_BITS(entity);
-	Entity_aim_scatter_point(entity)[1] = Entity_target_point(entity_3)[1];
-	Entity_aim_scatter_point(entity)[2] = Entity_target_point(entity_3)[2];
+	Vector3_y(Entity_aim_scatter_point_VA(entity)) = Vector3_y(Entity_target_point_VA(entity_3));
+	Vector3_z(Entity_aim_scatter_point_VA(entity)) = Vector3_z(Entity_target_point_VA(entity_3));
 	VectorScaleAdd(frame + 0x24u, target_point, entity_3 + 0x30u, velocity_scatter);
 	VectorScaleAdd(frame, frame + 0x24u, entity_3 + 0x3Cu, Entity_aim_scatter_y_BITS(entity));
 	scattered_point = frame;
-	position = entity + 8u;
+	position_2 = entity + 8u;
 	aim_offset = frame + 0x18u;
-	f1 = x87_round(FLOAT_AT(scattered_point + 4u) - FLOAT_AT(position + 4u));
-	t1 = x87_round(FLOAT_AT(scattered_point + 8u) - FLOAT_AT(position + 8u));
-	MEMF(aim_offset) = (float)x87_round(FLOAT_AT(scattered_point) - FLOAT_AT(position));
+	f1 = x87_round(FLOAT_AT(scattered_point + 4u) - (double)Vector3_y(position_2));
+	t1 = x87_round(FLOAT_AT(scattered_point + 8u) - (double)Vector3_z(position_2));
+	MEMF(aim_offset) = (float)x87_round(FLOAT_AT(scattered_point) - (double)Vector3_x(position_2));
 	MEMF(aim_offset + 4u) = (float)f1;
 	MEMF(aim_offset + 8u) = (float)t1;
-	velocity_2 = entity_3 + 0x14u;
-	velocity = entity + 0x14u;
+	velocity_3 = entity_3 + 0x14u;
+	velocity_2 = entity + 0x14u;
 	relative_velocity = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(velocity_2 + 4u) - FLOAT_AT(velocity + 4u));
-	t2 = x87_round(FLOAT_AT(velocity_2 + 8u) - FLOAT_AT(velocity + 8u));
-	MEMF(relative_velocity) = (float)x87_round(FLOAT_AT(velocity_2) - FLOAT_AT(velocity));
+	f1 = x87_round((double)Vector3_y(velocity_3) - (double)Vector3_y(velocity_2));
+	t2 = x87_round((double)Vector3_z(velocity_3) - (double)Vector3_z(velocity_2));
+	MEMF(relative_velocity) = (float)x87_round((double)Vector3_x(velocity_3) - (double)Vector3_x(velocity_2));
 	MEMF(relative_velocity + 4u) = (float)f1;
 	MEMF(relative_velocity + 8u) = (float)t2;
 	relative_velocity_3 = frame + 0xCu;
@@ -3780,7 +3780,10 @@ uint32_t ArmourPackWeaponUpdateEjected(uint32_t entry, uint32_t object, uint32_t
 typedef volatile struct
 {
 	uint8_t gap_0[48];
-	uint32_t at_30[14];
+	uint32_t at_30[5];
+	uint32_t vector3;    /* Vector3 * */
+	uint32_t vector3_2;    /* Vector3 * */
+	uint32_t at_4C[7];
 	uint8_t gap_68[8];
 	uint32_t at_70;
 	uint8_t gap_74[8];
@@ -3822,21 +3825,21 @@ uint32_t ArmourPackWeaponEject(uint32_t entry, uint32_t object)
 		local->pieces_done = 0u;
 		if ((int32_t)piece_count > 0)
 		{
-			local->at_30[10] = frame + 0xACu;
+			local->at_4C[3] = frame + 0xACu;
 			local->at_30[3] = frame + 0xACu;
-			local->at_30[6] = entity + 8u;
+			local->vector3_2 = entity + 8u;
 			local->at_30[4] = frame + 0x94u;
-			local->at_30[8] = frame + 0xA0u;
+			local->at_4C[1] = frame + 0xA0u;
 			local->at_30[1] = frame + 0xA0u;
 			local->at_30[0] = frame + 0xA0u;
-			local->at_30[11] = frame + 0xA0u;
-			local->at_30[13] = frame + 0xA0u;
-			local->at_30[7] = frame + 0xACu;
+			local->at_4C[4] = frame + 0xA0u;
+			local->at_4C[6] = frame + 0xA0u;
+			local->at_4C[0] = frame + 0xACu;
 			spin_slot = edi + 0x140u;
-			local->at_30[9] = frame + 0xACu;
+			local->at_4C[2] = frame + 0xACu;
 			local->at_30[2] = frame + 0xACu;
-			local->at_30[5] = entity + 0x14u;
-			local->at_30[12] = 0x3D072B02u;
+			local->vector3 = entity + 0x14u;
+			local->at_4C[5] = 0x3D072B02u;
 			edi += 0x44u;
 			do
 			{
@@ -3851,7 +3854,7 @@ uint32_t ArmourPackWeaponEject(uint32_t entry, uint32_t object)
 				local->piece_forward_z = piece_forward_z;
 				random_spread = vcRandomSpread();
 				local->at_B8.f = (float)x87_round(x87_round(random_spread * 3.0) + 12.0);
-				piece_forward_3 = local->at_30[10];
+				piece_forward_3 = local->at_4C[3];
 				piece_forward = local->at_30[3];
 				f1 = x87_round(FLOAT_AT(piece_forward_3 + 4u) * x87_float(local->at_B8.u));
 				t1 = x87_round(FLOAT_AT(piece_forward_3 + 8u) * x87_float(local->at_B8.u));
@@ -3859,11 +3862,11 @@ uint32_t ArmourPackWeaponEject(uint32_t entry, uint32_t object)
 				MEMF(piece_forward + 4u) = (float)f1;
 				MEMF(piece_forward + 8u) = (float)t1;
 				piece_position = local->at_30[4];
-				entity_position = local->at_30[6];
-				piece_offset = local->at_30[8];
-				f1 = x87_round(FLOAT_AT(piece_position + 4u) - FLOAT_AT(entity_position + 4u));
-				t2 = x87_round(FLOAT_AT(piece_position + 8u) - FLOAT_AT(entity_position + 8u));
-				MEMF(piece_offset) = (float)x87_round(FLOAT_AT(piece_position) - FLOAT_AT(entity_position));
+				entity_position = local->vector3_2;
+				piece_offset = local->at_4C[1];
+				f1 = x87_round(FLOAT_AT(piece_position + 4u) - (double)Vector3_y(entity_position));
+				t2 = x87_round(FLOAT_AT(piece_position + 8u) - (double)Vector3_z(entity_position));
+				MEMF(piece_offset) = (float)x87_round(FLOAT_AT(piece_position) - (double)Vector3_x(entity_position));
 				MEMF(piece_offset + 4u) = (float)f1;
 				MEMF(piece_offset + 8u) = (float)t2;
 				piece_offset_3 = local->at_30[1];
@@ -3887,15 +3890,15 @@ uint32_t ArmourPackWeaponEject(uint32_t entry, uint32_t object)
 				random_spread = vcRandomSpread();
 				local->at_B8.f = (float)x87_round(x87_round(random_spread + random_spread) + 1e+01);
 				piece_offset_3 = local->at_30[0];
-				piece_offset = local->at_30[11];
+				piece_offset = local->at_4C[4];
 				f1 = x87_round(FLOAT_AT(piece_offset_3 + 4u) * x87_float(local->at_B8.u));
 				t7 = x87_round(FLOAT_AT(piece_offset_3 + 8u) * x87_float(local->at_B8.u));
 				MEMF(piece_offset) = (float)x87_round(FLOAT_AT(piece_offset_3) * x87_float(local->at_B8.u));
 				MEMF(piece_offset + 4u) = (float)f1;
 				MEMF(piece_offset + 8u) = (float)t7;
-				piece_forward_3 = local->at_30[7];
-				piece_offset_2 = local->at_30[13];
-				piece_forward = local->at_30[9];
+				piece_forward_3 = local->at_4C[0];
+				piece_offset_2 = local->at_4C[6];
+				piece_forward = local->at_4C[2];
 				f1 = x87_round(FLOAT_AT(piece_forward_3 + 4u) + FLOAT_AT(piece_offset_2 + 4u));
 				t8 = x87_round(FLOAT_AT(piece_forward_3 + 8u) + FLOAT_AT(piece_offset_2 + 8u));
 				MEMF(piece_forward) = (float)x87_round(FLOAT_AT(piece_forward_3) + FLOAT_AT(piece_offset_2));
@@ -3903,21 +3906,21 @@ uint32_t ArmourPackWeaponEject(uint32_t entry, uint32_t object)
 				MEMF(piece_forward + 8u) = (float)t8;
 				piece_velocity_2 = spin_slot - 0xB8u;
 				local->at_B8.u = piece_velocity_2;
-				entity_velocity = local->at_30[5];
+				entity_velocity = local->vector3;
 				piece_forward_2 = local->at_30[2];
 				piece_velocity = local->at_B8.u;
-				f1 = x87_round(FLOAT_AT(entity_velocity + 4u) + FLOAT_AT(piece_forward_2 + 4u));
-				t9 = x87_round(FLOAT_AT(entity_velocity + 8u) + FLOAT_AT(piece_forward_2 + 8u));
-				MEMF(piece_velocity) = (float)x87_round(FLOAT_AT(entity_velocity) + FLOAT_AT(piece_forward_2));
+				f1 = x87_round((double)Vector3_y(entity_velocity) + FLOAT_AT(piece_forward_2 + 4u));
+				t9 = x87_round((double)Vector3_z(entity_velocity) + FLOAT_AT(piece_forward_2 + 8u));
+				MEMF(piece_velocity) = (float)x87_round((double)Vector3_x(entity_velocity) + FLOAT_AT(piece_forward_2));
 				MEMF(piece_velocity + 4u) = (float)f1;
 				MEMF(piece_velocity + 8u) = (float)t9;
 				local->at_90.u = piece_velocity_2;
 				local->at_B8.u = piece_velocity_2;
 				piece_velocity_3 = local->at_90.u;
 				piece_velocity = local->at_B8.u;
-				f1 = x87_round(FLOAT_AT(piece_velocity_3 + 4u) * x87_float(local->at_30[12]));
-				t10 = x87_round(FLOAT_AT(piece_velocity_3 + 8u) * x87_float(local->at_30[12]));
-				MEMF(piece_velocity) = (float)x87_round(FLOAT_AT(piece_velocity_3) * x87_float(local->at_30[12]));
+				f1 = x87_round(FLOAT_AT(piece_velocity_3 + 4u) * x87_float(local->at_4C[5]));
+				t10 = x87_round(FLOAT_AT(piece_velocity_3 + 8u) * x87_float(local->at_4C[5]));
+				MEMF(piece_velocity) = (float)x87_round(FLOAT_AT(piece_velocity_3) * x87_float(local->at_4C[5]));
 				MEMF(piece_velocity + 4u) = (float)f1;
 				MEMF(piece_velocity + 8u) = (float)t10;
 				random_spread = vcRandomSpread();
@@ -8542,9 +8545,9 @@ void DirectFireWeaponShootFromNode(uint32_t emitter, uint32_t direct_fire_weapon
 		shot_direction = frame + 0xCu;
 		entity_velocity = entity_velocity_2;
 		particle_velocity = frame + 0x18u;
-		t1 = x87_round(x87_round(FLOAT_AT(shot_direction) * x87_float(stack)) + FLOAT_AT(entity_velocity));
-		t2 = x87_round(x87_round(FLOAT_AT(shot_direction + 4u) * x87_float(stack)) + FLOAT_AT(entity_velocity + 4u));
-		MEMF(particle_velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(shot_direction + 8u) * x87_float(stack)) + FLOAT_AT(entity_velocity + 8u));
+		t1 = x87_round(x87_round(FLOAT_AT(shot_direction) * x87_float(stack)) + (double)Vector3_x(entity_velocity));
+		t2 = x87_round(x87_round(FLOAT_AT(shot_direction + 4u) * x87_float(stack)) + (double)Vector3_y(entity_velocity));
+		MEMF(particle_velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(shot_direction + 8u) * x87_float(stack)) + (double)Vector3_z(entity_velocity));
 		MEMF(particle_velocity) = (float)t1;
 		MEMF(particle_velocity + 4u) = (float)t2;
 		vcBeamParticleSystemEmitParticle(DirectFireWeapon_shot_object(emitter), frame, frame + 0x18u, float_to_bits((float)FLOAT_AT(GunSpec_shot_size(DirectFireWeaponRecord_gun_spec_VA(DirectFireWeapon_type_record(emitter))))));
@@ -8563,7 +8566,9 @@ typedef volatile struct
 	uint8_t gap_0[48];
 	uint32_t at_30[2];
 	uint32_t owner;    /* the handle of an Entity */
-	uint32_t at_3C[4];
+	uint32_t at_3C[2];
+	uint32_t vector3;    /* Vector3 * */
+	uint32_t at_48;
 } DirectFireWeaponShootMount_Locals;
 
 /* A direct fire gun's emission in mode 1: every barrel of the next mount. */
@@ -8601,13 +8606,13 @@ void DirectFireWeaponShootMount(uint32_t emitter, uint32_t weapon)
 		return;
 	}
 	local->at_3C[1] = frame + 0x18u;
-	local->at_3C[3] = frame + 0x4Cu;
+	local->at_48 = frame + 0x4Cu;
 	local->at_30[1] = frame + 0xCu;
 	stack_A0 = emitter + next_mount * 9u * 4u + 0x54u;
 	do
 	{
 		muzzle_position = local->at_30[1];
-		mount_rotation = local->at_3C[3];
+		mount_rotation = local->at_48;
 		barrel_offset = stack_A0;
 		mount_position = local->at_3C[1];
 		f1 = x87_round(x87_round(x87_round(FLOAT_AT(mount_rotation + 0xCu) * FLOAT_AT(barrel_offset)) + x87_round(x87_round(FLOAT_AT(mount_rotation + 0x10u) * FLOAT_AT(barrel_offset + 4u)) + x87_round(FLOAT_AT(mount_rotation + 0x14u) * FLOAT_AT(barrel_offset + 8u)))) + FLOAT_AT(mount_position + 4u));
@@ -8627,13 +8632,13 @@ void DirectFireWeaponShootMount(uint32_t emitter, uint32_t weapon)
 		}
 		local->at_30[0] = MEM32(WeaponSpec_speed(Weapon_weapon_spec(weapon_2)));
 		local->at_3C[0] = frame;
-		local->at_3C[2] = entity_3 + 0x14u;
+		local->vector3 = entity_3 + 0x14u;
 		shot_direction = local->at_3C[0];
-		entity_velocity = local->at_3C[2];
+		entity_velocity = local->vector3;
 		particle_velocity = frame + 0x24u;
-		t2 = x87_round(x87_round(FLOAT_AT(shot_direction) * x87_float(local->at_30[0])) + FLOAT_AT(entity_velocity));
-		t3 = x87_round(x87_round(FLOAT_AT(shot_direction + 4u) * x87_float(local->at_30[0])) + FLOAT_AT(entity_velocity + 4u));
-		MEMF(particle_velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(shot_direction + 8u) * x87_float(local->at_30[0])) + FLOAT_AT(entity_velocity + 8u));
+		t2 = x87_round(x87_round(FLOAT_AT(shot_direction) * x87_float(local->at_30[0])) + (double)Vector3_x(entity_velocity));
+		t3 = x87_round(x87_round(FLOAT_AT(shot_direction + 4u) * x87_float(local->at_30[0])) + (double)Vector3_y(entity_velocity));
+		MEMF(particle_velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(shot_direction + 8u) * x87_float(local->at_30[0])) + (double)Vector3_z(entity_velocity));
 		MEMF(particle_velocity) = (float)t2;
 		MEMF(particle_velocity + 4u) = (float)t3;
 		vcBeamParticleSystemEmitParticle(DirectFireWeapon_shot_object(emitter), frame + 0xCu, frame + 0x24u, float_to_bits((float)FLOAT_AT(GunSpec_shot_size(DirectFireWeaponRecord_gun_spec_VA(DirectFireWeapon_type_record(emitter))))));
@@ -8703,9 +8708,9 @@ void DirectFireWeaponShootNextBarrel(uint32_t emitter, uint32_t weapon)
 		shot_direction = frame;
 		entity_velocity = entity_velocity_2;
 		particle_velocity = frame + 0x18u;
-		t2 = x87_round(x87_round(FLOAT_AT(shot_direction) * x87_float(stack)) + FLOAT_AT(entity_velocity));
-		t3 = x87_round(x87_round(FLOAT_AT(shot_direction + 4u) * x87_float(stack)) + FLOAT_AT(entity_velocity + 4u));
-		MEMF(particle_velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(shot_direction + 8u) * x87_float(stack)) + FLOAT_AT(entity_velocity + 8u));
+		t2 = x87_round(x87_round(FLOAT_AT(shot_direction) * x87_float(stack)) + (double)Vector3_x(entity_velocity));
+		t3 = x87_round(x87_round(FLOAT_AT(shot_direction + 4u) * x87_float(stack)) + (double)Vector3_y(entity_velocity));
+		MEMF(particle_velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(shot_direction + 8u) * x87_float(stack)) + (double)Vector3_z(entity_velocity));
 		MEMF(particle_velocity) = (float)t2;
 		MEMF(particle_velocity + 4u) = (float)t3;
 		vcBeamParticleSystemEmitParticle(DirectFireWeapon_shot_object(emitter), frame + 0xCu, frame + 0x18u, float_to_bits((float)FLOAT_AT(GunSpec_shot_size(DirectFireWeaponRecord_gun_spec_VA(DirectFireWeapon_type_record(emitter))))));
@@ -8728,7 +8733,9 @@ typedef volatile struct
 {
 	uint8_t gap_0[48];
 	uint32_t owner;    /* the handle of an Entity */
-	uint32_t at_34[6];
+	uint32_t at_34[4];
+	uint32_t vector3;    /* Vector3 * */
+	uint32_t at_48;
 } DirectFireWeaponShootAllBarrels_Locals;
 
 /* A direct fire gun's emission in mode 3: every barrel of both mounts. */
@@ -8765,13 +8772,13 @@ void DirectFireWeaponShootAllBarrels(uint32_t emitter, uint32_t weapon)
 			if ((int32_t)MEM32(mount_slot + 0xCu) > 0)
 			{
 				local->at_34[1] = frame + 0x18u;
-				local->at_34[5] = frame + 0x4Cu;
+				local->at_48 = frame + 0x4Cu;
 				local->at_34[0] = frame + 0xCu;
 				stack_A8 = stack_AC;
 				do
 				{
 					muzzle_position = local->at_34[0];
-					mount_rotation = local->at_34[5];
+					mount_rotation = local->at_48;
 					barrel_offset = stack_A8;
 					mount_position = local->at_34[1];
 					f1 = x87_round(x87_round(x87_round(FLOAT_AT(mount_rotation + 0xCu) * FLOAT_AT(barrel_offset)) + x87_round(x87_round(FLOAT_AT(mount_rotation + 0x10u) * FLOAT_AT(barrel_offset + 4u)) + x87_round(FLOAT_AT(mount_rotation + 0x14u) * FLOAT_AT(barrel_offset + 8u)))) + FLOAT_AT(mount_position + 4u));
@@ -8791,13 +8798,13 @@ void DirectFireWeaponShootAllBarrels(uint32_t emitter, uint32_t weapon)
 					}
 					local->at_34[3] = MEM32(WeaponSpec_speed(Weapon_weapon_spec(weapon_2)));
 					local->at_34[2] = frame;
-					local->at_34[4] = entity_3 + 0x14u;
+					local->vector3 = entity_3 + 0x14u;
 					shot_direction = local->at_34[2];
-					entity_velocity = local->at_34[4];
+					entity_velocity = local->vector3;
 					particle_velocity = frame + 0x24u;
-					t2 = x87_round(x87_round(FLOAT_AT(shot_direction) * x87_float(local->at_34[3])) + FLOAT_AT(entity_velocity));
-					t3 = x87_round(x87_round(FLOAT_AT(shot_direction + 4u) * x87_float(local->at_34[3])) + FLOAT_AT(entity_velocity + 4u));
-					MEMF(particle_velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(shot_direction + 8u) * x87_float(local->at_34[3])) + FLOAT_AT(entity_velocity + 8u));
+					t2 = x87_round(x87_round(FLOAT_AT(shot_direction) * x87_float(local->at_34[3])) + (double)Vector3_x(entity_velocity));
+					t3 = x87_round(x87_round(FLOAT_AT(shot_direction + 4u) * x87_float(local->at_34[3])) + (double)Vector3_y(entity_velocity));
+					MEMF(particle_velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(shot_direction + 8u) * x87_float(local->at_34[3])) + (double)Vector3_z(entity_velocity));
 					MEMF(particle_velocity) = (float)t2;
 					MEMF(particle_velocity + 4u) = (float)t3;
 					vcBeamParticleSystemEmitParticle(DirectFireWeapon_shot_object(emitter), frame + 0xCu, frame + 0x24u, float_to_bits((float)FLOAT_AT(GunSpec_shot_size(DirectFireWeaponRecord_gun_spec_VA(DirectFireWeapon_type_record(emitter))))));
@@ -8884,9 +8891,9 @@ void DirectFireWeaponShootEachMount(uint32_t emitter, uint32_t weapon)
 			shot_direction = frame + 0xCu;
 			entity_velocity = entity_velocity_2;
 			particle_velocity = frame + 0x24u;
-			t2 = x87_round(x87_round(FLOAT_AT(shot_direction) * x87_float(local->at_34[0])) + FLOAT_AT(entity_velocity));
-			t3 = x87_round(x87_round(FLOAT_AT(shot_direction + 4u) * x87_float(local->at_34[0])) + FLOAT_AT(entity_velocity + 4u));
-			MEMF(particle_velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(shot_direction + 8u) * x87_float(local->at_34[0])) + FLOAT_AT(entity_velocity + 8u));
+			t2 = x87_round(x87_round(FLOAT_AT(shot_direction) * x87_float(local->at_34[0])) + (double)Vector3_x(entity_velocity));
+			t3 = x87_round(x87_round(FLOAT_AT(shot_direction + 4u) * x87_float(local->at_34[0])) + (double)Vector3_y(entity_velocity));
+			MEMF(particle_velocity + 8u) = (float)x87_round(x87_round(FLOAT_AT(shot_direction + 8u) * x87_float(local->at_34[0])) + (double)Vector3_z(entity_velocity));
 			MEMF(particle_velocity) = (float)t2;
 			MEMF(particle_velocity + 4u) = (float)t3;
 			vcBeamParticleSystemEmitParticle(DirectFireWeapon_shot_object(emitter), frame, frame + 0x24u, float_to_bits((float)FLOAT_AT(GunSpec_shot_size(DirectFireWeaponRecord_gun_spec_VA(DirectFireWeapon_type_record(emitter))))));

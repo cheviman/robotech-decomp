@@ -3504,12 +3504,12 @@ void PlayerStandInEntityNodeCreateAI(uint32_t node, uint32_t handle)
 	EntityAI_kind(entity_ai_3) = 1;
 	EntityAI_attention_radius(entity_ai_3) = 0x7D0;
 	EntityAI_battle_range(entity_ai_3) = 0x3E8;
-	EntityAI_origin(entity_ai_3)[0] = MEMF(position);
-	EntityAI_origin(entity_ai_3)[1] = Entity_position(node)[1];
-	EntityAI_origin(entity_ai_3)[2] = Entity_position(node)[2];
-	EntityAI_destination(entity_ai_3)[0] = MEMF(position);
-	EntityAI_destination(entity_ai_3)[1] = Entity_position(node)[1];
-	EntityAI_destination(entity_ai_3)[2] = Entity_position(node)[2];
+	EntityAI_origin(entity_ai_3)[0] = Vector3_x(position);
+	EntityAI_origin(entity_ai_3)[1] = Vector3_y(Entity_position_VA(node));
+	EntityAI_origin(entity_ai_3)[2] = Vector3_z(Entity_position_VA(node));
+	EntityAI_destination(entity_ai_3)[0] = Vector3_x(position);
+	EntityAI_destination(entity_ai_3)[1] = Vector3_y(Entity_position_VA(node));
+	EntityAI_destination(entity_ai_3)[2] = Vector3_z(Entity_position_VA(node));
 	EntityAI_skill(entity_ai_3) = 3;
 	AISetAimScatterFromSkill(entity_ai_3);
 	EntityAISetSkillTier(entity_ai_3);

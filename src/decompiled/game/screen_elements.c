@@ -5686,9 +5686,9 @@ void TargetLockDrawBracket(uint32_t lock_index, uint32_t colour, uint32_t view, 
 	lock_slot = lock_index;
 	player_position = entity + 8u;
 	vector3_2 = target_position;
-	f0 = x87_round(FLOAT_AT(player_position) - (double)Vector3_x(vector3_2));
-	f1 = x87_round(FLOAT_AT(player_position + 4u) - (double)Vector3_y(vector3_2));
-	f2 = x87_round(FLOAT_AT(player_position + 8u) - (double)Vector3_z(vector3_2));
+	f0 = x87_round((double)Vector3_x(player_position) - (double)Vector3_x(vector3_2));
+	f1 = x87_round((double)Vector3_y(player_position) - (double)Vector3_y(vector3_2));
+	f2 = x87_round((double)Vector3_z(player_position) - (double)Vector3_z(vector3_2));
 	vector3 = screen_position;
 	stack_18 = float_to_bits((float)fabs((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))))));
 	screen_x = x87_ftol((double)Vector3_x(vector3));
@@ -9595,7 +9595,7 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
    start. RadarElementDraw uses it. */
 double RadarElementMaxProximityOfType(uint32_t element_handle, uint32_t entity_type, uint32_t start, uint32_t near_radius, uint32_t far_radius)
 {
-	uint32_t ebx = 0, ecx = 0, entity = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, object = 0, object_count = 0, player = 0, player_handle = 0, player_handle_3 = 0, radar_element = 0, radar_element_2 = 0, type_list = 0;
+	uint32_t ebx = 0, entity = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, object = 0, object_count = 0, player = 0, player_handle = 0, player_handle_3 = 0, radar_element = 0, radar_element_2 = 0, type_list = 0, vector3 = 0;
 	uint32_t entity_2 = 0, stack_1FFFFC = 0, entity_type_2 = 0;
 	float stack_C = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
@@ -9653,10 +9653,10 @@ double RadarElementMaxProximityOfType(uint32_t element_handle, uint32_t entity_t
 			else
 				object = GameObjectLastObject;
 			ebx = object + 8u;
-			ecx = entity_2 + 8u;
-			f0 = x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-			f2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+			vector3 = entity_2 + 8u;
+			f0 = x87_round(FLOAT_AT(ebx) - (double)Vector3_x(vector3));
+			f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Vector3_y(vector3));
+			f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)Vector3_z(vector3));
 			stack_C = (float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
 			if (!(stack_C >= x87_float(far_radius)))
 			{
