@@ -44498,3 +44498,442 @@ param ChunksEffectPiecesSpawn arg0 entry GameObjectEntry  # its update (+8) and 
 param ChunksEffectUpdate arg0 entry GameObjectEntry  # its update (+8) is set to 0 when the last piece is done
 param ThrownObjectEffectMove arg0 entry GameObjectEntry  # its timer (+0x18) is set
 param SceneObjectAttachToSceneObject arg0 entry GameObjectEntry  # its update (+8) is set
+# ======== section s-weapons (16-12-2026): game/weapons.c, game/actions.c ========
+# Register-named locals named by what they hold (a `local` line names the web whose definition is at the address; the
+# name says what the value is). Webs that only keep one constant, hold unrelated values in turn or only pass a register
+# through are left unnamed (see build/tanda-1216/s-weapons/report.md).
+field   WeaponSpec  004  min_range  u32   # points at the nearest distance (a float) the weapon is used from: AIChooseWeapon tests distance <= range and distance >= it, AIMoveToNodeInSight asks PathNodeFindNearestBeyond for a node at least that far (min_distance), AIActionMoveTowardsTarget compares the distance with it; the constants it points at are named unused_second_word (0 in the guns, GunPods and turret cannons, 300 in the heavy cannons, 750 in the MacII cannon, 50 in the packs)
+field   GunSpec  00C  min_range  u32   # WeaponSpec's min_range, copied as the other words after aim_angle are (WeaponSpec +4 and this one get the same pointer in each X_Register); no read of the copy in the decompiled C
+field   GunSpec  030  unused_after_color  u32   # points at GunConstants +0xBC, the word after alert_radius: the 16 guns' Registers write it and no read of a GunSpec's +0x30 exists in the decompiled C (the +0x30 reads of EntitySpec are another record)
+field   GunConstants  0BC  unused_after_alert_radius  u32   # what GunSpec +0x30 points at: nothing reads it (no read of GunSpec +0x30, none of Constants +0xBC in the decompiled C)
+field   GunPodSpec  010  min_range  u32   # WeaponSpec's min_range, copied (GunPodSpec +0x10, after cost): no read of the copy in the decompiled C
+field   HeavyCannonSpec  00C  min_range  u32   # WeaponSpec's min_range, copied (HeavyCannonSpec +0xC, after cost): no read of the copy in the decompiled C
+field   TurretCannonSpec  00C  min_range  u32   # WeaponSpec's min_range, copied (TurretCannonSpec +0xC, after cost): no read of the copy in the decompiled C
+field   LauncherConstants  008  min_range  f32   # what WeaponSpec.min_range points at in the missile launchers (the word between cost and range): the AI's fire decision tests the distance against it (ai.c)
+field   Entity  24C  aim_scatter_x  f32   # how far its aim is off along the target's +0x30 vector: WeaponComputeInterceptAimPoint draws it at random (vcRandomCosmeticSpread times EntityAI.aim_scatter) when the target has moved more than 1.0 from aim_scatter_point, wears it half a unit toward 0 at each call, and adds it, scaled, to the target's point (VectorScaleAdd with target+0x30); EntityInitialize zeroes it
+field   Entity  250  aim_scatter_y  f32   # the same along the target's +0x3C vector (its draw is vcRandomCosmeticUnit times EntityAI.aim_scatter, a quarter of it, times 3)
+field   Entity  254  aim_scatter_point  f32[3]   # where the target was when the scatter was last drawn: WeaponComputeInterceptAimPoint draws a new one when the target is more than 1.0 away on any axis, then stores the target's point here; EntityInitialize zeroes it
+local EntityComputeLeadPoint 00019D80 eax relative_velocity  # the frame vectors target velocity - shooter velocity (+0) and target point - shooter position (+0xC); the x87 compare's status word
+local EntityComputeLeadPoint 00019DB8 eax relative_position
+local EntityComputeLeadPoint 00019DE6 ebx relative_velocity
+local EntityComputeLeadPoint 00019DEA ecx relative_velocity
+local EntityComputeLeadPoint 00019E28 ebx relative_position
+local EntityComputeLeadPoint 00019E2C ecx relative_velocity
+local EntityComputeLeadPoint 00019E64 ebx relative_position
+local EntityComputeLeadPoint 00019E68 ecx relative_position
+local EntityComputeLeadPoint 00019F6B ebx relative_velocity
+local EntityComputeLeadPoint 00019F2B eax compare_status
+local WeaponComputeInterceptAimPoint 0001A1C5 ecx velocity_scatter  # frame vectors: scattered point (VectorScaleAdd), its offset from the shooter (+0x18), target velocity - shooter velocity (+0xC); +0x24C scaled onto the target's +0x30
+local WeaponComputeInterceptAimPoint 0001A229 eax aim_offset
+local WeaponComputeInterceptAimPoint 0001A265 eax relative_velocity
+local WeaponComputeInterceptAimPoint 0001A221 ebx scattered_point
+local WeaponComputeInterceptAimPoint 0001A293 ebx relative_velocity
+local WeaponComputeInterceptAimPoint 0001A297 ecx relative_velocity
+local WeaponComputeInterceptAimPoint 0001A2D5 ebx aim_offset
+local WeaponComputeInterceptAimPoint 0001A2D9 ecx relative_velocity
+local WeaponComputeInterceptAimPoint 0001A311 ebx aim_offset
+local WeaponComputeInterceptAimPoint 0001A315 ecx aim_offset
+local WeaponComputeInterceptAimPoint 0001A3DA eax compare_status
+local WeaponFireMissiles 000281AB esi total_missiles  # missiles * target_count (the budget asked)
+local WeaponFireMissiles 0002828C esi missiles_launched  # the volley's missiles * its target_count (taken from the budget, added to PlayerMissilesFired)
+local AIEnabledAction_Load 00039B48 eax action  # why: the action's record from its handle (vcFileReadBytes reads its first 0x40 bytes into it)
+local AIEnabledAction_Load 00039B6E ebx action  # the same record, +0x48 target stored
+local AIEnabledAction_Load 00039B96 ebx action  # +0x4C second_target stored
+local AIEnabledAction_Load 00039BBE ebx action  # +0x44 stored (the three ebx webs are one thing: the action)
+local Action_Collect 00039C0F esi action  # why: the action's record (+0x4C and +0x48 handed to GameObjectCollect)
+local Action_Collect 00039C37 eax changed_bits  # the second collect's answer OR the first's: the changed bits handed back (gcLevel_Collect's comment says the same of its answer)
+local OrientSpawnActionOffsetSpawnPositions 000A0544 edi point_list  # why: a copy of the points argument (+0 count, +8 the 0x30-byte points table)
+local OrientSpawnActionOffsetSpawnPositions 000A058D eax position_delta  # the frame vector new_position minus the node's position, stored through it
+local OrientSpawnActionOffsetSpawnPositions 000A05BC esi point_offset  # byte offset into the points table (0, += 0x30 each turn)
+local OrientSpawnActionOffsetSpawnPositions 000A05C3 eax spawn_point  # the point at table + offset (its x,y,z written)
+local OrientSpawnActionOffsetSpawnPositions 000A05CD ebx spawn_point  # the same point pointer read as the addend base
+local OrientSpawnActionOffsetSpawnPositions 000A05D1 ecx position_delta  # the same frame delta vector read back (stack copy of frame)
+local CyclopsDoorsActionFormatStatusText 000DE896 edi open_close_text  # why: OpenText or CloseText by the action's open flag, the last %s of CyclopsDoorsActionStatusFormat
+local ControllerItemsDisableFromMask 000DEA37 edx b_off  # why: each is the word ControllerItems_FIELD(ControllerItemsDisabled_VA) read early and stored back OR the mask's bit: b
+local ControllerItemsDisableFromMask 000DEA51 eax y_off  # y
+local ControllerItemsDisableFromMask 000DEA6A ecx white_black_right_thumb_off  # white_black_right_thumb
+local ControllerItemsDisableFromMask 000DEA83 edx right_stick_off  # right_stick
+local ControllerItemsDisableFromMask 000DEA9D eax dpad_left_off  # dpad_left
+local ControllerItemsDisableFromMask 000DEAB6 ecx dpad_up_down_off  # dpad_up_down
+local ControllerItemsDisableFromMask 000DEACF edx dpad_right_off  # dpad_right
+local ControllerItemsDisableFromMask 000DEAEC eax triggers_off  # triggers
+local ControllerItemsDisableFromMask 000DEB08 ecx a_off  # a
+local ControllerItemsDisableFromMask 000DEB24 edx left_x_off  # left_x
+local ControllerItemsDisableFromMask 000DEB41 eax left_y_off  # left_y (struct ControllerItems: "which of the pad's items are off, a word each")
+local RumbleAction_Load 000DEE70 esi action  # why: the action's record, +0x54 +0x58 +0x50 read into it by vcFileReadU32
+local MovePlayerActionMovePlayerToTarget 000DEF31 edx last_handle  # why: a copy of GameObjectLastHandle that the handle tests compare with
+local MovePlayerActionMovePlayerToTarget 000DEF76 eax entity_handle  # the handle of the entity to move (Player_entity_handle(player) or what PlayerStandInEntityNodeGetObject hands back: family-checked with 0x7C0000 == 0x80000 and resolved with GameObjectFromHandle)
+local MovePlayerActionMovePlayerToTarget 000DEFA2 eax point_x  # MovePlayerAction_point[0] stored to the frame's x
+local MovePlayerActionMovePlayerToTarget 000DEFA8 edx point_z  # MovePlayerAction_point[2] stored to the frame's z
+local MovePlayerAction_Load 000DF1C2 esi action  # why: the action's record, +0x50 the point (FileReadTriples) and +0x5C the heading read into it
+local SetHealthAction_Apply 000DF2C3 eax second_target_family  # why: (second_target >> 18) & 0x1F, the handle's family compared with 2, 1, 5, 6
+local SetHealthAction_Apply 000DF2D3 eax entity  # second target resolved as an Entity (family 2), its +0x174 hit_points set
+local SetHealthAction_Apply 000DF309 eax player  # second target resolved as a Player (family 1), whose +0x44 is Player.entity_handle
+local SetHealthAction_Apply 000DF321 eax entity_handle  # that entity handle
+local SetHealthAction_Apply 000DF32C eax entity  # the Player's entity resolved, +0x174 set
+local SetHealthAction_Apply 000DF3CC eax member_handle  # one member handle of the spawn group (MEM32(slot))
+local SetHealthAction_Apply 000DF3D6 eax entity  # that member's Entity (+0x174 set)
+local SetHealthAction_Apply 000DF3BA esi member_slot  # a walking pointer over the group's 100 member handles (own part + 0x18 += 4, with the alive word at +0x194)
+local SetHealthAction_Apply 000DF3BD edi members_left  # members still to go (0x64 counted down)
+local AIEnabledActionLoadOptionalValue 000DF531 eax action  # why: the action's record, +0x50 read into it when the version is 1 or more
+local AIActivateWeaponSetAction_Apply 000DF650 eax entity  # why: the carried object's Entity (family 2 handle resolved), whose +4 flag 0x20 is cleared before message 0x3F1
+local AIActivateWeaponSetAction_StateMachine 000DF6C5 edi name_cursor  # why: where the action's name is being written: the action (name at +0), then +0x14 past the five words copied by the rep movs, the last 3 bytes of AIActivateWeaponSetText written there
+local QueueIMusicAction_StateMachine 000DF9C5 edx level_handle  # why: LevelInPlay, handed to LevelMusicPlayAction as its level_handle (arg0)
+local QueueIMusicAction_Load 000DFA31 eax action  # why: the action's record, +0x50 (music) read into it when the version is over 1
+local SetKeyValAction_Apply 000DFB40 edi counter_index  # why: the counter's number (the action's counter, or StatsIndexFromHandle of it), given to StatsGetSlot and StatsSetValue
+local SetKeyValAction_Apply 000DFB61 edx rolled_value  # vcRandom() % value_int + 1 (0 when value_int is not above 0), stored by StatsSetValue as the sum (as a float) and as the count
+local SetKeyValAction_FormatText 000DFBED edx kind_text  # why: UserValText or GlobalValText by use_handle: the key's kind, the %s the action's format takes after the id
+local SetKeyValAction_Load 000DFD12 esi action  # why: the action's record, +0x50..+0x6C read into it
+local AITakeOffAction_StartTakeOff 000DFE58 esi target_handle  # why: the action's target handle, replaced by the carried object's handle when the target is a stand-in node (0x800), then family-checked and resolved
+local AITakeOffAction_StartTakeOff 000DFE8D edi entity  # the Entity it resolves to (EntityGetAI and AIStartTakeOff take it)
+local AIEnabledAction_LoadTarget 000DFFD0 edi action  # why: the action's record, +0x50 stored (GameObjectLoad's handle)
+local ResetSpawnAction_ResetEntity 000E00BB ecx members_left  # why: the 100 member slots of the spawn group still to clear (0x64 counted down)
+local AILandAction_StartLand 000E0218 esi target_handle  # why: the action's target handle, replaced by the carried object's handle when the target is a stand-in node (0x800), then family-checked and resolved
+local AILandAction_StartLand 000E024D edi entity  # the Entity it resolves to (EntityGetAI and AIStartLanding take it)
+local AISetTransformAction_SendTransform 000E0490 esi carried_object  # why: the handle PlayerStandInEntityNodeGetObject gave (the stand-in node's carried object: a Player or an Entity), also the sender and receiver of message 0x3ED
+local AISetTransformAction_SendTransform 000E04F5 esi player  # the Player resolved from it (+0x44 entity_handle, +0x48 controls compared with 5)
+local AISetTransformAction_SendTransform 000E0513 eax entity_handle  # the Player's entity handle (+0x44)
+local AISetTransformAction_SendTransform 000E051E eax entity  # its Entity (flag 0x20 at +4 set or cleared)
+local AISetTransformAction_SendTransform 000E055E eax entity_handle  # the Player's entity handle again, sender and receiver of the message
+local AISetTransformAction_SendTransform 000E04B3 eax entity  # the carried Entity itself (family 2) with flag 0x20 at +4 cleared
+local AISetThemeActionApply 000E0A0C esi target_handle  # why: the action's target handle, replaced by the carried object's when the target is a stand-in node, then family-checked and resolved
+local AISetThemeActionApply 000E0A41 eax entity  # the Entity it resolves to (EntityGetAI takes it)
+local AISetThemeActionApply 000E0AC5 esi member_slot  # a walking pointer over the spawn group's 100 member handles (own part + 0x18 += 4, alive word at +0x194)
+local AISetThemeActionApply 000E0ADA eax member_handle  # one member handle (MEM32(slot))
+local AISetThemeActionApply 000E0AE4 eax entity  # that member's Entity
+local AISetThemeActionApplyReturn 000E0A0C esi target_handle  # why: the action's target handle, replaced by the carried object's when the target is a stand-in node
+local AISetThemeActionApplyReturn 000E0AC5 esi member_slot  # a walking pointer over the spawn group's 100 member handles
+local AISetThemeActionApplyReturn 000E0ADA eax member_handle  # one member handle (MEM32(slot))
+local AISetImmobileActionApply 000E0C8C esi target_handle  # why: the action's target handle, replaced by the carried object's when the target is a stand-in node, then family-checked and resolved
+local AISetImmobileActionApply 000E0D3A esi member_slot  # a walking pointer over the spawn group's 100 member handles
+local AISetImmobileActionApply 000E0CC1 eax entity  # the Entity the target handle resolves to (EntityGetAI takes it)
+local AISetImmobileActionApply 000E0D4A eax member_handle  # one member handle
+local AISetImmobileActionApply 000E0D54 eax entity  # that member's Entity
+local AISetGridNavActionApply 000E116C esi target_handle  # why: the action's target handle, replaced by the carried object's when the target is a stand-in node, then family-checked and resolved
+local AISetGridNavActionApply 000E121A esi member_slot  # a walking pointer over the spawn group's 100 member handles
+local AISetGridNavActionApply 000E11A1 eax entity  # the Entity the target handle resolves to (EntityGetAI takes it)
+local AISetGridNavActionApply 000E122A eax member_handle  # one member handle
+local AISetGridNavActionApply 000E1234 eax entity  # that member's Entity
+local AIAssignBFOActionApply 000E1401 eax target_handle  # why: Action_target, then the carried object's handle when it is a stand-in node (0x800)
+local AIAssignBFOActionApply 000E142F esi target_handle  # a copy of that handle, family-checked (0x7C0000 == 0x80000) and resolved
+local AIAssignBFOActionApply 000E15E1 ebx member_slot  # a walking pointer over the spawn group's 100 member handles
+local AIAssignBFOActionApply 000E15FC eax member_handle  # one member handle (MEM32(slot))
+local AIAssignBFOActionApply 000E1606 eax entity  # that member's Entity (EntityGetAI takes it)
+local AIAssignBFOActionApply 000E144F eax entity  # the target's Entity (EntityGetAI takes it)
+local AIAssignBFOActionApply 000E165C eax object_family  # (object_4 >> 18) & 0x1F, the family of the BFO handle (1 a Player, 5 a Structure), in the spawn group branch
+local AIAssignBFOActionApply 000E14CF eax object_family  # the same family of the BFO handle in the single-entity branch
+local AIAssignBFOActionApply 000E16E4 eax members_done  # the stack counter plus one: members gone through, compared with 0x64
+local AIAssignBFOAction_Load 000E1802 esi action  # why: the action's record, +0x50 stored (GameObjectLoad's handle), +0x54 and +0x58 read into it
+local KillAIChannelActionApply 000E1934 eax owner_handle  # why: the AI's owner handle (MEM32 of the owner field), stored as the damage's attacker and resolved
+local KillAIChannelActionApply 000E1936 ecx last_handle  # a copy of GameObjectLastHandle that the owner handle is compared with
+local KillAIChannelActionApply 000E193C edx damage_flags  # the DamageData's flags word OR 2 (no death motion)
+local KillAIChannelActionApply 000E1953 eax entity  # the owner's Entity handed to EntityTakeDamage
+local EnableAIChannelAction_Load 000E1C02 esi enable_ai_channel_action  # the EnableAIChannelAction record: the object of the handle AIEnabledAction_Load made (GameObjectFromHandle / GameObjectLastObject), whose +0x50 channels and +0x54 enable are read into
+local SetObjectivePosAction_Load 000E1DE0 edi set_objective_pos_action  # the SetObjectivePosAction record the same way: +0x50 objective and +0x54 point are read into
+local PlayerActionSetTargetFlag 000E1EDA eax entity  # the object of second_target / of the stand-in node's carried handle, whose Entity.flags (+4) get bit 0x20
+local PlayerActionSetTargetFlag 000E1F8A eax player_entity  # the first player's entity (Player.entity_handle at +0x44 of Players(0)'s object), null-tested then flagged
+local PlayerActionSetTargetFlag 000E1FC5 eax first_player  # the first player's object re-resolved from Players(0) (its +0x44 is read)
+local PlayerActionSetTargetFlag 000E1FE9 eax player_entity  # the entity again, flagged at the end
+local PlayerActionSetTargetFlag 000E1FF1 eax first_player  # the same player object again
+local PlayerActionSetTargetFlag 000E1F55 edx last_handle  # GameObjectLastHandle read into a register and compared with the handles
+local PlayerActionSetTargetFlag 000E1F60 esi last_object  # GameObjectLastObject read the same way
+local FreezePlayerActionApplyFreeze 000E24D0 eax entry_handle  # the handle in the Players table entry the loop is at
+local FreezePlayerActionApplyFreeze 000E24DE esi entry_player  # its object (its +0x44 is read)
+local FreezePlayerActionApplyFreeze 000E24F5 eax entry_entity_handle  # that player's entity handle (+0x44) resolved next
+local FreezePlayerActionApplyFreeze 000E2500 eax entry_entity  # the entity object, null-tested
+local FreezePlayerActionApplyFreeze 000E2526 esi entry_entity_handle  # the same entity handle as sender and receiver of message 0x3F3
+local FreezePlayerActionApplyFreeze 000E23D9 esi target_object_handle  # the handle of the object a stand-in node holds or the player's entity (flags 2 set/cleared on it, 0x3F3 sent to it)
+local FreezePlayerActionApplyFreeze 000E249F eax target_object  # that handle's object, null-tested
+local FreezePlayerAction_Load 000E2661 eax freeze_player_action  # the FreezePlayerAction record: its +0x50 freeze is read into (version above 0)
+local SetClearTimerActionApplyTimer 000E27D1 eax timer_number  # the timer slot TimerStart / TimerStop take: SetClearTimerAction.timer, or that index of the component's timers (ObjectGroupComponent +0xA04)
+local SetClearTimerAction_Load 000E2912 esi set_clear_timer_action  # the SetClearTimerAction record: +0x50 timer, +0x5C value, +0x58 rate, +0x54 shown, +0x60 start, +0x64 component_timer are read into
+local CompleteObjectiveActionFinishObjective 000E2A77 eax result_stored  # what ObjectiveEntrySetOnce reports through *p_eax: 1 when it stored the result, 0 when the objective had one already (0 ends the action)
+local CompleteObjectiveActionFinishObjective 000E2A91 eax message_urgency  # MissionMessageShow's third argument (its urgent parameter): 100 when pause_game is set, else 0
+local CompleteObjectiveActionFormatText 000E2B26 edi result_text  # SuccessText or FailText by CompleteObjectiveAction.succeeded, the %s of the formatted line
+local CompleteObjectiveAction_Load 000E2C6E ebx action_handle  # the handle AIEnabledAction_Load made, given back at the end
+local CompleteObjectiveAction_Load 000E2C8E esi complete_objective_action  # the CompleteObjectiveAction record read into
+local CompleteObjectiveAction_Load 000E2CE5 eax text_cursor  # the pointer that walks the 0x80-byte text just read (the inlined strlen) to see it is not empty
+local CompleteObjectiveAction_Load 000E2CEC edx empty_text_end  # that walk's end for an empty text (start + 1)
+local CompleteObjectiveAction_Load 000E2CF0 ecx text_char  # the character it reads
+local CompleteObjectiveAction_Load 000E2D35 edx text_key  # the buffer on the frame where sprintf builds the text's key ("IDS_%d"), handed to vcObjectCacheFindNamedEntryIndex and ObjectAddString as the name
+local CompleteObjectiveAction_Load 000E2D62 eax new_entry_index  # the index ObjectAddString gives the text just added, stored at +0x64 (text)
+local PostObjectiveAction_Load 000E2FDE esi action_handle  # the handle AIEnabledAction_Load made, given back at the end
+local PostObjectiveAction_Load 000E2FFE ebx post_objective_action  # the PostObjectiveAction record read into
+local PostObjectiveAction_Load 000E3048 eax text_cursor  # the pointer walking the 0x80-byte text just read (the inlined strlen) to see it is not empty
+local PostObjectiveAction_Load 000E304F edx empty_text_end  # that walk's end for an empty text (start + 1)
+local PostObjectiveAction_Load 000E3052 ecx text_char  # the character it reads
+local PostObjectiveAction_Load 000E3067 eax text_entry_index  # the text's index in the string table (the find, or the one ObjectAddString adds), stored at +0x54
+local PostObjectiveAction_Load 000E3083 edx text_key  # the key buffer on the frame where sprintf builds "IDS_%d", the name given to ObjectAddString
+local PostObjectiveAction_Load 000E30D4 eax detail_text_cursor  # the same walking pointer for the detail text
+local PostObjectiveAction_Load 000E30DB edx empty_detail_text_end  # its empty end
+local PostObjectiveAction_Load 000E30E0 ecx detail_text_char  # its character
+local PostObjectiveAction_Load 000E30F5 eax detail_text_entry_index  # the detail text's index, stored at +0x58
+local PostObjectiveAction_Load 000E3111 edx text_key  # the key buffer again
+local OrientSpawnAction_Load 000E34F8 esi orient_spawn_action  # the OrientSpawnAction record: +0x50 heading and +0x54 distance are read into
+local OrientSpawnAction_Load 000E354B esi target  # its Action.target (+0x48), whose own part (NodeGetOwnPart) gets +0x3CC cleared
+local OrientSpawnActionSpawn 000E3645 eax direction_y  # element 5 of the player's turned orientation matrix, copied to frame+0x10 (the y of the vector at frame+0xC, whose x, element 2, is copied without a register)
+local OrientSpawnActionSpawn 000E3649 ecx direction_z  # element 8, copied to frame+0x14 (its z)
+local OrientSpawnActionSpawn 000E367F ebx direction  # the pointer to that vector, normalised, read for its three components times distance
+local OrientSpawnActionSpawn 000E3683 eax offset  # the pointer to it written with the scaled components, now the offset from the player
+local OrientSpawnActionSpawn 000E36C0 ecx offset  # the same vector read again, added to the player's position
+local OrientSpawnActionSpawn 000E36C4 eax spawn_position  # the vector at frame+0 that receives position + offset, is clamped to the level's bounds and is handed to OrientSpawnActionOffsetSpawnPositions as new_position
+local LogTextActionUseXboxText 000E3970 edi text_number  # the action's text number (LogTextAction.text, read through the ebx parameter)
+local LogTextActionUseXboxText 000E396A eax row_text  # the first word of the table row under test (0x531 first), compared with it
+local LogTextActionUseXboxText 000E3B42 ecx row_ptr  # the pointer to that row (rows of 4 words, 0x10 apart)
+local LogTextActionUseXboxText 000E3B40 edx row_index  # how many rows it has gone down (the Xbox text is the row's third word, +8)
+local LogTextActionApply 000E3BA5 ebx text_number  # the text number (LogTextAction.text after the Xbox swap): not -1 shows it with MissionMessageShow
+local LogTextAction_Load 000E3CBE esi action_handle  # the handle AIEnabledAction_Load made, given back at the end
+local LogTextAction_Load 000E3CDE edi log_text_action  # the LogTextAction record read into
+local LogTextAction_Load 000E3D0A eax text_cursor  # the pointer walking the 0x100-byte text just read (the inlined strlen) to see it is not empty
+local LogTextAction_Load 000E3D11 edx empty_text_end  # that walk's end for an empty text (start + 1)
+local LogTextAction_Load 000E3D14 ecx text_char  # the character it reads
+local LogTextAction_Load 000E3D5F edx text_key  # the key buffer on the frame where sprintf builds "IDS_%d", the name given to ObjectAddString
+local LogTextAction_Load 000E3D8C eax new_entry_index  # the index ObjectAddString gives the new text, stored at +0x50 (text)
+local AIAssignPathAction_Init 000E3E8C eax choice_flags_ptr  # the pointer to the flags word of the choice being cleared (path at -4, weight at +4, 12 bytes a choice, from +0x54)
+local AIAssignPathAction_Init 000E3E8F esi choices_left  # how many of the 5 choices are left to clear
+local AIAssignPathActionAssignTarget 000E3EE8 eax choice_weight_ptr  # the pointer to the weight of the choice being summed (its path is at -8: 0 ends the list)
+local AIAssignPathActionAssignTarget 000E3EEF ebx total_weight  # the running sum of the weights, the total at the end (the sums go to a table on the frame)
+local AIAssignPathActionAssignTarget 000E3F17 edx weight_roll  # the random number taken modulo the total, compared with the sums to pick the choice
+local AIAssignPathActionAssignTarget 000E3F4C edi target_handle  # Action.target, or the object a stand-in node holds: its family is tested and it is resolved to the entity
+local AIAssignPathActionAssignTarget 000E3F86 eax target_entity  # the entity of that handle (EntityGetAI)
+local AIAssignPathActionAssignTarget 000E4078 ebx member_slot  # the pointer to the element of the spawn group's members (own part +0x18) the loop is at, whose alive flag is at +0x194
+local AIAssignPathActionAssignTarget 000E408E eax member_handle  # the handle in it
+local AIAssignPathActionAssignTarget 000E4098 eax member  # that member's entity
+local AIAssignPathActionAssignTarget 000E3FD5 ecx chosen_path  # the path handle of the chosen choice (choices[chosen].path), AIAssignPath's second argument
+local AIAssignPathActionAssignTarget 000E40E9 ecx chosen_path  # the same in the other branch
+local AIAssignPathAction_Load 000E422B esi file_version  # the version of the record in the file (a copy of the version argument, tested against 1, 2 and 3)
+local AIAssignPathAction_Load 000E423D ebp action_handle  # the handle AIEnabledAction_Load made, given back at the end
+local AIAssignPathAction_Load 000E4258 ebx ai_assign_path_action  # the AIAssignPathAction record read into
+local AIAssignPathAction_Load 000E427C esi choice_path_ptr  # the pointer to the path of each choice from the second on (+0x5C, 12 apart)
+local AIAssignPathAction_Load 000E427F ebp paths_left  # how many of those paths are left
+local AIAssignPathAction_Load 000E4303 eax choice_weight_ptr  # the pointer to the weight of each choice from the second on, zeroed for old versions (+0x64)
+local AIAssignPathAction_Load 000E4306 ecx weights_left  # how many are left to zero
+local AIAssignPathAction_Load 000E42BF esi choice_flags_ptr  # the pointer to the flags of each choice from the second on (+0x60)
+local AIAssignPathAction_Load 000E42C2 ebp flags_left  # how many flags are left to read
+local AIAssignPathAction_Load 000E42D7 esi choice_weight_ptr  # the pointer to the weight of each of the five choices (+0x58)
+local AIAssignPathAction_Load 000E42DA ebx weights_left  # how many weights are left to read
+local AIEnabledActionToggleObjectsEnabled 000E4447 edi member_slot  # the pointer to the element of the spawn group's members (own part +0x18) the loop is at, alive flag at +0x194
+local AIEnabledActionToggleObjectsEnabled 000E4464 esi member  # the entity of that member's handle (EntityGetAI, EntitySetAIEnabled)
+local AIEnabledActionToggleObjectsEnabled 000E43C1 esi second_target_entity  # the entity of Action.second_target when it is an entity (its AI is toggled)
+local NodeStateActionFormatText 000E47ED eax state  # NodeStateAction.state (0 toggle, 1 on, 2 off), which chooses the text
+local NodeStateActionFormatText 000E47F2 eax state_less_one  # the state less 1 (the switch's second test: 1 here is state 2)
+local NodeStateActionFormatText 000E4828 eax toggle_text_tail  # the two bytes at ToggleText+4, the tail of the inlined copy of "Toggle" into the buffer on the frame
+local NodeStateActionFormatText 000E4832 edx toggle_text_end  # its last byte (ToggleText+6, the end of the copy)
+local NodeStateActionFormatText 000E4812 eax on_text_end  # the byte at NodeStateOnText+2, the end of the copy of "On"
+local NodeStateActionFormatText 000E4858 edx text_buffer  # the destination buffer (a copy of the text argument) crt_sprintf writes the formatted line to
+local WeaponFire 00028607 eax fired  # why: WeaponShot.fired (frame+0x50), zeroed before message 0x3E8 and set by the weapon's fire function, read three times, tested and returned
+local WeaponComputeShotDirection 0002873D ecx shot_speed  # why: the weapon spec's speed read through WeaponSpec_speed, handed to the lead-point/intercept call twice
+local WeaponComputeShotDirection 0002877B ebx aim_point  # the frame vector (+0xC) those calls fill with the point to hit
+local WeaponComputeShotDirection 00028783 eax aim_offset  # the frame vector (+0x18) holding that point minus the muzzle position, which goes to Matrix3x3MultiplyVectorTransposed
+local WeaponComputeShotDirection 000288C6 ebx scattered_point  # the frame vector (+0xC) vcTransformPoint writes after the scatter, whose difference with the muzzle position is the direction
+local WeaponHitTriggerRetarget 000A0AB9 ebx new_entity  # why: the object ObjectReplacedMessage.new_object resolves to, whose +0x220 list gets the trigger's handle
+local WeaponHitTriggerRetarget 000A0AD4 eax watched_family  # the handle's family bits ((watched >> 18) & 0x1F) compared with 0xB and 2
+local WeaponHitTriggerRetarget 000A0B5B ecx slots_left  # the countdown from 8 over the old target's list of eight (three copies of the loop, one web)
+local WeaponHitTriggerRetarget 000A0B76 ecx trigger_slot  # the pointer that walks the new object's list (+0x220) to its first free slot
+local WeaponHitTriggerTargetListAdd 000A0C3A ecx watched_type  # why: the watched handle's type bits ((watched >> 11) & 0x7F, compared with 1 and 0xF)
+local WeaponHitTriggerTargetListAdd 000A0D18 esi member_slot  # the pointer that walks the spawn group's members[] (own part +0x18 is SpawnGroupNode.members, +0x194 on it is alive[])
+local WeaponHitTriggerTargetListAdd 000A0D2A eax member_handle  # the member's handle read through it
+local WeaponHitTriggerTargetListAdd 000A0D38 eax member_entity  # that handle resolved
+local WeaponHitTriggerTargetListAdd 000A0D4E edx trigger_slot  # the pointer that walks the member's list of eight at +0x220 for a free slot
+local WeaponHitTriggerTargetListAdd 000A0C53 ecx carried_family  # the carried handle's family bits ((>> 18) & 0x1F, compared with 1 and 2)
+local WeaponHitTriggerTargetListAdd 000A0C66 eax player  # the carried handle resolved when its family is 1, whose +0x44 is Player.entity_handle
+local WeaponHitTriggerTargetListAdd 000A0CBB edx trigger_slot  # the pointer that walks the watched entity's list at +0x220 for a free slot
+local MacIICannonWeapon_SetTarget 000C93E0 edi shell_data  # why: the scene-object record of the shell (MacIICannonWeapon_shell_object) taken from vcObjectCacheData, where +0x168 gets the owner's model, +0x16C a flag word and +0x19C the weapon's handle
+local MacIICannonWeapon_Create 000C9492 esi shell_data  # why: the scene-object record of the shell (vcObjectCacheData of its handle) that the +0xBC..+0x160 stores go to
+local MacIICannonWeapon_Create 000C9514 ecx streak_length  # MacIICannonConstants.length (how long its streak grows) put at the record's +0x160
+local MacIICannonWeapon_Fire 000C96B6 ebx shot_direction  # why: the frame vector (+0xC) WeaponComputeShotDirection fills and OrthonormalBasisBuildFromDirection reads, scaled by the constants' speed
+local MacIICannonWeapon_Fire 000C96BE eax shot_velocity  # the frame vector (+0x18) of direction * speed + the shot's velocity, handed to vcBeamParticleSystemEmitParticle as the velocity
+local SumoPackWeapon_Startup 000C9B3B edi model_slot  # why: the pointer that walks SumoPackWeaponModels (4 a step, to its end at 0x21D814) for vcSceneObjectChangeFlags
+local SumoPackWeapon_Startup 000C9C81 eax spread_slot  # launcher 0: the pointer that walks the launcher's volley_spread vectors (starts at volley_spread+8, 12 bytes a step, and writes the tube_directions and tube_offsets records at +0xB8/+0x178 from it)
+local SumoPackWeapon_Startup 000C9C86 ecx tube_node_slot  # launcher 0: the pointer that walks its tube_nodes (it writes tube_models at -0x10 from it)
+local SumoPackWeapon_Startup 000C9C99 edx slots_left  # launcher 0: the countdown of 4 vectors per tube
+local SumoPackWeapon_Startup 000C9CE2 eax leg_l01_node  # SumoPackWeaponSumoLegL01Node loaded to be stored in tube_nodes[2]
+local SumoPackWeapon_Startup 000C9CE7 edx shoulder_r_node  # SumoPackWeaponSumoShoulderRNode loaded for tube_nodes[1]
+local SumoPackWeapon_Startup 000C9CF3 ecx leg_r01_node  # SumoPackWeaponSumoLegR01Node loaded for tube_nodes[3]
+local SumoPackWeapon_Startup 000C9F12 eax spread_slot  # launcher 1: the volley_spread walker
+local SumoPackWeapon_Startup 000C9F17 ecx tube_node_slot  # launcher 1: the tube_nodes walker
+local SumoPackWeapon_Startup 000C9F29 edx slots_left  # launcher 1: the countdown of 4
+local SumoPackWeapon_Startup 000C9F72 eax chest_r_node  # SumoPackWeaponSumoChestRNode loaded for tube_nodes[1]
+local SumoPackWeapon_Startup 000C9F77 ecx leg_l03_node  # SumoPackWeaponSumoLegL03Node loaded for tube_nodes[2]
+local SumoPackWeapon_Startup 000C9F83 edx leg_r03_node  # SumoPackWeaponSumoLegR03Node loaded for tube_nodes[3]
+local SumoPackWeapon_Startup 000CA1A2 eax spread_slot  # launcher 2: the volley_spread walker
+local SumoPackWeapon_Startup 000CA1A7 ecx tube_node_slot  # launcher 2: the tube_nodes walker
+local SumoPackWeapon_Startup 000CA1B9 edx slots_left  # launcher 2: the countdown of 4
+local SumoPackWeapon_Startup 000CA202 eax shoulder_l_node  # SumoPackWeaponSumoShoulderLNode loaded for tube_nodes[0]
+local SumoPackWeapon_Startup 000CA207 edx hip_l_node  # SumoPackWeaponSumoHipLNode loaded for tube_nodes[2]
+local SumoPackWeapon_Startup 000CA213 ecx backpack_model  # SumoPackWeaponModels(0), the first piece (the sumo backpack), the model whose embedded children the jetpack effect nodes are found in
+local SumoPackWeapon_Startup 000CA21E eax hip_r_node  # SumoPackWeaponSumoHipRNode loaded for tube_nodes[3]
+local SuperVeritechPackWeapon_Startup 000CA6C3 edi vf1ax_model  # why: the handle vcMultiSubObjectCreateByName(SuperVeritechPackWeaponVf1axText_VA) made (the VF1AX model), given to FindModelNodes and ObjectFindEmbeddedChildIndex
+local SuperVeritechPackWeapon_Startup 000CA6FE eax spread_slot  # launcher 0: the pointer that walks volley_spread (+8, 12 a step)
+local SuperVeritechPackWeapon_Startup 000CA703 ecx tube_node_slot  # launcher 0: the tube_nodes walker
+local SuperVeritechPackWeapon_Startup 000CA719 edx slots_left  # launcher 0: the countdown of 4
+local SuperVeritechPackWeapon_Startup 000CA998 eax spread_slot  # launcher 1: the volley_spread walker
+local SuperVeritechPackWeapon_Startup 000CA99D ecx tube_node_slot  # launcher 1: the tube_nodes walker
+local SuperVeritechPackWeapon_Startup 000CA9AB edx slots_left  # launcher 1: the countdown of 4
+local SuperVeritechPackWeapon_Startup 000CA9F2 ecx back_missile_r_node  # SuperVeritechPackWeaponSVBackMissileRNode loaded for tube_nodes[1] of launcher 1
+local SuperVeritechPackWeapon_Startup 000CAC1C eax spread_slot  # launcher 2: the volley_spread walker
+local SuperVeritechPackWeapon_Startup 000CAC21 ecx tube_node_slot  # launcher 2: the tube_nodes walker
+local SuperVeritechPackWeapon_Startup 000CAC39 edx slots_left  # launcher 2: the countdown of 4
+local SuperVeritechPackWeapon_Startup 000CAE45 eax spread_slot  # launcher 3: the volley_spread walker
+local SuperVeritechPackWeapon_Startup 000CAE4A ecx tube_node_slot  # launcher 3: the tube_nodes walker
+local SuperVeritechPackWeapon_Startup 000CAE59 edx slots_left  # launcher 3: the countdown of 4
+local SuperVeritechPackWeapon_Startup 000CAEA1 ecx back_missile_l_node  # SuperVeritechPackWeaponSVBackMissileLNode loaded for tube_nodes[0] of launcher 3
+local SuperVeritechPackWeapon_Startup 000CAEA7 edx back_missile_r_node  # SuperVeritechPackWeaponSVBackMissileRNode loaded for tube_nodes[1] of launcher 3
+local ArmourPackWeaponCreateThrusts 000CB1CE edx piece_scene  # why: ArmourPackWeapon_slot_scenes(armour_pack_weapon)[0], the scene EffectCreateInstance is given for both thrust effects
+local SumoPackWeaponFireMissiles 000CB33A eax target_total  # why: what ObjectGetTargetHandles returns (how many handles it wrote at frame+8), handed to WeaponFireMissiles as the target count and then decremented in place for the switch on 1..4
+local ArmourPackWeaponAttachSceneObject 000CB5A7 ebp piece_index  # why: arg0 copied, the index into the pack record's model_nodes (the +0x9C words, both reads), and every caller passes the same number as slot
+local ArmourPackWeaponCreate 000CBAB7 edi piece_slot  # why: the pointer that walks the weapon's slot_scenes (+0x44, 4 a step) while each scene object gets flags, user and collision groups
+local ArmourPackWeaponCreatePieces 000CBB3E edi model_offset  # why: the byte offset of the piece's model in the pack record (0x20 is ArmourPackRecord.models, 4 a step)
+local ArmourPackWeaponCreatePieces 000CBB43 ebx piece_slot  # the pointer that walks the weapon's slot_scenes (+0x44) where each clone is stored
+local ArmourPackWeaponClear 000CBB9E esi piece_slot  # why: the pointer that walks slot_scenes (+0x44) detaching each piece
+local ArmourPackWeaponClear 000CBBD4 esi launcher_slot  # the pointer that walks launchers[7] (+0x28)
+local ArmourPackWeaponClear 000CBBD7 edi slots_left  # its countdown from 7
+local ArmourPackWeaponClear 000CBBE0 eax launcher_handle  # the launcher handle read through it, destroyed with GameObjectDestroy and cleared
+local ArmourPackWeaponClear 000CBBFB esi thrust_slot  # the pointer that walks thrust_effects[2] (+0x20)
+local ArmourPackWeaponClear 000CBBFE edi slots_left  # its countdown from 2
+local ArmourPackWeaponSetVisible 000CBC63 esi piece_slot  # why: the pointer that walks slot_scenes (+0x44, 4 a step), each handle gets the visible or hidden flags
+local ArmourPackWeaponSetPiecesUsed 000CBCCE ebp fade_time  # why: arg2 copied, passed to ObjectFadeOut/ObjectFadeIn as their value, which they store at +0x478 (vcMultiSubObject.fade_time, the fade's length, PlayerRespawnUnit passes 0xFA0)
+local ArmourPackWeaponSetPiecesUsed 000CBCD3 esi piece_slot  # the pointer that walks slot_scenes (+0x44)
+local SuperVeritechPackWeaponFireGuardian 000CBEC4 ebx first_targets  # why: target_list copied, handed as the targets of the first volley (1 of them), the second volley takes it plus 4 bytes
+local SuperVeritechPackWeaponFireGuardian 000CBF12 ebx first_targets  # same for case 2 (2 targets, plus 8)
+local SuperVeritechPackWeaponFireGuardian 000CBF60 ebx first_targets  # same for case 3 (2 targets, plus 8)
+local SuperVeritechPackWeaponFireGuardian 000CBFFB ebx first_targets  # same for case 4 (3 targets, plus 8)
+local SuperVeritechPackWeaponFireFighter 000CC254 ebx first_targets  # why: target_list copied, handed as the targets of the first volley (1 of them), the second volley takes it plus 4 bytes
+local SuperVeritechPackWeaponFireFighter 000CC2A2 ebx first_targets  # same for case 2 (2 targets, plus 8)
+local SuperVeritechPackWeaponFireFighter 000CC2F0 ebx first_targets  # same for case 3 (2 targets, plus 8)
+local SuperVeritechPackWeaponFireFighter 000CC38B ebx first_targets  # same for case 4 (3 targets, plus 0xC)
+local ArmourPackWeaponUpdateEjected 000CC536 eax piece_position  # why: the frame vector (+0xC) vcSceneObjectGetTransform fills with the piece's position, here the destination of position + velocity
+local ArmourPackWeaponUpdateEjected 000CC52E ebx piece_position  # the same vector as the first operand
+local ArmourPackWeaponUpdateEjected 000CC532 ecx piece_velocity  # the piece's velocity vector (ArmourPackWeapon.piece_velocity[i]) as the second operand
+local ArmourPackWeaponUpdateEjected 000CC4CF esi velocity_slot  # the pointer that walks piece_velocity (+0x88, 0xC a step, piece_spin is at +0xB4.. from it)
+local ArmourPackWeaponUpdateEjected 000CC4D5 ebp piece_slot  # the pointer that walks slot_scenes (+0x44)
+local ArmourPackWeaponUpdateEjected 000CC572 ebx piece_velocity  # the same velocity vector read back from a frame slot as the first operand of velocity + gravity
+local ArmourPackWeaponUpdateEjected 000CC57A eax piece_velocity  # the same vector as the destination
+local ArmourPackWeaponUpdateEjected 000CC576 ecx gravity_step  # the frame vector (+0) holding (0, gravity * 0.0005445, 0) as the second operand
+local ArmourPackWeaponUpdateEjected 000CC5A2 eax pieces_done  # the loop index plus one kept in stack, compared with piece_count
+local ArmourPackWeaponUpdateEjected 000CC5DB ebx piece_slot  # the second walk over slot_scenes for ObjectFadeOut
+local ArmourPackWeaponEject 000CC705 eax piece_forward_y  # why: the piece matrix's element +0x7C (yz, the y of its z axis) copied to the vector at frame+0xAC (xz at +0x70 is copied straight)
+local ArmourPackWeaponEject 000CC708 ecx piece_forward_z  # element +0x88 (zz) copied to it
+local ArmourPackWeaponEject 000CC72B ebx piece_forward  # the frame vector (+0xAC) holding the matrix's z axis, first operand of its scaling by 12 + 3 * vcRandomSpread
+local ArmourPackWeaponEject 000CC72E eax piece_forward  # the same vector as the destination (scaled in place)
+local ArmourPackWeaponEject 000CC74C ebx piece_position  # the frame vector (+0x94) vcSceneObjectGetTransform fills with the piece's position
+local ArmourPackWeaponEject 000CC74F ecx entity_position  # the entity's position (entity+8)
+local ArmourPackWeaponEject 000CC752 eax piece_offset  # the frame vector (+0xA0) = piece position - entity position, as the destination
+local ArmourPackWeaponEject 000CC76F ebx piece_offset  # the same vector (+0xA0) as the one normalised in place
+local ArmourPackWeaponEject 000CC7D3 ebx piece_offset  # the same vector as the first operand of its scaling by 10 + 2 * spread
+local ArmourPackWeaponEject 000CC7D6 eax piece_offset  # the same as the destination of that scaling
+local ArmourPackWeaponEject 000CC7F4 ebx piece_forward  # the frame vector (+0xAC) as the first operand of forward + offset
+local ArmourPackWeaponEject 000CC7F7 ecx piece_offset  # the frame vector (+0xA0) as its second operand
+local ArmourPackWeaponEject 000CC7FA eax piece_forward  # the frame vector (+0xAC) as its destination
+local ArmourPackWeaponEject 000CC820 ebx entity_velocity  # the entity's velocity (entity+0x14), first operand of entity velocity + forward
+local ArmourPackWeaponEject 000CC823 ecx piece_forward  # the frame vector (+0xAC) as its second operand
+local ArmourPackWeaponEject 000CC817 edx piece_velocity  # the piece's velocity vector (esi - 0xB8, ArmourPackWeapon.piece_velocity[i]) kept in two frame slots
+local ArmourPackWeaponEject 000CC826 eax piece_velocity  # the same vector as the destination of entity velocity + forward
+local ArmourPackWeaponEject 000CC849 ebx piece_velocity  # the same vector as the first operand of the scale by 0x3D072B02 (about 0.033)
+local ArmourPackWeaponEject 000CC84C eax piece_velocity  # the same as the destination of that scale
+local ArmourPackWeaponEject 000CC6B0 esi spin_slot  # the pointer that walks piece_spin (+0x140 at the start, 0xC a step: the spin is at -4/0/+4 from it, piece_angles at +0xB0..+0xB8, piece_velocity at -0xB8)
+local ArmourPackWeaponEject 000CC934 edx pieces_total  # ArmourPackRecord.piece_count (pack record +0x1C) re-read at each pass
+local ArmourPackWeaponEject 000CC93A eax pieces_done  # the pass number plus one kept at frame+0x8C
+local ArmourPackWeaponStateMachine 000CCA63 esi slot_scene_ptr  # walks ArmourPackWeapon.slot_scenes[] from +0x44 (one element per piece): each element is released (vcObjectRelease) and zeroed
+local FlareWeaponFire 000CF722 ecx position_x  # x of the node position SceneObjectGetAttachedTransform wrote at frame+0, copied into the new flare's spawn record at +0xC
+local FlareWeaponFire 000CF726 eax position_z  # its z, copied to +0x14
+local FlareWeaponFire 000CF73B ecx velocity_x  # x of WeaponShot.velocity, stored at the record's +0x24
+local FlareWeaponFire 000CF747 eax velocity_z  # its z, stored at +0x2C
+local GunHit 000D0DDC eax hit_class  # high 16 bits of SceneHitQuery.hit_object (MEM16 at +2): the class number of the hit scene object, compared with 0xE (decal and effects 0x36/0x38) then 0x13 (WaterBulletHitPlaySound)
+local GunPodWeaponFire 000D0F93 ebx shot_direction  # frame+0xC, the direction WeaponComputeShotDirection wrote (its arg6), scaled by the spec speed
+local GunPodWeaponFire 000D0F9B eax particle_velocity  # frame+0x18, the vector (direction * speed + WeaponShot.velocity) handed to vcBeamParticleSystemEmitParticle as its velocity
+local SniperHit 000D117A eax user_type  # (user >> 11) & 0x7F, the type number of the hit object's user (vcSceneObjectGetUser), compared with 0x29 and 0x37 for the 3.8 factor
+local SniperHit 000D127F eax hit_class  # high half of SceneHitQuery.hit_object, compared with 0xE then 0x13
+local SniperGunPodWeaponFire 000D14EC eax particle_velocity  # frame+0xC, the vector handed to vcBeamParticleSystemEmitParticle as its velocity, here direction * speed alone
+local SniperGunPodWeaponFire 000D14A0 eax particle_velocity  # the same vector in the other branch, with WeaponShot.velocity added
+local GunPodWeaponInit 000D161D ecx weapon_type  # (handle >> 11) & 0x7F, compared with 1 and 0x17
+local GunPodWeaponInit 000D166C eax hit_layers  # the beam system's hit_layers read, OR-ed with 0x8000 or 0x10000 and stored back
+local GunPodWeaponCreate 000D16BB edi weapon_type  # (weapon_handle >> 11) & 0x7F: the index of both jump tables, compared with 0x22 and 0x17
+local MissileLauncherInitialize 000EF5B1 eax vector_slot  # walks the sixteen 12-byte vectors, +0xC a step, from launcher+0x54 (volley_spread +8, and +0xB8 from it reaches tube_directions and +0x178 tube_offsets)
+local MissileLauncherInitialize 000EF5B4 ecx tube_slot  # walks tube_models[] (+0x2C is ecx-0x10) and tube_nodes[] (+0x3C), four slots, +4 a step
+local MissileLauncherInitialize 000EF5B7 ebx tubes_left  # 4 down to 0, the tubes of the outer loop
+local MissileLauncherInitialize 000EF5CA edi vectors_left  # 4 down to 0, the four vectors of one tube
+local MissileLauncherInitialize 000EF61A ebx launcher_state  # launcher+0x298, the 0x11-word block cleared by rep stos and given per_tube * tubes in its first word (the block MissileLauncherResetState resets)
+local MissileLauncherFireMissiles 000EF725 eax fire_mode  # copy of MissileLauncher.fire_mode (t1 is the compare with 0), compared with 1
+local MissileLauncherResetState 000EF861 esi launcher_state  # launcher+0x298, the 0x11-word block cleared by rep stos with per_tube * tubes put in its first word
+local TurretCannonWeaponShotHit 000F3D72 edi damage_flags  # the flags word of the damage message at frame+0x24 (zeroed by rep stos), stored back with bit 0x10 set (DamageData.flags)
+local TurretCannonWeaponShotHit 000F3E19 ebx hit_class  # high half of SceneHitQuery.hit_object, compared with 0xE then 0x13
+local TurretCannonWeaponInit 000F3FA0 edi vc_beam_particle_system  # the shot object's resolved record (vcObject class 0x1E, vcBeamParticleSystem): +0x168 ignore_object, +0x16C hit_layers and +0x19C hit_callback_data are written
+local TurretCannonCreate 000F4041 eax type_index  # (handle >> 11) & 0x7F minus 0x24, the index of the jump table and the bound (<= 9)
+local TurretCannonCreate 000F4093 esi vc_beam_particle_system  # the shot object's resolved record (class 0x1E): flags 0xD3, life, colors, max_length written
+local TurretCannonCreate 000F416B eax color  # TurretCannonSpec.color, three floats read as red, green and blue
+local TurretCannonCreate 000F41BF edx shots_ptr  # TurretCannonSpec.shots, a pointer whose word is the particle count (vcBeamParticleSystemSetCount)
+local TurretCannonWeaponFire 000F42E4 ebx shot_direction  # frame+0xC, the direction WeaponComputeShotDirection wrote (its arg6), scaled by the spec speed
+local TurretCannonWeaponFire 000F42EC eax particle_velocity  # frame+0x18, direction * speed + WeaponShot.velocity handed to vcBeamParticleSystemEmitParticle as its velocity
+local HeavyShotWeaponShoot 0010050C edx position_y  # y of the node position (frame+0x2C, written by SceneObjectGetAttachedTransform), copied to the ray origin at +0x54
+local HeavyShotWeaponShoot 00100510 eax position_z  # its z, copied to +0x58
+local HeavyShotWeaponShoot 0010052F edx direction_y  # y of the direction (frame+0x38, written by WeaponComputeShotDirection), copied to the ray direction at +0x60
+local HeavyShotWeaponShoot 0010053A eax direction_z  # its z, copied to +0x64
+local HeavyShotWeaponShoot 001005DA eax hit_found  # the answer SceneHitTreeRaycast writes (1 on a hit, 0 for none)
+local HeavyShotWeaponShoot 0010078C ebx ray_direction  # frame+0x5C, the ray's direction (read as the first operand)
+local HeavyShotWeaponShoot 00100790 ecx ray_origin  # frame+0x50, the ray's origin (added)
+local HeavyShotWeaponShoot 00100794 eax ray_end  # frame+0x6C, the point written as origin + direction * range
+local HeavyShotWeaponShoot 0010065B eax hit_point_z  # z of the hit point (frame+0x28), copied into the damage message's position
+local HeavyShotWeaponShoot 001006AB ecx hit_object  # the hit scene object (SceneHitQuery.hit_object at frame+0xC), handed to WaterBulletHitPlaySound
+local HeavyShotWeaponShoot 001006B1 eax hit_class  # its high 16 bits, the class number compared with 0xE then 0x13
+local HeavyShotWeaponCreate 001008CE ecx material  # the record's +0x48, tested for 0 and handed to vcGeometryTrailSetMaterial
+local HeavyShotWeaponCreate 0010098B eax color  # HeavyCannonSpec.color, three floats read as red, green and blue
+local HeavyShotWeaponCreate 001008EF esi vc_geometry_trail  # the shot object's resolved record (vcObject class 0xD, vcGeometryTrail): +0xE4 life_ms, +0xE8 fade_ms, +0xF0 width, +0x118 color written
+local DirectFireWeaponShotHit 00100C53 eax hit_class  # high half of SceneHitQuery.hit_object, compared with 0xE then 0x13
+local DirectFireWeaponShootFromNode 00100E62 ebx shot_direction  # frame+0xC, the direction WeaponComputeShotDirection wrote (its arg6), scaled by the speed
+local DirectFireWeaponShootFromNode 00100E66 ecx entity_velocity  # entity+0x14, Entity.velocity, added to it
+local DirectFireWeaponShootFromNode 00100E6A eax particle_velocity  # frame+0x18, direction * speed + velocity, handed to vcBeamParticleSystemEmitParticle as its velocity
+local DirectFireWeaponShootMount 00100F36 ecx last_handle  # a copy of GameObjectLastHandle, compared with the owner handle
+local DirectFireWeaponShootMount 00100FC8 eax muzzle_position  # frame+0xC, the output of rotation * barrel offset + mount position (WeaponComputeShotDirection's muzzle_position, EmitParticle's position)
+local DirectFireWeaponShootMount 00100FCC ebx mount_rotation  # frame+0x4C, the matrix SceneObjectGetAttachedTransform wrote (WeaponComputeShotDirection's muzzle_rotation)
+local DirectFireWeaponShootMount 00100FD0 ecx barrel_offset  # the barrel's offset vector inside barrel_offsets (emitter + next_mount * 0x24 + 0x54, +0xC a barrel)
+local DirectFireWeaponShootMount 00100FD4 edx mount_position  # frame+0x18, the node position SceneObjectGetAttachedTransform wrote (added)
+local DirectFireWeaponShootMount 00101095 ebx shot_direction  # frame, the direction WeaponComputeShotDirection wrote (its arg6), scaled by the speed
+local DirectFireWeaponShootMount 00101099 ecx entity_velocity  # entity+0x14, Entity.velocity, added to it
+local DirectFireWeaponShootMount 0010109D eax particle_velocity  # frame+0x24, direction * speed + velocity, handed to EmitParticle as its velocity
+local DirectFireWeaponShootMount 00101147 eax barrels_fired  # the barrel counter after its step (stack + 1, compared with barrel_counts[next_mount])
+local DirectFireWeaponShootMount 00101161 eax next_mount_plus_one  # DirectFireWeapon.next_mount + 1, before the modulo by mount_count
+local DirectFireWeaponShootNextBarrel 00101201 eax barrel_vector_index  # next_mount * 3 + next_barrel[next_mount] + 7: the barrel's offset vector counted in 12-byte vectors from the emitter (barrel_offsets starts at vector 7, three barrels a mount)
+local DirectFireWeaponShootNextBarrel 00101226 eax muzzle_position  # frame+0xC, the output of rotation * barrel offset + mount position (WeaponComputeShotDirection's muzzle_position)
+local DirectFireWeaponShootNextBarrel 0010122A ebx mount_rotation  # frame+0x34, the matrix SceneObjectGetAttachedTransform wrote (muzzle_rotation)
+local DirectFireWeaponShootNextBarrel 0010122E ecx barrel_offset  # emitter + that index * 12, the barrel's offset vector
+local DirectFireWeaponShootNextBarrel 00101232 edx mount_position  # frame+0x24, the node position SceneObjectGetAttachedTransform wrote (added)
+local DirectFireWeaponShootNextBarrel 001012F3 ebx shot_direction  # frame, the direction WeaponComputeShotDirection wrote (its arg6), scaled by the speed
+local DirectFireWeaponShootNextBarrel 001012F7 ecx entity_velocity  # entity+0x14, Entity.velocity, added to it
+local DirectFireWeaponShootNextBarrel 001012FB eax particle_velocity  # frame+0x18, direction * speed + velocity, handed to EmitParticle as its velocity
+local DirectFireWeaponShootNextBarrel 001013A0 eax next_barrel_plus_one  # next_barrel[next_mount] + 1, before the modulo by barrel_counts
+local DirectFireWeaponShootNextBarrel 001013B3 eax next_mount_plus_one  # DirectFireWeapon.next_mount + 1, before the modulo by mount_count
+local DirectFireWeaponShootAllBarrels 001013F6 ecx last_handle  # a copy of GameObjectLastHandle, compared with the owner handle
+local DirectFireWeaponShootAllBarrels 00101434 edi mount_slot  # walks mount_nodes[] from +0x40, +4 a step (+0xC from it is barrel_counts[])
+local DirectFireWeaponShootAllBarrels 00101440 eax mount_node  # mount_nodes[mount], tested against -1 and handed to SceneObjectGetAttachedTransform
+local DirectFireWeaponShootAllBarrels 001014A8 eax muzzle_position  # frame+0xC, the output of rotation * barrel offset + mount position (muzzle_position)
+local DirectFireWeaponShootAllBarrels 001014AC ebx mount_rotation  # frame+0x4C, the matrix SceneObjectGetAttachedTransform wrote (muzzle_rotation)
+local DirectFireWeaponShootAllBarrels 001014B0 ecx barrel_offset  # the barrel's offset vector (stack_A8 starts at emitter + 0x54 + mount * 0x24, +0xC a barrel)
+local DirectFireWeaponShootAllBarrels 001014B4 edx mount_position  # frame+0x18, the node position (added)
+local DirectFireWeaponShootAllBarrels 00101578 ebx shot_direction  # frame, the direction WeaponComputeShotDirection wrote (its arg6), scaled by the speed
+local DirectFireWeaponShootAllBarrels 0010157C ecx entity_velocity  # entity+0x14, Entity.velocity, added to it
+local DirectFireWeaponShootAllBarrels 00101580 eax particle_velocity  # frame+0x24, direction * speed + velocity handed to EmitParticle
+local DirectFireWeaponShootAllBarrels 00101627 eax barrels_fired  # the barrel index after its step (compared with barrel_counts[mount])
+local DirectFireWeaponShootAllBarrels 00101643 eax mounts_done  # the mount index after its step (compared with 2)
+local DirectFireWeaponShootEachMount 00101696 ecx last_handle  # a copy of GameObjectLastHandle, compared with the owner handle
+local DirectFireWeaponShootEachMount 001016C1 ebx barrel_base  # mount * 3 (0, then +3 a mount, loop while < 6), the first barrel's slot of the mount
+local DirectFireWeaponShootEachMount 001016CE edi mount_slot  # walks mount_nodes[] from +0x40, +4 a step (+0xC is barrel_counts[], +0x60 next_barrel[])
+local DirectFireWeaponShootEachMount 001016D0 eax mount_node  # mount_nodes[mount], tested against -1 and handed to SceneObjectGetAttachedTransform
+local DirectFireWeaponShootEachMount 001016FA eax barrel_word_index  # (barrel_base + next_barrel + 7) * 3, the barrel's offset vector counted in 4-byte words from the emitter
+local DirectFireWeaponShootEachMount 00101701 ecx barrel_offset  # emitter + that * 4, the barrel's offset vector
+local DirectFireWeaponShootEachMount 0010171B eax muzzle_position  # frame, the output of rotation * barrel offset + mount position (WeaponComputeShotDirection's muzzle_position here)
+local DirectFireWeaponShootEachMount 0010171F ebx mount_rotation  # frame+0x3C, the matrix SceneObjectGetAttachedTransform wrote (muzzle_rotation)
+local DirectFireWeaponShootEachMount 00101727 edx mount_position  # frame+0x18, the node position (added)
+local DirectFireWeaponShootEachMount 001017E8 ebx shot_direction  # frame+0xC, the direction WeaponComputeShotDirection wrote (its arg6), scaled by the speed
+local DirectFireWeaponShootEachMount 001017EC ecx entity_velocity  # entity+0x14, Entity.velocity, added to it
+local DirectFireWeaponShootEachMount 001017F0 eax particle_velocity  # frame+0x24, direction * speed + velocity handed to EmitParticle
+local DirectFireWeaponShootEachMount 0010188F eax next_barrel_plus_one  # next_barrel[mount] + 1, before the modulo by barrel_counts
+local DirectFireWeaponBurstUpdate 001018FD ecx emit_mode_index  # emit_mode - 1, the switch index (unsigned above 3 shoots from the node)
+local DirectFireWeaponBurstUpdate 00101978 edi shot_gap_jitter  # vcRandom modulo shot_gap_random + 1, negated half the time, added to next_emit_time
+local DirectFireWeaponBurstUpdate 001019B6 edi burst_gap_jitter  # the same with burst_gap_random, added to ready_time
+local DirectFireWeaponBurstStart 00101A29 edi burst_shots_jitter  # vcRandom modulo burst_shots_random + 1, negated half the time, added to emits_left
+local DirectFireWeaponInit 00101A83 edi vc_beam_particle_system  # the shot object's resolved record (class 0x1E, vcBeamParticleSystem): +0x168 ignore_object, +0x16C hit_layers, +0x19C hit_callback_data written
+local DirectFireWeaponCreate 00101B7A eax type_index  # (type_code >> 11) & 0x7F minus 0xF, the switch index and its bound (<= 0x14)
+local DirectFireWeaponCreate 00101CE1 eax color  # GunSpec.color, three floats read as red, green and blue
+local DirectFireWeaponCreate 00101C2E esi vc_beam_particle_system  # the shot object's resolved record (class 0x1E): flags 0x93, life, colors, max_length written
+param LogTextActionUseXboxText ebx text_ptr  # reads MEM32(ebx) as the text number and writes the Xbox text number back to it; the only caller, LogTextActionApply, passes object + 0x50 (LogTextAction.text) as text_ptr
