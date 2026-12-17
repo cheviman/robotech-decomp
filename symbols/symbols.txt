@@ -4417,7 +4417,7 @@ field   Missile  26C  spec            u32 MissileBlock   # its type's MissileSpe
 field  Missile  270  target  u32  @Entity # the handle it steers at, 0 for none: its launcher's (EntityStart.target), then the nearest entity in front of it within MissileSeekRange that MissileComputeSteering finds
 field   Missile  274  missile_spec    u32 MissileSpec  # the same record, which every update and handler reads (speed, mass, thrust, life, steer_interval, swing...)
 field   Missile  278  target_distance f32            # how far its target is: MissileComputeSteering works it out, MissileUpdateWarheads damps the warheads' swing by it inside a part of the missile's top speed
-field   Missile  28C  step_position   f32[3]         # the place it moves to this update (its velocity x 0.033 added to it): MissileAdvance turns the change from its position into the direction it points
+field   Missile  28C  step_position   Vector3         # the place it moves to this update (its velocity x 0.033 added to it): MissileAdvance turns the change from its position into the direction it points
 field   Missile  298  ignition_time   s32            # the game time it lit at (MissileIgnite): the warheads' swing is worked out from the time since
 field   Missile  29C  next_steer_time u32            # the time it steers again: MissileSpec.steer_interval after the last (MissileFlightUpdate; MissileIgnite sets the first)
 field   Missile  2A0  warheads        s32            # its warheads, 4 at most: MissileLaunch.warheads
@@ -20626,12 +20626,7 @@ field   VeritechModel  234  battloid_footstep_sound_next       u32      # MechMo
 field   VeritechModel  238  battloid_footsteps                 u32      # MechMotions.footsteps: 1: MechMotionsInitFootsteps, which VeritechModelLoad calls with battloid_spec, sets it (VeritechModelLoad clears it first)
 field   VeritechModel  23C  battloid_footstep_phases           f32[5]   # MechMotions.footstep_phases: half the length of the walk, run back, run, strafe left and strafe right motions (MechMotionsInitFootsteps on battloid_spec's record)
 field   VeritechModel  250  battloid_motions_unused            u32[3]   # unused: MechMotions +0x148..+0x154, no field there: 0 (VeritechModelLoad clears the 0x55 words and writes none of these) and nothing reads them (EntityPlayFootstep indexes footstep_phases by MechMotionsFootstepIndex, 0 to 4; checked the decompiled C and Ghidra for +0x148, +0x14C, +0x150)
-field   VeritechModel  25C  battloid_death_stage_count         s32      # EntityDeathRecord.stage_count of every battloid spec (EntitySpec.death_motions, VF1SModelInitSpecs): 3 (VeritechModelLoad)
-field   VeritechModel  260  battloid_death_ground_count        s32      # EntityDeathRecord.ground_count: 2, "VF-1SX battloid death" and "VF-1SX battloid death2", once each
-field   VeritechModel  264  battloid_death_air_count           s32      # EntityDeathRecord.air_count: 1, "VF-1SX battloid death zero g"
-field   VeritechModel  268  battloid_death_stages              u32[30]  # EntityDeathRecord.stages, ten EntityDeathStage of 3 words (f32 fraction, s16 effect, s16 count, s16 node): at 0 two Explosion01BlastEffect, at -0.5 four more and one CharacterDamageChunksSmallEffect, all on the node "target"
-field   VeritechModel  2E0  battloid_death_ground_motions      u32[4]   # EntityDeathRecord.ground_motions: (motion, times it plays) pairs
-field   VeritechModel  2F0  battloid_death_air_motions         u32[4]   # EntityDeathRecord.air_motions: (motion, times it plays) pairs
+field   VeritechModel  25C  battloid_death_record              EntityDeathRecord  # EntitySpec.death_motions of every battloid spec (VF1SModelInitSpecs), filled by VeritechModelLoad: 3 stages (at 0 two Explosion01BlastEffect, at -0.5 four more and one CharacterDamageChunksSmallEffect, all on the node "target"); 2 ground motions, "VF-1SX battloid death" and "VF-1SX battloid death2", once each; 1 air motion, "VF-1SX battloid death zero g"
 field   VeritechModel  404  battloid_no_terrain_walk_speed     u32      # MechMotions.walk_speed: points at VF1SXBattloidNoTerrainMotionConstants.walk_speed (the motions record of battloid_no_terrain_spec and its sumo and super packs': EntitySpec.motions, VF1SModelInitSpecs; filled by VeritechModelLoad, whose branch for a model with has_weapons loads the VF-1SM constants and motions in place of the VF-1SX ones named here)
 field   VeritechModel  408  battloid_no_terrain_run_speed      u32      # MechMotions.run_speed: points at VF1SXBattloidNoTerrainMotionConstants.run_speed
 field   VeritechModel  40C  battloid_no_terrain_blend_rate     u32      # MechMotions.blend_rate: points at VF1SXBattloidNoTerrainMotionConstants.blend_rate
@@ -20692,20 +20687,10 @@ field   VeritechModel  67C  guardian_turn_left_motion          u32      # "VF-1S
 field   VeritechModel  680  guardian_turn_right_motion         u32      # "VF-1SX guardian right turn" (the Guardian's 12-word motions record that starts at to_guardian_motion; VeritechModelLoad)
 field   VeritechModel  684  guardian_grab_motion               u32      # "VF-1SX guardian grab": the pick-up, record +0x28, which VeritechGuardianSpecialAction plays (the Guardian's 12-word motions record that starts at to_guardian_motion; VeritechModelLoad)
 field   VeritechModel  688  guardian_drop_motion               u32      # "VF-1SX guardian drop": the put-down, record +0x2C (VeritechGuardianSpecialAction) (the Guardian's 12-word motions record that starts at to_guardian_motion; VeritechModelLoad)
-field   VeritechModel  68C  guardian_death_stage_count         s32      # EntityDeathRecord.stage_count of guardian_spec and super_guardian_spec: 3 (VeritechModelLoad)
-field   VeritechModel  690  guardian_death_ground_count        s32      # EntityDeathRecord.ground_count: 1, "VF-1SX guardian death"
-field   VeritechModel  694  guardian_death_air_count           s32      # EntityDeathRecord.air_count: 0 (the ground's are taken)
-field   VeritechModel  698  guardian_death_stages              u32[30]  # EntityDeathRecord.stages, ten EntityDeathStage of 3 words (f32 fraction, s16 effect, s16 count, s16 node): at 0 two Explosion01BlastEffect, at -0.5 four more and one CharacterDamageChunksSmallEffect, all on the node "target"
-field   VeritechModel  710  guardian_death_ground_motions      u32[4]   # EntityDeathRecord.ground_motions: (motion, times it plays) pairs
-field   VeritechModel  720  guardian_death_air_motions         u32[4]   # EntityDeathRecord.air_motions: (motion, times it plays) pairs
+field   VeritechModel  68C  guardian_death_record              EntityDeathRecord  # EntitySpec.death_motions of guardian_spec and super_guardian_spec, filled by VeritechModelLoad: the same 3 stages as the battloid's; 1 ground motion, "VF-1SX guardian death"; no air motion (the ground's are taken)
 field   VeritechModel  838  fighter_boost_motion               u32      # FighterMotions.boost of fighter_spec's record (to_fighter_motion +4): "VF-1SX fighter boost" (VeritechModelLoad)
 field   VeritechModel  83C  fighter_empty_motions              u32[4]   # FighterMotions.empty_motions' first four: loaded with the empty names at 0x190D1D to 0x190D20; the fifth slot is to_super_fighter_motion
-field   VeritechModel  850  fighter_death_stage_count          s32      # EntityDeathRecord.stage_count of fighter_spec and super_fighter_spec: 3 (VeritechModelLoad)
-field   VeritechModel  854  fighter_death_ground_count         s32      # EntityDeathRecord.ground_count: 1, "VF-1SX fighter death"
-field   VeritechModel  858  fighter_death_air_count            s32      # EntityDeathRecord.air_count: 0 (the ground's are taken)
-field   VeritechModel  85C  fighter_death_stages               u32[30]  # EntityDeathRecord.stages, ten EntityDeathStage of 3 words (f32 fraction, s16 effect, s16 count, s16 node): at 0 two Explosion01BlastEffect, at -0.5 four more and one CharacterDamageChunksSmallEffect, all on the node "target"
-field   VeritechModel  8D4  fighter_death_ground_motions       u32[4]   # EntityDeathRecord.ground_motions: (motion, times it plays) pairs
-field   VeritechModel  8E4  fighter_death_air_motions          u32[4]   # EntityDeathRecord.air_motions: (motion, times it plays) pairs
+field   VeritechModel  850  fighter_death_record               EntityDeathRecord  # EntitySpec.death_motions of fighter_spec and super_fighter_spec, filled by VeritechModelLoad: the same 3 stages as the battloid's; 1 ground motion, "VF-1SX fighter death"; no air motion (the ground's are taken)
 field   VeritechModel  FA0  guardian_aim_motion                u32      # "VF-1SX aim guardian": added as a layer of priority 10 on the model when it turns guardian (VeritechEnterGuardian -> VeritechGuardianGunsOut), faded by VeritechGuardianGunsAway; VF1Shutdown releases it
 field   VeritechModel  FA4  sumo_eject_motion                  u32      # "sumo armour eject" again (as battloid_sumo_armour_eject_motion): VeritechModelLoad loads it, VF1Shutdown releases it; no other read of +0xFA4
 field   VeritechModel  FAC  victory_dance_motion               u32      # "vf-1sm battloid vicotry dance" in the branch of VeritechModelLoad that loads the VF-1SM motions (has_weapons not 0), 0 in the VF-1SX one: VeritechVictoryDanceEnter tests it, VeritechVictoryDanceStart plays it (priority 1), VeritechVictoryDanceLeave fades it
@@ -22769,8 +22754,8 @@ field DamageData 000 flags u32                                   # EntityTakeDam
 field DamageData 004 attacker u32                                # who dealt it: handles of several types, so no @
 field DamageData 008 amount f32                                  # EntityTakeDamage subtracts it from the health
 field DamageData 00C hit_object u32 @vcSceneObject               # the collision's writers store the scene object hit
-field DamageData 010 position f32[3]                             # where it hit
-field DamageData 01C direction f32[3]                            # EntityTakeDamage scales it into knock_back
+field DamageData 010 position Vector3                             # where it hit
+field DamageData 01C direction Vector3                            # EntityTakeDamage scales it into knock_back
 struct SteeringForce 1C                                          # one of MoveToPointSteering's four forces
 field SteeringForce 00 active u32                                # BlendForces skips one with 0
 field SteeringForce 04 weight f32                                # scales the force and sums into the total
@@ -42473,20 +42458,20 @@ local  RaiderX_Startup  0007EC74  esi  death_motion    # the DeathMotion (ground
 local  RaiderX_StateMachine  0007E280,0007E5C6  ecx  state_number    # the state the dispatch tests
 local  RaiderX_StateMachine  0007E2C6  eax  message_id    # the message's id
 local  RepCollisionHullInitialize  0006BF7D  ecx  start_mode    # EntityStart_mode, the switch
-local  RepCollisionHullSceneObjectsCreate  0006C131,0006C16A,0006C16E  ebp  multi_sub_object    # the cached multi-sub-object's data
+local  RepCollisionHullSceneObjectsCreate  0006C131,0006C16A,0006C16E  ebp  scene_export  vcSceneExport    # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
 local  RepCollisionHullSceneObjectsCreate  0006C183,0006C1E0  esi  scene_object_slot    # walks the object's scene-object handles
 local  RepCollisionHullSetShip  0006BFA2  ecx  mode    # the message's mode, the switch
 local  RepCollisionHull_Shutdown  0006C100,0006C106  eax  result    # the scene, then vcObjectRelease's result; returned
 local  RepCollisionHull_Startup  0006C47E  ecx  cached_handle    # what vcObjectCacheHandle holds
-local  RepCollisionHull_Startup  0006C490,0006C4CB,0006C4CF  edi  multi_sub_object    # the cached multi-sub-object's data
+local  RepCollisionHull_Startup  0006C490,0006C4CB,0006C4CF  edi  scene_export  vcSceneExport    # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
 local  RepCollisionHull_Startup  0006C4A3  ecx  model    # the type's model
 local  RepCollisionHull_Startup  0006C4D1,0006C4F1  eax  scene_object_count    # the multi-sub-object's count at +0x104
 local  SeaSergeantCollisionChangeChildFlags  0006B803,0006B826  edi  scene_object_slot    # walks the object's scene-object handles
-local  SeaSergeantCollisionCreateSceneObjects  0006B871,0006B8AA,0006B8AE  ebp  multi_sub_object    # the cached multi-sub-object's data
+local  SeaSergeantCollisionCreateSceneObjects  0006B871,0006B8AA,0006B8AE  ebp  scene_export  vcSceneExport    # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
 local  SeaSergeantCollisionCreateSceneObjects  0006B8C3,0006B920  esi  scene_object_slot    # walks the object's scene-object handles
 local  SeaSergeantCollision_Shutdown  0006B840,0006B846  eax  result    # the scene, then vcObjectRelease's result; returned
 local  SeaSergeantCollision_Startup  0006BBBE  ecx  cached_handle    # what vcObjectCacheHandle holds
-local  SeaSergeantCollision_Startup  0006BBD0,0006BC0B,0006BC0F  edi  multi_sub_object    # the cached multi-sub-object's data
+local  SeaSergeantCollision_Startup  0006BBD0,0006BC0B,0006BC0F  edi  scene_export  vcSceneExport    # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
 local  SeaSergeantCollision_Startup  0006BBE3  ecx  model    # the type's model
 local  SeaSergeantCollision_Startup  0006BC11,0006BC31  eax  scene_object_count    # the multi-sub-object's count at +0x104
 local  SpacePodDestroyed  000873D2,000873F1  esi  handle_slot    # walks the child handles that are destroyed
@@ -45719,3 +45704,175 @@ local SplineObjectEvaluatePoint 0012EF27 ecx next_node vcSplineNode
 local SplineObjectEvaluatePoint 0012EF2B eax point Vector3
 local SplineObjectEvaluatePoint 0012EF70 eax out_position Vector3
 local vcSplineObject_Load 0012F21E ebp position Vector3
+
+
+# ======== typing ty-entities (17-12-2026): game/entities.c ========
+field   Entity  0C4  target_offset  Vector3   # target_point less position: where its node "target" is from its place (EntityInitialize, and the Veritech mode changes when the model changes)
+local FemalePowerArmor_Shutdown 0006ED58,0006ED77 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local FemalePowerArmor_Shutdown 0006ED89,0006EDA7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local FemalePowerArmor_Shutdown 0006EDB9,0006EDD7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local FemalePowerArmor_Shutdown 0006EDE9,0006EE07 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local FemalePowerArmor_Shutdown 0006EE19,0006EE37 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local FemalePowerArmor_Shutdown 0006EE49,0006EE67 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local Gladiator_Shutdown 00085978,00085997 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local Gladiator_Shutdown 000859A9,000859C7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MacII_Shutdown 0007FF34,0007FF57 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MacII_Shutdown 0007FF69,0007FF87 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmorGorian_Shutdown 00072558,00072577 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmorGorian_Shutdown 00072589,000725A7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmorGorian_Shutdown 000725B9,000725D7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmorGorian_Shutdown 000725E9,00072607 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmorGorian_Shutdown 00072619,00072637 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmorGorian_Shutdown 00072649,00072667 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmor_Shutdown 00073BE8,00073C07 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmor_Shutdown 00073C19,00073C37 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmor_Shutdown 00073C49,00073C67 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmor_Shutdown 00073C79,00073C97 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmor_Shutdown 00073CA9,00073CC7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MalePowerArmor_Shutdown 00073CD9,00073CF7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PlayerFemalePowerArmor_Shutdown 0006D5BB,0006D5D7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PlayerFemalePowerArmor_Shutdown 0006D5E9,0006D607 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PlayerFemalePowerArmor_Shutdown 0006D619,0006D637 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PlayerFemalePowerArmor_Shutdown 0006D649,0006D667 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PlayerFemalePowerArmor_Shutdown 0006D679,0006D697 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PlayerFemalePowerArmor_Shutdown 0006D6A9,0006D6C7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodHeavyArtillerySpace_Shutdown 00086B9C,00086BB8 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodHeavyArtillerySpace_Shutdown 00086BCA,00086BE7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodLightArtillerySpace_Shutdown 00087E6C,00087E88 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodLightArtillerySpace_Shutdown 00087E9A,00087EB7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodOfficerSkarredDisabled_Shutdown 000789CC,000789E8 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodOfficerSkarredDisabled_Shutdown 000789FA,00078A17 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodOfficerSkarred_Shutdown 00079C9C,00079CB8 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodOfficerSkarred_Shutdown 00079CCA,00079CE7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodOfficerSled_Shutdown 00077650,0007766C esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodOfficerSled_Shutdown 0007767E,0007769A esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodOfficer_Shutdown 0007B07C,0007B098 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodOfficer_Shutdown 0007B0AA,0007B0C7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodScoutSpace_Shutdown 000843A0,000843BC esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodScoutSpace_Shutdown 000843CE,000843EA esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local RaiderX_Shutdown 0007EEFC,0007EF18 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local RaiderX_Shutdown 0007EF2A,0007EF47 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local Spartan_Shutdown 0007DC2C,0007DC48 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local Spartan_Shutdown 0007DC5A,0007DC77 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenCruiserMissileTurret_Shutdown 00088D54,00088D77 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenCruiserMissileTurret_Shutdown 00088D89,00088DA7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenReEntryPod_Shutdown 0007BF08,0007BF27 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenReEntryPod_Shutdown 0007BF39,0007BF57 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenReconShip_Shutdown 00082197,000821B7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenReconShip_Shutdown 000821C9,000821E7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodHeavyArtillery_Shutdown 0008A408,0008A427,0008A439,0008A457 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodLightArtillery_Shutdown 00096698,000966B7,000966C9,000966E7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodStandardWarrior_Shutdown 00099AD8,00099AF7,00099B09,00099B27 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodScout_Shutdown 0009835C,00098378,0009838A,000983A7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local SeaSergeant_Shutdown 00092540,0009255C,0009256E,0009258A esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenWarriorNoArmour_Shutdown 0008AFB8,0008AFD7,0008AFE9,0008B007 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenWarriorHeavy_Shutdown 0008C1B8,0008C1D7,0008C1E9,0008C207 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenWarriorLite_Shutdown 0008D3B8,0008D3D7,0008D3E9,0008D407 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenWarriorScavenger_Shutdown 00094B08,00094B27,00094B39,00094B57 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenShuttle_Shutdown 0008F010,0008F02C,0008F03E,0008F05A esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ARMDTurret_Shutdown 00090764,00090787,00090799,000907B7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenCruiserTurret_Shutdown 00091554,00091577,00091589,000915A7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local PodStandardWarriorSpace_Shutdown 00093F4C,00093F68,00093F7A,00093F97 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local CatsEye_Shutdown 00097230,0009724C,0009725E,0009727A esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local FighterPod_Shutdown 0009AB60,0009AB7C,0009AB8E,0009ABAA esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenScoutShip_Shutdown 0008DE9B,0008DEB7,0008DEC9,0008DEE7 esi death_motion DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenRetrieval_Shutdown 0005157A,00051597,000515A9,000515C7 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local Centipede_Shutdown 00051AEA,00051B07,00051B19,00051B37 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MilitaryTransport_Shutdown 0005205A,00052077,00052089,000520A7 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local MechHauler_Shutdown 000525CA,000525E7,000525F9,00052617 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenHeavyMissileTurret_Shutdown 000534CB,000534E7,000534F9,00053517 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenLightMissileTurret_Shutdown 0005440B,00054427,00054439,00054457 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ZenCruiserTurret1_Shutdown 00055914,00055937,00055949,00055967 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local Excalibur_Shutdown 00069668,00069687,00069699,000696B7 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ExcaliburHiro_Shutdown 00068728,00068747,00068759,00068777 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ExcaliburHiroBoss_Shutdown 000677C8,000677E7,000677F9,00067817 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local ExcaliburHiroDisabled_Shutdown 00066888,000668A7,000668B9,000668D7 esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local VF1SXFighter_Shutdown 00056470,0005648C,0005649E,000564BA esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local VF1AXFighter_Shutdown 000574E0,000574FC,0005750E,0005752A esi death_motion_slot DeathMotion  # walks the death record's ground_motions or air_motions, 8 bytes a DeathMotion: vcObjectRelease(motion), then 0
+local EntityAcquireTarget 0002AE38 esi camera Camera  # PlayerView.camera of the player's view (Player +0x50, the view's first word): Camera.viewport[2] and [3] are the width and height the targets are tested against
+local EntityAcquireTarget 0002B0C6 ebp camera Camera  # the same camera, kept in the frame and read back for CameraProjectToScreen
+local Vehicle_Load 00052EEC,00052EFD esi vehicle Vehicle  # the object Entity_Load made: Vehicle_Load is the load of the four vehicle types only (MechHauler, MilitaryTransport, Centipede, ZenRetrieval)
+local ZenScoutShip_Startup 0008E2A0 edi ship_data vcSceneExport  # the data of the scene vcObjectGet(8, ...) got (class 8, a vcSceneExport): object_count +0x104, objects +0x108
+local ZenScoutShip_Startup 0008E2DB edi ship_data vcSceneExport  # the same, from the instance table when the cache did not hold it
+local Missile_CreateSceneObject 0005B539,0005B570,0005B574 ebp cache_data vcSceneExport  # the missile type's scene (a class 8 object, a vcSceneExport): its object_count pieces, cloned from objects
+local ZenScoutShipCreateSceneObjects 0008DF21,0008DF5A,0008DF5E ebp ship_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local ZenReconCollisionCreateSceneObjects 0006A811,0006A84A,0006A84E ebp cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local ZenShuttleCollisionSceneCreate 0006B041,0006B07A,0006B07E ebp cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local ZenReconCollision_Startup 0006AB70,0006ABAB,0006ABAF edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local ZenShuttleCollision_Startup 0006B3A0,0006B3DB,0006B3DF edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local PodOfficerSledMissile_Startup 00057EF0,00057F2B edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local FPAMissile_Startup 000581D0,0005820B edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local PlayerRDFHeavyMissile_Startup 000584B0,000584EB edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local PlayerRDFLightMissile_Startup 00058790,000587CB edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local ZenHeavyMissile_Startup 00058A70,00058AAB edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local ZenLightMissile_Startup 00058D50,00058D8B edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local RDFHeavyMissile_Startup 00059040,0005907B edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local RDFLightMissile_Startup 00059320,0005935B edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+param FemalePowerArmorChangeStateFromGround edx data MessageWord  # the message's one word: *data is the state asked
+param FemalePowerArmorChangeStateFromThrusters eax data MessageWord  # the message's one word: *data is the state asked
+param FemalePowerArmorDestroyObjectsForState edx data MessageWord  # the message's one word: *data is the state asked
+param FemalePowerArmorSetWeaponMode eax data MessageWord  # the message's one word: *data is the mode asked
+param MalePowerArmorChangeStateFromGround eax data MessageWord  # the message's one word: *data is the state asked
+param MalePowerArmorChangeStateFromSecondThrusters eax data MessageWord  # the message's one word: *data is the state asked
+param MalePowerArmorChangeStateFromThrusters eax data MessageWord  # the message's one word: *data is the state asked
+param MalePowerArmorSetWeaponMode eax data MessageWord  # the message's one word: *data is the mode asked
+param PodOfficerSledSetWeaponMode edi data MessageWord  # the message's one word: MEM32(edi) is the weapon mode (the message data) written to +0x28C
+param PodScoutSpaceUpdateScoutBeacon eax data MessageWord  # the message's one word: MEM32(eax) 0 or 1 selects, esi=ecx has +0x27C, +0x284, +0x194
+param RepCollisionHullSetShip ecx data MessageWord  # the message's one word: *data is the state asked
+param SeaSergeantStartDeparture eax data MessageWord  # the message's one word: the message's data word
+param SeaSergeantStartLanding eax data MessageWord  # the message's one word: the message's data word, which gates the work
+param VeritechBattloidChangeMode edx data MessageWord  # the message's one word: *data is the mode asked
+param VeritechFighterChangeMode arg1 data MessageWord  # the message's one word: *data is the mode asked
+param VeritechGuardianChangeMode arg1 data MessageWord  # the message's one word: *data is the mode asked
+param ZenReEntryPodStartLanding eax data MessageWord  # the message's one word: the message's data word, which gates the work
+param ZenReEntryPodStartTakeoff eax data MessageWord  # the message's one word: MEM32(eax)==0 gates the work
+local ZenScoutShip_Startup 0008E2A0,0008E2DB,0008E2DF edi ship_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache: object_count +0x104, objects +0x108
+local EntityGetPosition 0009CA4F,0009CA60 ecx entity Entity  # case 1 of the handle's family (2, an entity): its target_point when it is not 0, else its position
+local EntityGetPosition 0009CA58 eax entity Entity  # the entity's object GameObjectFromHandle hands back (family 2), copied to ecx
+local VeritechPaintSelectUpdate 0004AE73,0004BBA9,0004BD4C,0004BE90 ebp veritech_choice_screen VeritechChoiceScreen  # arg2, the choice screen, kept in ebp across the calls: choice +0x124, paint +0x128, widgets +0x140
+local AimTargetSelectNearest 0002B4A1,0002B4F8 edi candidate Entity  # the object of a handle of the other side's target list (TargetListPositive or TargetListNegative): an entity, whose targeted_time (+0x1D8) is cleared
+local EntityAcquireTarget 0002AFBB,0002AFD9 esi candidate Entity  # the object of a handle of the other side's target list: an entity, its position (+8) projected, its targeted_time (+0x1D8) cleared
+local EntitySelectTarget 0001EE4C,0001EE54,0001EEC6,0001EEE0,0001EF80,0001EF88 eax candidate_object Entity  # the object of a handle of the entity family's types (GameObjectFamilies(2)) or a lock target: its side (+0x184) tested against the AI's team
+local EntitySetController 00018BA0,00018BB1 edi entity Entity  # the entity the player is to drive: its controller (+0x18C) set to the player's handle
+local EntityHitSceneObject 0001BA71,0001BA79,0001BA9D,0001BAA5 eax user_object Entity  # the object of the scene object's user handle, family 2 (handle & 0x7C0000 is 0x80000): an entity, its side (+0x184) tested
+local HandleIsValidTarget 0002A5C9,0002A5DA edi target Entity  # the object of the handle tested: an entity, its AI (EntityGetAI) and its model's flags (+0x194)
+local EntityNoticeDamageDealer 0009D295,0009D29D eax entity Entity  # the object of the damage dealer's handle: an entity, its AI index (+0x198)
+local EntityAverageChildHealth 0009EF68,0009EF70 eax member Entity  # a member of the spawn group: an entity, its hit_points (+0x174) summed
+local EntityAverageChildMaxHealth 0009EEA8,0009EEB0 eax member Entity  # a member of the spawn group: an entity, its spec's hit points summed
+local Entity_Load 000195C6,000195D7 edi entity Entity  # the entity Entity_Load made: friendly_reticle (+0x240), marker_hidden (+0x244) and launch_speed (+0x260) read from the file
+local VeritechBattloidAim 00044D5B,00044D6C,00044D7A,00044D8B edi missile Missile  # the incoming missile VeritechFindMissile found: its target_point (+0xB8) aimed at
+local PlayerUpdateAiming 000178C1,000178D7,00017909,00017921 esi player_object Player  # the player's object (each def is the player's: the third is the cached object only when the cache holds the player's handle): next_aim_time (+0x3B0), no_unit_time (+0x3B4), entity_handle (+0x44)
+local SpawnGroupForgetMember 0009F005,0009F00D eax group SpawnGroupNode  # the object of the spawn group's handle: spawned (+0x40C), members_made (+0x420), its members (+0xE8)
+local FPAMissile_Startup 000581D0,0005820B,0005820F edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache, every def (0 when the handle is not valid): object_count +0x104, objects +0x108
+local PlayerRDFHeavyMissile_Startup 000584B0,000584EB,000584EF edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache, every def (0 when the handle is not valid): object_count +0x104, objects +0x108
+local PlayerRDFLightMissile_Startup 00058790,000587CB,000587CF edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache, every def (0 when the handle is not valid): object_count +0x104, objects +0x108
+local PodOfficerSledMissile_Startup 00057EF0,00057F2B,00057F2F edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache, every def (0 when the handle is not valid): object_count +0x104, objects +0x108
+local RDFHeavyMissile_Startup 00059040,0005907B,0005907F edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache, every def (0 when the handle is not valid): object_count +0x104, objects +0x108
+local RDFLightMissile_Startup 00059320,0005935B,0005935F edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache, every def (0 when the handle is not valid): object_count +0x104, objects +0x108
+local ZenHeavyMissile_Startup 00058A70,00058AAB,00058AAF edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache, every def (0 when the handle is not valid): object_count +0x104, objects +0x108
+local ZenLightMissile_Startup 00058D50,00058D8B,00058D8F edi cache_data vcSceneExport  # the data of the scene (a class 8 object, a vcSceneExport) from the object cache, every def (0 when the handle is not valid): object_count +0x104, objects +0x108
+local VeritechModelLoad 00042EA2,00042ED1,00042F07,00042FB4,00042FE5,00043014,00043081,000430B2,000430E1,000438A3,000438D4,00043903,000439B9,000439E8,00043A1B,00043A7F,00043AB1,00043AE4 edi death_stage EntityDeathStage  # the stage being filled, record + (stage_count + 1) * 12 = &record.stages[stage_count] (stages at +0xC, 12 bytes each) of a VeritechModel death record; written at +0 fraction, +4 effect, +6 count, +8 node
+local VehicleControlForce 000F1BE6,000F2126,000F2250 ebx side_axis Vector3  # the orientation's first row (axes_matrix itself), the side axis: read at +0, +4, +8 only, dotted with the force (Vector3_x/y/z of the other operand)
+local VehicleControlForce 000F1B93,000F1D52 ebx forward_axis Vector3  # the orientation's third row (axes_matrix + 0x18), the forward axis: read at +0, +4, +8 only, dotted with the force
+local VehicleControlForce 000F1B7C ecx forward_axis Vector3  # axes_matrix + 0x18: the orientation's third row, the forward axis (a row of a Matrix3x3 is three floats)
+local EntityComputeShipAcceleration 000F4553,000F4898 ebx side_axis Vector3  # the orientation's first row (axes_matrix itself), the side axis: read at +0, +4, +8 only, dotted with the force
+local EntityComputeShipAcceleration 000F4500,000F46C4 ebx forward_axis Vector3  # the orientation's third row (axes_matrix + 0x18), the forward axis: read at +0, +4, +8 only
+local EntityComputeShipAcceleration 000F44E9 ecx forward_axis Vector3  # axes_matrix + 0x18: the orientation's third row, the forward axis
+local VeritechComputeFighterAcceleration 000F0D85,000F119F ebx side_axis Vector3  # the orientation's first row (axes_matrix itself), the side axis: read at +0, +4, +8 only, dotted with the force
+local VeritechComputeFighterAcceleration 000F0D32,000F0F8C ebx forward_axis Vector3  # the orientation's third row (axes_matrix + 0x18), the forward axis: read at +0, +4, +8 only
+local VeritechComputeFighterAcceleration 000F0D20 ecx forward_axis Vector3  # axes_matrix + 0x18: the orientation's third row, the forward axis
+local EntityComputeFlyingAcceleration 000EFB33,000EFEAD ebx side_axis Vector3  # the orientation's first row (axes_matrix itself), the side axis: read at +0, +4, +8 only, dotted with the force
+local EntityComputeFlyingAcceleration 000EFAE0,000EFCB4 ebx forward_axis Vector3  # the orientation's third row (axes_matrix + 0x18), the forward axis: read at +0, +4, +8 only
+local EntityComputeFlyingAcceleration 000EFAC9 ecx forward_axis Vector3  # axes_matrix + 0x18: the orientation's third row, the forward axis
+local GameObjectTurnStepBuildMatrix 0004DEB4 edi new_forward Vector3  # new_orientation + 0x18, its third row: VectorNormalize'd, read and written at +0, +4, +8 only
+local GameObjectTurnStepBuildMatrix 0004DF36,0004DF96 ecx new_forward Vector3  # new_orientation + 0x18, its third row: read at +0, +4, +8 only (the cross product with new_up)
+local GameObjectTurnStepBuildMatrix 0004DEFE,0004DF3A eax new_forward Vector3  # new_orientation + 0x18, its third row: written at +0, +4, +8 only
+local GameObjectTurnStepBuildMatrix 0004DF70 eax new_up Vector3  # new_orientation + 0xC, its second row, set to (0, 1, 0)
+local GameObjectTurnStepBuildMatrix 0004DF92 ebx new_up Vector3  # new_orientation + 0xC, its second row: read at +0, +4, +8 only (the cross product)
+local GameObjectTurnStepBuildMatrix 0004DEAB,0004DEFA ebx old_forward Vector3  # orientation + 0x18, the old third row: read at +0, +4, +8 only
+local OrientationBuildFromDirectionAndAngle 0004F860 edi new_forward Vector3  # new_orientation + 0x18, its third row: VectorNormalize'd, read and written at +0, +4, +8 only
+local OrientationBuildFromDirectionAndAngle 0004F8E2,0004F942 ecx new_forward Vector3  # new_orientation + 0x18, its third row: read at +0, +4, +8 only (the cross product with new_up)
+local OrientationBuildFromDirectionAndAngle 0004F8AA,0004F8E6 eax new_forward Vector3  # new_orientation + 0x18, its third row: written at +0, +4, +8 only
+local OrientationBuildFromDirectionAndAngle 0004F91C eax new_up Vector3  # new_orientation + 0xC, its second row, set to (0, 1, 0)
+local OrientationBuildFromDirectionAndAngle 0004F93E ebx new_up Vector3  # new_orientation + 0xC, its second row: read at +0, +4, +8 only (the cross product)
+local OrientationBuildFromDirectionAndAngle 0004F857,0004F8A6 ebx old_forward Vector3  # orientation + 0x18, the old third row: read at +0, +4, +8 only
