@@ -224,7 +224,7 @@ typedef volatile struct
 void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 {
 	SpaceSceneDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, scene = 0, vc_space_scene = 0, vc_space_scene_handle = 0;
+	uint32_t camera_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, scene = 0, vc_space_scene = 0, vc_space_scene_handle = 0;
 	float position = 0, position_2 = 0;
 
 	g_esp = g_esp - 0x94u;
@@ -258,7 +258,7 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 	x86_rep_stos32(frame + 0xCu, 0u, 9u);
 	local->material_flags = 0u;
 	local->material = vcSpaceScene_material(scene);
-	RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
+	RenderMaterialBind(frame + 0xCu, camera_2);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	VertexShaderSetCurrent(0x142u);
 	VertexStreamSourceSetCached(vcSpaceScene_vertex_buffer(scene), 0x18u);

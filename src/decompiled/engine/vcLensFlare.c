@@ -423,7 +423,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	else
 		local->at_20.f = (float)x87_round(1.0 - x87_round((double)local->at_1C / f0));
 	local->at_0.u = camera;
-	RenderMaterialBind(0u, local->at_0.u, &ignored, &ecx);
+	ecx = RenderMaterialBind(0u, local->at_0.u);
 	RenderStateSetPair(1u, &ignored, &ecx);
 	quad_count = ScreenQuadListCount;
 	local->at_78.u = 0u;

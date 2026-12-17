@@ -1650,7 +1650,7 @@ typedef volatile struct
 void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 {
 	vcDecalMgrDraw_Locals *local = NULL;
-	uint32_t alpha = 0, cached_handle = 0, decal = 0, decal_group = 0, decals = 0, edx = 0, fade = 0, fade_ms = 0, first_position = 0, fog_enable = 0, frame = 0, group_count = 0, ignored = 0, ignored_2 = 0, made_at = 0, next_decal = 0, next_group = 0, next_triangle = 0, record = 0, ring_position = 0, second_position = 0, texture = 0, third_position = 0, triangles_drawn = 0, vc_decal_mgr = 0, vc_decal_mgr_2 = 0, vc_decal_mgr_handle = 0, vc_decal_triangle = 0, vertices = 0;
+	uint32_t alpha = 0, cached_handle = 0, decal = 0, decal_group = 0, decals = 0, edx = 0, fade = 0, fade_ms = 0, first_position = 0, fog_enable = 0, frame = 0, group_count = 0, made_at = 0, next_decal = 0, next_group = 0, next_triangle = 0, record = 0, ring_position = 0, second_position = 0, texture = 0, third_position = 0, triangles_drawn = 0, vc_decal_mgr = 0, vc_decal_mgr_2 = 0, vc_decal_mgr_handle = 0, vc_decal_triangle = 0, vertices = 0;
 	uint32_t triangles_drawn_2 = 0, next_decal_2 = 0, decal_2 = 0, next_triangle_2 = 0, vertices_2 = 0, vc_decal_mgr_3 = 0;
 	uint32_t t1 = 0;
 
@@ -1678,7 +1678,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 		vc_decal_mgr_2 = vcObjectCacheData;
 		vc_decal_mgr_3 = vc_decal_mgr_2;
 	}
-	RenderMaterialBind(0u, camera, &ignored, &ignored_2);
+	RenderMaterialBind(0u, camera);
 	fog_enable = vcRenderStates(92);
 	if (LevelFogOn != 0u)
 	{

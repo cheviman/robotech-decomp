@@ -8299,11 +8299,11 @@ uint32_t VeritechSetPack(uint32_t entity_handle, uint32_t pack)
 
 /* Destroys a veritech's jetpack effect and thrusts and, if its model shows, makes the thrusts asked for:
    1 the guardian's, 2 the fighter's, 0 none. */
-uint32_t VeritechRemakeThrusts(uint32_t entity_handle, uint32_t mode)
+void VeritechRemakeThrusts(uint32_t entity_handle, uint32_t mode)
 {
-	uint32_t eax = 0, effect_handle = 0, ignored = 0, ignored_2 = 0, model_constants = 0, pack_weapon = 0, result = 0, thrust_effect_handle = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
+	uint32_t eax = 0, effect_handle = 0, flags = 0, ignored = 0, ignored_2 = 0, model_constants = 0, pack_weapon = 0, thrust_effect_handle = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
 	uint32_t mode_2 = 0;
-	uint32_t t1 = 0, t2 = 0;
+	uint32_t t1 = 0;
 
 	mode_2 = mode;
 	veritech_handle = entity_handle;
@@ -8325,9 +8325,9 @@ uint32_t VeritechRemakeThrusts(uint32_t entity_handle, uint32_t mode)
 	Veritech_thrusts(veritech_2)[1] = 0u;
 	if (pack_weapon != 0u)
 		ArmourPackWeaponDestroyThrusts(pack_weapon);
-	result = vcSceneObjectGetFlags(Entity_model(veritech_2));
-	if ((result & 4u) != 0u)
-		return result;
+	flags = vcSceneObjectGetFlags(Entity_model(veritech_2));
+	if ((flags & 4u) != 0u)
+		return;
 	t1 = mode_2;
 	eax = t1 - 1u;
 	if (t1 == 1u)
@@ -8335,20 +8335,17 @@ uint32_t VeritechRemakeThrusts(uint32_t entity_handle, uint32_t mode)
 		EffectCreateInstance(0x1Cu, Entity_model(veritech_2), VeritechModel_exhaust_left_node(Veritech_model_constants(veritech_2)), 0u, 0u, 0u, 0u, &effect_handle, &ignored);
 		model_constants = Veritech_model_constants(veritech_2);
 		Veritech_thrusts(veritech_2)[0] = effect_handle;
-		EffectCreateInstance(0x1Cu, Entity_model(veritech_2), VeritechModel_exhaust_right_node(model_constants), 0u, 0u, 0u, 0u, &result, &ignored);
-		Veritech_thrusts(veritech_2)[1] = result;
-		return result;
+		EffectCreateInstance(0x1Cu, Entity_model(veritech_2), VeritechModel_exhaust_right_node(model_constants), 0u, 0u, 0u, 0u, &effect_handle, &ignored);
+		Veritech_thrusts(veritech_2)[1] = effect_handle;
+		return;
 	}
-	t2 = eax;
-	result = t2 - 1u;
-	if (t2 != 1u)
-		return result;
+	if (eax != 1u)
+		return;
 	EffectCreateInstance(0x1Bu, Entity_model(veritech_2), VeritechModel_exhaust_left_node(Veritech_model_constants(veritech_2)), 0u, 0u, 0u, 0u, &effect_handle, &ignored);
 	model_constants = Veritech_model_constants(veritech_2);
 	Veritech_thrusts(veritech_2)[0] = effect_handle;
 	EffectCreateInstance(0x1Bu, Entity_model(veritech_2), VeritechModel_exhaust_right_node(model_constants), 0u, 0u, 0u, 0u, &effect_handle, &ignored);
 	Veritech_thrusts(veritech_2)[1] = effect_handle;
-	return effect_handle;
 }
 
 /* Asked of the winner's veritech when a versus match ends: stops it, takes the gravity off and sets
@@ -12469,9 +12466,9 @@ uint32_t VeritechPaintOfPlayer(uint32_t player_index)
 
 /* Puts both players' choices on the veritech screen back to the defaults (choice 1, no pack, paint 2)
    and paints that model. */
-uint32_t VeritechChoicesReset(void)
+void VeritechChoicesReset(uint32_t *p_eax, uint32_t *p_ebp)
 {
-	uint32_t entity_type = 0, ignored = 0, result = 0;
+	uint32_t eax = 0, entity_type = 0;
 
 	PlayerVeritechChoices(0) = 1u;
 	PlayerVeritechChoices(1) = 1u;
@@ -12480,14 +12477,14 @@ uint32_t VeritechChoicesReset(void)
 	PlayerChosenEntityTypes(1) = entity_type;
 	PlayerChosenPacks(0) = 0u;
 	PlayerChosenPacks(1) = 0u;
-	result = VeritechChoice_model(VeritechChoices(1));
+	eax = VeritechChoice_model(VeritechChoices(1));
 	PlayerVeritechPaints(0) = 2u;
 	PlayerVeritechPaints(1) = 2u;
 	PlayerChosenPaints(0) = 2u;
 	PlayerChosenPaints(1) = 2u;
-	SlotSelectCurrent(result, 0u, &result, &ignored);
-	result = SkinTextApplyToNamedObjects(result, PlayerChosenPaints(0));
-	return result;
+	SlotSelectCurrent(eax, 0u, &eax, p_ebp);
+	eax = SkinTextApplyToNamedObjects(eax, PlayerChosenPaints(0));
+	*p_eax = eax;
 }
 
 typedef volatile struct
@@ -70888,7 +70885,7 @@ void VeritechSetPack_entry(void)
 void VeritechRemakeThrusts_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = VeritechRemakeThrusts(ARG32(0), ARG32(1));
+	VeritechRemakeThrusts(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -71260,12 +71257,15 @@ void VeritechPaintOfPlayer_entry(void)
 
 void VeritechChoicesReset_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = VeritechChoicesReset();
+	uint32_t ebx_kept = g_ebx, esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t ebp_out = g_ebp;
+	VeritechChoicesReset(&eax_out, &ebp_out);
 	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_ebp = ebp_out;
 	g_esp += 4u;
 }
 

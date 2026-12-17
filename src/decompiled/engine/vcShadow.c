@@ -616,7 +616,7 @@ typedef volatile struct
 uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 {
 	vcShadowDraw_Locals *local = NULL;
-	uint32_t box_max = 0, box_min = 0, cached_handle = 0, camera_2 = 0, camera_3 = 0, caster = 0, casting_object = 0, centre = 0, d3_d_dirty_flags = 0, delta = 0, draw_material = 0, extent = 0, fade_duration = 0, fade_left = 0, frame = 0, ignored = 0, ignored_2 = 0, light_offset = 0, light_position = 0, point = 0, record = 0, result = 0, shadow = 0, shadow_handle = 0, shadow_position = 0, vc_class = 0, vc_object_cache_data = 0;
+	uint32_t box_max = 0, box_min = 0, cached_handle = 0, camera_2 = 0, camera_3 = 0, caster = 0, casting_object = 0, centre = 0, d3_d_dirty_flags = 0, delta = 0, draw_material = 0, extent = 0, fade_duration = 0, fade_left = 0, frame = 0, light_offset = 0, light_position = 0, point = 0, record = 0, result = 0, shadow = 0, shadow_handle = 0, shadow_position = 0, vc_class = 0, vc_object_cache_data = 0;
 	uint32_t item_2 = 0, camera_5 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -772,7 +772,7 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 		f0 = x87_round(1.0 - x87_round(f0 / f1));
 	}
 	vcMaterialSetOpacity(draw_material, float_to_bits((float)x87_round(x87_round(x87_round(x87_round(1.0 - x87_round((double)local->at_34 / (double)vcShadow_max_height(shadow))) * 192.0) * f0) * 0.003921569f)));
-	RenderMaterialBind(frame + 0x90u, camera_3, &ignored, &ignored_2);
+	RenderMaterialBind(frame + 0x90u, camera_3);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	TransformSet(frame + 0xF4u, 0u);
 	if (vcRenderTextureStageStates(21) != 0x103u)

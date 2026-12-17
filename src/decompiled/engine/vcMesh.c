@@ -1133,7 +1133,7 @@ typedef volatile struct
 uint32_t MeshDrawIndexed(uint32_t camera, uint32_t item)
 {
 	MeshDrawIndexed_Locals *local = NULL;
-	uint32_t base_vertex = 0, cached_handle = 0, camera_2 = 0, colors = 0, colors_2 = 0, data_ptr = 0, draw_record = 0, draw_result = 0, entry_count = 0, entry_count_2 = 0, entry_ptr = 0, first_range = 0, frame = 0, group_count = 0, group_count_2 = 0, group_field_ptr = 0, has_vertex_colors = 0, i = 0, ignored = 0, ignored_2 = 0, index_offset = 0, index_range = 0, lod_distance_ptr = 0, material_data = 0, mesh = 0, multi_sub_object = 0, next_entry = 0, next_group = 0, object = 0, object_data = 0, part_offset = 0, range_first_index = 0, range_offset = 0, sort_handle = 0, texture_coordinate_ptr = 0, texture_coordinates = 0, texture_coordinates_2 = 0, vc_class = 0, vc_mesh = 0, vc_object_cache_data = 0, vertex_ptr = 0;
+	uint32_t base_vertex = 0, cached_handle = 0, camera_2 = 0, colors = 0, colors_2 = 0, data_ptr = 0, draw_record = 0, draw_result = 0, entry_count = 0, entry_count_2 = 0, entry_ptr = 0, first_range = 0, frame = 0, group_count = 0, group_count_2 = 0, group_field_ptr = 0, has_vertex_colors = 0, i = 0, index_offset = 0, index_range = 0, lod_distance_ptr = 0, material_data = 0, mesh = 0, multi_sub_object = 0, next_entry = 0, next_group = 0, object = 0, object_data = 0, part_offset = 0, range_first_index = 0, range_offset = 0, sort_handle = 0, texture_coordinate_ptr = 0, texture_coordinates = 0, texture_coordinates_2 = 0, vc_class = 0, vc_mesh = 0, vc_object_cache_data = 0, vertex_ptr = 0;
 	uint32_t count = 0, more_lights = 0, lights = 0, item_2 = 0;
 
 	g_esp = g_esp - 0xACu;
@@ -1196,7 +1196,7 @@ uint32_t MeshDrawIndexed(uint32_t camera, uint32_t item)
 	part_offset = DrawRecord_part(draw_record) * 9u;
 	local->sort_handle = DrawRecord_sort_handle(draw_record);
 	camera_2 = camera;
-	RenderMaterialBind(multi_sub_object + part_offset * 4u + 0x47Cu, camera_2, &ignored, &ignored_2);
+	RenderMaterialBind(multi_sub_object + part_offset * 4u + 0x47Cu, camera_2);
 	local->matrix_xx = vcSceneObject_rotation(multi_sub_object)[0];
 	local->matrix_xy = vcSceneObject_rotation(multi_sub_object)[3];
 	local->matrix_xz = vcSceneObject_rotation(multi_sub_object)[6];
@@ -1933,7 +1933,7 @@ typedef volatile struct
 uint32_t MeshDrawSkinnedVisibleObjects(uint32_t camera, uint32_t item)
 {
 	MeshDrawSkinnedVisibleObjects_Locals *local = NULL;
-	uint32_t bone_matrices = 0, camera_2 = 0, copy_length = 0, d3_d_dirty_flags = 0, frame = 0, ignored = 0, ignored_2 = 0, index_ranges = 0, layer = 0, material_count_ptr = 0, material_count_ptr_2 = 0, material_counts = 0, mesh_count_ptr = 0, mesh_count_ptr_2 = 0, mesh_handle_ptr = 0, next_material = 0, object = 0, object_data = 0, object_list_ptr = 0, texture_coordinates = 0, texture_factor = 0, vc_mesh = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex_count = 0, vertex_data = 0, vertex_uv_ptr = 0, vertices = 0, vertices_2 = 0, visible_count = 0, visible_object = 0, visible_objects = 0, visible_ptr = 0;
+	uint32_t bone_matrices = 0, camera_2 = 0, copy_length = 0, d3_d_dirty_flags = 0, frame = 0, index_ranges = 0, layer = 0, material_count_ptr = 0, material_count_ptr_2 = 0, material_counts = 0, mesh_count_ptr = 0, mesh_count_ptr_2 = 0, mesh_handle_ptr = 0, next_material = 0, object = 0, object_data = 0, object_list_ptr = 0, texture_coordinates = 0, texture_factor = 0, vc_mesh = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex_count = 0, vertex_data = 0, vertex_uv_ptr = 0, vertices = 0, vertices_2 = 0, visible_count = 0, visible_object = 0, visible_objects = 0, visible_ptr = 0;
 	uint32_t stack = 0, camera_3 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -2036,7 +2036,7 @@ uint32_t MeshDrawSkinnedVisibleObjects(uint32_t camera, uint32_t item)
 						visible_count = MEM8(local->at_0[5] + layer);
 						if (visible_count != 0u)
 						{
-							RenderMaterialBind(stack + (local->at_0[3] + layer) * 9u * 4u + 0xD0u, camera_3, &ignored, &ignored_2);
+							RenderMaterialBind(stack + (local->at_0[3] + layer) * 9u * 4u + 0xD0u, camera_3);
 							if (vcRenderTextureStageStates(19) != 3u)
 							{
 								d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;

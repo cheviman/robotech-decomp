@@ -139,7 +139,7 @@ typedef volatile struct
 uint32_t gcLevel_Load(uint32_t level_handle, uint32_t file, uint32_t version, uint32_t level_record)
 {
 	gcLevel_Load_Locals *local = NULL;
-	uint32_t bounds_inset_a_ptr = 0, bounds_inset_b_ptr = 0, chosen_music_name = 0, corner = 0, date = 0, date_ptr = 0, entries_made = 0, entry_handle = 0, failure_voice_set_ptr = 0, file_object = 0, file_version = 0, frame = 0, gc_level = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_file = 0, level_music = 0, level_object_handle = 0, music_name = 0, node_handle = 0, node_handle_2 = 0, node_vc_object = 0, object_name = 0, object_type = 0, object_type_ptr = 0, old_music = 0, root_object = 0, root_objects = 0, root_objects_2 = 0, suffix = 0, types_left = 0, unused_after_object_types_ptr = 0;
+	uint32_t bounds_inset_a_ptr = 0, bounds_inset_b_ptr = 0, chosen_music_name = 0, corner = 0, date = 0, date_ptr = 0, entries_made = 0, entry_handle = 0, failure_voice_set_ptr = 0, file_object = 0, file_version = 0, frame = 0, gc_level = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, level_file = 0, level_music = 0, level_object_handle = 0, music_name = 0, node_handle = 0, node_handle_2 = 0, node_vc_object = 0, object_name = 0, object_type = 0, object_type_ptr = 0, old_music = 0, root_object = 0, root_objects = 0, root_objects_2 = 0, suffix = 0, types_left = 0, unused_after_object_types_ptr = 0;
 	uint32_t stack_B4 = 0, gravity_2 = 0, world_size = 0, level_record_2 = 0, version_2 = 0, file_3 = 0, level_handle_2 = 0;
 	float stack_B0 = 0;
 	uint32_t t1 = 0;
@@ -404,7 +404,7 @@ uint32_t gcLevel_Load(uint32_t level_handle, uint32_t file, uint32_t version, ui
 		if (node_handle_2 != 0u)
 		{
 			NodeSetVisible(gc_level, node_handle_2, 0u);
-			NodeSetCollidable(node_handle_2, 0u, &ignored, &ignored_3);
+			NodeSetCollidable(node_handle_2, 0u, &ignored, &ignored_4);
 		}
 	}
 	g_esp = g_esp + 0xACu;

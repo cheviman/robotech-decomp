@@ -967,9 +967,9 @@ uint32_t TimedEventDeliverNow(uint32_t event)
 }
 
 /* Puts an object's entry at the head of its type's free list, off the ring of the objects alive. */
-void GameObjectEntryFree(uint32_t handle)
+uint32_t GameObjectEntryFree(uint32_t handle)
 {
-	uint32_t entries = 0, entry = 0, handle_2 = 0, index = 0, next_index = 0, stride = 0, type_record = 0;
+	uint32_t entries = 0, entry = 0, handle_2 = 0, index = 0, next_index = 0, result = 0, stride = 0, type_record = 0;
 
 	handle_2 = handle;
 	type_record = MEM32(GameObjectFamilies(((int32_t)handle >> 18) & 0x1Fu) + (((int32_t)handle_2 >> 11) & 0x7Fu) * 4u + 0x10u);
@@ -983,16 +983,22 @@ void GameObjectEntryFree(uint32_t handle)
 	{
 		MEM16((int16_t)MEM16(entry + 0x16u) * stride + entries + 0x14u) = MEM16(entry + 0x14u);
 		MEM16(next_index * stride + entries + 0x16u) = MEM16(entry + 0x16u);
-		if ((uint32_t)GameObjectType_first(type_record) == index)
-			GameObjectType_first(type_record) = MEM16(entry + 0x14u);
+		next_index = GameObjectType_first(type_record);
+		if (next_index == index)
+		{
+			next_index = (next_index & ~0xFFFFu) | MEM16(entry + 0x14u);
+			GameObjectType_first(type_record) = next_index;
+		}
 	}
 	else
 		GameObjectType_first(type_record) = -1;
-	MEM16(entry + 0x14u) = GameObjectType_first_free(type_record);
+	result = (next_index & ~0xFFFFu) | (uint16_t)GameObjectType_first_free(type_record);
+	MEM16(entry + 0x14u) = result;
 	MEM16(entry + 0x16u) = 0xFFFFu;
 	GameObjectType_first_free(type_record) = handle_2 & 0x7FFu;
 	MEM32(entry + 8u) = 0u;
 	GameObjectType_count(type_record)--;
+	return result;
 }
 
 /* Registers a family of object types under its number (GameObjectFamilies) and empties each of its
@@ -12665,7 +12671,7 @@ void TimedEventDeliverNow_entry(void)
 
 void GameObjectEntryFree_entry(void)
 {
-	GameObjectEntryFree(g_eax);
+	g_edx = GameObjectEntryFree(g_eax);
 	g_esp += 4u;
 }
 

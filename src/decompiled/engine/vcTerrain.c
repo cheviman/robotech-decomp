@@ -3148,7 +3148,7 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 {
 	vcObjectDrawWithTrail_Locals *local = NULL;
 	uint8_t flags_2 = 0;
-	uint32_t base_object = 0, camera = 0, cell_node = 0, current_value = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, result = 0, terrain_cell_list_index = 0, texture_handle = 0, vc_terrain = 0;
+	uint32_t base_object = 0, camera = 0, cell_node = 0, current_value = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, frame = 0, result = 0, terrain_cell_list_index = 0, texture_handle = 0, vc_terrain = 0;
 	uint32_t stack = 0, result_2 = 0, stack_50 = 0, view_2 = 0, vc_terrain_2 = 0;
 	float fraction_2 = 0;
 	uint32_t t1 = 0;
@@ -3196,7 +3196,7 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 		g_esp = g_esp + 0x40u;
 		return result;
 	}
-	RenderMaterialBind(0u, view, &ignored, &ignored_2);
+	RenderMaterialBind(0u, view);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	if (vcRenderStates(59) != 0u)
 	{
@@ -3477,7 +3477,7 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
    D3DDevice_SetIndices and D3DDevice_DrawIndexedVertices before restoring the render states. */
 uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_factor)
 {
-	uint32_t cell_node = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, factor = 0, ignored = 0, ignored_2 = 0, result = 0, terrain_cell_list_index = 0, vc_terrain = 0;
+	uint32_t cell_node = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, factor = 0, result = 0, terrain_cell_list_index = 0, vc_terrain = 0;
 	uint32_t texture_factor_3 = 0;
 
 	texture_factor_3 = texture_factor;
@@ -3498,7 +3498,7 @@ uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_f
 		vc_terrain = vcObjectCacheData;
 	if (TerrainCellNodeNext == TerrainCellNodePool_VA)
 		return result;
-	RenderMaterialBind(0u, view, &ignored, &ignored_2);
+	RenderMaterialBind(0u, view);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	TransformSetOrDefault(0u);
 	TextureStageBind(0u, 0u);
@@ -3892,7 +3892,7 @@ typedef volatile struct
 uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 {
 	TerrainDrawCellObjects_Locals *local = NULL;
-	uint32_t cached_data = 0, cached_handle = 0, camera_2 = 0, distance_ptr = 0, draw_record = 0, entries = 0, entry_ptr = 0, forward_ptr = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_count = 0, lod_data = 0, lod_data_2 = 0, lod_data_3 = 0, lod_entry = 0, lod_handle = 0, material_ptr = 0, mesh_data = 0, mesh_handle = 0, object = 0, object_type = 0, offset_ptr = 0, part_index = 0, placement_count = 0, placement_ptr = 0, placement_ptr_2 = 0, point_ptr = 0, position_ptr = 0, result = 0, sort_handle = 0, stack_top = 0, texture_factor = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_terrain = 0;
+	uint32_t cached_data = 0, cached_handle = 0, camera_2 = 0, distance_ptr = 0, draw_record = 0, entries = 0, entry_ptr = 0, forward_ptr = 0, frame = 0, i = 0, ignored = 0, ignored_3 = 0, level_count = 0, lod_data = 0, lod_data_2 = 0, lod_data_3 = 0, lod_entry = 0, lod_handle = 0, material_ptr = 0, mesh_data = 0, mesh_handle = 0, object = 0, object_type = 0, offset_ptr = 0, part_index = 0, placement_count = 0, placement_ptr = 0, placement_ptr_2 = 0, point_ptr = 0, position_ptr = 0, result = 0, sort_handle = 0, stack_top = 0, texture_factor = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_terrain = 0;
 	uint32_t position_ptr_2 = 0, texture_factor_3 = 0, point_ptr_2 = 0, forward_ptr_2 = 0, part_index_2 = 0, stack_6C = 0, result_2 = 0, object_type_2 = 0, vc_terrain_2 = 0, stack_84 = 0, lod_data_4 = 0, item_2 = 0, camera_4 = 0, stack = 0;
 	float stack_5C = 0, stack_78 = 0, stack_7C = 0;
 	uint32_t t3 = 0;
@@ -4005,7 +4005,7 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 	else
 		stack_6C = cached_data;
 	camera_2 = camera;
-	RenderMaterialBind(material_ptr, camera_2, &ignored, &ignored_2);
+	RenderMaterialBind(material_ptr, camera_2);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	sort_handle = DrawRecord_sort_handle(item_2);
 	local->matrix[0] = 0x3F800000u;
@@ -4029,7 +4029,7 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 	if ((int32_t)placement_count <= 0)
 	{
 		g_esp = g_esp + 0x50u;
-		vcRenderRestoreStateStacks(&stack_top, &ignored_2, &ignored_3);
+		vcRenderRestoreStateStacks(&stack_top, &ignored, &ignored_3);
 		return stack_top;
 	}
 	local->at_C = mesh_data + 0x12Cu;
@@ -4115,7 +4115,7 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 		camera_2 = camera_4;
 	}
 	g_esp = g_esp + 0x50u;
-	vcRenderRestoreStateStacks(&stack_top, &ignored_2, &ignored_3);
+	vcRenderRestoreStateStacks(&stack_top, &ignored, &ignored_3);
 	return stack_top;
 }
 

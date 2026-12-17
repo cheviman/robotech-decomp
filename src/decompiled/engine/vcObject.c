@@ -1488,7 +1488,7 @@ void vcObject_Register(uint32_t edx)
    object's flag bit 2 is set. */
 uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 {
-	uint32_t camera_2 = 0, eax = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, item_2 = 0, model = 0, model_record = 0, result = 0, result_2 = 0, vc_class = 0, vc_class_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t camera_2 = 0, eax = 0, edi = 0, edx = 0, esi = 0, item_2 = 0, model = 0, model_record = 0, result = 0, result_2 = 0, vc_class = 0, vc_class_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t saved_esi = 0, stack = 0, result_3 = 0, count = 0, more_lights = 0, lights = 0, item_4 = 0, camera_4 = 0;
 
 	camera_4 = camera;
@@ -1559,7 +1559,7 @@ uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 	if ((MEM8(edi + 8u) & 4u) != 0u)
 		stack = 1u;
 	camera_2 = camera;
-	RenderMaterialBind(result_3 + edx * 9u * 4u + 0xC0u, camera_2, &ignored, &ignored_2);
+	RenderMaterialBind(result_3 + edx * 9u * 4u + 0xC0u, camera_2);
 	if ((MEM8(result_2) & 2u) == 0u)
 	{
 		VertexBufferSetStream(MEM32(edi));

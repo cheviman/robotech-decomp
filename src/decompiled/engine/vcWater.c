@@ -1026,7 +1026,7 @@ typedef volatile struct
 uint32_t WaterDraw(uint32_t camera, uint32_t item)
 {
 	WaterDraw_Locals *local = NULL;
-	uint32_t blue = 0, camera_3 = 0, color = 0, constant_count = 0, constants_ptr = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, draw_record = 0, eax = 0, frame = 0, green = 0, i = 0, ignored = 0, ignored_2 = 0, object = 0, object_data = 0, packed_color = 0, red = 0, row_count = 0, row_vertices = 0, second_material = 0, second_mode_left = 0, start_vertex = 0, texture_handle = 0, texture_object = 0, vc_object_cache_data = 0, vc_water = 0;
+	uint32_t blue = 0, camera_3 = 0, color = 0, constant_count = 0, constants_ptr = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, draw_record = 0, eax = 0, frame = 0, green = 0, i = 0, ignored = 0, object = 0, object_data = 0, packed_color = 0, red = 0, row_count = 0, row_vertices = 0, second_material = 0, second_mode_left = 0, start_vertex = 0, texture_handle = 0, texture_object = 0, vc_object_cache_data = 0, vc_water = 0;
 	uint32_t item_2 = 0, camera_4 = 0;
 	float stack_9C = 0;
 	uint32_t t2 = 0, t3 = 0;
@@ -1168,14 +1168,14 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	}
 	second_material = vcWater_second_material(vc_water);
 	if (second_material == 0u || vcWater_second_material_on(vc_water) == 0u)
-		RenderMaterialBind(vc_water + 0xBCu, camera_3, &ignored_2, &ignored);
+		RenderMaterialBind(vc_water + 0xBCu, camera_3);
 	else
 	{
 		object_data = vcObjectCacheResolve(second_material);
 		texture_handle = MEM32(object_data + 0x50u);
 		object_data = vcObjectCacheResolve(texture_handle);
 		texture_object = object_data;
-		RenderMaterialBind(vc_water + 0xBCu, camera_3, &ignored_2, &ignored);
+		RenderMaterialBind(vc_water + 0xBCu, camera_3);
 		TextureStageBind(texture_object, 1u);
 		if (vcRenderTextureStageStates(14) != 1u)
 		{

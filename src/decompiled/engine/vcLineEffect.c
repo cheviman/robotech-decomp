@@ -88,7 +88,7 @@ typedef volatile struct
 void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	vcLineEffectDrawStreaks_Locals *local = NULL;
-	uint32_t box_width = 0, cube_direction = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, direction = 0, ecx = 0, eye_before = 0, fall_component = 0, fog_end = 0, fog_start = 0, forward = 0, frame = 0, half_width_of_box = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, line_effect = 0, magnitude = 0, next_offset = 0, next_point = 0, point = 0, point_2 = 0, point_count = 0, point_offset = 0, render_state_stack_index = 0, right = 0, snapped = 0, tail_point = 0, up = 0, value = 0, value_2 = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0, vertex = 0, vertices = 0, view_2 = 0, view_2_2 = 0, view_base = 0, view_rotation = 0;
+	uint32_t box_width = 0, cube_direction = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, direction = 0, ecx = 0, eye_before = 0, fall_component = 0, fog_end = 0, fog_start = 0, forward = 0, frame = 0, half_width_of_box = 0, i = 0, ignored = 0, line_effect = 0, magnitude = 0, next_offset = 0, next_point = 0, point = 0, point_2 = 0, point_count = 0, point_offset = 0, render_state_stack_index = 0, right = 0, snapped = 0, tail_point = 0, up = 0, value = 0, value_2 = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0, vertex = 0, vertices = 0, view_2 = 0, view_2_2 = 0, view_base = 0, view_rotation = 0;
 	float direction_y = 0, direction_z = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f3 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
 
@@ -337,7 +337,7 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 	view_2_2 = local->at_1A0[0];
 	local->material_flags = 0u;
 	local->material = vcLineEffect_linked_object(vc_line_effect_2);
-	RenderMaterialBind(frame + 0xE4u, view_2_2, &ignored_2, &ignored);
+	RenderMaterialBind(frame + 0xE4u, view_2_2);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	VertexBufferSetStream(2u);
 	if (vcRenderStates(147) != 0u)
@@ -435,7 +435,7 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 		x86_call(D3DDevice_SetRenderState_CullMode, 0x0013489Du, 1, 0x901u);
 		ecx = g_ecx;
 	}
-	vcRenderRestoreStateStacks(p_eax, &ecx, &ignored_3);
+	vcRenderRestoreStateStacks(p_eax, &ecx, &ignored);
 	g_esp = g_esp + 0x1B0u;
 	*p_ecx = ecx;
 }
@@ -476,7 +476,7 @@ typedef volatile struct
 void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	vcLineEffectDrawQuads_Locals *local = NULL;
-	uint32_t camera = 0, camera_3 = 0, camera_offset = 0, camera_offset_2 = 0, camera_offset_3 = 0, center = 0, color = 0, cull_state = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, line_effect = 0, line_effect_2 = 0, next_point = 0, point_count = 0, point_count_2 = 0, point_count_3 = 0, point_offset = 0, position_index = 0, right = 0, right_2 = 0, right_3 = 0, rotation = 0, up = 0, up_2 = 0, up_3 = 0, vc_line_effect = 0, vc_line_effect_handle = 0, vertex = 0, vertices = 0;
+	uint32_t camera = 0, camera_3 = 0, camera_offset = 0, camera_offset_2 = 0, camera_offset_3 = 0, center = 0, color = 0, cull_state = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, frame = 0, line_effect = 0, line_effect_2 = 0, next_point = 0, point_count = 0, point_count_2 = 0, point_count_3 = 0, point_offset = 0, position_index = 0, right = 0, right_2 = 0, right_3 = 0, rotation = 0, up = 0, up_2 = 0, up_3 = 0, vc_line_effect = 0, vc_line_effect_handle = 0, vertex = 0, vertices = 0;
 	uint32_t view_2 = 0;
 	double f0 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
@@ -530,7 +530,7 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 	point_offset = 0u;
 	local->material_flags = 0u;
 	local->material = vcLineEffect_linked_object(line_effect);
-	RenderMaterialBind(frame + 0x4Cu, camera, &ignored_2, &ignored);
+	RenderMaterialBind(frame + 0x4Cu, camera);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	if (vcRenderStates(147) != 0u)
 	{

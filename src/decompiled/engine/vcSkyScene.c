@@ -119,7 +119,7 @@ typedef volatile struct
 void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 {
 	vcSkySceneDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, material_record = 0, object = 0, sky = 0, turned = 0, vc_object_cache_data = 0, vc_sky_scene = 0, vc_sky_scene_handle = 0;
+	uint32_t camera_2 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, material_record = 0, object = 0, sky = 0, turned = 0, vc_object_cache_data = 0, vc_sky_scene = 0, vc_sky_scene_handle = 0;
 	uint32_t z = 0, out = 0;
 	float stack = 0, y = 0, x = 0;
 	float position = 0, position_2 = 0, position_3 = 0;
@@ -195,7 +195,7 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 				Vector3Set(out, float_to_bits(x), float_to_bits(y), z);
 				MEM32(material_record + 0x60u) = MEM32(material_record + 0x60u) | 0x6000000u;
 				local->material = vcSkyScene_object(sky);
-				RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
+				RenderMaterialBind(frame + 0xCu, camera_2);
 			}
 		}
 	}
@@ -222,7 +222,7 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 			Vector3Set(out, float_to_bits(x), float_to_bits(y), z);
 			MEM32(material_record + 0x60u) = MEM32(material_record + 0x60u) | 0x6000000u;
 			local->material = vcSkyScene_object(sky);
-			RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
+			RenderMaterialBind(frame + 0xCu, camera_2);
 		}
 	}
 	LightEnableFromObjectLists(0u, 0u, 0u);

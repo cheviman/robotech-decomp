@@ -1591,7 +1591,7 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 {
 	vcParticleSystemDraw_Locals *local = NULL;
 	uint16_t system_flags = 0;
-	uint32_t age_ms = 0, camera_2 = 0, camera_4 = 0, camera_5 = 0, camera_offset = 0, camera_offset_2 = 0, camera_rotation = 0, color = 0, eax = 0, ecx = 0, edx = 0, fade_in_ms = 0, fade_out_elapsed = 0, fade_out_ms = 0, frame = 0, frame_count = 0, frames_across = 0, frames_down = 0, ignored = 0, ignored_2 = 0, life_left_ms = 0, object = 0, particle = 0, particle_position = 0, picture = 0, picture_column = 0, result = 0, side = 0, side_2 = 0, side_3 = 0, tail_position = 0, vc_object_cache_data = 0, vc_particle_system = 0, vertex = 0, vertices = 0, view_position = 0, view_position_2 = 0, view_tail = 0, view_tail_2 = 0;
+	uint32_t age_ms = 0, camera_2 = 0, camera_4 = 0, camera_5 = 0, camera_offset = 0, camera_offset_2 = 0, camera_rotation = 0, color = 0, eax = 0, ecx = 0, edx = 0, fade_in_ms = 0, fade_out_elapsed = 0, fade_out_ms = 0, frame = 0, frame_count = 0, frames_across = 0, frames_down = 0, life_left_ms = 0, object = 0, particle = 0, particle_position = 0, picture = 0, picture_column = 0, result = 0, side = 0, side_2 = 0, side_3 = 0, tail_position = 0, vc_object_cache_data = 0, vc_particle_system = 0, vertex = 0, vertices = 0, view_position = 0, view_position_2 = 0, view_tail = 0, view_tail_2 = 0;
 	uint32_t camera_6 = 0;
 	uint32_t t1 = 0, t4 = 0, t5 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, size = 0, y = 0, t2 = 0, t3 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0;
@@ -2077,7 +2077,7 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 		return result;
 	}
 	camera_4 = camera_6;
-	RenderMaterialBind(vc_particle_system + 0xC8u, camera_4, &ignored, &ignored_2);
+	RenderMaterialBind(vc_particle_system + 0xC8u, camera_4);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	TransformSetOrDefault(0u);
 	if (((vcParticleSystem_flags(vc_particle_system) >> 8) & 1u) == 0u)
