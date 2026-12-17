@@ -1256,6 +1256,21 @@ Found as the CRT went over (8-12-2026), not decided either:
   (`src/crt_bridge.c` keeps it, `UPPER_BELOW_ZERO`). Whether the game lowers a string with such a byte was
   not looked at.
 
+Found in the naming round of 16-12-2026 (the section lanes read these functions line by line; all are in the
+decompiled C as the game has them, none is decided):
+- **The AI group is not sorted by nearness**: `AIGroupSortNearestFirst` (0x9E2B5-0x9E2DA) takes the object from
+  the leader's handle for every member, so every distance is 0 and the members stay as they were. Checked in the
+  disassembly.
+- **A sound's play time looks inverted**: bytes per second x 1000 / data size, where the time is the data size
+  over the bytes per second. Checked in the disassembly; what the game does with the time was not followed.
+- **The subtitles screen, on an early exit, passes a pointer where the "left pressed" flag goes**, which would
+  select the first option. The original executable does the same (`SubtitlesScreenReadPad`).
+- **`ObjectGroupComponentInitialize` clears the triggers list twice and never the actions list.**
+- **`PlayerKeepInsideHeight` hands the entity pointer to `HUDScreenSetBoundaryWarning`** when the player flag is
+  clear. Probably never reached; not checked.
+- **11 functions read through a null handle, at 0 + offset** (`MEM32(0xECu)`, `MEM32(0x100u)`), as the original
+  does; the effects lane's report lists them (to name here when its names are merged).
+
 From Asomodai's recomp (`robotech-battlecry-xbox-recomp`, `docs/research/AUDIO_REGION_FIX.md`, 23-11-2026; not
 checked here):
 - **The subtitles go ahead of the speech**, in the cutscenes and in play with friendly characters. They follow
