@@ -94,17 +94,15 @@ file(GLOB_RECURSE GAME_HAND_SOURCES CONFIGURE_DEPENDS "src/game/*.c")
 # recompiled version's place too
 file(GLOB_RECURSE DECOMPILED_SOURCES CONFIGURE_DEPENDS "src/decompiled/*.c")
 
-# Core game sources
+# Core game sources: the game's code and the port's, which every world runs (src/world.h). main.c and
+# the video backend are the executable's own, below.
 set(GAME_SOURCES
     ${GAME_HAND_SOURCES}
     ${DECOMPILED_SOURCES}
-    src/main.c
     src/recomp_manual.c
     src/d3d11_bridge.c
     src/d3d_resources.c
     src/vertex_program_hlsl.c
-    # the port's video interface (src/video/video.h): one backend a platform
-    src/video/video_d3d11.c
     src/input_bridge.c
     src/dsound_bridge.c
     src/sound_mixer.c
@@ -122,31 +120,15 @@ set(GAME_SOURCES
     src/xapi_bridge.c
     # the port's system interface (src/sys/sys.h): one backend a platform
     src/sys/sys_win32.c
+    # a second world in the same process, when asked for (ROBOTECH_SECOND_WORLD)
+    src/world.c
     # Add game-specific sources here, e.g.:
     # src/asset_loader.c
     # src/custom_renderer.c
 )
 
-# The recomp pipeline also generates a dispatch header and function declarations.
-# These are included by the generated .c files:
-#   src/recomp/gen/recomp_funcs.h    - extern declarations for all recompiled functions
-#   src/recomp/recomp_dispatch.h     - binary search dispatch table
-#   src/recomp/recomp_types.h        - register model, ICALL macros, MEM helpers
-
-add_executable(${PROJECT_NAME} WIN32
-    ${GAME_SOURCES}
-    ${RECOMP_GEN_SOURCES}
-)
-
-if(TARGET xboxrecomp_version)
-    add_dependencies(${PROJECT_NAME} xboxrecomp_version)
-endif()
-
-# Link against the xboxrecomp umbrella target (all 6 runtime libraries)
-target_link_libraries(${PROJECT_NAME} PRIVATE xboxrecomp)
-
-# Include paths for generated recomp headers
-target_include_directories(${PROJECT_NAME} PRIVATE
+# What each module that runs the game is built with: the toolkit's headers, and the generated ones.
+set(GAME_INCLUDES
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/src/recomp
     # recomp_funcs.h, for the generated files laid out in folders below it
@@ -157,9 +139,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/decompiled
     ${XBOXRECOMP_DIR}/include
 )
-
-# Windows SDK libraries needed at link time
-target_link_libraries(${PROJECT_NAME} PRIVATE
+set(GAME_SYSTEM_LIBRARIES
     d3d11
     # the vertex programs' shaders, compiled as the game draws them (ROBOTECH_VP_GPU)
     d3dcompiler
@@ -171,6 +151,41 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     # function's symbol, i.e. to the guest function that faulted.
     dbghelp
 )
+
+# The recomp pipeline also generates a dispatch header and function declarations.
+# These are included by the generated .c files:
+#   src/recomp/gen/recomp_funcs.h    - extern declarations for all recompiled functions
+#   src/recomp/recomp_dispatch.h     - binary search dispatch table
+#   src/recomp/recomp_types.h        - register model, ICALL macros, MEM helpers
+
+# Compiled once, linked twice: the executable is the world shown, robotech_world.dll the second world
+# (src/world.h), each with its own copy of every static, the registers and the guest's memory.
+add_library(robotech_objects OBJECT
+    ${GAME_SOURCES}
+    ${RECOMP_GEN_SOURCES}
+)
+target_link_libraries(robotech_objects PRIVATE xboxrecomp)
+target_include_directories(robotech_objects PRIVATE ${GAME_INCLUDES})
+
+add_executable(${PROJECT_NAME} WIN32
+    src/main.c
+    # the port's video interface (src/video/video.h): one backend a platform
+    src/video/video_d3d11.c
+    $<TARGET_OBJECTS:robotech_objects>
+)
+
+if(TARGET xboxrecomp_version)
+    add_dependencies(${PROJECT_NAME} xboxrecomp_version)
+endif()
+
+# Link against the xboxrecomp umbrella target (all 6 runtime libraries)
+target_link_libraries(${PROJECT_NAME} PRIVATE xboxrecomp)
+
+# Include paths for generated recomp headers
+target_include_directories(${PROJECT_NAME} PRIVATE ${GAME_INCLUDES})
+
+# Windows SDK libraries needed at link time
+target_link_libraries(${PROJECT_NAME} PRIVATE ${GAME_SYSTEM_LIBRARIES})
 
 # MSVC-specific: large address aware, increase section limit for big generated files
 if(MSVC)
@@ -184,6 +199,7 @@ if(MSVC)
     # C4113 as an error: CALL(name, ...) handed a function written by hand, which takes its arguments
     # in C, would run it with none; a function becomes written by hand and its calls must change.
     target_compile_options(${PROJECT_NAME} PRIVATE /we4113)
+    target_compile_options(robotech_objects PRIVATE /bigobj /MP6 /we4113)
 endif()
 
 # ── Which functions run ─────────────────────────────────────────
@@ -193,6 +209,23 @@ endif()
 option(ROBOTECH_TRACE_FUNCTIONS "Record which of the game's functions run (tools/function_runs.py)" OFF)
 if(ROBOTECH_TRACE_FUNCTIONS)
     include(src/trace/trace.cmake)
+endif()
+
+# ── The second world ────────────────────────────────────────
+#
+# robotech_world.dll: the game's code and the port's again, from the same objects, as a module the
+# executable loads when ROBOTECH_SECOND_WORLD=1 (src/world.h): its own entry (src/world_dll.c) in place of
+# main.c, and a video backend that draws nothing (src/video/video_null.c). Beside the executable; unused
+# unless that setting is on. Not with the trace build, whose marks are the executable's.
+if(NOT ROBOTECH_TRACE_FUNCTIONS)
+    add_library(robotech_world SHARED
+        src/world_dll.c
+        src/video/video_null.c
+        $<TARGET_OBJECTS:robotech_objects>
+    )
+    target_link_libraries(robotech_world PRIVATE xboxrecomp ${GAME_SYSTEM_LIBRARIES})
+    target_include_directories(robotech_world PRIVATE ${GAME_INCLUDES})
+    add_dependencies(${PROJECT_NAME} robotech_world)
 endif()
 
 # ── The checks' programs ────────────────────────────────────────

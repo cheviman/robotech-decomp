@@ -65,6 +65,7 @@
 #include <string.h>
 
 #include "state_record.h"
+#include "world.h"
 
 extern ptrdiff_t g_xbox_mem_offset;
 
@@ -199,7 +200,7 @@ static void put(Recording *r, const void *data, size_t size)
 static int recording(Recording *r)
 {
     if (!r->looked) {
-        const char *path = getenv(r->setting);
+        const char *path = world_Getenv(r->setting);   /* the second world's own */
 
         r->looked = 1;
         if (path && *path) {
