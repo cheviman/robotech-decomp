@@ -178,10 +178,10 @@ uint32_t vcSFXBank_Create(uint32_t handle)
 	new_bank = g_eax;
 	bank_handle = handle_2;
 	bank = new_bank;
-	MEM32(bank + 0x104u) = 0u;
-	MEM32(bank + 0x100u) = 0u;
-	MEM32(bank + 0x108u) = 0u;
-	MEM32(bank + 0x10Cu) = 0u;
+	vcSFXBank_sound_data(bank) = 0u;
+	vcSFXBank_table_count(bank) = 0;
+	vcSFXBank_sound_data_size(bank) = 0;
+	vcSFXBank_sound_data_read(bank) = 0;
 	StringTableAddString(bank, Transform13WavText_VA, bank_handle);
 	StringTableAddString(bank, BattlePodCollapseSfxText_VA, bank_handle);
 	StringTableAddString(bank, BattloidLand1WavText_VA, bank_handle);

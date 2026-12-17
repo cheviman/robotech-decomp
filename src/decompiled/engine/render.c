@@ -3138,21 +3138,21 @@ typedef volatile struct
 	uint32_t color_blue;
 	uint32_t at_20[2];
 	uint32_t at_28[4];
-	uint32_t matrix4x4_xx;
-	uint32_t matrix4x4_xy;
-	uint32_t matrix4x4_xz;
+	float matrix4x4_xx;
+	float matrix4x4_xy;
+	float matrix4x4_xz;
 	uint32_t matrix4x4_xw;
-	uint32_t matrix4x4_yx;
-	uint32_t matrix4x4_yy;
-	uint32_t matrix4x4_yz;
+	float matrix4x4_yx;
+	float matrix4x4_yy;
+	float matrix4x4_yz;
 	uint32_t matrix4x4_yw;
-	uint32_t matrix4x4_zx;
-	uint32_t matrix4x4_zy;
-	uint32_t matrix4x4_zz;
+	float matrix4x4_zx;
+	float matrix4x4_zy;
+	float matrix4x4_zz;
 	uint32_t matrix4x4_zw;
-	uint32_t matrix4x4_translation_x;
-	uint32_t matrix4x4_translation_y;
-	uint32_t matrix4x4_translation_z;
+	float matrix4x4_translation_x;
+	float matrix4x4_translation_y;
+	float matrix4x4_translation_z;
 	uint32_t matrix4x4_translation_w;
 	uint8_t gap_78[12];
 	uint32_t at_84;
@@ -3164,7 +3164,7 @@ typedef volatile struct
 uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 {
 	RenderCachedObjectGeometry_Locals *local = NULL;
-	uint32_t base_index = 0, cached_handle = 0, camera_2 = 0, camera_3 = 0, colour_arg2 = 0, colour_base = 0, colour_op = 0, constant_vector = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, draw_record = 0, element_count = 0, first_part_vertex = 0, first_vertex = 0, fog_mode = 0, fog_mode_2 = 0, frame = 0, group = 0, i = 0, ignored = 0, ignored_2 = 0, lod_count = 0, lod_distance = 0, lod_first_part = 0, mesh = 0, mesh_part = 0, model = 0, model_2 = 0, next_element = 0, next_group = 0, object = 0, positions = 0, render_state_stack_index = 0, sort_handle = 0, stage1_colour_op = 0, stage_stack_top = 0, texture_stage_state_stack_offset = 0, uv = 0, uv_base = 0, value = 0, value_2 = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_data_2 = 0, vc_object_cache_handle = 0, vertex_offset = 0;
+	uint32_t base_index = 0, cached_handle = 0, camera_2 = 0, camera_3 = 0, colour_arg2 = 0, colour_base = 0, colour_op = 0, constant_vector = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, draw_record = 0, element_count = 0, first_part_vertex = 0, first_vertex = 0, fog_mode = 0, fog_mode_2 = 0, frame = 0, group = 0, i = 0, ignored = 0, ignored_2 = 0, lod_count = 0, lod_distance = 0, lod_first_part = 0, mesh = 0, mesh_part = 0, model = 0, model_2 = 0, next_element = 0, next_group = 0, object = 0, positions = 0, render_state_stack_index = 0, sort_handle = 0, stage1_colour_op = 0, stage_stack_top = 0, texture_stage_state_stack_offset = 0, uv = 0, uv_base = 0, value = 0, value_2 = 0, vc_class = 0, vc_mesh = 0, vc_object_cache_data = 0, vertex_offset = 0;
 	uint32_t next_element_2 = 0, next_group_2 = 0, lod_first_part_2 = 0, stack = 0, stack_15C = 0, group_2 = 0, mesh_2 = 0, model_3 = 0, item_2 = 0, camera_4 = 0;
 
 	g_esp = g_esp - 0x148u;
@@ -3209,9 +3209,9 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 		}
 		vcObjectCacheHandle = sort_handle;
 		model = vcClassByType(sort_handle >> 16);
-		vc_object_cache_data_2 = MEM32((sort_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(model));
-		vcObjectCacheData = vc_object_cache_data_2;
-		stack_15C = vc_object_cache_data_2;
+		vc_object_cache_data = MEM32((sort_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(model));
+		vcObjectCacheData = vc_object_cache_data;
+		stack_15C = vc_object_cache_data;
 	}
 	else
 		stack_15C = model;
@@ -3233,26 +3233,26 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__RenderState(93) = 0u;
 	}
-	local->matrix4x4_xx = MEM32(model_2);
-	local->matrix4x4_xy = MEM32(model_2 + 0xCu);
-	local->matrix4x4_xz = MEM32(model_2 + 0x18u);
+	local->matrix4x4_xx = vcSceneObject_rotation(model_2)[0];
+	local->matrix4x4_xy = vcSceneObject_rotation(model_2)[3];
+	local->matrix4x4_xz = vcSceneObject_rotation(model_2)[6];
 	local->matrix4x4_xw = 0u;
-	local->matrix4x4_yx = MEM32(model_2 + 4u);
-	local->matrix4x4_yy = MEM32(model_2 + 0x10u);
-	local->matrix4x4_yz = MEM32(model_2 + 0x1Cu);
+	local->matrix4x4_yx = vcSceneObject_rotation(model_2)[1];
+	local->matrix4x4_yy = vcSceneObject_rotation(model_2)[4];
+	local->matrix4x4_yz = vcSceneObject_rotation(model_2)[7];
 	local->matrix4x4_yw = 0u;
-	local->matrix4x4_zx = MEM32(model_2 + 8u);
-	local->matrix4x4_zy = MEM32(model_2 + 0x14u);
-	local->matrix4x4_zz = MEM32(model_2 + 0x20u);
+	local->matrix4x4_zx = vcSceneObject_rotation(model_2)[2];
+	local->matrix4x4_zy = vcSceneObject_rotation(model_2)[5];
+	local->matrix4x4_zz = vcSceneObject_rotation(model_2)[8];
 	local->matrix4x4_zw = 0u;
-	local->matrix4x4_translation_x = MEM32(model_2 + 0x24u);
-	local->matrix4x4_translation_y = MEM32(model_2 + 0x28u);
-	local->matrix4x4_translation_z = MEM32(model_2 + 0x2Cu);
+	local->matrix4x4_translation_x = Vector3_x(vcSceneObject_position_VA(model_2));
+	local->matrix4x4_translation_y = Vector3_y(vcSceneObject_position_VA(model_2));
+	local->matrix4x4_translation_z = Vector3_z(vcSceneObject_position_VA(model_2));
 	local->matrix4x4_translation_w = 0x3F800000u;
-	group = MEM32(model_2 + 0xCCu);
+	group = vcMultiSubObject_groups(model_2);
 	group_2 = group;
 	next_group_2 = 0u;
-	if ((int32_t)MEM32(model_2 + 0xC8u) <= 0)
+	if (vcMultiSubObject_group_count(model_2) <= 0)
 	{
 		fog_mode_2 = vcRenderStates(93);
 		model = 3u;
@@ -3269,19 +3269,19 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 	}
 	do
 	{
-		vc_object_cache_handle = MEM32(group);
-		if (vc_object_cache_handle != 0u && (MEM8(group + 0xCu) & 4u) == 0u)
+		object = vcMultiSubGroup_object(group);
+		if (object != 0u && (((uint8_t)vcMultiSubGroup_flags(group)) & 4u) == 0u)
 		{
-			if (vc_object_cache_handle != vcObjectCacheHandle)
+			if (object != vcObjectCacheHandle)
 			{
-				if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
+				if ((object & ~0xFFFFFFu) != 0u)
 					mesh_2 = 0u;
 				else
 				{
-					vcObjectCacheHandle = vc_object_cache_handle;
-					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
-					vcObjectCacheData = vc_object_cache_data;
-					mesh_2 = vc_object_cache_data;
+					vcObjectCacheHandle = object;
+					vc_mesh = MEM32((object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(object >> 16)));
+					vcObjectCacheData = vc_mesh;
+					mesh_2 = vc_mesh;
 				}
 				mesh = mesh_2;
 			}
@@ -3290,7 +3290,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 				mesh = vcObjectCacheData;
 				mesh_2 = mesh;
 			}
-			lod_count = MEM32(mesh + 8u);
+			lod_count = vcMesh_lod_count(mesh);
 			lod_first_part = 0u;
 			i = 0u;
 			if ((int32_t)lod_count > 0)
@@ -3300,16 +3300,16 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 				{
 					if (FLOAT_AT(lod_distance) < 0.0f || FLOAT_AT(lod_distance) > (double)DrawRecord_depth(item_2))
 						break;
-					lod_first_part += MEM32(mesh + 4u);
+					lod_first_part += vcMesh_lod_range_count(mesh);
 					i++;
 					lod_distance += 4u;
 				} while ((int32_t)i < (int32_t)lod_count);
 				model_2 = model_3;
 			}
-			if ((int32_t)lod_first_part < (int32_t)MEM32(mesh + 0xCu))
+			if ((int32_t)lod_first_part < vcMesh_range_count(mesh))
 			{
-				element_count = MEM32(group + 8u);
-				local->at_20[1] = MEM32(group + 4u);
+				element_count = vcMultiSubGroup_element_count(group);
+				local->at_20[1] = vcMultiSubGroup_bone(group);
 				next_element_2 = 0u;
 				if ((int32_t)element_count > 0)
 				{
@@ -3318,36 +3318,36 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 					stack = group + 0x10u;
 					do
 					{
-						if (local->at_C[1] == MEM32(stack))
+						if (local->at_C[1] == MaterialInstance_material(stack))
 						{
-							mesh_part = MEM32(mesh + 0x7Cu) + lod_first_part;
-							if ((MEM8(mesh) & 1u) == 0u)
+							mesh_part = vcMesh_index_ranges(mesh) + lod_first_part;
+							if ((vcMesh_flags(mesh) & 1u) == 0u)
 							{
-								VertexBufferSetStream(MEM32(mesh + 0x60u));
-								base_index = MEM32(mesh + 0x64u) + MEM32(mesh_part);
+								VertexBufferSetStream(vcMesh_vertex_buffer_set(mesh));
+								base_index = vcMesh_first_vertex(mesh) + MeshIndexRange_first_vertex(mesh_part);
 							}
 							else
 							{
-								first_part_vertex = MEM32(mesh_part);
-								uv_base = MEM32(mesh + 0xB0u);
+								first_part_vertex = MeshIndexRange_first_vertex(mesh_part);
+								uv_base = vcMesh_texture_coordinates(mesh);
 								vertex_offset = (first_part_vertex * 3u) << 2;
 								uv = 0u;
-								positions = MEM32(group_2 + 0x130u) + vertex_offset;
+								positions = vcMultiSubGroup_skinned_positions(group_2) + vertex_offset;
 								if (uv_base != 0u)
 									uv = uv_base + first_part_vertex * 8u;
-								colour_base = MEM32(mesh + 0xB4u);
+								colour_base = vcMesh_colors(mesh);
 								if (colour_base == 0u)
 								{
-									first_vertex = VertexBufferFillPositionNormalUv(MEM32(mesh_part + 0xCu), positions, MEM32(group_2 + 0x134u) + vertex_offset, uv);
+									first_vertex = VertexBufferFillPositionNormalUv(MeshIndexRange_vertex_count(mesh_part), positions, vcMultiSubGroup_skinned_normals(group_2) + vertex_offset, uv);
 									base_index = first_vertex;
 								}
 								else
 								{
-									first_vertex = VertexBufferFillPositionColorUv(MEM32(mesh_part + 0xCu), positions, uv, colour_base + first_part_vertex * 4u);
+									first_vertex = VertexBufferFillPositionColorUv(MeshIndexRange_vertex_count(mesh_part), positions, uv, colour_base + first_part_vertex * 4u);
 									base_index = first_vertex;
 								}
 							}
-							if ((MEM8(mesh) & 1u) == 0u)
+							if ((vcMesh_flags(mesh) & 1u) == 0u)
 								MatrixMultiply4x4(frame + 0x88u, (local->at_20[1] << 6) + MEM32(model_3 + 0xD0u), frame + 0x38u);
 							else
 							{
@@ -3402,7 +3402,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 							x86_call(D3DDevice_SetVertexShaderConstant1, 0x00140C94u, 0);
 							VertexShaderSelectSlot(0u);
 							x86_call(D3DDevice_SetIndices, 0x00140CA6u, 2, 0u, base_index);
-							x86_call(D3DDevice_DrawIndexedVertices, 0x00140CB5u, 3, 5u, MEM32(mesh_part + 0x10u), MEM32(mesh_part + 0x14u));
+							x86_call(D3DDevice_DrawIndexedVertices, 0x00140CB5u, 3, 5u, MeshIndexRange_index_count(mesh_part), MeshIndexRange_indices(mesh_part));
 							if ((MEM8(stack_15C + 0x38u) & 2u) == 0u && x87_round((double)Camera_field_of_view(camera_4) * (double)DrawRecord_depth(item_2)) < 3e+02)
 							{
 								local->color_red = 0u;
@@ -3469,7 +3469,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 									vcRenderStates(147) = 0x900u;
 									x86_call(D3DDevice_SetRenderState_CullMode, 0x00140E55u, 1, 0x900u);
 								}
-								x86_call(D3DDevice_DrawIndexedVertices, 0x00140E64u, 3, 5u, MEM32(mesh_part + 0x10u), MEM32(mesh_part + 0x14u));
+								x86_call(D3DDevice_DrawIndexedVertices, 0x00140E64u, 3, 5u, MeshIndexRange_index_count(mesh_part), MeshIndexRange_indices(mesh_part));
 								vcRenderRestoreStateStacks(&ignored, &ignored_2, &mesh);
 							}
 							group = group_2;
@@ -3480,7 +3480,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 						next_element_2 = next_element;
 						lod_first_part_2 = lod_first_part;
 						stack = stack + 0x24u;
-					} while ((int32_t)next_element < (int32_t)MEM32(group + 8u));
+					} while ((int32_t)next_element < vcMultiSubGroup_element_count(group));
 				}
 			}
 		}
@@ -3488,7 +3488,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 		group += 0x138u;
 		next_group_2 = next_group;
 		group_2 = group;
-	} while ((int32_t)next_group < (int32_t)MEM32(model_2 + 0xC8u));
+	} while ((int32_t)next_group < vcMultiSubObject_group_count(model_2));
 	fog_mode_2 = vcRenderStates(93);
 	model = 3u;
 	vcVertexShaderInUse = 1u;
@@ -3534,7 +3534,7 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 	uvs = 0u;
 	Matrix4x4FromRotationAndTranslation(frame, object, object + 0x24u);
 	next_group_2 = 0u;
-	if ((int32_t)MEM32(object + 0xC8u) <= 0)
+	if (vcMultiSubObject_group_count(object) <= 0)
 	{
 		g_esp = g_esp + 0x80u;
 		return;
@@ -3542,7 +3542,7 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 	group_offset_2 = 0u;
 	do
 	{
-		group = MEM32(object + 0xCCu);
+		group = vcMultiSubObject_groups(object);
 		group_offset = group_offset_2;
 		vc_object_cache_handle = MEM32(group + group_offset);
 		group += group_offset;
@@ -3563,12 +3563,12 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 			L_140FEC = false;
 			if (mesh != 0u)
 			{
-				mesh_part = MEM32(mesh + 0x7Cu);
-				bone = MEM32(group + 4u);
+				mesh_part = vcMesh_index_ranges(mesh);
+				bone = vcMultiSubGroup_bone(group);
 				stack_B0 = frame;
-				if ((MEM8(mesh) & 1u) == 0u)
+				if ((vcMesh_flags(mesh) & 1u) == 0u)
 				{
-					MatrixMultiply4x4(frame + 0x40u, (bone << 6) + MEM32(object + 0xD0u), stack_B0);
+					MatrixMultiply4x4(frame + 0x40u, (bone << 6) + vcMultiSubObject_bone_matrices(object), stack_B0);
 					TransformSetOrDefault(frame + 0x40u);
 				}
 				else
@@ -3578,18 +3578,18 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 					stack_90 = group + 0x130u;
 				}
 				next_part_2 = 0u;
-				if ((int32_t)MEM32(group + 8u) > 0)
+				if (vcMultiSubGroup_element_count(group) > 0)
 				{
 					do
 					{
-						if ((MEM8(mesh) & 1u) == 0u)
+						if ((vcMesh_flags(mesh) & 1u) == 0u)
 						{
-							VertexBufferSetStream(MEM32(mesh + 0x60u));
-							first_index = MEM32(mesh + 0x64u) + MEM32(mesh_part);
+							VertexBufferSetStream(vcMesh_vertex_buffer_set(mesh));
+							first_index = vcMesh_first_vertex(mesh) + MeshIndexRange_first_vertex(mesh_part);
 						}
 						else
 						{
-							first_vertex = MEM32(mesh_part);
+							first_vertex = MeshIndexRange_first_vertex(mesh_part);
 							uv_base = MEM32(stack + 0x18u);
 							vertex_offset = (first_vertex * 3u) << 2;
 							positions = MEM32(stack_90) + vertex_offset;
@@ -3597,16 +3597,16 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 								uvs = uv_base + first_vertex * 8u;
 							colour_base = MEM32(stack + 0x1Cu);
 							if (colour_base == 0u)
-								first_index = VertexBufferFillPositionNormalUv(MEM32(mesh_part + 0xCu), positions, MEM32(stack_90 + 4u) + vertex_offset, uvs);
+								first_index = VertexBufferFillPositionNormalUv(MeshIndexRange_vertex_count(mesh_part), positions, MEM32(stack_90 + 4u) + vertex_offset, uvs);
 							else
-								first_index = VertexBufferFillPositionColorUv(MEM32(mesh_part + 0xCu), positions, uvs, colour_base + first_vertex * 4u);
+								first_index = VertexBufferFillPositionColorUv(MeshIndexRange_vertex_count(mesh_part), positions, uvs, colour_base + first_vertex * 4u);
 						}
 						x86_call(D3DDevice_SetIndices, 0x001410E4u, 2, 0u, first_index);
-						x86_call(D3DDevice_DrawIndexedVertices, 0x001410F3u, 3, 5u, MEM32(mesh_part + 0x10u), MEM32(mesh_part + 0x14u));
+						x86_call(D3DDevice_DrawIndexedVertices, 0x001410F3u, 3, 5u, MeshIndexRange_index_count(mesh_part), MeshIndexRange_indices(mesh_part));
 						next_part = next_part_2 + 1u;
 						mesh_part += 0x18u;
 						next_part_2 = next_part;
-					} while ((int32_t)next_part < (int32_t)MEM32(group + 8u));
+					} while ((int32_t)next_part < vcMultiSubGroup_element_count(group));
 					object = object_2;
 				}
 			}
@@ -3614,7 +3614,7 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 		next_group = next_group_2 + 1u;
 		next_group_2 = next_group;
 		group_offset_2 = group_offset_2 + 0x138u;
-	} while ((int32_t)next_group < (int32_t)MEM32(object + 0xC8u));
+	} while ((int32_t)next_group < vcMultiSubObject_group_count(object));
 	g_esp = g_esp + 0x80u;
 }
 
@@ -3713,27 +3713,27 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 {
 	vcBeamParticleSystemDraw_Locals *local = NULL;
 	bool L_14463D = false;
-	uint32_t age = 0, atlas_columns = 0, atlas_columns_2 = 0, atlas_rows = 0, axis = 0, axis_2 = 0, camera_2 = 0, camera_3 = 0, camera_5 = 0, clipped_point = 0, color = 0, color_2 = 0, column = 0, corner = 0, fade_frames = 0, fade_in_frames = 0, fade_out_frames = 0, far_z = 0, far_z_2 = 0, frame = 0, frame_count = 0, frame_count_2 = 0, frame_index = 0, frames_left = 0, from_camera = 0, from_camera_2 = 0, ignored = 0, ignored_2 = 0, near_z = 0, near_z_2 = 0, particle = 0, particle_system = 0, perpendicular = 0, perpendicular_2 = 0, perpendicular_3 = 0, point_y = 0, point_z = 0, position = 0, result = 0, segment = 0, segment_2 = 0, side = 0, side_2 = 0, system_flags = 0, tail_position = 0, triangle_count = 0, triangle_count_2 = 0, u0 = 0, u0_2 = 0, u0_3 = 0, u1 = 0, u1_2 = 0, v0 = 0, v0_2 = 0, v1 = 0, v1_2 = 0, vertex_count = 0, vertex_count_2 = 0, vertex_cursor = 0, vertices = 0, view_end = 0, view_end_2 = 0, view_rotation = 0, view_rotation_2 = 0, view_start = 0, view_start_2 = 0, view_start_3 = 0, view_z = 0;
+	uint32_t age = 0, atlas_columns = 0, atlas_columns_2 = 0, atlas_rows = 0, axis = 0, axis_2 = 0, camera_2 = 0, camera_3 = 0, camera_5 = 0, clipped_point = 0, color = 0, color_2 = 0, column = 0, corner = 0, fade_frames = 0, fade_in_frames = 0, fade_out_frames = 0, far_z = 0, far_z_2 = 0, frame = 0, frame_count = 0, frame_count_2 = 0, frame_index = 0, frames_left = 0, from_camera = 0, from_camera_2 = 0, ignored = 0, ignored_2 = 0, near_z = 0, near_z_2 = 0, object = 0, particle = 0, particle_system = 0, perpendicular = 0, perpendicular_2 = 0, perpendicular_3 = 0, point_y = 0, point_z = 0, position = 0, segment = 0, segment_2 = 0, side = 0, side_2 = 0, system_flags = 0, tail_position = 0, triangle_count = 0, triangle_count_2 = 0, u0 = 0, u0_2 = 0, u0_3 = 0, u1 = 0, u1_2 = 0, v0 = 0, v0_2 = 0, v1 = 0, v1_2 = 0, vertex_count = 0, vertex_count_2 = 0, vertex_cursor = 0, vertices = 0, view_end = 0, view_end_2 = 0, view_rotation = 0, view_rotation_2 = 0, view_start = 0, view_start_2 = 0, view_start_3 = 0, view_z = 0;
 	uint32_t camera_6 = 0;
 	uint8_t t6 = 0;
 	uint32_t t1 = 0, t4 = 0, t5 = 0;
-	double f0 = 0, f1 = 0, f2 = 0, ignored64 = 0, t2 = 0, t3 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0;
+	double f0 = 0, f1 = 0, f2 = 0, ignored64 = 0, size = 0, x = 0, y = 0, t2 = 0, t3 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0;
 
 	g_esp = g_esp - 0x228u;
 	frame = g_esp;
 	local = (vcBeamParticleSystemDraw_Locals *)XBOX_PTR(frame);
 	camera_6 = camera;
-	result = DrawRecord_object(item);
-	if (result != vcObjectCacheHandle)
+	object = DrawRecord_object(item);
+	if (object != vcObjectCacheHandle)
 	{
-		if (result == 0u || (result & ~0xFFFFFFu) != 0u)
+		if (object == 0u || (object & ~0xFFFFFFu) != 0u)
 			local->at_50[0] = 0u;
 		else
 		{
-			vcObjectCacheHandle = result;
-			result = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(result >> 16)));
-			vcObjectCacheData = result;
-			local->at_50[0] = result;
+			vcObjectCacheHandle = object;
+			object = MEM32((object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(object >> 16)));
+			vcObjectCacheData = object;
+			local->at_50[0] = object;
 		}
 		particle_system = local->at_50[0];
 	}
@@ -3742,15 +3742,15 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		particle_system = vcObjectCacheData;
 		local->at_50[0] = particle_system;
 	}
-	t1 = MEM32(MEM32(particle_system + 0x178u) + 0x48u);
+	t1 = vcBeamParticle_next(vcBeamParticleSystem_particles(particle_system));
 	local->at_88[0] = 0u;
 	local->at_88[2] = 0u;
 	if (t1 == 0u)
 	{
 		g_esp = g_esp + 0x228u;
-		return result;
+		return object;
 	}
-	fade_out_frames = MEM32(particle_system + 0x118u);
+	fade_out_frames = vcBeamParticleSystem_fade_out_ms(particle_system);
 	local->at_C8[0] = fade_out_frames;
 	if (fade_out_frames == 0u)
 		local->at_AC[1].u = 0u;
@@ -3762,7 +3762,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_AC[1].f = (float)x87_round(255.0 / f0);
 	}
-	fade_in_frames = MEM32(particle_system + 0x11Cu);
+	fade_in_frames = vcBeamParticleSystem_fade_in_ms(particle_system);
 	local->at_B8[2] = fade_in_frames;
 	if (fade_in_frames == 0u)
 		local->at_AC[2].u = 0u;
@@ -3774,8 +3774,8 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_AC[2].f = (float)x87_round(255.0 / f0);
 	}
-	atlas_columns_2 = MEM32(particle_system + 0x158u);
-	atlas_rows = MEM32(particle_system + 0x15Cu);
+	atlas_columns_2 = vcBeamParticleSystem_frames_across(particle_system);
+	atlas_rows = vcBeamParticleSystem_frames_down(particle_system);
 	frame_count = atlas_columns_2 * atlas_rows;
 	local->at_B8[1] = frame_count;
 	if ((int32_t)frame_count <= 1)
@@ -3796,8 +3796,8 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_9C.f = (float)x87_round(1.0 / f0);
 	}
-	vertices = VertexBufferLockSpace(2u, (MEM32(particle_system + 0x174u) * 3u) << 2, frame);
-	particle = MEM32(MEM32(particle_system + 0x178u) + 0x48u);
+	vertices = VertexBufferLockSpace(2u, (vcBeamParticleSystem_live_count(particle_system) * 3u) << 2, frame);
+	particle = vcBeamParticle_next(vcBeamParticleSystem_particles(particle_system));
 	local->at_50[1] = vertices;
 	local->at_98 = particle;
 	if (particle != 0u)
@@ -3809,35 +3809,35 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		local->at_B8[0] = camera_2 + 0xCu;
 		for (;;)
 		{
-			f0 = FLOAT_AT(particle + 0x28u);
-			f1 = (double)(int32_t)MEM32(particle + 0x30u);
+			size = (double)vcBeamParticle_size(particle);
+			f1 = (double)(int32_t)vcBeamParticle_life_left_ms(particle);
 			local->at_4.u = particle + 4u;
-			f1 = x87_round(1.0 - x87_round(f1 / (double)(int32_t)MEM32(particle + 0x2Cu)));
-			f2 = x87_round(x87_round(x87_round(f1 * FLOAT_AT(particle_system + 0x164u)) * f0) + x87_round(x87_round(1.0 - f1) * f0));
+			f1 = x87_round(1.0 - x87_round(f1 / (double)(int32_t)vcBeamParticle_life_ms(particle)));
+			f2 = x87_round(x87_round(x87_round(f1 * (double)vcBeamParticleSystem_end_size_scale(particle_system)) * size) + x87_round(x87_round(1.0 - f1) * size));
 			local->at_78 = (float)f2;
 			local->at_58[1].f = (float)f2;
 			position = local->at_4.u;
 			camera_3 = camera_6;
 			from_camera = local->at_E0;
-			f1 = x87_round(FLOAT_AT(position + 4u) - (double)Camera_position(camera_3)[1]);
-			t2 = x87_round(FLOAT_AT(position + 8u) - (double)Camera_position(camera_3)[2]);
-			MEMF(from_camera) = (float)x87_round(FLOAT_AT(position) - (double)Camera_position(camera_3)[0]);
-			MEMF(from_camera + 4u) = (float)f1;
-			MEMF(from_camera + 8u) = (float)t2;
+			y = x87_round((double)Vector3_y(position) - (double)Camera_position(camera_3)[1]);
+			t2 = x87_round((double)Vector3_z(position) - (double)Camera_position(camera_3)[2]);
+			Vector3_x(from_camera) = (float)x87_round((double)Vector3_x(position) - (double)Camera_position(camera_3)[0]);
+			Vector3_y(from_camera) = (float)y;
+			Vector3_z(from_camera) = (float)t2;
 			local->at_4.u = local->at_B8[0];
 			view_start = local->at_C8[1];
 			view_rotation_2 = local->at_4.u;
 			from_camera_2 = local->at_C8[2];
-			f1 = x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x1Cu) * FLOAT_AT(from_camera_2 + 8u)) + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x10u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 4u) * FLOAT_AT(from_camera_2))));
-			t3 = x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x20u) * FLOAT_AT(from_camera_2 + 8u)) + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x14u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 8u) * FLOAT_AT(from_camera_2))));
-			MEMF(view_start) = (float)x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x18u) * FLOAT_AT(from_camera_2 + 8u)) + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0xCu) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2) * FLOAT_AT(from_camera_2))));
-			MEMF(view_start + 4u) = (float)f1;
-			MEMF(view_start + 8u) = (float)t3;
+			y = x87_round(x87_round((double)Matrix3x3_zy(view_rotation_2) * (double)Vector3_z(from_camera_2)) + x87_round(x87_round((double)Matrix3x3_yy(view_rotation_2) * (double)Vector3_y(from_camera_2)) + x87_round((double)Matrix3x3_xy(view_rotation_2) * (double)Vector3_x(from_camera_2))));
+			t3 = x87_round(x87_round((double)Matrix3x3_zz(view_rotation_2) * (double)Vector3_z(from_camera_2)) + x87_round(x87_round((double)Matrix3x3_yz(view_rotation_2) * (double)Vector3_y(from_camera_2)) + x87_round((double)Matrix3x3_xz(view_rotation_2) * (double)Vector3_x(from_camera_2))));
+			Vector3_x(view_start) = (float)x87_round(x87_round((double)Matrix3x3_zx(view_rotation_2) * (double)Vector3_z(from_camera_2)) + x87_round(x87_round((double)Matrix3x3_yx(view_rotation_2) * (double)Vector3_y(from_camera_2)) + x87_round((double)Matrix3x3_xx(view_rotation_2) * (double)Vector3_x(from_camera_2))));
+			Vector3_y(view_start) = (float)y;
+			Vector3_z(view_start) = (float)t3;
 			do
 			{
 				do
 				{
-					if (L_14463D || L_14463D || (MEM8(particle_system + 0xECu) & 2u) == 0u)
+					if (L_14463D || L_14463D || (((uint8_t)vcBeamParticleSystem_flags(particle_system)) & 2u) == 0u)
 					{
 						if (L_14463D || L_14463D || !(x87_float(local->at_8[2]) < (double)Camera_near_plane(camera_2)))
 						{
@@ -3850,10 +3850,10 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 							}
 							else
 							{
-								frame_index = x87_ftol(x87_round(x87_round(1.0 - x87_round((double)(int32_t)MEM32(particle + 0x30u) / (double)(int32_t)MEM32(particle + 0x2Cu))) * (double)(int32_t)local->at_B8[1]));
+								frame_index = x87_ftol(x87_round(x87_round(1.0 - x87_round((double)(int32_t)vcBeamParticle_life_left_ms(particle) / (double)(int32_t)vcBeamParticle_life_ms(particle))) * (double)(int32_t)local->at_B8[1]));
 								if (frame_index == frame_count_2)
 									frame_index = frame_count_2 - 1u;
-								atlas_columns = MEM32(particle_system + 0x158u);
+								atlas_columns = vcBeamParticleSystem_frames_across(particle_system);
 								t4 = x86_urem64(0u, frame_index, atlas_columns);
 								frame_index = x86_udiv64(0u, frame_index, atlas_columns);
 								column = t4;
@@ -3869,17 +3869,17 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 									f0 = x87_round(f0 + 4.2949673e+09f);
 								local->at_48[0].f = (float)x87_round(f0 * x87_float(local->at_9C.u));
 							}
-							frames_left = MEM32(particle + 0x30u);
+							frames_left = vcBeamParticle_life_left_ms(particle);
 							fade_frames = local->at_C8[0];
 							if (fade_frames <= frames_left)
 							{
-								age = MEM32(particle + 0x2Cu) - frames_left;
+								age = vcBeamParticle_life_ms(particle) - frames_left;
 								t5 = local->at_B8[2];
 								local->at_4.u = age;
 								if (t5 <= age)
-									color = MEM32(particle + 0x34u) | 0xFF000000u;
+									color = vcBeamParticle_color(particle) | 0xFF000000u;
 								else
-									color = (x87_ftol(x87_round((double)(int32_t)local->at_4.u * x87_float(local->at_AC[2].u))) << 24) | MEM32(particle + 0x34u);
+									color = (x87_ftol(x87_round((double)(int32_t)local->at_4.u * x87_float(local->at_AC[2].u))) << 24) | vcBeamParticle_color(particle);
 								local->at_58[0].u = color;
 								color_2 = color;
 							}
@@ -3890,7 +3890,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								f0 = (double)(int32_t)local->at_34[1].u;
 								if ((int32_t)fade_frames < 0)
 									f0 = x87_round(f0 + 4.2949673e+09f);
-								color_2 = (x87_ftol(x87_round(255.0 - x87_round(f0 * x87_float(local->at_AC[1].u)))) << 24) | MEM32(particle + 0x34u);
+								color_2 = (x87_ftol(x87_round(255.0 - x87_round(f0 * x87_float(local->at_AC[1].u)))) << 24) | vcBeamParticle_color(particle);
 								local->at_58[0].u = color_2;
 							}
 							t6 = MEM8(local->at_50[0] + 0xECu) & 2u;
@@ -3898,9 +3898,9 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 							if (t6 == 0u)
 							{
 								view_z = local->at_8[2];
-								f0 = x87_round((double)local->at_78 * FLOAT_AT(particle + 0x38u));
+								f0 = x87_round((double)local->at_78 * (double)vcBeamParticle_turn_cos(particle));
 								v0 = local->at_48[0].u;
-								f1 = x87_round((double)local->at_78 * FLOAT_AT(particle + 0x3Cu));
+								f1 = x87_round((double)local->at_78 * (double)vcBeamParticle_turn_sin(particle));
 								local->at_F4.u = local->at_48[1].u;
 								local->at_F8 = v0;
 								local->at_4.f = (float)f1;
@@ -3953,17 +3953,17 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								view_end_2 = local->at_18[1].u;
 								view_start_2 = local->at_18[0].u;
 								axis = local->at_4.u;
-								f1 = x87_round(FLOAT_AT(view_end_2 + 4u) - FLOAT_AT(view_start_2 + 4u));
-								t7 = x87_round(FLOAT_AT(view_end_2 + 8u) - FLOAT_AT(view_start_2 + 8u));
-								MEMF(axis) = (float)x87_round(FLOAT_AT(view_end_2) - FLOAT_AT(view_start_2));
-								MEMF(axis + 4u) = (float)f1;
-								MEMF(axis + 8u) = (float)t7;
+								y = x87_round((double)Vector3_y(view_end_2) - (double)Vector3_y(view_start_2));
+								t7 = x87_round((double)Vector3_z(view_end_2) - (double)Vector3_z(view_start_2));
+								Vector3_x(axis) = (float)x87_round((double)Vector3_x(view_end_2) - (double)Vector3_x(view_start_2));
+								Vector3_y(axis) = (float)y;
+								Vector3_z(axis) = (float)t7;
 								VectorNormalize(frame + 0x60u, &ignored, &ignored64);
 								local->at_18[1].u = frame + 8u;
 								local->at_4.u = frame + 0x60u;
 								axis_2 = local->at_4.u;
 								view_start_2 = local->at_18[1].u;
-								local->at_C4 = (float)x87_round(x87_round(FLOAT_AT(axis_2 + 8u) * FLOAT_AT(view_start_2 + 8u)) + x87_round(x87_round(FLOAT_AT(axis_2 + 4u) * FLOAT_AT(view_start_2 + 4u)) + x87_round(FLOAT_AT(axis_2) * FLOAT_AT(view_start_2))));
+								local->at_C4 = (float)x87_round(x87_round((double)Vector3_z(axis_2) * (double)Vector3_z(view_start_2)) + x87_round(x87_round((double)Vector3_y(axis_2) * (double)Vector3_y(view_start_2)) + x87_round((double)Vector3_x(axis_2) * (double)Vector3_x(view_start_2))));
 								local->at_18[1].f = (float)-(double)local->at_C4;
 								local->at_8[3] = frame + 0x60u;
 								local->at_18[0].u = frame + 8u;
@@ -3971,32 +3971,32 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								axis_2 = local->at_8[3];
 								view_start_2 = local->at_18[0].u;
 								perpendicular = local->at_4.u;
-								t8 = x87_round(x87_round(FLOAT_AT(axis_2) * x87_float(local->at_18[1].u)) + FLOAT_AT(view_start_2));
-								t9 = x87_round(x87_round(FLOAT_AT(axis_2 + 4u) * x87_float(local->at_18[1].u)) + FLOAT_AT(view_start_2 + 4u));
-								MEMF(perpendicular + 8u) = (float)x87_round(x87_round(FLOAT_AT(axis_2 + 8u) * x87_float(local->at_18[1].u)) + FLOAT_AT(view_start_2 + 8u));
-								MEMF(perpendicular) = (float)t8;
-								MEMF(perpendicular + 4u) = (float)t9;
+								t8 = x87_round(x87_round((double)Vector3_x(axis_2) * x87_float(local->at_18[1].u)) + (double)Vector3_x(view_start_2));
+								t9 = x87_round(x87_round((double)Vector3_y(axis_2) * x87_float(local->at_18[1].u)) + (double)Vector3_y(view_start_2));
+								Vector3_z(perpendicular) = (float)x87_round(x87_round((double)Vector3_z(axis_2) * x87_float(local->at_18[1].u)) + (double)Vector3_z(view_start_2));
+								Vector3_x(perpendicular) = (float)t8;
+								Vector3_y(perpendicular) = (float)t9;
 								VectorNormalize(frame + 0x6Cu, &ignored, &ignored64);
 								local->at_18[1].u = frame + 0x6Cu;
 								local->at_8[3] = frame + 0x6Cu;
 								perpendicular_3 = local->at_18[1].u;
 								perpendicular = local->at_8[3];
-								f1 = x87_round(FLOAT_AT(perpendicular_3 + 4u) * (double)local->at_78);
-								t10 = x87_round(FLOAT_AT(perpendicular_3 + 8u) * (double)local->at_78);
-								MEMF(perpendicular) = (float)x87_round(FLOAT_AT(perpendicular_3) * (double)local->at_78);
-								MEMF(perpendicular + 4u) = (float)f1;
-								MEMF(perpendicular + 8u) = (float)t10;
+								y = x87_round((double)Vector3_y(perpendicular_3) * (double)local->at_78);
+								t10 = x87_round((double)Vector3_z(perpendicular_3) * (double)local->at_78);
+								Vector3_x(perpendicular) = (float)x87_round((double)Vector3_x(perpendicular_3) * (double)local->at_78);
+								Vector3_y(perpendicular) = (float)y;
+								Vector3_z(perpendicular) = (float)t10;
 								local->at_18[1].u = frame + 0x6Cu;
 								local->at_4.u = frame + 0x60u;
 								local->at_8[3] = frame + 0x7Cu;
 								axis_2 = local->at_4.u;
 								perpendicular_2 = local->at_18[1].u;
 								side = local->at_8[3];
-								f0 = x87_round(x87_round(FLOAT_AT(axis_2 + 4u) * FLOAT_AT(perpendicular_2 + 8u)) - x87_round(FLOAT_AT(axis_2 + 8u) * FLOAT_AT(perpendicular_2 + 4u)));
-								f1 = x87_round(x87_round(FLOAT_AT(axis_2 + 8u) * FLOAT_AT(perpendicular_2)) - x87_round(FLOAT_AT(axis_2) * FLOAT_AT(perpendicular_2 + 8u)));
-								MEMF(side + 8u) = (float)x87_round(x87_round(FLOAT_AT(axis_2) * FLOAT_AT(perpendicular_2 + 4u)) - x87_round(FLOAT_AT(axis_2 + 4u) * FLOAT_AT(perpendicular_2)));
-								MEMF(side + 4u) = (float)f1;
-								MEMF(side) = (float)f0;
+								x = x87_round(x87_round((double)Vector3_y(axis_2) * (double)Vector3_z(perpendicular_2)) - x87_round((double)Vector3_z(axis_2) * (double)Vector3_y(perpendicular_2)));
+								y = x87_round(x87_round((double)Vector3_z(axis_2) * (double)Vector3_x(perpendicular_2)) - x87_round((double)Vector3_x(axis_2) * (double)Vector3_z(perpendicular_2)));
+								Vector3_z(side) = (float)x87_round(x87_round((double)Vector3_x(axis_2) * (double)Vector3_y(perpendicular_2)) - x87_round((double)Vector3_y(axis_2) * (double)Vector3_x(perpendicular_2)));
+								Vector3_y(side) = (float)y;
+								Vector3_x(side) = (float)x;
 								if ((0x80u & MEM8(local->at_50[0] + 0xECu)) != 0u)
 									local->at_AC[0].f = (float)x87_round(x87_float(local->at_94.u) * 0.5);
 								local->at_8[3] = frame + 0x7Cu;
@@ -4004,11 +4004,11 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								view_start_3 = local->at_18[1].u;
 								side_2 = local->at_8[3];
 								corner = local->at_88[1];
-								f1 = x87_round(FLOAT_AT(view_start_3 + 4u) + FLOAT_AT(side_2 + 4u));
-								t11 = x87_round(FLOAT_AT(view_start_3 + 8u) + FLOAT_AT(side_2 + 8u));
-								MEMF(corner) = (float)x87_round(FLOAT_AT(view_start_3) + FLOAT_AT(side_2));
-								MEMF(corner + 4u) = (float)f1;
-								MEMF(corner + 8u) = (float)t11;
+								y = x87_round((double)Vector3_y(view_start_3) + (double)Vector3_y(side_2));
+								t11 = x87_round((double)Vector3_z(view_start_3) + (double)Vector3_z(side_2));
+								Vector3_x(corner) = (float)x87_round((double)Vector3_x(view_start_3) + (double)Vector3_x(side_2));
+								Vector3_y(corner) = (float)y;
+								Vector3_z(corner) = (float)t11;
 								f0 = x87_round(x87_float(local->at_AC[0].u) + x87_float(local->at_48[1].u));
 								local->at_F8 = local->at_48[0].u;
 								local->at_88[1] = frame + 0xFCu;
@@ -4020,11 +4020,11 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								view_end_2 = local->at_18[1].u;
 								side_2 = local->at_8[3];
 								corner = local->at_88[1];
-								f1 = x87_round(FLOAT_AT(view_end_2 + 4u) + FLOAT_AT(side_2 + 4u));
-								t12 = x87_round(FLOAT_AT(view_end_2 + 8u) + FLOAT_AT(side_2 + 8u));
-								MEMF(corner) = (float)x87_round(FLOAT_AT(view_end_2) + FLOAT_AT(side_2));
-								MEMF(corner + 4u) = (float)f1;
-								MEMF(corner + 8u) = (float)t12;
+								y = x87_round((double)Vector3_y(view_end_2) + (double)Vector3_y(side_2));
+								t12 = x87_round((double)Vector3_z(view_end_2) + (double)Vector3_z(side_2));
+								Vector3_x(corner) = (float)x87_round((double)Vector3_x(view_end_2) + (double)Vector3_x(side_2));
+								Vector3_y(corner) = (float)y;
+								Vector3_z(corner) = (float)t12;
 								f0 = x87_round(x87_float(local->at_48[1].u) + x87_float(local->at_94.u));
 								local->at_110 = local->at_48[0].u;
 								local->at_18[0].f = (float)f0;
@@ -4038,11 +4038,11 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								view_end_2 = local->at_18[1].u;
 								side_2 = local->at_8[3];
 								corner = local->at_88[1];
-								f1 = x87_round(FLOAT_AT(view_end_2 + 4u) - FLOAT_AT(side_2 + 4u));
-								t13 = x87_round(FLOAT_AT(view_end_2 + 8u) - FLOAT_AT(side_2 + 8u));
-								MEMF(corner) = (float)x87_round(FLOAT_AT(view_end_2) - FLOAT_AT(side_2));
-								MEMF(corner + 4u) = (float)f1;
-								MEMF(corner + 8u) = (float)t13;
+								y = x87_round((double)Vector3_y(view_end_2) - (double)Vector3_y(side_2));
+								t13 = x87_round((double)Vector3_z(view_end_2) - (double)Vector3_z(side_2));
+								Vector3_x(corner) = (float)x87_round((double)Vector3_x(view_end_2) - (double)Vector3_x(side_2));
+								Vector3_y(corner) = (float)y;
+								Vector3_z(corner) = (float)t13;
 								f0 = x87_round(x87_float(local->at_48[0].u) + x87_float(local->at_9C.u));
 								local->at_124.u = local->at_4.u;
 								local->at_88[1] = frame + 0x12Cu;
@@ -4054,11 +4054,11 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								view_start_3 = local->at_18[1].u;
 								side_2 = local->at_8[3];
 								corner = local->at_88[1];
-								f1 = x87_round(FLOAT_AT(view_start_3 + 4u) - FLOAT_AT(side_2 + 4u));
-								t14 = x87_round(FLOAT_AT(view_start_3 + 8u) - FLOAT_AT(side_2 + 8u));
-								MEMF(corner) = (float)x87_round(FLOAT_AT(view_start_3) - FLOAT_AT(side_2));
-								MEMF(corner + 4u) = (float)f1;
-								MEMF(corner + 8u) = (float)t14;
+								y = x87_round((double)Vector3_y(view_start_3) - (double)Vector3_y(side_2));
+								t14 = x87_round((double)Vector3_z(view_start_3) - (double)Vector3_z(side_2));
+								Vector3_x(corner) = (float)x87_round((double)Vector3_x(view_start_3) - (double)Vector3_x(side_2));
+								Vector3_y(corner) = (float)y;
+								Vector3_z(corner) = (float)t14;
 								v1_2 = local->at_4.u;
 								local->at_13C = local->at_34[1].u;
 								local->at_140.u = v1_2;
@@ -4183,11 +4183,11 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 						tail_position = local->at_18[0].u;
 						camera_3 = camera_6;
 						from_camera = local->at_4.u;
-						f1 = x87_round(FLOAT_AT(tail_position + 4u) - (double)Camera_position(camera_3)[1]);
-						t17 = x87_round(FLOAT_AT(tail_position + 8u) - (double)Camera_position(camera_3)[2]);
-						MEMF(from_camera) = (float)x87_round(FLOAT_AT(tail_position) - (double)Camera_position(camera_3)[0]);
-						MEMF(from_camera + 4u) = (float)f1;
-						MEMF(from_camera + 8u) = (float)t17;
+						y = x87_round((double)Vector3_y(tail_position) - (double)Camera_position(camera_3)[1]);
+						t17 = x87_round((double)Vector3_z(tail_position) - (double)Camera_position(camera_3)[2]);
+						Vector3_x(from_camera) = (float)x87_round((double)Vector3_x(tail_position) - (double)Camera_position(camera_3)[0]);
+						Vector3_y(from_camera) = (float)y;
+						Vector3_z(from_camera) = (float)t17;
 						view_rotation = local->at_B8[0];
 						local->at_4.u = frame + 0x3Cu;
 						local->at_18[0].u = view_rotation;
@@ -4195,11 +4195,11 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 						view_end = local->at_58[0].u;
 						view_rotation_2 = local->at_18[0].u;
 						from_camera_2 = local->at_4.u;
-						f1 = x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x1Cu) * FLOAT_AT(from_camera_2 + 8u)) + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x10u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 4u) * FLOAT_AT(from_camera_2))));
-						t18 = x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x20u) * FLOAT_AT(from_camera_2 + 8u)) + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x14u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 8u) * FLOAT_AT(from_camera_2))));
-						MEMF(view_end) = (float)x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x18u) * FLOAT_AT(from_camera_2 + 8u)) + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0xCu) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2) * FLOAT_AT(from_camera_2))));
-						MEMF(view_end + 4u) = (float)f1;
-						MEMF(view_end + 8u) = (float)t18;
+						y = x87_round(x87_round((double)Matrix3x3_zy(view_rotation_2) * (double)Vector3_z(from_camera_2)) + x87_round(x87_round((double)Matrix3x3_yy(view_rotation_2) * (double)Vector3_y(from_camera_2)) + x87_round((double)Matrix3x3_xy(view_rotation_2) * (double)Vector3_x(from_camera_2))));
+						t18 = x87_round(x87_round((double)Matrix3x3_zz(view_rotation_2) * (double)Vector3_z(from_camera_2)) + x87_round(x87_round((double)Matrix3x3_yz(view_rotation_2) * (double)Vector3_y(from_camera_2)) + x87_round((double)Matrix3x3_xz(view_rotation_2) * (double)Vector3_x(from_camera_2))));
+						Vector3_x(view_end) = (float)x87_round(x87_round((double)Matrix3x3_zx(view_rotation_2) * (double)Vector3_z(from_camera_2)) + x87_round(x87_round((double)Matrix3x3_yx(view_rotation_2) * (double)Vector3_y(from_camera_2)) + x87_round((double)Matrix3x3_xx(view_rotation_2) * (double)Vector3_x(from_camera_2))));
+						Vector3_y(view_end) = (float)y;
+						Vector3_z(view_end) = (float)t18;
 						if (!(x87_float(local->at_8[2]) < (double)Camera_near_plane(camera_2)) || !(x87_float(local->at_20[2]) < (double)Camera_near_plane(camera_2)))
 						{
 							if (x87_float(local->at_8[2]) < (double)Camera_near_plane(camera_2) || x87_float(local->at_20[2]) < (double)Camera_near_plane(camera_2))
@@ -4213,22 +4213,22 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								view_end_2 = local->at_58[1].u;
 								view_start_2 = local->at_18[0].u;
 								segment = local->at_4.u;
-								f1 = x87_round(FLOAT_AT(view_end_2 + 4u) - FLOAT_AT(view_start_2 + 4u));
-								t19 = x87_round(FLOAT_AT(view_end_2 + 8u) - FLOAT_AT(view_start_2 + 8u));
-								MEMF(segment) = (float)x87_round(FLOAT_AT(view_end_2) - FLOAT_AT(view_start_2));
-								MEMF(segment + 4u) = (float)f1;
-								MEMF(segment + 8u) = (float)t19;
+								y = x87_round((double)Vector3_y(view_end_2) - (double)Vector3_y(view_start_2));
+								t19 = x87_round((double)Vector3_z(view_end_2) - (double)Vector3_z(view_start_2));
+								Vector3_x(segment) = (float)x87_round((double)Vector3_x(view_end_2) - (double)Vector3_x(view_start_2));
+								Vector3_y(segment) = (float)y;
+								Vector3_z(segment) = (float)t19;
 								local->at_58[1].u = frame + 0xD4u;
 								local->at_18[0].u = frame + 8u;
 								local->at_4.u = frame + 0x2Cu;
 								segment_2 = local->at_58[1].u;
 								view_start_2 = local->at_18[0].u;
 								clipped_point = local->at_4.u;
-								t20 = x87_round(x87_round(FLOAT_AT(segment_2) * x87_float(local->at_58[0].u)) + FLOAT_AT(view_start_2));
-								t21 = x87_round(x87_round(FLOAT_AT(segment_2 + 4u) * x87_float(local->at_58[0].u)) + FLOAT_AT(view_start_2 + 4u));
-								MEMF(clipped_point + 8u) = (float)x87_round(x87_round(FLOAT_AT(segment_2 + 8u) * x87_float(local->at_58[0].u)) + FLOAT_AT(view_start_2 + 8u));
-								MEMF(clipped_point) = (float)t20;
-								MEMF(clipped_point + 4u) = (float)t21;
+								t20 = x87_round(x87_round((double)Vector3_x(segment_2) * x87_float(local->at_58[0].u)) + (double)Vector3_x(view_start_2));
+								t21 = x87_round(x87_round((double)Vector3_y(segment_2) * x87_float(local->at_58[0].u)) + (double)Vector3_y(view_start_2));
+								Vector3_z(clipped_point) = (float)x87_round(x87_round((double)Vector3_z(segment_2) * x87_float(local->at_58[0].u)) + (double)Vector3_z(view_start_2));
+								Vector3_x(clipped_point) = (float)t20;
+								Vector3_y(clipped_point) = (float)t21;
 								local->at_34[0].f = (float)x87_round((double)Camera_near_plane(camera_2) + 0.01f);
 								local->at_58[1].f = (float)x87_round((double)local->at_78 * 1.75);
 							}
@@ -4270,7 +4270,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 					}
 				} while (L_14463D);
 			} while (L_14463D);
-			particle = MEM32(particle + 0x48u);
+			particle = vcBeamParticle_next(particle);
 			local->at_98 = particle;
 			if (particle == 0u)
 				break;
@@ -4278,11 +4278,11 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		}
 	}
 	DoNothing();
-	result = local->at_88[0];
-	if ((int32_t)result <= 0)
+	object = local->at_88[0];
+	if ((int32_t)object <= 0)
 	{
 		g_esp = g_esp + 0x228u;
-		return result;
+		return object;
 	}
 	camera_5 = camera_6;
 	RenderMaterialBind(particle_system + 0xC8u, camera_5, &ignored, &ignored_2);
@@ -4301,9 +4301,9 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		vcRenderStates(147) = 0x901u;
 		x86_call(D3DDevice_SetRenderState_CullMode, 0x00144FBBu, 1, 0x901u);
 	}
-	result = WorldTransformSet(camera_5 + 0x150u);
+	object = WorldTransformSet(camera_5 + 0x150u);
 	g_esp = g_esp + 0x228u;
-	return result;
+	return object;
 }
 
 void D3DBeginPushBlock_entry(void)

@@ -2,9 +2,9 @@
  *    Name:        engine/scene.c
  *    Description: the engine's scene objects, written in C: the scene's quadtrees, finding an object's
  *                 vcSceneObject, its flags, user, transform and bounds, the tree of parents and children
- *    Version:     0.2.0
+ *    Version:     0.2.1
  *    Created:     26-10-2026
- *    Modified:    08-12-2026
+ *    Modified:    17-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Every object placed in the world has a vcSceneObject: where it is (its rotation and position in the
@@ -178,7 +178,8 @@ void vcSceneObjectInsertBounds(uint32_t object, uint32_t rotation, uint32_t posi
 {
     uint32_t frame = FRAME_TAKE(INSERT_FRAME), world_centre = frame + INSERT_WORLD_CENTRE;
     uint32_t centre = frame + INSERT_CENTRE;
-    volatile float *least = vcSceneObject_bounds_min(object), *greatest = vcSceneObject_bounds_max(object);
+    volatile float *least = &LevelBox_min_x(vcSceneObject_bounds(object));
+    volatile float *greatest = &LevelBox_max_x(vcSceneObject_bounds(object));
     float radius = -1.0f;
 
     if (!(least[0] > greatest[0]) || !(least[1] > greatest[1]) || !(least[2] > greatest[2])) {
@@ -191,7 +192,7 @@ void vcSceneObjectInsertBounds(uint32_t object, uint32_t rotation, uint32_t posi
 
         radius = (float)RECOMP_FP_PC((double)diagonal * 0.5f);
     }
-    vcBoxCenter(vcSceneObject_bounds_min_VA(object), centre);
+    vcBoxCenter(vcSceneObject_bounds_VA(object), centre);
     vcTransformPoint(world_centre, rotation, centre, position);
     if (!vcSceneObject_bounds_entry(object)) {
         if (radius >= LEAST_RADIUS)
@@ -391,7 +392,7 @@ ENTRY_CDECL3_VOID(vcSceneObjectGetTransform)
 /* The least corner, then the greatest. */
 void vcSceneObjectGetBounds(uint32_t handle, uint32_t corners)
 {
-    guest_copy(corners, vcSceneObject_bounds_min_VA(vcSceneObjectGet(handle)), 6 * 4);
+    guest_copy(corners, vcSceneObject_bounds_VA(vcSceneObjectGet(handle)), LevelBox_SIZE);
 }
 ENTRY_CDECL2_VOID(vcSceneObjectGetBounds)
 
@@ -405,10 +406,10 @@ void vcSceneObjectInit(uint32_t handle, uint32_t object, uint32_t flags)
     for (i = 0; i < 3; i++) {
         vcSceneObject_rotation(object)[i * 4] = 1.0f;               /* the diagonal */
         vcSceneObject_rotation_in_parent(object)[i * 4] = 1.0f;
-        vcSceneObject_bounds_min(object)[i] = FLT_MAX;
-        vcSceneObject_bounds_max(object)[i] = -FLT_MAX;
-        vcSceneObject_hit_bounds_min(object)[i] = FLT_MAX;
-        vcSceneObject_hit_bounds_max(object)[i] = -FLT_MAX;
+        (&LevelBox_min_x(vcSceneObject_bounds(object)))[i] = FLT_MAX;
+        (&LevelBox_max_x(vcSceneObject_bounds(object)))[i] = -FLT_MAX;
+        (&LevelBox_min_x(vcSceneObject_hit_bounds(object)))[i] = FLT_MAX;
+        (&LevelBox_max_x(vcSceneObject_hit_bounds(object)))[i] = -FLT_MAX;
     }
     vcSceneObject_handle(object) = handle;
     vcSceneObject_flags(object) = flags;

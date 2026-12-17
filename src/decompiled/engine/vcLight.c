@@ -15,26 +15,26 @@
    quadtree). */
 uint32_t vcLight_Create(void)
 {
-	uint32_t result = 0;
+	uint32_t vc_light = 0;
 
-	result = x86_call(crt_malloc, 0x00127FD7u, 1, 0x40u);
-	MEM32(result) = 0x3F000000u;
-	MEM32(result + 4u) = 0x3F000000u;
-	MEM32(result + 8u) = 0x3F000000u;
-	MEM32(result + 0xCu) = 0u;
-	MEM32(result + 0x10u) = 0u;
-	MEM32(result + 0x14u) = 0u;
-	MEM32(result + 0x18u) = 0u;
-	MEM32(result + 0x1Cu) = 0x3F800000u;
-	MEM32(result + 0x20u) = 0u;
-	MEM32(result + 0x24u) = 4u;
-	MEM32(result + 0x28u) = 1u;
-	MEM32(result + 0x2Cu) = 0u;
-	MEM32(result + 0x30u) = 0u;
-	MEM32(result + 0x34u) = 0u;
-	MEM32(result + 0x38u) = 0u;
-	MEM32(result + 0x3Cu) = 0u;
-	return result;
+	vc_light = x86_call(crt_malloc, 0x00127FD7u, 1, 0x40u);
+	vcLight_colour(vc_light)[0] = 0.5;
+	vcLight_colour(vc_light)[1] = 0.5;
+	vcLight_colour(vc_light)[2] = 0.5;
+	Vector3_x(vcLight_position_VA(vc_light)) = 0.0f;
+	Vector3_y(vcLight_position_VA(vc_light)) = 0.0f;
+	Vector3_z(vcLight_position_VA(vc_light)) = 0.0f;
+	vcLight_radius(vc_light) = 0.0f;
+	MEM32(vc_light + 0x1Cu) = 0x3F800000u;
+	MEM32(vc_light + 0x20u) = 0u;
+	vcLight_flags(vc_light) = 4u;
+	vcLight_enabled(vc_light) = 1u;
+	vcLight_list_flags(vc_light) = 0u;
+	Vector3_x(vcLight_local_vector_VA(vc_light)) = 0.0f;
+	Vector3_y(vcLight_local_vector_VA(vc_light)) = 0.0f;
+	Vector3_z(vcLight_local_vector_VA(vc_light)) = 0.0f;
+	vcLight_quadtree_entry(vc_light) = 0u;
+	return vc_light;
 }
 
 /* The destroy callback of vcLight: takes its entry (+0x3C) out of the lights' quadtree and frees it. */
@@ -132,9 +132,9 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 	vector3 = position;
 	if (vector3 != 0u)
 	{
-		vcLight_position(vc_light)[0] = Vector3_x(vector3);
-		vcLight_position(vc_light)[1] = Vector3_y(vector3);
-		vcLight_position(vc_light)[2] = Vector3_z(vector3);
+		Vector3_x(vcLight_position_VA(vc_light)) = Vector3_x(vector3);
+		Vector3_y(vcLight_position_VA(vc_light)) = Vector3_y(vector3);
+		Vector3_z(vcLight_position_VA(vc_light)) = Vector3_z(vector3);
 	}
 	quadtree_entry = vcLight_quadtree_entry(vc_light);
 	vcLight_radius(vc_light) = 5e+05;
@@ -185,18 +185,18 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 		if ((((uint8_t)vcLight_list_flags(light)) & 1u) == 0u)
 			SceneBoundsTreeGiveLight(vc_light_handle);
 		vcQuadtreeMove(vcLightQuadtree, vcLight_quadtree_entry(light), new_position, radius_3);
-		vcLight_position(light)[0] = MEMF(new_position);
-		vcLight_position(light)[1] = MEMF(new_position + 4u);
-		vcLight_position(light)[2] = MEMF(new_position + 8u);
+		Vector3_x(vcLight_position_VA(light)) = Vector3_x(new_position);
+		Vector3_y(vcLight_position_VA(light)) = Vector3_y(new_position);
+		Vector3_z(vcLight_position_VA(light)) = Vector3_z(new_position);
 		vcLight_radius_BITS(light) = radius_3;
 		result = SceneBoundsTreeGiveLight(vc_light_handle);
 		return result;
 	}
 	vc_quadtree_entry = vcQuadtreeInsert(vcLightQuadtree, new_position, radius_3, vc_light_handle);
 	vcLight_quadtree_entry(light) = vc_quadtree_entry;
-	vcLight_position(light)[0] = MEMF(new_position);
-	vcLight_position(light)[1] = MEMF(new_position + 4u);
-	vcLight_position(light)[2] = MEMF(new_position + 8u);
+	Vector3_x(vcLight_position_VA(light)) = Vector3_x(new_position);
+	Vector3_y(vcLight_position_VA(light)) = Vector3_y(new_position);
+	Vector3_z(vcLight_position_VA(light)) = Vector3_z(new_position);
 	vcLight_radius_BITS(light) = radius_3;
 	return SceneBoundsTreeGiveLight(vc_light_handle);
 }
@@ -244,10 +244,10 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 	else
 	{
 		light_radius = vcLight_radius_BITS(light);
-		local->centre[0].f = vcLight_position(light)[0];
+		local->centre[0].f = Vector3_x(vcLight_position_VA(light));
 		radius = light_radius;
-		local->centre[1].f = vcLight_position(light)[1];
-		local->centre[2].f = vcLight_position(light)[2];
+		local->centre[1].f = Vector3_y(vcLight_position_VA(light));
+		local->centre[2].f = Vector3_z(vcLight_position_VA(light));
 	}
 	enabled_2 = enabled;
 	if (enabled_2 == 0u)
@@ -317,7 +317,7 @@ void SceneObjectListAdd(uint32_t vc_light, uint32_t query, uint32_t light_handle
 {
 	uint8_t light_flags = 0;
 	uint32_t box_position = 0, box_rotation = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, light_position = 0, listed_cursor = 0, local_vector = 0, object_handle = 0, offset = 0, offset_2 = 0;
-	double f1 = 0, t1 = 0, t2 = 0;
+	double y = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -352,19 +352,19 @@ void SceneObjectListAdd(uint32_t vc_light, uint32_t query, uint32_t light_handle
 		light_position = vc_light + 0xCu;
 		box_position = query + 0x28u;
 		offset = frame;
-		f1 = x87_round(FLOAT_AT(light_position + 4u) - FLOAT_AT(box_position + 4u));
-		t1 = x87_round(FLOAT_AT(light_position + 8u) - FLOAT_AT(box_position + 8u));
-		MEMF(offset) = (float)x87_round(FLOAT_AT(light_position) - FLOAT_AT(box_position));
-		MEMF(offset + 4u) = (float)f1;
-		MEMF(offset + 8u) = (float)t1;
+		y = x87_round((double)Vector3_y(light_position) - (double)Vector3_y(box_position));
+		t1 = x87_round((double)Vector3_z(light_position) - (double)Vector3_z(box_position));
+		Vector3_x(offset) = (float)x87_round((double)Vector3_x(light_position) - (double)Vector3_x(box_position));
+		Vector3_y(offset) = (float)y;
+		Vector3_z(offset) = (float)t1;
 		local_vector = vc_light + 0x30u;
 		box_rotation = query + 4u;
 		offset_2 = frame;
-		f1 = x87_round(x87_round(FLOAT_AT(box_rotation + 0x1Cu) * FLOAT_AT(offset_2 + 8u)) + x87_round(x87_round(FLOAT_AT(box_rotation + 0x10u) * FLOAT_AT(offset_2 + 4u)) + x87_round(FLOAT_AT(box_rotation + 4u) * FLOAT_AT(offset_2))));
-		t2 = x87_round(x87_round(FLOAT_AT(box_rotation + 0x20u) * FLOAT_AT(offset_2 + 8u)) + x87_round(x87_round(FLOAT_AT(box_rotation + 0x14u) * FLOAT_AT(offset_2 + 4u)) + x87_round(FLOAT_AT(box_rotation + 8u) * FLOAT_AT(offset_2))));
-		MEMF(local_vector) = (float)x87_round(x87_round(FLOAT_AT(box_rotation + 0x18u) * FLOAT_AT(offset_2 + 8u)) + x87_round(x87_round(FLOAT_AT(box_rotation + 0xCu) * FLOAT_AT(offset_2 + 4u)) + x87_round(FLOAT_AT(box_rotation) * FLOAT_AT(offset_2))));
-		MEMF(local_vector + 4u) = (float)f1;
-		MEMF(local_vector + 8u) = (float)t2;
+		y = x87_round(x87_round((double)Matrix3x3_zy(box_rotation) * (double)Vector3_z(offset_2)) + x87_round(x87_round((double)Matrix3x3_yy(box_rotation) * (double)Vector3_y(offset_2)) + x87_round((double)Matrix3x3_xy(box_rotation) * (double)Vector3_x(offset_2))));
+		t2 = x87_round(x87_round((double)Matrix3x3_zz(box_rotation) * (double)Vector3_z(offset_2)) + x87_round(x87_round((double)Matrix3x3_yz(box_rotation) * (double)Vector3_y(offset_2)) + x87_round((double)Matrix3x3_xz(box_rotation) * (double)Vector3_x(offset_2))));
+		Vector3_x(local_vector) = (float)x87_round(x87_round((double)Matrix3x3_zx(box_rotation) * (double)Vector3_z(offset_2)) + x87_round(x87_round((double)Matrix3x3_yx(box_rotation) * (double)Vector3_y(offset_2)) + x87_round((double)Matrix3x3_xx(box_rotation) * (double)Vector3_x(offset_2))));
+		Vector3_y(local_vector) = (float)y;
+		Vector3_z(local_vector) = (float)t2;
 		object_handle = vcObjectAddRef(light_handle);
 		MEM32(LightQuery_handles(query) + LightQuery_count(query) * 4u) = object_handle;
 		LightQuery_count(query)++;
@@ -634,7 +634,7 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 	uint8_t light_flags = 0;
 	uint32_t ambient_2 = 0, colour_sum = 0, colour_sum_2 = 0, colour_sum_3 = 0, frame = 0, light_colour = 0, light_cursor = 0, light_vector = 0, lights_end_2 = 0, normal_2 = 0, offset = 0, offset_2 = 0, offset_3 = 0, packed_colour = 0, position_2 = 0, scale_2 = 0, vc_light = 0;
 	uint32_t stack_1FFFEC = 0, stack_1FFFF0 = 0;
-	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
+	double f0 = 0, f1 = 0, f3 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -650,7 +650,7 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 		do
 		{
 			vc_light = MEM32(light_cursor);
-			light_flags = (uint8_t)MEM32(vc_light + 0x24u);
+			light_flags = (uint8_t)vcLight_flags(vc_light);
 			local->at_10[2] = vc_light;
 			if ((light_flags & 4u) == 0u)
 			{
@@ -658,7 +658,7 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 				{
 					normal_2 = normal;
 					light_vector = vc_light + 0x30u;
-					local->at_1C.f = (float)x87_round(x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(light_vector + 8u)) + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(light_vector + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(light_vector))));
+					local->at_1C.f = (float)x87_round(x87_round(FLOAT_AT(normal_2 + 8u) * (double)Vector3_z(light_vector)) + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * (double)Vector3_y(light_vector)) + x87_round(FLOAT_AT(normal_2) * (double)Vector3_x(light_vector))));
 					f0 = x87_float(local->at_1C.u);
 					stack_1FFFEC = float_to_bits((float)-f0);
 				}
@@ -668,11 +668,11 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 					light_colour = local->at_10[2];
 					colour_sum_2 = local->at_28;
 					colour_sum_3 = frame + 0xCu;
-					t1 = x87_round(x87_round(FLOAT_AT(light_colour) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2));
-					t2 = x87_round(x87_round(FLOAT_AT(light_colour + 4u) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2 + 4u));
-					MEMF(colour_sum_3 + 8u) = (float)x87_round(x87_round(FLOAT_AT(light_colour + 8u) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2 + 8u));
-					MEMF(colour_sum_3) = (float)t1;
-					MEMF(colour_sum_3 + 4u) = (float)t2;
+					t1 = x87_round(x87_round((double)vcLight_colour(light_colour)[0] * x87_float(stack_1FFFEC)) + (double)ColorRGB_red(colour_sum_2));
+					t2 = x87_round(x87_round((double)vcLight_colour(light_colour)[1] * x87_float(stack_1FFFEC)) + (double)ColorRGB_green(colour_sum_2));
+					ColorRGB_blue(colour_sum_3) = (float)x87_round(x87_round((double)vcLight_colour(light_colour)[2] * x87_float(stack_1FFFEC)) + (double)ColorRGB_blue(colour_sum_2));
+					ColorRGB_red(colour_sum_3) = (float)t1;
+					ColorRGB_green(colour_sum_3) = (float)t2;
 				}
 			}
 			else
@@ -681,32 +681,32 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 				position_2 = position;
 				light_vector = local->at_28;
 				offset_3 = frame;
-				f1 = x87_round(FLOAT_AT(position_2 + 4u) - FLOAT_AT(light_vector + 4u));
-				t3 = x87_round(FLOAT_AT(position_2 + 8u) - FLOAT_AT(light_vector + 8u));
-				MEMF(offset_3) = (float)x87_round(FLOAT_AT(position_2) - FLOAT_AT(light_vector));
-				MEMF(offset_3 + 4u) = (float)f1;
-				MEMF(offset_3 + 8u) = (float)t3;
+				y = x87_round(FLOAT_AT(position_2 + 4u) - (double)Vector3_y(light_vector));
+				t3 = x87_round(FLOAT_AT(position_2 + 8u) - (double)Vector3_z(light_vector));
+				Vector3_x(offset_3) = (float)x87_round(FLOAT_AT(position_2) - (double)Vector3_x(light_vector));
+				Vector3_y(offset_3) = (float)y;
+				Vector3_z(offset_3) = (float)t3;
 				offset = frame;
-				f0 = x87_round(x87_round(FLOAT_AT(offset + 8u) * FLOAT_AT(offset + 8u)) + x87_round(x87_round(FLOAT_AT(offset + 4u) * FLOAT_AT(offset + 4u)) + x87_round(FLOAT_AT(offset) * FLOAT_AT(offset))));
+				f0 = x87_round(x87_round((double)Vector3_z(offset) * (double)Vector3_z(offset)) + x87_round(x87_round((double)Vector3_y(offset) * (double)Vector3_y(offset)) + x87_round((double)Vector3_x(offset) * (double)Vector3_x(offset))));
 				if (!(0.0f >= f0))
 				{
 					f0 = x87_round(sqrt(f0));
 					f1 = x87_round(1.0 / f0);
 					f3 = f1;
-					t4 = x87_round(FLOAT_AT(offset + 4u) * f1);
-					t5 = x87_round(f3 * FLOAT_AT(offset));
-					MEMF(offset + 8u) = (float)x87_round(FLOAT_AT(offset + 8u) * f3);
-					MEMF(offset + 4u) = (float)t4;
-					MEMF(offset) = (float)t5;
+					t4 = x87_round((double)Vector3_y(offset) * f1);
+					t5 = x87_round(f3 * (double)Vector3_x(offset));
+					Vector3_z(offset) = (float)x87_round((double)Vector3_z(offset) * f3);
+					Vector3_y(offset) = (float)t4;
+					Vector3_x(offset) = (float)t5;
 					local->at_20[1] = (float)f0;
 				}
 				else
 					local->at_20[1] = (float)f0;
-				if ((MEM8(vc_light + 0x24u) & 0x10u) != 0u || !((double)local->at_20[1] > FLOAT_AT(vc_light + 0x18u)))
+				if ((((uint8_t)vcLight_flags(vc_light)) & 0x10u) != 0u || !((double)local->at_20[1] > (double)vcLight_radius(vc_light)))
 				{
 					normal_2 = normal;
 					offset_2 = frame;
-					local->at_20[0] = (float)x87_round(x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(offset_2 + 8u)) + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(offset_2 + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(offset_2))));
+					local->at_20[0] = (float)x87_round(x87_round(FLOAT_AT(normal_2 + 8u) * (double)Vector3_z(offset_2)) + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * (double)Vector3_y(offset_2)) + x87_round(FLOAT_AT(normal_2) * (double)Vector3_x(offset_2))));
 					f0 = (double)local->at_20[0];
 					stack_1FFFEC = float_to_bits((float)-f0);
 					if (x87_float(stack_1FFFEC) > 0.0f)
@@ -715,11 +715,11 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 						light_colour = local->at_10[2];
 						colour_sum_2 = local->at_28;
 						colour_sum_3 = frame + 0xCu;
-						t1 = x87_round(x87_round(FLOAT_AT(light_colour) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2));
-						t2 = x87_round(x87_round(FLOAT_AT(light_colour + 4u) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2 + 4u));
-						MEMF(colour_sum_3 + 8u) = (float)x87_round(x87_round(FLOAT_AT(light_colour + 8u) * x87_float(stack_1FFFEC)) + FLOAT_AT(colour_sum_2 + 8u));
-						MEMF(colour_sum_3) = (float)t1;
-						MEMF(colour_sum_3 + 4u) = (float)t2;
+						t1 = x87_round(x87_round((double)vcLight_colour(light_colour)[0] * x87_float(stack_1FFFEC)) + (double)ColorRGB_red(colour_sum_2));
+						t2 = x87_round(x87_round((double)vcLight_colour(light_colour)[1] * x87_float(stack_1FFFEC)) + (double)ColorRGB_green(colour_sum_2));
+						ColorRGB_blue(colour_sum_3) = (float)x87_round(x87_round((double)vcLight_colour(light_colour)[2] * x87_float(stack_1FFFEC)) + (double)ColorRGB_blue(colour_sum_2));
+						ColorRGB_red(colour_sum_3) = (float)t1;
+						ColorRGB_green(colour_sum_3) = (float)t2;
 					}
 				}
 			}
@@ -751,11 +751,11 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 	scale_2 = scale;
 	ambient_2 = ambient;
 	colour_sum_3 = frame + 0xCu;
-	t6 = x87_round(x87_round(x87_float(local->at_10[0]) * FLOAT_AT(scale_2 + 4u)) + FLOAT_AT(ambient_2 + 4u));
-	t7 = x87_round(x87_round(x87_float(local->at_10[1]) * FLOAT_AT(scale_2 + 8u)) + FLOAT_AT(ambient_2 + 8u));
-	MEMF(colour_sum_3) = (float)x87_round(x87_round(x87_float(local->colour_sum) * FLOAT_AT(scale_2)) + FLOAT_AT(ambient_2));
-	MEMF(colour_sum_3 + 8u) = (float)t7;
-	MEMF(colour_sum_3 + 4u) = (float)t6;
+	t6 = x87_round(x87_round((double)ColorRGB_green(colour_sum) * FLOAT_AT(scale_2 + 4u)) + FLOAT_AT(ambient_2 + 4u));
+	t7 = x87_round(x87_round((double)ColorRGB_blue(colour_sum) * FLOAT_AT(scale_2 + 8u)) + FLOAT_AT(ambient_2 + 8u));
+	ColorRGB_red(colour_sum_3) = (float)x87_round(x87_round((double)ColorRGB_red(colour_sum) * FLOAT_AT(scale_2)) + FLOAT_AT(ambient_2));
+	ColorRGB_blue(colour_sum_3) = (float)t7;
+	ColorRGB_green(colour_sum_3) = (float)t6;
 	if (!(x87_float(local->colour_sum) < 0.0f))
 	{
 		if (x87_float(local->colour_sum) > 1.0)
@@ -991,7 +991,7 @@ uint32_t LightListComputePackedColor(uint32_t base_color, uint32_t lights, uint3
 	LightListComputePackedColor_Locals *local = NULL;
 	uint8_t light_flags = 0;
 	uint32_t base_blue = 0, base_green = 0, colour_sum = 0, colour_sum_2 = 0, frame = 0, light_colour = 0, light_cursor = 0, light_vector = 0, normal_2 = 0, offset = 0, offset_2 = 0, offset_3 = 0, position_2 = 0, vc_light = 0;
-	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
+	double f0 = 0, f1 = 0, f3 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x38u;
 	frame = g_esp;
@@ -1007,7 +1007,7 @@ uint32_t LightListComputePackedColor(uint32_t base_color, uint32_t lights, uint3
 		do
 		{
 			vc_light = MEM32(light_cursor);
-			light_flags = (uint8_t)MEM32(vc_light + 0x24u);
+			light_flags = (uint8_t)vcLight_flags(vc_light);
 			local->at_18[0].u = vc_light;
 			if ((light_flags & 4u) == 0u)
 			{
@@ -1016,8 +1016,8 @@ uint32_t LightListComputePackedColor(uint32_t base_color, uint32_t lights, uint3
 					local->at_28[0] = vc_light + 0x30u;
 					normal_2 = normal;
 					light_vector = local->at_28[0];
-					t1 = x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(light_vector + 8u));
-					local->at_18[1].f = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(light_vector + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(light_vector))));
+					t1 = x87_round(FLOAT_AT(normal_2 + 8u) * (double)Vector3_z(light_vector));
+					local->at_18[1].f = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * (double)Vector3_y(light_vector)) + x87_round(FLOAT_AT(normal_2) * (double)Vector3_x(light_vector))));
 					f0 = x87_float(local->at_18[1].u);
 					local->at_30 = (float)-f0;
 				}
@@ -1028,12 +1028,12 @@ uint32_t LightListComputePackedColor(uint32_t base_color, uint32_t lights, uint3
 					light_colour = local->at_18[0].u;
 					colour_sum = local->at_28[1];
 					colour_sum_2 = local->at_28[0];
-					t2 = x87_round(FLOAT_AT(light_colour + 8u) * (double)local->at_30);
-					t3 = x87_round(x87_round(FLOAT_AT(light_colour) * (double)local->at_30) + FLOAT_AT(colour_sum));
-					t4 = x87_round(x87_round(FLOAT_AT(light_colour + 4u) * (double)local->at_30) + FLOAT_AT(colour_sum + 4u));
-					MEMF(colour_sum_2 + 8u) = (float)x87_round(t2 + FLOAT_AT(colour_sum + 8u));
-					MEMF(colour_sum_2) = (float)t3;
-					MEMF(colour_sum_2 + 4u) = (float)t4;
+					t2 = x87_round((double)vcLight_colour(light_colour)[2] * (double)local->at_30);
+					t3 = x87_round(x87_round((double)vcLight_colour(light_colour)[0] * (double)local->at_30) + (double)ColorRGB_red(colour_sum));
+					t4 = x87_round(x87_round((double)vcLight_colour(light_colour)[1] * (double)local->at_30) + (double)ColorRGB_green(colour_sum));
+					ColorRGB_blue(colour_sum_2) = (float)x87_round(t2 + (double)ColorRGB_blue(colour_sum));
+					ColorRGB_red(colour_sum_2) = (float)t3;
+					ColorRGB_green(colour_sum_2) = (float)t4;
 				}
 			}
 			else
@@ -1043,37 +1043,37 @@ uint32_t LightListComputePackedColor(uint32_t base_color, uint32_t lights, uint3
 				position_2 = position;
 				light_vector = local->at_28[0];
 				offset_2 = local->at_28[1];
-				f1 = x87_round(FLOAT_AT(position_2 + 4u) - FLOAT_AT(light_vector + 4u));
-				t5 = x87_round(FLOAT_AT(position_2 + 8u) - FLOAT_AT(light_vector + 8u));
-				MEMF(offset_2) = (float)x87_round(FLOAT_AT(position_2) - FLOAT_AT(light_vector));
-				MEMF(offset_2 + 4u) = (float)f1;
-				MEMF(offset_2 + 8u) = (float)t5;
+				y = x87_round(FLOAT_AT(position_2 + 4u) - (double)Vector3_y(light_vector));
+				t5 = x87_round(FLOAT_AT(position_2 + 8u) - (double)Vector3_z(light_vector));
+				Vector3_x(offset_2) = (float)x87_round(FLOAT_AT(position_2) - (double)Vector3_x(light_vector));
+				Vector3_y(offset_2) = (float)y;
+				Vector3_z(offset_2) = (float)t5;
 				local->at_28[0] = frame;
 				offset_3 = local->at_28[0];
-				t6 = x87_round(FLOAT_AT(offset_3 + 8u) * FLOAT_AT(offset_3 + 8u));
-				f0 = x87_round(t6 + x87_round(x87_round(FLOAT_AT(offset_3 + 4u) * FLOAT_AT(offset_3 + 4u)) + x87_round(FLOAT_AT(offset_3) * FLOAT_AT(offset_3))));
+				t6 = x87_round((double)Vector3_z(offset_3) * (double)Vector3_z(offset_3));
+				f0 = x87_round(t6 + x87_round(x87_round((double)Vector3_y(offset_3) * (double)Vector3_y(offset_3)) + x87_round((double)Vector3_x(offset_3) * (double)Vector3_x(offset_3))));
 				if (!(0.0f >= f0))
 				{
 					f0 = x87_round(sqrt(f0));
 					f1 = x87_round(1.0 / f0);
 					f3 = f1;
-					t7 = x87_round(FLOAT_AT(offset_3 + 8u) * f3);
-					t8 = x87_round(FLOAT_AT(offset_3 + 4u) * f1);
-					t9 = x87_round(f3 * FLOAT_AT(offset_3));
-					MEMF(offset_3 + 8u) = (float)t7;
-					MEMF(offset_3 + 4u) = (float)t8;
-					MEMF(offset_3) = (float)t9;
+					t7 = x87_round((double)Vector3_z(offset_3) * f3);
+					t8 = x87_round((double)Vector3_y(offset_3) * f1);
+					t9 = x87_round(f3 * (double)Vector3_x(offset_3));
+					Vector3_z(offset_3) = (float)t7;
+					Vector3_y(offset_3) = (float)t8;
+					Vector3_x(offset_3) = (float)t9;
 					local->at_18[3].f = (float)f0;
 				}
 				else
 					local->at_18[3].f = (float)f0;
-				if ((MEM8(vc_light + 0x24u) & 0x10u) != 0u || !(x87_float(local->at_18[3].u) > FLOAT_AT(vc_light + 0x18u)))
+				if ((((uint8_t)vcLight_flags(vc_light)) & 0x10u) != 0u || !(x87_float(local->at_18[3].u) > (double)vcLight_radius(vc_light)))
 				{
 					local->at_28[0] = frame;
 					normal_2 = normal;
 					offset = local->at_28[0];
-					t10 = x87_round(FLOAT_AT(normal_2 + 8u) * FLOAT_AT(offset + 8u));
-					local->at_18[2].f = (float)x87_round(t10 + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * FLOAT_AT(offset + 4u)) + x87_round(FLOAT_AT(normal_2) * FLOAT_AT(offset))));
+					t10 = x87_round(FLOAT_AT(normal_2 + 8u) * (double)Vector3_z(offset));
+					local->at_18[2].f = (float)x87_round(t10 + x87_round(x87_round(FLOAT_AT(normal_2 + 4u) * (double)Vector3_y(offset)) + x87_round(FLOAT_AT(normal_2) * (double)Vector3_x(offset))));
 					f0 = x87_float(local->at_18[2].u);
 					local->at_30 = (float)-f0;
 					if ((double)local->at_30 > 0.0f)
@@ -1083,12 +1083,12 @@ uint32_t LightListComputePackedColor(uint32_t base_color, uint32_t lights, uint3
 						light_colour = local->at_18[0].u;
 						colour_sum = local->at_28[1];
 						colour_sum_2 = local->at_28[0];
-						t2 = x87_round(FLOAT_AT(light_colour + 8u) * (double)local->at_30);
-						t3 = x87_round(x87_round(FLOAT_AT(light_colour) * (double)local->at_30) + FLOAT_AT(colour_sum));
-						t4 = x87_round(x87_round(FLOAT_AT(light_colour + 4u) * (double)local->at_30) + FLOAT_AT(colour_sum + 4u));
-						MEMF(colour_sum_2 + 8u) = (float)x87_round(t2 + FLOAT_AT(colour_sum + 8u));
-						MEMF(colour_sum_2) = (float)t3;
-						MEMF(colour_sum_2 + 4u) = (float)t4;
+						t2 = x87_round((double)vcLight_colour(light_colour)[2] * (double)local->at_30);
+						t3 = x87_round(x87_round((double)vcLight_colour(light_colour)[0] * (double)local->at_30) + (double)ColorRGB_red(colour_sum));
+						t4 = x87_round(x87_round((double)vcLight_colour(light_colour)[1] * (double)local->at_30) + (double)ColorRGB_green(colour_sum));
+						ColorRGB_blue(colour_sum_2) = (float)x87_round(t2 + (double)ColorRGB_blue(colour_sum));
+						ColorRGB_red(colour_sum_2) = (float)t3;
+						ColorRGB_green(colour_sum_2) = (float)t4;
 					}
 				}
 			}
@@ -1198,9 +1198,9 @@ void LightSetFromObject(uint32_t vc_light, uint32_t light_index)
 	local->at_54[1] = 0u;
 	if (t1 == 0u)
 	{
-		vector_x = vcLight_position(vc_light)[0];
-		vector_y = vcLight_position(vc_light)[1];
-		vector_z_2 = vcLight_position(vc_light)[2];
+		vector_x = Vector3_x(vcLight_position_VA(vc_light));
+		vector_y = Vector3_y(vcLight_position_VA(vc_light));
+		vector_z_2 = Vector3_z(vcLight_position_VA(vc_light));
 		local->vector_x = vector_x;
 		local->vector_y_2 = vector_y;
 		local->at_0 = 3u;
@@ -1209,9 +1209,9 @@ void LightSetFromObject(uint32_t vc_light, uint32_t light_index)
 		g_esp = g_esp + 0x68u;
 		return;
 	}
-	vector_y_2 = vcLight_position(vc_light)[1];
-	local->at_34 = vcLight_position(vc_light)[0];
-	vector_z = vcLight_position(vc_light)[2];
+	vector_y_2 = Vector3_y(vcLight_position_VA(vc_light));
+	local->at_34 = Vector3_x(vcLight_position_VA(vc_light));
+	vector_z = Vector3_z(vcLight_position_VA(vc_light));
 	light_range = vcLight_radius(vc_light);
 	local->vector_y = vector_y_2;
 	local->vector_z = vector_z;

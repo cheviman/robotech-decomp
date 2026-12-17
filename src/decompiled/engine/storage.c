@@ -261,10 +261,14 @@ void StorageDevicesApplyChanges(uint32_t inserted, uint32_t removed)
 		{
 			MEM32(vc_storage_device + unit_offset + 0x3DC58u) = edi;
 			MEM32(vc_storage_device + unit_offset + 0x3DC54u) = port;
+			storage_device = vc_storage_device + unit_offset + 0x3DC40u;
 			MEM32(vc_storage_device + unit_offset + 0x3DC4Cu) = 1u;
-			mounted = StorageDeviceMount(port, vc_storage_device + unit_offset + 0x3DC40u);
+			mounted = StorageDeviceMount(port, storage_device);
 			if (mounted == 0u)
-				StorageDeviceQueryFreeSpace(vcStorageDevices + unit_offset + 0x3DC40u);
+			{
+				storage_device = vcStorageDevices + unit_offset + 0x3DC40u;
+				StorageDeviceQueryFreeSpace(storage_device);
+			}
 			vc_storage_device = vcStorageDevices;
 		}
 		if (edi == 1u)
@@ -272,15 +276,15 @@ void StorageDevicesApplyChanges(uint32_t inserted, uint32_t removed)
 		if ((removed_2 & ebx) != 0u)
 		{
 			storage_device = vc_storage_device + unit_offset + 0x3DC40u;
-			if (MEM32(vc_storage_device + unit_offset + 0x3DC48u) == 0u && MEM32(storage_device + 0xCu) != 0u && MEM32(storage_device + 0x10u) != 0u)
+			if (MEM32(vc_storage_device + unit_offset + 0x3DC48u) == 0u && vcStorageDevice_present(storage_device) != 0u && vcStorageDevice_mounted(storage_device) != 0u)
 			{
-				x86_call(XUnmountMU, 0x0012DC33u, 2, MEM32(storage_device + 0x14u), MEM32(storage_device + 0x18u));
-				MEM8(storage_device) = 0u;
+				x86_call(XUnmountMU, 0x0012DC33u, 2, vcStorageDevice_port(storage_device), vcStorageDevice_slot(storage_device));
+				vcStorageDevice_drive_letter(storage_device) = 0u;
 				edi = storage_device + 1u;
 				x86_call(xapi_lstrcpyA, 0x0012DC44u, 2, edi, StorageDriveRootTemplate);
 				vc_storage_device = vcStorageDevices;
 				MEM8(edi) = 0u;
-				MEM32(storage_device + 0x10u) = 0u;
+				vcStorageDevice_mounted(storage_device) = 0u;
 			}
 			MEM32(vc_storage_device + unit_offset + 0x3DC4Cu) = 0u;
 			x86_rep_stos32(vc_storage_device + unit_offset + 0x3DC40u, 0u, 0xF710u);

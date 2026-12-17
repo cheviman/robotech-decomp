@@ -105,7 +105,7 @@ uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 	until_progress = 8u;
 	vcFileReadU32(file_2, vc_pak);
 	object_count = vcPak_object_count(vc_pak);
-	MEM32(vc_pak + 0x4u) = object_count;
+	vcPak_loaded_object_count(vc_pak) = object_count;
 	x86_call(crt_calloc, 0x00112C25u, 2, object_count, 4u);
 	objects = g_eax;
 	vcPak_objects(vc_pak) = objects;

@@ -358,8 +358,7 @@ void CiviliansInitUnitPool(uint32_t handle)
 
 typedef volatile struct
 {
-	uint32_t margin;
-	uint32_t at_4[2];
+	uint32_t margin[3];
 } CiviliansUpdateBoundingBox_Locals;
 
 /* Computes the bounding box of the Civilians object's active node list at 0x2720, expands it by 5.0, and
@@ -367,8 +366,8 @@ typedef volatile struct
 uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 {
 	CiviliansUpdateBoundingBox_Locals *local = NULL;
-	uint32_t bounds_max = 0, bounds_min = 0, bounds_min_2 = 0, bounds_min_3 = 0, bounds_ptr = 0, cosmetic_unit = 0, frame = 0, margin = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
-	double f1 = 0, t1 = 0, t2 = 0;
+	uint32_t bounds = 0, bounds_max = 0, bounds_min = 0, bounds_ptr = 0, cosmetic_unit = 0, frame = 0, level_box = 0, margin = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
+	double min_y = 0, y = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -388,52 +387,52 @@ uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 	}
 	else
 		vc_physique_manager_2 = vcObjectCacheData;
-	local->margin = 0x40A00000u;
-	local->at_4[0] = 0x40A00000u;
-	local->at_4[1] = 0x40A00000u;
-	bounds_min_2 = vc_physique_manager_2 + 0x60u;
-	MEM32(bounds_min_2) = 0x7F7FFFFFu;
-	MEM32(bounds_min_2 + 4u) = 0x7F7FFFFFu;
-	MEM32(bounds_min_2 + 8u) = 0x7F7FFFFFu;
-	MEM32(bounds_min_2 + 0xCu) = 0xFF7FFFFFu;
-	MEM32(bounds_min_2 + 0x10u) = 0xFF7FFFFFu;
-	MEM32(bounds_min_2 + 0x14u) = 0xFF7FFFFFu;
+	local->margin[0] = 0x40A00000u;
+	local->margin[1] = 0x40A00000u;
+	local->margin[2] = 0x40A00000u;
+	bounds = vc_physique_manager_2 + 0x60u;
+	LevelBox_min_x(bounds) = 3.4028235e+38f;
+	LevelBox_min_y(bounds) = 3.4028235e+38f;
+	LevelBox_min_z(bounds) = 3.4028235e+38f;
+	LevelBox_max_x(bounds) = -3.4028235e+38f;
+	LevelBox_max_y(bounds) = -3.4028235e+38f;
+	LevelBox_max_z(bounds) = -3.4028235e+38f;
 	cosmetic_unit = vcPhysiqueManager_first_unit(vc_physique_manager_2);
 	if (cosmetic_unit != 0u)
 	{
 		do
 		{
-			if ((double)CosmeticUnit_position(cosmetic_unit)[0] < FLOAT_AT(bounds_min_2))
-				MEMF(bounds_min_2) = CosmeticUnit_position(cosmetic_unit)[0];
-			if ((double)CosmeticUnit_position(cosmetic_unit)[1] < FLOAT_AT(bounds_min_2 + 4u))
-				MEMF(bounds_min_2 + 4u) = CosmeticUnit_position(cosmetic_unit)[1];
-			if ((double)CosmeticUnit_position(cosmetic_unit)[2] < FLOAT_AT(bounds_min_2 + 8u))
-				MEMF(bounds_min_2 + 8u) = CosmeticUnit_position(cosmetic_unit)[2];
-			if ((double)CosmeticUnit_position(cosmetic_unit)[0] > FLOAT_AT(bounds_min_2 + 0xCu))
-				MEMF(bounds_min_2 + 0xCu) = CosmeticUnit_position(cosmetic_unit)[0];
-			if ((double)CosmeticUnit_position(cosmetic_unit)[1] > FLOAT_AT(bounds_min_2 + 0x10u))
-				MEMF(bounds_min_2 + 0x10u) = CosmeticUnit_position(cosmetic_unit)[1];
-			if ((double)CosmeticUnit_position(cosmetic_unit)[2] > FLOAT_AT(bounds_min_2 + 0x14u))
-				MEMF(bounds_min_2 + 0x14u) = CosmeticUnit_position(cosmetic_unit)[2];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[0] < (double)LevelBox_min_x(bounds))
+				LevelBox_min_x(bounds) = CosmeticUnit_position(cosmetic_unit)[0];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[1] < (double)LevelBox_min_y(bounds))
+				LevelBox_min_y(bounds) = CosmeticUnit_position(cosmetic_unit)[1];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[2] < (double)LevelBox_min_z(bounds))
+				LevelBox_min_z(bounds) = CosmeticUnit_position(cosmetic_unit)[2];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[0] > (double)LevelBox_max_x(bounds))
+				LevelBox_max_x(bounds) = CosmeticUnit_position(cosmetic_unit)[0];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[1] > (double)LevelBox_max_y(bounds))
+				LevelBox_max_y(bounds) = CosmeticUnit_position(cosmetic_unit)[1];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[2] > (double)LevelBox_max_z(bounds))
+				LevelBox_max_z(bounds) = CosmeticUnit_position(cosmetic_unit)[2];
 			cosmetic_unit = CosmeticUnit_next(cosmetic_unit);
 		} while (cosmetic_unit != 0u);
 	}
 	bounds_max = vc_physique_manager_2 + 0x6Cu;
 	bounds_ptr = bounds_max;
 	margin = frame;
-	f1 = x87_round(FLOAT_AT(bounds_ptr + 4u) + x87_float(local->at_4[0]));
-	t1 = x87_round(FLOAT_AT(bounds_ptr + 8u) + x87_float(local->at_4[1]));
-	MEMF(bounds_max) = (float)x87_round(FLOAT_AT(bounds_ptr) + x87_float(local->margin));
-	MEMF(bounds_max + 4u) = (float)f1;
-	MEMF(bounds_max + 8u) = (float)t1;
-	bounds_min_3 = bounds_min_2;
+	y = x87_round((double)Vector3_y(bounds_ptr) + (double)Vector3_y(margin));
+	t1 = x87_round((double)Vector3_z(bounds_ptr) + (double)Vector3_z(margin));
+	Vector3_x(bounds_max) = (float)x87_round((double)Vector3_x(bounds_ptr) + (double)Vector3_x(margin));
+	Vector3_y(bounds_max) = (float)y;
+	Vector3_z(bounds_max) = (float)t1;
+	level_box = bounds;
 	margin = frame;
-	bounds_min = bounds_min_2;
-	f1 = x87_round(FLOAT_AT(bounds_min_3 + 4u) - x87_float(local->at_4[0]));
-	t2 = x87_round(FLOAT_AT(bounds_min_3 + 8u) - x87_float(local->at_4[1]));
-	MEMF(bounds_min) = (float)x87_round(FLOAT_AT(bounds_min_3) - x87_float(local->margin));
-	MEMF(bounds_min + 4u) = (float)f1;
-	MEMF(bounds_min + 8u) = (float)t2;
+	bounds_min = bounds;
+	min_y = x87_round((double)LevelBox_min_y(level_box) - (double)Vector3_y(margin));
+	t2 = x87_round((double)LevelBox_min_z(level_box) - (double)Vector3_z(margin));
+	LevelBox_min_x(bounds_min) = (float)x87_round((double)LevelBox_min_x(level_box) - (double)Vector3_x(margin));
+	LevelBox_min_y(bounds_min) = (float)min_y;
+	LevelBox_min_z(bounds_min) = (float)t2;
 	bounds_min = SceneObjectInsertBoundsAndHitBounds(bounds_min, vc_physique_manager_2, vc_physique_manager_2, vc_physique_manager_2 + 0x24u);
 	g_esp = g_esp + 0xCu;
 	return bounds_min;

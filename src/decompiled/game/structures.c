@@ -1231,7 +1231,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	uint32_t attacker = 0, attacker_handle = 0, bone_matrix = 0, broken_stage = 0, building_2 = 0, building_3 = 0, building_model = 0, chatter_damage_record = 0, chunk_variant_less_one = 0, chunk_variant_less_two = 0, damage_record = 0, explosion_variant_less_one = 0, explosion_variant_less_two = 0, explosion_vector = 0, flags = 0, frame = 0, game_object_entry_2 = 0, game_object_family = 0, glass_made = 0, glass_variant_less_one = 0, glass_variant_less_two = 0, groups = 0, groups_2 = 0, hit_flag_bits = 0, hit_group_flags = 0, hitter = 0, hitter_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, local_normal = 0, local_point = 0, main_multi_sub = 0, main_object_ref = 0, model_node = 0, model_point = 0, next_flag_bits = 0, next_group_flags = 0, next_index = 0, next_node = 0, next_stage = 0, node_count = 0, node_index = 0, node_vectors = 0, object_data = 0, player = 0, player_handle = 0, rotation = 0, rotation_for_direction = 0, rotation_for_point = 0, scene = 0, smoke_variant_less_one = 0, smoke_variant_less_two = 0, smoke_vector = 0, source_model_point = 0, stage = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, world_direction = 0, world_point = 0;
 	uint32_t node_vectors_3 = 0, stack_FC = 0, model_node_2 = 0, stack_104 = 0, start_data = 0, type = 0, type_4 = 0, data_2 = 0, building_5 = 0, stack_F8 = 0, node_vectors_2 = 0, glass_made_2 = 0, matrix = 0, position = 0, stack = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t11 = 0, t12 = 0, t13 = 0;
-	double f1 = 0, hit_points = 0, t8 = 0, t9 = 0, t10 = 0;
+	double hit_points = 0, y = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0xF4u;
 	frame = g_esp;
@@ -1277,7 +1277,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	damage_record = data;
 	hit_points = x87_round((double)Building_hit_points(building_2) - (double)DamageData_amount(damage_record));
 	main_multi_sub = object_data;
-	stack_104 = DamageData_position_BITS(damage_record)[1];
+	stack_104 = Vector3_y_BITS(DamageData_position_VA(damage_record));
 	Building_hit_points(building_2) = (float)hit_points;
 	if (hit_points <= 0.0f && stack_FC == 0u)
 	{
@@ -1311,7 +1311,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		mask = 0x40u;
 		ChatterPlayRandomLine(DamageData_attacker(damage_record), attacker, mask);
 	}
-	node_count = MEM32(main_multi_sub);
+	node_count = vcMultiSub_raw_count(main_multi_sub);
 	model_node = building_model + 0x44u;
 	node_index = 0u;
 	stage = building_2 + 0x70u;
@@ -1334,7 +1334,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		node_index++;
 		stage += 0x20u;
 		model_node += 0xD4u;
-		if ((int32_t)MEM32(main_multi_sub) <= (int32_t)node_index)
+		if (vcMultiSub_raw_count(main_multi_sub) <= (int32_t)node_index)
 		{
 			local->at_18[1] = node_index;
 			local->at_18[0] = stage;
@@ -1356,23 +1356,23 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	local->at_74[0] = (next_index << 5) + building_2 + 0x70u;
 	vcSceneObjectGetTransform(Building_scene(building_2), frame + 0xD0u, frame + 0x30u);
 	node_index = node_index << 7;
-	VectorAdd(frame + 0x30u, frame + 0x30u, MEM32(main_multi_sub + 0x14u) + node_index + 0x70u);
+	VectorAdd(frame + 0x30u, frame + 0x30u, vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x70u);
 	x86_rep_stos32(frame + 0x7Cu, 0u, 0x15u);
 	VectorAdd(frame + 0xB0u, main_multi_sub + 0x1840u, frame + 0x30u);
 	VectorAdd(frame + 0xBCu, main_multi_sub + 0x184Cu, frame + 0x30u);
 	local->at_C8[1] = 0xFFFFFFFFu;
 	local->at_C8[0] = 0u;
-	local->at_88[0] = (float)FLOAT_AT(MEM32(main_multi_sub + 0x14u) + node_index + 0x40u);
-	local->at_88[1] = (float)FLOAT_AT(MEM32(main_multi_sub + 0x14u) + node_index + 0x44u);
-	local->at_88[2] = (float)FLOAT_AT(MEM32(main_multi_sub + 0x14u) + node_index + 0x48u);
-	local->at_88[3] = (float)FLOAT_AT(MEM32(main_multi_sub + 0x14u) + node_index + 0x50u);
-	local->at_88[4] = (float)FLOAT_AT(MEM32(main_multi_sub + 0x14u) + node_index + 0x54u);
-	local->at_88[5] = (float)FLOAT_AT(MEM32(main_multi_sub + 0x14u) + node_index + 0x58u);
+	local->at_88[0] = (float)FLOAT_AT(vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x40u);
+	local->at_88[1] = (float)FLOAT_AT(vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x44u);
+	local->at_88[2] = (float)FLOAT_AT(vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x48u);
+	local->at_88[3] = (float)FLOAT_AT(vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x50u);
+	local->at_88[4] = (float)FLOAT_AT(vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x54u);
+	local->at_88[5] = (float)FLOAT_AT(vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x58u);
 	t1 = (int8_t)Building_variants(building_2)[0];
 	chunk_variant_less_one = t1 - 1u;
-	local->at_88[6] = (float)FLOAT_AT(MEM32(main_multi_sub + 0x14u) + node_index + 0x60u);
-	local->at_88[7] = (float)FLOAT_AT(MEM32(main_multi_sub + 0x14u) + node_index + 0x64u);
-	local->at_88[8] = (float)FLOAT_AT(MEM32(main_multi_sub + 0x14u) + node_index + 0x68u);
+	local->at_88[6] = (float)FLOAT_AT(vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x60u);
+	local->at_88[7] = (float)FLOAT_AT(vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x64u);
+	local->at_88[8] = (float)FLOAT_AT(vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x68u);
 	if (t1 == 1u)
 	{
 		start_data = frame + 0x7Cu;
@@ -1405,7 +1405,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		game_object_family = GameObjectFamilies(4);
 		if ((int32_t)(MEM32(GameObjectFamily_types(game_object_family)[78] + 0x34u) + MEM32(GameObjectFamily_types(game_object_family)[77] + 0x34u) + MEM32(GameObjectFamily_types(game_object_family)[76] + 0x34u)) > 8)
 			break;
-		MatrixTransformPoint(frame + 0x20u, node_vectors_2 + 0x60u, MEM32(main_multi_sub + 0x14u) + node_index + 0x40u);
+		MatrixTransformPoint(frame + 0x20u, node_vectors_2 + 0x60u, vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x40u);
 		rotation = building_2 + 0xCu;
 		vcTransformPoint(frame, rotation, frame + 0x20u, building_2);
 		Matrix3x3MultiplyVector(frame + 0xCu, rotation, node_vectors_2);
@@ -1447,7 +1447,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	stack_104 = 4u;
 	do
 	{
-		MatrixTransformPoint(frame + 0x20u, explosion_vector + 0x90u, MEM32(main_multi_sub + 0x14u) + node_index + 0x40u);
+		MatrixTransformPoint(frame + 0x20u, explosion_vector + 0x90u, vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x40u);
 		vcTransformPoint(frame, stack, frame + 0x20u, building_2);
 		Matrix3x3MultiplyVector(frame + 0xCu, stack, explosion_vector);
 		OrthonormalBasisBuildFromDirection(frame + 0x50u, frame + 0xCu, &ignored_2, &ignored);
@@ -1495,30 +1495,30 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		do
 		{
 			model_point = local->at_3C[1];
-			bone_matrix = MEM32(main_multi_sub + 0x14u) + node_index + 0x40u;
+			bone_matrix = vcMultiSub_raw_entries(main_multi_sub) + node_index + 0x40u;
 			local_point = smoke_vector + 0x30u;
-			f1 = x87_round(x87_round(FLOAT_AT(local_point + 8u) * FLOAT_AT(bone_matrix + 0x24u)) + x87_round(x87_round(FLOAT_AT(local_point + 4u) * FLOAT_AT(bone_matrix + 0x14u)) + x87_round(x87_round(FLOAT_AT(local_point) * FLOAT_AT(bone_matrix + 4u)) + FLOAT_AT(bone_matrix + 0x34u))));
-			t8 = x87_round(x87_round(FLOAT_AT(local_point + 8u) * FLOAT_AT(bone_matrix + 0x28u)) + x87_round(x87_round(FLOAT_AT(local_point + 4u) * FLOAT_AT(bone_matrix + 0x18u)) + x87_round(x87_round(FLOAT_AT(local_point) * FLOAT_AT(bone_matrix + 8u)) + FLOAT_AT(bone_matrix + 0x38u))));
-			MEMF(model_point) = (float)x87_round(x87_round(FLOAT_AT(local_point + 8u) * FLOAT_AT(bone_matrix + 0x20u)) + x87_round(x87_round(FLOAT_AT(local_point + 4u) * FLOAT_AT(bone_matrix + 0x10u)) + x87_round(x87_round(FLOAT_AT(local_point) * FLOAT_AT(bone_matrix)) + FLOAT_AT(bone_matrix + 0x30u))));
-			MEMF(model_point + 4u) = (float)f1;
-			MEMF(model_point + 8u) = (float)t8;
+			y = x87_round(x87_round((double)Vector3_z(local_point) * (double)Matrix4x4_zy(bone_matrix)) + x87_round(x87_round((double)Vector3_y(local_point) * (double)Matrix4x4_yy(bone_matrix)) + x87_round(x87_round((double)Vector3_x(local_point) * (double)Matrix4x4_xy(bone_matrix)) + (double)Matrix4x4_translation_y(bone_matrix))));
+			t8 = x87_round(x87_round((double)Vector3_z(local_point) * (double)Matrix4x4_zz(bone_matrix)) + x87_round(x87_round((double)Vector3_y(local_point) * (double)Matrix4x4_yz(bone_matrix)) + x87_round(x87_round((double)Vector3_x(local_point) * (double)Matrix4x4_xz(bone_matrix)) + (double)Matrix4x4_translation_z(bone_matrix))));
+			Vector3_x(model_point) = (float)x87_round(x87_round((double)Vector3_z(local_point) * (double)Matrix4x4_zx(bone_matrix)) + x87_round(x87_round((double)Vector3_y(local_point) * (double)Matrix4x4_yx(bone_matrix)) + x87_round(x87_round((double)Vector3_x(local_point) * (double)Matrix4x4_xx(bone_matrix)) + (double)Matrix4x4_translation_x(bone_matrix))));
+			Vector3_y(model_point) = (float)y;
+			Vector3_z(model_point) = (float)t8;
 			world_point = local->at_74[1];
 			rotation_for_point = stack;
 			source_model_point = local->at_3C[4];
 			building_3 = building_5;
-			f1 = x87_round(x87_round(x87_round(FLOAT_AT(rotation_for_point + 0xCu) * FLOAT_AT(source_model_point)) + x87_round(x87_round(FLOAT_AT(rotation_for_point + 0x10u) * FLOAT_AT(source_model_point + 4u)) + x87_round(FLOAT_AT(rotation_for_point + 0x14u) * FLOAT_AT(source_model_point + 8u)))) + (double)Building_position(building_3)[1]);
-			t9 = x87_round(x87_round(x87_round(FLOAT_AT(rotation_for_point + 0x18u) * FLOAT_AT(source_model_point)) + x87_round(x87_round(FLOAT_AT(rotation_for_point + 0x1Cu) * FLOAT_AT(source_model_point + 4u)) + x87_round(FLOAT_AT(rotation_for_point + 0x20u) * FLOAT_AT(source_model_point + 8u)))) + (double)Building_position(building_3)[2]);
-			MEMF(world_point) = (float)x87_round(x87_round(x87_round(FLOAT_AT(rotation_for_point) * FLOAT_AT(source_model_point)) + x87_round(x87_round(FLOAT_AT(rotation_for_point + 4u) * FLOAT_AT(source_model_point + 4u)) + x87_round(FLOAT_AT(rotation_for_point + 8u) * FLOAT_AT(source_model_point + 8u)))) + (double)Building_position(building_3)[0]);
-			MEMF(world_point + 4u) = (float)f1;
-			MEMF(world_point + 8u) = (float)t9;
+			y = x87_round(x87_round(x87_round((double)Matrix3x3_yx(rotation_for_point) * (double)Vector3_x(source_model_point)) + x87_round(x87_round((double)Matrix3x3_yy(rotation_for_point) * (double)Vector3_y(source_model_point)) + x87_round((double)Matrix3x3_yz(rotation_for_point) * (double)Vector3_z(source_model_point)))) + (double)Building_position(building_3)[1]);
+			t9 = x87_round(x87_round(x87_round((double)Matrix3x3_zx(rotation_for_point) * (double)Vector3_x(source_model_point)) + x87_round(x87_round((double)Matrix3x3_zy(rotation_for_point) * (double)Vector3_y(source_model_point)) + x87_round((double)Matrix3x3_zz(rotation_for_point) * (double)Vector3_z(source_model_point)))) + (double)Building_position(building_3)[2]);
+			Vector3_x(world_point) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_xx(rotation_for_point) * (double)Vector3_x(source_model_point)) + x87_round(x87_round((double)Matrix3x3_xy(rotation_for_point) * (double)Vector3_y(source_model_point)) + x87_round((double)Matrix3x3_xz(rotation_for_point) * (double)Vector3_z(source_model_point)))) + (double)Building_position(building_3)[0]);
+			Vector3_y(world_point) = (float)y;
+			Vector3_z(world_point) = (float)t9;
 			world_direction = local->at_3C[3];
 			rotation_for_direction = local->at_3C[0];
 			local_normal = smoke_vector;
-			f1 = x87_round(x87_round(FLOAT_AT(rotation_for_direction + 0x14u) * FLOAT_AT(local_normal + 8u)) + x87_round(x87_round(FLOAT_AT(rotation_for_direction + 0x10u) * FLOAT_AT(local_normal + 4u)) + x87_round(FLOAT_AT(rotation_for_direction + 0xCu) * FLOAT_AT(local_normal))));
-			t10 = x87_round(x87_round(FLOAT_AT(rotation_for_direction + 0x20u) * FLOAT_AT(local_normal + 8u)) + x87_round(x87_round(FLOAT_AT(rotation_for_direction + 0x1Cu) * FLOAT_AT(local_normal + 4u)) + x87_round(FLOAT_AT(rotation_for_direction + 0x18u) * FLOAT_AT(local_normal))));
-			MEMF(world_direction) = (float)x87_round(x87_round(FLOAT_AT(rotation_for_direction + 8u) * FLOAT_AT(local_normal + 8u)) + x87_round(x87_round(FLOAT_AT(rotation_for_direction + 4u) * FLOAT_AT(local_normal + 4u)) + x87_round(FLOAT_AT(rotation_for_direction) * FLOAT_AT(local_normal))));
-			MEMF(world_direction + 4u) = (float)f1;
-			MEMF(world_direction + 8u) = (float)t10;
+			y = x87_round(x87_round(FLOAT_AT(rotation_for_direction + 0x14u) * (double)Vector3_z(local_normal)) + x87_round(x87_round(FLOAT_AT(rotation_for_direction + 0x10u) * (double)Vector3_y(local_normal)) + x87_round(FLOAT_AT(rotation_for_direction + 0xCu) * (double)Vector3_x(local_normal))));
+			t10 = x87_round(x87_round(FLOAT_AT(rotation_for_direction + 0x20u) * (double)Vector3_z(local_normal)) + x87_round(x87_round(FLOAT_AT(rotation_for_direction + 0x1Cu) * (double)Vector3_y(local_normal)) + x87_round(FLOAT_AT(rotation_for_direction + 0x18u) * (double)Vector3_x(local_normal))));
+			Vector3_x(world_direction) = (float)x87_round(x87_round(FLOAT_AT(rotation_for_direction + 8u) * (double)Vector3_z(local_normal)) + x87_round(x87_round(FLOAT_AT(rotation_for_direction + 4u) * (double)Vector3_y(local_normal)) + x87_round(FLOAT_AT(rotation_for_direction) * (double)Vector3_x(local_normal))));
+			Vector3_y(world_direction) = (float)y;
+			Vector3_z(world_direction) = (float)t10;
 			OrthonormalBasisBuildFromDirection(frame + 0x50u, frame, &ignored_2, &ignored);
 			t11 = (int8_t)Building_variants(building_5)[1];
 			smoke_variant_less_one = t11 - 1u;
@@ -1721,9 +1721,9 @@ uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 		t1 = x87_round((double)Vector3_z(ModelFallHalfGravity_VA) * x87_float(local->at_0.u));
 		t2 = x87_round(x87_round((double)Vector3_x(ModelFallHalfGravity_VA) * x87_float(local->at_0.u)) + (double)Building_position(building_3)[0]);
 		t3 = x87_round(x87_round((double)Vector3_y(ModelFallHalfGravity_VA) * x87_float(local->at_0.u)) + (double)Building_position(building_3)[1]);
-		MEMF(fall_position + 8u) = (float)x87_round(t1 + (double)Building_position(building_3)[2]);
-		MEMF(fall_position) = (float)t2;
-		MEMF(fall_position + 4u) = (float)t3;
+		Vector3_z(fall_position) = (float)x87_round(t1 + (double)Building_position(building_3)[2]);
+		Vector3_x(fall_position) = (float)t2;
+		Vector3_y(fall_position) = (float)t3;
 	}
 	vcSceneObjectGetTransform(Building_scene(building_2), frame + 0x40u, frame + 0x28u);
 	SceneObjectSetTransform(Building_scene(building_2), building_2 + 0xCu, frame + 0x1Cu);
@@ -1749,12 +1749,12 @@ uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 			stage_spin = local->at_10[2];
 			current_angles = local->at_10[0];
 			updated_angles = local->at_10[1];
-			t4 = x87_round(FLOAT_AT(stage_spin + 8u) * (double)local->at_4);
-			t5 = x87_round(x87_round(FLOAT_AT(stage_spin) * (double)local->at_4) + FLOAT_AT(current_angles));
-			t6 = x87_round(x87_round(FLOAT_AT(stage_spin + 4u) * (double)local->at_4) + FLOAT_AT(current_angles + 4u));
-			MEMF(updated_angles + 8u) = (float)x87_round(t4 + FLOAT_AT(current_angles + 8u));
-			MEMF(updated_angles) = (float)t5;
-			MEMF(updated_angles + 4u) = (float)t6;
+			t4 = x87_round((double)Vector3_z(stage_spin) * (double)local->at_4);
+			t5 = x87_round(x87_round((double)Vector3_x(stage_spin) * (double)local->at_4) + (double)Vector3_x(current_angles));
+			t6 = x87_round(x87_round((double)Vector3_y(stage_spin) * (double)local->at_4) + (double)Vector3_y(current_angles));
+			Vector3_z(updated_angles) = (float)x87_round(t4 + (double)Vector3_z(current_angles));
+			Vector3_x(updated_angles) = (float)t5;
+			Vector3_y(updated_angles) = (float)t6;
 			index_bias = local->at_8;
 			local->at_0.u = local->at_0.u + 0xD4u;
 			group_node_entry++;
@@ -1772,9 +1772,9 @@ uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 		t7 = x87_round((double)Vector3_z(ModelFallHalfGravity_VA) * x87_float(local->at_C.u));
 		t8 = x87_round(x87_round((double)Vector3_x(ModelFallHalfGravity_VA) * x87_float(local->at_C.u)) + FLOAT_AT(kept_position));
 		t9 = x87_round(x87_round((double)Vector3_y(ModelFallHalfGravity_VA) * x87_float(local->at_C.u)) + FLOAT_AT(kept_position + 4u));
-		MEMF(drop_position + 8u) = (float)x87_round(t7 + FLOAT_AT(kept_position + 8u));
-		MEMF(drop_position) = (float)t8;
-		MEMF(drop_position + 4u) = (float)t9;
+		Vector3_z(drop_position) = (float)x87_round(t7 + FLOAT_AT(kept_position + 8u));
+		Vector3_x(drop_position) = (float)t8;
+		Vector3_y(drop_position) = (float)t9;
 	}
 	ObjectGetBoneTransform(Building_scene(building_2), Building_kept_group(building_2), frame + 0x40u, frame + 0x28u);
 	ObjectSetBoneTransform(Building_scene(building_2), Building_kept_group(building_2), frame + 0x40u, frame + 0x1Cu);
@@ -1792,9 +1792,8 @@ typedef volatile struct
 	uint32_t at_18[2];
 	uint8_t gap_20[12];
 	uint32_t at_2C[2];    /* into Building, at 0xC */
-	uint8_t gap_34[88];
-	float blast_box_min[3];
-	union { uint32_t u; float f; } blast_box_max[5];
+	uint8_t gap_34[112];
+	uint32_t at_A4[2];
 } BuildingStateMachineInitialize_Locals;
 
 /* Initializes a building's state-machine effect data by randomizing spread entries, creating
@@ -1806,7 +1805,7 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 	uint32_t main_multi_sub_2 = 0, count = 0, start_data = 0, type = 0, matrix = 0, position = 0, building_5 = 0, entry_2 = 0, box_max = 0, box_min = 0;
 	uint32_t t3 = 0, t4 = 0, t5 = 0, t6 = 0, t9 = 0, t10 = 0;
 	float rotation_yy = 0, rotation_zy = 0;
-	double f1 = 0, random_spread = 0, t1 = 0, t2 = 0, t7 = 0, t8 = 0;
+	double random_spread = 0, y = 0, t1 = 0, t2 = 0, t7 = 0, t8 = 0;
 
 	g_esp = g_esp - 0xACu;
 	frame = g_esp;
@@ -1884,25 +1883,25 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 	model_box_min = main_multi_sub + 0x1840u;
 	building_4 = building;
 	blast_box_min = frame + 0x8Cu;
-	f1 = x87_round(FLOAT_AT(model_box_min + 4u) + (double)Building_position(building_4)[1]);
-	t1 = x87_round(FLOAT_AT(model_box_min + 8u) + (double)Building_position(building_4)[2]);
-	local->blast_box_min[0] = (float)x87_round(FLOAT_AT(model_box_min) + (double)Building_position(building_4)[0]);
-	local->blast_box_min[1] = (float)f1;
-	local->blast_box_min[2] = (float)t1;
+	y = x87_round((double)Vector3_y(model_box_min) + (double)Building_position(building_4)[1]);
+	t1 = x87_round((double)Vector3_z(model_box_min) + (double)Building_position(building_4)[2]);
+	Vector3_x(blast_box_min) = (float)x87_round((double)Vector3_x(model_box_min) + (double)Building_position(building_4)[0]);
+	Vector3_y(blast_box_min) = (float)y;
+	Vector3_z(blast_box_min) = (float)t1;
 	model_box_max = main_multi_sub + 0x184Cu;
 	building_4 = building;
 	blast_box_max = frame + 0x98u;
-	f1 = x87_round(FLOAT_AT(model_box_max + 4u) + (double)Building_position(building_4)[1]);
-	t2 = x87_round(FLOAT_AT(model_box_max + 8u) + (double)Building_position(building_4)[2]);
-	local->blast_box_max[0].f = (float)x87_round(FLOAT_AT(model_box_max) + (double)Building_position(building_4)[0]);
-	local->blast_box_max[1].f = (float)f1;
-	local->blast_box_max[2].f = (float)t2;
+	y = x87_round((double)Vector3_y(model_box_max) + (double)Building_position(building_4)[1]);
+	t2 = x87_round((double)Vector3_z(model_box_max) + (double)Building_position(building_4)[2]);
+	Vector3_x(blast_box_max) = (float)x87_round((double)Vector3_x(model_box_max) + (double)Building_position(building_4)[0]);
+	Vector3_y(blast_box_max) = (float)y;
+	Vector3_z(blast_box_max) = (float)t2;
 	rotation_yy = Building_rotation(building_2)[4];
 	rotation_zy = Building_rotation(building_2)[7];
 	local->direction_x = Building_rotation(building_2)[1];
 	local->rotation_yy = rotation_yy;
-	local->blast_box_max[3].u = 0u;
-	local->blast_box_max[4].u = 0xFFFFFFFFu;
+	local->at_A4[0] = 0u;
+	local->at_A4[1] = 0xFFFFFFFFu;
 	local->rotation_zy = rotation_zy;
 	OrthonormalBasisBuildFromDirection(frame + 0x64u, frame, &ignored, &ignored_2);
 	t3 = (int8_t)Building_variants(building_2)[0];
@@ -1969,19 +1968,19 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 		rotation = building_2 + 0xCu;
 		local_point = model_nodes + vector_offset + 0x38u;
 		building_3 = building_5;
-		f1 = x87_round(x87_round(x87_round(FLOAT_AT(rotation + 0xCu) * FLOAT_AT(local_point)) + x87_round(x87_round(FLOAT_AT(rotation + 0x10u) * FLOAT_AT(local_point + 4u)) + x87_round(FLOAT_AT(rotation + 0x14u) * FLOAT_AT(local_point + 8u)))) + (double)Building_position(building_3)[1]);
-		t7 = x87_round(x87_round(x87_round(FLOAT_AT(rotation + 0x18u) * FLOAT_AT(local_point)) + x87_round(x87_round(FLOAT_AT(rotation + 0x1Cu) * FLOAT_AT(local_point + 4u)) + x87_round(FLOAT_AT(rotation + 0x20u) * FLOAT_AT(local_point + 8u)))) + (double)Building_position(building_3)[2]);
-		MEMF(world_point) = (float)x87_round(x87_round(x87_round(FLOAT_AT(rotation) * FLOAT_AT(local_point)) + x87_round(x87_round(FLOAT_AT(rotation + 4u) * FLOAT_AT(local_point + 4u)) + x87_round(FLOAT_AT(rotation + 8u) * FLOAT_AT(local_point + 8u)))) + (double)Building_position(building_3)[0]);
-		MEMF(world_point + 4u) = (float)f1;
-		MEMF(world_point + 8u) = (float)t7;
+		y = x87_round(x87_round(x87_round((double)Matrix3x3_yx(rotation) * (double)Vector3_x(local_point)) + x87_round(x87_round((double)Matrix3x3_yy(rotation) * (double)Vector3_y(local_point)) + x87_round((double)Matrix3x3_yz(rotation) * (double)Vector3_z(local_point)))) + (double)Building_position(building_3)[1]);
+		t7 = x87_round(x87_round(x87_round((double)Matrix3x3_zx(rotation) * (double)Vector3_x(local_point)) + x87_round(x87_round((double)Matrix3x3_zy(rotation) * (double)Vector3_y(local_point)) + x87_round((double)Matrix3x3_zz(rotation) * (double)Vector3_z(local_point)))) + (double)Building_position(building_3)[2]);
+		Vector3_x(world_point) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_xx(rotation) * (double)Vector3_x(local_point)) + x87_round(x87_round((double)Matrix3x3_xy(rotation) * (double)Vector3_y(local_point)) + x87_round((double)Matrix3x3_xz(rotation) * (double)Vector3_z(local_point)))) + (double)Building_position(building_3)[0]);
+		Vector3_y(world_point) = (float)y;
+		Vector3_z(world_point) = (float)t7;
 		world_direction = local->at_18[1];
 		building_rotation = local->at_2C[0];
 		local_normal = model_nodes + vector_offset + 8u;
-		f1 = x87_round(x87_round(FLOAT_AT(building_rotation + 0x14u) * FLOAT_AT(local_normal + 8u)) + x87_round(x87_round(FLOAT_AT(building_rotation + 0x10u) * FLOAT_AT(local_normal + 4u)) + x87_round(FLOAT_AT(building_rotation + 0xCu) * FLOAT_AT(local_normal))));
-		t8 = x87_round(x87_round(FLOAT_AT(building_rotation + 0x20u) * FLOAT_AT(local_normal + 8u)) + x87_round(x87_round(FLOAT_AT(building_rotation + 0x1Cu) * FLOAT_AT(local_normal + 4u)) + x87_round(FLOAT_AT(building_rotation + 0x18u) * FLOAT_AT(local_normal))));
-		MEMF(world_direction) = (float)x87_round(x87_round(FLOAT_AT(building_rotation + 8u) * FLOAT_AT(local_normal + 8u)) + x87_round(x87_round(FLOAT_AT(building_rotation + 4u) * FLOAT_AT(local_normal + 4u)) + x87_round(FLOAT_AT(building_rotation) * FLOAT_AT(local_normal))));
-		MEMF(world_direction + 4u) = (float)f1;
-		MEMF(world_direction + 8u) = (float)t8;
+		y = x87_round(x87_round(FLOAT_AT(building_rotation + 0x14u) * (double)Vector3_z(local_normal)) + x87_round(x87_round(FLOAT_AT(building_rotation + 0x10u) * (double)Vector3_y(local_normal)) + x87_round(FLOAT_AT(building_rotation + 0xCu) * (double)Vector3_x(local_normal))));
+		t8 = x87_round(x87_round(FLOAT_AT(building_rotation + 0x20u) * (double)Vector3_z(local_normal)) + x87_round(x87_round(FLOAT_AT(building_rotation + 0x1Cu) * (double)Vector3_y(local_normal)) + x87_round(FLOAT_AT(building_rotation + 0x18u) * (double)Vector3_x(local_normal))));
+		Vector3_x(world_direction) = (float)x87_round(x87_round(FLOAT_AT(building_rotation + 8u) * (double)Vector3_z(local_normal)) + x87_round(x87_round(FLOAT_AT(building_rotation + 4u) * (double)Vector3_y(local_normal)) + x87_round(FLOAT_AT(building_rotation) * (double)Vector3_x(local_normal))));
+		Vector3_y(world_direction) = (float)y;
+		Vector3_z(world_direction) = (float)t8;
 		OrthonormalBasisBuildFromDirection(frame + 0x34u, frame + 0x20u, &ignored, &ignored_2);
 		t9 = (int8_t)Building_variants(building_2)[1];
 		smoke_variant_less_one = t9 - 1u;
@@ -2035,7 +2034,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 	uint32_t blast_variant_less_one = 0, blast_variant_less_two = 0, building_2 = 0, building_3 = 0, cached_handle = 0, flags = 0, frame = 0, group_node = 0, group_node_index = 0, main_multi_sub = 0, main_object = 0, node_offset = 0, node_position = 0, scene = 0, vc_class = 0, vc_multi_sub_object = 0;
 	uint32_t count_2 = 0, box_max = 0, box_min = 0;
 	uint32_t t2 = 0, t3 = 0;
-	double f1 = 0, t1 = 0;
+	double y = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -2096,11 +2095,11 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 	node_offset = frame;
 	building_3 = building;
 	node_position = frame;
-	f1 = x87_round((double)local->at_0[1] + (double)Building_position(building_3)[1]);
-	t1 = x87_round((double)local->at_0[2] + (double)Building_position(building_3)[2]);
-	local->at_0[0] = (float)x87_round((double)local->at_0[0] + (double)Building_position(building_3)[0]);
-	local->at_0[1] = (float)f1;
-	local->at_0[2] = (float)t1;
+	y = x87_round((double)Vector3_y(node_offset) + (double)Building_position(building_3)[1]);
+	t1 = x87_round((double)Vector3_z(node_offset) + (double)Building_position(building_3)[2]);
+	Vector3_x(node_position) = (float)x87_round((double)Vector3_x(node_offset) + (double)Building_position(building_3)[0]);
+	Vector3_y(node_position) = (float)y;
+	Vector3_z(node_position) = (float)t1;
 	t2 = (int8_t)Building_variants(building_2)[3];
 	blast_variant_less_one = t2 - 1u;
 	if (t2 == 1u)
@@ -3026,7 +3025,7 @@ uint32_t Building_Load(uint32_t file, uint32_t type, uint32_t family_version, ui
 {
 	Building_Load_Locals *local = NULL;
 	uint8_t variant = 0;
-	uint32_t building = 0, file_2 = 0, file_version = 0, frame = 0, group_gone = 0, ignored = 0, object = 0, object_handle = 0, structure_handle = 0, structure_handle_2 = 0;
+	uint32_t building = 0, child = 0, file_2 = 0, file_version = 0, frame = 0, group_gone = 0, ignored = 0, object = 0, structure_handle = 0, structure_handle_2 = 0;
 	uint32_t version_2 = 0;
 
 	g_esp = g_esp - 0x48u;
@@ -3052,7 +3051,7 @@ uint32_t Building_Load(uint32_t file, uint32_t type, uint32_t family_version, ui
 	group_gone = building + 0x470u;
 	vcFileReadIfOpen(file_2, group_gone, 8u);
 	if (MEM8(group_gone) == 0xFFu)
-		MEM32(building + 0x478u) = 1u;
+		Building_load_flags(building) = 1u;
 	file_version = version_2;
 	if ((int32_t)file_version >= 1)
 		vcFileReadU32(file_2, building + 0x478u);
@@ -3060,28 +3059,28 @@ uint32_t Building_Load(uint32_t file, uint32_t type, uint32_t family_version, ui
 	{
 		vcFileReadU32(file_2, frame);
 		variant = (uint8_t)(local->at_0 + 1u);
-		MEM8(building + 0x490u) = variant;
-		MEM8(building + 0x491u) = variant;
-		MEM8(building + 0x492u) = variant;
-		MEM8(building + 0x493u) = variant;
+		Building_variants(building)[0] = variant;
+		Building_variants(building)[1] = variant;
+		Building_variants(building)[2] = variant;
+		Building_variants(building)[3] = variant;
 	}
 	if ((int32_t)file_version >= 3)
 	{
 		if ((int32_t)file_version >= 4)
 			vcFileReadU32(file_2, building + 0x484u);
-		object_handle = GameObjectLoad(file_2);
-		MEM32(building + 0x40u) = object_handle;
+		child = GameObjectLoad(file_2);
+		Building_child(building) = child;
 	}
 	if ((int32_t)file_version >= 5)
 	{
 		vcFileReadU32(file_2, frame);
-		MEM8(building + 0x490u) = local->at_0;
+		Building_variants(building)[0] = local->at_0;
 		vcFileReadU32(file_2, frame);
-		MEM8(building + 0x491u) = local->at_0;
+		Building_variants(building)[1] = local->at_0;
 		vcFileReadU32(file_2, frame);
-		MEM8(building + 0x492u) = local->at_0;
+		Building_variants(building)[2] = local->at_0;
 		vcFileReadU32(file_2, frame);
-		MEM8(building + 0x493u) = local->at_0;
+		Building_variants(building)[3] = local->at_0;
 	}
 	if ((int32_t)file_version < 6)
 		local->at_4 = 1u;

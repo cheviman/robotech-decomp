@@ -33,29 +33,29 @@ uint32_t gcLevel_Create(uint32_t level_handle)
 	x86_call(crt_calloc, 0x00026D73u, 2, 1u, 0x1E4u);
 	allocated = g_eax;
 	gc_level = allocated;
-	MEM32(gc_level + 0x14u) = 0x41200000u;
-	MEM32(gc_level + 0x8Cu) = 0x41200000u;
+	gcLevel_unused_between_vectors(gc_level) = 1e+01;
+	gcLevel_unused_after_gravity(gc_level) = 1e+01;
 	object_color_ptr = gc_level + 0x68u;
-	MEM32(gc_level) = 0u;
-	MEM32(gc_level + 0x18u) = 0u;
-	MEM32(gc_level + 0x1Cu) = 0u;
-	MEM32(gc_level + 0x20u) = 0u;
-	MEM32(gc_level + 8u) = 0u;
-	MEM32(gc_level + 0xCu) = 0u;
-	MEM32(gc_level + 0x10u) = 0u;
-	MEM32(gc_level + 0x88u) = 1u;
-	MEM32(gc_level + 0x34u) = 0x40400000u;
-	MEM32(gc_level + 0x38u) = 0x459C4000u;
+	gcLevel_root_objects(gc_level) = 0u;
+	gcLevel_unused_second_vector(gc_level)[0] = 0.0f;
+	gcLevel_unused_second_vector(gc_level)[1] = 0.0f;
+	gcLevel_unused_second_vector(gc_level)[2] = 0.0f;
+	gcLevel_unused_first_vector(gc_level)[0] = 0.0f;
+	gcLevel_unused_first_vector(gc_level)[1] = 0.0f;
+	gcLevel_unused_first_vector(gc_level)[2] = 0.0f;
+	gcLevel_gravity_on(gc_level) = 1u;
+	gcLevel_near_plane(gc_level) = 3.0;
+	gcLevel_far_plane(gc_level) = 5e+03;
 	MEM32(object_color_ptr) = 0x3F800000u;
-	MEM32(gc_level + 0x6Cu) = 0x3F800000u;
-	MEM32(gc_level + 0x70u) = 0x3F800000u;
-	MEM32(gc_level + 0x74u) = 0x3F800000u;
+	gcLevel_object_color(gc_level)[1] = 1.0;
+	gcLevel_object_color(gc_level)[2] = 1.0;
+	gcLevel_object_color(gc_level)[3] = 1.0;
 	ColorSetObjectColor(object_color_ptr);
 	vertex_color_ptr = gc_level + 0x78u;
 	MEM32(vertex_color_ptr) = 0x3F800000u;
-	MEM32(gc_level + 0x7Cu) = 0x3F800000u;
-	MEM32(gc_level + 0x80u) = 0x3F800000u;
-	MEM32(gc_level + 0x84u) = 0x3F800000u;
+	gcLevel_vertex_color(gc_level)[1] = 1.0;
+	gcLevel_vertex_color(gc_level)[2] = 1.0;
+	gcLevel_vertex_color(gc_level)[3] = 1.0;
 	ColorSetVertexColor(vertex_color_ptr);
 	x86_rep_stos32(gc_level + 0x90u, 0u, 0x20u);
 	local->bounds_min[0] = 0xC7C35000u;
@@ -65,12 +65,12 @@ uint32_t gcLevel_Create(uint32_t level_handle)
 	local->bounds_max[1] = 0x47C35000u;
 	local->bounds_max[2] = 0x47C35000u;
 	LevelCreateSceneBounds(gc_level, frame + 0xCu, frame);
-	MEM32(gc_level + 0x114u) = 0u;
-	MEM32(gc_level + 0x110u) = 0u;
+	gcLevel_bounds_inset_a(gc_level) = 0.0f;
+	gcLevel_unused_after_object_types(gc_level) = 0;
 	gcLevelObject = level_handle_2;
-	MEM32(gc_level + 0x118u) = 0x43FA0000u;
-	MEM32(gc_level + 0x11Cu) = 0x447A0000u;
-	MEM32(gc_level + 0x120u) = 0xFFFFFFFFu;
+	gcLevel_bounds_inset_b(gc_level) = 5e+02;
+	gcLevel_unused_after_insets(gc_level) = 1e+03;
+	gcLevel_failure_voice_set(gc_level) = -1;
 	result_level = gc_level;
 	DemoPlaybackActive = 0u;
 	g_esp = g_esp + 0x18u;
@@ -214,12 +214,12 @@ uint32_t gcLevel_Load(uint32_t level_handle, uint32_t file, uint32_t version, ui
 		LevelFileBoundsMax(1) = level_file_bounds_max_2;
 		LevelFileBoundsMax(2) = level_file_bounds_max_3;
 		corner = frame + 0x1Cu;
-		local->at_C.f = (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(corner + 8u) * FLOAT_AT(corner + 8u)) + x87_round(x87_round(FLOAT_AT(corner + 4u) * FLOAT_AT(corner + 4u)) + x87_round(FLOAT_AT(corner) * FLOAT_AT(corner))))));
+		local->at_C.f = (float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(corner) * (double)Vector3_z(corner)) + x87_round(x87_round((double)Vector3_y(corner) * (double)Vector3_y(corner)) + x87_round((double)Vector3_x(corner) * (double)Vector3_x(corner))))));
 		corner = frame + 0x10u;
-		stack_B4 = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(corner + 8u) * FLOAT_AT(corner + 8u)) + x87_round(x87_round(FLOAT_AT(corner + 4u) * FLOAT_AT(corner + 4u)) + x87_round(FLOAT_AT(corner) * FLOAT_AT(corner)))))));
+		stack_B4 = float_to_bits((float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(corner) * (double)Vector3_z(corner)) + x87_round(x87_round((double)Vector3_y(corner) * (double)Vector3_y(corner)) + x87_round((double)Vector3_x(corner) * (double)Vector3_x(corner)))))));
 		local->at_28 = frame;
 		corner = local->at_28;
-		stack_B0 = (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(corner + 8u) * FLOAT_AT(corner + 8u)) + x87_round(x87_round(FLOAT_AT(corner + 4u) * FLOAT_AT(corner + 4u)) + x87_round(FLOAT_AT(corner) * FLOAT_AT(corner))))));
+		stack_B0 = (float)x87_round(sqrt(x87_round(x87_round((double)Vector3_z(corner) * (double)Vector3_z(corner)) + x87_round(x87_round((double)Vector3_y(corner) * (double)Vector3_y(corner)) + x87_round((double)Vector3_x(corner) * (double)Vector3_x(corner))))));
 		if (x87_float(local->at_C.u) != stack_B0 || x87_float(stack_B4) != stack_B0)
 		{
 			if (!(x87_float(stack_B4) > x87_float(local->at_C.u)))
@@ -361,13 +361,13 @@ uint32_t gcLevel_Load(uint32_t level_handle, uint32_t file, uint32_t version, ui
 	LevelGravitySet(gravity_2);
 	LevelUseObjectTypes(gc_level);
 	object_type = GameObjectFamily_types(GameObjectFamilies(11))[2];
-	entries_made = MEM32(object_type + 0x28u);
+	entries_made = GameObjectType_entries_made(object_type);
 	i = 0u;
 	if ((int32_t)entries_made > 0)
 	{
 		do
 		{
-			entry_handle = MEM32((MEM32(object_type) + 0x1Cu) * i + MEM32(object_type + 0x24u));
+			entry_handle = MEM32((GameObjectType_size(object_type) + 0x1Cu) * i + GameObjectType_entries(object_type));
 			if ((int32_t)(entry_handle & 0x7F800000u) > 0 && entry_handle != 0u)
 			{
 				node_vc_object = NodeGetVcObject(entry_handle);
@@ -378,13 +378,13 @@ uint32_t gcLevel_Load(uint32_t level_handle, uint32_t file, uint32_t version, ui
 		} while ((int32_t)i < (int32_t)entries_made);
 	}
 	object_type = GameObjectFamily_types(GameObjectFamilies(11))[11];
-	entries_made = MEM32(object_type + 0x28u);
+	entries_made = GameObjectType_entries_made(object_type);
 	i = 0u;
 	if ((int32_t)entries_made > 0)
 	{
 		do
 		{
-			entry_handle = MEM32((MEM32(object_type) + 0x1Cu) * i + MEM32(object_type + 0x24u));
+			entry_handle = MEM32((GameObjectType_size(object_type) + 0x1Cu) * i + GameObjectType_entries(object_type));
 			if ((int32_t)(entry_handle & 0x7F800000u) > 0 && entry_handle != 0u)
 			{
 				node_vc_object = NodeGetVcObject(entry_handle);

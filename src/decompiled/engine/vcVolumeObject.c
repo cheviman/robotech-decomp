@@ -229,12 +229,12 @@ uint32_t vcVolumeObjectSetHitBounds(uint32_t handle, uint32_t bounds)
 	else
 		vc_volume_object = vcObjectCacheData;
 	level_box = bounds;
-	vcSceneObject_hit_bounds_min(vc_volume_object)[0] = LevelBox_min_x(level_box);
-	vcSceneObject_hit_bounds_min(vc_volume_object)[1] = LevelBox_min_y(level_box);
-	vcSceneObject_hit_bounds_min(vc_volume_object)[2] = LevelBox_min_z(level_box);
-	vcSceneObject_hit_bounds_max(vc_volume_object)[0] = LevelBox_max_x(level_box);
-	vcSceneObject_hit_bounds_max(vc_volume_object)[1] = LevelBox_max_y(level_box);
-	vcSceneObject_hit_bounds_max(vc_volume_object)[2] = LevelBox_max_z(level_box);
+	LevelBox_min_x(vcSceneObject_hit_bounds_VA(vc_volume_object)) = LevelBox_min_x(level_box);
+	LevelBox_min_y(vcSceneObject_hit_bounds_VA(vc_volume_object)) = LevelBox_min_y(level_box);
+	LevelBox_min_z(vcSceneObject_hit_bounds_VA(vc_volume_object)) = LevelBox_min_z(level_box);
+	LevelBox_max_x(vcSceneObject_hit_bounds_VA(vc_volume_object)) = LevelBox_max_x(level_box);
+	LevelBox_max_y(vcSceneObject_hit_bounds_VA(vc_volume_object)) = LevelBox_max_y(level_box);
+	LevelBox_max_z(vcSceneObject_hit_bounds_VA(vc_volume_object)) = LevelBox_max_z(level_box);
 	vc_volume_object = SceneObjectInsertBoundsAndHitBounds(vc_volume_object, vc_volume_object, vc_volume_object, vc_volume_object + 0x24u);
 	return vc_volume_object;
 }
@@ -259,12 +259,12 @@ void SceneObjectGetBounds(uint32_t handle, uint32_t bounds)
 	else
 		vc_scene_object = vcObjectCacheData;
 	level_box = bounds;
-	LevelBox_min_x(level_box) = vcSceneObject_hit_bounds_min(vc_scene_object)[0];
-	LevelBox_min_y(level_box) = vcSceneObject_hit_bounds_min(vc_scene_object)[1];
-	LevelBox_min_z(level_box) = vcSceneObject_hit_bounds_min(vc_scene_object)[2];
-	LevelBox_max_x(level_box) = vcSceneObject_hit_bounds_max(vc_scene_object)[0];
-	LevelBox_max_y(level_box) = vcSceneObject_hit_bounds_max(vc_scene_object)[1];
-	LevelBox_max_z(level_box) = vcSceneObject_hit_bounds_max(vc_scene_object)[2];
+	LevelBox_min_x(level_box) = LevelBox_min_x(vcSceneObject_hit_bounds_VA(vc_scene_object));
+	LevelBox_min_y(level_box) = LevelBox_min_y(vcSceneObject_hit_bounds_VA(vc_scene_object));
+	LevelBox_min_z(level_box) = LevelBox_min_z(vcSceneObject_hit_bounds_VA(vc_scene_object));
+	LevelBox_max_x(level_box) = LevelBox_max_x(vcSceneObject_hit_bounds_VA(vc_scene_object));
+	LevelBox_max_y(level_box) = LevelBox_max_y(vcSceneObject_hit_bounds_VA(vc_scene_object));
+	LevelBox_max_z(level_box) = LevelBox_max_z(vcSceneObject_hit_bounds_VA(vc_scene_object));
 }
 
 void vcVolumeObjectRayIntersect_entry(void)

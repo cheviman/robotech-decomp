@@ -68,7 +68,7 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 	}
 	else
 		spline = spline_object;
-	f0 = x87_round((double)(int32_t)MEM32(spline + 4u) * x87_float(parameter));
+	f0 = x87_round((double)(int32_t)vcSpline_segment_count(spline) * x87_float(parameter));
 	stack_1FFFF8 = (float)f0;
 	MEMD(frame) = f0;
 	x86_call(crt_floor, 0x0012F06Au, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
@@ -78,8 +78,8 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 	x86_call(crt_floor, 0x0012F07Eu, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
 	f0_2 = x87_pop();
 	segment = x87_ftol(f0_2);
-	nodes = MEM32(spline + 0x28u);
-	closed = MEM32(spline + 8u);
+	nodes = vcSpline_nodes(spline);
+	closed = vcSpline_closed(spline);
 	node = segment * 0x2Cu + nodes;
 	MEM32(frame + 0x10u) = node;
 	if (closed == 0u)
@@ -88,20 +88,20 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 	{
 		t1 = segment;
 		next_node = nodes;
-		if (t1 != MEM32(spline + 4u) - 1u)
+		if (t1 != vcSpline_segment_count(spline) - 1u)
 			next_node = node + 0x2Cu;
 	}
 	next_node_3 = next_node;
-	if (MEM32(node + 0x24u) != 1u)
+	if (vcSplineNode_curve(node) != 1u)
 	{
 		next_node_2 = next_node_3;
 		node = MEM32(frame + 0x10u);
 		tangent = frame + 0x18u;
-		f1 = x87_round(FLOAT_AT(next_node_2 + 4u) - FLOAT_AT(node + 4u));
-		t2 = x87_round(FLOAT_AT(next_node_2 + 8u) - FLOAT_AT(node + 8u));
-		MEMF(tangent) = (float)x87_round(FLOAT_AT(next_node_2) - FLOAT_AT(node));
-		MEMF(tangent + 4u) = (float)f1;
-		MEMF(tangent + 8u) = (float)t2;
+		y = x87_round((double)Vector3_y(vcSplineNode_position_VA(next_node_2)) - (double)Vector3_y(vcSplineNode_position_VA(node)));
+		t2 = x87_round((double)Vector3_z(vcSplineNode_position_VA(next_node_2)) - (double)Vector3_z(vcSplineNode_position_VA(node)));
+		Vector3_x(tangent) = (float)x87_round((double)Vector3_x(vcSplineNode_position_VA(next_node_2)) - (double)Vector3_x(vcSplineNode_position_VA(node)));
+		Vector3_y(tangent) = (float)y;
+		Vector3_z(tangent) = (float)t2;
 	}
 	else
 	{
@@ -112,25 +112,25 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 		f0 = x87_round(f0 * 3.0);
 		f1 = x87_round(x87_round(x87_round(1.0 - x87_round(stack * 4.0)) + f0) * 3.0);
 		f2 = x87_round(x87_round(FLOAT_AT(frame + 0x10u) - f0) * 3.0);
-		MEMF(frame + 0x18u) = (float)x87_round(x87_round(x87_round(x87_round(f2 * FLOAT_AT(next_node + 0xCu)) + x87_round(f1 * FLOAT_AT(node + 0x18u))) + x87_round(f0 * FLOAT_AT(next_node))) + x87_round(stack_1FFFF8 * FLOAT_AT(node)));
+		MEMF(frame + 0x18u) = (float)x87_round(x87_round(x87_round(x87_round(f2 * (double)Vector3_x(vcSplineNode_handle_in_VA(next_node))) + x87_round(f1 * (double)Vector3_x(vcSplineNode_handle_out_VA(node)))) + x87_round(f0 * (double)Vector3_x(vcSplineNode_position_VA(next_node)))) + x87_round(stack_1FFFF8 * (double)Vector3_x(vcSplineNode_position_VA(node))));
 		t3 = f2;
 		f2 = f0;
 		f0 = t3;
-		MEMF(frame + 0x1Cu) = (float)x87_round(x87_round(x87_round(x87_round(f2 * FLOAT_AT(next_node + 4u)) + x87_round(f0 * FLOAT_AT(next_node + 0x10u))) + x87_round(f1 * FLOAT_AT(node + 0x1Cu))) + x87_round(stack_1FFFF8 * FLOAT_AT(node + 4u)));
-		t4 = x87_round(f2 * FLOAT_AT(next_node + 8u));
-		MEMF(frame + 0x20u) = (float)x87_round(x87_round(x87_round(t4 + x87_round(f0 * FLOAT_AT(next_node + 0x14u))) + x87_round(f1 * FLOAT_AT(node + 0x20u))) + x87_round(stack_1FFFF8 * FLOAT_AT(node + 8u)));
+		MEMF(frame + 0x1Cu) = (float)x87_round(x87_round(x87_round(x87_round(f2 * (double)Vector3_y(vcSplineNode_position_VA(next_node))) + x87_round(f0 * (double)Vector3_y(vcSplineNode_handle_in_VA(next_node)))) + x87_round(f1 * (double)Vector3_y(vcSplineNode_handle_out_VA(node)))) + x87_round(stack_1FFFF8 * (double)Vector3_y(vcSplineNode_position_VA(node))));
+		t4 = x87_round(f2 * (double)Vector3_z(vcSplineNode_position_VA(next_node)));
+		MEMF(frame + 0x20u) = (float)x87_round(x87_round(x87_round(t4 + x87_round(f0 * (double)Vector3_z(vcSplineNode_handle_in_VA(next_node)))) + x87_round(f1 * (double)Vector3_z(vcSplineNode_handle_out_VA(node)))) + x87_round(stack_1FFFF8 * (double)Vector3_z(vcSplineNode_position_VA(node))));
 	}
 	MEM32(frame + 4u) = frame + 0x18u;
 	VectorNormalize(MEM32(frame + 4u), &ignored, &ignored64);
 	out_direction = direction_2;
 	spline_object_3 = MEM32(frame + 0x14u);
 	tangent_2 = frame + 0x18u;
-	t5 = x87_round((double)vcSceneObject_rotation(spline_object_3)[2] * FLOAT_AT(tangent_2 + 8u));
-	t6 = x87_round((double)vcSceneObject_rotation(spline_object_3)[5] * FLOAT_AT(tangent_2 + 8u));
-	y = x87_round(t6 + x87_round(x87_round((double)vcSceneObject_rotation(spline_object_3)[4] * FLOAT_AT(tangent_2 + 4u)) + x87_round((double)vcSceneObject_rotation(spline_object_3)[3] * FLOAT_AT(tangent_2))));
-	t7 = x87_round((double)vcSceneObject_rotation(spline_object_3)[8] * FLOAT_AT(tangent_2 + 8u));
-	t8 = x87_round(t7 + x87_round(x87_round((double)vcSceneObject_rotation(spline_object_3)[7] * FLOAT_AT(tangent_2 + 4u)) + x87_round((double)vcSceneObject_rotation(spline_object_3)[6] * FLOAT_AT(tangent_2))));
-	Vector3_x(out_direction) = (float)x87_round(t5 + x87_round(x87_round((double)vcSceneObject_rotation(spline_object_3)[1] * FLOAT_AT(tangent_2 + 4u)) + x87_round((double)vcSceneObject_rotation(spline_object_3)[0] * FLOAT_AT(tangent_2))));
+	t5 = x87_round((double)vcSceneObject_rotation(spline_object_3)[2] * (double)Vector3_z(tangent_2));
+	t6 = x87_round((double)vcSceneObject_rotation(spline_object_3)[5] * (double)Vector3_z(tangent_2));
+	y = x87_round(t6 + x87_round(x87_round((double)vcSceneObject_rotation(spline_object_3)[4] * (double)Vector3_y(tangent_2)) + x87_round((double)vcSceneObject_rotation(spline_object_3)[3] * (double)Vector3_x(tangent_2))));
+	t7 = x87_round((double)vcSceneObject_rotation(spline_object_3)[8] * (double)Vector3_z(tangent_2));
+	t8 = x87_round(t7 + x87_round(x87_round((double)vcSceneObject_rotation(spline_object_3)[7] * (double)Vector3_y(tangent_2)) + x87_round((double)vcSceneObject_rotation(spline_object_3)[6] * (double)Vector3_x(tangent_2))));
+	Vector3_x(out_direction) = (float)x87_round(t5 + x87_round(x87_round((double)vcSceneObject_rotation(spline_object_3)[1] * (double)Vector3_y(tangent_2)) + x87_round((double)vcSceneObject_rotation(spline_object_3)[0] * (double)Vector3_x(tangent_2))));
 	Vector3_y(out_direction) = (float)y;
 	Vector3_z(out_direction) = (float)t8;
 	g_esp = g_esp + 0x24u;
@@ -188,12 +188,12 @@ uint32_t vcSpline_Create(void)
 
 	x86_call(crt_calloc, 0x0012F419u, 2, 1u, 0x2Cu);
 	spline = g_eax;
-	MEM32(spline + 0x10u) = 0x7F7FFFFFu;
-	MEM32(spline + 0x14u) = 0x7F7FFFFFu;
-	MEM32(spline + 0x18u) = 0x7F7FFFFFu;
-	MEM32(spline + 0x1Cu) = 0xFF7FFFFFu;
-	MEM32(spline + 0x20u) = 0xFF7FFFFFu;
-	MEM32(spline + 0x24u) = 0xFF7FFFFFu;
+	LevelBox_min_x(vcSpline_bounds_VA(spline)) = 3.4028235e+38f;
+	LevelBox_min_y(vcSpline_bounds_VA(spline)) = 3.4028235e+38f;
+	LevelBox_min_z(vcSpline_bounds_VA(spline)) = 3.4028235e+38f;
+	LevelBox_max_x(vcSpline_bounds_VA(spline)) = -3.4028235e+38f;
+	LevelBox_max_y(vcSpline_bounds_VA(spline)) = -3.4028235e+38f;
+	LevelBox_max_z(vcSpline_bounds_VA(spline)) = -3.4028235e+38f;
 	return spline;
 }
 
@@ -268,7 +268,7 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
    has nodes, makes their array and reads them (SplineLoadNodes). Hands back 1. */
 uint32_t vcSpline_Load(uint32_t file, uint32_t object)
 {
-	uint32_t file_2 = 0, new_nodes = 0, new_nodes_2 = 0, node_count = 0, vc_spline = 0;
+	uint32_t file_2 = 0, new_nodes = 0, node_count = 0, vc_spline = 0, vc_spline_node = 0;
 
 	vc_spline = object;
 	file_2 = file;
@@ -281,10 +281,10 @@ uint32_t vcSpline_Load(uint32_t file, uint32_t object)
 	if ((int32_t)node_count > 0)
 	{
 		new_nodes = x86_call(crt_malloc, 0x0012F52Bu, 1, node_count * 0x2Cu);
-		new_nodes_2 = new_nodes;
+		vc_spline_node = new_nodes;
 		node_count = vcSpline_node_count(vc_spline);
-		vcSpline_nodes(vc_spline) = new_nodes_2;
-		SplineLoadNodes(node_count, new_nodes_2, file_2);
+		vcSpline_nodes(vc_spline) = vc_spline_node;
+		SplineLoadNodes(node_count, vc_spline_node, file_2);
 	}
 	return 1u;
 }

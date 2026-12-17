@@ -14,14 +14,14 @@
    background is drawn from (SpaceSceneCreateVertexBuffer). */
 uint32_t vcSpaceScene_Create(void)
 {
-	uint32_t allocated = 0, scene = 0, scene_3 = 0;
+	uint32_t allocated = 0, scene = 0, scene_2 = 0;
 
 	x86_call(crt_calloc, 0x00134ECAu, 2, 1u, 0xCu);
 	allocated = g_eax;
-	scene_3 = allocated;
-	SpaceSceneCreateVertexBuffer(scene_3);
-	MEM32(scene_3) = 0u;
-	scene = scene_3;
+	scene_2 = allocated;
+	SpaceSceneCreateVertexBuffer(scene_2);
+	vcSpaceScene_material(scene_2) = 0u;
+	scene = scene_2;
 	return scene;
 }
 

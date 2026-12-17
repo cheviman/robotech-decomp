@@ -282,10 +282,10 @@ uint32_t vcSkyScene_Create(void)
 	x86_call(crt_calloc, 0x0013EDAAu, 2, 1u, 0x14u);
 	allocated = g_eax;
 	sky_2 = allocated;
-	MEM32(sky_2) = 0u;
-	MEM32(sky_2 + 4u) = 0xAu;
-	MEM32(sky_2 + 8u) = 0x3F800000u;
-	MEM32(sky_2 + 0xCu) = 0u;
+	vcSkyScene_object(sky_2) = 0u;
+	vcSkyScene_scale(sky_2) = 0xA;
+	vcSkyScene_follow(sky_2) = 1.0;
+	vcSkyScene_flags(sky_2) = 0u;
 	vcSkySceneCreateDomeVertexBuffer(sky_2);
 	sky = sky_2;
 	return sky;

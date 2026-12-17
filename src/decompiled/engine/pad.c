@@ -312,15 +312,15 @@ uint32_t vcPadRumbleUpdate(void)
 					eax = MEM32(pad_rumble_slot_step_ptr - 8u);
 					if ((int32_t)eax <= 0)
 					{
-						MEM32(pad_rumble_slot_step_ptr - 8u) = MEM32(rumble_step_ptr + 4u);
-						next_step = MEM32(rumble_step_ptr);
+						MEM32(pad_rumble_slot_step_ptr - 8u) = RumbleStep_left_motor(rumble_step_ptr);
+						next_step = RumbleStep_right_motor(rumble_step_ptr);
 					}
 					else
 					{
 						eax--;
 						MEM32(pad_rumble_slot_step_ptr - 8u) = eax;
 						if (eax != 0u)
-							next_step = MEM32(rumble_step_ptr);
+							next_step = RumbleStep_right_motor(rumble_step_ptr);
 						else
 							next_step = MEM32(pad_rumble_slot_step_ptr) + 1u;
 					}
@@ -364,7 +364,7 @@ uint32_t vcPadRumbleUpdate(void)
 					if ((int32_t)eax >= 0)
 						eax++;
 					MEM32(pad_rumble_slot_step_ptr - 0xCu) = eax;
-					if ((int32_t)MEM32(rumble_step_ptr + 8u) >= 0)
+					if (RumbleStep_frames(rumble_step_ptr) >= 0)
 					{
 						intensity = MEM32(pad_rumble_slot_step_ptr - 0x10u);
 						effect = MEM32(pad_rumble_slot_step_ptr - 0x14u);

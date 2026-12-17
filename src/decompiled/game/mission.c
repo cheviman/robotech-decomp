@@ -1027,12 +1027,12 @@ void ObjectiveEntrySet(uint32_t objective_index, uint32_t text_number, uint32_t 
 	if (was_active == 0u)
 		ObjectiveCount = ObjectiveCount + 1u;
 	text_number_2 = text_number;
-	MEM32(objective + 8u) = detail_text;
-	MEM32(objective + 0x14u) = required;
-	MEM32(objective) = 1u;
-	MEM32(objective + 4u) = text_number_2;
-	MEM32(objective + 0xCu) = 0u;
-	MEM32(objective + 0x10u) = 0u;
+	Objective_detail_text(objective) = detail_text;
+	Objective_required(objective) = required;
+	Objective_active(objective) = 1u;
+	Objective_text(objective) = text_number_2;
+	Objective_has_result(objective) = 0u;
+	Objective_result(objective) = 0;
 	if (show_message != 0u)
 		MissionMessageShow(text_number_2, 0x1770u, 0u, sound, sound_name);
 }
