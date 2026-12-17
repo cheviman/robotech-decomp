@@ -45876,3 +45876,290 @@ local OrientationBuildFromDirectionAndAngle 0004F8AA,0004F8E6 eax new_forward Ve
 local OrientationBuildFromDirectionAndAngle 0004F91C eax new_up Vector3  # new_orientation + 0xC, its second row, set to (0, 1, 0)
 local OrientationBuildFromDirectionAndAngle 0004F93E ebx new_up Vector3  # new_orientation + 0xC, its second row: read at +0, +4, +8 only (the cross product)
 local OrientationBuildFromDirectionAndAngle 0004F857,0004F8A6 ebx old_forward Vector3  # orientation + 0x18, the old third row: read at +0, +4, +8 only
+
+
+# ======== typing ty-objects (17-12-2026): game/objects.c, game/nodes.c, game/structures.c ========
+# what the memory lines of these files read through: a STRUCT on the local that holds the pointer (Vector3 where it reads three floats x, y, z), and struct and field lines where a record lacks them
+local CameraSwingTowardTarget 00021791,0002184F ebx target_position_ptr Vector3
+local CameraSwingTowardTarget 00021799 eax to_target_ptr Vector3
+local PlayerViewUpdateWinner 0002198E ebx forward_ptr Vector3
+local CameraUpdateView 00021FCD ebx forward_ptr Vector3
+local CameraUpdateView 00021FD1 eax back_ptr Vector3
+local CameraUpdateView 0002200D ebx back_vector Vector3
+local CameraUpdateView 00022011 ecx look_point_ptr Vector3
+local CameraUpdateView 00022058 ebx up_vector Vector3
+local CameraUpdateView 000220FB ecx sweep_start Vector3
+local CameraUpdateView 000220FF eax sweep_delta Vector3
+local PlayerViewUpdateSniper 000222C1,00022327 ebx forward_ptr Vector3
+local PlayerViewUpdateSniper 000222C9 eax point_ptr Vector3
+local PlayerViewUpdateSniper 0002232F eax far_point_ptr Vector3
+local PlayerViewUpdateOutOfSniper 0002283B,0002289C ebx from_point_ptr Vector3
+local PlayerViewUpdateOutOfSniper 0002283F,000228A0 ecx to_point_ptr Vector3
+local PlayerViewUpdateOutOfSniper 0002278B ebx forward_ptr Vector3
+local PlayerViewUpdateOutOfSniper 0002278F ecx position_ptr Vector3
+local PlayerViewUpdateOutOfSniper 00022793 eax point_ptr Vector3
+local PlayerViewUpdateOutOfSniper 000228A4 eax blend_ptr Vector3
+local EntityViewConeContains 0002A805 ebx position_2 Vector3
+local EntityViewConeContains 0002A809 ecx position Vector3
+local EntityViewConeContains 0002A80D eax to_target_ptr Vector3
+local EntityViewConeContains 0002A87B ebx to_target_ptr Vector3
+local EntityViewConeContains 0002A87F ecx forward_ptr Vector3
+local GameObjectUpdateHierarchyTransforms 00038D6A,00038D80 eax position_ptr Vector3
+local GameObjectUpdateHierarchyTransforms 00038EEC ecx position_2 Vector3
+local GameObjectUpdateHierarchyTransforms 00038EF0 eax offset_ptr Vector3
+local NodeDrawCircle 0003947C,000394EE ecx spoke_ptr Vector3
+local NodeDrawCircle 00039474,000394E6,00039553 eax point_out_ptr Vector3
+local NodeDrawCircle 00039548 ebx ring_point_ptr Vector3
+local GameObjectSetPlacement 0003964B ecx position_2 Vector3
+local GameObjectSetPlacement 0003964F eax moved_by_ptr Vector3
+local GameObjectMoveTo 000396F1 ecx position_2 Vector3
+local GameObjectMoveTo 000396F5 eax moved_by_ptr Vector3
+local SplineNodeMovePoint 0003AF98 ecx spline_origin_ptr Vector3
+local SplineNodeMovePoint 0003AF9C eax world_offset_ptr Vector3
+local SplineNodeMovePoint 0003AFD1 eax in_offset_ptr Vector3
+local SplineNodeMovePoint 0003B006 eax out_offset_ptr Vector3
+local SplineNodeMovePoint 0003B043 ebx in_offset_ptr Vector3
+local SplineNodeMovePoint 0003B075 ebx out_offset_ptr Vector3
+local GameObjectTargetActionApplyTransform 0003B214 ecx origin_ptr Vector3
+local GameObjectTargetActionApplyTransform 0003B218 eax offset_ptr Vector3
+local FemalePowerArmorFindTargetInCone 0007076C ebx delta_ptr_2 Vector3
+local FemalePowerArmorFindTargetInCone 00070743 ebx to_object_ptr Vector3
+local FemalePowerArmorFindTargetInCone 00070749 eax delta_ptr Vector3
+local FemalePowerArmorFindTargetInCone 000707CC ebx own_aim_ptr Vector3
+local FemalePowerArmorFindTargetInCone 000707CF ecx delta_ptr_2 Vector3
+local AIRouteStartIsFar 000A9BAF ebx route_start_ptr Vector3
+local CameraNodeBuildTransform 000AD687,000AD7F2 ebx look_angles_ptr Vector3
+local CameraNodeBuildTransform 000AD68B,000AD7F6 ecx rotation_angles Vector3
+local CameraNodeBuildTransform 000AD68F,000AD7FA eax angle_delta_ptr Vector3
+local CameraNodeBuildTransform 000AD612 ebx target_position_ptr Vector3
+local CameraNodeBuildTransform 000AD61A eax look_point_ptr Vector3
+local LightNodeDraw 000C8283 eax end_ptr Vector3
+local LightNodeDraw 000C82D6 eax start_ptr Vector3
+local MoveToPointSteeringSeekForce 000D37BB,000D380C,000D39EF,000D3A41 ebx wanted_velocity_ptr Vector3
+local MoveToPointSteeringSeekForce 000D37BF,000D3810,000D39F3 eax wanted_velocity_ptr Vector3
+local MoveToPointSteeringSeekForce 000D3758 ecx position Vector3
+local MoveToPointSteeringSeekForce 000D375C eax to_destination_ptr Vector3
+local MoveToPointSteeringSeekForce 000D3A45 ecx velocity Vector3
+local MoveToPointSteeringSeekForce 000D3A49 eax force_ptr Vector3
+local MaintainDistSteeringPickPoint 000D6B43,000D6BE4 eax offset_ptr Vector3
+local MaintainDistSteeringPickPoint 000D6B7D,000D6C21 ecx offset_ptr_2 Vector3
+local MaintainDistSteeringPickPoint 000D6B81,000D6C25 eax point_ptr Vector3
+local MaintainDistSteeringPickPoint 000D6B3F ebx forward_ptr Vector3
+local MaintainDistSteeringPickPoint 000D6BE0 ebx side_ptr Vector3
+local ItemFindNearestWithinRange 000D7C19 ecx item_position_ptr Vector3
+local EntityIntegrateVehicleTurn 000F2734 ebx yx_ptr Vector3
+local EntityIntegrateVehicleTurn 000F257D eax turn_step_ptr Vector3
+local EntityIntegrateVehicleTurn 000F25BA ebx turn_step_ptr Vector3
+local EntityIntegrateVehicleTurn 000F25BE ecx pitch_speed_ptr Vector3
+local EntityIntegrateVehicleTurn 000F2661,000F26B0 ebx forward_row_ptr Vector3
+local EntitySweepCollisions 000F2A01,000F2A35 ecx start_ptr Vector3
+local EntitySweepCollisions 000F28E9 eax out_ptr Vector3
+local FollowPathSteeringFindNearestSegment 000F310F,000F3135 ecx segment_start_ptr Vector3
+local FollowPathSteeringFindNearestSegment 000F31B5 ebx from_start_ptr Vector3
+local FollowPathSteeringFindNearestSegment 000F3108 ebx segment_end_ptr Vector3
+local FollowPathSteeringFindNearestSegment 000F3113 eax segment_ptr Vector3
+local FollowPathSteeringFindNearestSegment 000F3131 ebx position_ptr Vector3
+local FollowPathSteeringFindNearestSegment 000F313C eax from_start_ptr Vector3
+local FollowPathSteeringFindNearestSegment 000F3161 ebx segment_ptr Vector3
+local FollowPathSteeringFindNearestSegment 000F3165 ecx from_start_ptr Vector3
+local EntityIntegrateForce 000F4B53 eax force_step_ptr Vector3
+local EntityIntegrateForce 000F4B8C ebx force_step_ptr Vector3
+local EntityIntegrateForce 000F4B90 ecx velocity_ptr Vector3
+local LinkNodeRestart 0003A199 ebx parent_angles Vector3
+local LinkNodeRestart 0003A19D ecx rotation_angles Vector3
+local LinkNodeRestart 0003A1A1 eax difference Vector3
+local SplineNodeCreateObjects 0003A685,0003A77D,0003A875 ebx rotated Vector3
+local SplineNodeCreateObjects 0003A689,0003A781,0003A879 ecx translation Vector3
+local SplineNodeCreateObjects 0003A68D,0003A785,0003A87D eax placed Vector3
+local LinkNodeMoveAlongSpline 0003B425,0003B463 ebx tangent Vector3
+local LinkNodeMoveAlongSpline 0003B467 ecx up Vector3
+local LinkNodeMoveAlongSpline 0003B4B5 ebx right Vector3
+local LinkNodeMoveAlongSpline 0003B4B9 ecx tangent Vector3
+local LinkNodeMoveAlongSpline 0003B429 eax reversed Vector3
+local LinkNodeMoveAlongSpline 0003B46B eax right Vector3
+local LinkNodeMoveAlongSpline 0003B4BD eax normal Vector3
+local GameObjectGetPathPointAtFraction 0003B96B ebx delta Vector3
+local GameObjectGetPathPointAtFraction 0003B854,0003B8D1 ebx this_point Vector3
+local GameObjectGetPathPointAtFraction 0003B857,0003B8D4 ecx next_point Vector3
+local GameObjectGetPathPointAtFraction 0003B9D9 ebx direction Vector3
+local GameObjectGetPathPointAtFraction 0003B942 ebx next_point Vector3
+local GameObjectGetPathPointAtFraction 0003B945 ecx this_point Vector3
+local GameObjectGetPathPointAtFraction 0003B948 eax delta Vector3
+local PathGetDirectionAtDistance 0003BA65,0003BAE4 ecx next_point Vector3
+local PathGetDirectionAtDistance 0003BB4C ebx next_point Vector3
+local PathNodeDraw 0003BF64,0003BFD1,0003C069,0003C0DE ebx side Vector3
+local PathNodeDraw 0003BF68,0003C06D ecx centre Vector3
+local PathNodeDraw 0003BF6C,0003C071 eax edge Vector3
+local PathNodeDraw 0003BFD5,0003C0E2 ecx next_centre Vector3
+local PathNodeDraw 0003BFD9,0003C0E6 eax next_edge Vector3
+local PathNodeDraw 0003BEF6 ecx segment_end Vector3
+local PathNodeDraw 0003BEFA eax segment Vector3
+local LinkNodeMoveAlongPath 0003C741,0003C77F ebx tangent Vector3
+local LinkNodeMoveAlongPath 0003C783 ecx up Vector3
+local LinkNodeMoveAlongPath 0003C7D1 ebx right Vector3
+local LinkNodeMoveAlongPath 0003C7D5 ecx tangent Vector3
+local LinkNodeMoveAlongPath 0003C745 eax reversed Vector3
+local LinkNodeMoveAlongPath 0003C787 eax right Vector3
+local LinkNodeMoveAlongPath 0003C7D9 eax normal Vector3
+local PlayerStandInEntityNode_Update 0004D047 ebx angles Vector3
+local PlayerStandInEntityNode_Update 0004D04B ecx node_angles Vector3
+local PlayerStandInEntityNode_Update 0004D04F eax turn Vector3
+local PlayerStandInEntityNodeDrawMarker 0004D3C2,0004D400 ebx direction Vector3
+local PlayerStandInEntityNodeDrawMarker 0004D3C6,0004D404 eax scaled Vector3
+local SkyNodeRender 000ACE48 ebx direction Vector3
+local SkyNodeRender 000ACE4C eax offset Vector3
+local SkyNodeRender 000ACE82 ecx offset Vector3
+local SkyNodeRender 000ACE86 eax place Vector3
+local SceneObjectUpdateCosmeticUnits 000D96EE,000D97CD ebx step Vector3
+local SceneObjectUpdateCosmeticUnits 000D96D7,000D96F6,000D97BE,000D97D5 eax position_ptr Vector3
+local SceneObjectUpdateCosmeticUnits 000D984A edx position Vector3
+local SceneObjectUpdateCosmeticUnits 000D9935 ebx target Vector3
+local SceneObjectUpdateCosmeticUnits 000D993D eax difference Vector3
+local CiviliansNodeUpdateEntryBounds 000D9C5F,000D9C9E ecx offset Vector3
+local CiviliansNodeUpdateEntryBounds 000D9C29 ecx centre Vector3
+local CiviliansNodeUpdateEntryBounds 000D9C2D eax offset Vector3
+local CiviliansNodeDrawOutlines 000DA0B9 ebx axis Vector3
+local BoxVolumeNodeDraw 000DB242,000DB2A2 eax corner Vector3
+local BoxVolumeNodeDraw 000DB23E ecx corner_max Vector3
+local PlayerStandInMSONodeDrawMarker 000DDC05,000DDC43 ebx source_vector Vector3
+local PlayerStandInMSONodeDrawMarker 000DDC09,000DDC47 eax scaled Vector3
+local BuildingTakeDamage 00108720 ecx local_point Vector3
+local BuildingTakeDamage 0010878E ecx source_model_point Vector3
+local BuildingTakeDamage 00108718 eax model_point Vector3
+local BuildingTakeDamage 00108783 eax world_point Vector3
+local BuildingTakeDamage 001087ED eax world_direction Vector3
+local ModelUpdateSubObjectTransforms 00108B13 eax fall_position Vector3
+local ModelUpdateSubObjectTransforms 00108C3A ebx stage_spin Vector3
+local ModelUpdateSubObjectTransforms 00108C3E ecx current_angles Vector3
+local ModelUpdateSubObjectTransforms 00108C42 eax updated_angles Vector3
+local ModelUpdateSubObjectTransforms 00108CCD eax drop_position Vector3
+local BuildingStateMachineInitialize 00108EE3 ebx model_box_min Vector3
+local BuildingStateMachineInitialize 00108EEE eax blast_box_min Vector3
+local BuildingStateMachineInitialize 00108F21 ebx model_box_max Vector3
+local BuildingStateMachineInitialize 00108F2C eax blast_box_max Vector3
+local BuildingStateMachineInitialize 00109052 eax world_point Vector3
+local BuildingStateMachineInitialize 001090BD eax world_direction Vector3
+local Building_SpawnModelNodeObjects 00109320 ebx node_offset Vector3
+local Building_SpawnModelNodeObjects 00109328 eax node_position Vector3
+local PlayerViewUpdateWinner 00021992 ecx position_2 Vector3  # entity + 8, the entity's position
+local GameObjectUpdateHierarchyTransforms 00038D78,00038F39 ebx position_ptr Vector3  # the node's rotation_angles (+0xAC) or position (+0x7C)
+local GameObjectUpdateHierarchyTransforms 00038EAF,00038EE8 ebx position_4 Vector3  # node + 0x7C, its position
+local GameObjectUpdateHierarchyTransforms 00038EB7 eax position Vector3  # node + 0x7C
+local AIAssignPath 000AA5A1 ecx own_position_ptr_2 Vector3  # the entity's position
+local CameraNodeBuildTransform 000AD616 ecx target_offset Vector3  # CameraNode + 0xD4, target_offset
+local MoveToPointSteeringSeekForce 000D3754 ebx destination_2 Vector3  # the steering's destination (+0x7C)
+local MaintainDistSteeringPickPoint 000D6B79,000D6C1D ebx position_2 Vector3  # entity + 8
+local EntityIntegrateVehicleTurn 000F26EC,000F2738 ecx zx_ptr_2 Vector3  # a matrix's third row (+0x18)
+local EntityIntegrateVehicleTurn 000F26B4,000F26F0 eax zx_ptr Vector3  # a matrix's third row (+0x18)
+local PathNodeGraphBuild 000A99E4 ebx from Vector3  # PathGraphNode position
+local PathNodeGraphBuild 000A99E8 ecx to Vector3  # PathGraphNode position
+local CiviliansNodeUpdateEntryBounds 000D9C5B ebx box_min_ptr Vector3  # a lane's box_min
+local CiviliansNodeUpdateEntryBounds 000D9C63 eax box_min_ptr Vector3  # a lane's box_min
+local BoxVolumeNodeDraw 000DB23A,000DB29A ebx position_2 Vector3  # node + 0x7C
+local BoxVolumeNodeDraw 000DB29E ecx corner_min_2 Vector3  # BoxVolumeNode + 0xD0
+local SpawnGroupNodeUpdate 000A0178,000A0189 ebp member Entity
+local SpawnGroupNodeUpdate 0009FA49,0009FA5A edi launching_object Entity
+local SpawnGroupNode_Load 0009F4F6,0009F507 esi spawn_group_node SpawnGroupNode
+local CinemaNodeUpdate 0001734B,000174FF esi event CinemaEvent
+local GameObjectCreate 0001DF24 ebp type_record GameObjectType
+local GameObjectEntryFree 0001D44E ecx type_record GameObjectType
+local GameObjectTypeUse 0001DB89 esi type_record GameObjectType
+local GameObjectTypeRelease 0001DBDE esi type_record GameObjectType
+local GameObjectSetFlags 0001DC1B edx type_record GameObjectType
+local GameObjectClearFlags 0001DC5B edx type_record GameObjectType
+local GameObjectPauseFamily 0001DCA7 eax type_record GameObjectType
+local GameObjectCollect 0001DDF6 edi type_record GameObjectType
+local GameObjectDestroy 0001E19F eax type_record GameObjectType
+local GameObjectEntryDestruct 0001E3B5 esi type_record GameObjectType
+local GameObjectUnloadFamily 0001E515 eax type_record GameObjectType
+local GameObjectUnloadFamily 0001E529 esi type_pool GameObjectType
+local GameObjectUnloadFamily 0001E5DE edi released_type GameObjectType
+local NodeFindByName 00038894 edi type_record GameObjectType
+local FemalePowerArmorFindTargetInCone 000706C6 edi type_record GameObjectType
+local ItemFindNearestWithinRange 000D7B99 ebp type_record GameObjectType
+local RadarElementDrawBlips 000EE2D6,000EE3FE esi type_record GameObjectType
+local RadarElementDrawBlips 000EE466 edi type_record GameObjectType
+local RadarElementDrawBlips 000EE530 edi type_record_2 GameObjectType
+local BuildingTakeDamage 00108236 ebp main_multi_sub vcMultiSub
+local BuildingTakeDamage 0010871C ebx bone_matrix Matrix4x4
+# batch 2: records resolved from the object cache, the nodes' own records, the path and spawn points, the rotations by the stack's matrices
+local SpawnGroupNodeUpdate 0009F9A9,0009F9BA,000A01E7 esi spawn_group_node_2 SpawnGroupNode  # the group resolved from group_handle; LevelTerrainGetHeight's TerrainGetHeightAtPoint keeps esi and puts it back, so it is still the group after the call
+local ItemUpdateFall 000D7CDF,000D7D77 esi item Item  # the item resolved from its object; LevelTerrainGetHeight puts esi back, as above
+local LinkNodeMoveAlongPath 0003C639,0003C64A,0003C6CB esi path_node_2 PathNode  # the PathNode resolved; LevelTerrainGetHeight puts esi back
+local LightNodeInit 000C812B,000C8159 eax light_record vcLight  # the cache data of the vcObjectCreate(3) object: colour 1,1,1, radius 1000, flags 4
+local SplineNodeMovePoint 0003AEF0,0003AF27,0003AF2B esi spline_data vcSpline  # the cache data of SplineNode.spline (@vcSpline)
+local SplineNodeCreateObjects 0003A4FB,0003A542,0003A8A9 esi spline_data vcSpline  # the cache data of the spline (vc_spline), or that value kept in the frame
+local GameObjectTargetActionApplyTransform 0003B172,0003B1A9,0003B1AD esi spline_data vcSpline  # the cache data of the target's +0xD4 handle, whose nodes (+0x28, 0x2C each) it reads
+local Building_Load 0010A357,0010A368 esi building Building
+local PathNode_Load 0003C278,0003C289 edi path_node PathNode
+local PlayerStandInMSONode_Load 000DE29C,000DE2AD ebp mso_node PlayerStandInMSONode
+local CollisionVolumeNode_Load 000DAEE2,000DAEF3 edi volume_node CollisionVolumeNode
+local TerrainNode_Load 0002DF80,0002DF91 esi terrain_node TerrainNode
+local WaterObjectsRebuild 000A3B97,000A3CD1 edi water_family GameObjectType  # GameObjectFamily_types(GameObjectFamilies(11))[16]
+local SkyNodesRender 000ACEF9,000ACF6B edi sky_family GameObjectType  # GameObjectFamily_types(...)[13]
+local CinemaNode_Load 00016CB7 esi event CinemaEvent  # the 0x3C bytes it mallocs and appends to the node's events
+local BurstEffectStart 0010BB99,0010BBD0,0010BBD4 esi particle_system vcParticleSystem  # the cache data of BurstRecord.scene, the particle system: +0x108 size, +0x120 speed
+local PathGetDirectionAtDistance 0003BA56,0003BAD6,0003BB40 eax point PathPoint  # PathNode_points + 0x20 * i
+local PathNodeDraw 0003BF2C,0003BF35,0003C027,0003C03D eax point_ptr PathPoint  # PathNode_points + 0x20 * i
+local PathNodeCreatePointNode 0003BC67 eax point PathPoint  # points + (index << 5)
+local GameObjectGetPathPointAtFraction 0003B9CE,0003B9DC ecx segment_start PathPoint  # PathNode_points + (segment << 5), or that value kept in the frame
+local SpawnGroupNodeCreatePoints 0009F1C1 eax point SpawnPoint  # SpawnGroupNode_points + 0x30 * i
+local NodeDrawCircle 00039478 ebx step_rotation_ptr Matrix3x3  # nine floats multiplied by the spoke vector
+local NodeDrawCircle 000394EA ebx circle_rotation_ptr Matrix3x3
+local NodeDrawCircle 00039463,00039571 edx ring_point_ptr Vector3  # frame + 0x74, then 0xC further each point
+local LightNodeDraw 000C8444 ebx turn_matrix_ptr Matrix3x3
+local LightNodeDraw 000C8448 ecx spoke_ptr Vector3
+local LightNodeDraw 000C8440 eax out_ptr Vector3
+local LightNodeDraw 000C827F,000C82D2 ecx origin_ptr_2 Vector3
+local LightNodeDraw 000C827B,000C82CE ebx direction_ptr Vector3  # the light's record + 0xC: vcLight.position, its direction for a light that is not a point
+local BuildingTakeDamage 0010878A ebx rotation_for_point Matrix3x3
+local BuildingTakeDamage 001087F5 ecx local_normal Vector3
+local BuildingStateMachineInitialize 00109056 ebx rotation Matrix3x3  # Building.rotation, the file's matrix
+local BuildingStateMachineInitialize 0010905A ecx local_point Vector3
+local BuildingStateMachineInitialize 001090C5 ecx local_normal Vector3
+local BurstEffectStart 0010BC3F ebx direction_ptr Vector3
+local PathGraphNodeAddNeighbour 000A97C1 ebx own_position Vector3
+local PathGraphNodeAddNeighbour 000A97C5 ecx neighbour_position Vector3  # PathGraphNode_position_VA(...)
+local PathGraphComputeDistances 000A8A04,000A8A46 eax position Vector3  # PathGraphNode_position_VA(...)
+local PathNodeDraw 0003BEF2 ebx segment_start PathPoint  # segment_start = PathNode_points + 0x20 * i
+local FollowPathSteeringFindNearestSegment 000F2F67 ebp position_2 Vector3  # the position argument
+local MoveToPointSteeringBlendForces 000D3F37 ebx force_vector_ptr Vector3
+param CosmeticUnitSpawn arg0 node CiviliansNode  # the line repeats the name to type it: +0x598 its scene_object, its lanes from +0xD8 (lane_index * 0x4C)
+field SpawnGroupNode 434 unused_after_group_limit s32  # read from the file (SpawnGroupNode_Load), zeroed by SpawnGroupNodeInitialize, copied into the member's EntityAI.unused_after_group_limit (SpawnGroupNodeUpdate), which nothing reads
+field SpawnGroupNode 440 unused_word_440 u32  # a word of the file SpawnGroupNode_Load reads after skill_tier; SpawnGroupNodeInitialize zeroes it; nothing reads it
+field SpawnGroupNode 478 unused_word_478 u32  # a word of the file SpawnGroupNode_Load reads before side; SpawnGroupNodeInitialize zeroes it; nothing reads it
+field SpawnGroupNode 488 unused_word_488 u32  # a word of the file SpawnGroupNode_Load reads after members_made; SpawnGroupNodeInitialize zeroes it; nothing reads it
+local CinemaNodesDraw 00017149 ebx cinema_family GameObjectType  # GameObjectFamily_types(...)[17], the CinemaNode type
+local CinemaNodeAnyAutoStart 00017267 esi cinema_family GameObjectType
+local PlayerStandInEntityNodeFindNthPlayer 0003DD6A edi stand_in_family GameObjectType  # [1], the PlayerStandInEntityNode type
+local PlayerStandInEntityNodeFindByEntity 0004CC49 edi stand_in_family GameObjectType
+local PlayerStandInEntityNodeSetState 0004D235 edi fx_family GameObjectType  # GameObjectFamily_types(...)[0]
+local PlayerStandInEntityNodeSetState 0004D283 edi path_family GameObjectType  # GameObjectFamily_types(GameObjectFamilies(11))[8]
+local SpawnGroupNodeUpdate 0009FC97 edi spawn_group_family GameObjectType  # [15], the SpawnGroupNode type
+local WaterNodesUpdateWithThunder 000A38DA edi water_family GameObjectType  # [16]
+local WaterNodeFindObjectAtPoint 000A3A5C edi water_family GameObjectType
+local PathNodeGraphBuild 000A98A0 ebp path_family GameObjectType  # [14], the PathNode type
+local CameraNodesBuildWorldTransforms 000AD8B8 edi camera_family GameObjectType  # [8], the CameraNode type
+local CiviliansNodeDrawOutlines 000DA008 ebx stand_in_family GameObjectType
+# batch 3
+local SplineNode_Load 0003AC76,0003AC87 esi spline_node SplineNode  # the SplineNode resolved from its handle: spline_object +0xD0, spline +0xD4, position_step +0xEC
+local ModelNodeCreateSceneNodes 000D85CA,000D85DB edi part_node Node  # the node made for a part of the model: it writes its position_in_parent (+0x4C) and rotation_in_parent (+0x58)
+local ModelNodeCreateSceneNodes 000D8442,000D847D,000D8487 edx model_data vcSceneObject  # the cache data of the part's scene object: rotation (+0), position (+0x24)
+field PathNode 100 unused_word_100 u32  # the file's word after flags from version 3 (150 before it, PathNode_Load), NodeStart.object at its start (PathInitialize); nothing reads it
+field PathNode 108 unused_word_108 u32  # PathInitialize zeroes it; nothing reads it
+# batch 4: the node loaders and the node types' members
+local EffectNode_Load 000DBF80,000DBF91 esi effect_node EffectNode
+local HelperNode_Load 000DD5B0,000DD5C1 edi helper_node HelperNode
+local HelperNode_LoadTail 000DD5B0,000DD5C1 edi helper_node HelperNode
+local LinkNode_Load 0003A212,0003A223 esi link_node LinkNode
+local SceneObjectNode_Load 000DD060,000DD071 esi scene_node SceneObjectNode
+local SkyNode_Load 000ACC75,000ACC86 esi sky_node SkyNode
+local SkyNodesRender 000ACF25,000ACF2D eax sky_node SkyNode  # a member of the SkyNode type, resolved: GameObjectFromHandle hands the object back in eax too
+local PlayerStandInEntityNode_Load 0004CA92,0004CAA3 esi stand_in PlayerStandInEntityNode
+local CiviliansNode_Load 000DA3F5 edi civilians_node CiviliansNode
+local LinkNodeMoveAlongSpline 0003B32C,0003B334,0003B377,0003B37F eax spline_node SplineNode  # the link's target spline node, resolved (spline_flags +0xF4)
+local LinkNodeMoveAlongSpline 0003B2C9,0003B2DA ebp parent_object Node  # the node the link moves: its rotation_angles (+0xAC)
+local FolderNode_StateMachine 000DE62E eax folder_object Node  # its flags (+0x40)
+local ModelNodeRecreateScene 000D87E2,000D87F3 esi target ModelNode  # the ModelNode the scene is made again for: scene (+0xD0), flags
+local PlayerStandInEntityNodeFindByEntity 0004CC75,0004CC7D eax node PlayerStandInEntityNode  # a member of the PlayerStandInEntityNode type, resolved
+local PlayerStandInEntityNodeCopy 0004C9F0,0004CA01 edi target PlayerStandInEntityNode
