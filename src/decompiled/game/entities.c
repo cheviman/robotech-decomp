@@ -2507,7 +2507,7 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 {
 	EntityUpdateDustAndSplash_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_handle = 0, entity_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, random_number = 0, spec = 0, terrain = 0, vc_scene_object = 0, vc_scene_object_2 = 0, velocity = 0, velocity_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_handle = 0, entity_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, random_number = 0, spec = 0, terrain = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, velocity = 0, velocity_2 = 0;
 	uint32_t kind_2 = 0;
 	float stack_BC = 0, stack_C0 = 0;
 	uint32_t t1 = 0, t5 = 0;
@@ -2523,17 +2523,17 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			vc_scene_object_2 = 0u;
+			vc_multi_sub_object_2 = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
-			vcObjectCacheData = vc_scene_object;
-			vc_scene_object_2 = vc_scene_object;
+			vc_multi_sub_object = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
+			vcObjectCacheData = vc_multi_sub_object;
+			vc_multi_sub_object_2 = vc_multi_sub_object;
 		}
 	}
 	else
-		vc_scene_object_2 = vcObjectCacheData;
+		vc_multi_sub_object_2 = vcObjectCacheData;
 	eax = vcGameTime;
 	t1 = x86_urem64(0u, eax, 0x42u);
 	eax = x86_udiv64(0u, eax, 0x42u);
@@ -2592,7 +2592,7 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 	VectorNormalize(frame + 0x1Cu, &ignored, &length);
 	local->at_38[0].f = (float)length;
 	OrthonormalBasisBuildFromDirection(frame + 0x70u, frame + 0x1Cu, &ignored, &ignored_2);
-	f0 = x87_round((double)vcSceneObject_bounds_max(vc_scene_object_2)[1] - (double)vcSceneObject_bounds_min(vc_scene_object_2)[1]);
+	f0 = x87_round((double)vcSceneObject_bounds_max(vc_multi_sub_object_2)[1] - (double)vcSceneObject_bounds_min(vc_multi_sub_object_2)[1]);
 	ebx = kind;
 	if (ebx == 0u)
 		f0 = x87_round(f0 * 0.5);
@@ -8221,7 +8221,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 {
 	VeritechBattloidAim_Locals *local = NULL;
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile = 0, missile_target = 0, orientation = 0, position = 0, position_2 = 0, speed = 0, vc_scene_object = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0, within_angle = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile = 0, missile_target = 0, orientation = 0, position = 0, position_2 = 0, speed = 0, vc_multi_sub_object = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0, within_angle = 0;
 	float stack_9C = 0;
 	float orientation_2 = 0, orientation_3 = 0;
 	double f1 = 0, t1 = 0;
@@ -8286,17 +8286,17 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 	if (eax != vcObjectCacheHandle)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-			vc_scene_object = 0u;
+			vc_multi_sub_object = 0u;
 		else
 		{
 			vcObjectCacheHandle = eax;
 			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
-			vc_scene_object = eax;
+			vc_multi_sub_object = eax;
 		}
 	}
 	else
-		vc_scene_object = vcObjectCacheData;
+		vc_multi_sub_object = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(veritech_3));
 	WeaponComputeInterceptAimPoint(eax, speed, veritech_3, missile, MEM32(speed), frame + 0x14u);
 	ecx = MEM32(missile + 0xBCu);
@@ -8355,7 +8355,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 			local->at_8[2].u = edx;
 			VectorScaleAdd(frame + 0x14u, position_2, frame + 8u, 0x447A0000u);
 		}
-		else if (missile_target == 0u && (MEM8(vc_scene_object + 0x298u) & 1u) != 0u)
+		else if (missile_target == 0u && (MEM8(AimNode_flags_VA(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0))) & 1u) != 0u)
 		{
 			orientation_2 = Entity_orientation(veritech_3)[5];
 			orientation_3 = Entity_orientation(veritech_3)[8];
@@ -8626,7 +8626,7 @@ uint32_t VeritechSniperFire(uint32_t entity_handle)
 uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 {
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, speed = 0, vc_scene_object = 0, vc_scene_object_2 = 0, within_angle = 0;
+	uint32_t eax = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, speed = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, within_angle = 0;
 	uint32_t entity_5 = 0;
 	uint32_t t1 = 0;
 
@@ -8662,17 +8662,17 @@ uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			vc_scene_object_2 = 0u;
+			vc_multi_sub_object_2 = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
-			vcObjectCacheData = vc_scene_object;
-			vc_scene_object_2 = vc_scene_object;
+			vc_multi_sub_object = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
+			vcObjectCacheData = vc_multi_sub_object;
+			vc_multi_sub_object_2 = vc_multi_sub_object;
 		}
 	}
 	else
-		vc_scene_object_2 = vcObjectCacheData;
+		vc_multi_sub_object_2 = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
 	WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
 	if ((int8_t)MEM8(Entity_flags_VA(entity_3)) < 0)
@@ -8683,7 +8683,7 @@ uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 	}
 	within_angle = VectorAngleLessThan(entity_3, frame, MEM32(MEM32(MEM32(entity_5 + 0x2C8u) + 0xCu)));
 	t1 = within_angle;
-	eax_2 = MEM8(vc_scene_object_2 + 0x2D4u);
+	eax_2 = MEM8(AimNode_flags_VA(vcMultiSubObject_aim_nodes(vc_multi_sub_object_2, 1)));
 	if (t1 == 0u)
 	{
 		if ((eax_2 & 1u) == 0u)
@@ -8965,7 +8965,7 @@ typedef volatile struct
 uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t use_model)
 {
 	VeritechFindMissile_Locals *local = NULL;
-	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, missile_search_range = 0, mode_record = 0, model = 0, player = 0, player_handle = 0, player_handle_2 = 0, vc_scene_object = 0, veritech = 0;
+	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, missile_search_range = 0, mode_record = 0, model = 0, player = 0, player_handle = 0, player_handle_2 = 0, vc_multi_sub_object = 0, veritech = 0;
 	uint32_t player_handle_4 = 0, entity_2 = 0, entity_handle_2 = 0;
 	float stack_1FFFF8 = 0;
 	float rotation = 0;
@@ -9032,26 +9032,26 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 		if (model != vcObjectCacheHandle)
 		{
 			if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-				vc_scene_object = 0u;
+				vc_multi_sub_object = 0u;
 			else
 			{
 				vcObjectCacheHandle = model;
-				vc_scene_object = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
-				vcObjectCacheData = vc_scene_object;
+				vc_multi_sub_object = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
+				vcObjectCacheData = vc_multi_sub_object;
 			}
 		}
 		else
-			vc_scene_object = vcObjectCacheData;
-		local->at_24[0] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u));
-		local->at_24[1] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x10u);
-		local->at_24[2] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x20u);
-		local->at_24[3] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 4u);
-		local->at_24[4] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x14u);
-		local->at_24[5] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x24u);
-		local->at_24[6] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 8u);
-		local->at_24[7] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x18u);
-		local->at_24[8] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x28u);
-		Matrix3x3MultiplyTransposeRight(frame, vc_scene_object, frame + 0x24u);
+			vc_multi_sub_object = vcObjectCacheData;
+		local->at_24[0] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object));
+		local->at_24[1] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x10u);
+		local->at_24[2] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x20u);
+		local->at_24[3] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 4u);
+		local->at_24[4] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x14u);
+		local->at_24[5] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x24u);
+		local->at_24[6] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 8u);
+		local->at_24[7] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x18u);
+		local->at_24[8] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x28u);
+		Matrix3x3MultiplyTransposeRight(frame, vc_multi_sub_object, frame + 0x24u);
 		edx = local->at_14;
 		rotation = local->at_20;
 		local->at_78[0].u = local->at_8;
@@ -10740,7 +10740,7 @@ void VeritechBattloidToSniperStart(uint32_t sender, uint32_t entity)
 {
 	VeritechBattloidToSniperStart_Locals *local = NULL;
 	uint16_t flags = 0;
-	uint32_t controller = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_2 = 0, motion_list_entry = 0, pad = 0, vc_scene_object = 0;
+	uint32_t controller = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_2 = 0, motion_list_entry = 0, pad = 0, vc_multi_sub_object = 0;
 	double f0 = 0, sniper_turn_target = 0;
 
 	g_esp = g_esp - 0x38u;
@@ -10766,17 +10766,17 @@ void VeritechBattloidToSniperStart(uint32_t sender, uint32_t entity)
 		if (model_2 != vcObjectCacheHandle)
 		{
 			if (model_2 == 0u || (model_2 & ~0xFFFFFFu) != 0u)
-				vc_scene_object = 0u;
+				vc_multi_sub_object = 0u;
 			else
 			{
 				vcObjectCacheHandle = model_2;
-				vc_scene_object = MEM32((model_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model_2 >> 16)));
-				vcObjectCacheData = vc_scene_object;
+				vc_multi_sub_object = MEM32((model_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model_2 >> 16)));
+				vcObjectCacheData = vc_multi_sub_object;
 			}
 		}
 		else
-			vc_scene_object = vcObjectCacheData;
-		ObjectGetBoneWorldTransform(Entity_model(entity), MEM32(vc_scene_object + 0x294u), frame + 0x14u, frame + 8u);
+			vc_multi_sub_object = vcObjectCacheData;
+		ObjectGetBoneWorldTransform(Entity_model(entity), AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)), frame + 0x14u, frame + 8u);
 		sniper_turn_target = MatrixGetForwardHeading(frame + 0x14u);
 		Veritech_sniper_turn_target(entity) = (float)sniper_turn_target;
 		local->at_4 = (float)x87_round(sniper_turn_target + 3.6e+02);
@@ -13423,7 +13423,7 @@ typedef volatile struct
 	float at_84[3];
 	float at_90[4];
 	uint8_t gap_A0[12];
-	uint32_t model;    /* the handle of a vcSceneObject */
+	uint32_t model;    /* the handle of a vcMultiSubObject */
 	uint32_t at_B0[4];
 	uint8_t gap_C0[40];
 	uint32_t at_E8[3];
@@ -14708,7 +14708,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t arg2
 	uint32_t carry = 0;
 	uint8_t ebx_2 = 0;
 	uint16_t eax_2 = 0;
-	uint32_t controller = 0, duration_ms = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, effect = 0, entity_spec = 0, flags = 0, flags_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_sideways = 0, velocity = 0, velocity_2 = 0;
+	uint32_t controller = 0, duration_ms = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, effect = 0, entity_spec = 0, flags = 0, flags_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_sideways = 0, vc_motion_handle = 0, velocity = 0, velocity_2 = 0;
 	uint32_t stack_18 = 0, stack_1C = 0, saved_ebx = 0, stack_24 = 0, stack_2C = 0, blend_ms = 0, stack_4C = 0, motion_handle = 0, model_3 = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
 	float stack = 0, stack_10 = 0, stack_14 = 0, stack_28 = 0, stack_30 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -15112,12 +15112,12 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t arg2
 								}
 								else
 								{
-									eax = MotionListEntry_second_motion(motion_list_entry_3);
-									if (eax != stack_18)
+									vc_motion_handle = MotionListEntry_second_motion(motion_list_entry_3);
+									if (vc_motion_handle != stack_18)
 									{
 										if (MotionListEntry_motion(motion_list_entry_3) != MEM32(motions + 0x5Cu))
 										{
-											if (eax != MEM32(motions + 0x6Cu))
+											if (vc_motion_handle != MEM32(motions + 0x6Cu))
 											{
 												motion_list_entry = ObjectMotionStart(Entity_model(entity), saved_ebx, stack_18, 0xFAu, 0x25u, 0u);
 												motion_list_entry_3 = motion_list_entry;
@@ -15126,7 +15126,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t arg2
 												ObjectCacheSetHandle(motion_list_entry_3, saved_ebx);
 										}
 										else
-											MotionEntrySwitchMotion(eax, motion_list_entry_3, stack_18);
+											MotionEntrySwitchMotion(vc_motion_handle, motion_list_entry_3, stack_18);
 									}
 									MotionListEntry_speed(motion_list_entry_3) = 1.0;
 									MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(stack_30 / FLOAT_AT(MEM32(motions)));
@@ -52824,7 +52824,7 @@ uint32_t ZenWarriorNoArmour_Shutdown(void)
    bears on the target. */
 uint32_t ZenWarriorNoArmourUpdateWeaponNodes(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_scene_object = 0, vc_scene_object_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -52854,20 +52854,20 @@ uint32_t ZenWarriorNoArmourUpdateWeaponNodes(uint32_t entity_handle)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			vc_scene_object = 0u;
+			vc_multi_sub_object = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
-			vcObjectCacheData = vc_scene_object_2;
-			vc_scene_object = vc_scene_object_2;
+			vc_multi_sub_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
+			vcObjectCacheData = vc_multi_sub_object_2;
+			vc_multi_sub_object = vc_multi_sub_object_2;
 		}
 	}
 	else
-		vc_scene_object = vcObjectCacheData;
+		vc_multi_sub_object = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
 	WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
-	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(vc_scene_object + 0x294u), frame + 0x30u, frame + 0x18u);
+	ObjectGetBoneWorldTransform(Entity_model(entity_3), AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)), frame + 0x30u, frame + 0x18u);
 	SceneObjectGetAttachedTransform(Entity_model(entity_3), ZenWarriorNoArmourLiteWeaponNode, frame + 0x54u, frame + 0x24u, &ignored_3, &ignored);
 	ebx = frame + 0x18u;
 	ecx = frame + 0x24u;
@@ -53552,7 +53552,7 @@ uint32_t ZenWarriorHeavy_Shutdown(void)
 /* The heavy warrior's aim function: turns aim nodes 0 and 1 so that its weapon bears on the target. */
 uint32_t ZenWarriorHeavy_UpdateWeaponNodes(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_scene_object = 0, vc_scene_object_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -53582,20 +53582,20 @@ uint32_t ZenWarriorHeavy_UpdateWeaponNodes(uint32_t entity_handle)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			vc_scene_object = 0u;
+			vc_multi_sub_object = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
-			vcObjectCacheData = vc_scene_object_2;
-			vc_scene_object = vc_scene_object_2;
+			vc_multi_sub_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
+			vcObjectCacheData = vc_multi_sub_object_2;
+			vc_multi_sub_object = vc_multi_sub_object_2;
 		}
 	}
 	else
-		vc_scene_object = vcObjectCacheData;
+		vc_multi_sub_object = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
 	WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
-	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(vc_scene_object + 0x294u), frame + 0x30u, frame + 0x18u);
+	ObjectGetBoneWorldTransform(Entity_model(entity_3), AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)), frame + 0x30u, frame + 0x18u);
 	SceneObjectGetAttachedTransform(Entity_model(entity_3), ZenWarriorHeavyHeavyWeaponNode, frame + 0x54u, frame + 0x24u, &ignored_3, &ignored);
 	ebx = frame + 0x18u;
 	ecx = frame + 0x24u;
@@ -54276,7 +54276,7 @@ uint32_t ZenWarriorLite_Shutdown(void)
 /* The light warrior's aim function: turns aim nodes 0 and 1 so that its weapon bears on the target. */
 uint32_t ZenWarriorLiteMediumWeaponUpdateNodes(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_scene_object = 0, vc_scene_object_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -54306,20 +54306,20 @@ uint32_t ZenWarriorLiteMediumWeaponUpdateNodes(uint32_t entity_handle)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			vc_scene_object = 0u;
+			vc_multi_sub_object = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
-			vcObjectCacheData = vc_scene_object_2;
-			vc_scene_object = vc_scene_object_2;
+			vc_multi_sub_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
+			vcObjectCacheData = vc_multi_sub_object_2;
+			vc_multi_sub_object = vc_multi_sub_object_2;
 		}
 	}
 	else
-		vc_scene_object = vcObjectCacheData;
+		vc_multi_sub_object = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
 	WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
-	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(vc_scene_object + 0x294u), frame + 0x30u, frame + 0x18u);
+	ObjectGetBoneWorldTransform(Entity_model(entity_3), AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)), frame + 0x30u, frame + 0x18u);
 	SceneObjectGetAttachedTransform(Entity_model(entity_3), ZenWarriorLiteMediumWeaponNode, frame + 0x54u, frame + 0x24u, &ignored_3, &ignored);
 	ebx = frame + 0x18u;
 	ecx = frame + 0x24u;
@@ -59748,7 +59748,7 @@ uint32_t ZenWarriorScavenger_Shutdown(void)
 /* The scavenger warrior's aim function: turns aim nodes 0 and 1 so that its weapon bears on the target. */
 uint32_t ZenWarriorScavengerSetWeaponMotionPositions(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_scene_object = 0, vc_scene_object_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -59778,20 +59778,20 @@ uint32_t ZenWarriorScavengerSetWeaponMotionPositions(uint32_t entity_handle)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			vc_scene_object = 0u;
+			vc_multi_sub_object = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
-			vcObjectCacheData = vc_scene_object_2;
-			vc_scene_object = vc_scene_object_2;
+			vc_multi_sub_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
+			vcObjectCacheData = vc_multi_sub_object_2;
+			vc_multi_sub_object = vc_multi_sub_object_2;
 		}
 	}
 	else
-		vc_scene_object = vcObjectCacheData;
+		vc_multi_sub_object = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
 	WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
-	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(vc_scene_object + 0x294u), frame + 0x30u, frame + 0x18u);
+	ObjectGetBoneWorldTransform(Entity_model(entity_3), AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)), frame + 0x30u, frame + 0x18u);
 	SceneObjectGetAttachedTransform(Entity_model(entity_3), ZenWarriorScavengerLiteWeaponNode, frame + 0x54u, frame + 0x24u, &ignored_3, &ignored);
 	ebx = frame + 0x18u;
 	ecx = frame + 0x24u;
@@ -65629,7 +65629,7 @@ typedef volatile struct
 	uint8_t gap_24[12];
 	float at_30[4];
 	uint8_t gap_40[12];
-	uint32_t model;    /* the handle of a vcSceneObject */
+	uint32_t model;    /* the handle of a vcMultiSubObject */
 	uint32_t at_50[4];
 	uint8_t gap_60[12];
 	float at_6C[2];
@@ -66434,7 +66434,7 @@ typedef volatile struct
 	float at_84[3];
 	float at_90[4];
 	uint8_t gap_A0[12];
-	uint32_t model;    /* the handle of a vcSceneObject */
+	uint32_t model;    /* the handle of a vcMultiSubObject */
 	uint32_t at_B0[4];
 	uint8_t gap_C0[40];
 	uint32_t at_E8[3];

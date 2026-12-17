@@ -3211,7 +3211,7 @@ field   Entity  184  side           s32              # whose side it is on, Enti
 field   Entity  188  sniper_charge  f32              # the gun ammo its sniper shot will take: 0.66 more each update the button is held, up to gun_ammo (PlayerSniperControls); VeritechSniperFire spends it
 field   Entity  18C  controller        u32  @Player  # the handle of what controls it: a Player's for a player's (EntityController is compared with Players(0) in EntityIsPlayersFirstUnit's kin, and is the receiver of the messages sent to the player)
 field   Entity  190  carried        u32              # the handle of what it carries: the guardian's pick-up (VeritechGuardianSpecialAction); 0 for nothing. No change of mode while it carries (VeritechGuardianChangeMode; text 0x4EE)
-field   Entity             194  model                  u32     @vcSceneObject     # ObjectSetNodePosition / SceneObjectGetNode take it as the scene object whose nodes are moved (EntityAimNodeAtTarget, VeritechSniperUpdate); the scene objects hold their own handle at +0x9C and are resolved by vcSceneObject's get
+field   Entity             194  model                  u32     @vcMultiSubObject     # ObjectSetNodePosition / SceneObjectGetNode take it as the scene object whose nodes are moved (EntityAimNodeAtTarget, VeritechSniperUpdate); the scene objects hold their own handle at +0x9C and are resolved by vcSceneObject's get
 field   Entity  264  missile_volley  s32             # the most missiles it launches at once: 1 (EntityInitialize); a veritech's from its model's constants (+0xF90, +0xF94 with the sumo pack), and its fire functions cap their targets by it
 struct  Veritech  308  Entity                                # a veritech's entity (the 13 types register 0x308 bytes): an Entity, then its own
 field   Veritech           270  contrails              u32[2]  @TrailEffect       # FighterContrailEffect (Effect 24, a TrailEffect: 23 to 25); VeritechUpdate makes them, VeritechFighterEffectsDestroy destroys +0x270 and +0x274
@@ -15188,8 +15188,8 @@ field   vcMusic  8C  next_chunk     u32[3]         # for each part, which of its
 field   vcMusic  A8  part_data      u32[3]     # the data of each part, from malloc (MusicBufferDestroy frees it)
 field   vcMusic  E0  volume         s32        # the DirectSound volume MusicSetBufferVolumes put on the buffers
 struct  MotionEntry  18                        # an entry of an object's motion list: the motion it plays and the one it plays out (MotionEntrySwitchMotion)
-field   MotionEntry  00  previous_motion  u32  # the motion it had: the handle that was at +4
-field   MotionEntry  04  motion           u32  # the motion it plays now (a vcMotion's handle)
+field   MotionEntry  00  previous_motion  u32 @vcMotion  # the motion it had: the handle that was at +4
+field   MotionEntry  04  motion           u32 @vcMotion  # the motion it plays now (a vcMotion's handle)
 field   MotionEntry  08  previous_time    f32  # the time it had got in the previous motion
 field   MotionEntry  0C  time             f32  # how far it has got in the motion: the new motion's length times the fraction the old one had got
 struct  MacIICannonWeapon  20  Weapon          # Weapon 33: its shell, after its Weapon
@@ -15211,7 +15211,7 @@ struct  vcMotionFiles  20                      # a vcMotionFiles' record (vcMoti
 field   vcMotionFiles  0C  motion_count  s32   # how many motions: the table at +0x18 has one entry each
 field   vcMotionFiles  10  quad_count    s32   # how many quads the quads' block holds
 field   vcMotionFiles  18  motion_index  u32   # the table of where each motion is (vcMotionFiles_Load reads it, Destroy frees it)
-field   vcMotionFiles  1C  quads         u32   # the quads, from malloc (MotionFilesReadQuads; Destroy frees it)
+field   vcMotionFiles  1C  quads         u32 TransformKey   # the quads, from malloc (MotionFilesReadQuads; Destroy frees it)
 struct  vcStringManager  18                    # a vcStringManager's record (vcStringManager_Create: 0x18 bytes)
 field   vcStringManager  00  text_size    s32  # the bytes of its text
 field   vcStringManager  04  text         u32  # its text, from malloc
@@ -15223,7 +15223,7 @@ field   vcPak  08  objects       u32           # the list of their handles, obje
 struct  vcMesh  B8                             # a vcMesh's record (vcMesh_Create: 0xB8 bytes)
 field   vcMesh  10  sub_object_count  s32      # how many sub-objects (0x80 bytes each)
 field   vcMesh  14  data_count        s32      # how many data records (0x94 bytes each)
-field   vcMesh  58  sub_objects       u32      # the sub-objects, calloc'd by vcMesh_Load (MeshReadSubObjectList), freed by Destroy
+field   vcMesh  58  sub_objects       u32 vcMultiSubNode      # the sub-objects, calloc'd by vcMesh_Load (MeshReadSubObjectList), freed by Destroy
 field vcMesh 5C data_records u32 CollisionTriangle  # MeshReadData reads CollisionTriangle's layout: corners, plane, edge planes, edges, lengths
 struct  vcLight  40                            # a vcLight's record (vcLight_Create: 0x40 bytes)
 field   vcLight  24  flags           u32       # 4 at first; bit 3 (8): it has an entry in the lights' quadtree (vcLight_Load)
@@ -15232,14 +15232,14 @@ struct  vcSpline  2C                           # a vcSpline's record (vcSpline_C
 field   vcSpline  00  node_count  s32          # how many nodes
 field vcSpline 28 nodes u32 vcSplineNode  # SplineLoadNodes fills node_count records of 0x2C
 struct  vcMultiSubEntry  2C                    # an object entry of a vcMultiSub (0x2C bytes each)
-field   vcMultiSubEntry  00  object  u32       # its object's handle
+field   vcMultiSubEntry  00  object  u32 @vcMesh       # its object's handle
 field   vcMultiSubEntry  08  list_count  s32   # how many objects are in its list
-field   vcMultiSubEntry  0C  objects  u32[8]   # the handles of the objects in its list
+field   vcMultiSubEntry  0C  objects  u32[8] @vcMaterial   # the handles of the objects in its list
 struct  vcMultiSub  3018                       # a vcMultiSub's record (vcMultiSub_Create: 0x3018 bytes)
 field   vcMultiSub  00  raw_count     s32      # its raw entries (0x80 bytes each)
 field   vcMultiSub  04  object_count  s32      # its object entries
 field   vcMultiSub  10  object_entries  u32 vcMultiSubEntry  # the object entries, object_count of them, from malloc
-field   vcMultiSub  14  raw_entries   u32      # the raw entries, from malloc
+field   vcMultiSub  14  raw_entries   u32 vcMultiSubBone      # the raw entries, from malloc
 struct  vcDecalMgr  30                         # a vcDecalMgr's record (vcDecalMgr_GetSize: 0x30 and its groups)
 field   vcDecalMgr  00  group_count  s32       # its decal groups (8 at first)
 field   vcDecalMgr  04  groups       u32 vcDecalGroup  # its kinds of decal, 0x34 bytes each: the first word of each is the texture's handle
@@ -15299,9 +15299,9 @@ field   vcBeamParticleSystem  C8  object     u32  # the object it draws its beam
 field   vcBeamParticleSystem  170  particle_capacity  s32  # the particles it has room for (0x32 at first; 0x4C bytes each)
 field vcBeamParticleSystem 178 particles u32 vcBeamParticle  # its particles, from malloc
 struct  vcPhysiqueManager  4744  vcSceneObject  # a vcPhysiqueManager's record (vcPhysiqueManager_Create: 0x4744 bytes)
-field   vcPhysiqueManager  BC  object  u32     # its own object (vcPhysiqueManager_Destroy lets go of it, then of the six of each of its four groups)
+field   vcPhysiqueManager  BC  object  u32 @vcMultiSub     # its own object (vcPhysiqueManager_Destroy lets go of it, then of the six of each of its four groups)
 struct  vcMultiSubGroup  138                   # a group of a vcMultiSubObject (0x138 bytes each)
-field   vcMultiSubGroup  00  object         u32  # the group's object
+field   vcMultiSubGroup  00  object         u32 @vcMesh  # the group's object
 field   vcMultiSubGroup  08  element_count  s32  # how many elements it has
 field vcMultiSubGroup 10 materials MaterialInstance[8]  # renames first_element u32: elements of 0x24, a material handle first
 struct  vcMultiSubObject  6C0  vcSceneObject   # a vcMultiSubObject's record (vcMultiSubObject_Create: 0x6C0 bytes)
@@ -19873,8 +19873,8 @@ field   vcMaterial  A0  texture_stages u32[4]     # 0, 1, 2 and 3 from vcMateria
 struct  FaceObjectSteeringStart  C  Steering   # what FaceObjectSteeringInit is handed (FaceObjectSteering_StateMachine's 0xFFF9): the object takes the three words as they are
 field   FaceObjectSteeringStart  8  other  u32   # FaceObjectSteering.other
 struct  MotionListEntry  44   # an entry of a vc object's motion list: six of them from its +0xF8, the count at its +0xF4 (MotionListInsertAt, MotionListRemoveAt memmove them 0x44 apart; MotionListCreateEntry zeroes 0x11 words). Not MotionEntry (0x18), which has the previous motion first
-field   MotionListEntry  00  motion         u32   # the motion it plays (a handle; MotionListFindByMotion compares it; MotionListUpdate reads its frame count at +0 and its rate at +8)
-field   MotionListEntry  04  second_motion  u32   # a second motion played with it when flags has 4 (MotionListFindByMotion compares it too; MeshUpdateSkinning samples it)
+field   MotionListEntry  00  motion         u32 @vcMotion   # the motion it plays (a handle; MotionListFindByMotion compares it; MotionListUpdate reads its frame count at +0 and its rate at +8)
+field   MotionListEntry  04  second_motion  u32 @vcMotion   # a second motion played with it when flags has 4 (MotionListFindByMotion compares it too; MeshUpdateSkinning samples it)
 field   MotionListEntry  08  time           f32   # the frame it has got to in motion: MotionListUpdate adds the time passed times speed times the motion's rate, wraps it (flags 0x20) or holds it at the end
 field   MotionListEntry  0C  second_time    f32   # the same for second_motion
 field   MotionListEntry  10  previous_time  f32   # time before the last update (MotionListUpdate)
@@ -19889,10 +19889,10 @@ field   MotionListEntry  34  loops          s32   # flags 0x80: the loops left; 
 field   MotionListEntry  38  flags          u32   # 1 taken out once its weight is 0 (and, faded in with 0x20, it drops the entries under it); 4 has second_motion; 8 fading in; 0x10 fading out; 0x20 loops; 0x40 ends at end_time; 0x80 counts loops. MotionListFindFreeSlot hands back the first with bit 0
 field   MotionListEntry  3C  weight         f32   # how much it counts, 0 to 1, set by the fades (MotionListUpdate)
 struct  vcRefObjectEntry  24   # an entry of a vcRefObject (0x24 bytes apart from its +0xC): the object it holds first
-field   vcRefObjectEntry  0  object  u32   # the object's handle (ObjectCacheSetEntryObject sets it, taking a reference and letting go of the old one; _Destroy, _Collect, _GetSize walk them)
+field   vcRefObjectEntry  0  object  u32 @vcMaterial   # the object's handle (ObjectCacheSetEntryObject sets it, taking a reference and letting go of the old one; _Destroy, _Collect, _GetSize walk them)
 struct  vcRefObject  144   # a vcRefObject's record (vcRefObject_Create and _GetSize: 0x144 bytes): a model it refers to and the objects of its entries
 field   vcRefObject  004  entry_count  s32   # how many entries (the second count vcRefObject_Load reads; ObjectCacheSetEntryObject checks the index under it)
-field   vcRefObject  008  model        u32   # the model it refers to (ModelSetReference; _Destroy lets go of it)
+field   vcRefObject  008  model        u32 @vcMesh   # the model it refers to (ModelSetReference; _Destroy lets go of it)
 field   vcRefObject  00C  entries      vcRefObjectEntry[8]   # room for 8 before +0x12C (the size gives no more: 0xC + 8 * 0x24); entry_count of them used. +0 (the first count _Load reads) and +0x13C (-1) / +0x140 (0) from RefObjectInitFields: what for not shown, unnamed
 struct  QuadtreeNearQuery  18   # what SpatialTreeCollectNearPoint is handed (SoundQueueAtPoint makes it on its stack): a point and a list it fills with the objects near it. Size: the smallest that holds the fields read
 field   QuadtreeNearQuery  00  point     Vector3   # the point
@@ -21521,12 +21521,12 @@ field   AimNode  34  pitch         f32                      # the same
 field   AimNode  38  stop_time     u32                      # when it was turned off: the blend back counts from it
 field   vcMultiSubObject  C0  object_flags      u32         # 4 hit matrices stale (ObjectUpdateHitMatrices clears it), 8 fading out, 0x10 fading in
 field   vcMultiSubObject  C4  hit_radius        f32         # above 0 the object is swept as one sphere (vcMultiSubObjectSweepHit)
-field   vcMultiSubObject  D0  bone_matrices     u32         # 0x40 per bone: what MeshUpdateSkinning writes and the bone transform functions read
-field   vcMultiSubObject  D4  hit_matrices      u32         # the hit nodes' matrices in the world, rebuilt from bone_matrices when stale
+field   vcMultiSubObject  D0  bone_matrices     u32 Matrix4x4         # 0x40 per bone: what MeshUpdateSkinning writes and the bone transform functions read
+field   vcMultiSubObject  D4  hit_matrices      u32 Matrix4x4         # the hit nodes' matrices in the world, rebuilt from bone_matrices when stale
 field   vcMultiSubObject  D8  lights            u32[3]      # what the type's lights slot hands back (0x11D8F0)
 field   vcMultiSubObject  E4  taken_lights      u32[3]      # what take_light fills (0x11D970)
 field   vcMultiSubObject  290 aim_node_count    s32         # ObjectSetNodeArray's count
-field   vcMultiSubObject  294 aim_nodes         u8[480]     # AimNode[8]
+field   vcMultiSubObject  294 aim_nodes         AimNode[8]     # AimNode[8]
 field   vcMultiSubObject  474 fade_start        u32         # ObjectFadeIn (0x11F4D0) stamps vcGameTime
 field   vcMultiSubObject  478 fade_time         u32         # the fade's length
 field vcMultiSubObject 47C materials MaterialInstance[16]  # renames meshes u8[576]: records of 0x24 bound by RenderMaterialBind, ObjectDrawFade
@@ -21535,8 +21535,8 @@ field   vcMultiSubGroup   04  bone              s32         # ObjectFindGroupByB
 field   vcMultiSubGroup   0C  flags             u32         # 4: hidden
 field   vcMultiSub  08    attach_count    s32               # the records of attach_points used
 field   vcMultiSub  0C    hit_node_count  s32               # the records of hit_nodes used
-field   vcMultiSub  18    attach_points   u8[6144]          # vcMultiSubNode[48]: ObjectGetAttachPointBone and SceneObjectGetAttachedTransform read them
-field   vcMultiSub  1818  hit_nodes       u8[6144]          # vcMultiSubNode[48]: the boxes the ray and sphere hits try
+field   vcMultiSub  18    attach_points   vcMultiSubNode[48]          # vcMultiSubNode[48]: ObjectGetAttachPointBone and SceneObjectGetAttachedTransform read them
+field   vcMultiSub  1818  hit_nodes       vcMultiSubNode[48]          # vcMultiSubNode[48]: the boxes the ray and sphere hits try
 struct  vcMultiSubNode  80                                  # a named box on a bone: an attach point or a hit node of a vcMultiSub
 field   vcMultiSubNode  00  name    char[32]                # what the attach point searches compare
 field   vcMultiSubNode  20  bone    s32                     # its bone, -1 for none
@@ -21545,10 +21545,10 @@ field   vcMultiSubNode  40  matrix  f32[16]                 # its place on the b
 struct  vcMultiSubBone  80                                  # a record of vcMultiSub.raw_entries: a bone
 field   vcMultiSubBone  00  name    char[60]                # ObjectFindChildIndex compares it
 field   vcMultiSubBone  40  matrix  f32[16]                 # the bone's matrix
-field   vcPhysiqueManager  C0    models      u32[4]               # CiviliansNodeInitialize sets them by index (0x13A140): the civilians' models
-field   vcPhysiqueManager  D0    swatches    u8[576]              # 4 by 4 records of 0x24, set by 0x13A1C0
-field   vcPhysiqueManager  310   motions     u32[4]               # 0x13A240 sets them
-field   vcPhysiqueManager  320   units       u8[9216]             # CosmeticUnit[128]: the pool 0x13A2C0 links
+field   vcPhysiqueManager  C0    models      u32[4] @vcMesh               # CiviliansNodeInitialize sets them by index (0x13A140): the civilians' models
+field   vcPhysiqueManager  D0    swatches    MaterialInstance[16]              # 4 by 4 records of 0x24, set by 0x13A1C0
+field   vcPhysiqueManager  310   motions     u32[4] @vcMotionFiles               # 0x13A240 sets them
+field   vcPhysiqueManager  320   units       CosmeticUnit[128]             # CosmeticUnit[128]: the pool 0x13A2C0 links
 field   vcPhysiqueManager  2720  first_unit  u32 CosmeticUnit     # the units in use
 field   vcPhysiqueManager  2724  free_unit   u32 CosmeticUnit     # the free list
 field   vcPhysiqueManager  473C  fade_near   f32                  # 0x13A6B0 writes the two fade distances
@@ -34248,3 +34248,885 @@ ret  vcTextureGetFrame                            eax                     =frame
 ret  vcTextureGetFrameData                        eax                     =frame_data               # the data of the frame at a time
 ret  vcTextureGetHeight                           eax                     =height                   # the texture's height field
 ret  vcTextureGetWidth                            eax                     =width                    # the texture's width field
+
+# ======== section s-meshes (16-12-2026): engine/vcMultiSubObject.c engine/vcMesh.c engine/vcMultiSub.c engine/vcPhysiqueManager.c engine/vcMaterial.c engine/vcTexture.c engine/vcMotionFiles.c engine/vcRefObject.c ========
+
+# new fields
+field  vcMultiSubEntry  04  bone  s32   # MultiSubObjectAssign hands it to MultiSubObjectSetGroup as the value it stores at vcMultiSubGroup.bone
+field  vcMultiSubBone   3C  parent  s32   # MeshUpdateSkinning and MultiSubObjectRebuildMatrices walk bone to parent through it, -1 for none
+field  vcRefObject      12C  bounds  Sphere   # ModelDrawIndexed: the sphere (moved to the world position) PlaneSetClassifySphere tries
+field  vcRefObject      13C  vertex_buffer_set  s32   # VertexBufferSetStream(it) in ModelDrawIndexed; -1 for none
+field  vcRefObject      140  first_vertex  u32   # added to each index range's first vertex for D3DDevice_SetIndices
+field  vcMotionFiles    00  frame_count  s32   # MotionFileBuildBoneMatrices: a frame's quads are found by (frame - 1) x the moving bones
+field  vcMotionFiles    08  frame_rate   f32   # MotionFileUpdateFrames: seconds x it advances the frame
+field  vcMotionFiles    14  animated_bone_count  s32   # the quads of every frame after the first; vcMotionFilesReadIndexTable reads that many
+field  MeshAnimation    00  mode  u32   # SceneObjectGetChildCount hands it back and it is kept at vcObject.morph_mode
+
+# the handles the classes' functions are handed: the inline resolve types the record
+param  vcMultiSubObjectGetLights              arg0  handle  @vcMultiSubObject
+param  vcMultiSubObjectTakeLight              arg0  handle  @vcMultiSubObject
+param  ObjectSetFlags                         arg0  handle  @vcMultiSubObject
+param  MultiSubObjectCollectElementIds        arg0  handle  @vcMultiSubObject
+param  MultiSubObjectSetGroup                 arg0  handle  @vcMultiSubObject
+param  MultiSubObjectSetGroup                 arg3  object_handle  @vcMesh   # reads its flags and lod_range_count
+param  MultiSubObjectSetElement               arg0  handle  @vcMultiSubObject
+param  MultiSubObjectSetElement               arg3  object_handle  @vcMaterial   # stored in a group's material slot
+param  MultiSubObjectUpdateBounds             arg0  handle  @vcMultiSubObject
+param  ObjectSetNodeArray                     arg0  handle  @vcMultiSubObject
+param  ObjectSetNodePosition                  arg0  handle  @vcMultiSubObject
+param  ObjectSetNodeEnabled                   arg0  handle  @vcMultiSubObject
+param  ObjectFindChildIndex                   arg0  handle  @vcMultiSubObject
+param  ObjectFindEmbeddedChildIndex           arg0  handle  @vcMultiSubObject
+param  ObjectFindGroupByBoneName              arg0  handle  @vcMultiSubObject
+param  ObjectGetBoneWorldTransform            arg0  handle  @vcMultiSubObject
+param  ObjectGetBoneTransform                 arg0  handle  @vcMultiSubObject
+param  ObjectSetBoneTransform                 arg0  handle  @vcMultiSubObject
+param  SceneObjectGetAttachedTransform        arg0  handle  @vcMultiSubObject
+param  ObjectGetAttachPointBone               arg0  handle  @vcMultiSubObject
+param  ObjectGetAttachPointBox                arg0  handle  @vcMultiSubObject
+param  ObjectFadeIn                           arg0  handle  @vcMultiSubObject
+param  ObjectStopFade                         arg0  handle  @vcMultiSubObject
+param  MultiSubObjectRebuildMatrices          arg0  handle  @vcMultiSubObject
+param  MotionListCreateEntry                  arg0  handle  @vcMultiSubObject
+param  MotionListResetState                   arg0  handle  @vcMultiSubObject
+param  MotionListCreateEntryPlayOnce          arg0  handle  @vcMultiSubObject
+param  MotionListCreateEntryPlayOnce          arg1  motion_handle  @vcMotion
+param  MotionListAdd                          arg0  handle  @vcMultiSubObject
+param  MotionListAdd                          arg1  motion_handle  @vcMotion
+param  MotionListFindFreeSlot                 arg0  handle  @vcMultiSubObject
+param  MotionListFindActiveIndex              arg0  handle  @vcMultiSubObject
+param  MotionListFindByMotion                 arg0  handle  @vcMultiSubObject
+param  MotionListFindByMotion                 arg1  motion_handle  @vcMotion
+param  MotionListClear                        arg0  handle  @vcMultiSubObject
+param  MotionListClearFirstPriority           arg0  handle  @vcMultiSubObject
+param  MotionListAllocateSlot                 arg0  handle  @vcMultiSubObject
+param  ObjectMotionStart                      arg0  handle  @vcMultiSubObject
+param  ObjectMotionStart                      arg1  motion_handle  @vcMotion
+param  ObjectMotionStartPlayOnce              arg0  handle  @vcMultiSubObject
+param  ObjectMotionStartPlayOnce              arg1  motion_handle  @vcMotion
+param  MotionEntrySwitchMotion                arg1  motion_handle  @vcMotion
+param  ObjectCacheSetHandle                   arg0  record  MotionListEntry   # motion, second_motion, the two times
+param  ObjectCacheSetHandle                   arg1  handle  @vcMotion
+param  MotionListUpdate                       arg0  handle  @vcMultiSubObject
+param  ObjectDrawFade                         arg0  handle  @vcMultiSubObject
+param  MultiSubObjectAssign                   arg0  handle  @vcMultiSubObject
+param  MultiSubObjectAssign                   arg1  model_handle  @vcMultiSub
+param  MultiSubObjectRemoveChildren           arg0  handle  @vcMultiSubObject
+param  vcMultiSubObject_Copy                  arg0  handle  @vcMultiSubObject
+param  vcMultiSubObject_Load                  arg0  handle  @vcMultiSubObject
+param  MotionListRemoveAt                     ecx   index
+param  MotionListRemoveAt                     esi   object  vcMultiSubObject
+param  MotionListInsertAt                     eax   index
+param  MotionListInsertAt                     ebx   object  vcMultiSubObject
+
+param  vcMultiSubSetRawArray                  arg0  handle  @vcMultiSub
+param  vcMultiSubSetObjectArray               arg0  handle  @vcMultiSub
+param  vcMultiSubSetObjectEntry               arg0  handle  @vcMultiSub
+param  vcMultiSubSetObjectEntry               arg4  object_handle  @vcMesh
+param  vcMultiSub_Load                        arg0  handle  @vcMultiSub
+param  vcMultiSub_Load                        arg3  object  vcMultiSub
+
+param  vcTextureGetWidth                      arg0  handle  @vcTexture
+param  vcTextureGetHeight                     arg0  handle  @vcTexture
+param  vcTextureGetRect                       arg0  handle  @vcTexture
+param  vcTextureSetFrameCount                 arg0  handle  @vcTexture
+param  vcTextureGetFrame                      arg0  handle  @vcTexture
+param  vcTextureGetFrameData                  arg0  handle  @vcTexture
+param  vcTexture_Load                         arg0  handle  @vcTexture
+param  vcTexture_Load                         arg1  file
+param  vcTexture_Load                         arg2  version
+param  vcTexture_Load                         arg3  texture  vcTexture
+param  vcTexture_LoadChunk                    arg0  handle  @vcTexture
+param  vcTexture_LoadChunk                    arg1  file
+param  vcTexture_LoadChunk                    arg2  version
+param  vcTexture_LoadChunk                    arg3  texture  vcTexture
+
+param  vcMaterial_Destroy                     arg1  object  vcMaterial
+param  vcMaterial_Collect                     arg1  object  vcMaterial
+param  vcMaterial_GetSize                     arg1  object  vcMaterial
+param  vcMaterial_Load                        arg0  handle  @vcMaterial
+param  vcMaterial_Load                        arg1  file
+param  vcMaterial_Load                        arg2  version
+param  vcMaterial_Load                        arg3  material  vcMaterial
+param  vcMaterial_Reload                      arg3  object  vcMaterial
+param  vcMaterial_Copy                        arg0  handle  @vcMaterial
+param  vcMaterial_Copy                        arg1  source  vcMaterial
+param  vcMaterialSetTexture                   arg0  handle  @vcMaterial
+param  vcMaterialGetTexture                   arg0  handle  @vcMaterial
+param  vcMaterialSetOpacity                   arg0  material  @vcMaterial
+param  MeshSetTextureFactor                   eax   vc_object_cache_handle  @vcMaterial
+
+param  RefObjectInitFields                    arg0  object  vcRefObject
+param  vcRefObject_InUse                      arg0  handle  @vcRefObject
+param  ModelDrawIndexed                       arg0  handle  @vcRefObject
+param  vcRefObject_Destroy                    arg1  object  vcRefObject
+param  vcRefObject_Collect                    arg1  object  vcRefObject
+param  vcRefObject_GetSize                    arg1  object  vcRefObject
+param  vcRefObject_Reload                     arg3  object  vcRefObject
+param  ModelSetReference                      arg0  handle  @vcRefObject
+param  ModelSetReference                      arg1  model_handle  @vcMesh
+param  ObjectCacheSetEntryObject              arg0  handle  @vcRefObject
+param  ObjectCacheSetEntryObject              arg2  object_handle  @vcMaterial
+param  vcRefObject_Copy                       arg0  handle  @vcRefObject
+param  vcRefObject_Copy                       arg1  source  vcRefObject
+param  vcRefObject_Load                       arg0  handle  @vcRefObject
+param  vcRefObject_Load                       arg3  object  vcRefObject
+param  vcRefObjectCreateFromObject            arg0  handle  @vcObject
+param  MeshLockVertexBuffer                   arg0  handle  @vcRefObject
+param  MeshWriteVertexColors                  arg0  handle  @vcRefObject
+
+param  MeshDrawSkinnedVisibleObjects          arg1  item  DrawRecord
+param  SceneObjectGetChildCount               arg0  object  vcMesh
+param  vcMesh_Load                            arg0  handle  @vcMesh
+
+param  ObjectSetIndexedRef                    arg0  handle  @vcPhysiqueManager
+param  ObjectRefArraySetElement               arg0  handle  @vcPhysiqueManager
+param  ObjectRefArraySetElement               arg1  object_handle  @vcMaterial
+param  CiviliansSetMotion                     arg0  handle  @vcPhysiqueManager
+param  CiviliansSetMotion                     arg1  motion_handle  @vcMotionFiles
+param  CiviliansInitUnitPool                  arg0  handle  @vcPhysiqueManager
+param  CiviliansUpdateBoundingBox             arg0  handle  @vcPhysiqueManager
+param  CiviliansAllocUnit                     arg0  handle  @vcPhysiqueManager
+param  CiviliansFreeUnit                      arg0  handle  @vcPhysiqueManager
+param  vcPhysiqueManagerGetFirstUnit          arg0  handle  @vcPhysiqueManager
+param  CiviliansSetFadeDistances              arg0  handle  @vcPhysiqueManager
+param  vcPhysiqueManagerQueueDraw             arg0  handle  @vcPhysiqueManager
+param  vcPhysiqueManager_Collect              arg1  object  vcPhysiqueManager
+
+param  ObjectCacheGetDurationMs               arg0  handle  @vcMotion
+param  MotionFilesReadQuads                   ecx   quads  TransformKey
+param  MotionFileSetupData                    arg0  handle  @vcMotionFiles
+param  MotionFileBuildBoneMatrices            arg0  handle  @vcMotionFiles
+param  MotionFileBuildBoneMatrices            arg1  model_handle  @vcMultiSub
+param  MotionFileBuildBoneMatrices            arg2  matrices  Matrix4x4
+param  vcMotionFiles_Load                     arg0  handle  @vcMotionFiles
+param  MeshReadSubObjectList                  arg1  records  vcMultiSubNode   # the layout vcMultiSub_Load reads for its attach points and hit nodes
+
+# the values still named after registers, by the addresses that define them
+
+# MeshUpdateSkinning: the samplers of the motions, their weights, then bone by bone the pose and the aim nodes
+local  MeshUpdateSkinning  0011FA20  eax  motion_handle   # motions[i].motion
+local  MeshUpdateSkinning  0011FA5F  eax  next_motion
+local  MeshUpdateSkinning  0011FB80,0011FB96  eax  motion_flags_ptr   # walks back over motions[i].flags
+local  MeshUpdateSkinning  0011FBEC  eax  blend_count   # the motions to blend
+local  MeshUpdateSkinning  0011FC24,0011FCC9  eax  sampled   # AnimationKeyframeInterpolate: whether there was a key
+local  MeshUpdateSkinning  0011FD30  eax  quaternion_element
+local  MeshUpdateSkinning  0011FD33  ecx  quaternion_element
+local  MeshUpdateSkinning  0011FD39  edx  quaternion_element
+local  MeshUpdateSkinning  0011FD3F  eax  position_element
+local  MeshUpdateSkinning  0011FD89  eax  blended_position
+local  MeshUpdateSkinning  0011FF6D  eax  world_position
+local  MeshUpdateSkinning  0011FFE4  eax  to_target
+local  MeshUpdateSkinning  00120070  eax  local_direction
+local  MeshUpdateSkinning  001201B4  eax  heading
+local  MeshUpdateSkinning  00120286,00120295,001202A1,001202AD  eax  matrix_element
+local  MeshUpdateSkinning  001202CD  eax  matrix_out
+local  MeshUpdateSkinning  0012033F  eax  next_bone
+local  MeshUpdateSkinning  0011FC0D,0011FCB2  eax  motion_flags
+local  MeshUpdateSkinning  0011FE43,0011FF0B  eax  aim_flags
+local  MeshUpdateSkinning  0011FA0F,0011FA63  ebx  sampler_offset
+local  MeshUpdateSkinning  0011FAAD,0011FB2E,0011FB64  ebx  first_weighted   # the first motion whose weight is above 0
+local  MeshUpdateSkinning  0011FBC7,0011FDC3,00120320,00120346  ebx  matrix_cursor   # walks bone_matrices
+local  MeshUpdateSkinning  0011FD83  ebx  position
+local  MeshUpdateSkinning  0011FFDE  ebx  target   # AimNode.target
+local  MeshUpdateSkinning  00120007  ebx  to_target
+local  MeshUpdateSkinning  00120073  ebx  parent_rotation
+local  MeshUpdateSkinning  0011FAC0,0011FB31,0011FB47,0011FB65  ecx  weight_ptr
+local  MeshUpdateSkinning  0011FBCA  ecx  parent_ptr   # walks vcMultiSubBone.parent
+local  MeshUpdateSkinning  0011FC4F,0011FCE9,0011FDD2  ecx  sampler_offset
+local  MeshUpdateSkinning  0011FD45  ecx  position_element
+local  MeshUpdateSkinning  0011FD86  ecx  blend_position
+local  MeshUpdateSkinning  0011FE2D,00120313  ecx  aim_node
+local  MeshUpdateSkinning  0011FE58,0011FE6A,0011FE76,0011FE81,0011FE8D,0011FE99,001202C8  ecx  matrix_element
+local  MeshUpdateSkinning  0011FEA4,0011FEB6,0011FEC8,0011FEDA  ecx  parent_element
+local  MeshUpdateSkinning  0011FF73  ecx  bone_position
+local  MeshUpdateSkinning  0011FFE1  ecx  world_position
+local  MeshUpdateSkinning  00120076  ecx  to_target
+local  MeshUpdateSkinning  001201B1  ecx  pitch
+local  MeshUpdateSkinning  001201E1  ecx  aim_flags
+local  MeshUpdateSkinning  001202FB,00120307  ecx  position_element
+local  MeshUpdateSkinning  0011FABB,0011FB2B  edi  group_last   # the unrolled weight search takes four motions at a time
+local  MeshUpdateSkinning  0011FBE0,0011FDC6,0011FDCF  edi  motion_flags_ptr
+local  MeshUpdateSkinning  0011FDF2,0011FE21  edi  bone_matrix
+local  MeshUpdateSkinning  0011FA73,0011FAA9  edx  last_motion
+local  MeshUpdateSkinning  0011FBE6  edx  sampler_offset
+local  MeshUpdateSkinning  0011FD4B  edx  position_element
+local  MeshUpdateSkinning  0011FE53,0011FE61,0011FE70,0011FE7C,0011FE87,0011FE93,0012028F,0012029B,001202A7,001202B3,001202C5,001202E4,001202EF,00120301  edx  matrix_element
+local  MeshUpdateSkinning  0011FE9F,0011FEAD,0011FEBF,0011FED1,0011FEE3  edx  parent_element
+local  MeshUpdateSkinning  0011FF76  edx  object_position
+local  MeshUpdateSkinning  001201F6  edx  elapsed_ms
+local  MeshUpdateSkinning  0012030D  edx  position_element
+local  MeshUpdateSkinning  0011FA19,0011FA32,0011FA4E,0011FA60  esi  motion_flags_ptr
+local  MeshUpdateSkinning  0011FA7A,0011FA9F  esi  weight_ptr
+local  MeshUpdateSkinning  0011FAAB,0011FAC9,0011FAE1,0011FAFA,0011FB16,0011FB53  esi  first_weighted
+local  MeshUpdateSkinning  0011FDE8,0011FDFF,0011FE09  esi  parent   # the bone's parent: its index, then its matrix
+local  MeshUpdateSkinning  0011FFC9  esi  aim_node
+local  MeshUpdateSkinning  00120340  esi  parent_ptr
+# MotionListUpdate
+local  MotionListUpdate  00120E33,00120E3C  eax  main_object
+local  MotionListUpdate  0012116A,001211AD  eax  motion_flags
+local  MotionListUpdate  00121180  eax  fade_elapsed
+local  MotionListUpdate  001211D5,001211E3  eax  time_left
+local  MotionListUpdate  00120FEF,0012112F  eax  fpu_status
+local  MotionListUpdate  00120E9A,00121212  ebp  slot   # the motion's place in the list
+local  MotionListUpdate  00120DEE,00120E90,0012120E  ebx  object_ptr
+local  MotionListUpdate  00120E5D,00120E89  ebx  object_ptr
+local  MotionListUpdate  00120F88,00120FE3,001210A5,00121123  ebx  motion_flags
+local  MotionListUpdate  00120F2B,00120F5E,00120F62,00121045,00121078,0012107C  ecx  vc_motion
+local  MotionListUpdate  00121171  ecx  fade_in_time
+local  MotionListUpdate  001211D8  ecx  fade_out_time
+local  MotionListUpdate  00121224  ecx  object_flags
+local  MotionListUpdate  00120E51,00120E88  edi  remove_index
+local  MotionListUpdate  00120EA6,00121213  edi  entry_time_ptr   # &motions[slot].time
+local  MotionListUpdate  00120EF7  edx  elapsed_ms
+local  MotionListUpdate  00121174  edx  start_time
+local  MotionListUpdate  00120E17,00120E84  esi  now
+# ObjectDrawFade
+local  ObjectDrawFade  00121454  eax  fade_end
+local  ObjectDrawFade  00121520,00121527  eax  fading
+local  ObjectDrawFade  00121684,001216AE,001216B8  eax  vc_mesh
+local  ObjectDrawFade  00121625  ebp  lod_count
+local  ObjectDrawFade  00121669  ebp  group_offset
+local  ObjectDrawFade  00121365  ebx  direction
+local  ObjectDrawFade  00121391  ebx  view_direction
+local  ObjectDrawFade  001214C4,001215A1  ebx  material_alpha_ptr   # materials[part].alpha
+local  ObjectDrawFade  00121630,00121653  ebx  lod_distance_ptr
+local  ObjectDrawFade  00121369  ecx  corner
+local  ObjectDrawFade  0012158D  ecx  cull_code
+local  ObjectDrawFade  001215B2  ecx  groups
+local  ObjectDrawFade  00121628,0012164F  ecx  first_range
+local  ObjectDrawFade  00121663,00121670  ecx  group
+local  ObjectDrawFade  0012144E  edi  now
+local  ObjectDrawFade  001214DB,0012151A  edi  vc_material
+local  ObjectDrawFade  001216DA  edi  group_offset
+local  ObjectDrawFade  001215EC,0012161F,00121623  edx  vc_mesh
+# MeshDrawBezierSurface: the spline object of the draw record, its spline, the strip of vertices
+local  MeshDrawBezierSurface  00143088,00143098  eax  point_flags_ptr
+local  MeshDrawBezierSurface  001430AA,001430E4,00143138,0014320B,001432EA,0014330E,001433C6,00143482  eax  vertex_out
+local  MeshDrawBezierSurface  00142F70,001432FD,0014345E  ebp  subdivisions
+local  MeshDrawBezierSurface  001432ED  ebp  step
+local  MeshDrawBezierSurface  00142F80,00142FB7,00142FBB,00143462  ebx  spline
+local  MeshDrawBezierSurface  0014312D,00143305  ebx  unrolled_step
+local  MeshDrawBezierSurface  001433B3,001433C9  ebx  steps_left
+local  MeshDrawBezierSurface  00142F6A  ecx  cached_handle
+local  MeshDrawBezierSurface  00143075,0014309B  ecx  points_left
+local  MeshDrawBezierSurface  001430DC,0014347F  ecx  point_count
+local  MeshDrawBezierSurface  00143105,00143109  ecx  next_point
+local  MeshDrawBezierSurface  00143073  edi  color
+local  MeshDrawBezierSurface  001430DF,00143486  edx  point_offset
+local  MeshDrawBezierSurface  00142F28,00142F5F,00142F63  esi  spline_object
+local  MeshDrawBezierSurface  0014307A,00143095,00143097,00143495  esi  vertex_count
+local  MeshDrawBezierSurface  001430FB  esi  points
+# MeshWriteVertexColors: each level of detail and each of its ranges, lit vertex by vertex
+local  MeshWriteVertexColors  001352FD,0013530E  eax  vertex_buffer_set
+local  MeshWriteVertexColors  0013535B  eax  lod_count
+local  MeshWriteVertexColors  0013537A  eax  range
+local  MeshWriteVertexColors  00135413  eax  index_ranges
+local  MeshWriteVertexColors  00135423  eax  first_vertex
+local  MeshWriteVertexColors  001354CD,00135574  eax  color
+local  MeshWriteVertexColors  00135535  eax  position_element
+local  MeshWriteVertexColors  001355F2  eax  next_lod
+local  MeshWriteVertexColors  001353F3  eax  material_flags
+local  MeshWriteVertexColors  00135433,001354FE,0013559E  ebp  vertex_out
+local  MeshWriteVertexColors  001353A2  ebx  range_index
+local  MeshWriteVertexColors  0013543A,001355A1  ebx  vertex_in
+local  MeshWriteVertexColors  00135377,001355D0  ecx  lod_range_count
+local  MeshWriteVertexColors  001355EF  ecx  lod_count
+local  MeshWriteVertexColors  00135246,00135280  edi  object_data
+local  MeshWriteVertexColors  0013528F,001352E9,001355C4  edi  object_data
+local  MeshWriteVertexColors  0013541C  edi  range_vertex_count
+local  MeshWriteVertexColors  001354F0,00135599  edi  copy_out
+local  MeshWriteVertexColors  00135234,00135275  edx  cached_handle
+local  MeshWriteVertexColors  00135334  edx  mesh_buffer_set
+local  MeshWriteVertexColors  00135419  edx  range_offset
+local  MeshWriteVertexColors  00135425  edx  vertex_out_base
+local  MeshWriteVertexColors  001354D7,00135501  edx  vertices_left
+local  MeshWriteVertexColors  00135531  edx  texture_element
+local  MeshWriteVertexColors  00135579  edx  lights
+local  MeshWriteVertexColors  001355D8  edx  entry_ptr
+local  MeshWriteVertexColors  0013529D,001355D3  esi  ref_object
+local  MeshWriteVertexColors  001353AA,001353E9  esi  material
+# MeshSetTextureFactor: saves the states it changes on the stack, sets them, builds the factor
+local  MeshSetTextureFactor  001356F1,001356FE,001357C3,001357CA,001357FC,00135832,00135839  eax  state_slot
+local  MeshSetTextureFactor  00135749,001358C2  eax  factor
+local  MeshSetTextureFactor  00135720  ebx  saved_alpha_op   # stage state 16
+local  MeshSetTextureFactor  001356BB  esi  saved_alpha_arg2   # stage state 19
+local  MeshSetTextureFactor  001357B7  edi  saved_alpha_arg1   # stage state 50: stage 1
+local  MeshSetTextureFactor  001357BD  edx  saved_alpha_op   # stage state 48: stage 1
+local  MeshSetTextureFactor  00135804  ebp  saved_alpha_arg2   # stage state 51: stage 1
+local  MeshSetTextureFactor  0013582C  edx  saved_color_arg2   # stage state 47: stage 1
+local  MeshSetTextureFactor  0013585B  ecx  saved_color_op   # stage state 44: stage 1
+# MeshDrawSkinnedVisibleObjects: by layer and material, the visible objects of the mesh
+local  MeshDrawSkinnedVisibleObjects  001456BB,00145A00,00145A14  eax  mesh_count_ptr
+local  MeshDrawSkinnedVisibleObjects  0014570A  eax  material_count_ptr
+local  MeshDrawSkinnedVisibleObjects  001457A0  eax  texture_coordinates
+local  MeshDrawSkinnedVisibleObjects  00145869,00145897  eax  new_value
+local  MeshDrawSkinnedVisibleObjects  001459D8  eax  next_material
+local  MeshDrawSkinnedVisibleObjects  001457EE  eax  vertex_bytes
+local  MeshDrawSkinnedVisibleObjects  00145834,00145992  ebp  visible_count
+local  MeshDrawSkinnedVisibleObjects  0014578C  ebx  index_ranges
+local  MeshDrawSkinnedVisibleObjects  001459DA  ebx  mesh_count_ptr
+local  MeshDrawSkinnedVisibleObjects  00145A18  ebx  material_counts
+local  MeshDrawSkinnedVisibleObjects  00145702  ecx  object_list_ptr
+local  MeshDrawSkinnedVisibleObjects  001457B4,001457CA  ecx  vertex_uv_ptr
+local  MeshDrawSkinnedVisibleObjects  001457E9  ecx  copy_length
+local  MeshDrawSkinnedVisibleObjects  001457F0  ecx  copy_length
+local  MeshDrawSkinnedVisibleObjects  001456A0,001459FC  edi  object_data
+local  MeshDrawSkinnedVisibleObjects  00145820,0014582E,0014598F,001459A2  edi  visible_ptr
+local  MeshDrawSkinnedVisibleObjects  001457AD  edx  vertex_count
+local  MeshDrawSkinnedVisibleObjects  001459DD  edx  material_count_ptr
+local  MeshDrawSkinnedVisibleObjects  00145A21  edx  bone_matrices
+local  MeshDrawSkinnedVisibleObjects  0014574B,00145782,00145786  esi  vc_mesh
+local  MeshDrawSkinnedVisibleObjects  001457F3  esi  vertex_data
+local  MeshDrawSkinnedVisibleObjects  00145824,00145999,001459A1  esi  layer
+local  MeshDrawSkinnedVisibleObjects  001458E2  esi  visible_object
+local  MeshDrawSkinnedVisibleObjects  00145969  esi  texture_factor
+local  MeshDrawSkinnedVisibleObjects  001459DB  esi  mesh_handle_ptr
+local  MeshDrawSkinnedVisibleObjects  00145A1B  esi  visible_objects
+# MeshDrawIndexed: the object of the draw record, group by group, each entry of the material
+local  MeshDrawIndexed  00141ACC,00141AFF,00141B0B  eax  data_ptr
+local  MeshDrawIndexed  00141B62  eax  data_ptr
+local  MeshDrawIndexed  00141B7B  eax  draw_result
+local  MeshDrawIndexed  00141B99  eax  part_offset
+local  MeshDrawIndexed  00141C28,00141ED1  eax  data_ptr
+local  MeshDrawIndexed  00141C51  eax  mesh
+local  MeshDrawIndexed  00141CC7,00141CD1  eax  has_vertex_colors
+local  MeshDrawIndexed  00141CFA  eax  entry_count
+local  MeshDrawIndexed  00141D16,00141E95,00141EA8  eax  range_offset
+local  MeshDrawIndexed  00141D58,00141E1A  eax  index_offset
+local  MeshDrawIndexed  00141E7C  eax  base_vertex
+local  MeshDrawIndexed  00141AD1,00141B07,00141B10,00141D8F,00141DAC,00141E41,00141E62  ebp  multi_sub_object
+local  MeshDrawIndexed  00141D4F  ebp  texture_coordinates
+local  MeshDrawIndexed  00141D71  ebp  colors
+local  MeshDrawIndexed  00141E1D,00141E25  ebp  texture_coordinate_ptr
+local  MeshDrawIndexed  00141C46,00141E45,00141E4E,00141ED6  ebx  group_field_ptr
+local  MeshDrawIndexed  00141E11  ebx  texture_coordinates
+local  MeshDrawIndexed  00141E28  ebx  colors
+local  MeshDrawIndexed  00141C22  ecx  group_count
+local  MeshDrawIndexed  00141D5B,00141E0E,00141E1F  ecx  vertex_ptr
+local  MeshDrawIndexed  00141EA7  ecx  next_entry
+local  MeshDrawIndexed  00141ED0  ecx  next_group
+local  MeshDrawIndexed  00141C6D  edi  vc_mesh
+local  MeshDrawIndexed  00141AB0,00141AE0  edx  cached_handle
+local  MeshDrawIndexed  00141C7A,00141CA9  edx  lod_distance_ptr
+local  MeshDrawIndexed  00141CC3  edx  material_data
+local  MeshDrawIndexed  00141D4A,00141E0C  edx  range_first_index
+local  MeshDrawIndexed  00141EA1  edx  entry_count
+local  MeshDrawIndexed  00141ECA  edx  group_count
+local  MeshDrawIndexed  00141C72,00141CA2  esi  first_range
+local  MeshDrawIndexed  00141D43  esi  index_range
+local  MeshDrawIndexed  00141EAB  esi  entry_ptr
+# SkinMeshVertices: per index range, the rigid vertices and then the two-bone ones
+local  SkinMeshVertices  001415BF  eax  first_range
+local  SkinMeshVertices  00141606  eax  range_first_vertex
+local  SkinMeshVertices  0014173A,00141A1D  eax  output_offset
+local  SkinMeshVertices  0014162C  eax  rigid_count
+local  SkinMeshVertices  00141660,001417ED,00141857,001418C8,00141932  eax  position_out
+local  SkinMeshVertices  001416CA  eax  normal_out
+local  SkinMeshVertices  00141793  eax  blend_count
+local  SkinMeshVertices  00141A7E  eax  next_range
+local  SkinMeshVertices  00141611,00141745,00141A28  ebp  remap_ptr
+local  SkinMeshVertices  00141664,001416CE,001417F1,0014185B,001418CC,00141936  ebx  bone_matrix
+local  SkinMeshVertices  001415D4,0014178C,00141A6F,00141A7F  ecx  skin_range
+local  SkinMeshVertices  00141668,001416D2  ecx  vertex_in
+local  SkinMeshVertices  001417F5,0014185F,001418D0,0014193A  ecx  vertex_in
+local  SkinMeshVertices  00141622,0014164E,00141776  edi  rigid_vertex
+local  SkinMeshVertices  00141799,00141A59  edi  blend_vertex
+local  SkinMeshVertices  00141628  edx  positions
+local  SkinMeshVertices  001415B3,001415FE  esi  group_buffers_ptr
+local  SkinMeshVertices  0014162A  esi  normals
+# MeshTransformSkinnedVertices: one range's rigid vertices, then its two-bone ones
+param  MeshTransformSkinnedVertices  ecx  range_index
+local  MeshTransformSkinnedVertices  00145050,0014516D  eax  position_out
+local  MeshTransformSkinnedVertices  001451E3  eax  normal_out
+local  MeshTransformSkinnedVertices  001450C9,00145299  eax  vertex_out
+local  MeshTransformSkinnedVertices  00145054,00145171,001451E7  ebx  bone_matrix
+local  MeshTransformSkinnedVertices  00145017,00145109  ecx  rigid_count
+local  MeshTransformSkinnedVertices  00145058,00145175,001451EB  ecx  vertex_in
+local  MeshTransformSkinnedVertices  00145113,001452D5  ecx  blend_count
+local  MeshTransformSkinnedVertices  00145000  edi  skin_range
+local  MeshTransformSkinnedVertices  0014501C,001450F3  edx  rigid_vertex
+local  MeshTransformSkinnedVertices  00145122,001452C3  edx  blend_vertex
+local  MeshTransformSkinnedVertices  00145011,001450E8,001452B8  esi  remap_ptr
+# SceneBuildVisibleObjectLists
+local  SceneBuildVisibleObjectLists  00145417,00145444  eax  material_count_ptr
+local  SceneBuildVisibleObjectLists  00145469  eax  plane_bits
+local  SceneBuildVisibleObjectLists  0014560A  eax  mesh_count_ptr
+local  SceneBuildVisibleObjectLists  001455DB  eax  visible_count
+local  SceneBuildVisibleObjectLists  00145430,00145447  ecx  clears_left
+local  SceneBuildVisibleObjectLists  0014554A  ecx  position_ptr
+local  SceneBuildVisibleObjectLists  001455D4  ecx  material_count_ptr
+# MeshRayIntersect: the two operands of each vector operation are pointers into its own frame
+local  MeshRayIntersect  0012A8EF  eax  index_count
+local  MeshRayIntersect  0012A90E,0012AD94,0012ADB3  eax  hit_flag
+local  MeshRayIntersect  0012A9AA  eax  second_vertex
+local  MeshRayIntersect  0012A9D2,0012A9FB,0012AA32,0012AA9A,0012AAC9  eax  vector_out
+local  MeshRayIntersect  0012A9CA,0012A9F3,0012AA2A,0012AA67,0012AABB,0012AB23,0012AB81,0012AC10,0012AC6E,0012ACE2  ebx  left_vector
+local  MeshRayIntersect  0012A99C,0012A9CE,0012A9F7,0012AA96  ecx  first_vertex_ptr
+local  MeshRayIntersect  0012AA2E,0012AA6E,0012AAC2,0012AB27,0012AB85,0012AC14,0012AC72,0012ACE6  ecx  right_vector
+local  MeshRayIntersect  0012A903  edx  indices_end
+local  MeshRayIntersect  0012A9BF  edx  third_vertex
+local  MeshRayIntersect  0012AA23  edx  ray_direction
+local  MeshRayIntersect  0012A8E8,0012A9AE,0012A9C7  esi  index_ptr
+# vcMeshSubmitGeometry: the two animation frames to blend
+local  vcMeshSubmitGeometry  00145F4A,00145FA3,00145FC1,00145FEF  eax  frame_number
+local  vcMeshSubmitGeometry  0014602C  eax  vertex_count
+local  vcMeshSubmitGeometry  00145F5F,00145F67,00145F77,00145F9B,00145FAB,00145FB2,00145FC9,00145FD0,00145FFC,00146003,00146011,0014601C  ecx  next_frame
+local  vcMeshSubmitGeometry  00145F50,00145F5D,00145F98,00145FA9,00145FC7,00145FF9,0014600E,0014601A  edx  current_frame
+local  vcMeshSubmitGeometry  00145F46  esi  last_frame
+local  vcMeshSubmitGeometry  00146026,0014602E  esi  next_vertex
+# MeshDrawIndexedGeometry: arg1 is the mesh's stream fields (the mesh + 0x60)
+param  MeshDrawIndexedGeometry  arg1  mesh_stream
+param  MeshDrawIndexedGeometry  edx  carried_camera
+local  MeshDrawIndexedGeometry  00146321  eax  saved_render_state
+local  MeshDrawIndexedGeometry  00146392  eax  result
+local  MeshDrawIndexedGeometry  00146235  ebx  stream_fields
+local  MeshDrawIndexedGeometry  001462BE,001462DA,00146317  ecx  constant_register
+local  MeshDrawIndexedGeometry  001462BA,001462D6,00146313  edx  constant_data
+local  MeshDrawIndexedGeometry  00146254,00146271  esi  shader_handle
+# vcMesh_Load, vcMesh_LoadChunk: the mesh read from its file
+local  vcMesh_Load  0013FE87,0013FF4A  eax  result
+local  vcMesh_Load  0013FEF2  eax  sub_object_count
+local  vcMesh_Load  0013FF16  eax  data_count
+param  vcMesh_LoadChunk  arg0  handle
+param  vcMesh_LoadChunk  arg1  file
+param  vcMesh_LoadChunk  arg2  version
+local  vcMesh_LoadChunk  00145C63  eax  next_range
+local  vcMesh_LoadChunk  00145C99  eax  rigid_vertex_count
+local  vcMesh_LoadChunk  00145CBD  eax  blend_vertex_count
+local  vcMesh_LoadChunk  00145CA9,00145CC7,00145CE2,00145CF1,00145D4E,00145D75  eax  allocated
+local  vcMesh_LoadChunk  00145DC2  eax  animation_vertex_count
+local  vcMesh_LoadChunk  00145DDF,00145E15  eax  locked_vertices
+local  vcMesh_LoadChunk  00145DF6  eax  animated_vertex_count
+local  vcMesh_LoadChunk  00145BF5,00145C64  ebx  range_offset
+local  vcMesh_LoadChunk  00145C92  edx  range_count
+local  vcMesh_LoadChunk  00145CE7  edx  vertex_count
+local  vcMesh_LoadChunk  00145D4A  edx  coordinate_bytes
+local  vcMesh_LoadChunk  00145D71  edx  color_bytes
+local  vcMesh_LoadChunk  00145B96  esi  file
+# vcMeshSetShaderConstants: the ambient colour plus the material's, then the object's first light
+local  vcMeshSetShaderConstants  001460D4,001461C6  eax  color_out
+local  vcMeshSetShaderConstants  00146161,0014618B,00146195  eax  vc_light
+local  vcMeshSetShaderConstants  001460CC  ebx  ambient
+local  vcMeshSetShaderConstants  001461BE  ebx  vc_light
+local  vcMeshSetShaderConstants  001460FD,001461E8,001461F6  ecx  constant_register
+local  vcMeshSetShaderConstants  001460F9,001461E4,001461F2  edx  constant_data
+local  MeshReadData  0012A3B1,0012A458  ebp  records_left
+local  MeshReadData  0012A3BE,0012A44C  ebx  record
+local  MeshReadData  0012A3C8,0012A452  esi  record_tail
+local  MeshReadSubObjectList  0013FE21,0013FE70  ebx  records_left
+local  MeshReadSubObjectList  0013FE33,0013FE6A  esi  record_tail
+local  MeshLockVertexBuffer  001351D6  ebx  vertex_count
+local  MeshLockVertexBuffer  00135104,00135124  edx  cached_handle
+local  MeshLockVertexBuffer  0013515D,0013519C  esi  vc_mesh
+local  MeshGetDataSize  00145A83,00145AA5,00145AC3  eax  size
+local  MeshGetDataSize  00145A77  edx  flags
+local  vcMesh_Register  0013FFB7  eax  name_head   # the class name, copied in 4 + 2 + 1 bytes
+local  vcMesh_Register  0013FFBC  ecx  name_tail
+local  vcMesh_GetSize  0013FE0D  eax  data_size
+local  vcMesh_GetSize  0013FDEA,0013FDF6,0013FE05  esi  record_size
+local  vcMesh_Destroy  0013FDB9  edx  data_records
+local  vcMeshFreeResources  00145AF0  edx  skin_ranges
+local  MotionFileUpdateFrames  00145356,00145380,0014538A  eax  vc_motion_files
+local  MotionFileUpdateFrames  0014533B,001453E3  ebp  files_left
+local  MotionFileUpdateFrames  0014532B,001453DD  ebx  bone_matrices
+local  MotionFileUpdateFrames  00145309  edx  elapsed_ms
+local  MotionFileUpdateFrames  00145331,001453DA  esi  frame_ptr
+local  MotionFileSetupData  0011CDDA,0011CDE0  ecx  copy_length
+local  MotionFileSetupData  0011CDC3  esi  byte_count
+local  MotionFileSetupData  0011CDDC  esi  source_quads
+local  MotionFileBuildBoneMatrices  0011CEE8,0011CF1B  eax  object_data
+local  MotionFileBuildBoneMatrices  0011D030,0011D0D1  eax  next_bone
+local  MotionFileBuildBoneMatrices  0011D084  eax  parent_bone
+local  MotionFileBuildBoneMatrices  0011CFEA  ebx  parent_bone
+local  MotionFileBuildBoneMatrices  0011D071,0011D0DE  ebx  translation_ptr
+local  MotionFileBuildBoneMatrices  0011CFD9,0011CFDD  ecx  rotation_ptr
+local  MotionFileBuildBoneMatrices  0011CF7E,0011D03A,0011D0D8  edi  matrix_out
+local  MotionFileBuildBoneMatrices  0011CED4,0011CEFC  edx  cached_handle
+local  MotionFileBuildBoneMatrices  0011CF6F,0011D06E,0011D0D2  edx  parent_ptr
+local  MotionFileBuildBoneMatrices  0011CF7B,0011D03D,0011D0DB  esi  rest_quad
+local  ModelDrawIndexed  00135F85  eax  world_center
+local  ModelDrawIndexed  00136017  eax  triangle_indices
+local  ModelDrawIndexed  00136057  eax  next_entry
+local  ModelDrawIndexed  00135F4A,00136058  ebp  range_offset
+local  ModelDrawIndexed  00136005,0013605B  ebx  entry_ptr
+local  ModelDrawIndexed  00135EA4,00135EC6  edx  cached_handle
+local  ModelDrawIndexed  00136014  esi  index_ranges
+local  ObjectCacheSetEntryObject  001363F2  eax  previous_object
+local  ObjectCacheSetEntryObject  001363EF  edx  entry_offset
+local  ObjectCacheSetEntryObject  0013639E,001363D5,001363D9  esi  ref_object_ptr
+local  ObjectCacheSetEntryObject  001363F6  esi  ref_object_ptr
+local  ObjectRefArraySetElement  0013A220  ecx  element_offset
+local  ObjectRefArraySetElement  0013A223  edx  previous_object
+local  ObjectRefArraySetElement  0013A1CE,0013A205,0013A209  esi  physique_manager_ptr
+local  ObjectRefArraySetElement  0013A22A  esi  physique_manager_ptr
+# vcMultiSubObject: attach points, bounds, hit matrices and hit tests
+local  SceneObjectGetAttachedTransform  0011F126  ecx  attach_bone
+local  SceneObjectGetAttachedTransform  0011F025,0011F059  edx  object_data
+local  SceneObjectGetAttachedTransform  0011F01B,0011F03A  esi  cached_handle
+local  SceneObjectGetAttachedTransform  0011F120  esi  attach_node
+local  MultiSubObjectUpdateBounds  0011E489  eax  matrix_offset
+local  MultiSubObjectUpdateBounds  0011E401,0011E560  ebp  group
+local  MultiSubObjectUpdateBounds  0011E441,0011E471,0011E475  ecx  mesh_data
+local  MultiSubObjectUpdateBounds  0011E57E,0011E6AA  ecx  matrix_offset
+local  MultiSubObjectUpdateBounds  0011E334,0011E358  edx  cached_handle
+local  MultiSubObjectUpdateBounds  0011E41E,0011E468,0011E553  edx  vc_mesh
+local  ObjectUpdateHitMatrices  0011DB54  eax  node_bone
+local  ObjectUpdateHitMatrices  0011DAFD,0011DBA5  ebx  hit_matrix
+local  ObjectUpdateHitMatrices  0011DB19,0011DB4E,0011DB9F  edi  hit_node
+local  ObjectCacheSetHandle  00120CC0  eax  motion
+local  ObjectCacheSetHandle  00120CEF,00120D1E,00120D2A,00120D62,00120D6C  eax  motion
+local  ObjectCacheSetHandle  00120CE4,00120CFF  esi  cached_handle
+local  vcMultiSubObjectSweepHit  0011DE7E  eax  hit_result
+local  vcMultiSubObjectSweepHit  0011DE8D,0011DEA3,0011DF80  ebx  hit_node
+local  vcMultiSubObjectSweepHit  0011DDA0,0011DF7D  edi  matrix_offset
+local  vcMultiSubObjectSweepHit  0011DD90,0011DDD2  edx  cached_handle
+local  vcMultiSubObjectRayHit  0011DC81,0011DD6F  ebp  hit_node
+local  vcMultiSubObjectRayHit  0011DBE6,0011DC1A  ebx  object_data
+local  vcMultiSubObjectRayHit  0011DBD0,0011DBFB  ecx  cached_handle
+local  vcMultiSubObjectRayHit  0011DBE0,0011DD6C  edi  matrix_offset
+local  MultiSubObjectRebuildMatrices  00120381,001203B8  eax  object_data
+local  MultiSubObjectRebuildMatrices  0012041A  eax  bone_count
+local  MultiSubObjectRebuildMatrices  00120430  eax  parent_bone
+local  MultiSubObjectRebuildMatrices  0012042C,0012045D  ebp  bones_left
+local  MultiSubObjectRebuildMatrices  0012041E  ebx  bone_matrices
+local  MultiSubObjectRebuildMatrices  00120417  ecx  bone_records
+local  MultiSubObjectRebuildMatrices  00120424,0012042E,0012045A  edi  matrix_out
+local  MultiSubObjectRebuildMatrices  00120374,00120399  edx  cached_handle
+local  MultiSubObjectRebuildMatrices  00120386,001203D3  esi  object_data
+local  MultiSubObjectRebuildMatrices  00120429,00120454  esi  rest_matrix
+local  vcMultiSubObject_Register  00121CEA  eax  name_first   # the class name, copied by words
+local  vcMultiSubObject_Register  00121CEF  ecx  name_second
+local  vcMultiSubObject_Register  00121CD6  edx  name_third
+local  vcMultiSubObject_Register  00121CFD  eax  name_fourth
+local  vcMultiSubObject_Register  00121D06  ecx  name_end
+local  vcMultiSubObject_Register  00121D0C  edx  class_record
+local  vcMultiSubObjectTakeLight  0011D9CD  eax  object
+local  vcMultiSubObjectTakeLight  0011DA00  eax  object
+local  vcMultiSubObjectTakeLight  0011DA30  eax  object
+local  vcMultiSubObjectTakeLight  0011DA48  eax  object
+local  vcMultiSubObjectTakeLight  0011D9D5,0011DA08,0011DA0C  ebx  object_data
+local  vcMultiSubObjectTakeLight  0011D981,0011D9B8,0011D9C5  ecx  reference_data
+local  vcMultiSubObjectTakeLight  0011DA23,0011DA3B  ecx  light_slot_ptr
+local  vcMultiSubObjectTakeLight  0011D987,0011D9C1,0011D9CB  edi  reference_data
+local  vcMultiSubObjectTakeLight  0011D976,0011D9AD  esi  cached_handle
+local  vcMultiSubObject_GetSize  0011D8DD,0011D8E8  eax  size
+local  vcMultiSubObject_GetSize  0011D807,0011D8CF  ebx  group_offset
+local  vcMultiSubObject_GetSize  0011D87D,0011D8AE  ecx  group_ptr
+local  vcMultiSubObject_GetSize  0011D8CE  ecx  next_group
+local  vcMultiSubObject_GetSize  0011D82D,0011D844,0011D871,0011D8C0  edi  total_size
+local  vcMultiSubObject_GetSize  0011D88D,0011D8B9  edi  entry_offset
+local  vcMultiSubObject_GetSize  0011D8A3  edx  total_size
+local  vcMultiSubObject_GetSize  0011D822,0011D863  esi  what
+local  ObjectFindChildIndex  0011EA26,0011EA32  eax  name_char
+local  ObjectFindChildIndex  0011EA0A  ebx  bone_count
+local  ObjectFindChildIndex  0011E9CE  ecx  object_data
+local  ObjectFindChildIndex  0011EA20,0011EA3C  ecx  name_ptr
+local  ObjectFindChildIndex  0011EA46,0011EA4C  ecx  compare_result
+local  ObjectFindChildIndex  0011EA16,0011EA54  edi  bone_name
+local  ObjectFindChildIndex  0011E974,0011E992  edx  cached_handle
+local  ObjectFindChildIndex  0011EA28,0011EA35  edx  name_char
+local  ObjectFindChildIndex  0011EA24,0011EA3F  esi  bone_name_ptr
+local  ObjectFindEmbeddedChildIndex  0011EB26,0011EB32  eax  name_char
+local  ObjectFindEmbeddedChildIndex  0011EB0A  ebx  bone_count
+local  ObjectFindEmbeddedChildIndex  0011EACE  ecx  object_data
+local  ObjectFindEmbeddedChildIndex  0011EB20,0011EB3C  ecx  name_ptr
+local  ObjectFindEmbeddedChildIndex  0011EB46,0011EB4C  ecx  compare_result
+local  ObjectFindEmbeddedChildIndex  0011EB17,0011EB54  edi  bone_name
+local  ObjectFindEmbeddedChildIndex  0011EA74,0011EA92  edx  cached_handle
+local  ObjectFindEmbeddedChildIndex  0011EB28,0011EB35  edx  name_char
+local  ObjectFindEmbeddedChildIndex  0011EB24,0011EB3F  esi  bone_name_ptr
+local  ObjectFindGroupByBoneName  0011EC48,0011EC54  eax  name_char
+local  ObjectFindGroupByBoneName  0011EC46,0011EC61  ecx  bone_name_ptr
+local  ObjectFindGroupByBoneName  0011EC68,0011EC6E  ecx  compare_result
+local  ObjectFindGroupByBoneName  0011EC1F,0011EC2E,0011EC76  edi  group
+local  ObjectFindGroupByBoneName  0011EC4A,0011EC57  edx  name_char
+local  ObjectFindGroupByBoneName  0011EB77,0011EB96  esi  cached_handle
+local  ObjectFindGroupByBoneName  0011EC3F,0011EC5E  esi  name_ptr
+local  vcMultiSubObject_Destroy  0011D2A0  eax  mesh_handle
+local  vcMultiSubObject_Destroy  0011D340,0011D360  eax  light_handle
+local  vcMultiSubObject_Destroy  0011D379  eax  freed
+local  vcMultiSubObject_Destroy  0011D2B8,0011D2CF  ebx  element_ptr
+local  vcMultiSubObject_Destroy  0011D339,0011D350,0011D35A,0011D370  edi  light_ptr
+local  vcMultiSubObject_Destroy  0011D305  edx  hit_matrices
+local  vcMultiSubObject_Destroy  0011D28D,0011D2EB  esi  group
+local  TransformTrackSamplerInit  0011F61F,0011F64E,0011F654  eax  next_frame
+local  TransformTrackSamplerInit  0011F604  edx  first_key
+local  TransformTrackSample  0011F6AC,0011F6D3,0011F6E2  ebx  next_key
+local  TransformTrackSample  0011F692,0011F69C,0011F6B0  ecx  no_blend
+local  TransformTrackSample  0011F74F  ecx  next_position
+local  MotionEntrySwitchMotion  00120C17,00120C36  esi  cached_handle
+local  MultiSubObjectAssign  00121720,0012175E  eax  cached_handle
+local  MultiSubObjectAssign  0012180F  eax  bone_count
+local  MultiSubObjectAssign  0012182A  eax  hit_node_count
+local  MultiSubObjectAssign  00121731,00121768,00121775  ebp  object_data
+local  MultiSubObjectAssign  0012189E,001218B8  ebp  element_ptr
+local  MultiSubObjectAssign  00121863,001218C7  edi  object_entry
+local  MultiSubObjectAssign  001217E3  edx  bone_matrices
+local  MultiSubObjectCollectElementIds  0011E0DD,0011E121  ebx  element_ptr
+local  MultiSubObjectCollectElementIds  0011E133  ecx  next_group
+local  MultiSubObjectCollectElementIds  0011E0EC  edi  material_handle
+local  MultiSubObjectCollectElementIds  0011E0CC,0011E104,0011E134  edx  element_count_ptr
+local  MultiSubObjectCollectElementIds  0011E0EE,0011E0F9  edx  material_ptr
+local  MultiSubObjectCollectElementIds  0011E008,0011E028  esi  cached_handle
+local  MultiSubObjectSetElement  0011E2F7  eax  element_count
+local  MultiSubObjectSetElement  0011E314  eax  previous_object
+local  MultiSubObjectSetElement  0011E311  edx  entry_offset
+local  MultiSubObjectSetElement  0011E2F1  esi  group_cursor
+local  MultiSubObjectSetElement  0011E2FB  esi  group_cursor
+local  MultiSubObjectSetElement  0011E318  esi  group_cursor
+local  MultiSubObjectSetGroup  0011E1A8,0011E207  ebp  group_index
+local  MultiSubObjectSetGroup  0011E1E9,0011E200  ebp  element_ptr
+local  MultiSubObjectSetGroup  0011E1BE  esi  group_ptr
+local  MotionListFindActiveIndex  00120A1C,00120A53,00120A57  ecx  object_cursor
+local  MotionListFindActiveIndex  00120A65,00120A76  ecx  object_cursor
+local  MotionListCreateEntryPlayOnce  00120762  eax  end_time
+local  MotionListCreateEntryPlayOnce  00120771  eax  end_time
+local  MotionListCreateEntryPlayOnce  00120701,0012070C  ecx  priority_ptr
+local  MotionListCreateEntryPlayOnce  0012072B  ecx  blend_time
+local  MotionListCreateEntryPlayOnce  00120767  ecx  start_time
+local  MotionListCreateEntryPlayOnce  001206FB,0012070B,00120718  esi  entry_cursor
+local  MotionListCreateEntryPlayOnce  0012072F  esi  entry_cursor
+local  MotionListAdd  00120952  eax  end_time
+local  MotionListAdd  00120961  eax  end_time
+local  MotionListAdd  001208F1,001208FC  ecx  priority_ptr
+local  MotionListAdd  0012091B  ecx  blend_time
+local  MotionListAdd  00120957  ecx  start_time
+local  MotionListAdd  001208EB,001208FB,00120908  esi  entry_cursor
+local  MotionListAdd  0012091F  esi  entry_cursor
+local  ObjectMotionStartPlayOnce  00120858  eax  end_time
+local  ObjectMotionStartPlayOnce  00120867  eax  end_time
+local  ObjectMotionStartPlayOnce  001207EC,001207FB  ecx  priority_ptr
+local  ObjectMotionStartPlayOnce  001207E6,001207FA,00120807  esi  entry_cursor
+local  ObjectMotionStartPlayOnce  00120822  esi  entry_cursor
+local  ObjectGetAttachPointBox  0011F419  eax  attach_point
+local  ObjectGetAttachPointBox  0011F422  eax  attach_point
+local  ObjectGetAttachPointBox  0011F429  eax  attach_point
+local  ObjectGetAttachPointBox  0011F3DE,0011F40C,0011F417  ecx  vc_multi_sub
+local  ObjectGetAttachPointBox  0011F384,0011F3A2  edx  cached_handle
+local  vcMultiSubObject_Collect  0011D41B  eax  next_group
+local  vcMultiSubObject_Collect  0011D42C  eax  result
+local  vcMultiSubObject_Collect  0011D3B2,0011D3DD,0011D3FD  ebp  changed_bits
+local  vcMultiSubObject_Collect  0011D3EB,0011D406  ebx  element_ptr
+local  vcMultiSubObject_Collect  0011D3A1,0011D41C  esi  group
+local  vcMultiSubObject_Copy  00121AA5  eax  element_handle
+local  vcMultiSubObject_Copy  00121B37  eax  result
+local  vcMultiSubObject_Copy  00121AA0,00121ADA  ebx  element_offset
+local  vcMultiSubObject_Copy  001219F1,00121A3F,00121AFA  esi  object_data
+local  vcMultiSubObject_Copy  00121A87,00121AEC  esi  group_offset
+local  ObjectSetNodeEnabled  0011E8E0  ecx  matrix_element
+local  ObjectSetNodeEnabled  0011E8BD  esi  aim_node
+local  vcMultiSubObject_Load  00121B4D,00121CC1  eax  result
+local  vcMultiSubObject_Load  00121BC9,00121BE3,00121C05,00121C1C,00121C3E,00121C55,00121C77,00121C91  eax  box_out
+local  vcMultiSubObject_Load  00121BDF,00121C18,00121C51,00121C8D  ebx  box_in
+local  MotionListFindByMotion  00120AEC,00120B06,00120B0F,00120B16  eax  entry
+local  MotionListFindByMotion  00120AF6,00120AFE  ebp  entry_motion
+local  MotionListFindFreeSlot  0012098B,001209F8  eax  entry
+local  MotionListFindFreeSlot  001209DF,001209EB  edx  motion_flags_ptr
+local  MotionListCreateEntry  0012053E  eax  result
+local  MotionListCreateEntry  001204ED,001204F8  ecx  priority_ptr
+local  MotionListCreateEntry  00120513  edx  entry_ptr
+local  MotionListRemoveAt  0011D510  eax  motion_count
+local  MotionListInsertAt  0011D553  eax  motion_count
+local  MotionListInsertAt  0011D572  ecx  entry_ptr
+local  ObjectMotionStart  0012064F  eax  entry_ptr
+local  ObjectMotionStart  00120621,0012062C  ecx  priority_ptr
+local  SceneGraphCollectValidObjects  0011D483  eax  result
+local  SceneGraphCollectValidObjects  0011D4B1  ebp  light_ptr
+local  SceneGraphCollectValidObjects  0011D49E  ebx  light_ptr
+local  ObjectSetNodeArray  0011E7C9,0011E7D0  ecx  copy_length
+local  ObjectSetNodeArray  0011E7CD  ebx  byte_count
+local  ObjectSetNodePosition  0011E7FC,0011E82A,0011E834  eax  object_data
+local  SceneObjectGetChildCount  00145B79,00145B80  eax  child_count
+local  MultiSubObjectFreeEntry  0014077E  edx  groups
+local  MultiSubObjectFreeEntry  00140785  esi  group_buffers_ptr
+local  MultiSubObjectCollectChanged  00121FD0,00121FDC  eax  changed_bits
+local  vcMultiSubObjectCreateByName  00121E38,00121E6B,00121E76  edi  object_data
+local  ObjectGetAttachPointBone  0011F367,0011F375  eax  attach_bone
+local  ObjectGetAttachPointBone  0011F2D4,0011F2F2  edx  cached_handle
+local  ObjectGetBoneTransform  0011EE34  eax  matrix_offset
+local  ObjectSetBoneTransform  0011EF40  eax  matrix_offset
+local  ObjectCacheGetDurationMs  0011CE71,0011CE76  eax  duration_ms
+local  ObjectCacheGetObject  0011CE8C,0011CEBA,0011CEC9  eax  object_data
+local  ObjectCacheGetObject  0011CEC6  eax  resolved
+local  AnimationKeyframeInterpolate  0011F8AC,0011F941,0011F96F  eax  sampled
+local  AnimationKeyframeInterpolate  0011F896,0011F8D0  ebp  no_blend
+local  TransformStateBlend  0011F839  ebx  from_position
+local  TransformStateBlend  0011F83D  ecx  to_position
+local  vcMultiSubObject_Create  0011D258  eax  allocated
+local  vcMultiSubObject_Create  0011D26F  eax  result
+local  vcMultiSubObject_Create  0011D25D  esi  vc_multi_sub_object
+# vcMultiSub: its object entries (0x2C bytes) and their lists
+local  vcMultiSubSetObjectArray  0013F8B4  eax  next_entry
+local  vcMultiSubSetObjectArray  0013F894,0013F8A6  ebx  element_ptr
+local  vcMultiSubSetObjectArray  0013F8F7  ecx  copy_length
+local  vcMultiSubSetObjectArray  0013F8FC  ecx  copy_length
+local  vcMultiSubSetObjectArray  0013F8FA  edx  byte_count
+local  vcMultiSubSetObjectArray  0013F86D,0013F8B5  esi  entry
+local  vcMultiSubSetObjectEntry  0013F9E8  eax  old_list_count
+local  vcMultiSubSetObjectEntry  0013F985,0013F997,0013F9F3,0013FA05  ebx  element_ptr
+local  vcMultiSubSetObjectEntry  0013F968  esi  entry
+local  vcMultiSubSetRawArray  0013F7FF  eax  byte_count
+local  vcMultiSubSetRawArray  0013F7FA  ecx  copy_length
+local  vcMultiSubSetRawArray  0013F801  ecx  copy_length
+local  vcMultiSubSetRawArray  0013F7BB  edx  old_entries
+local  vcMultiSub_Collect  0013F5E8  eax  next_entry
+local  vcMultiSub_Collect  0013F5F5  eax  result
+local  vcMultiSub_Collect  0013F59A,0013F5AD,0013F5CD  ebp  changed_bits
+local  vcMultiSub_Collect  0013F5BB,0013F5D6  ebx  element_ptr
+local  vcMultiSub_Collect  0013F58C,0013F5E9  esi  entry
+local  vcMultiSub_Destroy  0013F569  eax  freed
+local  vcMultiSub_Destroy  0013F528,0013F53F  ebx  element_ptr
+local  vcMultiSub_Destroy  0013F50E,0013F54E  esi  entry
+local  vcMultiSub_GetSize  0013F69C  eax  next_entry
+local  vcMultiSub_GetSize  0013F6AE  eax  result
+local  vcMultiSub_GetSize  0013F62B,0013F659,0013F67D  ebp  total_size
+local  vcMultiSub_GetSize  0013F667,0013F686  ebx  element_ptr
+local  vcMultiSub_GetSize  0013F64D  ecx  object_handle
+local  vcMultiSub_GetSize  0013F645  edx  entry_offset
+local  vcMultiSub_GetSize  0013F642,0013F650  esi  entry
+local  vcMultiSub_Load  0013FB74  eax  next_bone
+local  vcMultiSub_Load  0013FC05  eax  list_count
+local  vcMultiSub_Load  0013FC1A  eax  next_entry
+local  vcMultiSub_Load  0013FBFC  ecx  list_slot
+local  vcMultiSub_Load  0013FAC0,0013FB75  edi  bone_offset
+local  vcMultiSub_Load  0013FB88,0013FB99,0013FC1B  edi  list_count_ptr
+local  vcMultiSub_Load  0013FC33,0013FC6E,0013FC8E,0013FCCB  edi  node_ptr
+local  vcMultiSub_Reload  0013F74C  eax  next_entry
+local  vcMultiSub_Reload  0013F724,0013F736  ebx  element_ptr
+local  vcMultiSub_Reload  0013F6E0,0013F6F0,0013F750  edi  list_count_ptr
+# vcPhysiqueManager: its four types of civilian and the unit pool
+local  vcPhysiqueManager_Collect  00139F98  eax  result
+local  vcPhysiqueManager_Collect  00139F02  ebp  physique_manager_ptr
+local  vcPhysiqueManager_Collect  00139F28,00139F87  ebp  physique_manager_ptr
+local  vcPhysiqueManager_Collect  00139F22,00139F8A  ebx  swatch_ptr
+local  vcPhysiqueManager_Collect  00139F20,00139F48,00139F4F,00139F5F,00139F6B,00139F72,00139F7E  esi  changed_bits
+local  vcPhysiqueManager_Create  00139E48  eax  allocated
+local  vcPhysiqueManager_Create  00139E5F  eax  result
+local  vcPhysiqueManager_Create  00139E4D  esi  vc_physique_manager
+local  vcPhysiqueManager_Destroy  00139EE7  eax  freed
+local  vcPhysiqueManager_Destroy  00139E93,00139EE3  ebx  types_left
+local  vcPhysiqueManager_Destroy  00139E8D,00139EDA  edi  motion_ptr
+local  vcPhysiqueManager_Destroy  00139EC5  edx  swatch_handle
+local  vcPhysiqueManager_Destroy  00139E87,00139EDD  esi  swatch_ptr
+local  vcPhysiqueManager_Register  0013A07A  eax  name_first
+local  vcPhysiqueManager_Register  0013A07F  ecx  name_second
+local  vcPhysiqueManager_Register  0013A066  edx  name_third
+local  vcPhysiqueManager_Register  0013A08D  eax  name_fourth
+local  vcPhysiqueManager_Register  0013A096  ecx  name_end
+local  vcPhysiqueManager_Register  0013A09D  edx  class_record
+local  CiviliansInitUnitPool  0013A30F,0013A333  eax  unit
+local  CiviliansInitUnitPool  0013A324  ecx  next_unit
+local  CiviliansInitUnitPool  0013A31E,0013A323  esi  units_left
+local  CiviliansUpdateBoundingBox  0013A457,0013A472  eax  bounds_max
+local  CiviliansUpdateBoundingBox  0013A4A8  eax  bounds_min
+local  CiviliansUpdateBoundingBox  0013A46A  ebx  bounds_ptr
+local  CiviliansUpdateBoundingBox  0013A46E,0013A4A4  ecx  margin
+# vcTexture: stage state and frames
+local  TextureStageBind  00117861,001178B0  ebx  filter_mode
+local  TextureStageBind  0011785C,001178A6  edi  address_mode
+local  TextureStageBind  001178B7  eax  stage_offset
+local  TextureStageBind  001178CC,001178FA,00117928,00117956  ecx  dirty_flags
+local  TextureStageStateSet  00116EA1  eax  state_offset
+local  TextureStageStateSet  00116EB7,00116ED0  ecx  dirty_flags
+local  TextureStageStateSet  00116EFC  ecx  dirty_bits
+local  TextureStageStateSet  00116EA8  edi  value
+local  TextureStageStateSet  00116E9B  edx  stage_offset
+local  TextureStageStateSet  00116EB5  edx  dirty_bit
+local  TextureStageStateSet  00116F03  edx  dirty_flags
+local  TexturesPathSet  00118080,00118095  eax  path_ptr
+local  TexturesPathSet  00118090  ecx  character
+local  TexturesPathSet  00118089  edx  destination_offset
+local  vcTextureGetFrame  001182A0  eax  texture_handle
+local  vcTextureGetFrame  00118302,00118347  eax  frame_handle
+local  vcTextureGetFrame  0011832E,0011834D  eax  frame_number
+local  vcTextureGetFrame  00118334,00118353  edx  frame_index
+local  vcTextureGetFrame  001182ED  esi  frame_count
+local  vcTextureGetHeight  0011813A  eax  height
+local  vcTextureGetWidth  001180EA  eax  width
+local  vcTexture_Collect  00117FEB  eax  result
+local  vcTexture_Collect  00117FC0,00117FDD  ebx  changed_bits
+local  vcTexture_Load  0011836D,0011843A  eax  result
+local  vcTexture_Load  00118414  eax  chunk_loaded
+local  vcTexture_Load  00118364  ebp  version_number
+local  vcTexture_LoadChunk  0013EB9F,0013EC04,0013EC5E  eax  result
+local  vcTexture_Destroy  00117FA1  eax  freed
+local  vcTexture_GetSize  00118007  eax  size
+local  vcTexture_LoadChunk  0013EBD9  edx  format
+# vcMaterial: colours read as quads (versions under 4), then textures and stage defaults
+local  vcMaterial_Load  0014017D  ecx  quad_y
+local  vcMaterial_Load  001401A9  ecx  quad_z
+local  vcMaterial_Load  001401C7  ecx  quad_y
+local  vcMaterial_Load  00140183  edx  quad_z
+local  vcMaterial_Load  001401CB  edx  quad_z
+local  vcMaterial_Load  001401E9  edx  quad_y
+local  vcMaterial_Load  00140187  eax  quad_w
+local  vcMaterial_Load  001401A5  eax  quad_y
+local  vcMaterial_Load  001401ED  eax  quad_z
+local  vcMaterial_Load  00140179,001401FF  esi  material_data
+local  vcMaterial_Load  001402C2,001402DB,001402F3  ebx  texture_ptr
+local  vcMaterial_Load  001402C7,001402DE,001402E3,001402F6  ebp  textures_left
+local  vcMaterial_Load  00140368  eax  flags
+local  vcMaterial_Load  0014038D  eax  diffuse_z
+local  vcMaterial_Load  00140390  ecx  diffuse_x
+local  vcMaterial_Load  0014039D,001403C9  eax  stage_mode_ptr
+local  vcMaterial_Load  001403A3  ecx  stage_texcoord
+local  vcMaterial_Load  00140407,00140416  eax  result
+local  vcMaterial_Collect  001400EF  eax  result
+local  vcMaterial_Collect  001400C1,001400E4  ebx  changed_bits
+local  vcMaterial_Collect  001400D3,001400E9  edi  textures_left
+local  vcMaterial_Collect  001400D0,001400E6  esi  texture_ptr
+local  vcMaterial_Destroy  001400B2  eax  freed
+local  vcMaterial_Destroy  0014009A,001400AE  edi  textures_left
+local  vcMaterial_Destroy  00140097,001400AB  esi  texture_ptr
+local  vcMaterial_GetSize  00140137,0014013C  eax  result
+local  vcMaterial_GetSize  00140108,0014012C  ebx  total_size
+local  vcMaterial_GetSize  00140118,00140131  edi  textures_left
+local  vcMaterial_GetSize  00140115,0014012E  esi  texture_ptr
+local  vcMaterial_Create  00140057  eax  allocated
+local  vcMaterial_Reload  00140496,001404AF,001404BE,001404D2  ebx  textures_left
+local  vcMaterial_Reload  0014048D,00140493,001404AC,001404BB,001404CF  edi  texture_ptr
+local  vcMaterial_Copy  0014053C,0014054F  edi  textures_left
+local  vcMaterial_Copy  00140539,0014054C  esi  texture_ptr
+# vcRefObject and vcMotionFiles
+local  vcRefObject_Reload  001361CA,001361E0  edi  entry_ptr
+local  vcRefObject_Collect  0013612F  eax  result
+local  vcRefObject_Collect  001360F9,0013611D  ebp  changed_bits
+local  vcRefObject_Collect  00136108,00136126  edi  entry_ptr
+local  vcRefObject_Destroy  001360CD  eax  freed
+local  vcRefObject_Destroy  001360B2,001360C4  ebx  entry_ptr
+local  vcRefObject_GetSize  00136149,00136194  eax  result
+local  vcRefObject_GetSize  00136173,0013618C  ebx  entry_ptr
+local  vcRefObject_GetSize  00136166,00136183  esi  total_size
+local  vcRefObject_Create  00136078  eax  allocated
+local  vcRefObject_Create  00136088  eax  result
+local  vcRefObject_Create  0013607D  esi  vc_ref_object
+local  vcRefObject_Copy  0013648E,001364A1  edi  entry_ptr
+local  vcMotionFiles_Load  0011D107,0011D19A  eax  result
+local  vcMotionFiles_Load  0011D165  ebp  version_number
+local  vcMotionFiles_Load  0011D190  ebx  version_number
+local  vcMotionFiles_Load  0011D154  ecx  motion_count
+local  vcMotionFiles_Copy  0011CC26  eax  allocated
+local  vcMotionFiles_Copy  0011CC52  eax  allocated_quads
+local  vcMotionFiles_Copy  0011CC75  eax  result
+local  vcMotionFiles_Copy  0011CC61  eax  byte_count
+local  vcMotionFiles_Copy  0011CC2F  ebx  copy
+local  vcMotionFiles_Copy  0011CC57  ecx  copy_length
+local  vcMotionFiles_Copy  0011CC63  ecx  copy_length
+local  vcMotionFiles_Copy  0011CC5F  edi  quads_copy
+local  vcMotionFiles_Copy  0011CC4F  esi  byte_count
+local  vcMotionFiles_Destroy  0011CC08  eax  freed
+local  vcMotionFiles_Create  0011CBE4  eax  allocated
+# found by the first build: values still under a register name
+param  MotionEntrySwitchMotion  eax  result  # what it hands back: the motion's data, or what came in
+param  MotionFilesReadQuads  ebx  version_number  # the file's version: 7 and up reads the quads whole, under 6 swaps two
+local  MotionFilesReadQuads  0011CD23  eax  swapped_z
+local  MotionFilesReadQuads  0011CD0D,0011CD3D  ebp  quads_left
+local  MotionFilesReadQuads  0011CD04,0011CD3A  esi  quad_ptr
+local  ModelSetReference  001362D6,001362EF  ebx  entry_ptr
+local  vcRefObjectCreateFromObject  00136644,00136665  ebp  child_ptr
+local  vcMesh_Create  0013FF67  eax  vc_mesh
+local  vcMesh_Destroy  0013FDC3  eax  freed
+local  vcMultiSub_Create  0013F4F7  eax  vc_multi_sub
+local  vcTexture_Create  00117F34  eax  vc_texture
+local  vcMultiSubObject_Destroy  0011D329  edx  object_handle

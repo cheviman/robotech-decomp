@@ -2372,7 +2372,7 @@ typedef volatile struct
 	union { uint32_t u; float f; } at_E0[3];
 	uint32_t at_EC;
 	uint8_t gap_F0[12];
-	uint32_t model;    /* the handle of a vcSceneObject */
+	uint32_t model;    /* the handle of a vcMultiSubObject */
 	uint32_t at_100[3];
 	uint8_t gap_10C[44];
 	uint32_t at_138[3];
@@ -5701,7 +5701,7 @@ typedef volatile struct
 uint32_t FemalePowerArmorFindTargetInCone(uint32_t entity, uint32_t own_aim)
 {
 	FemalePowerArmorFindTargetInCone_Locals *local = NULL;
-	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, player = 0, player_handle = 0, vc_scene_object = 0;
+	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, player = 0, player_handle = 0, vc_multi_sub_object = 0;
 	uint32_t entity_3 = 0;
 	float stack_1FFFFC = 0;
 	float rotation = 0, target_in_cone_range = 0;
@@ -5743,26 +5743,26 @@ uint32_t FemalePowerArmorFindTargetInCone(uint32_t entity, uint32_t own_aim)
 		if (model != vcObjectCacheHandle)
 		{
 			if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-				vc_scene_object = 0u;
+				vc_multi_sub_object = 0u;
 			else
 			{
 				vcObjectCacheHandle = model;
-				vc_scene_object = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
-				vcObjectCacheData = vc_scene_object;
+				vc_multi_sub_object = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
+				vcObjectCacheData = vc_multi_sub_object;
 			}
 		}
 		else
-			vc_scene_object = vcObjectCacheData;
-		local->at_24[0] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u));
-		local->at_24[1] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x10u);
-		local->at_24[2] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x20u);
-		local->at_24[3] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 4u);
-		local->at_24[4] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x14u);
-		local->at_24[5] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x24u);
-		local->at_24[6] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 8u);
-		local->at_24[7] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x18u);
-		local->at_24[8] = (float)FLOAT_AT((MEM32(vc_scene_object + 0x294u) << 6) + MEM32(vc_scene_object + 0xD0u) + 0x28u);
-		Matrix3x3MultiplyTransposeRight(frame, vc_scene_object, frame + 0x24u);
+			vc_multi_sub_object = vcObjectCacheData;
+		local->at_24[0] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object));
+		local->at_24[1] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x10u);
+		local->at_24[2] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x20u);
+		local->at_24[3] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 4u);
+		local->at_24[4] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x14u);
+		local->at_24[5] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x24u);
+		local->at_24[6] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 8u);
+		local->at_24[7] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x18u);
+		local->at_24[8] = (float)FLOAT_AT(((uint32_t)AimNode_bone(vcMultiSubObject_aim_nodes(vc_multi_sub_object, 0)) << 6) + vcMultiSubObject_bone_matrices(vc_multi_sub_object) + 0x28u);
+		Matrix3x3MultiplyTransposeRight(frame, vc_multi_sub_object, frame + 0x24u);
 		edx = local->at_14;
 		rotation = local->at_20;
 		local->at_78[0].u = local->at_8;
@@ -11193,7 +11193,7 @@ typedef volatile struct
 	float at_88[2];
 	float at_90[4];
 	uint8_t gap_A0[12];
-	uint32_t model;    /* the handle of a vcSceneObject */
+	uint32_t model;    /* the handle of a vcMultiSubObject */
 	uint32_t at_B0[4];
 	uint8_t gap_C0[24];
 	float at_D8;
