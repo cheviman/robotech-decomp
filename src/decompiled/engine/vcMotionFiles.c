@@ -268,7 +268,7 @@ uint32_t ObjectCacheGetObject(uint32_t handle)
 void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_t matrices, uint32_t motion_number)
 {
 	uint32_t cached_handle = 0, eax = 0, frame = 0, matrix_out = 0, motion_count = 0, next_bone = 0, object_data = 0, parent_bone = 0, parent_bone_2 = 0, parent_ptr = 0, quaternion = 0, rest_quad = 0, rotation_ptr = 0, translation_ptr = 0, vc_class = 0, vc_motion_files = 0, vc_motion_files_handle = 0, vc_multi_sub_handle = 0, vector3 = 0;
-	uint32_t stack = 0, stack_88 = 0, next_bone_2 = 0, motion_index = 0, matrices_2 = 0, right = 0, parent_ptr_2 = 0;
+	uint32_t stack = 0, stack_88 = 0, next_bone_2 = 0, motion_index = 0, matrices_2 = 0, matrix4x4 = 0, parent_ptr_2 = 0;
 
 	g_esp = g_esp - 0x80u;
 	frame = g_esp;
@@ -330,9 +330,9 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
 			quaternion = rest_quad;
 			if (parent_bone != 0xFFFFFFFFu)
 			{
-				right = (parent_bone << 6) + matrices_2;
+				matrix4x4 = (parent_bone << 6) + matrices_2;
 				QuaternionToMatrix(frame + 0x40u, quaternion, translation_ptr);
-				MatrixMultiply4x4(matrix_out, frame + 0x40u, right);
+				MatrixMultiply4x4(matrix_out, frame + 0x40u, matrix4x4);
 			}
 			else
 				QuaternionToMatrix(matrix_out, quaternion, translation_ptr);

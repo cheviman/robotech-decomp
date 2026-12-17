@@ -61,7 +61,8 @@ typedef volatile struct
 	uint32_t at_9C[3];
 	uint8_t gap_A8[12];
 	uint32_t at_B4[12];
-	uint32_t at_E4[2];
+	uint32_t material;
+	uint32_t material_flags;
 	uint8_t gap_EC[28];
 	union { uint32_t u; float f; } at_108;
 	uint32_t at_10C;
@@ -79,7 +80,8 @@ typedef volatile struct
 	uint8_t gap_160[48];
 	uint32_t at_190;
 	uint8_t gap_194[8];
-	uint32_t at_19C[5];
+	uint32_t start_out;
+	uint32_t at_1A0[4];
 } vcLineEffectDrawStreaks_Locals;
 
 /* Draws the effect's points as streaks around the camera, along its fall direction (mode 1) or the
@@ -93,12 +95,12 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 	g_esp = g_esp - 0x1B0u;
 	frame = g_esp;
 	local = (vcLineEffectDrawStreaks_Locals *)XBOX_PTR(frame);
-	local->at_19C[0] = handle;
-	local->at_19C[1] = view;
-	local->at_19C[2] = arg2;
-	local->at_19C[3] = arg3;
-	local->at_19C[4] = arg4;
-	vc_line_effect_handle = local->at_19C[0];
+	local->start_out = handle;
+	local->at_1A0[0] = view;
+	local->at_1A0[1] = arg2;
+	local->at_1A0[2] = arg3;
+	local->at_1A0[3] = arg4;
+	vc_line_effect_handle = local->start_out;
 	if (vc_line_effect_handle != vcObjectCacheHandle)
 	{
 		if (vc_line_effect_handle == 0u || (vc_line_effect_handle & ~0xFFFFFFu) != 0u)
@@ -119,7 +121,7 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 	}
 	if (MEM32(vc_line_effect_2) != 1u)
 	{
-		view_2 = local->at_19C[1];
+		view_2 = local->at_1A0[0];
 		eye_before = vc_line_effect_2 + 0x30u;
 		Vector3Subtract(frame + 0x160u, view_2, eye_before);
 		Vector3Scale(frame + 0x160u, frame + 0x160u, float_to_bits((float)x87_round(FLOAT_AT(vc_line_effect_2 + 4u) * 0.083333336f)));
@@ -139,7 +141,7 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 	else
 	{
 		Vector3Set(frame + 0x160u, float_to_bits((float)x87_round(FLOAT_AT(vc_line_effect_2 + 0x18u) * FLOAT_AT(vc_line_effect_2 + 4u))), float_to_bits((float)x87_round(FLOAT_AT(vc_line_effect_2 + 0x1Cu) * FLOAT_AT(vc_line_effect_2 + 4u))), float_to_bits((float)x87_round(FLOAT_AT(vc_line_effect_2 + 0x20u) * FLOAT_AT(vc_line_effect_2 + 4u))));
-		view_2 = local->at_19C[1];
+		view_2 = local->at_1A0[0];
 	}
 	view_rotation = view_2 + 0xCu;
 	MatrixGetColumnX(frame + 0x184u, view_rotation);
@@ -288,7 +290,7 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 				break;
 			point_offset = local->at_128[1];
 		}
-		view_2 = local->at_19C[1];
+		view_2 = local->at_1A0[0];
 	}
 	DoNothing();
 	Vector3Copy(frame + 0x11Cu, view_2);
@@ -333,9 +335,9 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 			break;
 		view_base = local->at_144.u;
 	}
-	view_2_2 = local->at_19C[1];
-	local->at_E4[1] = 0u;
-	local->at_E4[0] = MEM32(vc_line_effect_2 + 0x3Cu);
+	view_2_2 = local->at_1A0[0];
+	local->material_flags = 0u;
+	local->material = MEM32(vc_line_effect_2 + 0x3Cu);
 	RenderMaterialBind(frame + 0xE4u, view_2_2, &ignored_2, &ignored);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	VertexBufferSetStream(2u);
@@ -424,7 +426,7 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 		ecx = local->at_140;
 		local->at_110.f = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 		if (x87_float(local->at_110.u) > -0.0001f)
-			vcLineEffectDrawTile(vc_line_effect_2, vector3, frame + 0x16Cu, local->at_19C[0]);
+			vcLineEffectDrawTile(vc_line_effect_2, vector3, frame + 0x16Cu, local->start_out);
 		vector3 += 0xCu;
 	} while ((int32_t)vector3 < 0x1BADEC);
 	ecx = vcRenderStates(147);
@@ -442,14 +444,15 @@ void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t start_out;
 	union { uint32_t u; float f; } at_4;
 	uint8_t gap_8[12];
 	uint32_t at_14[2];
 	union { uint32_t u; float f; } at_1C;
 	uint8_t gap_20[36];
 	uint32_t at_44[2];
-	uint32_t at_4C[2];
+	uint32_t material;
+	uint32_t material_flags;
 	uint8_t gap_54[28];
 	uint32_t at_70[13];
 	float at_A4;
@@ -526,8 +529,8 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
 	point_offset = 0u;
-	local->at_4C[1] = 0u;
-	local->at_4C[0] = MEM32(line_effect + 0x3Cu);
+	local->material_flags = 0u;
+	local->material = MEM32(line_effect + 0x3Cu);
 	RenderMaterialBind(frame + 0x4Cu, camera, &ignored_2, &ignored);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	if (vcRenderStates(147) != 0u)
@@ -575,7 +578,7 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 	{
 		DoNothing();
 		VertexBufferSetStream(2u);
-		x86_call(D3DDevice_DrawVertices, 0x00134E2Du, 3, 8u, local->at_0, MEM32(line_effect + 0x14u) << 2);
+		x86_call(D3DDevice_DrawVertices, 0x00134E2Du, 3, 8u, local->start_out, MEM32(line_effect + 0x14u) << 2);
 		cull_state = vcRenderStates(147);
 		*p_eax = 0x901u;
 		if (cull_state != 0x901u)
@@ -703,7 +706,7 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 	line_effect = line_effect_2;
 	DoNothing();
 	VertexBufferSetStream(2u);
-	x86_call(D3DDevice_DrawVertices, 0x00134E2Du, 3, 8u, local->at_0, MEM32(line_effect + 0x14u) << 2);
+	x86_call(D3DDevice_DrawVertices, 0x00134E2Du, 3, 8u, local->start_out, MEM32(line_effect + 0x14u) << 2);
 	cull_state = vcRenderStates(147);
 	*p_eax = 0x901u;
 	if (cull_state != 0x901u)

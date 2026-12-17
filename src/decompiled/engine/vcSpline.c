@@ -18,8 +18,8 @@
 void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t direction, uint32_t parameter)
 {
 	uint32_t closed = 0, edx = 0, frame = 0, ignored = 0, next_node = 0, next_node_2 = 0, node = 0, nodes = 0, out_direction = 0, segment = 0, spline = 0, spline_object = 0, spline_object_2 = 0, spline_object_3 = 0, spline_ref = 0, tangent = 0, tangent_2 = 0, vc_class = 0, vc_spline = 0, vc_spline_object_handle = 0;
-	uint32_t stack_1FFFF8 = 0, direction_2 = 0;
-	float stack = 0;
+	uint32_t direction_2 = 0, next_node_3 = 0;
+	float stack_1FFFF8 = 0, stack = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, ignored64 = 0, y = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
@@ -69,12 +69,12 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 	else
 		spline = spline_object;
 	f0 = x87_round((double)(int32_t)MEM32(spline + 4u) * x87_float(parameter));
-	stack_1FFFF8 = float_to_bits((float)f0);
+	stack_1FFFF8 = (float)f0;
 	MEMD(frame) = f0;
 	x86_call(crt_floor, 0x0012F06Au, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
 	f0_2 = x87_pop();
-	stack = (float)x87_round(x87_float(stack_1FFFF8) - f0_2);
-	MEMD(frame) = x87_float(stack_1FFFF8);
+	stack = (float)x87_round(stack_1FFFF8 - f0_2);
+	MEMD(frame) = stack_1FFFF8;
 	x86_call(crt_floor, 0x0012F07Eu, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
 	f0_2 = x87_pop();
 	segment = x87_ftol(f0_2);
@@ -91,10 +91,10 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 		if (t1 != MEM32(spline + 4u) - 1u)
 			next_node = node + 0x2Cu;
 	}
-	stack_1FFFF8 = next_node;
+	next_node_3 = next_node;
 	if (MEM32(node + 0x24u) != 1u)
 	{
-		next_node_2 = stack_1FFFF8;
+		next_node_2 = next_node_3;
 		node = MEM32(frame + 0x10u);
 		tangent = frame + 0x18u;
 		f1 = x87_round(FLOAT_AT(next_node_2 + 4u) - FLOAT_AT(node + 4u));
@@ -108,17 +108,17 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 		f0 = stack;
 		MEMF(frame + 0x10u) = (float)x87_round(f0 + f0);
 		f0 = x87_round((double)stack * stack);
-		stack_1FFFF8 = float_to_bits((float)x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x10u) - 1.0) - f0) * 3.0));
+		stack_1FFFF8 = (float)x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x10u) - 1.0) - f0) * 3.0);
 		f0 = x87_round(f0 * 3.0);
 		f1 = x87_round(x87_round(x87_round(1.0 - x87_round(stack * 4.0)) + f0) * 3.0);
 		f2 = x87_round(x87_round(FLOAT_AT(frame + 0x10u) - f0) * 3.0);
-		MEMF(frame + 0x18u) = (float)x87_round(x87_round(x87_round(x87_round(f2 * FLOAT_AT(next_node + 0xCu)) + x87_round(f1 * FLOAT_AT(node + 0x18u))) + x87_round(f0 * FLOAT_AT(next_node))) + x87_round(x87_float(stack_1FFFF8) * FLOAT_AT(node)));
+		MEMF(frame + 0x18u) = (float)x87_round(x87_round(x87_round(x87_round(f2 * FLOAT_AT(next_node + 0xCu)) + x87_round(f1 * FLOAT_AT(node + 0x18u))) + x87_round(f0 * FLOAT_AT(next_node))) + x87_round(stack_1FFFF8 * FLOAT_AT(node)));
 		t3 = f2;
 		f2 = f0;
 		f0 = t3;
-		MEMF(frame + 0x1Cu) = (float)x87_round(x87_round(x87_round(x87_round(f2 * FLOAT_AT(next_node + 4u)) + x87_round(f0 * FLOAT_AT(next_node + 0x10u))) + x87_round(f1 * FLOAT_AT(node + 0x1Cu))) + x87_round(x87_float(stack_1FFFF8) * FLOAT_AT(node + 4u)));
+		MEMF(frame + 0x1Cu) = (float)x87_round(x87_round(x87_round(x87_round(f2 * FLOAT_AT(next_node + 4u)) + x87_round(f0 * FLOAT_AT(next_node + 0x10u))) + x87_round(f1 * FLOAT_AT(node + 0x1Cu))) + x87_round(stack_1FFFF8 * FLOAT_AT(node + 4u)));
 		t4 = x87_round(f2 * FLOAT_AT(next_node + 8u));
-		MEMF(frame + 0x20u) = (float)x87_round(x87_round(x87_round(t4 + x87_round(f0 * FLOAT_AT(next_node + 0x14u))) + x87_round(f1 * FLOAT_AT(node + 0x20u))) + x87_round(x87_float(stack_1FFFF8) * FLOAT_AT(node + 8u)));
+		MEMF(frame + 0x20u) = (float)x87_round(x87_round(x87_round(t4 + x87_round(f0 * FLOAT_AT(next_node + 0x14u))) + x87_round(f1 * FLOAT_AT(node + 0x20u))) + x87_round(stack_1FFFF8 * FLOAT_AT(node + 8u)));
 	}
 	MEM32(frame + 4u) = frame + 0x18u;
 	VectorNormalize(MEM32(frame + 4u), &ignored, &ignored64);

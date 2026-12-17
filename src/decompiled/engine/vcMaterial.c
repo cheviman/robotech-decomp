@@ -97,7 +97,8 @@ uint32_t vcMaterial_GetSize(uint32_t object, uint32_t with_children)
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t buffer;
+	uint32_t at_4[3];
 	uint8_t gap_10[4];
 	uint32_t handle;    /* the handle of a vcMaterial */
 	uint32_t file;
@@ -140,29 +141,29 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 	{
 		FileReadQuads(file_2, frame, 1u);
 		material_data = local->at_20[0];
-		quad_y_2 = local->at_0[1];
-		MEMF(material_data) = (float)x87_float(local->at_0[0]);
-		quad_z_3 = local->at_0[2];
-		quad_w = local->at_0[3];
+		quad_y_2 = local->at_4[0];
+		MEMF(material_data) = (float)x87_float(local->buffer);
+		quad_z_3 = local->at_4[1];
+		quad_w = local->at_4[2];
 		MEM32(material_data + 4u) = quad_y_2;
 		MEM32(material_data + 8u) = quad_z_3;
 		MEM32(material_data + 0x30u) = quad_w;
 		FileReadQuads(file_2, frame, 1u);
-		quad_y = local->at_0[1];
-		quad_z_2 = local->at_0[2];
-		MEM32(material_data + 0xCu) = local->at_0[0];
+		quad_y = local->at_4[0];
+		quad_z_2 = local->at_4[1];
+		MEM32(material_data + 0xCu) = local->buffer;
 		MEM32(material_data + 0x10u) = quad_y;
 		MEM32(material_data + 0x14u) = quad_z_2;
 		FileReadQuads(file_2, frame, 1u);
-		quad_y_2 = local->at_0[1];
-		quad_z_3 = local->at_0[2];
-		MEM32(material_data + 0x18u) = local->at_0[0];
+		quad_y_2 = local->at_4[0];
+		quad_z_3 = local->at_4[1];
+		MEM32(material_data + 0x18u) = local->buffer;
 		MEM32(material_data + 0x1Cu) = quad_y_2;
 		MEM32(material_data + 0x20u) = quad_z_3;
 		FileReadQuads(file_2, frame, 1u);
-		quad_y_3 = local->at_0[1];
-		quad_z = local->at_0[2];
-		MEM32(material_data + 0x24u) = local->at_0[0];
+		quad_y_3 = local->at_4[0];
+		quad_z = local->at_4[1];
+		MEM32(material_data + 0x24u) = local->buffer;
 		MEM32(material_data + 0x28u) = quad_y_3;
 		MEM32(material_data + 0x2Cu) = quad_z;
 	}

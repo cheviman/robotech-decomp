@@ -14,13 +14,13 @@
    vcScreenClear. */
 uint32_t ScreenClearViewport(uint32_t camera, uint32_t clear_color, uint32_t color, uint32_t clear_depth, uint32_t depth)
 {
-	uint32_t eax = 0, viewport = 0;
+	uint32_t result = 0, viewport = 0;
 
 	viewport = camera + 0x2C0u;
 	vcScreenSetViewport(viewport);
 	x86_call(vcScreenClear_entry, 0x0011301Bu, 5, viewport, clear_color, color, clear_depth, depth);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* Calls vcScreenShow to show the screen. */

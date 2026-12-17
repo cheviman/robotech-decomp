@@ -296,7 +296,7 @@ void StorageDevicesApplyChanges(uint32_t inserted, uint32_t removed)
    mounted with the drive letter U. */
 uint32_t StorageDevicesInit(void)
 {
-	uint32_t edx = 0, root_path = 0, vc_storage_device = 0, vc_storage_device_count = 0, vc_storage_devices = 0;
+	uint32_t result = 0, root_path = 0, vc_storage_device = 0, vc_storage_device_count = 0, vc_storage_devices = 0;
 
 	vc_storage_device_count = vcMemoryUnitCount + 1u;
 	vcStorageDeviceCount = vc_storage_device_count;
@@ -306,23 +306,23 @@ uint32_t StorageDevicesInit(void)
 	vcStorageDevices = vc_storage_devices;
 	MEM8(vc_storage_devices) = 0x55u;
 	x86_call(xapi_lstrcpyA, 0x0012DCC1u, 2, root_path, StorageDriveRootTemplate);
-	edx = g_edx;
+	result = g_edx;
 	vc_storage_device = vcStorageDevices;
 	MEM8(root_path) = 0x55u;
 	vcStorageDevice_hard_disk(vc_storage_device) = 1u;
 	vcStorageDevice_present(vc_storage_device) = 1u;
 	vcStorageDevice_mounted(vc_storage_device) = 1u;
-	return edx;
+	return result;
 }
 
 /* Frees the vcStorageDevices array with crt_free. */
 uint32_t StorageDevicesFree(void)
 {
-	uint32_t edx = 0;
+	uint32_t result = 0;
 
 	x86_call(crt_free, 0x0012DCEBu, 1, vcStorageDevices);
-	edx = g_edx;
-	return edx;
+	result = g_edx;
+	return result;
 }
 
 /* Gets the device list with XGetDevices into vcStorageDevices, sets
@@ -976,7 +976,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 	StorageDeviceWriteSaveGame_Locals *local = NULL;
 	uint16_t time_part = 0;
 	uint32_t data_ptr = 0, data_size = 0, device_2 = 0, file_handle = 0, frame = 0, i = 0, name_2 = 0, result = 0, result_2 = 0, vc_storage_device = 0;
-	uint32_t stack = 0, stack_44C = 0, buffer = 0, size_3 = 0, data_3 = 0;
+	uint32_t stack = 0, format = 0, buffer = 0, size_3 = 0, data_3 = 0, time_part_2 = 0, source = 0, destination = 0;
 
 	g_esp = g_esp - 0x434u;
 	frame = g_esp;
@@ -1008,52 +1008,52 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		if (time_part <= 0xCu)
 		{
 			stack = time_part - 0xCu;
-			stack_44C = SavedGameNameNumberFormat_VA;
+			format = SavedGameNameNumberFormat_VA;
 			buffer = frame + 0x12Cu;
 		}
 		else
 		{
 			stack = time_part - 0xCu;
-			stack_44C = SavedGameNameNumberFormat_VA;
+			format = SavedGameNameNumberFormat_VA;
 			buffer = frame + 0x12Cu;
 		}
 	}
 	else
 	{
 		stack = time_part;
-		stack_44C = SavedGameNameSmallNumberFormat_VA;
+		format = SavedGameNameSmallNumberFormat_VA;
 		buffer = frame + 0x12Cu;
 	}
 	g_ebx = ebx;
-	x86_call(xapi_wsprintfW, 0x0012E6C2u, 3, buffer, stack_44C, stack);
+	x86_call(xapi_wsprintfW, 0x0012E6C2u, 3, buffer, format, stack);
 	x86_call(crt_wcscat, 0x0012E6D7u, 2, frame + 0x2Cu, frame + 0x12Cu);
 	time_part = local->at_C[1];
 	if (time_part >= 0xAu)
 	{
-		stack = time_part;
-		stack_44C = SavedGameNameNumberFormat_VA;
+		time_part_2 = time_part;
+		format = SavedGameNameNumberFormat_VA;
 		buffer = frame + 0x12Cu;
 	}
 	else
 	{
-		stack = time_part;
-		stack_44C = SavedGameNameSmallNumberFormat_VA;
+		time_part_2 = time_part;
+		format = SavedGameNameSmallNumberFormat_VA;
 		buffer = frame + 0x12Cu;
 	}
 	g_ebx = ebx;
-	x86_call(xapi_wsprintfW, 0x0012E70Eu, 3, buffer, stack_44C, stack);
+	x86_call(xapi_wsprintfW, 0x0012E70Eu, 3, buffer, format, time_part_2);
 	x86_call(crt_wcscat, 0x0012E723u, 2, frame + 0x2Cu, frame + 0x12Cu);
 	if (local->at_C[0] <= 0xCu)
 	{
-		stack = SavedGameNameAmText_VA;
-		stack_44C = frame + 0x2Cu;
+		source = SavedGameNameAmText_VA;
+		destination = frame + 0x2Cu;
 	}
 	else
 	{
-		stack = SavedGameNamePmText_VA;
-		stack_44C = frame + 0x2Cu;
+		source = SavedGameNamePmText_VA;
+		destination = frame + 0x2Cu;
 	}
-	x86_call(crt_wcscat, 0x0012E749u, 2, stack_44C, stack);
+	x86_call(crt_wcscat, 0x0012E749u, 2, destination, source);
 	i = 0u;
 	if (vcStorageDevice_save_count(vc_storage_device) > 0)
 	{

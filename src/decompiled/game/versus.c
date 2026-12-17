@@ -155,77 +155,75 @@ uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t player_handle)
    the option off it leaves the fog as it is. */
 uint32_t VersusFogSet(void)
 {
-	uint32_t eax = 0, fog_colour = 0, level_fog_end = 0;
-	uint32_t jump_target = 0;
+	uint32_t fog_colour = 0, level_fog_end = 0, result = 0;
 	double versus_high_fog_distance = 0, t1 = 0;
 
-	eax = gcLevelObject;
-	if (eax == 0u || PlayerCount < 2)
-		return eax;
-	eax = vcObjectCacheResolve(eax);
+	result = gcLevelObject;
+	if (result == 0u || PlayerCount < 2)
+		return result;
+	result = vcObjectCacheResolve(result);
 	versus_high_fog_distance = (double)VersusHighFogDistance;
 	t1 = 0.0f;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(versus_high_fog_distance, t1, 0u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(versus_high_fog_distance, t1, 0u);
 	if (!(versus_high_fog_distance > t1))
-		return eax;
-	eax = LevelCurrent - 0x3Bu;
-	if (eax > 0xAu)
+		return result;
+	result = LevelCurrent - 0x3Bu;
+	if (result > 0xAu)
 	{
 		LevelFogOn = 0u;
-		return eax;
+		return result;
 	}
-	eax = MEM8(eax + 0x273A0u);
-	jump_target = MEM32(eax * 4u + 0x27388u);
-	switch (jump_target)
+	result = MEM8(result + 0x273A0u);
+	switch (result)
 	{
-	case 0x027325u:
+	case 0:
 		fog_colour = 0xFFC8D1F2u;
 		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = fog_colour;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = level_fog_end;
-		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
-		return eax;
-	case 0x027361u:
+		result = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
+		return result;
+	case 1:
 		fog_colour = 0xFF625762u;
 		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = fog_colour;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = level_fog_end;
-		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
-		return eax;
-	case 0x027368u:
+		result = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
+		return result;
+	case 2:
 		fog_colour = 0xFF3A254Bu;
 		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = fog_colour;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = level_fog_end;
-		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
-		return eax;
-	case 0x02736Fu:
+		result = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
+		return result;
+	case 3:
 		fog_colour = 0xFFDC7927u;
 		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = fog_colour;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = level_fog_end;
-		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
-		return eax;
-	case 0x027376u:
+		result = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
+		return result;
+	case 4:
 		fog_colour = 0xFF8C1808u;
 		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = fog_colour;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = level_fog_end;
-		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
-		return eax;
-	case 0x02737Du:
+		result = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
+		return result;
+	case 5:
 		LevelFogOn = 0u;
-		return eax;
+		return result;
 	}
 	unreachable();
 }

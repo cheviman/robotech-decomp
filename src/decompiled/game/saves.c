@@ -129,7 +129,7 @@ uint32_t SavedGamesFreeTail(uint32_t block)
    double from PerformanceCounterGetSeconds at 0x1B09C0. */
 uint32_t SavedGamesTaskStart(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 	double save_games_task_start_time = 0;
 
 	StorageDevicesEnumerate();
@@ -137,9 +137,9 @@ uint32_t SavedGamesTaskStart(void)
 	SavedGamesTask = 2u;
 	MemoryUnitUpdateDeviceChanges();
 	SavedGamesTaskTicks = 0u;
-	PerformanceCounterGetSeconds(&eax, &save_games_task_start_time);
-	MEMD(SavedGamesTaskStartTime_VA) = save_games_task_start_time;
-	return eax;
+	PerformanceCounterGetSeconds(&result, &save_games_task_start_time);
+	SavedGamesTaskStartTime = save_games_task_start_time;
+	return result;
 }
 
 /* Jumps to the engine's function that unmounts each memory unit still mounted (XUnmountMU), clears its
@@ -162,7 +162,7 @@ void SavedGameDelete(uint32_t device_index, uint32_t game_index)
 	StorageDeviceDeleteSaveGame(device, game);
 	x86_rep_stos32(game * 0x370u + (StorageDeviceSavedGames + device * 0x370Cu), 0u, 0xDCu);
 	PerformanceCounterGetSeconds(&ignored, &save_games_task_start_time);
-	MEMD(SavedGamesTaskStartTime_VA) = save_games_task_start_time;
+	SavedGamesTaskStartTime = save_games_task_start_time;
 }
 
 /* Resets SavedGamesScanDevice and SavedGamesScanDevicesLeft, then scans saved-game devices calling
@@ -462,13 +462,12 @@ uint32_t SavedGamesTaskUpdate(void)
 	SavedGamesEvent = save_games_event;
 	if (save_games_event > 0xEu)
 	{
-		if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+		if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 		{
 			PerformanceCounterGetSeconds(&ignored_2, &seconds);
-			if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+			if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 			{
-				MEM32(SavedGamesTaskStartTime_VA) = 0u;
-				MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+				SavedGamesTaskStartTime = -1.0;
 				SavedGamesTask = 0u;
 			}
 		}
@@ -482,13 +481,12 @@ uint32_t SavedGamesTaskUpdate(void)
 		SavedGamesEventSeen = 1u;
 		if (t1 != 2u)
 		{
-			if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+			if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 			{
 				PerformanceCounterGetSeconds(&ignored_2, &seconds);
-				if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+				if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 				{
-					MEM32(SavedGamesTaskStartTime_VA) = 0u;
-					MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+					SavedGamesTaskStartTime = -1.0;
 					SavedGamesTask = 0u;
 				}
 			}
@@ -497,46 +495,42 @@ uint32_t SavedGamesTaskUpdate(void)
 		answer = SavedGamesScanFirstDevice();
 		if (answer != 0u)
 		{
-			if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+			if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 			{
 				PerformanceCounterGetSeconds(&ignored_2, &seconds);
-				if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+				if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 				{
-					MEM32(SavedGamesTaskStartTime_VA) = 0u;
-					MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+					SavedGamesTaskStartTime = -1.0;
 					SavedGamesTask = 0u;
 				}
 			}
 			return SavedGamesTask;
 		}
-		MEM32(SavedGamesTaskStartTime_VA) = 0u;
-		MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+		SavedGamesTaskStartTime = -1.0;
 		SavedGamesTask = 0u;
 		return SavedGamesTask;
 	case 11:
 		device_index = SavedGamesEventDevice;
 		SavedGamesEventSeen = 0u;
 		SavedGamesCheckDevice(device_index);
-		if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+		if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 		{
 			PerformanceCounterGetSeconds(&ignored_2, &seconds);
-			if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+			if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 			{
-				MEM32(SavedGamesTaskStartTime_VA) = 0u;
-				MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+				SavedGamesTaskStartTime = -1.0;
 				SavedGamesTask = 0u;
 			}
 		}
 		return SavedGamesTask;
 	case 12:
 		SavedGamesClearDevice(SavedGamesEventDevice);
-		if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+		if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 		{
 			PerformanceCounterGetSeconds(&ignored_2, &seconds);
-			if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+			if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 			{
-				MEM32(SavedGamesTaskStartTime_VA) = 0u;
-				MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+				SavedGamesTaskStartTime = -1.0;
 				SavedGamesTask = 0u;
 			}
 		}
@@ -545,13 +539,12 @@ uint32_t SavedGamesTaskUpdate(void)
 		answer = SavedGamesFillDeviceEntry(SavedGamesEventDevice);
 		if (answer != 0u)
 		{
-			if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+			if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 			{
 				PerformanceCounterGetSeconds(&ignored_2, &seconds);
-				if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+				if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 				{
-					MEM32(SavedGamesTaskStartTime_VA) = 0u;
-					MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+					SavedGamesTaskStartTime = -1.0;
 					SavedGamesTask = 0u;
 				}
 			}
@@ -571,13 +564,12 @@ uint32_t SavedGamesTaskUpdate(void)
 			SavedGamesTask = 0u;
 			return 0u;
 		}
-		if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+		if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 		{
 			PerformanceCounterGetSeconds(&ignored_2, &seconds);
-			if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+			if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 			{
-				MEM32(SavedGamesTaskStartTime_VA) = 0u;
-				MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+				SavedGamesTaskStartTime = -1.0;
 				SavedGamesTask = 0u;
 			}
 		}
@@ -592,13 +584,12 @@ uint32_t SavedGamesTaskUpdate(void)
 		answer = SavedGamesReadDeviceGame(SavedGamesEventDevice);
 		if (answer != 0u)
 		{
-			if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+			if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 			{
 				PerformanceCounterGetSeconds(&ignored_2, &seconds);
-				if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+				if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 				{
-					MEM32(SavedGamesTaskStartTime_VA) = 0u;
-					MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+					SavedGamesTaskStartTime = -1.0;
 					SavedGamesTask = 0u;
 				}
 			}
@@ -618,13 +609,12 @@ uint32_t SavedGamesTaskUpdate(void)
 			SavedGamesTask = 0u;
 			return SavedGamesTask;
 		}
-		if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+		if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 		{
 			PerformanceCounterGetSeconds(&ignored_2, &seconds);
-			if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+			if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 			{
-				MEM32(SavedGamesTaskStartTime_VA) = 0u;
-				MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+				SavedGamesTaskStartTime = -1.0;
 				SavedGamesTask = 0u;
 			}
 		}
@@ -652,13 +642,12 @@ uint32_t SavedGamesTaskUpdate(void)
 		answer = SavedGamesReadDeviceGame(SavedGamesEventDevice);
 		if (answer != 0u)
 		{
-			if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+			if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 			{
 				PerformanceCounterGetSeconds(&ignored_2, &seconds);
-				if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+				if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 				{
-					MEM32(SavedGamesTaskStartTime_VA) = 0u;
-					MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+					SavedGamesTaskStartTime = -1.0;
 					SavedGamesTask = 0u;
 				}
 			}
@@ -678,13 +667,12 @@ uint32_t SavedGamesTaskUpdate(void)
 			SavedGamesTask = 0u;
 			return SavedGamesTask;
 		}
-		if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+		if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 		{
 			PerformanceCounterGetSeconds(&ignored_2, &seconds);
-			if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+			if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 			{
-				MEM32(SavedGamesTaskStartTime_VA) = 0u;
-				MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+				SavedGamesTaskStartTime = -1.0;
 				SavedGamesTask = 0u;
 			}
 		}
@@ -693,13 +681,12 @@ uint32_t SavedGamesTaskUpdate(void)
 		device_3 = SavedGamesEventDevice;
 		StorageDeviceScanSaveGames(device_3);
 		SavedGamesCheckDevice(SavedGamesEventDevice);
-		if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+		if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 		{
 			PerformanceCounterGetSeconds(&ignored_2, &seconds);
-			if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+			if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 			{
-				MEM32(SavedGamesTaskStartTime_VA) = 0u;
-				MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+				SavedGamesTaskStartTime = -1.0;
 				SavedGamesTask = 0u;
 			}
 		}
@@ -708,13 +695,12 @@ uint32_t SavedGamesTaskUpdate(void)
 		if ((uint32_t)SavedGamesTask == 4u)
 		{
 			StorageDeviceCreateSaveGame(0u, SavedGamesEventDevice, 0xFFFFFFFFu);
-			if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+			if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 			{
 				PerformanceCounterGetSeconds(&ignored_2, &seconds);
-				if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+				if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 				{
-					MEM32(SavedGamesTaskStartTime_VA) = 0u;
-					MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+					SavedGamesTaskStartTime = -1.0;
 					SavedGamesTask = 0u;
 				}
 			}
@@ -723,13 +709,12 @@ uint32_t SavedGamesTaskUpdate(void)
 		device_3 = SavedGamesEventDevice;
 		StorageDeviceScanSaveGames(device_3);
 		SavedGamesCheckDevice(SavedGamesEventDevice);
-		if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+		if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 		{
 			PerformanceCounterGetSeconds(&ignored_2, &seconds);
-			if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+			if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 			{
-				MEM32(SavedGamesTaskStartTime_VA) = 0u;
-				MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+				SavedGamesTaskStartTime = -1.0;
 				SavedGamesTask = 0u;
 			}
 		}
@@ -737,15 +722,13 @@ uint32_t SavedGamesTaskUpdate(void)
 	case 13:
 		SavedGamesClearDevice(SavedGamesEventDevice);
 		SavedGamesTask = 0u;
-		MEM32(SavedGamesTaskStartTime_VA) = 0u;
-		MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+		SavedGamesTaskStartTime = -1.0;
 		return 8u;
 	case 1:
 		task_case = SavedGamesTask - 1u;
 		if (task_case > 5u)
 		{
-			MEM32(SavedGamesTaskStartTime_VA) = 0u;
-			MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+			SavedGamesTaskStartTime = -1.0;
 			SavedGamesTask = 0u;
 			return SavedGamesTask;
 		}
@@ -755,36 +738,31 @@ uint32_t SavedGamesTaskUpdate(void)
 		case 1:
 		case 2:
 			SavedGamesTask = 0u;
-			MEM32(SavedGamesTaskStartTime_VA) = 0u;
-			MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+			SavedGamesTaskStartTime = -1.0;
 			return 0xAu;
 		case 4:
 			SavedGamesTask = 0u;
-			MEM32(SavedGamesTaskStartTime_VA) = 0u;
-			MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+			SavedGamesTaskStartTime = -1.0;
 			return 0xBu;
 		case 5:
 			SavedGamesTask = 0u;
-			MEM32(SavedGamesTaskStartTime_VA) = 0u;
-			MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+			SavedGamesTaskStartTime = -1.0;
 			return 0xCu;
 		case 3:
 			SavedGamesTask = 0u;
-			MEM32(SavedGamesTaskStartTime_VA) = 0u;
-			MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+			SavedGamesTaskStartTime = -1.0;
 			return 9u;
 		}
 		break;
 	case 2:
 	case 9:
 	case 10:
-		if ((uint32_t)SavedGamesTask != 0u && MEMD(SavedGamesTaskStartTime_VA) > 0.0)
+		if ((uint32_t)SavedGamesTask != 0u && SavedGamesTaskStartTime > 0.0)
 		{
 			PerformanceCounterGetSeconds(&ignored_2, &seconds);
-			if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+			if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 			{
-				MEM32(SavedGamesTaskStartTime_VA) = 0u;
-				MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+				SavedGamesTaskStartTime = -1.0;
 				SavedGamesTask = 0u;
 			}
 		}
@@ -967,13 +945,13 @@ uint32_t PaintDesignIsEarned(uint32_t design)
    every one under WHERESMAX's cheat (Cheats' 0x2000). */
 uint32_t AwardRank(uint32_t award)
 {
-	uint32_t award_rank_index = 0, eax = 0;
+	uint32_t award_rank_index = 0, rank = 0, result = 0;
 
-	eax = Cheats;
-	if (((eax >> 8) & 0x20u) != 0u)
+	result = Cheats;
+	if (((result >> 8) & 0x20u) != 0u)
 	{
-		eax = (eax & ~0xFFFFu) | 3u;
-		return eax;
+		result = (result & ~0xFFFFu) | 3u;
+		return result;
 	}
 	award_rank_index = award;
 	if ((int32_t)award_rank_index < 0 || (int32_t)award_rank_index >= 0x13)
@@ -981,8 +959,8 @@ uint32_t AwardRank(uint32_t award)
 		award_rank_index &= ~0xFFFFu;
 		return award_rank_index;
 	}
-	eax = (award_rank_index & ~0xFFFFu) | (uint16_t)AwardRanks(award_rank_index);
-	return eax;
+	rank = (award_rank_index & ~0xFFFFu) | (uint16_t)AwardRanks(award_rank_index);
+	return rank;
 }
 
 /* Increments AwardRanks for the given award slot when its value is below 3 and returns 1, otherwise
@@ -1104,20 +1082,19 @@ void SavedGamesRescan(uint32_t device_index)
 	SavedGamesResetSlots();
 	MemoryUnitUpdateDeviceChanges();
 	PerformanceCounterGetSeconds(&ignored, &save_games_task_start_time);
-	MEMD(SavedGamesTaskStartTime_VA) = save_games_task_start_time;
+	SavedGamesTaskStartTime = save_games_task_start_time;
 	storage_event = StorageEventTake(frame + 4u, frame);
 	if (storage_event != 0u)
 	{
 		do
 		{
 			PerformanceCounterGetSeconds(&ignored, &seconds);
-			if (x87_round(MEMD(SavedGamesTaskStartTime_VA) + 30.0) < seconds)
+			if (x87_round(SavedGamesTaskStartTime + 30.0) < seconds)
 				break;
 			storage_event = StorageEventTake(frame + 4u, frame);
 		} while (storage_event != 0u);
 	}
-	MEM32(SavedGamesTaskStartTime_VA) = 0u;
-	MEM32(SavedGamesTaskStartTime_VA + 0x4u) = 0xBFF00000u;
+	SavedGamesTaskStartTime = -1.0;
 	SavedGamesCheckDevice(device_index_3);
 	g_esp = g_esp + 8u;
 }
@@ -1221,18 +1198,18 @@ void SavedGamesShowBusyMessage(uint32_t checking)
    ScreenSetModalResult with that handle and 1. */
 uint32_t SavedGamesCheckDeviceAndContinue(void)
 {
-	uint32_t confirm_dialog_screen_handle = 0, eax = 0;
-	uint32_t result = 0;
+	uint32_t confirm_dialog_screen_handle = 0, result = 0;
+	uint32_t result_3 = 0;
 
 	SavedGamesTaskUpdate();
-	eax = SavedGamesGetDeviceStatus(0u);
-	if (eax == 1u)
+	result = SavedGamesGetDeviceStatus(0u);
+	if (result == 1u)
 	{
-		result = eax;
+		result_3 = result;
 		confirm_dialog_screen_handle = ConfirmDialogScreenGetOpenHandle();
-		eax = ScreenSetModalResult(confirm_dialog_screen_handle, result);
+		result = ScreenSetModalResult(confirm_dialog_screen_handle, result_3);
 	}
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -1240,6 +1217,8 @@ typedef volatile struct
 	uint16_t at_0;
 	uint8_t gap_2[9];
 	uint8_t character;
+	uint8_t gap_C[242];
+	uint16_t at_FE;
 } SavedGamesScreenUpdateDeviceLabel_Locals;
 
 /* Writes the name of the screen's storage device (its drive letter's name, or the text of its number) in
@@ -1270,7 +1249,7 @@ void SavedGamesScreenUpdateDeviceLabel(uint32_t screen, uint32_t force)
 	clear_ptr = frame + 2u;
 	x86_rep_stos32(clear_ptr, 0u, 0x3Fu);
 	device_2 = LoadGameScreen_device(load_game_screen);
-	MEM16(clear_ptr + 0xFCu) = 0u;
+	local->at_FE = 0u;
 	StorageDeviceGetDriveLetterName(device_2, frame);
 	drive_name = frame;
 	t1 = x86_repe_cmps8(drive_name, 0x1A3700u, 1u);
@@ -1395,7 +1374,8 @@ void SavedGamesScreenUpdateDeviceLabel(uint32_t screen, uint32_t force)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t out;
+	uint32_t at_4;
 } SavedGamesListRefresh_Locals;
 
 /* Refreshes the saved games list UI by calling SavedGamesGetDeviceStatus and
@@ -1412,8 +1392,8 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 	g_esp = g_esp - 0x204u;
 	frame = g_esp;
 	local = (SavedGamesListRefresh_Locals *)XBOX_PTR(frame);
-	local->at_0[1] = LoadGameScreen_selection(load_screen);
-	local->at_0[0] = 0u;
+	local->at_4 = LoadGameScreen_selection(load_screen);
+	local->out = 0u;
 	string_table = StringTableGet();
 	string_table_2 = string_table;
 	game_count = SavedGamesGetDeviceGameCount(LoadGameScreen_device(load_screen));
@@ -1482,8 +1462,8 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 		list = LoadGameScreen_list(load_screen);
 		LoadGameScreen_selection(load_screen) = selection;
 		MenuListScreenGetText(list, selection, frame, &ignored, &load_screen);
-		TextLabelElementSetText(MEM32(load_screen + 0x138u), local->at_0[0], 0x10u, &ignored, &ignored_2);
-		ScreenElementRefreshTextLength(MEM32(load_screen + 0x138u), local->at_0[1] != MEM32(load_screen + 0x128u));
+		TextLabelElementSetText(MEM32(load_screen + 0x138u), local->out, 0x10u, &ignored, &ignored_2);
+		ScreenElementRefreshTextLength(MEM32(load_screen + 0x138u), local->at_4 != MEM32(load_screen + 0x128u));
 		kind = 2u;
 		MenuListScreenSetTexts(MEM32(load_screen + 0x168u), frame + 0x84u, game_count_2, kind, p_ebx, &game_count_2);
 		MenuListScreenSetIcons(MEM32(load_screen + 0x168u), frame + 0x104u, game_count_2);
@@ -1698,7 +1678,7 @@ uint32_t SavedGamesGetDeviceDescription(uint32_t buffer, uint32_t device_number)
 		character = MEM8(append_ptr + 1u);
 		append_ptr++;
 	} while (character != 0u);
-	MEM16(append_ptr) = MEM16(NewlineText_VA);
+	x86_rep_movs8(append_ptr, NewlineText_VA, 2u);
 	if ((int32_t)free_blocks <= 0xC350)
 	{
 		vcStringManagerGetText(string_table_2, 0x4D1u, &eax, &ignored);

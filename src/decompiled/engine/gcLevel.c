@@ -12,8 +12,8 @@
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C[3];
+	uint32_t bounds_max[3];
+	uint32_t bounds_min[3];
 } gcLevel_Create_Locals;
 
 /* Makes the record of a level (0x1E4 bytes, a gcLevel) with the defaults a level file that lacks a part
@@ -58,12 +58,12 @@ uint32_t gcLevel_Create(uint32_t level_handle)
 	MEM32(gc_level + 0x84u) = 0x3F800000u;
 	ColorSetVertexColor(vertex_color_ptr);
 	x86_rep_stos32(gc_level + 0x90u, 0u, 0x20u);
-	local->at_C[0] = 0xC7C35000u;
-	local->at_C[1] = 0xC7C35000u;
-	local->at_C[2] = 0xC7C35000u;
-	local->at_0[0] = 0x47C35000u;
-	local->at_0[1] = 0x47C35000u;
-	local->at_0[2] = 0x47C35000u;
+	local->bounds_min[0] = 0xC7C35000u;
+	local->bounds_min[1] = 0xC7C35000u;
+	local->bounds_min[2] = 0xC7C35000u;
+	local->bounds_max[0] = 0x47C35000u;
+	local->bounds_max[1] = 0x47C35000u;
+	local->bounds_max[2] = 0x47C35000u;
 	LevelCreateSceneBounds(gc_level, frame + 0xCu, frame);
 	MEM32(gc_level + 0x114u) = 0u;
 	MEM32(gc_level + 0x110u) = 0u;
@@ -118,10 +118,12 @@ uint32_t gcLevel_GetSize(void)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t angle_delta_x;
+	uint32_t angle_delta_y;
+	uint32_t angle_delta_z;
 	union { uint32_t u; float f; } at_C;
-	float at_10[3];
-	float at_1C[3];
+	float bounds_max[3];
+	float bounds_min[3];
 	uint32_t at_28;
 	uint8_t gap_2C[127];
 	uint8_t at_AB;
@@ -194,20 +196,20 @@ uint32_t gcLevel_Load(uint32_t level_handle, uint32_t file, uint32_t version, ui
 	vcFileReadU32(level_file, gc_level + 0x14u);
 	if (file_version != 0u)
 	{
-		local->at_0[0] = 0x47C35000u;
-		local->at_0[1] = 0x47C35000u;
-		local->at_0[2] = 0x47C35000u;
+		local->angle_delta_x = 0x47C35000u;
+		local->angle_delta_y = 0x47C35000u;
+		local->angle_delta_z = 0x47C35000u;
 		FileReadTriples(level_file, frame + 0x1Cu, 1u);
 		FileReadTriples(level_file, frame + 0x10u, 1u);
 		LevelCreateSceneBoundsResolved(level_object_handle, frame + 0x1Cu, frame + 0x10u);
-		level_file_bounds_min = local->at_1C[1];
-		level_file_bounds_min_2 = local->at_1C[2];
-		LevelFileBoundsMin(0) = local->at_1C[0];
-		level_file_bounds_max = local->at_10[0];
+		level_file_bounds_min = local->bounds_min[1];
+		level_file_bounds_min_2 = local->bounds_min[2];
+		LevelFileBoundsMin(0) = local->bounds_min[0];
+		level_file_bounds_max = local->bounds_max[0];
 		LevelFileBoundsMin(1) = level_file_bounds_min;
-		level_file_bounds_max_2 = local->at_10[1];
+		level_file_bounds_max_2 = local->bounds_max[1];
 		LevelFileBoundsMin(2) = level_file_bounds_min_2;
-		level_file_bounds_max_3 = local->at_10[2];
+		level_file_bounds_max_3 = local->bounds_max[2];
 		LevelFileBoundsMax(0) = level_file_bounds_max;
 		LevelFileBoundsMax(1) = level_file_bounds_max_2;
 		LevelFileBoundsMax(2) = level_file_bounds_max_3;
@@ -343,9 +345,9 @@ uint32_t gcLevel_Load(uint32_t level_handle, uint32_t file, uint32_t version, ui
 		else
 			root_object = GameObjectLastObject;
 		root_objects_2 = gcLevel_root_objects(gc_level);
-		local->at_0[0] = 0u;
-		local->at_0[1] = 0u;
-		local->at_0[2] = 0u;
+		local->angle_delta_x = 0u;
+		local->angle_delta_y = 0u;
+		local->angle_delta_z = 0u;
 		GameObjectSetPlacement(root_objects_2, frame, root_object + 0x7Cu);
 	}
 	if (LevelFogOn == 0u)
@@ -411,13 +413,20 @@ uint32_t gcLevel_Load(uint32_t level_handle, uint32_t file, uint32_t version, ui
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t class_desc_type;
 	uint8_t gap_4[32];
-	uint32_t at_24[2];
+	uint32_t class_desc_file_tag;
+	uint32_t class_desc_version;
 	uint8_t gap_2C[4];
-	uint32_t at_30[5];
+	uint32_t class_desc_flags;
+	uint32_t class_desc_create;
+	uint32_t class_desc_destroy;
+	uint32_t class_desc_collect;
+	uint32_t class_desc_load;
 	uint8_t gap_44[8];
-	uint32_t at_4C[3];
+	uint32_t class_desc_copy;
+	uint32_t class_desc_in_use;
+	uint32_t class_desc_get_size;
 } gcLevel_Register_Locals;
 
 /* Registers the gcLevel class (class 0x20, files "lvl", newest version 15) with its callbacks, and makes
@@ -433,18 +442,18 @@ void gcLevel_Register(void)
 	local = (gcLevel_Register_Locals *)XBOX_PTR(frame);
 	x86_rep_stos32(frame, 0u, 0x17u);
 	class_desc = frame;
-	local->at_30[0] = 9u;
-	local->at_30[3] = gcLevel_Collect_VA;
-	local->at_4C[2] = gcLevel_GetSize_VA;
-	local->at_30[1] = gcLevel_Create_VA;
-	local->at_4C[0] = vcDefault_ReturnZero_VA;
-	local->at_30[2] = gcLevel_Destroy_VA;
-	local->at_30[4] = gcLevel_Load_VA;
-	local->at_4C[1] = vcDefault_ReturnZero_VA;
-	local->at_0 = 0x20u;
+	local->class_desc_flags = 9u;
+	local->class_desc_collect = gcLevel_Collect_VA;
+	local->class_desc_get_size = gcLevel_GetSize_VA;
+	local->class_desc_create = gcLevel_Create_VA;
+	local->class_desc_copy = vcDefault_ReturnZero_VA;
+	local->class_desc_destroy = gcLevel_Destroy_VA;
+	local->class_desc_load = gcLevel_Load_VA;
+	local->class_desc_in_use = vcDefault_ReturnZero_VA;
+	local->class_desc_type = 0x20u;
 	x86_rep_movs8(frame + 4u, gcLevelClassName_VA, 8u);
-	local->at_24[0] = 0x6C766Cu;
-	local->at_24[1] = 0xFu;
+	local->class_desc_file_tag = 0x6C766Cu;
+	local->class_desc_version = 0xFu;
 	vcRegisterClass(class_desc, 4u);
 	level_bounds_face_entry = LevelBoundsFaces_VA;
 	do

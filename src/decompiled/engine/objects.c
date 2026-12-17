@@ -186,7 +186,7 @@ uint32_t vcObjectListGetNext(uint32_t list)
    into the array at arg0 via vcObjectClone. */
 uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, uint32_t range_min, uint32_t range_max)
 {
-	uint32_t clone_handle = 0, count_2 = 0, eax = 0, handle_index = 0, object_handle = 0, object_handle_2 = 0, object_handle_3 = 0, vc_object_list = 0;
+	uint32_t clone_handle = 0, count_2 = 0, handle_index = 0, object_handle = 0, object_handle_2 = 0, object_handle_3 = 0, result = 0, vc_object_list = 0;
 	uint32_t count_3 = 0, list_2 = 0;
 
 	list_2 = list;
@@ -200,7 +200,7 @@ uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, ui
 	vcObjectRelease(object_handle_3);
 	vc_object_list = list_2;
 	count_2 = count_3;
-	eax = 0u;
+	result = 0u;
 	handle_index = 0u;
 	vcObjectList_count(vc_object_list) = count_2;
 	x86_rep_stos32(vc_object_list, 0u, 0x10u);
@@ -210,14 +210,14 @@ uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, ui
 		{
 			clone_handle = vcObjectClone(object_handle_2);
 			vcObjectList_handles(vc_object_list)[(int32_t)handle_index] = clone_handle;
-			eax = count_3;
+			result = count_3;
 			handle_index++;
-		} while ((int32_t)handle_index < (int32_t)eax);
+		} while ((int32_t)handle_index < (int32_t)result);
 	}
 	vcObjectList_next(vc_object_list) = 0;
-	g_eax = eax;
-	eax = vcObjectRelease(object_handle_2);
-	return eax;
+	g_eax = result;
+	result = vcObjectRelease(object_handle_2);
+	return result;
 }
 
 /* Resolves arg0 through the object cache and walks the cached object's 0x14-byte entries comparing each
@@ -498,57 +498,57 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
    into it and stores arg1 at +0x26524. */
 uint32_t vcObjectSetEntryCount(uint32_t handle, uint32_t count)
 {
-	uint32_t count_3 = 0, eax = 0, handle_2 = 0, record = 0, vc_object_cache_data = 0;
+	uint32_t count_3 = 0, handle_2 = 0, record = 0, result = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
 	{
 		record = vcObjectCacheData;
 		x86_call(crt_free, 0x00125767u, 1, MEM32(record + 0x2A7A8u));
-		eax = g_eax;
+		result = g_eax;
 		count_3 = count;
 		MEM32(record + 0x2A7A8u) = 0u;
 		if ((int32_t)count_3 > 0)
 		{
 			x86_call(crt_calloc, 0x00125784u, 2, count_3, 0x10u);
-			eax = g_eax;
-			MEM32(record + 0x2A7A8u) = eax;
+			result = g_eax;
+			MEM32(record + 0x2A7A8u) = result;
 			MEM32(record + 0x26524u) = count_3;
 		}
-		return eax;
+		return result;
 	}
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		record = 0u;
 		x86_call(crt_free, 0x00125767u, 1, MEM32(record + 0x2A7A8u));
-		eax = g_eax;
+		result = g_eax;
 		count_3 = count;
 		MEM32(record + 0x2A7A8u) = 0u;
 		if ((int32_t)count_3 > 0)
 		{
 			x86_call(crt_calloc, 0x00125784u, 2, count_3, 0x10u);
-			eax = g_eax;
-			MEM32(record + 0x2A7A8u) = eax;
+			result = g_eax;
+			MEM32(record + 0x2A7A8u) = result;
 			MEM32(record + 0x26524u) = count_3;
 		}
-		return eax;
+		return result;
 	}
 	vcObjectCacheHandle = handle_2;
 	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = vc_object_cache_data;
 	record = vc_object_cache_data;
 	x86_call(crt_free, 0x00125767u, 1, MEM32(record + 0x2A7A8u));
-	eax = g_eax;
+	result = g_eax;
 	count_3 = count;
 	MEM32(record + 0x2A7A8u) = 0u;
 	if ((int32_t)count_3 > 0)
 	{
 		x86_call(crt_calloc, 0x00125784u, 2, count_3, 0x10u);
-		eax = g_eax;
-		MEM32(record + 0x2A7A8u) = eax;
+		result = g_eax;
+		MEM32(record + 0x2A7A8u) = result;
 		MEM32(record + 0x26524u) = count_3;
 	}
-	return eax;
+	return result;
 }
 
 /* Copies 0xF dwords from arg1 into arg0 with x86_rep_movs32 and calls vcObjectAddRef on the object
@@ -566,34 +566,34 @@ uint32_t vcObjectCopyConstruct(uint32_t destination, uint32_t source)
 /* Calls vcObjectRelease on the object pointer stored at arg0 and writes zero back into that field. */
 uint32_t vcObjectReleaseField(uint32_t field)
 {
-	uint32_t eax = 0, field_2 = 0;
+	uint32_t field_2 = 0, result = 0;
 
 	field_2 = field;
-	eax = MEM32(field_2);
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
+	result = MEM32(field_2);
+	g_eax = result;
+	result = vcObjectRelease(result);
 	MEM32(field_2) = 0u;
-	return eax;
+	return result;
 }
 
 /* Addrefs the new object arg1 with vcObjectAddRef, releases the object currently at *arg0 with
    vcObjectRelease, stores arg1 into *arg0 and calls vcObjectHandleGetData when it is non-null. */
 uint32_t vcObjectAssignRef(uint32_t field, uint32_t object)
 {
-	uint32_t eax = 0, field_ptr = 0, object_2 = 0;
+	uint32_t field_ptr = 0, object_2 = 0, result = 0;
 	uint32_t field_2 = 0;
 
 	field_2 = field;
 	object_2 = object;
 	vcObjectAddRef(object_2);
 	field_ptr = field_2;
-	eax = MEM32(field_ptr);
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
+	result = MEM32(field_ptr);
+	g_eax = result;
+	result = vcObjectRelease(result);
 	MEM32(field_ptr) = object_2;
 	if (object_2 != 0u)
-		eax = vcObjectHandleGetData(object_2);
-	return eax;
+		result = vcObjectHandleGetData(object_2);
+	return result;
 }
 
 /* Caches the object from its handle through vcObjectCacheHandle and vcClassByType, allocates ebx 8-byte

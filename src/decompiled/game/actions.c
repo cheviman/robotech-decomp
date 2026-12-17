@@ -101,7 +101,7 @@ void ActionTypesShutdown(void)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } AIEnabledAction_Load_Locals;
 
 /* Reads an object of the AIEnabledAction type from a file (GameObjectLoad). Hands back its handle. */
@@ -113,10 +113,10 @@ uint32_t AIEnabledAction_Load(uint32_t ecx, uint32_t load_file, uint32_t load_ty
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (AIEnabledAction_Load_Locals *)XBOX_PTR(frame);
-	local->at_0 = ecx;
+	local->data = ecx;
 	load_file_2 = load_file;
 	type = load_type;
-	local->at_0 = 0u;
+	local->data = 0u;
 	object_handle = GameObjectCreateInFile(load_file_2, 9u, type, frame, 4u);
 	object_handle_2 = object_handle;
 	if (object_handle_2 == 0u)
@@ -313,10 +313,7 @@ void CyclopsDoorsActionStateReset(uint32_t action, uint32_t entry)
 	uint32_t cyclops_doors_action = 0;
 
 	cyclops_doors_action = action;
-	MEM32(Action_name_VA(cyclops_doors_action)) = MEM32(CyclopsDoorsActionNameText_VA);
-	MEM32(Action_name_VA(cyclops_doors_action) + 0x4u) = MEM32(CyclopsDoorsActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(cyclops_doors_action) + 0x8u) = MEM32(CyclopsDoorsActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(cyclops_doors_action) + 0xCu) = MEM16(CyclopsDoorsActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(cyclops_doors_action), CyclopsDoorsActionNameText_VA, 0xEu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -326,7 +323,7 @@ void CyclopsDoorsActionStateReset(uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } CyclopsDoorsActionStateCheckAndNotify_Locals;
 
 /* When the object's 0x40 flag is clear, looks up the handle at 0x48 with
@@ -341,7 +338,7 @@ void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (CyclopsDoorsActionStateCheckAndNotify_Locals *)XBOX_PTR(frame);
-	local->at_0 = ecx;
+	local->data = ecx;
 	if (Action_done(action) == 0u)
 	{
 		target = Action_target(action);
@@ -351,7 +348,7 @@ void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32
 			if ((carried_object & 0x7C0000u) == 0x80000u && (carried_object & 0x3F800u) == 0xC800u)
 			{
 				t1 = CyclopsDoorsAction_open(action);
-				local->at_0 = t1 != 0u;
+				local->data = t1 != 0u;
 				GameObjectSendMessage(0x3ECu, handle, carried_object, frame, 4u, 0u, &ignored_2, &ignored, &ignored_3);
 			}
 			Action_done(action) = 1u;
@@ -515,8 +512,7 @@ uint32_t DisableControllerItemsAction_StateMachine(uint32_t entry, uint32_t obje
 	}
 	disable_controller_items_action = object;
 	disable_controller_items_action_2 = disable_controller_items_action;
-	x86_rep_movs32(disable_controller_items_action_2, DisableControllerItemsText_VA, 6u);
-	MEM8(Action_name_VA(disable_controller_items_action_2) + 0x18u) = MEM8(DisableControllerItemsText_VA + 0x18u);
+	x86_rep_movs8(Action_name_VA(disable_controller_items_action_2), DisableControllerItemsText_VA, 0x19u);
 	Action_target(disable_controller_items_action) = 0u;
 	Action_second_target(disable_controller_items_action) = 0u;
 	Action_done(disable_controller_items_action) = 0u;
@@ -580,13 +576,9 @@ uint32_t RumbleActionFormatDescription(uint32_t action, uint32_t text)
 {
 	if (RumbleAction_enable(action) != 0u)
 		return x86_call(crt_sprintf, 0x000DED68u, 5, text, RumbleActionDescriptionFormat_VA, RumbleAction_effect(action), RumbleAction_pad(action), RumbleAction_strength(action));
-	MEM32(text) = MEM32(DisableRumbleText_VA);
-	MEM32(text + 4u) = MEM32(DisableRumbleText_VA + 0x4u);
+	x86_rep_movs8(text, DisableRumbleText_VA, 0x11u);
 	action = MEM32(DisableRumbleText_VA + 0x8u);
-	MEM32(text + 8u) = action;
-	MEM32(text + 0xCu) = MEM32(DisableRumbleText_VA + 0xCu);
-	action = (action & ~0xFFu) | MEM8(DisableRumbleText_VA + 0x10u);
-	MEM8(text + 0x10u) = action;
+	action = (action & ~0xFFu) | ((uint8_t)DisableRumbleText(16));
 	return action;
 }
 
@@ -623,8 +615,7 @@ uint32_t RumbleAction_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 		return 1u;
 	}
 	rumble_action = object;
-	MEM32(Action_name_VA(rumble_action)) = MEM32(RumbleActionNameText_VA);
-	MEM32(Action_name_VA(rumble_action) + 0x4u) = MEM32(RumbleActionNameText_VA + 0x4u);
+	x86_rep_movs8(Action_name_VA(rumble_action), RumbleActionNameText_VA, 8u);
 	RumbleAction_effect(rumble_action) = 0;
 	RumbleAction_strength(rumble_action) = 0;
 	RumbleAction_enable(rumble_action) = 1u;
@@ -673,9 +664,18 @@ void RumbleAction_Register(uint32_t family)
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[2];
+	union { uint32_t u; float f; } position;
+	union { uint32_t u; float f; } at_4;
 	union { uint32_t u; float f; } point_z;
-	uint32_t at_C[9];
+	uint32_t matrix3x3_xx;
+	uint32_t matrix3x3_xy;
+	uint32_t matrix3x3_xz;
+	uint32_t matrix3x3_yx;
+	uint32_t matrix3x3_yy;
+	uint32_t matrix3x3_yz;
+	uint32_t matrix3x3_zx;
+	uint32_t matrix3x3_zy;
+	uint32_t matrix3x3_zz;
 } MovePlayerActionMovePlayerToTarget_Locals;
 
 /* Resolves the player GameObject through Players and GameObjectFromHandle, reads its transform with
@@ -756,25 +756,25 @@ void MovePlayerActionMovePlayerToTarget(uint32_t object)
 			vcSceneObjectGetTransform(MEM32(esi + 0x194u), frame + 0xCu, frame);
 			point_x = MovePlayerAction_point(object)[0];
 			point_z = MovePlayerAction_point(object)[2];
-			local->at_0[1].f = MovePlayerAction_point(object)[1];
-			local->at_0[0].f = point_x;
+			local->at_4.f = MovePlayerAction_point(object)[1];
+			local->position.f = point_x;
 			local->point_z.f = point_z;
 			heading = MovePlayerAction_heading_BITS(object);
-			local->at_0[1].f = (float)x87_round(FLOAT_AT(MEM32(MEM32(esi) + 0x30u)) + x87_float(local->at_0[1].u));
+			local->at_4.f = (float)x87_round(FLOAT_AT(MEM32(MEM32(esi) + 0x30u)) + x87_float(local->at_4.u));
 			MatrixSetHeadingPitch(frame + 0xCu, heading, 0u, &ignored_2, &ignored);
 			SceneObjectSetTransform(MEM32(esi + 0x194u), frame + 0xCu, frame);
-			MEM32(esi + 8u) = local->at_0[0].u;
-			MEM32(esi + 0xCu) = local->at_0[1].u;
+			MEM32(esi + 8u) = local->position.u;
+			MEM32(esi + 0xCu) = local->at_4.u;
 			MEM32(esi + 0x10u) = local->point_z.u;
-			MEM32(esi + 0x30u) = local->at_C[0];
-			MEM32(esi + 0x34u) = local->at_C[1];
-			MEM32(esi + 0x38u) = local->at_C[2];
-			MEM32(esi + 0x3Cu) = local->at_C[3];
-			MEM32(esi + 0x40u) = local->at_C[4];
-			MEM32(esi + 0x44u) = local->at_C[5];
-			MEM32(esi + 0x48u) = local->at_C[6];
-			MEM32(esi + 0x4Cu) = local->at_C[7];
-			MEM32(esi + 0x50u) = local->at_C[8];
+			MEM32(esi + 0x30u) = local->matrix3x3_xx;
+			MEM32(esi + 0x34u) = local->matrix3x3_xy;
+			MEM32(esi + 0x38u) = local->matrix3x3_xz;
+			MEM32(esi + 0x3Cu) = local->matrix3x3_yx;
+			MEM32(esi + 0x40u) = local->matrix3x3_yy;
+			MEM32(esi + 0x44u) = local->matrix3x3_yz;
+			MEM32(esi + 0x48u) = local->matrix3x3_zx;
+			MEM32(esi + 0x4Cu) = local->matrix3x3_zy;
+			MEM32(esi + 0x50u) = local->matrix3x3_zz;
 			MEM32(esi + 0x20u) = 0u;
 			MEM32(esi + 0x2Cu) = 0u;
 			MEM32(esi + 0x24u) = 0u;
@@ -822,9 +822,7 @@ uint32_t MovePlayerAction_StateMachine(uint32_t entry, uint32_t object, uint32_t
 	}
 	move_player_action = object;
 	move_player_action_2 = move_player_action;
-	MEM32(Action_name_VA(move_player_action_2)) = MEM32(MovePlayerActionNameText_VA);
-	MEM32(Action_name_VA(move_player_action_2) + 0x4u) = MEM32(MovePlayerActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(move_player_action_2) + 0x8u) = MEM32(MovePlayerActionNameText_VA + 0x8u);
+	x86_rep_movs8(Action_name_VA(move_player_action_2), MovePlayerActionNameText_VA, 0xCu);
 	Action_target(move_player_action) = 0u;
 	Action_second_target(move_player_action) = 0u;
 	Action_done(move_player_action) = 0u;
@@ -886,10 +884,7 @@ void SetHealthActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	entry_2 = entry;
 	ActionClear(handle);
 	set_health_action = action;
-	MEM32(Action_name_VA(set_health_action)) = MEM32(SetHealthActionNameText_VA);
-	MEM32(Action_name_VA(set_health_action) + 0x4u) = MEM32(SetHealthActionNameText_VA + 0x4u);
-	MEM16(Action_name_VA(set_health_action) + 0x8u) = MEM16(SetHealthActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(set_health_action) + 0xAu) = MEM8(SetHealthActionNameText_VA + 0xAu);
+	x86_rep_movs8(Action_name_VA(set_health_action), SetHealthActionNameText_VA, 0xBu);
 	Action_second_target(action) = 0u;
 	SetHealthAction_hit_points(action) = 0.0f;
 	GameObjectEntry_timer(entry_2) = -1;
@@ -1078,7 +1073,7 @@ void SetHealthAction_Register(uint32_t family)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } AIActivateWeaponSetAction_Apply_Locals;
 
 /* Reads the action's packed reference at +0x48 and, for the 0x2C0000/0x7800 form or the 0x800 form
@@ -1092,7 +1087,7 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (AIActivateWeaponSetAction_Apply_Locals *)XBOX_PTR(frame);
-	local->at_0 = ecx;
+	local->data = ecx;
 	if (Action_done(action) != 0u)
 	{
 		g_esp = g_esp + 4u;
@@ -1117,7 +1112,7 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
 			if (entity != 0u)
 			{
 				MEM32(entity + 4u) = MEM32(entity + 4u) & ~0x20u;
-				local->at_0 = AIActivateWeaponSetAction_weapon_set(action);
+				local->data = AIActivateWeaponSetAction_weapon_set(action);
 				GameObjectSendMessage(0x3F1u, carried_object_2, carried_object_2, frame, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 			}
 			Action_done(action) = 1u;
@@ -1125,7 +1120,7 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
 		g_esp = g_esp + 4u;
 		return;
 	}
-	local->at_0 = AIActivateWeaponSetAction_weapon_set(action);
+	local->data = AIActivateWeaponSetAction_weapon_set(action);
 	GameObjectSendMessage(0x3F1u, target, target, frame, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 	Action_done(action) = 1u;
 	g_esp = g_esp + 4u;
@@ -1165,10 +1160,7 @@ uint32_t AIActivateWeaponSetAction_StateMachine(uint32_t entry, uint32_t object,
 	}
 	ai_activate_weapon_set_action = object;
 	name_cursor = ai_activate_weapon_set_action;
-	x86_rep_movs32(name_cursor, AIActivateWeaponSetText_VA, 5u);
-	name_cursor += 0x14u;
-	MEM16(name_cursor) = MEM16(AIActivateWeaponSetText_VA + 0x14u);
-	MEM8(name_cursor + 2u) = MEM8(AIActivateWeaponSetText_VA + 0x16u);
+	x86_rep_movs8(name_cursor, AIActivateWeaponSetText_VA, 0x17u);
 	Action_target(ai_activate_weapon_set_action) = 0u;
 	Action_second_target(ai_activate_weapon_set_action) = 0u;
 	Action_done(ai_activate_weapon_set_action) = 0u;
@@ -1199,11 +1191,7 @@ void AISetHUDVisibleAction_Init(uint32_t action, uint32_t entry)
 	uint32_t ai_set_hud_visible_action = 0;
 
 	ai_set_hud_visible_action = action;
-	MEM32(Action_name_VA(ai_set_hud_visible_action)) = MEM32(AISetHUDVisibleActionNameText_VA);
-	MEM32(Action_name_VA(ai_set_hud_visible_action) + 0x4u) = MEM32(AISetHUDVisibleActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ai_set_hud_visible_action) + 0x8u) = MEM32(AISetHUDVisibleActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(ai_set_hud_visible_action) + 0xCu) = MEM32(AISetHUDVisibleActionNameText_VA + 0xCu);
-	MEM16(Action_name_VA(ai_set_hud_visible_action) + 0x10u) = MEM16(AISetHUDVisibleActionNameText_VA + 0x10u);
+	x86_rep_movs8(Action_name_VA(ai_set_hud_visible_action), AISetHUDVisibleActionNameText_VA, 0x12u);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -1297,10 +1285,7 @@ uint32_t QueueIMusicAction_StateMachine(uint32_t entry, uint32_t object, uint32_
 	}
 	queue_i_music_action = object;
 	queue_i_music_action_2 = queue_i_music_action;
-	MEM32(Action_name_VA(queue_i_music_action_2)) = MEM32(QueueIMusicActionNameText_VA);
-	MEM32(Action_name_VA(queue_i_music_action_2) + 0x4u) = MEM32(QueueIMusicActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(queue_i_music_action_2) + 0x8u) = MEM32(QueueIMusicActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(queue_i_music_action_2) + 0xCu) = MEM16(QueueIMusicActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(queue_i_music_action_2), QueueIMusicActionNameText_VA, 0xEu);
 	Action_target(queue_i_music_action) = 0u;
 	Action_second_target(queue_i_music_action) = 0u;
 	Action_done(queue_i_music_action) = 0u;
@@ -1351,10 +1336,7 @@ void SetKeyValAction_Init(uint32_t action, uint32_t entry)
 	uint32_t set_key_val_action = 0;
 
 	set_key_val_action = action;
-	MEM32(Action_name_VA(set_key_val_action)) = MEM32(SetKeyValActionNameText_VA);
-	MEM32(Action_name_VA(set_key_val_action) + 0x4u) = MEM32(SetKeyValActionNameText_VA + 0x4u);
-	MEM16(Action_name_VA(set_key_val_action) + 0x8u) = MEM16(SetKeyValActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(set_key_val_action) + 0xAu) = MEM8(SetKeyValActionNameText_VA + 0xAu);
+	x86_rep_movs8(Action_name_VA(set_key_val_action), SetKeyValActionNameText_VA, 0xBu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -1532,10 +1514,7 @@ void AITakeOffAction_Init(uint32_t action, uint32_t entry)
 	uint32_t ai_take_off_action = 0;
 
 	ai_take_off_action = action;
-	MEM32(Action_name_VA(ai_take_off_action)) = MEM32(AITakeOffActionNameText_VA);
-	MEM32(Action_name_VA(ai_take_off_action) + 0x4u) = MEM32(AITakeOffActionNameText_VA + 0x4u);
-	MEM16(Action_name_VA(ai_take_off_action) + 0x8u) = MEM16(AITakeOffActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(ai_take_off_action) + 0xAu) = MEM8(AITakeOffActionNameText_VA + 0xAu);
+	x86_rep_movs8(Action_name_VA(ai_take_off_action), AITakeOffActionNameText_VA, 0xBu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -1723,9 +1702,7 @@ uint32_t ResetSpawnAction_StateMachine(uint32_t entry, uint32_t object, uint32_t
 	}
 	action = object;
 	action_2 = action;
-	MEM32(Action_name_VA(action_2)) = MEM32(ResetSpawnActionNameText_VA);
-	MEM32(Action_name_VA(action_2) + 0x4u) = MEM32(ResetSpawnActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(action_2) + 0x8u) = MEM32(ResetSpawnActionNameText_VA + 0x8u);
+	x86_rep_movs8(Action_name_VA(action_2), ResetSpawnActionNameText_VA, 0xCu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -1828,8 +1805,7 @@ uint32_t AILandAction_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 		return 0u;
 	}
 	ai_land_action = object;
-	MEM32(Action_name_VA(ai_land_action)) = MEM32(AILandActionNameText_VA);
-	MEM32(Action_name_VA(ai_land_action) + 0x4u) = MEM32(AILandActionNameText_VA + 0x4u);
+	x86_rep_movs8(Action_name_VA(ai_land_action), AILandActionNameText_VA, 8u);
 	Action_target(ai_land_action) = 0u;
 	Action_second_target(ai_land_action) = 0u;
 	Action_done(ai_land_action) = 0u;
@@ -1861,11 +1837,7 @@ void AISetTransformAction_Init(uint32_t action, uint32_t entry)
 	uint32_t ai_set_transform_action = 0;
 
 	ai_set_transform_action = action;
-	MEM32(Action_name_VA(ai_set_transform_action)) = MEM32(AISetTransformActionNameText_VA);
-	MEM32(Action_name_VA(ai_set_transform_action) + 0x4u) = MEM32(AISetTransformActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ai_set_transform_action) + 0x8u) = MEM32(AISetTransformActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(ai_set_transform_action) + 0xCu) = MEM32(AISetTransformActionNameText_VA + 0xCu);
-	MEM8(Action_name_VA(ai_set_transform_action) + 0x10u) = MEM8(AISetTransformActionNameText_VA + 0x10u);
+	x86_rep_movs8(Action_name_VA(ai_set_transform_action), AISetTransformActionNameText_VA, 0x11u);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -1875,7 +1847,7 @@ void AISetTransformAction_Init(uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t data;
 } AISetTransformAction_SendTransform_Locals;
 
 /* If the action is not done, resolves the handle at offset 0x48 to a game object (and its parent at
@@ -1890,7 +1862,7 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (AISetTransformAction_SendTransform_Locals *)XBOX_PTR(frame);
-	local->at_0 = ecx;
+	local->data = ecx;
 	if (Action_done(action) != 0u)
 	{
 		g_esp = g_esp + 4u;
@@ -1945,7 +1917,7 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 				return;
 			}
 			MEM32(entity + 4u) = MEM32(entity + 4u) & ~0x20u;
-			local->at_0 = AISetTransformAction_mode(action);
+			local->data = AISetTransformAction_mode(action);
 			entity_handle = MEM32(player + 0x44u);
 			data = frame;
 			receiver = entity_handle;
@@ -1973,14 +1945,14 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 		MEM32(entity + 4u) = MEM32(entity + 4u) & ~0x20u;
 		data = frame;
 		receiver = carried_object;
-		local->at_0 = AISetTransformAction_mode(action);
+		local->data = AISetTransformAction_mode(action);
 		sender = carried_object;
 		GameObjectSendMessage(0x3EDu, sender, receiver, data, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 		Action_done(action) = 1u;
 		g_esp = g_esp + 4u;
 		return;
 	}
-	local->at_0 = AISetTransformAction_mode(action);
+	local->data = AISetTransformAction_mode(action);
 	GameObjectSendMessage(0x3EDu, target, target, frame, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 	Action_done(action) = 1u;
 	g_esp = g_esp + 4u;
@@ -2045,10 +2017,7 @@ void SetCollisionAction_Init(uint32_t action, uint32_t entry)
 	uint32_t set_collision_action = 0;
 
 	set_collision_action = action;
-	MEM32(Action_name_VA(set_collision_action)) = MEM32(SetCollisionActionNameText_VA);
-	MEM32(Action_name_VA(set_collision_action) + 0x4u) = MEM32(SetCollisionActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(set_collision_action) + 0x8u) = MEM32(SetCollisionActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(set_collision_action) + 0xCu) = MEM16(SetCollisionActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(set_collision_action), SetCollisionActionNameText_VA, 0xEu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -2135,11 +2104,7 @@ void SetVisibilityAction_Init(uint32_t action, uint32_t entry)
 	uint32_t set_visibility_action = 0;
 
 	set_visibility_action = action;
-	MEM32(Action_name_VA(set_visibility_action)) = MEM32(SetVisibilityActionNameText_VA);
-	MEM32(Action_name_VA(set_visibility_action) + 0x4u) = MEM32(SetVisibilityActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(set_visibility_action) + 0x8u) = MEM32(SetVisibilityActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(set_visibility_action) + 0xCu) = MEM16(SetVisibilityActionNameText_VA + 0xCu);
-	MEM8(Action_name_VA(set_visibility_action) + 0xEu) = MEM8(SetVisibilityActionNameText_VA + 0xEu);
+	x86_rep_movs8(Action_name_VA(set_visibility_action), SetVisibilityActionNameText_VA, 0xFu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -2408,10 +2373,7 @@ uint32_t AISetThemeAction_StateMachine(uint32_t entry, uint32_t object, uint32_t
 	}
 	ai_set_theme_action = object;
 	ai_set_theme_action_2 = ai_set_theme_action;
-	MEM32(Action_name_VA(ai_set_theme_action_2)) = MEM32(AISetThemeActionNameText_VA);
-	MEM32(Action_name_VA(ai_set_theme_action_2) + 0x4u) = MEM32(AISetThemeActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ai_set_theme_action_2) + 0x8u) = MEM32(AISetThemeActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(ai_set_theme_action_2) + 0xCu) = MEM8(AISetThemeActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(ai_set_theme_action_2), AISetThemeActionNameText_VA, 0xDu);
 	Action_target(ai_set_theme_action) = 0u;
 	Action_second_target(ai_set_theme_action) = 0u;
 	Action_done(ai_set_theme_action) = 0u;
@@ -2536,10 +2498,7 @@ uint32_t AISetImmobileAction_StateMachine(uint32_t entry, uint32_t object, uint3
 	}
 	ai_set_immobile_action = object;
 	ai_set_immobile_action_2 = ai_set_immobile_action;
-	MEM32(Action_name_VA(ai_set_immobile_action_2)) = MEM32(AISetImmobileActionNameText_VA);
-	MEM32(Action_name_VA(ai_set_immobile_action_2) + 0x4u) = MEM32(AISetImmobileActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ai_set_immobile_action_2) + 0x8u) = MEM32(AISetImmobileActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(ai_set_immobile_action_2) + 0xCu) = MEM32(AISetImmobileActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(ai_set_immobile_action_2), AISetImmobileActionNameText_VA, 0x10u);
 	Action_target(ai_set_immobile_action) = 0u;
 	Action_second_target(ai_set_immobile_action) = 0u;
 	Action_done(ai_set_immobile_action) = 0u;
@@ -2638,8 +2597,7 @@ uint32_t SpawnAction_StateMachine(uint32_t entry, uint32_t object, uint32_t stat
 	}
 	action = object;
 	action_2 = action;
-	MEM32(Action_name_VA(action_2)) = MEM32(SpawnActionNameText_VA);
-	MEM16(Action_name_VA(action_2) + 0x4u) = MEM16(SpawnActionNameText_VA + 0x4u);
+	x86_rep_movs8(Action_name_VA(action_2), SpawnActionNameText_VA, 6u);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -2684,11 +2642,7 @@ void AISetGridNavActionReset(uint32_t action, uint32_t entry)
 	uint32_t ai_set_grid_nav_action = 0;
 
 	ai_set_grid_nav_action = action;
-	MEM32(Action_name_VA(ai_set_grid_nav_action)) = MEM32(AISetGridNavActionNameText_VA);
-	MEM32(Action_name_VA(ai_set_grid_nav_action) + 0x4u) = MEM32(AISetGridNavActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ai_set_grid_nav_action) + 0x8u) = MEM32(AISetGridNavActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ai_set_grid_nav_action) + 0xCu) = MEM16(AISetGridNavActionNameText_VA + 0xCu);
-	MEM8(Action_name_VA(ai_set_grid_nav_action) + 0xEu) = MEM8(AISetGridNavActionNameText_VA + 0xEu);
+	x86_rep_movs8(Action_name_VA(ai_set_grid_nav_action), AISetGridNavActionNameText_VA, 0xFu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -2822,10 +2776,7 @@ void AIAssignBFOActionInit(uint32_t action, uint32_t entry)
 	uint32_t ai_assign_bfo_action = 0;
 
 	ai_assign_bfo_action = action;
-	MEM32(Action_name_VA(ai_assign_bfo_action)) = MEM32(AIAssignBFOActionNameText_VA);
-	MEM32(Action_name_VA(ai_assign_bfo_action) + 0x4u) = MEM32(AIAssignBFOActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ai_assign_bfo_action) + 0x8u) = MEM32(AIAssignBFOActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ai_assign_bfo_action) + 0xCu) = MEM16(AIAssignBFOActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(ai_assign_bfo_action), AIAssignBFOActionNameText_VA, 0xEu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -3098,19 +3049,16 @@ void KillAIChannelActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	entry_2 = entry;
 	ActionClear(handle);
 	kill_ai_channel_action = action;
-	MEM32(Action_name_VA(kill_ai_channel_action)) = MEM32(KillAIChannelActionNameText_VA);
-	MEM32(Action_name_VA(kill_ai_channel_action) + 0x4u) = MEM32(KillAIChannelActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(kill_ai_channel_action) + 0x8u) = MEM32(KillAIChannelActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(kill_ai_channel_action) + 0xCu) = MEM32(KillAIChannelActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(kill_ai_channel_action), KillAIChannelActionNameText_VA, 0x10u);
 	KillAIChannelAction_channels(action) = 0u;
 	GameObjectEntry_timer(entry_2) = -1;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t damage_flags;
 	uint32_t owner_handle;
-	uint32_t at_8;
+	uint32_t damage_amount;
 } KillAIChannelActionApply_Locals;
 
 /* Scans the 0x300-byte table entries from 0x2AEBA4 whose flags and channel mask match action+0x50, tests
@@ -3140,10 +3088,10 @@ void KillAIChannelActionApply(uint32_t action)
 				x86_rep_stos32(frame, 0u, 0xAu);
 				owner_handle = MEM32(entity_ai_owner_ptr);
 				last_handle = GameObjectLastHandle;
-				damage_flags = local->at_0 | 2u;
-				local->at_8 = 0x4B189680u;
+				damage_flags = local->damage_flags | 2u;
+				local->damage_amount = 0x4B189680u;
 				local->owner_handle = owner_handle;
-				local->at_0 = damage_flags;
+				local->damage_flags = damage_flags;
 				if (owner_handle != last_handle)
 					GameObjectFromHandle(owner_handle, &entity, &ignored);
 				else
@@ -3218,11 +3166,7 @@ void EnableAIChannelActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	entry_2 = entry;
 	ActionClear(handle);
 	enable_ai_channel_action = action;
-	MEM32(Action_name_VA(enable_ai_channel_action)) = MEM32(EnableAIChannelActionNameText_VA);
-	MEM32(Action_name_VA(enable_ai_channel_action) + 0x4u) = MEM32(EnableAIChannelActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(enable_ai_channel_action) + 0x8u) = MEM32(EnableAIChannelActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(enable_ai_channel_action) + 0xCu) = MEM32(EnableAIChannelActionNameText_VA + 0xCu);
-	MEM16(Action_name_VA(enable_ai_channel_action) + 0x10u) = MEM16(EnableAIChannelActionNameText_VA + 0x10u);
+	x86_rep_movs8(Action_name_VA(enable_ai_channel_action), EnableAIChannelActionNameText_VA, 0x12u);
 	EnableAIChannelAction_channels(action) = 0u;
 	EnableAIChannelAction_enable(action) = 1u;
 	GameObjectEntry_timer(entry_2) = -1;
@@ -3323,11 +3267,7 @@ void SetObjectivePosActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	entry_2 = entry;
 	ActionClear(handle);
 	set_objective_pos_action = action;
-	MEM32(Action_name_VA(set_objective_pos_action)) = MEM32(SetObjectivePosActionNameText_VA);
-	MEM32(Action_name_VA(set_objective_pos_action) + 0x4u) = MEM32(SetObjectivePosActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(set_objective_pos_action) + 0x8u) = MEM32(SetObjectivePosActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(set_objective_pos_action) + 0xCu) = MEM32(SetObjectivePosActionNameText_VA + 0xCu);
-	MEM16(Action_name_VA(set_objective_pos_action) + 0x10u) = MEM16(SetObjectivePosActionNameText_VA + 0x10u);
+	x86_rep_movs8(Action_name_VA(set_objective_pos_action), SetObjectivePosActionNameText_VA, 0x12u);
 	SetObjectivePosAction_objective(action) = 1;
 	SetObjectivePosAction_point(action)[0] = 0.0f;
 	SetObjectivePosAction_point(action)[1] = 0.0f;
@@ -3414,10 +3354,7 @@ void PlayerActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 
 	entry_2 = entry;
 	ActionClear(handle);
-	MEM32(Action_name_VA(action)) = MEM32(PlayerActionNameText_VA);
-	MEM32(Action_name_VA(action) + 0x4u) = MEM32(PlayerActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(action) + 0x8u) = MEM32(PlayerActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(action) + 0xCu) = MEM16(PlayerActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(action), PlayerActionNameText_VA, 0xEu);
 	GameObjectEntry_timer(entry_2) = -1;
 }
 
@@ -3606,11 +3543,9 @@ void LoadMapActionInit(uint32_t action, uint32_t entry, uint32_t handle)
 
 	entry_2 = entry;
 	load_map_action = action;
-	MEM32(Action_name_VA(load_map_action)) = MEM32(LoadMapActionNameText_VA);
-	MEM32(Action_name_VA(load_map_action) + 0x4u) = MEM32(LoadMapActionNameText_VA + 0x4u);
-	MEM8(Action_name_VA(load_map_action) + 0x8u) = MEM8(LoadMapActionNameText_VA + 0x8u);
+	x86_rep_movs8(Action_name_VA(load_map_action), LoadMapActionNameText_VA, 9u);
 	ActionClear(handle);
-	MEM8(LoadMapAction_map_VA(action)) = 0u;
+	LoadMapAction_map(action)[0] = 0u;
 	GameObjectEntry_timer(entry_2) = -1;
 }
 
@@ -3691,10 +3626,7 @@ void FreezePlayerActionInit(uint32_t action, uint32_t entry)
 	uint32_t freeze_player_action = 0;
 
 	freeze_player_action = action;
-	MEM32(Action_name_VA(freeze_player_action)) = MEM32(FreezePlayerActionNameText_VA);
-	MEM32(Action_name_VA(freeze_player_action) + 0x4u) = MEM32(FreezePlayerActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(freeze_player_action) + 0x8u) = MEM32(FreezePlayerActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(freeze_player_action) + 0xCu) = MEM16(FreezePlayerActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(freeze_player_action), FreezePlayerActionNameText_VA, 0xEu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -3925,10 +3857,7 @@ void SetClearTimerActionInit(uint32_t action, uint32_t entry, uint32_t handle)
 
 	entry_2 = entry;
 	set_clear_timer_action = action;
-	MEM32(Action_name_VA(set_clear_timer_action)) = MEM32(SetClearTimerActionNameText_VA);
-	MEM32(Action_name_VA(set_clear_timer_action) + 0x4u) = MEM32(SetClearTimerActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(set_clear_timer_action) + 0x8u) = MEM32(SetClearTimerActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(set_clear_timer_action) + 0xCu) = MEM32(SetClearTimerActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(set_clear_timer_action), SetClearTimerActionNameText_VA, 0x10u);
 	ActionClear(handle);
 	SetClearTimerAction_timer(action) = 0;
 	SetClearTimerAction_value(action) = 0;
@@ -4084,12 +4013,7 @@ void CompleteObjectiveActionInit(uint32_t action, uint32_t entry)
 	uint32_t complete_objective_action = 0;
 
 	complete_objective_action = action;
-	MEM32(Action_name_VA(complete_objective_action)) = MEM32(CompleteObjectiveActionNameText_VA);
-	MEM32(Action_name_VA(complete_objective_action) + 0x4u) = MEM32(CompleteObjectiveActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(complete_objective_action) + 0x8u) = MEM32(CompleteObjectiveActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(complete_objective_action) + 0xCu) = MEM32(CompleteObjectiveActionNameText_VA + 0xCu);
-	MEM16(Action_name_VA(complete_objective_action) + 0x10u) = MEM16(CompleteObjectiveActionNameText_VA + 0x10u);
-	MEM8(Action_name_VA(complete_objective_action) + 0x12u) = MEM8(CompleteObjectiveActionNameText_VA + 0x12u);
+	x86_rep_movs8(Action_name_VA(complete_objective_action), CompleteObjectiveActionNameText_VA, 0x13u);
 	CompleteObjectiveAction_succeeded(action) = 1u;
 	CompleteObjectiveAction_failed(action) = 1u;
 	Action_target(action) = 0u;
@@ -4097,7 +4021,7 @@ void CompleteObjectiveActionInit(uint32_t action, uint32_t entry)
 	Action_done(action) = 0u;
 	CompleteObjectiveAction_objective(action) = -1;
 	CompleteObjectiveAction_pause_game(action) = 0u;
-	MEM8(CompleteObjectiveAction_voice_VA(action)) = 0u;
+	CompleteObjectiveAction_voice(action)[0] = 0u;
 	CompleteObjectiveAction_portrait(action) = 0u;
 	MEM32(action + 0x170u) = 0u;
 	GameObjectEntry_timer(entry) = -1;
@@ -4298,12 +4222,12 @@ uint32_t CompleteObjectiveAction_Startup(void)
    share. */
 uint32_t CompleteObjectiveAction_Shutdown(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = CompleteObjectiveActionSound;
-	g_eax = eax;
-	eax = vcObjectRelease(eax);
-	return eax;
+	result = CompleteObjectiveActionSound;
+	g_eax = result;
+	result = vcObjectRelease(result);
+	return result;
 }
 
 /* Registers the CompleteObjectiveAction type (Action 7), named "Complete Objective": fills its
@@ -4328,11 +4252,7 @@ void PostObjectiveActionInit(uint32_t action, uint32_t entry)
 	uint32_t post_objective_action = 0;
 
 	post_objective_action = action;
-	MEM32(Action_name_VA(post_objective_action)) = MEM32(PostObjectiveActionNameText_VA);
-	MEM32(Action_name_VA(post_objective_action) + 0x4u) = MEM32(PostObjectiveActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(post_objective_action) + 0x8u) = MEM32(PostObjectiveActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(post_objective_action) + 0xCu) = MEM16(PostObjectiveActionNameText_VA + 0xCu);
-	MEM8(Action_name_VA(post_objective_action) + 0xEu) = MEM8(PostObjectiveActionNameText_VA + 0xEu);
+	x86_rep_movs8(Action_name_VA(post_objective_action), PostObjectiveActionNameText_VA, 0xFu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -4341,7 +4261,7 @@ void PostObjectiveActionInit(uint32_t action, uint32_t entry)
 	PostObjectiveAction_detail_text(action) = -1;
 	PostObjectiveAction_announce(action) = 1u;
 	PostObjectiveAction_flag(action) = 0u;
-	MEM8(PostObjectiveAction_voice_VA(action)) = 0u;
+	PostObjectiveAction_voice(action)[0] = 0u;
 	PostObjectiveAction_portrait(action) = 0u;
 	MEM32(action + 0x16Cu) = 0u;
 	GameObjectEntry_timer(entry) = -1;
@@ -4507,10 +4427,7 @@ void ApplyDamageActionInit(uint32_t action, uint32_t entry)
 	uint32_t apply_damage_action = 0;
 
 	apply_damage_action = action;
-	MEM32(Action_name_VA(apply_damage_action)) = MEM32(ApplyDamageActionNameText_VA);
-	MEM32(Action_name_VA(apply_damage_action) + 0x4u) = MEM32(ApplyDamageActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(apply_damage_action) + 0x8u) = MEM32(ApplyDamageActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(apply_damage_action) + 0xCu) = MEM8(ApplyDamageActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(apply_damage_action), ApplyDamageActionNameText_VA, 0xDu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -4520,10 +4437,7 @@ void ApplyDamageActionInit(uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
-	float at_8;
-	uint32_t at_C;
-	float position[3];
+	union { uint32_t u; float f; } data[7];
 } ApplyDamageActionSendDamage_Locals;
 
 /* sends message 0xF001 to the object from the action's handle with the action's damage value and the
@@ -4556,14 +4470,14 @@ void ApplyDamageActionSendDamage(uint32_t action, uint32_t action_handle)
 		{
 			f0 = (double)(int32_t)ApplyDamageAction_damage(action);
 			x86_rep_stos32(frame, 0u, 0xAu);
-			local->at_8 = (float)f0;
-			local->at_0[0] = 0u;
-			local->at_0[1] = 0u;
-			local->at_C = 0u;
-			local->position[0] = Node_position(node_2)[0];
-			local->position[1] = Node_position(node_2)[1];
+			local->data[2].f = (float)f0;
+			local->data[0].u = 0u;
+			local->data[1].u = 0u;
+			local->data[3].u = 0u;
+			local->data[4].f = Node_position(node_2)[0];
+			local->data[5].f = Node_position(node_2)[1];
 			target_2 = Action_target(action);
-			local->position[2] = Node_position(node_2)[2];
+			local->data[6].f = Node_position(node_2)[2];
 			GameObjectSendMessage(0xF001u, action_handle, target_2, frame, 0x28u, 0u, &ignored_2, &ignored, &ignored_3);
 		}
 		Action_done(action) = 1u;
@@ -4647,10 +4561,7 @@ void OrientSpawnActionInit(uint32_t action, uint32_t entry)
 	OrientSpawnAction_heading(action) = 0.0f;
 	OrientSpawnAction_distance(action) = 2e+03;
 	GameObjectEntry_timer(entry) = -1;
-	MEM32(Action_name_VA(action)) = MEM32(OrientSpawnActionNameText_VA);
-	MEM32(Action_name_VA(action) + 0x4u) = MEM32(OrientSpawnActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(action) + 0x8u) = MEM32(OrientSpawnActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(action) + 0xCu) = MEM8(OrientSpawnActionNameText_VA + 0xCu);
+	x86_rep_movs8(Action_name_VA(action), OrientSpawnActionNameText_VA, 0xDu);
 }
 
 /* Reads an object of the OrientSpawnAction type from a file (GameObjectLoad). Hands back its handle. */
@@ -4716,19 +4627,22 @@ uint32_t OrientSpawnAction_Load(uint32_t file, uint32_t type, uint32_t version)
 
 typedef volatile struct
 {
-	float at_0[3];
-	uint32_t at_C;
-	uint32_t direction_y;
-	uint32_t direction_z;
-	float at_18;
-	uint32_t at_1C;
-	uint32_t at_20;
-	float at_24[2];
-	union { uint32_t u; float f; } at_2C;
-	float at_30[2];
-	union { uint32_t u; float f; } at_38;
-	float at_3C[2];
-	union { uint32_t u; float f; } at_44;
+	float new_position[3];
+	union { uint32_t u; float f; } vector3_x;
+	union { uint32_t u; float f; } direction_y;
+	union { uint32_t u; float f; } direction_z;
+	float heading;
+	uint32_t pitch;
+	uint32_t roll;
+	float matrix_xx;
+	float matrix_xy;
+	union { uint32_t u; float f; } matrix_xz;
+	float matrix_yx;
+	float matrix_yy;
+	union { uint32_t u; float f; } matrix_yz;
+	float matrix_zx;
+	float matrix_zy;
+	union { uint32_t u; float f; } matrix_zz;
 } OrientSpawnActionSpawn_Locals;
 
 /* Spawns the object at edi+0x48 via OrientSpawnActionOffsetSpawnPositions at a position taken from the
@@ -4763,58 +4677,58 @@ void OrientSpawnActionSpawn(uint32_t object)
 	else
 		entity_2 = GameObjectLastObject;
 	own_part = NodeGetOwnPart(Action_target(object));
-	local->at_24[0] = Entity_orientation(entity_2)[0];
-	local->at_24[1] = Entity_orientation(entity_2)[1];
+	local->matrix_xx = Entity_orientation(entity_2)[0];
+	local->matrix_xy = Entity_orientation(entity_2)[1];
 	own_part_2 = own_part;
-	local->at_2C.f = Entity_orientation(entity_2)[2];
-	local->at_30[0] = Entity_orientation(entity_2)[3];
-	local->at_30[1] = Entity_orientation(entity_2)[4];
-	local->at_38.f = Entity_orientation(entity_2)[5];
-	local->at_3C[0] = Entity_orientation(entity_2)[6];
-	local->at_3C[1] = Entity_orientation(entity_2)[7];
-	local->at_44.f = Entity_orientation(entity_2)[8];
+	local->matrix_xz.f = Entity_orientation(entity_2)[2];
+	local->matrix_yx = Entity_orientation(entity_2)[3];
+	local->matrix_yy = Entity_orientation(entity_2)[4];
+	local->matrix_yz.f = Entity_orientation(entity_2)[5];
+	local->matrix_zx = Entity_orientation(entity_2)[6];
+	local->matrix_zy = Entity_orientation(entity_2)[7];
+	local->matrix_zz.f = Entity_orientation(entity_2)[8];
 	MatrixGetHeadingPitchRoll(frame + 0x24u, frame + 0x18u, frame + 0x1Cu, frame + 0x20u);
-	MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round((double)local->at_18 + (double)OrientSpawnAction_heading(object))), local->at_1C, local->at_20);
-	direction_y = local->at_38.u;
-	direction_z = local->at_44.u;
-	local->at_C = local->at_2C.u;
-	local->direction_y = direction_y;
-	local->direction_z = direction_z;
+	MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round((double)local->heading + (double)OrientSpawnAction_heading(object))), local->pitch, local->roll);
+	direction_y = local->matrix_yz.u;
+	direction_z = local->matrix_zz.u;
+	local->vector3_x.u = local->matrix_xz.u;
+	local->direction_y.u = direction_y;
+	local->direction_z.u = direction_z;
 	VectorNormalize(frame + 0xCu, &ignored_2, &ignored64);
 	distance = OrientSpawnAction_distance(object);
 	direction = frame + 0xCu;
 	offset = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(direction + 4u) * distance);
-	t1 = x87_round(FLOAT_AT(direction + 8u) * distance);
-	MEMF(offset) = (float)x87_round(FLOAT_AT(direction) * distance);
-	MEMF(offset + 4u) = (float)f1;
-	MEMF(offset + 8u) = (float)t1;
+	f1 = x87_round(x87_float(local->direction_y.u) * distance);
+	t1 = x87_round(x87_float(local->direction_z.u) * distance);
+	local->vector3_x.f = (float)x87_round(x87_float(local->vector3_x.u) * distance);
+	local->direction_y.f = (float)f1;
+	local->direction_z.f = (float)t1;
 	position = entity_2 + 8u;
 	offset_2 = frame + 0xCu;
 	spawn_position = frame;
-	f1 = x87_round(FLOAT_AT(position + 4u) + FLOAT_AT(offset_2 + 4u));
-	t2 = x87_round(FLOAT_AT(position + 8u) + FLOAT_AT(offset_2 + 8u));
-	MEMF(spawn_position) = (float)x87_round(FLOAT_AT(position) + FLOAT_AT(offset_2));
-	MEMF(spawn_position + 4u) = (float)f1;
-	MEMF(spawn_position + 8u) = (float)t2;
+	f1 = x87_round(FLOAT_AT(position + 4u) + x87_float(local->direction_y.u));
+	t2 = x87_round(FLOAT_AT(position + 8u) + x87_float(local->direction_z.u));
+	local->new_position[0] = (float)x87_round(FLOAT_AT(position) + x87_float(local->vector3_x.u));
+	local->new_position[1] = (float)f1;
+	local->new_position[2] = (float)t2;
 	f0 = x87_round((double)LevelBoundsMax(0) - 1e+02);
-	if (f0 < (double)local->at_0[0])
-		local->at_0[0] = (float)f0;
+	if (f0 < (double)local->new_position[0])
+		local->new_position[0] = (float)f0;
 	f0 = x87_round((double)LevelBoundsMin(0) + 1e+02);
-	if (f0 > (double)local->at_0[0])
-		local->at_0[0] = (float)f0;
+	if (f0 > (double)local->new_position[0])
+		local->new_position[0] = (float)f0;
 	f0 = x87_round((double)LevelBoundsMax(1) - 1e+02);
-	if (f0 < (double)local->at_0[1])
-		local->at_0[1] = (float)f0;
+	if (f0 < (double)local->new_position[1])
+		local->new_position[1] = (float)f0;
 	f0 = x87_round((double)LevelBoundsMin(1) + 1e+02);
-	if (f0 > (double)local->at_0[1])
-		local->at_0[1] = (float)f0;
+	if (f0 > (double)local->new_position[1])
+		local->new_position[1] = (float)f0;
 	f0 = x87_round((double)LevelBoundsMax(2) - 1e+02);
-	if (f0 < (double)local->at_0[2])
-		local->at_0[2] = (float)f0;
+	if (f0 < (double)local->new_position[2])
+		local->new_position[2] = (float)f0;
 	f0 = x87_round((double)LevelBoundsMin(2) + 1e+02);
-	if (f0 > (double)local->at_0[2])
-		local->at_0[2] = (float)f0;
+	if (f0 > (double)local->new_position[2])
+		local->new_position[2] = (float)f0;
 	OrientSpawnActionOffsetSpawnPositions(Action_target(object), own_part_2, frame);
 	MEM32(own_part_2 + 0x3CCu) = 1u;
 	node_state = NodeGetState(Action_target(object));
@@ -4881,14 +4795,12 @@ void LogTextActionInit(uint32_t action, uint32_t entry)
 	uint32_t log_text_action = 0;
 
 	log_text_action = action;
-	MEM32(Action_name_VA(log_text_action)) = MEM32(LogTextActionNameText_VA);
-	MEM32(Action_name_VA(log_text_action) + 0x4u) = MEM32(LogTextActionNameText_VA + 0x4u);
-	MEM8(Action_name_VA(log_text_action) + 0x8u) = MEM8(LogTextActionNameText_VA + 0x8u);
+	x86_rep_movs8(Action_name_VA(log_text_action), LogTextActionNameText_VA, 9u);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
 	LogTextAction_text(action) = -1;
-	MEM8(LogTextAction_voice_VA(action)) = 0u;
+	LogTextAction_voice(action)[0] = 0u;
 	LogTextAction_portrait(action) = 0u;
 	MEM32(action + 0x15Cu) = 0u;
 	GameObjectEntry_timer(entry) = -1;
@@ -4896,8 +4808,7 @@ void LogTextActionInit(uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
-	uint32_t at_8[50];
+	uint32_t text_rows[52];
 } LogTextActionUseXboxText_Locals;
 
 /* Swaps a tutorial text for its Xbox version (0x531 "IDS_006B" for 0x7BB "IDS_006B_XBOX", from a table
@@ -4912,58 +4823,58 @@ void LogTextActionUseXboxText(uint32_t text_ptr, uint32_t voice)
 	local = (LogTextActionUseXboxText_Locals *)XBOX_PTR(frame);
 	row_text = 0x531u;
 	text_number = MEM32(text_ptr);
-	local->at_0[0] = 0x531u;
-	local->at_0[1] = 0x7B9u;
-	local->at_8[0] = 0x7BBu;
-	local->at_8[1] = 0x7BAu;
-	local->at_8[2] = 0x53Du;
-	local->at_8[3] = 0x7BCu;
-	local->at_8[4] = 0x7BEu;
-	local->at_8[5] = 0x7BDu;
-	local->at_8[6] = 0x544u;
-	local->at_8[7] = 0x7BFu;
-	local->at_8[8] = 0x7C1u;
-	local->at_8[9] = 0x7C0u;
-	local->at_8[10] = 0x545u;
-	local->at_8[11] = 0x7C2u;
-	local->at_8[12] = 0x7C4u;
-	local->at_8[13] = 0x7C3u;
-	local->at_8[14] = 0x546u;
-	local->at_8[15] = 0x7C5u;
-	local->at_8[16] = 0x7C7u;
-	local->at_8[17] = 0x7C6u;
-	local->at_8[18] = 0x54Bu;
-	local->at_8[19] = 0x7C8u;
-	local->at_8[20] = 0x7CAu;
-	local->at_8[21] = 0x7C9u;
-	local->at_8[22] = 0x54Cu;
-	local->at_8[23] = 0x7CBu;
-	local->at_8[24] = 0x7CDu;
-	local->at_8[25] = 0x7CCu;
-	local->at_8[26] = 0x55Du;
-	local->at_8[27] = 0x7CEu;
-	local->at_8[28] = 0x7D0u;
-	local->at_8[29] = 0x7CFu;
-	local->at_8[30] = 0x562u;
-	local->at_8[31] = 0x7D1u;
-	local->at_8[32] = 0x7D3u;
-	local->at_8[33] = 0x7D2u;
-	local->at_8[34] = 0x563u;
-	local->at_8[35] = 0x7DAu;
-	local->at_8[36] = 0x7DCu;
-	local->at_8[37] = 0x7DBu;
-	local->at_8[38] = 0x564u;
-	local->at_8[39] = 0x7D4u;
-	local->at_8[40] = 0x7D6u;
-	local->at_8[41] = 0x7D5u;
-	local->at_8[42] = 0x567u;
-	local->at_8[43] = 0x7D7u;
-	local->at_8[44] = 0x7D9u;
-	local->at_8[45] = 0x7D8u;
-	local->at_8[46] = 0xFFFFFFFFu;
-	local->at_8[47] = 0xFFFFFFFFu;
-	local->at_8[48] = 0xFFFFFFFFu;
-	local->at_8[49] = 0xFFFFFFFFu;
+	local->text_rows[0] = 0x531u;
+	local->text_rows[1] = 0x7B9u;
+	local->text_rows[2] = 0x7BBu;
+	local->text_rows[3] = 0x7BAu;
+	local->text_rows[4] = 0x53Du;
+	local->text_rows[5] = 0x7BCu;
+	local->text_rows[6] = 0x7BEu;
+	local->text_rows[7] = 0x7BDu;
+	local->text_rows[8] = 0x544u;
+	local->text_rows[9] = 0x7BFu;
+	local->text_rows[10] = 0x7C1u;
+	local->text_rows[11] = 0x7C0u;
+	local->text_rows[12] = 0x545u;
+	local->text_rows[13] = 0x7C2u;
+	local->text_rows[14] = 0x7C4u;
+	local->text_rows[15] = 0x7C3u;
+	local->text_rows[16] = 0x546u;
+	local->text_rows[17] = 0x7C5u;
+	local->text_rows[18] = 0x7C7u;
+	local->text_rows[19] = 0x7C6u;
+	local->text_rows[20] = 0x54Bu;
+	local->text_rows[21] = 0x7C8u;
+	local->text_rows[22] = 0x7CAu;
+	local->text_rows[23] = 0x7C9u;
+	local->text_rows[24] = 0x54Cu;
+	local->text_rows[25] = 0x7CBu;
+	local->text_rows[26] = 0x7CDu;
+	local->text_rows[27] = 0x7CCu;
+	local->text_rows[28] = 0x55Du;
+	local->text_rows[29] = 0x7CEu;
+	local->text_rows[30] = 0x7D0u;
+	local->text_rows[31] = 0x7CFu;
+	local->text_rows[32] = 0x562u;
+	local->text_rows[33] = 0x7D1u;
+	local->text_rows[34] = 0x7D3u;
+	local->text_rows[35] = 0x7D2u;
+	local->text_rows[36] = 0x563u;
+	local->text_rows[37] = 0x7DAu;
+	local->text_rows[38] = 0x7DCu;
+	local->text_rows[39] = 0x7DBu;
+	local->text_rows[40] = 0x564u;
+	local->text_rows[41] = 0x7D4u;
+	local->text_rows[42] = 0x7D6u;
+	local->text_rows[43] = 0x7D5u;
+	local->text_rows[44] = 0x567u;
+	local->text_rows[45] = 0x7D7u;
+	local->text_rows[46] = 0x7D9u;
+	local->text_rows[47] = 0x7D8u;
+	local->text_rows[48] = 0xFFFFFFFFu;
+	local->text_rows[49] = 0xFFFFFFFFu;
+	local->text_rows[50] = 0xFFFFFFFFu;
+	local->text_rows[51] = 0xFFFFFFFFu;
 	row_index = 0u;
 	row_ptr = frame;
 	while (row_text != text_number)
@@ -4979,8 +4890,7 @@ void LogTextActionUseXboxText(uint32_t text_ptr, uint32_t voice)
 	}
 	voice_2 = voice;
 	MEM32(text_ptr) = MEM32(frame + 8u + (row_index << 4));
-	x86_rep_movs32(voice_2, 0x18F44Cu, 5u);
-	MEM16(voice_2 + 0x14u) = MEM16(0x18F460u);
+	x86_rep_movs8(voice_2, 0x18F44Cu, 0x16u);
 	g_esp = g_esp + 0xD0u;
 }
 
@@ -5142,11 +5052,7 @@ void AIAssignPathAction_Init(uint32_t action, uint32_t entry)
 	uint32_t t1 = 0;
 
 	ai_assign_path_action = action;
-	MEM32(Action_name_VA(ai_assign_path_action)) = MEM32(AIAssignPathActionNameText_VA);
-	MEM32(Action_name_VA(ai_assign_path_action) + 0x4u) = MEM32(AIAssignPathActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ai_assign_path_action) + 0x8u) = MEM32(AIAssignPathActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ai_assign_path_action) + 0xCu) = MEM16(AIAssignPathActionNameText_VA + 0xCu);
-	MEM8(Action_name_VA(ai_assign_path_action) + 0xEu) = MEM8(AIAssignPathActionNameText_VA + 0xEu);
+	x86_rep_movs8(Action_name_VA(ai_assign_path_action), AIAssignPathActionNameText_VA, 0xFu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -5168,7 +5074,7 @@ void AIAssignPathAction_Init(uint32_t action, uint32_t entry)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t sign_out;
 } AIAssignPathActionAssignTarget_Locals;
 
 /* Picks a weighted random entry from the action's up-to-5 target table with vcRandom and assigns the
@@ -5185,7 +5091,7 @@ void AIAssignPathActionAssignTarget(uint32_t object)
 	local = (AIAssignPathActionAssignTarget_Locals *)XBOX_PTR(frame);
 	done = Action_done(object);
 	i = 0u;
-	local->at_0 = 1u;
+	local->sign_out = 1u;
 	if (done != 0u || Action_target(object) == 0u)
 	{
 		g_esp = g_esp + 0x18u;
@@ -5277,7 +5183,7 @@ void AIAssignPathActionAssignTarget(uint32_t object)
 					chosen = AIAssignPathAction_chosen(object);
 					chosen_path = AIPathChoice_path(object + 0x50u + chosen * 3u * 4u);
 					if ((chosen_path & 0x3F800u) == 0x7000u)
-						AIAssignPath(entity_ai_2, chosen_path, local->at_0, MEM32(object + (chosen * 3u + 0x15u) * 4u));
+						AIAssignPath(entity_ai_2, chosen_path, local->sign_out, MEM32(object + (chosen * 3u + 0x15u) * 4u));
 					if (AIPathChoice_path(object + 0x50u + AIAssignPathAction_chosen(object) * 3u * 4u) == 0u && EntityAI_path(entity_ai_2) != 0u)
 						AILeavePath(entity_ai_2);
 					AIStartActivity(entity_ai_2, 6u);
@@ -5312,7 +5218,7 @@ void AIAssignPathActionAssignTarget(uint32_t object)
 	chosen = AIAssignPathAction_chosen(object);
 	chosen_path = AIPathChoice_path(object + 0x50u + chosen * 3u * 4u);
 	if ((chosen_path & 0x3F800u) == 0x7000u)
-		AIAssignPath(entity_ai_2, chosen_path, local->at_0, MEM32(object + (chosen * 3u + 0x15u) * 4u));
+		AIAssignPath(entity_ai_2, chosen_path, local->sign_out, MEM32(object + (chosen * 3u + 0x15u) * 4u));
 	if (AIPathChoice_path(object + 0x50u + AIAssignPathAction_chosen(object) * 3u * 4u) == 0u && EntityAI_path(entity_ai_2) != 0u)
 		AILeavePath(entity_ai_2);
 	AIStartActivity(entity_ai_2, 6u);
@@ -5456,95 +5362,95 @@ void AIAssignPathAction_Register(uint32_t family)
    up-to-100 objects with EntitySetAIEnabled. */
 uint32_t AIEnabledActionToggleObjectsEnabled(uint32_t action)
 {
-	uint32_t eax = 0, i = 0, ignored = 0, member = 0, member_slot = 0, second_target_entity = 0;
+	uint32_t i = 0, ignored = 0, member = 0, member_slot = 0, result = 0, second_target_entity = 0;
 
-	eax = Action_done(action);
-	if (eax != 0u)
-		return eax;
-	eax = Action_second_target(action);
-	if (eax == 0u)
-		return eax;
-	if ((eax & 0x7C0000u) != 0x80000u)
+	result = Action_done(action);
+	if (result != 0u)
+		return result;
+	result = Action_second_target(action);
+	if (result == 0u)
+		return result;
+	if ((result & 0x7C0000u) != 0x80000u)
 	{
-		eax = Action_target(action);
-		if ((eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x7800u)
-			return eax;
-		eax = NodeGetOwnPart(eax);
-		if (eax == 0u)
+		result = Action_target(action);
+		if ((result & 0x7C0000u) != 0x2C0000u || (result & 0x3F800u) != 0x7800u)
+			return result;
+		result = NodeGetOwnPart(result);
+		if (result == 0u)
 		{
 			Action_done(action) = 1u;
-			return eax;
+			return result;
 		}
 		i = 0u;
-		member_slot = eax + 0x18u;
+		member_slot = result + 0x18u;
 		do
 		{
-			eax = MEM32(member_slot + 0x194u);
-			if (eax != 0u)
+			result = MEM32(member_slot + 0x194u);
+			if (result != 0u)
 			{
-				eax = MEM32(member_slot);
-				if (eax != GameObjectLastHandle)
+				result = MEM32(member_slot);
+				if (result != GameObjectLastHandle)
 				{
-					GameObjectFromHandle(eax, &eax, &ignored);
-					member = eax;
+					GameObjectFromHandle(result, &result, &ignored);
+					member = result;
 				}
 				else
 					member = GameObjectLastObject;
 				if (member != 0u)
 				{
-					eax = EntityGetAI(member);
-					if (eax == 0u)
-						return eax;
-					eax = EntitySetAIEnabled(member, ~EntityAI_flags(eax) & 1u);
+					result = EntityGetAI(member);
+					if (result == 0u)
+						return result;
+					result = EntitySetAIEnabled(member, ~EntityAI_flags(result) & 1u);
 				}
 			}
 			i++;
 			member_slot += 4u;
 		} while ((int32_t)i < 0x64);
 		Action_done(action) = 1u;
-		return eax;
+		return result;
 	}
-	if (eax != GameObjectLastHandle)
+	if (result != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(eax, &eax, &ignored);
-		second_target_entity = eax;
+		GameObjectFromHandle(result, &result, &ignored);
+		second_target_entity = result;
 	}
 	else
 		second_target_entity = GameObjectLastObject;
 	if (second_target_entity == 0u)
 	{
 		Action_done(action) = 1u;
-		return eax;
+		return result;
 	}
-	eax = EntityGetAI(second_target_entity);
-	if (eax == 0u)
-		return eax;
-	eax = EntitySetAIEnabled(second_target_entity, ~EntityAI_flags(eax) & 1u);
+	result = EntityGetAI(second_target_entity);
+	if (result == 0u)
+		return result;
+	result = EntitySetAIEnabled(second_target_entity, ~EntityAI_flags(result) & 1u);
 	Action_done(action) = 1u;
-	return eax;
+	return result;
 }
 
 /* When the action's +0x40 flag is set and +0x48 is non-zero, takes the game object from EntityGetAI(0)
    and calls EntitySetAIEnabled with the inverse of its enabled bit, then clears +0x40. */
 uint32_t AIEnabledActionToggleObjectEnabled(uint32_t action)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = Action_done(action);
-	if (eax != 0u)
+	result = Action_done(action);
+	if (result != 0u)
 	{
-		eax = Action_target(action);
-		if (eax != 0u)
+		result = Action_target(action);
+		if (result != 0u)
 		{
-			eax = EntityGetAI(0u);
-			if (eax != 0u)
+			result = EntityGetAI(0u);
+			if (result != 0u)
 			{
-				eax = EntitySetAIEnabled(0u, ~EntityAI_flags(eax) & 1u);
+				result = EntitySetAIEnabled(0u, ~EntityAI_flags(result) & 1u);
 				Action_done(action) = 0u;
 			}
 		}
 	}
-	return eax;
+	return result;
 }
 
 /* The AIEnabledAction type's state machine: how its objects answer each message in each state
@@ -5586,10 +5492,7 @@ uint32_t AIEnabledAction_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 	}
 	action = object;
 	action_2 = action;
-	MEM32(Action_name_VA(action_2)) = MEM32(AIEnabledActionNameText_VA);
-	MEM32(Action_name_VA(action_2) + 0x4u) = MEM32(AIEnabledActionNameText_VA + 0x4u);
-	MEM16(Action_name_VA(action_2) + 0x8u) = MEM16(AIEnabledActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(action_2) + 0xAu) = MEM8(AIEnabledActionNameText_VA + 0xAu);
+	x86_rep_movs8(Action_name_VA(action_2), AIEnabledActionNameText_VA, 0xBu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -5622,10 +5525,7 @@ void NodeStateActionResetNode(uint32_t handle, uint32_t action, uint32_t entry)
 	entry_2 = entry;
 	ActionClear(handle);
 	node_state_action = action;
-	MEM32(Action_name_VA(node_state_action)) = MEM32(NodeStateActionNameText_VA);
-	MEM32(Action_name_VA(node_state_action) + 0x4u) = MEM32(NodeStateActionNameText_VA + 0x4u);
-	MEM16(Action_name_VA(node_state_action) + 0x8u) = MEM16(NodeStateActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(node_state_action) + 0xAu) = MEM8(NodeStateActionNameText_VA + 0xAu);
+	x86_rep_movs8(Action_name_VA(node_state_action), NodeStateActionNameText_VA, 0xBu);
 	NodeStateAction_state(action) = 0;
 	GameObjectEntry_timer(entry_2) = -1;
 }
@@ -5708,8 +5608,6 @@ void NodeStateActionDeactivateObject(uint32_t action)
    constant) and the object name at 0x48 fetched via NodeFormatNameAndIndex or NotAssignedText_VA. */
 void NodeStateActionFormatText(uint32_t action, uint32_t text)
 {
-	uint8_t on_text_end = 0, toggle_text_end = 0;
-	uint16_t toggle_text_tail = 0;
 	uint32_t frame = 0, node_text = 0, state = 0, state_less_one = 0, target = 0;
 	uint32_t text_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -5725,23 +5623,13 @@ void NodeStateActionFormatText(uint32_t action, uint32_t text)
 	t1 = NodeStateAction_state(action);
 	state = t1;
 	if (t1 == 0u)
-	{
-		toggle_text_tail = MEM16(ToggleText_VA + 0x4u);
-		MEM32(frame) = MEM32(ToggleText_VA);
-		toggle_text_end = MEM8(ToggleText_VA + 0x6u);
-		MEM16(frame + 4u) = toggle_text_tail;
-		MEM8(frame + 6u) = toggle_text_end;
-	}
+		x86_rep_movs8(frame, ToggleText_VA, 7u);
 	else
 	{
 		t2 = state;
 		state_less_one = t2 - 1u;
 		if (t2 == 1u)
-		{
-			on_text_end = MEM8(NodeStateOnText_VA + 0x2u);
-			MEM16(frame) = MEM16(NodeStateOnText_VA);
-			MEM8(frame + 2u) = on_text_end;
-		}
+			x86_rep_movs8(frame, NodeStateOnText_VA, 3u);
 		else if (state_less_one == 1u)
 			MEM32(frame) = 0x66664Fu;
 		else

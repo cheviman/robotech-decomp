@@ -14,42 +14,42 @@
    64 at a time; proportional with the default font's widths if told so. */
 uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text, uint32_t font, uint32_t size, uint32_t spacing, uint32_t proportional)
 {
-	uint32_t character = 0, character_byte = 0, chunk_end = 0, drawn = 0, eax = 0, glyph = 0, glyph_vertices = 0, index = 0, length = 0, push_cursor = 0, text_next = 0, vertex = 0, vertex_colour = 0, vertex_words = 0;
+	uint32_t character = 0, character_byte = 0, chunk_end = 0, drawn = 0, glyph = 0, glyph_vertices = 0, index = 0, length = 0, push_cursor = 0, result = 0, text_next = 0, vertex = 0, vertex_colour = 0, vertex_words = 0;
 	uint32_t stack_8 = 0, chunk_end_2 = 0, length_2 = 0, stack_18 = 0, y_2 = 0, stack_200000 = 0;
-	float stack = 0, stack_C = 0;
+	float stack = 0, stack_C = 0, stack_18_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0;
 
 	stack_200000 = x;
 	y_2 = y;
-	eax = text;
-	if (eax == 0u)
-		return eax;
-	text_next = eax + 1u;
+	result = text;
+	if (result == 0u)
+		return result;
+	text_next = result + 1u;
 	do
 	{
-		character = MEM8(eax);
-		eax++;
+		character = MEM8(result);
+		result++;
 	} while (character != 0u);
-	length = eax - text_next;
-	eax = font;
+	length = result - text_next;
+	result = font;
 	stack_8 = length;
-	if (eax != vcObjectCacheHandle)
+	if (result != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-			return eax;
-		vcObjectCacheHandle = eax;
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
-		vcObjectCacheData = eax;
+		if (result == 0u || (result & ~0xFFFFFFu) != 0u)
+			return result;
+		vcObjectCacheHandle = result;
+		result = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(result >> 16)));
+		vcObjectCacheData = result;
 	}
 	else
-		eax = vcObjectCacheData;
-	if (eax == 0u)
-		return eax;
-	TextureStageBind(eax, 0u);
-	eax = VertexShaderSetCurrent(0x144u);
+		result = vcObjectCacheData;
+	if (result == 0u)
+		return result;
+	TextureStageBind(result, 0u);
+	result = VertexShaderSetCurrent(0x144u);
 	drawn = 0u;
 	if ((int32_t)length <= 0)
-		return eax;
+		return result;
 	vertex_colour = color;
 	for (;;)
 	{
@@ -85,8 +85,8 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 					glyph_vertices += 0x70u;
 					vertex += 0x70u;
 					index++;
-					stack_18 = float_to_bits((float)x87_round((double)(int32_t)(int8_t)((int8_t)character >> 4) * 0.0625));
-					MEM32(vertex - 0xB4u) = stack_18;
+					stack_18_2 = (float)x87_round((double)(int32_t)(int8_t)((int8_t)character >> 4) * 0.0625);
+					MEMF(vertex - 0xB4u) = stack_18_2;
 					MEMF(glyph_vertices - 0x70u) = (float)f1;
 					f2 = x87_round(stack + 0.0078f);
 					MEMF(vertex - 0xB8u) = (float)f2;
@@ -96,7 +96,7 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 					MEM32(vertex - 0xA4u) = 0x3F800000u;
 					MEM32(vertex - 0xA0u) = vertex_colour;
 					MEMF(vertex - 0xB0u) = (float)f3;
-					MEM32(vertex - 0x98u) = stack_18;
+					MEMF(vertex - 0x98u) = stack_18_2;
 					f4 = x87_round(stack + 0.0625);
 					MEMF(vertex - 0x9Cu) = (float)f4;
 					MEM32(vertex - 0x8Cu) = 0u;
@@ -105,7 +105,7 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 					MEM32(vertex - 0x84u) = vertex_colour;
 					MEMF(vertex - 0x90u) = (float)f0;
 					MEMF(vertex - 0x80u) = (float)f4;
-					f3 = x87_round(x87_float(stack_18) + 0.0625);
+					f3 = x87_round(stack_18_2 + 0.0625);
 					MEMF(vertex - 0x7Cu) = (float)f3;
 					MEM32(vertex - 0x70u) = 0u;
 					MEMF(vertex - 0x78u) = (float)f1;
@@ -146,14 +146,14 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 					f2 = x87_round((double)(int32_t)(character_byte >> 4) * 0.0625);
 					index++;
 					vertex += 0x70u;
-					stack_18 = float_to_bits((float)f2);
+					stack_18_2 = (float)f2;
 					stack = (float)x87_round(stack * 0.0039f);
 					MEMF(vertex - 0xB8u) = (float)f1;
 					MEMF(vertex - 0xB4u) = (float)f2;
 					MEM32(vertex - 0xACu) = y_2;
 					f2 = x87_round(stack_C + x87_float(stack_200000));
 					MEM32(vertex - 0xA8u) = 0u;
-					MEM32(vertex - 0x98u) = stack_18;
+					MEMF(vertex - 0x98u) = stack_18_2;
 					MEM32(vertex - 0xA4u) = 0x3F800000u;
 					MEMF(vertex - 0xB0u) = (float)f2;
 					MEM32(vertex - 0xA0u) = vertex_colour;
@@ -165,7 +165,7 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 					MEM32(vertex - 0x84u) = vertex_colour;
 					MEMF(vertex - 0x90u) = (float)f0;
 					MEMF(vertex - 0x80u) = (float)f3;
-					f3 = x87_round(x87_float(stack_18) + 0.0625);
+					f3 = x87_round(stack_18_2 + 0.0625);
 					MEMF(vertex - 0x7Cu) = (float)f3;
 					MEM32(vertex - 0x70u) = 0u;
 					MEMF(vertex - 0x74u) = (float)f0;
@@ -182,13 +182,13 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 		MEM32(glyph_vertices + 4u) = 0u;
 		x86_call(D3DDevice_EndPush, 0x0013E390u, 1, glyph_vertices + 8u);
 		drawn = chunk_end_2;
-		eax = stack_8 - length_2;
-		stack_8 = eax;
-		if ((int32_t)eax <= 0)
+		result = stack_8 - length_2;
+		stack_8 = result;
+		if ((int32_t)result <= 0)
 			break;
-		length = eax;
+		length = result;
 	}
-	return eax;
+	return result;
 }
 
 void vcFontDrawString_entry(void)

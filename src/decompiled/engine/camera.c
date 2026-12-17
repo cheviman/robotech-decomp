@@ -13,28 +13,28 @@
 /* Allocates a zeroed Camera with an identity rotation and the time it was made. */
 uint32_t CameraCreate(void)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
 	if ((uint32_t)CameraNotYetCreated != 0u)
 		CameraNotYetCreated = 0u;
 	x86_call(crt_calloc, 0x00112DCEu, 2, 1u, 0x2F0u);
-	eax = g_eax;
-	MEM32(eax) = 0u;
-	MEM32(eax + 4u) = 0u;
-	MEM32(eax + 8u) = 0u;
-	MEM32(eax + 0x10u) = 0u;
-	MEM32(eax + 0x14u) = 0u;
-	MEM32(eax + 0x18u) = 0u;
-	MEM32(eax + 0x20u) = 0u;
-	MEM32(eax + 0x24u) = 0u;
-	MEM32(eax + 0x28u) = 0u;
-	MEM32(eax + 0x2ACu) = 0u;
-	MEM32(eax + 0x2B0u) = 0u;
-	MEM32(eax + 0xCu) = 0x3F800000u;
-	MEM32(eax + 0x1Cu) = 0x3F800000u;
-	MEM32(eax + 0x2Cu) = 0x3F800000u;
-	MEM32(eax + 0x2B8u) = vcGameTime;
-	return eax;
+	result = g_eax;
+	MEM32(result) = 0u;
+	MEM32(result + 4u) = 0u;
+	MEM32(result + 8u) = 0u;
+	MEM32(result + 0x10u) = 0u;
+	MEM32(result + 0x14u) = 0u;
+	MEM32(result + 0x18u) = 0u;
+	MEM32(result + 0x20u) = 0u;
+	MEM32(result + 0x24u) = 0u;
+	MEM32(result + 0x28u) = 0u;
+	MEM32(result + 0x2ACu) = 0u;
+	MEM32(result + 0x2B0u) = 0u;
+	MEM32(result + 0xCu) = 0x3F800000u;
+	MEM32(result + 0x1Cu) = 0x3F800000u;
+	MEM32(result + 0x2Cu) = 0x3F800000u;
+	MEM32(result + 0x2B8u) = vcGameTime;
+	return result;
 }
 
 /* Frees a camera and the buffers of its two draw lists. */
@@ -171,7 +171,7 @@ uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
    PlayerCameraUpdate and PlayerViewResetFromSniper call it. */
 uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t fov_degrees)
 {
-	uint32_t camera_2 = 0, depth_scale = 0, eax = 0, frame = 0, projection_matrix = 0, viewport_height = 0;
+	uint32_t camera_2 = 0, depth_scale = 0, frame = 0, projection_matrix = 0, result = 0, viewport_height = 0;
 	uint32_t stack_1FFFF4 = 0, far_plane_2 = 0, near_plane_2 = 0;
 	float half_width_2 = 0, half_height_2 = 0, stack = 0, depth_scale_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, field_of_view = 0, half_height = 0, half_width = 0, t1 = 0, t2 = 0;
@@ -221,9 +221,9 @@ uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_
 	Matrix4x4Invert(depth_scale, frame, projection_matrix);
 	Matrix4x4Multiply(camera_2 + 0x210u, camera_2 + 0x150u, projection_matrix);
 	Matrix4x4Multiply(camera_2 + 0x250u, frame, camera_2 + 0x190u);
-	eax = ProjectionFrustumBuild(camera_2 + 0x30u, near_plane_2, far_plane_2, float_to_bits(-half_width_2), float_to_bits(half_width_2), float_to_bits(half_height_2), float_to_bits(-half_height_2));
+	result = ProjectionFrustumBuild(camera_2 + 0x30u, near_plane_2, far_plane_2, float_to_bits(-half_width_2), float_to_bits(half_width_2), float_to_bits(half_height_2), float_to_bits(-half_height_2));
 	g_esp = g_esp + 0x40u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
@@ -452,7 +452,7 @@ typedef volatile struct
 uint32_t CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t screen_x, uint32_t screen_y)
 {
 	CameraProjectToScreen_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, forward = 0, frame = 0, ignored = 0, offset_from_bottom = 0, to_point = 0, to_point_2 = 0, vector3 = 0, vector3_2 = 0, viewport_bottom = 0, viewport_left = 0, viewport_width = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, forward = 0, frame = 0, ignored = 0, offset_from_bottom = 0, result = 0, to_point = 0, to_point_2 = 0, vector3 = 0, vector3_2 = 0, viewport_bottom = 0, viewport_left = 0, viewport_width = 0;
 	uint32_t screen_x_2 = 0;
 	float forward_y = 0, forward_z = 0, point_x = 0, point_y = 0, point_z = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
@@ -476,18 +476,18 @@ uint32_t CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t s
 	local->to_point_y = (float)f1;
 	local->to_point_z = (float)t1;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
-	eax = frame;
-	forward = eax;
+	result = frame;
+	forward = result;
 	to_point = frame + 0xCu;
 	f0 = (float)x87_round(x87_round(FLOAT_AT(forward + 8u) * (double)local->to_point_z) + x87_round(x87_round(FLOAT_AT(forward + 4u) * (double)local->to_point_y) + x87_round(FLOAT_AT(forward) * (double)local->to_point_x)));
 	t2 = 0.0f;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 	if (f0 < t2)
 	{
 		MEM32(screen_x) = 0xFFFFFFFFu;
 		MEM32(screen_y) = 0xFFFFFFFFu;
 		g_esp = g_esp + 0x38u;
-		return eax;
+		return result;
 	}
 	vector3_2 = world_point;
 	point_x = Vector3_x(vector3_2);
@@ -515,7 +515,7 @@ uint32_t CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t s
 void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 {
 	bool L_113BB7 = false;
-	uint32_t array_2 = 0, boundary_record = 0, eax = 0, high_2 = 0, low_2 = 0, lower = 0, moved_record = 0, moved_record_2 = 0, object_key = 0, pivot_key = 0, pivot_order = 0, record = 0, record_object = 0, scan_slot = 0, sort_order = 0, swap_slot = 0, top_record = 0, upper = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t array_2 = 0, boundary_record = 0, eax = 0, high_2 = 0, low_2 = 0, lower = 0, moved_record = 0, moved_record_2 = 0, object_data = 0, object_key = 0, pivot_key = 0, pivot_order = 0, record = 0, record_object = 0, scan_slot = 0, sort_order = 0, swap_slot = 0, top_record = 0, upper = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0, upper_2 = 0, low_4 = 0, high_3 = 0, low_3 = 0;
 
 	low_3 = low;
@@ -611,8 +611,8 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 							else
 							{
 								eax = MEM32(stack + 0x44u);
-								eax = vcObjectCacheResolve(eax);
-								if (eax == 0u)
+								object_data = vcObjectCacheResolve(eax);
+								if (object_data == 0u)
 								{
 									upper = upper_2;
 									top_record = MEM32(array_2 + upper * 4u - 4u);
@@ -625,7 +625,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 								else
 								{
 									object_key = MEM32(record_object + 0x50u);
-									pivot_key = MEM32(eax + 0x50u);
+									pivot_key = MEM32(object_data + 0x50u);
 									if (object_key < pivot_key)
 									{
 										upper = upper_2;
