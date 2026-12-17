@@ -33885,7 +33885,6 @@ ret  InputRepeatFlagGet                           eax                     =credi
 ret  IntegerLog2                                  eax                     =log2                     # the base-2 logarithm
 ret  IsPointInViewCone                            eax                     =in_view                  # whether the point is in the view cone
 ret  ItemFindNearestWithinRange                   eax                     =item_handle              # the nearest item within reach, 0 for none
-ret  ItemIsAlive                                  eax                     =alive                    # whether the item is not destroyed
 ret  Item_Load                                    eax                     =object_handle            # the handle GameObjectCreateInFile gives
 ret  LandingSteeringReplace                       eax                     =new_steering_handle          # the new LandingSteering's handle
 ret  LevelBoundsSteeringCheckArrived              eax                     =arrived                  # whether the entity has arrived
@@ -43307,7 +43306,6 @@ param  MissionMenuCursorMove  arg0  own_handle  @LevelSelectScreen  # the level 
 param  MissionEndTimerUpdate  arg0  view  PlayerView  # the Player's PlayerView (the callers pass player + 0x50): +8 player_handle is compared with the second player's handle (the line repeats the name to type it)
 param  ObjectiveGetTargetPosition  arg0  position  Vector3  # out: the 3 floats of the marker's place (x, y, z) (the line repeats the name to type it)
 # extra_structures.txt
-ret  StructureIsAlive  eax  =alive  # whether the structure's hit points are over 0, the same name ItemIsAlive and ObjectHandleIsAlive give their answer
 param  ObjectSwapStructureTakeDamage  arg1  data  DamageData  # the line repeats the name to type it: +8 amount is taken off the hit points
 param  BuildingTakeDamage  arg2  data  DamageData  # the line repeats the name to type it: +4 attacker, +8 amount, +0x14 the height it hit at (position[1])
 struct  CopyRequest  8  # what message 0xF004 (copy yourself) is handed as its data: PlayerStandInEntityNodeCopy's 8-byte frame, the receiver writes the copy's handle in its second word
@@ -43838,8 +43836,6 @@ param MissileUpdateWarheads eax time  # the update's game time: ignition_time is
 param MissileUpdateWarheads arg0 missile_handle @Missile  # the handle of the entry that updates it
 field MotionListEntry 18 blend f32  # how far from motion towards second_motion: MeshUpdateSkinning hands it to TransformStateBlend
 field MotionListEntry 40 strength f32  # weight is multiplied by it (MeshUpdateSkinning): 1.0 from MotionListCreateEntry; the hover turn and climb entries get how hard it turns or climbs, 0 to 1
-field EntitySpec 020 unused_after_boost u32  # the registers store the address of unused_after_boost here; nothing reads it
-field EntitySpec 0C8 unused_after_camera_back u32  # the registers store the address of unused_after_camera_back here; nothing reads it
 field Missile 27C unused_start_angle f32  # MissileBeginFlight makes it as it makes a warhead's start_angle; nothing reads it
 field Missile 280 unused_swing f32  # as a warhead's swing, from MissileSpec +0x24; nothing reads it
 field Missile 284 unused_turn_time f32  # as a warhead's turn_time, from the literal 4500; nothing reads it
