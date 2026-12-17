@@ -143,7 +143,7 @@ uint32_t LevelIsOpen(uint32_t level)
 		second_done = 1u;
 		if (requires != 0xFFFFu)
 		{
-			if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
+			if ((((uint8_t)Level_flags(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
 				first_done = 0u;
 		}
 		else
@@ -152,10 +152,10 @@ uint32_t LevelIsOpen(uint32_t level)
 				return 1u;
 			if (requires != requires)
 			{
-				if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
+				if ((((uint8_t)Level_flags(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
 					first_done = 0u;
 				requires_also = (uint16_t)Level_requires_also(level_3);
-				if (requires_also != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
+				if (requires_also != 0xFFFFu && (((uint8_t)Level_flags(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
 					second_done = 0u;
 				if (first_done == 0u || second_done == 0u)
 					return 0u;
@@ -163,7 +163,7 @@ uint32_t LevelIsOpen(uint32_t level)
 			}
 		}
 		requires_also = (uint16_t)Level_requires_also(level_3);
-		if (requires_also != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
+		if (requires_also != 0xFFFFu && (((uint8_t)Level_flags(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
 			second_done = 0u;
 		if (first_done == 0u || second_done == 0u)
 			return 0u;
@@ -406,7 +406,7 @@ uint32_t LevelRequirementsMet(uint32_t level)
 			second_done = 1u;
 			if (requires != 0xFFFFu)
 			{
-				if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
+				if ((((uint8_t)Level_flags(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
 					first_done = 0u;
 			}
 			else
@@ -415,10 +415,10 @@ uint32_t LevelRequirementsMet(uint32_t level)
 					return 1u;
 				if (requires != requires)
 				{
-					if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
+					if ((((uint8_t)Level_flags(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
 						first_done = 0u;
 					requires_also = (uint16_t)Level_requires_also(level_3);
-					if (requires_also != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
+					if (requires_also != 0xFFFFu && (((uint8_t)Level_flags(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
 						second_done = 0u;
 					if (first_done == 0u || second_done == 0u)
 						return 0u;
@@ -426,7 +426,7 @@ uint32_t LevelRequirementsMet(uint32_t level)
 				}
 			}
 			requires_also = (uint16_t)Level_requires_also(level_3);
-			if (requires_also != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
+			if (requires_also != 0xFFFFu && (((uint8_t)Level_flags(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
 				second_done = 0u;
 			if (first_done == 0u || second_done == 0u)
 				return 0u;

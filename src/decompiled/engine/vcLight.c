@@ -926,9 +926,7 @@ typedef volatile struct
 {
 	uint32_t at_0[4];
 	uint32_t at_10;
-	uint32_t name_head;
-	uint32_t at_18;
-	uint8_t gap_1C[28];
+	uint8_t gap_14[36];
 	uint32_t at_38;
 	uint8_t gap_3C[4];
 	uint32_t at_40[5];
@@ -943,14 +941,13 @@ typedef volatile struct
 void vcLight_Register(void)
 {
 	vcLight_Register_Locals *local = NULL;
-	uint32_t bounds = 0, edx = 0, frame = 0, name_head = 0, vc_light_quadtree = 0;
+	uint32_t bounds = 0, edx = 0, frame = 0, vc_light_quadtree = 0;
 
 	g_esp = g_esp - 0x6Cu;
 	frame = g_esp;
 	local = (vcLight_Register_Locals *)XBOX_PTR(frame);
 	edx = MEM32(VcLightText_VA + 0x4u);
 	x86_rep_stos32(frame + 0x10u, 0u, 0x17u);
-	name_head = MEM32(VcLightText_VA);
 	local->at_40[0] = 0u;
 	local->at_10 = 3u;
 	local->at_38 = 3u;
@@ -960,8 +957,7 @@ void vcLight_Register(void)
 	local->at_5C = vcLight_Copy_VA;
 	local->at_40[2] = vcLight_Destroy_VA;
 	local->at_40[4] = vcLight_Load_VA;
-	local->name_head = name_head;
-	local->at_18 = edx;
+	x86_rep_movs8(frame + 0x14u, VcLightText_VA, 8u);
 	vcRegisterClass(frame + 0x10u, 0x10u);
 	bounds = frame;
 	local->at_0[0] = 0u;

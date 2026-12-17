@@ -1085,10 +1085,7 @@ void WeaponHitTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry, uint3
 		trigger_handle_2 = trigger_handle;
 		TriggerInitialize(trigger_handle_2, trigger, data_2);
 		on_weapon_hit_trigger = trigger;
-		MEM32(Trigger_name_VA(on_weapon_hit_trigger)) = MEM32(OnWeaponHitText_VA);
-		MEM32(Trigger_name_VA(on_weapon_hit_trigger) + 0x4u) = MEM32(OnWeaponHitText_VA + 0x4u);
-		MEM32(Trigger_name_VA(on_weapon_hit_trigger) + 0x8u) = MEM32(OnWeaponHitText_VA + 0x8u);
-		MEM16(Trigger_name_VA(on_weapon_hit_trigger) + 0xCu) = MEM16(OnWeaponHitText_VA + 0xCu);
+		x86_rep_movs8(Trigger_name_VA(on_weapon_hit_trigger), OnWeaponHitText_VA, 0xEu);
 		Trigger_flags(trigger) |= 1u;
 		OnWeaponHitTrigger_watched(trigger) = 0u;
 		OnWeaponHitTrigger_weapon_kind(trigger) = 0;

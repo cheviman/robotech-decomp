@@ -1164,7 +1164,8 @@ def analysis_key(for_build, refused):
                os.path.join(tools, "console", "x86", "worked_out.py"), os.path.join(tools, "console", "x86", "slot_names.py"),
                os.path.join(tools, "console", "x86", "x87_names.py"), os.path.join(tools, "console", "x86", "constant_reads.py"),
                os.path.join(tools, "console", "x86", "webs.py"), os.path.join(tools, "console", "x86", "byte_switches.py"),
-               os.path.join(tools, "core", "decompiler", "slot_webs.py")}
+               os.path.join(tools, "core", "decompiler", "slot_webs.py"), os.path.join(tools, "console", "x86", "string_copies.py"),
+               os.path.join(tools, "console", "x86", "named_places.py")}
     # of this file, what the analysis is made of: all of it down to where the writing of the C starts
     own = open(os.path.abspath(__file__), encoding="utf-8").read()
     digest.update(own[:own.index("\ndef pointer_fields(")].encode())

@@ -232,10 +232,8 @@ uint32_t ShadowBoundsUpdate(uint32_t handle, uint32_t rotation, uint32_t positio
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
-	uint32_t name_middle;
-	uint8_t at_C;
-	uint8_t gap_D[23];
+	uint32_t at_0;
+	uint8_t gap_4[32];
 	uint32_t at_24[2];
 	uint8_t gap_2C[4];
 	uint32_t at_30[5];
@@ -257,15 +255,14 @@ typedef volatile struct
 void vcShadow_Register(uint32_t edx)
 {
 	vcShadow_Register_Locals *local = NULL;
-	uint32_t frame = 0, name_middle = 0;
+	uint32_t frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcShadow_Register_Locals *)XBOX_PTR(frame);
-	edx = (edx & ~0xFFu) | MEM8(VcShadowText_VA + 0x8u);
+	edx = (edx & ~0xFFu) | ((uint8_t)VcShadowText(8));
 	x86_rep_stos32(frame, 0u, 0x17u);
-	name_middle = MEM32(VcShadowText_VA + 0x4u);
-	local->at_0[1] = MEM32(VcShadowText_VA);
+	x86_rep_movs8(frame + 4u, VcShadowText_VA, 9u);
 	local->at_30[0] = 4u;
 	local->at_30[3] = vcDefault_ReturnArg3_VA;
 	local->at_54 = vcShadow_GetSize_VA;
@@ -273,9 +270,7 @@ void vcShadow_Register(uint32_t edx)
 	local->at_4C = vcDefault_ReturnZero_VA;
 	local->at_30[2] = vcShadow_Destroy_VA;
 	local->at_30[4] = vcDefault_ReturnOne_VA;
-	local->at_0[0] = 0x14u;
-	local->name_middle = name_middle;
-	local->at_C = edx;
+	local->at_0 = 0x14u;
 	local->at_24[0] = 0x687373u;
 	local->at_24[1] = 0u;
 	vcRegisterClass(frame, 0x80u);

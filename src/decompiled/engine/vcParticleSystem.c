@@ -1363,14 +1363,9 @@ uint32_t vcParticleSystemMoved(uint32_t handle)
 typedef volatile struct
 {
 	uint32_t at_0;
-	uint32_t name_word;
-	uint32_t at_8;
-	uint32_t name_word_2;
-	uint32_t name_word_3;
+	uint8_t gap_4[32];
+	uint16_t name_word;
 	uint8_t name_byte;
-	uint8_t gap_15[15];
-	uint16_t name_word_4;
-	uint8_t name_byte_2;
 	uint8_t gap_27[1];
 	uint32_t at_28;
 	uint8_t gap_2C[4];
@@ -1390,23 +1385,16 @@ typedef volatile struct
 uint32_t vcParticleSystem_Register(void)
 {
 	vcParticleSystem_Register_Locals *local = NULL;
-	uint8_t name_byte = 0, name_byte_2 = 0;
-	uint32_t frame = 0, name_word = 0, name_word_2 = 0, type_descriptor = 0;
+	uint8_t name_byte = 0;
+	uint32_t frame = 0, name_word = 0, type_descriptor = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcParticleSystem_Register_Locals *)XBOX_PTR(frame);
 	name_word = MEM32(VcParticleSystemText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	name_word_2 = MEM32(VcParticleSystemText_VA);
-	local->at_8 = MEM32(VcParticleSystemText_VA + 0x4u);
-	name_byte_2 = MEM8(VcParticleSystemText_VA + 0x10u);
-	local->name_word = name_word_2;
-	name_word_2 = MEM32(VcParticleSystemText_VA + 0xCu);
-	local->name_byte = name_byte_2;
-	local->name_word_2 = name_word;
+	x86_rep_movs8(frame + 4u, VcParticleSystemText_VA, 0x11u);
 	name_word = (name_word & ~0xFFFFu) | MEM16(0x1A8CDCu);
-	local->name_word_3 = name_word_2;
 	name_byte = MEM8(0x1A8CDEu);
 	local->at_30[0] = 4u;
 	local->at_30[3] = vcParticleSystem_Collect_VA;
@@ -1418,8 +1406,8 @@ uint32_t vcParticleSystem_Register(void)
 	local->at_30[5] = vcParticleSystem_Reload_VA;
 	local->at_4C[1] = vcParticleSystem_InUse_VA;
 	local->at_0 = 0xBu;
-	local->name_word_4 = name_word;
-	local->name_byte_2 = name_byte;
+	local->name_word = name_word;
+	local->name_byte = name_byte;
 	local->at_28 = 7u;
 	vcRegisterClass(frame, 0x200u);
 	type_descriptor = frame + 0x5Cu;

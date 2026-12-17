@@ -4785,12 +4785,7 @@ typedef volatile struct
 	uint8_t gap_0[4];
 	uint32_t at_4[9];
 	uint32_t at_28;
-	uint32_t name_first;
-	uint32_t name_second;
-	uint32_t name_third;
-	uint32_t name_fourth;
-	uint8_t name_end;
-	uint8_t gap_3D[19];
+	uint8_t gap_2C[36];
 	uint32_t at_50;
 	uint8_t gap_54[4];
 	uint32_t at_58[6];
@@ -4805,21 +4800,13 @@ typedef volatile struct
 void vcMultiSubObject_Register(void)
 {
 	vcMultiSubObject_Register_Locals *local = NULL;
-	uint8_t name_end = 0;
-	uint32_t class_record = 0, frame = 0, name_first = 0, name_fourth = 0, name_second = 0, name_third = 0;
+	uint32_t class_record = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcMultiSubObject_Register_Locals *)XBOX_PTR(frame);
-	name_third = MEM32(VcMultiSubObjectText_VA + 0x8u);
 	x86_rep_stos32(frame + 0x28u, 0u, 0x17u);
-	name_first = MEM32(VcMultiSubObjectText_VA);
-	name_second = MEM32(VcMultiSubObjectText_VA + 0x4u);
-	local->name_third = name_third;
-	local->name_first = name_first;
-	name_fourth = MEM32(VcMultiSubObjectText_VA + 0xCu);
-	local->name_second = name_second;
-	name_end = MEM8(VcMultiSubObjectText_VA + 0x10u);
+	x86_rep_movs8(frame + 0x2Cu, VcMultiSubObjectText_VA, 0x11u);
 	class_record = frame + 0x28u;
 	local->at_58[0] = 4u;
 	local->at_58[3] = vcMultiSubObject_Collect_VA;
@@ -4830,8 +4817,6 @@ void vcMultiSubObject_Register(void)
 	local->at_58[4] = vcMultiSubObject_Load_VA;
 	local->at_58[5] = vcMultiSubObject_Reload_VA;
 	local->at_28 = 0xCu;
-	local->name_fourth = name_fourth;
-	local->name_end = name_end;
 	local->at_50 = 8u;
 	vcRegisterClass(class_record, 0x100u);
 	x86_rep_stos32(frame, 0u, 0xAu);

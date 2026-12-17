@@ -2334,9 +2334,8 @@ uint32_t vcTerrain_InUse(uint32_t object)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint16_t at_C;
-	uint8_t gap_E[22];
+	uint32_t at_0;
+	uint8_t gap_4[32];
 	uint32_t at_24[2];
 	uint8_t gap_2C[4];
 	uint32_t at_30[6];
@@ -2353,15 +2352,14 @@ typedef volatile struct
 void vcTerrain_Register(uint32_t edx)
 {
 	vcTerrain_Register_Locals *local = NULL;
-	uint32_t ecx = 0, frame = 0;
+	uint32_t frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcTerrain_Register_Locals *)XBOX_PTR(frame);
 	edx = (edx & ~0xFFFFu) | MEM16(VcTerrainText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	ecx = MEM32(VcTerrainText_VA + 0x4u);
-	local->at_0[1] = MEM32(VcTerrainText_VA);
+	x86_rep_movs8(frame + 4u, VcTerrainText_VA, 0xAu);
 	local->at_30[0] = 1u;
 	local->at_30[3] = vcTerrain_Collect_VA;
 	local->at_4C[2] = vcTerrain_GetSize_VA;
@@ -2371,9 +2369,7 @@ void vcTerrain_Register(uint32_t edx)
 	local->at_30[4] = vcTerrain_Load_VA;
 	local->at_30[5] = vcTerrain_Reload_VA;
 	local->at_4C[1] = vcTerrain_InUse_VA;
-	local->at_0[0] = 0xEu;
-	local->at_0[2] = ecx;
-	local->at_C = edx;
+	local->at_0 = 0xEu;
 	local->at_24[0] = 0x6D6876u;
 	local->at_24[1] = 9u;
 	vcRegisterClass(frame, 2u);
