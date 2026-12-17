@@ -37582,3 +37582,832 @@ local SaveGameCalculateSignature 0012DB28 esi signature_handle  # the same, -1 w
 local vcMusic_Register 0013ED14 eax name_low  # the first four bytes of the class's name, "vcMusic"
 local vcMusic_Register 0013ED01 ecx name_high  # the last four
 local vcMusic_Register 0013ED6E,0013ED81 edx name_ptr  # the copy on the stack, handed to vcRegisterClass
+# ======== section s-screens (16-12-2026): game/screens.c ========
+local  TimedTextDraw  0001CA30  eax  timed_text_handle  # TimedTextScreenHandle, the screen the draw message goes to
+local  ScreenFamilyRegisterAll  000204C7  eax  registered  # what GameObjectRegisterFamily hands back, returned
+local  ScreenDestroyElements  000205AE  esi  element_slot  # the screen's element handles destroyed one by one, 64 slots from +0x24
+local  ScreenDestroyElements  000205E0  edi  elements_left  # the screen's element handles destroyed one by one, 64 slots from +0x24
+local  ScreenDestroyElements  000205E5  eax  element_handle  # the screen's element handles destroyed one by one, 64 slots from +0x24
+local  ScreenDrawElements  000206F8  edi  screen_handle  # each of the screen's 64 element slots, then the PadReconnectText screen
+local  ScreenDrawElements  00020714  esi  element_slot  # each of the screen's 64 element slots, then the PadReconnectText screen
+local  ScreenDrawElements  00020717  ebx  elements_left  # each of the screen's 64 element slots, then the PadReconnectText screen
+local  ScreenDrawElements  00020720  eax  element_handle  # each of the screen's 64 element slots, then the PadReconnectText screen
+local  ScreenDrawElements  00020751  eax  pad_reconnect_handle  # each of the screen's 64 element slots, then the PadReconnectText screen
+local  ScreenAddElement  000207D4  eax  element_slot  # the screen's slot at +0x24 walked for the first empty one
+local  ScreenGetStartPort  00020A24  eax  start_port  # the port read through a null screen (+0x18)
+local  ScreenDrawCenteredMessage  00020B2B  esi  center_y_bits  # the frame's copy handed to vcTextDraw, at the screen's centre
+local  ScreenDrawCenteredMessage  00020B38  edi  center_x_bits  # the frame's copy handed to vcTextDraw, at the screen's centre
+local  ScreenDrawCenteredMessage  00020B60  eax  loading_text  # string 0x343 copied byte by byte into the frame's buffer
+local  ScreenDrawCenteredMessage  00020B69  ecx  copy_to  # string 0x343 copied byte by byte into the frame's buffer
+local  ScreenDrawCenteredMessage  00020B6D  esi  saved_esi  # esi kept across the call
+local  ScreenDrawCenteredMessage  00020B70  edx  text_char  # string 0x343 copied byte by byte into the frame's buffer
+local  ScreenDrawCenteredMessage  00020B89,00020BD5  ecx  text_buffer  # the frame's copy handed to vcTextDraw, at the screen's centre
+local  ScreenShowCenteredMessage  00020C4F  esi  message_text  # the message text, drawn with ScreenDrawCenteredMessage
+local  ScreenShowCenteredMessage  00020C90  edx  saved_edx  # the render states' edx; what the draw hands back
+local  ScreenShowCenteredMessage  00020C9A  esi  draw_result  # the render states' edx; what the draw hands back
+local  ConfirmDialogScreenInit  000232B1  eax  box_left  # a null handle kept in ebx; the middle of the box's rect; its left edge; style compared with 1
+local  ConfirmDialogScreenInit  000232E6  ebx  box_center_x  # a null handle kept in ebx; the middle of the box's rect; its left edge; style compared with 1
+local  ConfirmDialogScreenInit  00023508  eax  text_scan  # the label measured byte by byte (strlen)
+local  ConfirmDialogScreenInit  0002350A  edx  text_start  # the label measured byte by byte (strlen)
+local  ConfirmDialogScreenInit  00023510  ecx  text_char  # the label measured byte by byte (strlen)
+local  MenuConfirmOnStartPress  000238A8  ecx  pressed  # the pad's start press word
+local  ConfirmDialogScreenReadPad  00023996  ecx  pressed  # the 1 written to result and the sound flags; a pad's press word
+local  ConfirmDialogScreenReadPad  00023A66  eax  pressed  # the 1 written to result and the sound flags; a pad's press word
+local  ScreenCreateTextObject  000243DB  eax  timeout_seconds  # seconds handed to ConfirmDialogScreenSetTimeout; the mode stored at +0x168; the made screen
+local  ScreenCreateTextObject  000243F8  ecx  confirm_dialog_screen  # seconds handed to ConfirmDialogScreenSetTimeout; the mode stored at +0x168; the made screen
+local  ScreenCreateTextObjectFromEntity  000244EF  edi  confirm_dialog_screen  # -1 returned when no screen was made; the made screen; the mode stored at +0x168
+local  ScreenCreateTextObjectFromEntity  0002450D  eax  dialog_mode  # -1 returned when no screen was made; the made screen; the mode stored at +0x168
+local  ScreenCreateTextObjectFromEntity  0002451A  eax  mode_less_one  # -1 returned when no screen was made; the made screen; the mode stored at +0x168
+local  ScreenWidgetsReset  0002590A  edi  choice_slot  # a null handle; the two choice boxes and labels (+0x14C, +0x154) made visible
+local  ScreenWidgetsReset  00025910  ebx  choices_left  # a null handle; the two choice boxes and labels (+0x14C, +0x154) made visible
+local  ScreenWidgetsReset  00025970  edi  center_x  # a null handle; the two choice boxes and labels (+0x14C, +0x154) made visible
+local  MissionFailedScreenInit  00025A2C  eax  screen_left  # the rect's left and middle; a null handle and 0 kept in edi; the 1 stored as the create's flag
+local  MissionFailedScreenInit  00025A63  ebp  screen_center_x  # the rect's left and middle; a null handle and 0 kept in edi; the 1 stored as the create's flag
+local  MissionFailedScreenDestroyObjects  00025D41  esi  mission_failed_screen  # the screen, walked over its two choice handles (+0x14C boxes, +0x154 labels)
+local  MissionFailedScreenDestroyObjects  00025DA3  edi  choices_left  # the screen, walked over its two choice handles (+0x14C boxes, +0x154 labels)
+local  MissionFailedScreenDestroyObjects  00025DA8  eax  choice_box_handle  # the screen, walked over its two choice handles (+0x14C boxes, +0x154 labels)
+local  MissionFailedScreenDestroyObjects  00025DB8  eax  choice_label_handle  # the screen, walked over its two choice handles (+0x14C boxes, +0x154 labels)
+local  MissionFailedScreenDrawMenu  00025DF3  eax  screen_left  # the screen rect's left edge
+local  MissionFailedScreenMenuReadInput  00025ED0  edx  pad0_left_x_moved  # pad 0's stick-x press word; the screen's port then its offset into vcPads; the selected choice
+local  MissionFailedScreenMenuReadInput  00025ED9  ecx  pad_port  # pad 0's stick-x press word; the screen's port then its offset into vcPads; the selected choice
+local  MissionFailedScreenMenuReadInput  000262E3  eax  selected_item  # pad 0's stick-x press word; the screen's port then its offset into vcPads; the selected choice
+local  MissionFailedScreenMenuReadInput  000262F6  eax  pad_port  # pad 0's stick-x press word; the screen's port then its offset into vcPads; the selected choice
+local  MissionFailedScreenMenuUpdate  00026477  eax  pad_port  # each pad's stick-x press word; the screen's port then its offset into vcPads
+local  MissionFailedScreenMenuUpdate  000264F6  edx  pad0_left_x_moved  # each pad's stick-x press word; the screen's port then its offset into vcPads
+local  MissionFailedScreenMenuUpdate  000264FD  ebp  pad3_left_x_moved  # each pad's stick-x press word; the screen's port then its offset into vcPads
+local  MissionFailedScreenMenuUpdate  00026504  esi  pad1_left_x_moved  # each pad's stick-x press word; the screen's port then its offset into vcPads
+local  MissionFailedScreenMenuUpdate  0002650B  edi  pad2_left_x_moved  # each pad's stick-x press word; the screen's port then its offset into vcPads
+local  MissionFailedScreen_Startup  0002690C  eax  cursor_sounds  # what vcObjectListCreate hands back, returned
+local  MissionFailedScreen_Shutdown  0002695F  eax  released  # what vcObjectListRelease hands back, returned
+local  HUDScreenPlaceFrame  00028939  esi  hud_screen  # the screen, its frame pieces' rects (+0x180 .. +0x1B0), 0x8B above y; x kept; the last offset's result
+local  HUDScreenPlaceFrame  0002893C  ebx  piece_rect  # the screen, its frame pieces' rects (+0x180 .. +0x1B0), 0x8B above y; x kept; the last offset's result
+local  HUDScreenPlaceFrame  00028962  edi  left  # the screen, its frame pieces' rects (+0x180 .. +0x1B0), 0x8B above y; x kept; the last offset's result
+local  HUDScreenPlaceFrame  0002897C,000289BC  ebp  piece_rect  # the screen, its frame pieces' rects (+0x180 .. +0x1B0), 0x8B above y; x kept; the last offset's result
+local  HUDScreenPlaceFrame  000289A2  ebx  upper_y  # the screen, its frame pieces' rects (+0x180 .. +0x1B0), 0x8B above y; x kept; the last offset's result
+local  HUDScreenPlaceFrame  00028A17  eax  placed  # the screen, its frame pieces' rects (+0x180 .. +0x1B0), 0x8B above y; x kept; the last offset's result
+local  HUDScreen_CreateWidgets  00028A46  ecx  screen_left  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028A51  eax  screen_center_x  # the middle of the screen's rect; the object the missile lock's handle gives
+local  HUDScreen_CreateWidgets  00028A5A,00028C1C,00028FD0,00029050,00029090  ecx  screen_top  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028A64  eax  screen_center_y  # the middle of the screen's rect; the object the missile lock's handle gives
+local  HUDScreen_CreateWidgets  00028ACB,00028B40,00028BA6,00028C1A,00028CA7,00028D04,00028D71,00028EA0,00028F03,00028F69  edi  screen_left  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028ACD,00028B42,00028BA8,00028DDF,00028EA2,00028F6B  eax  screen_top  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028ADB,00028B45,00028BAB,00028D76,00028DE2,00028EA5,00028F6E,000290DB,0002911B  ecx  screen_right  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028AE2,00028B48,00028BAE,00028C22,00028EA8,00028F71  ebx  screen_bottom  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028C1F,00028CAC,00028D09  edx  screen_right  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028CA9,00028D06,00028D73,00028F05  ebx  screen_top  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028CAF,00028D0C  eax  screen_bottom  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028D0F  ecx  screen_right  # the screen rect's right edge
+local  HUDScreen_CreateWidgets  00028D79  edx  screen_bottom  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028D7C  eax  screen_right  # the screen rect's right edge
+local  HUDScreen_CreateWidgets  00028DDD  ebx  screen_left  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028DE5  edi  screen_bottom  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028F08,00028FCD,0002900D,0002904D,0002908D  eax  screen_right  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028F0B  ecx  screen_bottom  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00028FD4,00029054,00029094  edx  screen_left  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  000290DE,0002911E  edx  screen_top  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  000290E2,00029122  eax  screen_left  # the screen rect's edge it is read from
+local  HUDScreen_CreateWidgets  00029154  eax  missile_lock_object  # the middle of the screen's rect; the object the missile lock's handle gives
+local  HUDScreen_CreateWidgets  0002923B  ecx  rect_top  # a rect's words copied through the frame
+local  HUDScreen_CreateWidgets  00029242  edx  text_rect  # a rect's words copied through the frame
+local  HUDScreen_CreateWidgets  00029246  eax  rect_right  # a rect's words copied through the frame
+local  HUDScreen_CreateWidgets  0002924D  ecx  rect_bottom  # a rect's words copied through the frame
+local  HUDScreenDestroyObjects  000292EE  eax  uncreated_handle  # the word at +0x14C, destroyed like the others though nothing creates it
+local  HUDScreen_Startup  000298BB  eax  target_acquired_sound  # the TargetAcquiredSound global; the switch sound's word, then what its set-up calls hand back, returned
+local  HUDScreen_Startup  0002990A  eax  startup_result  # the TargetAcquiredSound global; the switch sound's word, then what its set-up calls hand back, returned
+local  HUDScreen_Shutdown  0002998A  eax  target_acquired_sound  # the two sound globals, released when set; the switch sound's release result is returned
+local  HUDScreen_Shutdown  000299A9  eax  target_switch_sound  # the two sound globals, released when set; the switch sound's release result is returned
+local  HUDScreenPlaceElements  00029B62  ecx  screen_left  # the screen rect's edge it is read from
+local  HUDScreenPlaceElements  00029B68  eax  screen_center_x  # the middle of the HUD's rect; the word at +0x14C; the screen's right edge; the rect copied on the stack
+local  HUDScreenPlaceElements  00029B71,00029FDD  ecx  screen_top  # the screen rect's edge it is read from
+local  HUDScreenPlaceElements  00029B7B  eax  screen_center_y  # the middle of the HUD's rect; the word at +0x14C; the screen's right edge; the rect copied on the stack
+local  HUDScreenPlaceElements  00029B84  ecx  game_object_last_handle  # what it is read from
+local  HUDScreenPlaceElements  00029BB2,00029D1A,00029E79,0002A10C  ecx  hud_top  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029BB6,00029D1E,00029E0A,00029E7D,0002A110,0002A1E6  edx  hud_right  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029BBA,00029C32,00029D22,00029E12,00029E81,00029EFC,0002A02F,0002A0A9  edi  hud_left  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029BBE,00029C36,00029D26,00029E85,0002A033  ebx  hud_bottom  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029C2A,00029D92,0002A1DB  eax  hud_top  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029C2E,00029D96,0002A0A1  ecx  hud_right  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029CA2,0002A027  edx  hud_top  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029CA6,00029EF4,00029F5F,0002A02B  eax  hud_right  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029CAA,00029D9A,00029F67  esi  hud_left  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029CAE,00029D9E  edi  hud_bottom  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029E0E,0002A1ED  eax  hud_bottom  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029E16,00029F00,0002A0AD  ebx  hud_top  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029EEE  edx  screen_right  # the middle of the HUD's rect; the word at +0x14C; the screen's right edge; the rect copied on the stack
+local  HUDScreenPlaceElements  00029EF8,00029F63  ecx  hud_bottom  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029F6B  edi  hud_top  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  00029FB2  eax  uncreated_handle  # the middle of the HUD's rect; the word at +0x14C; the screen's right edge; the rect copied on the stack
+local  HUDScreenPlaceElements  00029FC0  esi  placed_element  # the object whose rect at +4 is copied
+local  HUDScreenPlaceElements  00029FDA  eax  screen_right  # the screen rect's edge it is read from
+local  HUDScreenPlaceElements  00029FE1  edx  screen_left  # the screen rect's edge it is read from
+local  HUDScreenPlaceElements  0002A09C  eax  screen_right  # the middle of the HUD's rect; the word at +0x14C; the screen's right edge; the rect copied on the stack
+local  HUDScreenPlaceElements  0002A0A5  edx  hud_bottom  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  0002A114  ebx  hud_left  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  0002A118  esi  hud_bottom  # that word of the frame's copy of the HUD's rect
+local  HUDScreenPlaceElements  0002A1E2  ecx  frame_rect  # the middle of the HUD's rect; the word at +0x14C; the screen's right edge; the rect copied on the stack
+local  HUDScreenSetEnemyTargetVisible  0002A29A  eax  set_visible_out  # ScreenElementSetVisible's p_eax, returned
+local  HUDScreenSetBoundaryWarning  0002A2AC  eax  game_object_last_object  # what it is read from
+local  HUDScreenShowMessagePortrait  0002A30C  eax  object  # the object the handle gives (the HUD screen), then its message portrait element
+local  MissionCompleteScreenUpdatePulseAndFade  000306D9  eax  fade_alpha  # the fade's next alpha; 0xFF
+local  MissionCompleteScreenEvaluateVersusResult  00030768  edi  first_score  # the two players' counts, compared with each other and with VersusKillLimit
+local  MissionCompleteScreenEvaluateVersusResult  0003076F  esi  second_score  # the two players' kills and their difference
+local  MissionCompleteScreenEvaluateVersusResult  000307B7  eax  scores  # the two players' kills and their difference
+local  MissionCompleteScreenEvaluateVersusResult  000307BC  ebx  scores  # the two players' kills and their difference
+local  MissionCompleteScreenEvaluateVersusResult  000307BE  eax  versus_shots_hit  # what it is read from
+local  MissionCompleteScreenEvaluateVersusResult  00030905  ecx  limit  # VersusKillLimit, then the time that comes from it
+local  MissionCompleteScreenEvaluateVersusResult  0003090D  eax  score_difference  # the two players' kills and their difference
+local  MissionCompleteScreenEvaluateVersusResult  0003090F  edx  difference_sign  # the two players' kills and their difference
+local  MissionCompleteScreenEvaluateVersusResult  0003099A  edx  mission_time  # what it is read from
+local  MissionCompleteScreenEvaluateVersusResult  000309D6  edx  mission_complete_winner  # what it is read from
+local  TimeFormatMillisecondsAsClock  00030BC2  ecx  hours  # the time divided by 3600000, by 60000 mod 60 and by 1000 mod 60
+local  TimeFormatMillisecondsAsClock  00030BC8  edi  minutes  # the time divided by 3600000, by 60000 mod 60 and by 1000 mod 60
+local  TimeFormatMillisecondsAsClock  00030BD8  edx  seconds  # the time divided by 3600000, by 60000 mod 60 and by 1000 mod 60
+local  TimeFormatMillisecondsAsClock  00030BDC  ebp  seconds  # the time divided by 3600000, by 60000 mod 60 and by 1000 mod 60
+local  TimeFormatMillisecondsAsClock  00030C10,00030C69  eax  text_scan  # the formatted part measured (strlen) in the frame's text
+local  TimeFormatMillisecondsAsClock  00030C17,00030C70  edx  text_start  # the formatted part measured (strlen) in the frame's text
+local  TimeFormatMillisecondsAsClock  00030C20,00030C72  ecx  text_char  # the formatted part measured (strlen) in the frame's text
+local  TimeFormatMillisecondsAsClock  00030C2B,00030C7E  edi  append_at  # appended to the buffer's end (strcat)
+local  TimeFormatMillisecondsAsClock  00030C30,00030C80  ecx  end_char  # appended to the buffer's end (strcat)
+local  TimeFormatMillisecondsAsClock  00030C3A,00030C8A  ecx  dwords  # appended to the buffer's end (strcat)
+local  TimeFormatMillisecondsAsClock  00030C3D,00030C8D  esi  copy_from  # appended to the buffer's end (strcat)
+local  MissionCompleteScreenDrawTimeLine  00030CD7  eax  line_y  # the screen's line cursor as an integer, the rect's top
+local  MissionCompleteScreenDrawTimeLine  00030D24  eax  line_count  # vcTextDrawInRect hands back the number of lines
+local  MissionCompleteScreenDrawTimelineEntry  00030D67,00030DDB  eax  line_y  # the line's top; the section's cursor (5); the two players' counts; the text size set back
+local  MissionCompleteScreenDrawTimelineEntry  00030D72  edx  screen_right  # the line's top; the section's cursor (5); the two players' counts; the text size set back
+local  MissionCompleteScreenDrawTimelineEntry  00030E05  eax  section_cursor  # the line's top; the section's cursor (5); the two players' counts; the text size set back
+local  MissionCompleteScreenDrawTimelineEntry  00030E24  eax  missiles_fired  # the line's top; the section's cursor (5); the two players' counts; the text size set back
+local  MissionCompleteScreenDrawTimelineEntry  00030EA5  eax  shots_fired  # the line's top; the section's cursor (5); the two players' counts; the text size set back
+local  MissionCompleteScreenDrawTimelineEntry  00030F1C  eax  old_text_size  # the line's top; the section's cursor (5); the two players' counts; the text size set back
+local  MissionCompleteScreenDrawText  00030F5A  eax  winner  # the winner; the line's top and the screen's right edge
+local  MissionCompleteScreenDrawText  00030FA2  eax  line_y  # the winner; the line's top and the screen's right edge
+local  MissionCompleteScreenDrawText  00030FAD  edx  screen_right  # the winner; the line's top and the screen's right edge
+local  MissionCompleteScreenDrawText  00030FC2,00030FF5,0003103B  eax  text_rect  # the frame's rect handed to vcRectSet, the draw and the offset
+local  MissionCompleteScreenDrawText  00030FDE  ecx  pulse_alpha_bits  # the frame's rect handed to vcRectSet, the draw and the offset
+local  MissionCompleteScreenDrawText  00030FE9,0003102A  edx  text_rect  # the frame's rect handed to vcRectSet, the draw and the offset
+local  MissionCompleteScreenDrawText  0003100D  ecx  result_text_number  # the frame's rect handed to vcRectSet, the draw and the offset
+local  MissionCompleteScreenDrawText  00031070  eax  time_text  # the frame's clock text; the two labels copied into the frame byte by byte
+local  MissionCompleteScreenDrawText  000310BB,000310D6  eax  label_text  # the frame's clock text; the two labels copied into the frame byte by byte
+local  MissionCompleteScreenDrawText  000310C3,000310DE  edx  copy_to  # the frame's clock text; the two labels copied into the frame byte by byte
+local  MissionCompleteScreenDrawText  000310C7,000310E5  ecx  text_char  # the frame's clock text; the two labels copied into the frame byte by byte
+local  MissionCompleteScreenDrawText  00031155,00031186  edx  count_text  # the frame's text of each count and percentage; the first column's x
+local  MissionCompleteScreenDrawText  00031169  ebx  left_column_x  # the frame's text of each count and percentage; the first column's x
+local  MissionCompleteScreenDrawText  0003122B,00031258  ecx  count_text  # the frame's text of each count and percentage; the first column's x
+local  MissionCompleteScreenDrawText  000312F5,0003147A  ecx  winner  # the winner; the line's top and the screen's right edge
+local  MissionCompleteScreenDrawText  00031330,000314B5  eax  highlight_alpha  # the better player's colour pulses; the text size set back at the end
+local  MissionCompleteScreenDrawText  00031349,000314CE  edi  left_color  # the better player's colour pulses; the text size set back at the end
+local  MissionCompleteScreenDrawText  0003137D,00031502  esi  right_color  # the better player's colour pulses; the text size set back at the end
+local  MissionCompleteScreenDrawText  000313B3,00031538  edx  percent_text  # the frame's text of each count and percentage; the first column's x
+local  MissionCompleteScreenDrawText  000313E1,00031566  ecx  percent_text  # the frame's text of each count and percentage; the first column's x
+local  MissionCompleteScreenDrawText  0003159F  eax  old_text_size  # the better player's colour pulses; the text size set back at the end
+local  MissionCompleteScreenBuildSections  000315C0  eax  level_was_finished  # what it is read from
+local  MissionCompleteScreenBuildSections  000315F0  eax  always_unfinished  # the chapter's flag; section 0's count
+local  MissionCompleteScreenBuildSections  000316C7  eax  section_count  # the chapter's flag; section 0's count
+local  MissionCompleteScreenSectionDraw  00031789  eax  mission_complete_screen_section_count  # what it is read from
+local  MissionCompleteScreenSectionDraw  000317AA  eax  line_text  # the line's formatted text and colour
+local  MissionCompleteScreenSectionDraw  000317F6  ecx  mission_complete_unlocked_group  # what it is read from
+local  MissionCompleteScreenSectionDraw  0003186D  esi  line_color  # the line's formatted text and colour
+local  MissionCompleteScreenComputeSectionCount  000319B0  eax  mission_unlock_count  # what it is read from
+local  MissionCompleteScreenComputeSectionCount  000319B5  edx  section_count  # the unlock entry's level, the section's count
+local  MissionCompleteScreenComputeSectionCount  000319C7  esi  entries_left  # the unlock entry's level, the section's count
+local  MissionCompleteScreenComputeSectionCount  000319D0  eax  level_number  # the unlock entry's level, the section's count
+local  MissionCompleteScreenDrawSections  00031A10  eax  unlock_count  # the section's cursor or unlock count; the line's top, text and colour
+local  MissionCompleteScreenDrawSections  00031A33  eax  line_y  # the section's cursor or unlock count; the line's top, text and colour
+local  MissionCompleteScreenDrawSections  00031A69  eax  mission_complete_screen_section_count  # what it is read from
+local  MissionCompleteScreenDrawSections  00031A8A  eax  line_text  # the section's cursor or unlock count; the line's top, text and colour
+local  MissionCompleteScreenDrawSections  00031AEE  ecx  mission_complete_screen_section_cursor  # what it is read from
+local  MissionCompleteScreenDrawSections  00031B00  eax  level  # the parameter it is handed to
+local  MissionCompleteScreenDrawSections  00031B81  esi  line_color  # the section's cursor or unlock count; the line's top, text and colour
+local  MissionCompleteScreenComputeValidSectionCount  00031BE0  edx  entries_left  # section 2's count
+local  MissionCompleteScreenComputeValidSectionCount  00031BE6  ecx  section_count  # section 2's count
+local  MissionCompleteScreenDrawSection  00031C30  eax  unlock_count  # the section's cursor or unlock count; the line's top, text and colour
+local  MissionCompleteScreenDrawSection  00031C47  eax  line_y  # the section's cursor or unlock count; the line's top, text and colour
+local  MissionCompleteScreenDrawSection  00031C7D  eax  mission_complete_screen_section_count  # what it is read from
+local  MissionCompleteScreenDrawSection  00031C9E  eax  line_text  # the section's cursor or unlock count; the line's top, text and colour
+local  MissionCompleteScreenDrawSection  00031D02  ecx  mission_complete_screen_section_cursor  # what it is read from
+local  MissionCompleteScreenDrawSection  00031D10  eax  paint_design  # the section's cursor or unlock count; the line's top, text and colour
+local  MissionCompleteScreenDrawSection  00031D5C  edi  text_number  # the parameter it is handed to
+local  MissionCompleteScreenDrawSection  00031D7F  esi  line_color  # the section's cursor or unlock count; the line's top, text and colour
+local  MissionCompleteScreenDrawFinishedLevel  00031E41  edi  level  # the parameter it is handed to
+local  MissionCompleteScreenDrawFinishedLevel  00031E69  eax  line_y  # the line's top, text and colour
+local  MissionCompleteScreenDrawFinishedLevel  00031EC7  eax  line_text  # the line's top, text and colour
+local  MissionCompleteScreenDrawFinishedLevel  00031F08  edi  text_number  # the parameter it is handed to
+local  MissionCompleteScreenDrawFinishedLevel  00031F31  esi  line_color  # the line's top, text and colour
+local  MissionCompleteScreenCountSections  00031F80  eax  mission_unlock_count  # what it is read from
+local  MissionCompleteScreenCountSections  00031F85  ecx  section_count  # the unlock entry's kind, the section's count and cursor
+local  MissionCompleteScreenCountSections  00031F98  esi  entries_left  # the unlock entry's kind, the section's count and cursor
+local  MissionCompleteScreenCountSections  00031FA0  eax  entry_kind  # the unlock entry's kind, the section's count and cursor
+local  MissionCompleteScreenDrawSectionLines  0003202C  ebp  drawn  # the line's top, the unlock entry's kind, its formatted text and colour
+local  MissionCompleteScreenDrawSectionLines  00032061  eax  line_y  # the line's top, the unlock entry's kind, its formatted text and colour
+local  MissionCompleteScreenDrawSectionLines  0003208B  eax  mission_unlock_count  # what it is read from
+local  MissionCompleteScreenDrawSectionLines  0003209C  edx  entries_left  # the line's top, the unlock entry's kind, its formatted text and colour
+local  MissionCompleteScreenDrawSectionLines  000320A0  eax  entry_kind  # the line's top, the unlock entry's kind, its formatted text and colour
+local  MissionCompleteScreenDrawSectionLines  000320D8  eax  mission_complete_screen_section_count  # what it is read from
+local  MissionCompleteScreenDrawSectionLines  000320F9  eax  line_text  # the line's top, the unlock entry's kind, its formatted text and colour
+local  MissionCompleteScreenDrawSectionLines  000321B4,0003223D,000322D1  esi  line_color  # the line's top, the unlock entry's kind, its formatted text and colour
+local  MissionCompleteScreenSection4CountItems  000323E0  eax  mission_unlock_count  # what it is read from
+local  MissionCompleteScreenSection4CountItems  000323E5  edx  section_count  # section 4's count
+local  MissionCompleteScreenSection4CountItems  000323F7  esi  entries_left  # section 4's count
+local  MissionCompleteScreenDrawList  00032461  eax  line_y  # the line's top, formatted text and colour
+local  MissionCompleteScreenDrawList  0003248B,0003266D  ecx  mission_unlock_count  # what it is read from
+local  MissionCompleteScreenDrawList  000324C9,000326BE  eax  mission_complete_screen_section_count  # what it is read from
+local  MissionCompleteScreenDrawList  000324EA,000326DF  eax  line_text  # the line's top, formatted text and colour
+local  MissionCompleteScreenDrawList  00032643,000327A0  esi  line_color  # the line's top, formatted text and colour
+local  MissionCompleteScreenDraw  0003289C  eax  left  # the loop's count left; the caption's bytes; the frame's text
+local  MissionCompleteScreenDraw  00032987  eax  text_scan  # the loop's count left; the caption's bytes; the frame's text
+local  MissionCompleteScreenDraw  0003298F  edx  text_buffer  # the loop's count left; the caption's bytes; the frame's text
+local  MissionCompleteScreenDraw  000329FF  ecx  text_buffer  # the loop's count left; the caption's bytes; the frame's text
+local  MissionCompleteScreenDraw  00032AC7  eax  chapter  # what it is read from
+local  MissionCompleteScreenDraw  00032AE7  eax  draw_result  # the loop's count left; the caption's bytes; the frame's text
+local  MissionCompleteScreenUpdate  00032B5F,00032B7A  eax  pad_offset  # the port's offset into vcPads
+local  MissionCompleteScreenUpdate  00032CAA,00032CD8,00032E01  eax  count_left  # the counts taken down
+local  MissionCompleteScreenUpdate  00032E90  eax  active_result  # the counts taken down
+local  MissionCompleteScreenSetHeldTail  00032FCC  eax  game_object_last_object  # what it is read from
+local  MissionCompleteScreenInit  000330A6  ecx  box_height  # the title's row, the background's height
+local  MissionCompleteScreenInit  000330F0  eax  title_row  # the title's row, the background's height
+local  MissionCompleteScreenInit  000332FA  edi  alignment  # the title's row, the background's height
+local  TextDrawInRectAdvance  000336E9  eax  next_y  # the y below the lines drawn
+local  ChapterLoadingScreenDraw  000338D7  ebp  x_bits  # the text's place; the y walked down the screen
+local  ChapterLoadingScreenDraw  000338FD  edx  text_buffer  # the y TextDrawInRectAdvance hands back; the heights of its rects; the frame's text
+local  ChapterLoadingScreenDraw  0003392B,00033A2B,00033A73,00033CD4,00033D20  ecx  text_buffer  # the y TextDrawInRectAdvance hands back; the heights of its rects; the frame's text
+local  ChapterLoadingScreenDraw  000339FC,00033CAA  eax  copy_from  # the string copied byte by byte, its NUL included
+local  ChapterLoadingScreenDraw  00033A04,00033CB2  edx  copy_to  # where the string's bytes go
+local  ChapterLoadingScreenDraw  00033A08,00033CB6  ecx  text_char  # a byte of a string copied or measured up to its NUL
+local  ChapterLoadingScreenDraw  00033B19  esi  y_bits  # the text's place; the y walked down the screen
+local  ChapterLoadingScreenDraw  00033B6D,00033BE4  edi  text  # what it is read from
+local  ChapterLoadingScreenDraw  00033B98,00033C07,00033C67  eax  next_y  # the y TextDrawInRectAdvance hands back; the heights of its rects; the frame's text
+local  ChapterLoadingScreenDraw  00033BAA  esi  text_y  # the text's place; the y walked down the screen
+local  ChapterLoadingScreenDraw  00033C44  ebx  text  # what it is read from
+local  PadConfirmFlagSet  00033D82  eax  pad_offset  # the screen's port times 0x210, the offset into vcPads
+local  LoadingScreenGetTitleRow  000340E7  eax  title_row  # LevelLoadingScreen.title_row of the level
+local  LoadingScreenGetTitleTexture  000340F7  ecx  title_texture  # LevelLoadingScreen.title_texture of the level
+local  LoadingProgressUpdate  000341E8,0003421A  eax  render_result  # what LoadingScreenRender hands back
+local  MainMenuCodeSequence  000346B3  eax  pad0_left_pressed  # the pad's press word it is read from
+local  MainMenuCodeSequence  000346B8  edx  pad1_left_x_pressed  # the pad's press word it is read from
+local  MainMenuCodeSequence  000346BE  ecx  pad0_left_x_pressed  # the pad's press word it is read from
+local  MainMenuCodeSequence  000346C5  ebx  pad3_left_x_pressed  # the pad's press word it is read from
+local  MainMenuCodeSequence  000346CD  esi  pad2_left_x_pressed  # the pad's press word it is read from
+local  MainMenuCodeSequence  0003481F  esi  pad2_left_y_pressed  # the pad's press word it is read from
+local  MainMenuCodeSequence  0003482B  ecx  pad0_left_y_pressed  # the pad's press word it is read from
+local  MainMenuCodeSequence  000348A7  ebp  right_word  # the buttons pressed this frame; the step in the cheat's sequence
+local  MainMenuCodeSequence  0003495D  edx  left_word  # the buttons pressed this frame; the step in the cheat's sequence
+local  MainMenuCodeSequence  0003498A  ecx  up_word  # the buttons pressed this frame; the step in the cheat's sequence
+local  MainMenuCodeSequence  00034A9D  eax  button_count  # the buttons pressed this frame; the step in the cheat's sequence
+local  MainMenuCodeSequence  00034AD3  eax  code_step  # the buttons pressed this frame; the step in the cheat's sequence
+local  MainMenuEnterCode  00034B11  esi  code  # what it is read from
+local  MainMenuEnterCode  00034B25,00034B50,00034B85,00034BB0,00034BDB,00034C06,00034C38,00034C66,00034C94,00034CC2,00034CED,00034D18  eax  compared  # crt_stricmp of the code with each cheat; one of three speeches at random
+local  MainMenuEnterCode  00034D35  eax  main_menu_code_answer  # what it is read from
+local  MainMenuEnterCode  00034D45  ecx  speech_kind  # crt_stricmp of the code with each cheat; one of three speeches at random
+local  MainMenuEnterCode  00034D4A  edx  speech_choice  # crt_stricmp of the code with each cheat; one of three speeches at random
+local  MenuVeritechVariantSet  00034E0E  edi  entity_name_va  # walks VeritechEntityNames in steps of 0x23
+local  SkinTextApplyToHandleIfTypeAllowed  00034E79  eax  object_type  # the handle's type bits, compared with the allowed types
+local  SkinTextApplyToNamedObjects  00034EA6  esi  entity_name  # the entity names walked
+local  SkinTextApplyToNamedObjects  00034ED7  ecx  chapter  # the entity names walked
+local  MainMenuScreenSetup  0003509A  ebx  incoming_eax  # the state's switch
+local  MainMenuScreenSetup  000350F3  eax  state_index  # the state's switch
+local  MainMenuScreenSetup  0003522B  ecx  state_case  # the state's switch
+local  MainMenuScreenSetup  000353A4  eax  screen_handle  # the parameter it is handed to
+local  MainMenuScreenSetupForObject  00035435,0003544F,0003546F,0003548F,000354BA  eax  setup_result  # the screen's handle handed to MainMenuScreenSetup, then what that hands back
+local  MainMenuScreenSendToChildren  0003557A  eax  receiver  # the parameter it is handed to
+local  MainMenuScreenBroadcastToChildren  000355BA  eax  receiver  # the parameter it is handed to
+local  MainMenuScreenDraw  000355FA  eax  receiver  # the parameter it is handed to
+local  MainMenuScreenInitialize  00035A8C  eax  main_menu_return_state  # what it is read from
+local  MainMenuScreenInitialize  00035A9F,00035ABA  eax  main_menu_screen_handle  # what it is read from
+local  MainMenuScreenInitialize  00035B21  edi  main_menu_veritech_slot  # what it is read from
+local  MenuVeritechSetMotion  00044B07  edx  walk_motion  # one of the two walk motions
+local  VeritechChoiceScreenInit  00049E5C  eax  player  # what it is read from
+local  VeritechChoiceScreenInit  00049E5F,0004A460  edi  level_number  # the parameter it is handed to
+local  VeritechChoiceScreenInit  00049F23,00049F4C  eax  is_open  # the choice's open flag; the row's place
+local  VeritechChoiceScreenInit  00049F9D  eax  screen_left  # the screen rect's edge it is read from
+local  VeritechChoiceScreenInit  0004A228  eax  row_y  # the choice's open flag; the row's place
+local  VeritechChoiceScreenDrawStatus  0004AA99,0004AABF  eax  widget  # what it is read from
+local  VeritechChoiceScreenDrawStatus  0004AD20  eax  top  # a y taken from the rect's second word less 300
+local  LevelSelectScreenShowLevel  000A17CE  edi  cell_slot  # the nine cell slots hidden; the chapter's first level
+local  LevelSelectScreenShowLevel  000A17D4  ebp  slots_left  # the nine cell slots hidden; the chapter's first level
+local  LevelSelectScreenShowLevel  000A1837  eax  handle  # the parameter it is handed to
+local  LevelSelectScreenShowLevel  000A1842  eax  game_object_last_object  # what it is read from
+local  LevelSelectScreenShowLevel  000A186F  ebp  first_level  # the nine cell slots hidden; the chapter's first level
+local  LevelSelectScreenShowLevel  000A19A9  ebx  level_index  # what it is read from
+local  LevelSelectScreenShowLevel  000A19F8  eax  cells_left  # the nine cell slots hidden; the chapter's first level
+local  LevelSelectScreenInit  000A1B57  edx  screen_top  # the screen rect's edge it is read from
+local  LevelSelectScreenInit  000A1BFA,000A1F8A,000A204B  eax  game_mode  # what it is read from
+local  LevelSelectScreenInit  000A1EE7  ebx  picture_position  # the cell slots and the positions table walked
+local  LevelSelectScreenInit  000A1EEC  ebp  cell_slot  # the cell slots and the positions table walked
+local  LevelSelectScreenInit  000A2044  eax  screen_copy  # what it is read from
+local  LevelSelectScreen_Startup  000A2460  ebx  sprite  # the picture's cell in the sheet; the sprites walked
+local  LevelSelectScreen_Startup  000A2491  eax  cell_top  # the picture's cell in the sheet; the sprites walked
+local  LevelSelectScreen_Startup  000A2498  ecx  cell_left  # the picture's cell in the sheet; the sprites walked
+local  LevelSelectScreen_Startup  000A24EE  eax  sounds_result  # the picture's cell in the sheet; the sprites walked
+local  LevelSelectScreen_Shutdown  000A2501  esi  sprite  # the level pictures released, then the sounds
+local  LevelSelectScreen_Shutdown  000A2529  eax  released  # the level pictures released, then the sounds
+local  MenuCursorSoundGet  000A52C0  eax  sound  # MenuCursorSound, or the one just created
+local  MissionLogScreenStart  000A536C  eax  screen_left  # the screen rect's edge it is read from
+local  MissionLogScreenStart  000A5396  ebp  title_x  # the title's middle
+local  MissionLogScreen_StateMachine  000A54E8  edx  sender  # what it is read from
+local  MissionLogScreen_StateMachine  000A55EF  eax  handle  # the parameter it is handed to
+local  VersusSetupScreenHandleRoundsRow  000ADB3B,000ADB44  eax  count_left  # the counts taken down
+local  VersusSetupScreenBuildElements  000AE1E8  eax  screen_left  # the screen rect's edge it is read from
+local  VersusSetupScreenBuildElements  000AE20F  ebx  center_x  # the screen's middle; LevelCurrent less the first versus level; each option box's width
+local  VersusSetupScreenBuildElements  000AE22A  eax  center_y  # the screen's middle; LevelCurrent less the first versus level; each option box's width
+local  VersusSetupScreenBuildElements  000AE2D4  edx  screen_right  # the screen rect's edge it is read from
+local  VersusSetupScreenBuildElements  000AE481  eax  level_index  # the screen's middle; LevelCurrent less the first versus level; each option box's width
+local  VersusSetupScreenBuildElements  000AE6CD,000AE8B9,000AEA27,000AEB95,000AED11,000AEEA1  ebx  box_width  # the screen's middle; LevelCurrent less the first versus level; each option box's width
+local  VersusSetupScreenReadPad  000AF218,000AF313,000AF70D,000AF7C9,000AF80B,000AF961,000AF9BC,000AFB16,000AFB51,000AFC9D  eax  pad_offset  # a port times vcPads' stride
+local  VersusSetupScreenReadPad  000AF397  ebp  pad3_left_y_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF39D  ebx  pad2_left_y_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF3A3  edx  pad1_left_y_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF3A9,000AF701  ecx  pad0_left_y_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF51F  ebp  pad3_left_x_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF525  ebx  pad2_left_x_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF52B  edx  pad1_left_x_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF531,000AF9B0  ecx  pad0_left_x_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF6EF  esi  pad3_left_y_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF6F5  ebp  pad2_left_y_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF6FB  ebx  pad1_left_y_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF99E  esi  pad3_left_x_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF9A4  ebp  pad2_left_x_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AF9AA  ebx  pad1_left_x_pressed  # the pad's press word it is read from
+local  VersusSetupScreenReadPad  000AFD4B  ebx  up  # the parameter it is handed to
+local  VersusSetupScreenReadPad  000AFD51  esi  down  # the parameter it is handed to
+local  InterviewsScreenInit  000AFF91  eax  screen_left  # the screen rect's edge it is read from
+local  InterviewsScreenInit  000AFF96  ebp  box_width  # the screen's width; the list made; the title's box centred on it
+local  InterviewsScreenInit  000AFFB7  ebx  box_x  # the screen's width; the list made; the title's box centred on it
+local  InterviewsScreenInit  000B001D  ebp  text_count  # the screen's width; the list made; the title's box centred on it
+local  InterviewsScreenInit  000B006F  ecx  screen_bottom  # the screen rect's edge it is read from
+local  InterviewsScreenInit  000B0076,000B00E2  eax  screen_width  # the screen's width; the list made; the title's box centred on it
+local  InterviewsScreenInit  000B00C5  eax  list  # the screen's width; the list made; the title's box centred on it
+local  InterviewsScreenInit  000B00CA  edi  list  # the parameter it is handed to
+local  DifficultyScreenCreate  000B044A  eax  screen_left  # the screen rect's edge it is read from
+local  DifficultyScreenCreate  000B044F  ecx  title_width  # the title box's width and middle
+local  DifficultyScreenCreate  000B046C  ebx  title_x  # the title box's width and middle
+local  DifficultyScreenCreate  000B047D  eax  title_width  # the title box's width and middle
+local  DifficultyScreenCreate  000B04EF,000B051D,000B059D  ecx  screen_bottom  # the screen rect's edge it is read from
+local  DifficultyScreenCreate  000B050C  ecx  screen_left  # the screen rect's edge it is read from
+local  DifficultyScreenCreate  000B051B  eax  box_width  # the title box's width and middle
+local  DifficultyScreenCreate  000B057E  edi  object_handle  # what it is read from
+local  DifficultyScreenCreate  000B0591  eax  screen_top  # the screen rect's edge it is read from
+local  DifficultyScreenCreate  000B0598  edx  screen_right  # the screen rect's edge it is read from
+local  DifficultyScreenCreate  000B059B  ebx  screen_left  # the screen rect's edge it is read from
+local  DifficultyScreenUpdate  000B068D  eax  pad_offset  # the screen's port times 0x210, the offset into vcPads
+local  DifficultyScreen_StateMachine  000B0728  edx  sender  # what it is read from
+local  DifficultyScreen_StateMachine  000B07F0  eax  handle  # the parameter it is handed to
+local  SubtitlesScreenCreateElements  000B098E  eax  screen_left  # the screen rect's edge it is read from
+local  SubtitlesScreenCreateElements  000B0993  ecx  title_width  # the title box's width and middle; the option box's width
+local  SubtitlesScreenCreateElements  000B09B2  ebx  title_x  # the title box's width and middle; the option box's width
+local  SubtitlesScreenCreateElements  000B09C1  edi  title_width  # the title box's width and middle; the option box's width
+local  SubtitlesScreenCreateElements  000B0BE1  ebx  string_table  # what it is read from
+local  SubtitlesScreenCreateElements  000B0C03  edi  box_width  # the title box's width and middle; the option box's width
+local  SubtitlesScreenReadPad  000B0DF1  edi  now  # the message's time; the port's offset into vcPads
+local  SubtitlesScreenReadPad  000B0E1F,000B0EF0  eax  pad_offset  # the message's time; the port's offset into vcPads
+local  SubtitlesScreenReadPad  000B0FC0,000B1340  ebp  pad3_left_y_pressed  # the pad's press word it is read from
+local  SubtitlesScreenReadPad  000B0FC6,000B1346  ebx  pad2_left_y_pressed  # the pad's press word it is read from
+local  SubtitlesScreenReadPad  000B0FCC,000B134C  edx  pad1_left_y_pressed  # the pad's press word it is read from
+local  SubtitlesScreenReadPad  000B0FD2,000B1352  ecx  pad0_left_y_pressed  # the pad's press word it is read from
+local  SubtitlesScreenReadPad  000B116A,000B15EB  ebp  pad3_left_x_pressed  # the pad's press word it is read from
+local  SubtitlesScreenReadPad  000B1170,000B15F1  ebx  pad2_left_x_pressed  # the pad's press word it is read from
+local  SubtitlesScreenReadPad  000B1176,000B15F7  edx  pad1_left_x_pressed  # the pad's press word it is read from
+local  SubtitlesScreenReadPad  000B117C,000B15FD  ecx  pad0_left_x_pressed  # the pad's press word it is read from
+local  SubtitlesScreenReadPad  000B131B  ecx  hold_from  # the message's time; the port's offset into vcPads
+local  MusicVolumeAdjust  000B1BE6  eax  music_volume_edit  # what it is read from
+local  SoundVolumeAdjust  000B1C86  eax  sound_volume_edit  # what it is read from
+local  SoundOptionsCreate  000B1CFA  eax  screen_left  # the screen rect's edge it is read from
+local  SoundOptionsCreate  000B1CFF  ecx  title_width  # the title box's width and middle; the handle the elements are added to
+local  SoundOptionsCreate  000B1D22  ebx  title_x  # the title box's width and middle; the handle the elements are added to
+local  SoundOptionsCreate  000B1D3D  edi  title_width  # the title box's width and middle; the handle the elements are added to
+local  SoundOptionsCreate  000B1DCB  ebx  screen_handle  # the title box's width and middle; the handle the elements are added to
+local  VolumeBarsDraw  000B2085,000B2373  edi  bar_offset  # the two bars' volumes, clamped at 0, one quad per step
+local  VolumeBarsDraw  000B20DA  ecx  music_volume  # the two bars' volumes, clamped at 0, one quad per step
+local  VolumeBarsDraw  000B20F3,000B2196,000B2255,000B22E0,000B23DC,000B247F,000B2543,000B25D3  eax  volume_bar_alpha  # what it is read from
+local  VolumeBarsDraw  000B2120,000B2409  edi  filled_bars  # the two bars' volumes, clamped at 0, one quad per step
+local  VolumeBarsDraw  000B23C8  ecx  sound_volume  # the two bars' volumes, clamped at 0, one quad per step
+local  SoundSettingsScreenReadPad  000B2681  ebp  now  # the message's time; the port's offset into vcPads; the music volume edited and clamped
+local  SoundSettingsScreenReadPad  000B26AF,000B2744  eax  pad_offset  # the message's time; the port's offset into vcPads; the music volume edited and clamped
+local  SoundSettingsScreenReadPad  000B270E  ecx  music_volume  # the message's time; the port's offset into vcPads; the music volume edited and clamped
+local  SoundSettingsScreenReadPad  000B27C8  eax  sound_volume  # what it is read from
+local  SoundSettingsScreenReadPad  000B27D5  ecx  clamped_volume  # the message's time; the port's offset into vcPads; the music volume edited and clamped
+local  SoundSettingsScreenReadPad  000B2828  esi  pad3_left_y_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B282E  ebx  pad2_left_y_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B2834,000B2BA0  edx  pad1_left_y_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B283A,000B2BA6  ecx  pad0_left_y_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B29AC  esi  pad3_left_x_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B29B2  ebx  pad2_left_x_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B29B8,000B2E35  edx  pad1_left_x_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B29BE,000B2E3B  ecx  pad0_left_x_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B2A6A  edi  left_word  # the message's time; the port's offset into vcPads; the music volume edited and clamped
+local  SoundSettingsScreenReadPad  000B2B59  eax  hold_from  # the message's time; the port's offset into vcPads; the music volume edited and clamped
+local  SoundSettingsScreenReadPad  000B2B94  edi  pad3_left_y_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B2B9A  esi  pad2_left_y_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B2E29  edi  pad3_left_x_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B2E2F  esi  pad2_left_x_pressed  # the pad's press word it is read from
+local  SoundSettingsScreenReadPad  000B3343  eax  row_count  # the message's time; the port's offset into vcPads; the music volume edited and clamped
+local  SoundSettingsScreenReadPad  000B3390  ebx  left  # the parameter it is handed to
+local  SoundSettingsScreenReadPad  000B3394  ebp  right  # the parameter it is handed to
+local  ScreenFamilyGetParentScreen  000B3681,000B368E  eax  parent_screen  # the word at +0x144
+local  MusicGetVolume  000B36A0  eax  music_volume  # what it is read from
+local  SoundGetVolume  000B36B0  eax  sound_volume  # what it is read from
+local  ControlSetupScreenInit  000B3CD4  eax  screen_left  # the screen rect's edge it is read from
+local  ControlSetupScreenInit  000B3CF8  ebx  title_x  # the title's middle; each option box's width
+local  ControlSetupScreenInit  000B3E14  ebx  text_number  # the parameter it is handed to
+local  ControlSetupScreenInit  000B4033  ebx  string_table  # what it is read from
+local  ControlSetupScreenInit  000B4055,000B41C0,000B432B  edi  box_width  # the title's middle; each option box's width
+local  ControlSetupScreenReadPad  000B45C1  ebx  now  # the message's time; the port's offset into vcPads
+local  ControlSetupScreenReadPad  000B45EF,000B4689  eax  pad_offset  # the message's time; the port's offset into vcPads
+local  ControlSetupScreenReadPad  000B474E,000B4AA9  ebx  pad3_left_y_pressed  # the pad's press word it is read from
+local  ControlSetupScreenReadPad  000B4754,000B4AAF  esi  pad2_left_y_pressed  # the pad's press word it is read from
+local  ControlSetupScreenReadPad  000B475A,000B4AB5  edx  pad1_left_y_pressed  # the pad's press word it is read from
+local  ControlSetupScreenReadPad  000B4760,000B4ABB  ecx  pad0_left_y_pressed  # the pad's press word it is read from
+local  ControlSetupScreenReadPad  000B48D2,000B4D54  ebx  pad3_left_x_pressed  # the pad's press word it is read from
+local  ControlSetupScreenReadPad  000B48D8,000B4D5A  esi  pad2_left_x_pressed  # the pad's press word it is read from
+local  ControlSetupScreenReadPad  000B48DE,000B4D60  edx  pad1_left_x_pressed  # the pad's press word it is read from
+local  ControlSetupScreenReadPad  000B48E4,000B4D66  ecx  pad0_left_x_pressed  # the pad's press word it is read from
+local  ControlSetupScreenReadPad  000B4A83  eax  hold_from  # the message's time; the port's offset into vcPads
+local  ControlSetupScreenReadPad  000B50FC  edi  up  # the parameter it is handed to
+local  ControlSetupScreenReadPad  000B5102  edx  down  # the parameter it is handed to
+local  ControlSetupScreenReadPad  000B5110  ecx  right  # the parameter it is handed to
+local  ControlSetupScreenReadPad  000B5132,000B5137  eax  count_left  # the message's time; the port's offset into vcPads
+local  VibrationSetKept  000B5314  ecx  vibration_on  # what it is read from
+local  MedalsScreenDrawHud  000B549E  ebx  star_index  # the rank's stars in a row
+local  MedalsScreenDrawHud  000B54A0  edi  star_x  # the rank's stars in a row
+local  MedalsScreenDrawHud  000B55B7  eax  text_a_y  # what it is read from
+local  MedalsScreenDrawHud  000B55C0  ecx  text_a_x  # what it is read from
+local  MedalsScreenDrawHud  000B5629  eax  text_b_y  # what it is read from
+local  MedalsScreenDrawHud  000B562E  ecx  text_b_x  # what it is read from
+local  MedalsScreen_Startup  000B569A  esi  picture_name  # the picture names walked
+local  MedalsScreen_Startup  000B56D7  eax  startup_result  # the picture names walked
+local  MedalsScreen_Shutdown  000B5716  eax  picture  # read from medals_screen_picture_entry and released
+local  MedalsScreenPlaceBoxes  000B5771  ecx  text_a_x  # what it is read from
+local  MedalsScreenPlaceBoxes  000B5779  ebp  screen_right  # the screen's edges; the boxes kept inside them
+local  MedalsScreenPlaceBoxes  000B5781  edi  screen_left  # the screen's edges; the boxes kept inside them
+local  MedalsScreenPlaceBoxes  000B57A6  esi  text_a_y  # the screen's edges; the boxes kept inside them
+local  MedalsScreenPlaceBoxes  000B57AC  edx  screen_top  # the screen's edges; the boxes kept inside them
+local  MedalsScreenPlaceBoxes  000B57B4  ebx  screen_bottom  # the screen's edges; the boxes kept inside them
+local  MedalsScreenPlaceBoxes  000B57C0  eax  box_top  # the screen's edges; the boxes kept inside them
+local  MedalsScreenPlaceBoxes  000B57CF  ecx  picture_x  # what it is read from
+local  MedalsScreenPlaceBoxes  000B57ED  ecx  picture_y  # what it is read from
+local  MedalsScreenPlaceBoxes  000B580E  ecx  text_b_x  # what it is read from
+local  MedalsScreenPlaceBoxes  000B582F  ecx  text_b_y  # what it is read from
+local  MedalsScreenPlaceBoxes  000B58A8  edx  text_b_y  # what it is read from
+local  MissionCompleteScreenGetDrawId  000B58F0  eax  text_number  # the award's text number
+local  MedalsScreenSetAward  000B5BF8  eax  text_number  # the award's text; its picture's cell in the sheet; the rank given
+local  MedalsScreenSetAward  000B5C48  eax  picture_offset  # the award's text; its picture's cell in the sheet; the rank given
+local  MedalsScreenSetAward  000B5C4B  ecx  picture_top  # the award's text; its picture's cell in the sheet; the rank given
+local  MedalsScreenSetAward  000B5C57  eax  picture_left  # the award's text; its picture's cell in the sheet; the rank given
+local  MedalsScreenSetAward  000B5CAB  ecx  rank_value  # the award's text; its picture's cell in the sheet; the rank given
+local  MedalsScreenSetAward  000B5CDE  eax  award_text  # the award's text; its picture's cell in the sheet; the rank given
+local  AwardsScreenDrawSelection  000B6018  eax  screen_width  # vcScreenRect's right minus its left
+local  AwardsScreen_Startup  000B6066  ebx  sprite  # the sprites walked; the picture's cell
+local  AwardsScreen_Startup  000B6082  ecx  picture_top  # the sprites walked; the picture's cell
+local  AwardsScreen_Startup  000B6085  eax  picture_left  # the sprites walked; the picture's cell
+local  AwardsScreen_Startup  000B613E  eax  startup_result  # the sprites walked; the picture's cell
+local  AwardsScreen_Shutdown  000B6171  esi  sprite_va  # walks AwardsScreenSprites in steps of a sprite, releasing each
+local  ScreenIsDone  000B6221,000B622E  eax  done  # the word at +0x140
+local  AwardsScreenInit  000B6423  ecx  screen_handle  # the parameter it is handed to
+local  AwardsScreenInit  000B6431  ebp  list_x  # the list's place
+local  AwardsScreenInit  000B6433  ebx  list_y  # the list's place
+local  AwardsScreenInit  000B6595  edi  clear_at  # the list's place
+local  AwardsScreenReadPad  000B6709  eax  pad_offset  # the port's offset into vcPads
+local  AwardsScreenReadPad  000B6784  eax  active_result  # the port's offset into vcPads
+local  AwardsScreenReadPad  000B679C  eax  selection_result  # the port's offset into vcPads
+local  AwardsScreen_StateMachine  000B67B8  eax  handle  # what it is read from
+local  InputRepeatFlagGet  000B6980  eax  credits_finished  # what it is read from
+local  CreditsScreenInitElements  000B6A2C  ecx  text_top  # the rect the credits scroll in: below the heading, 3 above its bottom; the style 0xF stored in each line
+local  CreditsScreenInitElements  000B6A2E  ebx  text_bottom  # the rect the credits scroll in: below the heading, 3 above its bottom; the style 0xF stored in each line
+local  CreditsScreenInitElements  000B6A56,000B7202,000B7E29  edi  line_count  # CreditsLineCount, the next line to fill, counted up and stored back
+local  CreditsScreenInitElements  000B6A61,000B6A87,000B722D  ecx  copy_from  # the string copied byte by byte, its NUL included
+local  CreditsScreenInitElements  000B6A6C,000B6A92,000B7238,000B7E61  esi  copy_offset  # the destination's address less the source's
+local  CreditsScreenInitElements  000B6A70,000B6A94,000B6AF4,000B6B17,000B6B40,000B6B63,000B6B86,000B6BB0,000B6BD3,000B6BF6,000B6C20,000B6C43,000B6C66,000B6C90,000B6CB3,000B6CD7,000B6D00,000B6D23,000B6D46,000B6D70,000B6D93,000B6DB6,000B6DE0,000B6E03,000B6E26,000B6E50,000B6E73,000B6E96,000B6EC0,000B6EE3,000B6F06,000B6F30,000B6F53,000B6F76,000B6FA0,000B6FC3,000B6FE6,000B7010,000B7034,000B7057,000B7080,000B70A3,000B70C6,000B7124,000B7147,000B7170,000B7193,000B71B6,000B71E0,000B7216,000B7240,000B72A0,000B72C3,000B72E6,000B7310,000B73F4,000B7417,000B7440,000B74A0,000B74C3,000B74E6,000B7510,000B7533,000B7556,000B7580,000B75A3,000B75C6,000B75F0,000B7613,000B7674,000B7697,000B76C0,000B76E3,000B7706,000B7730,000B7753,000B7776,000B77A0,000B77C3,000B77E6,000B7810,000B7870,000B7893,000B78B6,000B7914,000B7937,000B7960,000B7983,000B79A6,000B7A04,000B7A27,000B7A50,000B7AB0,000B7AD3,000B7AF6,000B7B20,000B7B43,000B7B66,000B7B90,000B7BB3,000B7C14,000B7C37,000B7C60,000B7C83,000B7CA6,000B7CD0,000B7CF3,000B7D16,000B7D40,000B7D63,000B7D86,000B7E40,000B7E63  edx  text_char  # a byte of a string copied or measured up to its NUL
+local  CreditsScreenInitElements  000B6AB8,000B70E8,000B7262,000B73B5,000B7462,000B7635,000B7832,000B78D8,000B79C8,000B7A72,000B7BD5  ecx  line_count  # CreditsLineCount, the next line to fill, counted up and stored back
+local  CreditsScreenInitElements  000B6AC6,000B70B9,000B70F6,000B71CC,000B7270,000B72FC,000B7340,000B7386,000B73C3,000B742D,000B7470,000B7606,000B7643,000B77FC,000B7840,000B78A9,000B78E6,000B7999,000B79D6,000B7A3D,000B7A80,000B7BA6,000B7BE3,000B7D79,000B7DB6,000B7DFA  esi  copy_from  # the string copied byte by byte, its NUL included
+local  CreditsScreenInitElements  000B6ACE,000B70FE,000B7272,000B7342,000B73C5,000B7472,000B7645,000B7842,000B78EE,000B79DE,000B7A82,000B7BE5,000B7DBE  edi  copy_to  # where the string's bytes go
+local  CreditsScreenInitElements  000B6AD0,000B7100,000B7278,000B7348,000B73D0,000B7478,000B7650,000B7848,000B78F0,000B79E0,000B7A88,000B7BF0,000B7DC0  eax  text_char  # a byte of a string copied or measured up to its NUL
+local  CreditsScreenInitElements  000B6AE0,000B6B0A,000B6B2D,000B6B56,000B6B79,000B6B9C,000B6BC6,000B6BE9,000B6C0C,000B6C36,000B6C59,000B6C7C,000B6CA6,000B6CCA,000B6CED,000B6D16,000B6D39,000B6D5C,000B6D86,000B6DA9,000B6DCC,000B6DF6,000B6E19,000B6E3C,000B6E66,000B6E89,000B6EAC,000B6ED6,000B6EF9,000B6F1D,000B6F46,000B6F69,000B6F8C,000B6FB6,000B6FD9,000B6FFC,000B7027,000B704A,000B706D,000B7096,000B7110,000B713A,000B715D,000B7186,000B71A9,000B71FD,000B7288,000B72B6,000B72D9,000B7358,000B73E0,000B740A,000B7488,000B74B6,000B74D9,000B74FC,000B7526,000B7549,000B756C,000B7596,000B75B9,000B75DC,000B7660,000B768A,000B76AD,000B76D6,000B76F9,000B771C,000B7746,000B7769,000B778C,000B77B6,000B77D9,000B7858,000B7886,000B7900,000B792A,000B794D,000B7976,000B79F0,000B7A1A,000B7A98,000B7AC6,000B7AE9,000B7B0C,000B7B36,000B7B59,000B7B7C,000B7C00,000B7C2A,000B7C4D,000B7C76,000B7C99,000B7CBC,000B7CE6,000B7D09,000B7D2C,000B7D56,000B7DD0,000B7E24,000B7E56  eax  copy_from  # the string copied byte by byte, its NUL included
+local  CreditsScreenInitElements  000B6AF2,000B6B15,000B6B38,000B6B61,000B6B84,000B6BA7,000B6BD1,000B6BF4,000B6C17,000B6C41,000B6C64,000B6C87,000B6CB1,000B6CD5,000B6CF8,000B6D21,000B6D44,000B6D67,000B6D91,000B6DB4,000B6DD7,000B6E01,000B6E24,000B6E47,000B6E71,000B6E94,000B6EB7,000B6EE1,000B6F04,000B6F28,000B6F51,000B6F74,000B6F97,000B6FC1,000B6FE4,000B7007,000B7032,000B7055,000B7078,000B70A1,000B70C4,000B7122,000B7145,000B7168,000B7191,000B71B4,000B71D7,000B729A,000B72C1,000B72E4,000B7307,000B736A,000B7391,000B73F2,000B7415,000B7438,000B749A,000B74C1,000B74E4,000B7507,000B7531,000B7554,000B7577,000B75A1,000B75C4,000B75E7,000B7611,000B7672,000B7695,000B76B8,000B76E1,000B7704,000B7727,000B7751,000B7774,000B7797,000B77C1,000B77E4,000B7807,000B786A,000B7891,000B78B4,000B7912,000B7935,000B7958,000B7981,000B79A4,000B7A02,000B7A25,000B7A48,000B7AAA,000B7AD1,000B7AF4,000B7B17,000B7B41,000B7B64,000B7B87,000B7BB1,000B7C12,000B7C35,000B7C58,000B7C81,000B7CA4,000B7CC7,000B7CF1,000B7D14,000B7D37,000B7D61,000B7D84,000B7DE2,000B7E05  edi  copy_offset  # the destination's address less the source's
+local  CreditsScreenInitElements  000B7210,000B7E37  esi  copy_to  # where the string's bytes go
+local  CreditsScreenInitElements  000B7332,000B7DA8  edx  line_count  # CreditsLineCount, the next line to fill, counted up and stored back
+local  CreditsScreenInitElements  000B7370,000B7393,000B7DE4,000B7E07  ecx  text_char  # a byte of a string copied or measured up to its NUL
+local  CreditsScreenDrawCredits  000B7EAD  edx  right  # what it is read from
+local  CreditsScreenDrawCredits  000B7EB4  ebp  rect_bottom  # the line's place in the scroll, its style byte and the fade bands
+local  CreditsScreenDrawCredits  000B7EC8  eax  line_y  # the line's place in the scroll, its style byte and the fade bands
+local  CreditsScreenDrawCredits  000B7EF8  ecx  top  # what it is read from
+local  CreditsScreenDrawCredits  000B7F00  edx  line_bottom  # the line's place in the scroll, its style byte and the fade bands
+local  CreditsScreenDrawCredits  000B7F0F  esi  fade_in_end  # the line's place in the scroll, its style byte and the fade bands
+local  CreditsScreenDrawCredits  000B7F20  ebx  fade_out_start  # the line's place in the scroll, its style byte and the fade bands
+local  CreditsScreenDrawCredits  000B7F51  ebx  alpha  # the line's alpha and it shifted to the colour's top byte
+local  CreditsScreenDrawCredits  000B7F72  eax  style  # the line's place in the scroll, its style byte and the fade bands
+local  CreditsScreenDrawCredits  000B7FB8,000B801E  esi  alpha_bits  # the line's alpha and it shifted to the colour's top byte
+local  CreditsScreenDrawCredits  000B8097  ecx  next_line  # the line's place in the scroll, its style byte and the fade bands
+local  CreditsScreen_Startup  000B82D6  edx  menu_height  # bottom minus top, stored in the main menu sprite's height
+local  VideoModeDialogScreenSetPromptText  000B83A0  eax  vcVideoMode  # what it is read from
+local  VideoModeDialogScreenCreate  000B8424  eax  screen_left  # the screen rect's edge it is read from
+local  VideoModeDialogScreenCreate  000B8436  ebx  box_x  # the box centred on the screen
+local  VideoModeDialogScreenCreate  000B8438  eax  screen_top  # the screen rect's edge it is read from
+local  VideoModeDialogScreenCreate  000B8445  ebp  box_y  # the box centred on the screen
+local  VideoModeDialogScreenCreate  000B8526  eax  vcVideoMode  # what it is read from
+local  VideoModeDialogScreenReadPad  000B864D  eax  pad_offset  # the port's offset into vcPads; the confirm box's answer
+local  VideoModeDialogScreenReadPad  000B86DE  ebp  pad2_left_y_pressed  # the pad's press word it is read from
+local  VideoModeDialogScreenReadPad  000B86E4  ebx  pad1_left_y_pressed  # the pad's press word it is read from
+local  VideoModeDialogScreenReadPad  000B86EA  edx  pad0_left_y_pressed  # the pad's press word it is read from
+local  VideoModeDialogScreenReadPad  000B8A5C  edi  video_mode  # the parameter it is handed to
+local  VideoModeDialogScreenReadPad  000B8A72  eax  text_number  # the parameter it is handed to
+local  VideoModeDialogScreenReadPad  000B8A80  ebp  video_mode  # what it is read from
+local  VideoModeDialogScreenReadPad  000B8AA8,000B8AE0  eax  answer  # the port's offset into vcPads; the confirm box's answer
+local  ChapterSwitchScreenReadScrollTriggers  000B8FE3  eax  left_trigger_pressed  # the port's trigger press words
+local  ChapterSwitchScreenReadScrollTriggers  000B9020  eax  right_trigger_pressed  # the port's trigger press words
+local  ChapterSwitchScreen_StateMachine  000B92CB  edx  sender  # what it is read from
+local  ChapterSwitchScreen_StateMachine  000B9379  eax  handle  # the parameter it is handed to
+local  ScreenGetOpenedFlag  000B9631,000B963E  eax  opened  # the word at +0x138
+local  ScreenCreateWidgets  000B97A8  eax  screen_left  # the screen rect's edge it is read from
+local  ScreenCreateWidgets  000B97CD  ebp  enabled  # the parameter it is handed to
+local  ScreenCreateWidgets  000B980B  edx  screen_bottom  # the screen rect's edge it is read from
+local  ScreenCreateWidgets  000B993A  edi  text_number  # the parameter it is handed to
+local  ScreenCreateWidgets  000B9A2D  edi  object_handle  # what it is read from
+local  ScreenCreateWidgets  000B9A40  eax  screen_top  # the screen rect's top; its bottom less the top and margins, the list's height
+local  ScreenCreateWidgets  000B9A4B  edx  list_height  # the screen rect's top; its bottom less the top and margins, the list's height
+local  ScreenCreateWidgets  000B9A5D  ecx  start_own  # what it is read from
+local  ScreenCreateWidgets  000B9A62  eax  screen_right  # the screen rect's edge it is read from
+local  ScreenCreateWidgets  000B9A6D  ecx  screen_left  # the screen rect's edge it is read from
+local  SettingsScreenSendMessageToSelected  000B9D4B  eax  receiver  # the parameter it is handed to
+local  SettingsScreenUpdate  000B9F30  eax  child_screen  # the video row's child screen; the port's offset into vcPads
+local  SettingsScreenUpdate  000BA00A,000BA0F9  eax  pad_offset  # the video row's child screen; the port's offset into vcPads
+local  ControllerScreenAddTopTextRow  000BA8A7  esi  label_slot  # the screen's slot and the table's row
+local  ControllerScreenAddTopTextRow  000BA8AE  edi  label_pair  # the screen's slot and the table's row
+local  ControllerScreenAddBottomTextRow  000BA9B7  esi  label_slot  # the screen's slot and the table's row
+local  ControllerScreenAddBottomTextRow  000BA9BE  edi  label_pair  # the screen's slot and the table's row
+local  ControllerScreenAddMiddleTextRow  000BAAC7  esi  label_slot  # the screen's slot and the table's row
+local  ControllerScreenAddMiddleTextRow  000BAACE  edi  label_pair  # the screen's slot and the table's row
+local  TextLabelCreateFromTable  000BABD7  esi  label_slot  # the screen's slot and the table's row
+local  TextLabelCreateFromTable  000BABDE  edi  label_pair  # the screen's slot and the table's row
+local  ControllerScreenInit  000BADFA  eax  screen_left  # the screen rect's edge it is read from
+local  ControllerScreenInit  000BAE1C  edx  screen_bottom  # the screen rect's edge it is read from
+local  ControllerScreenInit  000BAE24  eax  screen_top  # the screen rect's edge it is read from
+local  ControllerScreenInit  000BAF00,000BAF12,000BAF24,000BAF36,000BAF45,000BAF59,000BAF6E,000BAF85,000BAF94,000BAFA3,000BAFB2  eax  rows_added  # what each row's create hands back, added to the row count
+local  ControllerScreenInit  000BAF09  ebp  row  # what each row's create hands back, added to the row count
+local  ControllerScreenDestroyObjects  000BB1B3  esi  controller_screen  # the screen walked over its handles
+local  ControllerScreenDestroyObjects  000BB1E3,000BB209,000BB247  eax  handle  # the parameter it is handed to
+local  ControllerScreenDestroyObjects  000BB242  edi  handles_left  # the screen walked over its handles
+local  LoadGameScreenConfirmSelection  000BB7FE  eax  confirm_answer  # ScreenCreateTextObject's answer, compared with 2
+local  LoadGameScreenRefreshList  000BBD5D  esi  screen_copy  # what it is read from
+local  LoadGameScreenInit  000BBDB1  ebp  screen_top  # the screen rect's edge it is read from
+local  LoadGameScreenInit  000BBF17  edi  clear_at  # the rect's bottom; the device's status made a flag
+local  LoadGameScreenInit  000BBFF0  eax  bottom  # the rect's bottom; the device's status made a flag
+local  LoadGameScreenInit  000BC312,000BC32A  eax  device_status  # the rect's bottom; the device's status made a flag
+local  LoadGameScreenDraw  000BC469,000BC486  eax  receiver  # the parameter it is handed to
+local  LoadGameScreenReadPad  000BC55E  eax  pad_offset  # the port's offset into vcPads
+local  LoadGameScreenReadPad  000BC628  eax  stick_x_moved  # the port's offset into vcPads
+local  LoadGameScreen_Startup  000BC974  eax  cell_top  # the picture's cell in the sheet
+local  LoadGameScreen_Startup  000BC97B  ecx  cell_left  # the picture's cell in the sheet
+local  LoadGameScreen_Startup  000BCB9B  eax  sounds_result  # the picture's cell in the sheet
+local  LoadGameScreen_Shutdown  000BCBB1  esi  sprite  # the level pictures released, then the sounds
+local  LoadGameScreen_Shutdown  000BCC1F  eax  released  # the level pictures released, then the sounds
+local  SaveGameScreenSetDeviceLabel  000BCDC5  edi  fill_at  # strlen's and strcpy's working values; the buffer cleared; the device name compared
+local  SaveGameScreenSetDeviceLabel  000BCDE6  esi  compare_at  # strlen's and strcpy's working values; the buffer cleared; the device name compared
+local  SaveGameScreenSetDeviceLabel  000BCE14,000BCE37,000BCE67,000BCE80,000BCEA2,000BCEB0,000BCE45  ecx  text_char  # a byte of a string copied or measured up to its NUL
+local  SaveGameScreenSetDeviceLabel  000BCE35,000BCE77  edx  text_after_first  # strlen's and strcpy's working values; the buffer cleared; the device name compared
+local  SaveGameScreenSetDeviceLabel  000BCE44  edi  text_scan  # the walk up to the string's NUL
+local  SaveGameScreenSetDeviceLabel  000BCE5B,000BCE08  eax  copy_from  # the string copied byte by byte, its NUL included
+local  SaveGameScreenSetDeviceLabel  000BCE63,000BCE10  edx  copy_to  # where the string's bytes go
+local  SaveGameScreenSetDeviceLabel  000BCE73,000BCE2D  eax  text_scan  # the walk up to the string's NUL
+local  SaveGameScreenSetDeviceLabel  000BCEBA  ecx  dwords  # strlen's and strcpy's working values; the buffer cleared; the device name compared
+local  SaveGameScreenSetDeviceLabel  000BCEBD  esi  copy_from  # strlen's and strcpy's working values; the buffer cleared; the device name compared
+local  StringAppendNumber  000BCF68  eax  text_scan  # the walk up to the string's NUL
+local  StringAppendNumber  000BCF6F  edx  text_after_first  # strcat's working values
+local  StringAppendNumber  000BCF71,000BCF81  ecx  text_char  # a byte of a string copied or measured up to its NUL
+local  StringAppendNumber  000BCF80  edi  text_scan  # the walk up to the string's NUL
+local  StringAppendNumber  000BCF8B  ecx  dwords  # strcat's working values
+local  StringAppendNumber  000BCF8E  esi  copy_from  # strcat's working values
+local  TimeFormat12HourString  000BCFA3  esi  text_scan  # the walk up to the string's NUL
+local  TimeFormat12HourString  000BCFAA  ebp  pm  # PM past noon; the hour of 12; where the suffix goes
+local  TimeFormat12HourString  000BCFAC,000BCFD5,000BCFF8,000BD022,000BD05C  edi  text_scan  # the walk up to the string's NUL
+local  TimeFormat12HourString  000BCFB0,000BCFD6,000BD000,000BD023,000BD060,000BD0A6,000BD085  eax  text_char  # a byte of a string copied or measured up to its NUL
+local  TimeFormat12HourString  000BD012,000BD072  edx  number  # the parameter it is handed to
+local  TimeFormat12HourString  000BD034  eax  hour  # PM past noon; the hour of 12; where the suffix goes
+local  TimeFormat12HourString  000BD093,000BD0B5  edi  suffix_at  # PM past noon; the hour of 12; where the suffix goes
+local  SaveGameScreenRebuildList  000BD10D  ebx  count  # the parameter it is handed to
+local  SaveGameScreenRebuildList  000BD119  ebp  status_value  # the added string's index; the save's level
+local  SaveGameScreenRebuildList  000BD2AF  eax  copy_from  # the string copied byte by byte, its NUL included
+local  SaveGameScreenRebuildList  000BD2BC  edx  copy_offset  # the destination's address less the source's
+local  SaveGameScreenRebuildList  000BD2C0  ecx  text_char  # a byte of a string copied or measured up to its NUL
+local  SaveGameScreenRebuildList  000BD2CA  edx  datetime  # the parameter it is handed to
+local  SaveGameScreenRebuildList  000BD311  eax  string_index  # the added string's index; the save's level
+local  SaveGameScreenRebuildList  000BD386  ecx  saved_game_new_save_text_id  # what it is read from
+local  SaveGameScreenRebuildList  000BD38C  eax  next_count  # the added string's index; the save's level
+local  SaveGameScreenRebuildList  000BD48A  eax  level_index  # the added string's index; the save's level
+local  SaveGameScreenInit  000BD534  ebp  screen_top  # the screen rect's edge it is read from
+local  SaveGameScreenInit  000BD77B  eax  bottom  # the rect's bottom; the device's status made a flag
+local  SaveGameScreenInit  000BDB9A  eax  device_status  # the rect's bottom; the device's status made a flag
+local  SaveGameScreen_Startup  000BDD44  eax  cell_top  # the picture's cell in the sheet
+local  SaveGameScreen_Startup  000BDD4B  ecx  cell_left  # the picture's cell in the sheet
+local  SaveGameScreen_Startup  000BDF6B  eax  sounds_result  # the picture's cell in the sheet
+local  SaveGameScreen_Shutdown  000BDF81  esi  sprite  # the level pictures released, then the sounds
+local  SaveGameScreen_Shutdown  000BDFEF  eax  released  # the level pictures released, then the sounds
+local  LocalizedTextFormatPair  000BE075  eax  copy_from  # the string copied byte by byte, its NUL included
+local  LocalizedTextFormatPair  000BE07D  edx  copy_to  # where the string's bytes go
+local  LocalizedTextFormatPair  000BE081,000BE0B1,000BE0C0  ecx  text_char  # a byte of a string copied or measured up to its NUL
+local  LocalizedTextFormatPair  000BE08F,000BE0BE  edi  text_scan  # the walk up to the string's NUL
+local  LocalizedTextFormatPair  000BE090  eax  text_char  # a byte of a string copied or measured up to its NUL
+local  LocalizedTextFormatPair  000BE0A7  eax  text_scan  # the walk up to the string's NUL
+local  LocalizedTextFormatPair  000BE0AF  edx  text_after_first  # strcat's working values; the text in the frame
+local  LocalizedTextFormatPair  000BE0CA  ecx  dwords  # strcat's working values; the text in the frame
+local  LocalizedTextFormatPair  000BE0CD  esi  copy_from  # strcat's working values; the text in the frame
+local  LocalizedTextFormatPair  000BE0DE  esi  buffer  # what it is read from
+local  LocalizedTextFormatPair  000BE0E6  edx  format_buffer  # strcat's working values; the text in the frame
+local  LocalizedTextFormatPair  000BE0F5  eax  result  # strcat's working values; the text in the frame
+local  LocalizedTextCopy  000BE116  esi  buffer  # what it is read from
+local  LocalizedTextCopyBuffer  000BE336  esi  buffer  # what it is read from
+local  LocalizedTextCopyBuffer  000BE347  eax  result  # the buffer, returned
+local  SaveGameScreenSave  000BE376  ebx  string_table  # the saved-games task's state; the string table
+local  SaveGameScreenSave  000BE3EA  eax  text  # the parameter it is handed to
+local  SaveGameScreenSave  000BE463  eax  task_state  # the saved-games task's state; the string table
+local  SaveGameScreenSave  000BE4ED  edx  ignored_edx_out  # the saved-games task's state; the string table
+local  SaveGameScreenDeleteSlot  000BE5E7  edx  format_buffer  # the confirm box's answer; the selected row moved up
+local  SaveGameScreenDeleteSlot  000BE604  eax  answer  # the confirm box's answer; the selected row moved up
+local  SaveGameScreenDeleteSlot  000BE604  edx  answer_edx  # the confirm box's answer; the selected row moved up
+local  SaveGameScreenDeleteSlot  000BE6FA  eax  row  # the confirm box's answer; the selected row moved up
+local  SaveGameScreenDraw  000BE74A,000BE775  eax  text  # the parameter it is handed to
+local  SaveGameScreenReadPad  000BE907,000BEAC5,000BEC31,000BED05  eax  pad_offset  # the port's offset into vcPads; the text object's answer
+local  SaveGameScreenReadPad  000BE9C7,000BEA19  eax  text  # the parameter it is handed to
+local  SaveGameScreenReadPad  000BEA5A  eax  stick_x_moved  # the port's offset into vcPads; the text object's answer
+local  SaveGameScreenReadPad  000BEBED  eax  answer  # the port's offset into vcPads; the text object's answer
+local  SaveGameScreenReadPad  000BEDEE  eax  saved  # the port's offset into vcPads; the text object's answer
+local  MenuListScreenInitLayout  000BEFFE  eax  slot  # the rows' height and the slots walked
+local  MenuListScreenInitLayout  000BF004  eax  slots_left  # the rows' height and the slots walked
+local  MenuListScreenInitLayout  000BF004  ecx  slots_left  # the rows' height and the slots walked
+local  MenuListScreenInitLayout  000BF202  ebx  row_height  # the rows' height and the slots walked
+local  MenuListScreenInitLayout  000BF245  edi  label_slot  # the rows' height and the slots walked
+local  MenuListScreenDestroy  000BF2C2  esi  menu_list  # the list and its label slots walked
+local  MenuListScreenDestroy  000BF300  eax  label_slot  # the list and its label slots walked
+local  MenuListScreenDestroy  000BF306  ecx  slots_left  # the list and its label slots walked
+local  MenuListScreenDestroy  000BF32D  edi  handles_left  # the list and its label slots walked
+local  MenuListScreenDestroy  000BF332  eax  handle  # the parameter it is handed to
+local  MenuListScreen_Shutdown  000BF380  eax  cursor_sound  # the sound released, returned
+local  MenuListScreenSetBounds  000BF394  ecx  game_object_last_handle  # what it is read from
+local  MenuListScreenSetBounds  000BF3FA  eax  right  # the rect's right and bottom written; an arrow's handle; how far the list moved
+local  MenuListScreenSetBounds  000BF423  edx  bottom  # the rect's right and bottom written; an arrow's handle; how far the list moved
+local  MenuListScreenSetBounds  000BF508  edi  move_x  # the rect's right and bottom written; an arrow's handle; how far the list moved
+local  MenuListScreenSetBounds  000BF50A  ebp  move_y  # the rect's right and bottom written; an arrow's handle; how far the list moved
+local  MenuListScreenSetBounds  000BF597  eax  arrow_handle  # the rect's right and bottom written; an arrow's handle; how far the list moved
+local  MenuListScreenSetBounds  000BF5A1  edi  arrow  # the arrow's object and its rect; the screen's label slots walked, 16 of them
+local  MenuListScreenSetBounds  000BF5BA  ebx  arrow_rect  # the arrow's object and its rect; the screen's label slots walked, 16 of them
+local  MenuListScreenSetBounds  000BF5D1  eax  arrow_offset_y  # the rect's right and bottom written; an arrow's handle; how far the list moved
+local  MenuListScreenSetBounds  000BF6FD  edi  label_slot  # the arrow's object and its rect; the screen's label slots walked, 16 of them
+local  MenuListScreenSetBounds  000BF703  ebx  labels_left  # the arrow's object and its rect; the screen's label slots walked, 16 of them
+local  MenuListScreenSetBounds  000BF708  edx  element_handle  # the parameter it is handed to
+local  MenuListScreenSetBounds  000BF717  eax  element_handle  # the parameter it is handed to
+local  MenuListScreenSetBounds  000BF740  edi  last_arrow  # the arrow's object and its rect; the screen's label slots walked, 16 of them
+local  MenuListScreenClear  000BF793  esi  slot  # the list's three slot arrays walked
+local  MenuListScreenRefresh  000BF81C  edi  label_slot  # the screen's label slots walked
+local  MenuListScreenRefresh  000BF905  eax  handle  # the parameter it is handed to
+local  MenuListScreenRefresh  000BF919  eax  game_object_last_object  # what it is read from
+local  MenuListScreenGetRect  000BFAF1,000BFAF8  eax  rect  # the list's rect at +0x364
+local  MenuListScreenSetIcons  000BFB5C  eax  slot  # the list's icon slots walked
+local  MenuListScreenSetIconOverlays  000BFBAC  eax  slot  # the list's overlay slots walked
+local  MenuListRowSpacing  000BFC8A  eax  spacing  # the row spacing
+local  MenuListScreenReadPad  000BFDE3  ecx  pad_offset  # the port's offset into vcPads; the two directions; the message's time
+local  MenuListScreenReadPad  000BFDEE  edx  pad0_left_y_pressed  # the pad's press word it is read from
+local  MenuListScreenReadPad  000BFDF5  ebx  pad3_left_y_pressed  # the pad's press word it is read from
+local  MenuListScreenReadPad  000BFDFC  ebp  pad1_left_y_pressed  # the pad's press word it is read from
+local  MenuListScreenReadPad  000BFE03  edi  pad2_left_y_pressed  # the pad's press word it is read from
+local  MenuListScreenReadPad  000BFF97  edi  now  # the port's offset into vcPads; the two directions; the message's time
+local  MenuListScreenReadPad  000BFFCB,000C0094,000C00D3,000C0389,000C0434  eax  pad_offset  # the port's offset into vcPads; the two directions; the message's time
+local  MenuListScreenReadPad  000C005F  ecx  up  # the port's offset into vcPads; the two directions; the message's time
+local  MenuListScreenReadPad  000C006E  edx  down  # the port's offset into vcPads; the two directions; the message's time
+local  MenuListScreenSetTexts  000C0680  eax  kind_bits  # the kind's flag bits; the labels' slots walked
+local  MenuListScreenSetTexts  000C06AF  ebx  label_slot  # the kind's flag bits; the labels' slots walked
+local  MenuListScreenSetTexts  000C0765  ebp  saved_ebp  # the kind's flag bits; the labels' slots walked
+local  MenuListScreenSetTexts  000C0766  ebx  saved_ebx  # the kind's flag bits; the labels' slots walked
+local  TextEntryScreenInit  000C0840  edi  column_x  # the keys' places; ebx: the key table's address negated, added to a pointer into it
+local  TextEntryScreenInit  000C09AB  ebx  minus_key_texts  # the keys' places; ebx: the key table's address negated, added to a pointer into it
+local  TextEntryScreenInit  000C09B5  edi  key_label  # the keys' places; ebx: the key table's address negated, added to a pointer into it
+local  TextEntryScreenInit  000C0ACF  edi  row_offset  # the keys' places; ebx: the key table's address negated, added to a pointer into it
+local  TextEntryScreenInit  000C0ADA  edx  key_offset  # the keys' places; ebx: the key table's address negated, added to a pointer into it
+local  TextEntryScreenInit  000C0AE7  ecx  game_object_last_handle  # what it is read from
+local  TextEntryScreenInit  000C0AF5,000C0B40,000C0B86  eax  key  # what it is read from
+local  TextEntryScreenInit  000C0B02,000C0B53,000C0B99  eax  game_object_last_object  # what it is read from
+local  TextEntryScreenDestroy  000C0C74  esi  text_entry_screen  # the screen and its key grid walked
+local  TextEntryScreenDestroy  000C0CBD  ebx  rows_left  # the screen and its key grid walked
+local  TextEntryScreenDestroy  000C0CC2  edi  keys_left  # the screen and its key grid walked
+local  TextEntryScreenDestroy  000C0CC7  eax  handle  # the parameter it is handed to
+local  TextEntryScreenDraw  000C0CF6  edi  text_entry_screen  # the screen and its key slots walked
+local  TextEntryScreenDraw  000C0D27  ebp  key_slot  # the screen and its key slots walked
+local  TextEntryScreenReadPad  000C0F1C  edi  now  # the message's time; the port's offset into vcPads; the entry's length
+local  TextEntryScreenReadPad  000C0F75  ebp  pad3_left_y_pressed  # the pad's press word it is read from
+local  TextEntryScreenReadPad  000C0F7B  edi  pad2_left_y_pressed  # the pad's press word it is read from
+local  TextEntryScreenReadPad  000C0F81  edx  pad1_left_y_pressed  # the pad's press word it is read from
+local  TextEntryScreenReadPad  000C0F87  ecx  pad0_left_y_pressed  # the pad's press word it is read from
+local  TextEntryScreenReadPad  000C1117  ebp  pad3_left_x_pressed  # the pad's press word it is read from
+local  TextEntryScreenReadPad  000C111D  edi  pad2_left_x_pressed  # the pad's press word it is read from
+local  TextEntryScreenReadPad  000C1123  edx  pad1_left_x_pressed  # the pad's press word it is read from
+local  TextEntryScreenReadPad  000C1129  ecx  pad0_left_x_pressed  # the pad's press word it is read from
+local  TextEntryScreenReadPad  000C12B7  eax  frame_time  # the message's time; the port's offset into vcPads; the entry's length
+local  TextEntryScreenReadPad  000C12C4  ecx  left_word  # the frame's left press word
+local  TextEntryScreenReadPad  000C1433  eax  pad_offset  # the message's time; the port's offset into vcPads; the entry's length
+local  TextEntryScreenReadPad  000C176C,000C1A54  ebp  text_after_first  # the string's second byte, subtracted from the scan's end (strlen); the cursor's key
+local  TextEntryScreenReadPad  000C1770,000C1844,000C1932,000C1986,000C1A57  edx  text_char  # a byte of a string copied or measured up to its NUL
+local  TextEntryScreenReadPad  000C17A1  eax  shown_length  # the message's time; the port's offset into vcPads; the entry's length
+local  TextEntryScreenReadPad  000C17DD  eax  length  # the message's time; the port's offset into vcPads; the entry's length
+local  TextEntryScreenReadPad  000C181E,000C1860,000C18AB,000C18DE  edx  text_after_first  # the string's second byte, subtracted from the scan's end (strlen); the cursor's key
+local  TextEntryScreenReadPad  000C1821,000C1863,000C18B0,000C18E1,000C1975  ecx  text_char  # a byte of a string copied or measured up to its NUL
+local  TextEntryScreenReadPad  000C1828  ecx  length  # the message's time; the port's offset into vcPads; the entry's length
+local  TextEntryScreenReadPad  000C1841,000C192F,000C1983  edi  text_after_first  # the string's second byte, subtracted from the scan's end (strlen); the cursor's key
+local  TextEntryScreenReadPad  000C18A2,000C18DC,000C181C,000C1839,000C185E,000C176A,000C192D,000C1981,000C1A52  eax  text_scan  # the walk up to the string's NUL
+local  TextEntryScreenReadPad  000C18BD,000C1967  edx  copy_to  # where the string's bytes go
+local  TextEntryScreenReadPad  000C18C5  ecx  copy_from  # the string copied byte by byte, its NUL included
+local  TextEntryScreenReadPad  000C18D0  eax  text_char  # a byte of a string copied or measured up to its NUL
+local  TextEntryScreenReadPad  000C1959  eax  copy_from  # the string copied byte by byte, its NUL included
+local  TextEntryScreenReadPad  000C1A08  eax  stick_x_moved  # the message's time; the port's offset into vcPads; the entry's length
+local  TextEntryScreenReadPad  000C1AB2  eax  cursor_row  # the string's second byte, subtracted from the scan's end (strlen); the cursor's key
+local  TextEntryScreenReadPad  000C1AB8  ecx  cursor_column  # the string's second byte, subtracted from the scan's end (strlen); the cursor's key
+local  TextEntryScreenReadPad  000C1AC2  edx  cursor_row  # the string's second byte, subtracted from the scan's end (strlen); the cursor's key
+local  TextEntryScreenReadPad  000C1AC4  edi  cursor_column  # the string's second byte, subtracted from the scan's end (strlen); the cursor's key
+local  TextEntryScreenReadPad  000C1B85  eax  key  # the parameter it is handed to
+local  TextEntryScreen_StateMachine  000C1BD4  eax  handle  # what it is read from
+local  TextEntryScreen_Shutdown  000C1DDE  eax  cursor_sound  # the sound released, returned
+local  ScreenWidgetGetTextBuffer  000C1E81,000C1E88  eax  text_buffer  # the entry's text at +0x14C
+local  ScreenWidgetGetTextBufferFromHandle  000C1E88  eax  text_buffer  # the entry's text at +0x14C
+local  ScreenWidgetSetText  000C1ED7  eax  text_scan  # the walk up to the string's NUL
+local  ScreenWidgetSetText  000C1EDC  edx  text_after_first  # the string's second byte, subtracted from the scan's end (strlen)
+local  ScreenWidgetSetText  000C1EE0  ecx  text_char  # a byte of a string copied or measured up to its NUL
+local  SplashScreen_StateMachine  000C20A9  eax  splash_screen_texture  # what it is read from
+local  LevelPictureScreenStart  000C2142  eax  screen_left  # the screen rect's edge it is read from
+local  LevelPictureScreenStart  000C215C  ecx  screen_left  # the screen rect's edges
+local  LevelPictureScreenStart  000C2171  eax  screen_top  # the screen rect's edge it is read from
+local  LevelPictureScreenStart  000C2174  ecx  screen_top  # the screen rect's edges
+local  LevelPictureScreen_StateMachine  000C2388  edx  sender  # what it is read from
+local  LevelPictureScreen_Startup  000C24AF  eax  texture  # the level's picture texture
+local  LevelPictureScreen_Startup  000C24B4  ebx  level_count  # the levels walked and their texture names
+local  LevelPictureScreen_Startup  000C24B8  edi  texture_slot  # the levels walked and their texture names
+local  LevelPictureScreen_Shutdown  000C2524  eax  texture  # the level picture released
+local  LevelPictureScreenSetLevel  000C2640  ecx  picture_top  # the level picture's cell in the sheet
+local  LevelPictureScreenSetLevel  000C2643  eax  picture_left  # the level picture's cell in the sheet
+local  GameModeMenuScreenSetTwoPlayerEnabled  000C2829,000C2841  eax  enabled_result  # the entry's set, returned
+local  GameModeMenuScreenCreate  000C2854  ebp  start  # what it is read from
+local  GameModeMenuScreenCreate  000C2874  edi  clear_at  # the struct cleared in the frame
+local  GameModeMenuScreen_StateMachine  000C2A48  edx  sender  # what it is read from
+local  GameModeMenuScreen_StateMachine  000C2B35  eax  handle  # the parameter it is handed to
+local  ListMenuScreenReadPad  000C2E36  eax  pad_offset  # the port's offset into vcPads
+local  StoryModeMenuScreen_StateMachine  000C2FA9  eax  handle  # the parameter it is handed to
+local  ScreenDrawListEntries  000C33A7  esi  line_color  # the objective's colour by whether it has a result
+local  ObjectivesScreenReadPad  000C34B6  eax  pad_offset  # the port's offset into vcPads
+local  ObjectivesScreen_StateMachine  000C3658  edx  sender  # what it is read from
+local  PauseScreenSetMenuVisible  000C37A4  esi  tab_label_slot  # the screen's tab labels walked
+local  PauseScreenSetMenuVisible  000C37AA  ebx  tabs_left  # the three tabs counted down
+local  PauseScreenSetMenu  000C37D3  eax  screen_left  # the screen rect's edge it is read from
+local  PauseScreenSetMenu  000C3889  edi  visible  # the menu's middle
+local  PauseScreenSetMenu  000C3895  eax  menu  # what it is read from
+local  PauseScreenSetMenu  000C3984  edi  center_x  # the menu's middle
+local  PauseScreenSetMenu  000C39C2  eax  pause_menu_list_handle  # what it is read from
+local  PauseScreenSetMenu  000C3A21  ecx  screen_top  # the screen rect's edge it is read from
+local  PauseScreenInit  000C3B4C  eax  screen_left  # the screen rect's edge it is read from
+local  PauseScreenInit  000C3B7A  ebp  title_x  # the title's middle
+local  PauseScreenInit  000C3ED5  edx  screen_top  # the screen rect's edge it is read from
+local  PauseScreenDestroyObjects  000C3F21  esi  pause_screen  # the screen walked over its three tabs
+local  PauseScreenDestroyObjects  000C3F9F  edi  tabs_left  # the screen walked over its three tabs
+local  PauseScreenDestroyObjects  000C3FA4,000C3FB4  eax  handle  # the parameter it is handed to
+local  PauseScreenDrawSprites  000C3FD3  eax  screen_left  # the screen rect's edge it is read from
+local  PauseScreenDrawSprites  000C3FF9  eax  open_ports  # PadCountOpenPorts, then its not-zero flag
+local  PauseScreenMenuNavigate  000C40E0  edx  pad0_left_x_pressed  # the pad's press word it is read from
+local  PauseScreenMenuNavigate  000C40E7  ebp  pad1_left_x_pressed  # the pad's press word it is read from
+local  PauseScreenMenuNavigate  000C40F0  ecx  pad_offset  # the port's offset into vcPads
+local  PauseScreenMenuNavigate  000C44EF,000C44F4  eax  count_left  # the port's offset into vcPads
+local  PauseScreenReadPad  000C4622,000C46CD,000C475D  eax  pad_offset  # the port's offset into vcPads; the confirm box's answer
+local  PauseScreenReadPad  000C47E8  ecx  pad_offset  # the port's offset into vcPads; the confirm box's answer
+local  PauseScreenReadPad  000C48C3,000C492E  eax  answer  # the port's offset into vcPads; the confirm box's answer
+local  PauseScreen_Shutdown  000C4C25  eax  released  # what MenuCursorSoundRelease hands back
+local  SniperScreenDrawScope  000C4DA6,000C4E4F,000C4EF1,000C53DC,000C5449  eax  screen_left  # the screen rect's edge it is read from
+local  SniperScreenDrawScope  000C4E00  ebp  x_bits  # the text's x as bits
+local  SniperScreenDrawScope  000C4E90  edi  x_bits  # the text's x as bits
+local  SniperScreenDrawScope  000C4F45,000C5005,000C51D1,000C52CF  eax  screen_top  # the screen rect's edge it is read from
+local  SniperScreenDrawScope  000C506C,000C513B,000C5246  eax  player_count  # what it is read from
+local  SniperScreen_StateMachine  000C54F4  edx  sender  # what it is read from
+local  SniperScreen_Startup  000C5647,000C56A8  eax  rect_address  # the guest frame's rects and the sprite's texture
+local  SniperScreen_Startup  000C5659  eax  sprite_left  # the guest frame's rects and the sprite's texture
+local  SniperScreen_Startup  000C565F  edx  sprite_right  # the guest frame's rects and the sprite's texture
+local  SniperScreen_Startup  000C56B4  edx  texture  # the guest frame's rects and the sprite's texture
+local  SniperScreen_Startup  000C56BE  ecx  rect_address  # the guest frame's rects and the sprite's texture
+local  OptionsScreenSetPage  000C57C3  eax  screen_left  # the screen rect's edge it is read from
+local  OptionsScreenSetPage  000C5861  eax  page  # what it is read from
+local  OptionsScreenSetPage  000C5930  eax  options_menu_list_handle  # what it is read from
+local  OptionsScreenDraw  000C5A93  eax  screen_left  # the screen rect's edge it is read from
+local  OptionsScreenReadPad  000C5C18,000C5CA5,000C5D3E  eax  pad_offset  # the port's offset into vcPads; the back press word
+local  OptionsScreenReadPad  000C5C9B,000C5D34  eax  back_pressed  # the port's offset into vcPads; the back press word
+local  OptionsScreenReadPad  000C5E05  ecx  pad_offset  # the port's offset into vcPads; the back press word
+local  OptionsScreen_StateMachine  000C5FA8  edx  sender  # what it is read from
+local  ScreenMarkerDrawByDistance  000E7D01  ebx  target_position  # the target's position; where it lands on the screen
+local  ScreenMarkerDrawByDistance  000E7D39  esi  screen_x  # the target's position; where it lands on the screen
+local  ScreenMarkerDrawByDistance  000E7D3F  eax  screen_z  # the target's position; where it lands on the screen
+local  MenuScreenSetCurrent  00112D7B  eax  add_ref_result  # the class's reference taken; the current menu screen
+local  MenuScreenSetCurrent  00112D8B  eax  menu_screen  # the class's reference taken; the current menu screen
+local  RdfTpTestTextIconSetup  0013759D  edx  object_handle  # vcObjectCacheData and Handle, the credits mesh's cache
+local  RdfTpTestTextIconSetup  001375A7  eax  object_data  # vcObjectCacheData and Handle, the credits mesh's cache
+local  RdfTpTestTextIconSetup  001375AC  ecx  object_data  # vcObjectCacheData and Handle, the credits mesh's cache
+local  CreditsScreenRender  001376FC  eax  texture  # the null kept in ebx; CreditsMeshTexture resolved
+local  CreditsScreenRender  0013777E  ecx  pixel_shader  # the values handed to the Direct3D calls
+param ScreenDrawElements arg1 draw_word  # the second word of the draw message's data {screen, arg1}; its callers pass 0
+ret ScreenAddElement eax =added  # p_eax: 1 when a slot took the element, 0 when the screen is full
+ret ScreenCreateTextObject eax =answer  # p_eax: -1 when no screen was made, else what GameFrameLoopRun hands back, the screen's modal result
+param  TextDrawInRectAdvance  eax  x  # the rectangle's left
+param  TextDrawInRectAdvance  ecx  height  # the rectangle's bottom is y plus it
+param  MissionCompleteScreenDrawText  esi  screen  MissionCompleteScreen  # its caller, MissionCompleteScreenDraw, keeps the screen there
+param  MissionCompleteScreenDrawText  edi  screen_handle  @MissionCompleteScreen  # its caller keeps the screen's handle there
+ret  SavedGamesListRefresh  esi  LoadGameScreen  # hands back the screen it was given, which its callers go on reading
+param  SubtitlesScreenSelectOption  eax  left  # whether left was pressed: its caller's flag from the pads' left; nonzero picks the first option
+param  VeritechChoiceScreenInit  eax  start  ScreenStart  # handed on to ScreenInitialize as its start
