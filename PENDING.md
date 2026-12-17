@@ -181,7 +181,7 @@ makes a file worse, and verify_c puts no function in another group.
     world B, headless, with its own guest memory, registers and runtime.
   - The two take turns at each Present. The decompiled C, the recompiled C and xboxrecomp do not change.
   - With `ROBOTECH_SECOND_WORLD=1`, all 14 scenarios pass and B's state, sound and saves are A's byte for byte.
-  - B costs 1.5 to 6.9 ms a frame and 120 MB.
+  - B costs about 3 ms a frame (mission1 measured on a quiet machine: 86.2 s alone, 93.3 s with B) and 120 MB.
   - The report is `build/tanda-1216/m-worlds/report.md`.
   - **Waiting on Sebas:**
     - what the second world is for: look-ahead for the AI, rollback, a peer for net play, or a check of the
