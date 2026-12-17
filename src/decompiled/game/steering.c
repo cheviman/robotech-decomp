@@ -540,7 +540,7 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 	uint8_t flags = 0, flags_2 = 0;
 	uint32_t destination = 0, destination_2 = 0, destroy = 0, ebx = 0, frame = 0, from_destination = 0, from_destination_2 = 0, ignored = 0, passed = 0, position = 0, position_2 = 0, position_3 = 0, to_destination = 0, velocity = 0, velocity_2 = 0, velocity_3 = 0, velocity_4 = 0;
 	uint32_t own_handle_2 = 0;
-	float stack = 0;
+	float length_2 = 0;
 	double f1 = 0, length = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -559,7 +559,7 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 	if (MEM32(EntitySpec_walks(Entity_spec(entity))) != 0u)
 		local->at_4 = 0u;
 	VectorNormalize(frame, &ignored, &length);
-	stack = (float)length;
+	length_2 = (float)length;
 	flags = (uint8_t)MoveToPointSteering_flags(steering);
 	if ((flags & 1u) == 0u)
 	{
@@ -580,11 +580,11 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 			if ((float)x87_round(x87_round(FLOAT_AT(from_destination_2 + 8u) * FLOAT_AT(velocity_3 + 8u)) + x87_round(x87_round(FLOAT_AT(from_destination_2 + 4u) * FLOAT_AT(velocity_3 + 4u)) + x87_round(FLOAT_AT(from_destination_2) * FLOAT_AT(velocity_3)))) > 0.0f)
 			{
 				velocity_2 = velocity;
-				if (stack <= (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity_2 + 8u) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(velocity_2 + 4u) * FLOAT_AT(velocity_2 + 4u)) + x87_round(FLOAT_AT(velocity_2) * FLOAT_AT(velocity_2)))))))
+				if (length_2 <= (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity_2 + 8u) * FLOAT_AT(velocity_2 + 8u)) + x87_round(x87_round(FLOAT_AT(velocity_2 + 4u) * FLOAT_AT(velocity_2 + 4u)) + x87_round(FLOAT_AT(velocity_2) * FLOAT_AT(velocity_2)))))))
 					passed = 1u;
 			}
 		}
-		if (!(stack < (double)MoveToPointSteering_speed(steering)) && MoveToPointSteering_braking(steering) == 0u && passed == 0u)
+		if (!(length_2 < (double)MoveToPointSteering_speed(steering)) && MoveToPointSteering_braking(steering) == 0u && passed == 0u)
 		{
 			MoveToPointSteering_arrival_sent(steering) = 0u;
 			g_esp = g_esp + 0x18u;
@@ -624,7 +624,7 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 		g_esp = g_esp + 0x18u;
 		return 1u;
 	}
-	if (!(stack > (double)MoveToPointSteering_speed(steering)))
+	if (!(length_2 > (double)MoveToPointSteering_speed(steering)))
 	{
 		MoveToPointSteering_arrival_sent(steering) = 0u;
 		g_esp = g_esp + 0x18u;
@@ -654,8 +654,8 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 	bool L_0D47E1 = false;
 	uint8_t flags = 0;
 	uint32_t answered = 0, arrived = 0, blocked = 0, destination = 0, destination_2 = 0, entity = 0, forward = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, move_to_point_steering = 0, now = 0, outside = 0, position = 0, result = 0, steering_handle = 0, to_destination = 0, to_destination_2 = 0;
-	uint32_t time_2 = 0, stack_200000 = 0;
-	float stack = 0;
+	uint32_t time_2 = 0, stack = 0;
+	float length_2 = 0;
 	float destination_y = 0, destination_z = 0;
 	double control_forward = 0, dot = 0, f1 = 0, length = 0, t1 = 0;
 
@@ -720,10 +720,10 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 		WeightedAverageGet(move_to_point_steering + 0xB0u, destination_2);
 	}
 	flags = (uint8_t)MoveToPointSteering_flags(move_to_point_steering);
-	stack_200000 = 0x43C80000u;
+	stack = 0x43C80000u;
 	if ((int8_t)flags >= 0)
-		stack_200000 = 0u;
-	outside = PointIsOutsideLevelBounds(move_to_point_steering + 0x7Cu, stack_200000);
+		stack = 0u;
+	outside = PointIsOutsideLevelBounds(move_to_point_steering + 0x7Cu, stack);
 	if (outside != 0u)
 	{
 		if ((flags & 8u) == 0u)
@@ -768,16 +768,16 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 		MEMF(to_destination + 4u) = (float)f1;
 		MEMF(to_destination + 8u) = (float)t1;
 		length = Vector3NormalizeReturnLength(frame + 0xCu, frame + 0x24u);
-		stack = (float)length;
+		length_2 = (float)length;
 		forward = frame + 0x18u;
 		to_destination_2 = frame + 0xCu;
 		if ((float)x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(to_destination_2 + 8u)) + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(to_destination_2 + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(to_destination_2)))) > 0.5)
 		{
 			VectorSubtract(frame + 0xCu, destination_2, move_to_point_steering + 0x88u);
 			VectorNormalize(frame + 0xCu, &ignored_3, &length);
-			stack_200000 = float_to_bits((float)x87_round(length * 33.0));
+			stack = float_to_bits((float)x87_round(length * 33.0));
 			dot = Vector3DotProduct(frame + 0x18u, frame + 0xCu);
-			if (dot > 0.707f && x87_round(FLOAT_AT(EntitySpec_speed_forward(Entity_spec(entity))) * 0.9f) < x87_float(stack_200000) && stack > (double)MoveToPointSteering_speed(move_to_point_steering))
+			if (dot > 0.707f && x87_round(FLOAT_AT(EntitySpec_speed_forward(Entity_spec(entity))) * 0.9f) < x87_float(stack) && length_2 > (double)MoveToPointSteering_speed(move_to_point_steering))
 				Entity_control_boost(entity) = 1.0;
 		}
 	}
@@ -3071,7 +3071,7 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 {
 	MaintainDistSteeringUpdate_Locals *local = NULL;
 	uint32_t answered = 0, arrived = 0, entity_3 = 0, forward = 0, forward_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, maintain_dist_steering = 0, point = 0, position = 0, result = 0, steering_handle = 0, to_point = 0, to_point_2 = 0, turn_side = 0, velocity = 0;
-	float angular_velocity = 0, stack = 0;
+	float angular_velocity = 0, length_2 = 0;
 	double f1 = 0, length = 0, t1 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -3102,8 +3102,8 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 	MEMF(to_point + 8u) = (float)t1;
 	local->at_10 = 0u;
 	VectorNormalize(frame + 0xCu, &ignored_3, &length);
-	stack = (float)length;
-	arrived = MaintainDistSteeringCheckArrived(entity_3, steering_handle, maintain_dist_steering, float_to_bits(stack));
+	length_2 = (float)length;
+	arrived = MaintainDistSteeringCheckArrived(entity_3, steering_handle, maintain_dist_steering, float_to_bits(length_2));
 	if (arrived == 0u)
 	{
 		turn_side = MaintainDistSteering_turn_side(maintain_dist_steering);
@@ -3117,7 +3117,7 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 			angular_velocity = (float)x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(velocity))));
 			forward_2 = frame;
 			to_point_2 = frame + 0xCu;
-			EntityComputeForwardDrive(entity_3, float_to_bits(angular_velocity), float_to_bits((float)x87_round((double)(float)x87_round(x87_round(FLOAT_AT(forward_2 + 8u) * FLOAT_AT(to_point_2 + 8u)) + x87_round(x87_round(FLOAT_AT(forward_2 + 4u) * FLOAT_AT(to_point_2 + 4u)) + x87_round(FLOAT_AT(forward_2) * FLOAT_AT(to_point_2)))) * stack)), MaintainDistSteering_turn_input_BITS(maintain_dist_steering));
+			EntityComputeForwardDrive(entity_3, float_to_bits(angular_velocity), float_to_bits((float)x87_round((double)(float)x87_round(x87_round(FLOAT_AT(forward_2 + 8u) * FLOAT_AT(to_point_2 + 8u)) + x87_round(x87_round(FLOAT_AT(forward_2 + 4u) * FLOAT_AT(to_point_2 + 4u)) + x87_round(FLOAT_AT(forward_2) * FLOAT_AT(to_point_2)))) * length_2)), MaintainDistSteering_turn_input_BITS(maintain_dist_steering));
 			result = SteeringFaceTarget(Steering_entity_handle(maintain_dist_steering), MaintainDistSteering_other(maintain_dist_steering));
 			g_esp = g_esp + 0x18u;
 			return result;
@@ -4063,7 +4063,7 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 	FollowWithinRangeSteeringUpdate_Locals *local = NULL;
 	uint32_t direction = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, frame = 0, goal_point = 0, goal_x = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_point = 0, move = 0, other = 0, position = 0, position_2 = 0, position_3 = 0, steering_handle_2 = 0, to_other = 0;
 	uint32_t steering_handle_4 = 0, entry_2 = 0;
-	float stack_1C = 0, stack = 0, stack_2C = 0;
+	float length_2 = 0, stack = 0, stack_2C = 0;
 	float goal_y = 0, goal_z = 0;
 	double distance_squared = 0, f1 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -4102,7 +4102,7 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 		MEMF(to_other + 4u) = (float)f1;
 		MEMF(to_other + 8u) = (float)t1;
 		VectorNormalize(frame + 0xCu, &ignored_3, &length);
-		stack_1C = (float)length;
+		length_2 = (float)length;
 		stack = (float)-(double)FollowWithinRangeSteering_distance(object);
 		direction = frame + 0xCu;
 		position = position_2;
@@ -4122,7 +4122,7 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 			g_esp = g_esp + 0x18u;
 			return;
 		}
-		if (!(stack_1C > (double)FollowWithinRangeSteering_distance(object)))
+		if (!(length_2 > (double)FollowWithinRangeSteering_distance(object)))
 		{
 			GameObjectDestroy(FollowWithinRangeSteering_move(object), &ignored_3, &ignored, &ignored_2);
 			FollowWithinRangeSteering_move(object) = 0u;
@@ -4951,7 +4951,7 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 {
 	uint32_t alert = 0, entity_2 = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, now = 0, pitch_rate = 0, point = 0, position = 0, result = 0, spec = 0, spec_2 = 0, to_goal = 0, turn_to_point_steering = 0, yaw_rate = 0;
 	uint32_t steering_handle = 0, time_2 = 0, entry_2 = 0;
-	float stack_1FFFFC = 0;
+	float length_2 = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f1 = 0, length = 0, t1 = 0, t2 = 0;
 
@@ -4986,9 +4986,9 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 			MEMF(to_goal + 4u) = (float)f1;
 			MEMF(to_goal + 8u) = (float)t1;
 			VectorNormalize(frame, &ignored_3, &length);
-			stack_1FFFFC = (float)length;
+			length_2 = (float)length;
 			result = spec_2;
-			result = TurnToPointSteeringCheckArrived(result, entity_2, turn_to_point_steering, steering_handle, float_to_bits(stack_1FFFFC));
+			result = TurnToPointSteeringCheckArrived(result, entity_2, turn_to_point_steering, steering_handle, float_to_bits(length_2));
 			if (result != 0u)
 			{
 				g_esp = g_esp + 0xCu;
@@ -5001,7 +5001,7 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 				f0 = FLOAT_AT(pitch_rate);
 			else
 				f0 = FLOAT_AT(yaw_rate);
-			if (!(stack_1FFFFC < x87_round(FLOAT_AT(EntitySpec_speed_minimum(spec)) * x87_round(3.6e+02 / f0))))
+			if (!(length_2 < x87_round(FLOAT_AT(EntitySpec_speed_minimum(spec)) * x87_round(3.6e+02 / f0))))
 			{
 				result = entry_2;
 				flags = MEM32(result + 0x10u) | 1u;
@@ -5019,7 +5019,7 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 			}
 			if (TurnToPointSteering_alert(turn_to_point_steering) != result)
 			{
-				f0 = stack_1FFFFC;
+				f0 = length_2;
 				t2 = 15.0;
 				result = (uint16_t)x87_status(f0, t2, 0u);
 				if (f0 > t2)
@@ -6209,8 +6209,8 @@ void WeightedAveragePush(uint32_t average, uint32_t sample)
 void WeightedAverageComputeFloat(uint32_t average)
 {
 	uint32_t count = 0, float_samples = 0, last_index = 0, sample_count = 0, sample_index = 0, taken = 0, unrolled = 0, weighted_average = 0;
-	uint32_t stack_8 = 0;
-	float stack = 0, stack_200000 = 0;
+	uint32_t stack = 0;
+	float decay_2 = 0, stack_200000 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t5 = 0;
 	double decay = 0, f0 = 0, f1 = 0, t4 = 0;
 
@@ -6219,11 +6219,11 @@ void WeightedAverageComputeFloat(uint32_t average)
 	decay = (double)WeightedAverage_decay(weighted_average);
 	sample_count = WeightedAverage_length(weighted_average);
 	stack_200000 = (float)decay;
-	stack_8 = 0x3F800000u;
+	stack = 0x3F800000u;
 	if (count < sample_count)
 		sample_count = count;
 	sample_index = WeightedAverage_newest(weighted_average);
-	stack = (float)decay;
+	decay_2 = (float)decay;
 	float_samples = WeightedAverage_float_samples(weighted_average);
 	f0 = FLOAT_AT(float_samples + sample_index * 4u);
 	last_index = sample_count - 1u;
@@ -6241,22 +6241,22 @@ void WeightedAverageComputeFloat(uint32_t average)
 			t1 = sample_index - 1u;
 			sample_index = t1;
 			f0 = x87_round(f0 + x87_round(stack_200000 * FLOAT_AT(float_samples + sample_index * 4u + 4u)));
-			stack_8 = float_to_bits((float)x87_round(x87_float(stack_8) + stack_200000));
-			stack_200000 = (float)x87_round((double)stack * stack_200000);
+			stack = float_to_bits((float)x87_round(x87_float(stack) + stack_200000));
+			stack_200000 = (float)x87_round((double)decay_2 * stack_200000);
 			if ((int32_t)t1 < 0)
 				sample_index = last_index;
 			t2 = sample_index - 1u;
 			sample_index = t2;
 			f0 = x87_round(f0 + x87_round(stack_200000 * FLOAT_AT(float_samples + sample_index * 4u + 4u)));
-			stack_8 = float_to_bits((float)x87_round(x87_float(stack_8) + stack_200000));
-			stack_200000 = (float)x87_round((double)stack * stack_200000);
+			stack = float_to_bits((float)x87_round(x87_float(stack) + stack_200000));
+			stack_200000 = (float)x87_round((double)decay_2 * stack_200000);
 			if ((int32_t)t2 < 0)
 				sample_index = last_index;
 			t3 = sample_index - 1u;
 			sample_index = t3;
 			f0 = x87_round(f0 + x87_round(stack_200000 * FLOAT_AT(float_samples + sample_index * 4u + 4u)));
-			stack_8 = float_to_bits((float)x87_round(x87_float(stack_8) + stack_200000));
-			stack_200000 = (float)x87_round((double)stack * stack_200000);
+			stack = float_to_bits((float)x87_round(x87_float(stack) + stack_200000));
+			stack_200000 = (float)x87_round((double)decay_2 * stack_200000);
 			if ((int32_t)t3 < 0)
 				sample_index = last_index;
 			unrolled += 4u;
@@ -6264,9 +6264,9 @@ void WeightedAverageComputeFloat(uint32_t average)
 			sample_index--;
 			taken += 4u;
 			f0 = x87_round(f0 + f1);
-			f1 = x87_round(x87_float(stack_8) + stack_200000);
-			stack_8 = float_to_bits((float)f1);
-			stack_200000 = (float)x87_round((double)stack * stack_200000);
+			f1 = x87_round(x87_float(stack) + stack_200000);
+			stack = float_to_bits((float)f1);
+			stack_200000 = (float)x87_round((double)decay_2 * stack_200000);
 		} while ((int32_t)unrolled < (int32_t)sample_count);
 	}
 	if ((int32_t)sample_count <= (int32_t)taken)
@@ -6285,7 +6285,7 @@ void WeightedAverageComputeFloat(uint32_t average)
 		sample_count = t5 - 1u;
 		f0 = x87_round(f0 + x87_round(stack_200000 * FLOAT_AT(float_samples + sample_index * 4u + 4u)));
 		f1 = x87_round(f1 + stack_200000);
-		stack_200000 = (float)x87_round((double)stack * stack_200000);
+		stack_200000 = (float)x87_round((double)decay_2 * stack_200000);
 	} while (t5 != 1u);
 	t4 = f1;
 	WeightedAverage_mean(weighted_average) = (float)x87_round(f0 / t4);
@@ -6302,8 +6302,8 @@ void WeightedAverageComputeVector(uint32_t weighted_average)
 {
 	WeightedAverageComputeVector_Locals *local = NULL;
 	uint32_t count = 0, frame = 0, mean_vector = 0, newest = 0, newest_ptr = 0, sample_count = 0, sample_index = 0, sample_ptr = 0, samples_left = 0, sum_in = 0, sum_out = 0, sum_ptr = 0, weighted_average_2 = 0;
-	uint32_t stack_18 = 0, stack_1C = 0, stack_20 = 0;
-	float stack = 0, stack_24 = 0;
+	uint32_t sum_in_2 = 0, sum_out_2 = 0, stack_20 = 0;
+	float stack = 0, decay_2 = 0;
 	uint32_t t4 = 0;
 	double decay = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t5 = 0;
 
@@ -6313,7 +6313,7 @@ void WeightedAverageComputeVector(uint32_t weighted_average)
 	weighted_average_2 = weighted_average;
 	count = WeightedAverage_count(weighted_average_2);
 	decay = (double)WeightedAverage_decay(weighted_average_2);
-	stack_24 = (float)decay;
+	decay_2 = (float)decay;
 	sample_count = WeightedAverage_length(weighted_average_2);
 	stack_20 = 0x3F800000u;
 	if (count < sample_count)
@@ -6327,27 +6327,27 @@ void WeightedAverageComputeVector(uint32_t weighted_average)
 	sample_index = newest - 1u;
 	if ((int32_t)sample_count > 1)
 	{
-		stack_18 = frame;
-		stack_1C = frame;
+		sum_in_2 = frame;
+		sum_out_2 = frame;
 		samples_left = sample_count - 1u;
 		do
 		{
 			if ((int32_t)sample_index < 0)
 				sample_index = sample_count - 1u;
 			sample_ptr = WeightedAverage_vector_samples(weighted_average_2) + sample_index * 3u * 4u;
-			sum_in = stack_18;
-			sum_out = stack_1C;
-			t1 = x87_round(FLOAT_AT(sample_ptr + 8u) * stack_24);
-			t2 = x87_round(x87_round(FLOAT_AT(sample_ptr) * stack_24) + FLOAT_AT(sum_in));
-			t3 = x87_round(x87_round(FLOAT_AT(sample_ptr + 4u) * stack_24) + FLOAT_AT(sum_in + 4u));
+			sum_in = sum_in_2;
+			sum_out = sum_out_2;
+			t1 = x87_round(FLOAT_AT(sample_ptr + 8u) * decay_2);
+			t2 = x87_round(x87_round(FLOAT_AT(sample_ptr) * decay_2) + FLOAT_AT(sum_in));
+			t3 = x87_round(x87_round(FLOAT_AT(sample_ptr + 4u) * decay_2) + FLOAT_AT(sum_in + 4u));
 			MEMF(sum_out + 8u) = (float)x87_round(t1 + FLOAT_AT(sum_in + 8u));
 			MEMF(sum_out) = (float)t2;
 			MEMF(sum_out + 4u) = (float)t3;
 			sample_index--;
 			t4 = samples_left;
 			samples_left = t4 - 1u;
-			stack_20 = float_to_bits((float)x87_round(x87_float(stack_20) + stack_24));
-			stack_24 = (float)x87_round((double)stack * stack_24);
+			stack_20 = float_to_bits((float)x87_round(x87_float(stack_20) + decay_2));
+			decay_2 = (float)x87_round((double)stack * decay_2);
 		} while (t4 != 1u);
 	}
 	stack = (float)x87_round(1.0 / x87_float(stack_20));

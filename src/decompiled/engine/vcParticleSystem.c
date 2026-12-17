@@ -813,7 +813,7 @@ void vcParticleSystemComputeBounds(uint32_t *p_handle, uint32_t *p_edx)
 	uint32_t handle = *p_handle;
 	uint32_t axis_offset = 0, ebx = 0, emitter_max = 0, emitter_min = 0, emitter_size = 0, frame = 0, ignored = 0, ignored_2 = 0, longest_life_ms = 0, result = 0, vc_particle_system = 0, vc_particle_system_2 = 0;
 	uint32_t stack_74 = 0, stack_78 = 0, stack_84 = 0, stack_88 = 0, stack_8C = 0;
-	float stack_6C = 0, stack = 0, stack_7C = 0, stack_80 = 0, stack_90 = 0;
+	float spread_angle = 0, stack = 0, stack_7C = 0, stack_80 = 0, stack_90 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x68u;
@@ -848,9 +848,9 @@ void vcParticleSystemComputeBounds(uint32_t *p_handle, uint32_t *p_edx)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	MEMF(frame + 0x18u) = (float)x87_round(f0 * 0.001f);
 	if (!((double)vcParticleSystem_spread_angle(vc_particle_system) < 1.8e+02))
-		stack_6C = 1.8e+02;
+		spread_angle = 1.8e+02;
 	else
-		stack_6C = vcParticleSystem_spread_angle(vc_particle_system);
+		spread_angle = vcParticleSystem_spread_angle(vc_particle_system);
 	Matrix3x3MultiplyVectorTransposed(frame + 0x1Cu, vc_particle_system, vc_particle_system + 0xBCu, &ignored, &ignored_2);
 	emitter_size = stack_8C;
 	emitter_min = frame + 0x28u;
@@ -868,7 +868,7 @@ void vcParticleSystemComputeBounds(uint32_t *p_handle, uint32_t *p_edx)
 	MEMF(emitter_max + 8u) = (float)t2;
 	f0 = 0.0f;
 	stack_88 = MEM32(frame + 0x28u);
-	stack = (float)x87_round(stack_6C + 45.0);
+	stack = (float)x87_round(spread_angle + 45.0);
 	stack_84 = MEM32(frame + 0x2Cu);
 	stack_80 = MEMF(frame + 0x30u);
 	stack_7C = MEMF(frame + 0x40u);
@@ -878,8 +878,8 @@ void vcParticleSystemComputeBounds(uint32_t *p_handle, uint32_t *p_edx)
 	{
 		if (f0 > stack)
 			break;
-		if (!(f0 < stack_6C))
-			f1 = stack_6C;
+		if (!(f0 < spread_angle))
+			f1 = spread_angle;
 		else
 			f1 = f0;
 		f1 = x87_round(f1 * 0.017453292f);

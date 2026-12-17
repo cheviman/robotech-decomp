@@ -296,11 +296,11 @@ uint32_t PadRumbleEffectIsMovementNo(void)
 uint32_t vcPadRumbleUpdate(void)
 {
 	uint32_t eax = 0, ebx = 0, effect = 0, effect_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, intensity = 0, intensity_2 = 0, next_step = 0, pad_handle = 0, pad_rumble_slot_step_ptr = 0, pad_rumble_stop_pending_index = 0, rumble_step_ptr = 0;
-	uint32_t stack = 0, stack_8 = 0;
+	uint32_t stack = 0, pad_rumble_stop_pending_index_2 = 0;
 
 	ebx = 0u;
 	pad_rumble_stop_pending_index = 0u;
-	stack_8 = 0u;
+	pad_rumble_stop_pending_index_2 = 0u;
 	pad_rumble_slot_step_ptr = PadRumbleSlot_step_VA(PadRumbleSlots_VA);
 	do
 	{
@@ -332,7 +332,7 @@ uint32_t vcPadRumbleUpdate(void)
 				}
 				else if (eax == 0xFFFFFFFEu)
 				{
-					vcPadRumbleStop(stack_8, &ignored, &ignored_2, &ignored_3);
+					vcPadRumbleStop(pad_rumble_stop_pending_index_2, &ignored, &ignored_2, &ignored_3);
 					stack = ebx;
 				}
 				else if (eax == 0xFFFFFFFFu)
@@ -351,7 +351,7 @@ uint32_t vcPadRumbleUpdate(void)
 					ebx = pad_rumble_slot_step_ptr + 0xCu;
 					if (MEM32(pad_rumble_slot_step_ptr + 0xCu) != 0x3E5u)
 					{
-						pad_handle = vcPadGetHandle(stack_8);
+						pad_handle = vcPadGetHandle(pad_rumble_stop_pending_index_2);
 						x86_call(xapi_XInputSetState, 0x0010FB3Fu, 2, pad_handle, ebx);
 						MEM32(pad_rumble_slot_step_ptr + 8u) = 0u;
 					}
@@ -374,7 +374,7 @@ uint32_t vcPadRumbleUpdate(void)
 					{
 						intensity = MEM32(pad_rumble_slot_step_ptr - 0x10u);
 						effect = MEM32(pad_rumble_slot_step_ptr - 0x14u);
-						PadSetVibration(stack_8, next_step, &effect, &intensity);
+						PadSetVibration(pad_rumble_stop_pending_index_2, next_step, &effect, &intensity);
 						break;
 					}
 				}
@@ -383,8 +383,8 @@ uint32_t vcPadRumbleUpdate(void)
 		else if (PadRumbleStopPending(pad_rumble_stop_pending_index) != ebx)
 			vcPadRumbleStop(pad_rumble_stop_pending_index, &ignored, &ignored_2, &ignored_3);
 		pad_rumble_slot_step_ptr += 0x80u;
-		pad_rumble_stop_pending_index = stack_8 + 1u;
-		stack_8 = pad_rumble_stop_pending_index;
+		pad_rumble_stop_pending_index = pad_rumble_stop_pending_index_2 + 1u;
+		pad_rumble_stop_pending_index_2 = pad_rumble_stop_pending_index;
 	} while ((int32_t)pad_rumble_slot_step_ptr < 0x23A48C);
 	return pad_rumble_stop_pending_index;
 }
@@ -513,14 +513,14 @@ void vcPadClearPresses(uint32_t port, uint32_t *p_eax, uint32_t *p_edx, uint32_t
 uint32_t vcPadUpdate(void)
 {
 	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, has_input = 0, vc_pad_playback_is_open = 0, vc_pad_read_ptr = 0, vc_pad_seen_index = 0;
-	uint32_t stack = 0, stack_C = 0, stack_10 = 0, stack_14 = 0;
+	uint32_t stack = 0, stack_C = 0, stack_10 = 0, vc_pad_seen_index_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 	double f0 = 0;
 
 	stack = vcGameTime;
 	vcPadUpdateDevices();
 	vc_pad_seen_index = 0u;
-	stack_14 = 0u;
+	vc_pad_seen_index_2 = 0u;
 	vc_pad_read_ptr = vcPad_read_VA(vcPads_VA);
 	stack_C = 0u;
 	for (;;)
@@ -536,14 +536,14 @@ uint32_t vcPadUpdate(void)
 		if (stack_C < 0x840u)
 		{
 			vcPadRead(vc_pad_seen_index, vc_pad_read_ptr);
-			vc_pad_seen_index = stack_14;
+			vc_pad_seen_index = vc_pad_seen_index_2;
 		}
 		if ((uint32_t)vcPadPlaybackIsOpen == 0u || (uint32_t)vcPadPlaybackActive == 0u)
 		{
 			if ((uint32_t)vcPadRecordIsOpen != 0u && (uint32_t)vcPadRecordActive != 0u && vc_pad_seen_index < (uint32_t)vcPadRecordingPadCount)
 			{
 				vcRandomAdvance();
-				vc_pad_seen_index = stack_14;
+				vc_pad_seen_index = vc_pad_seen_index_2;
 			}
 		}
 		else
@@ -551,14 +551,14 @@ uint32_t vcPadUpdate(void)
 			if ((uint32_t)vcPadPlaybackStopOnInput != 0u)
 			{
 				has_input = vcPadReadHasInput(vc_pad_read_ptr);
-				vc_pad_seen_index = stack_14;
+				vc_pad_seen_index = vc_pad_seen_index_2;
 				if (has_input != 0u)
 					vcPadPlaybackInputTime = vcGameTime;
 			}
 			if (esi <= stack_C && vc_pad_seen_index - 4u < (uint32_t)vcPadRecordingPadCount)
 			{
 				vc_pad_playback_is_open = vcPadPlaybackReadFrame(vc_pad_read_ptr);
-				vc_pad_seen_index = stack_14;
+				vc_pad_seen_index = vc_pad_seen_index_2;
 				vcPadPlaybackIsOpen = vc_pad_playback_is_open;
 			}
 			if ((uint32_t)vcPadPlaybackIsOpen == 0u)
@@ -651,10 +651,10 @@ uint32_t vcPadUpdate(void)
 			eax += 4u;
 			ecx++;
 		} while (t3 != 1u);
-		edi = stack_14 + 1u;
+		edi = vc_pad_seen_index_2 + 1u;
 		eax = stack_C + 0x210u;
 		vc_pad_read_ptr += 0x210u;
-		stack_14 = edi;
+		vc_pad_seen_index_2 = edi;
 		stack_C = eax;
 		if (eax >= 0x1080u)
 			break;

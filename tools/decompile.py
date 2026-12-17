@@ -1118,6 +1118,8 @@ ONLY = None     # --only: the names of the only functions decompiled (write)
 # one: the Python the work is made for has none (py -3.14t), and with it threads only slow it down
 DEFAULT_THREADS = 1 if getattr(sys, "_is_gil_enabled", lambda: True)() else min(16, os.cpu_count() or 1)
 THREADS = DEFAULT_THREADS
+SLOT_RULES = True       # --no-slot-names turns it off: a stack slot the other rules leave as stack_N is named by its
+                        # stores and reads (slot_names.py)
 HINT_STATS = False      # --hint-stats: print what named the locals, and why the rest are not (X86Writer.local_hint)
 TYPED_LOCALS = True     # --register-names turns it off: a local is named by the field it is read from or the structure
                         # it points at (what the typing notes: tools/console/x86/emit.py, X86Writer.local_hint), not by
@@ -1139,7 +1141,7 @@ def analysis_key(for_build, refused):
     tools = os.path.dirname(os.path.abspath(__file__))
     writing = {os.path.join(tools, "console", "x86", "emit.py"), os.path.join(tools, "core", "decompiler", "emit.py"),
                os.path.join(tools, "core", "decompiler", "cprint.py"),
-               os.path.join(tools, "console", "x86", "worked_out.py")}
+               os.path.join(tools, "console", "x86", "worked_out.py"), os.path.join(tools, "console", "x86", "slot_names.py")}
     # of this file, what the analysis is made of: all of it down to where the writing of the C starts
     own = open(os.path.abspath(__file__), encoding="utf-8").read()
     digest.update(own[:own.index("\ndef pointer_fields(")].encode())
@@ -1363,6 +1365,7 @@ def write_once(out_dir, for_build, refused):
     emitter.code_addresses = {address: "%s_VA" % name for address, name in sym["func"].items()}
     emitter.struct_hits = struct_hits
     emitter.typed_local_names = TYPED_LOCALS
+    emitter.slot_rules = SLOT_RULES     # (the slots' own names: tools/console/x86/slot_names.py)
     emitter.typed_def_names, emitter.def_kinds = TYPED_DEFS, typing.defs
     emitter.frame_kinds = frame_kinds
     emitter.typed_indexed, emitter.indexed_hits = TYPED_INDEXED, typing.elements
@@ -1771,11 +1774,14 @@ def main():
                         help="a local not named by what its values point at or the variable it copies (to compare)")
     parser.add_argument("--no-indexed", action="store_true",
                         help="an indexed access into a typed record's array left by its address (to compare)")
+    parser.add_argument("--no-slot-names", action="store_true",
+                        help="build/write: the stack slots the other rules leave keep stack_N (slot_names.py's rules off)")
     parser.add_argument("--hint-stats", action="store_true",
                         help="after the writing, how many locals each rule named and why the others were not")
     args = parser.parse_args()
-    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, TYPED_DEFS, TYPED_INDEXED, HINT_STATS
+    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, TYPED_DEFS, TYPED_INDEXED, HINT_STATS, SLOT_RULES
     HINT_STATS = args.hint_stats
+    SLOT_RULES = not args.no_slot_names
     FRESH = args.fresh
     THREADS = max(1, args.threads)
     FRAMES = not args.whole_stacks

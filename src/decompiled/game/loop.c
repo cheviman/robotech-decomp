@@ -801,7 +801,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 {
 	GameObjectsSendRadialMessage_Locals *local = NULL;
 	uint32_t attacker_handle_2 = 0, attacker_handle_3 = 0, attacker_object = 0, center_2 = 0, center_3 = 0, center_x = 0, center_y = 0, center_z = 0, direction_x = 0, direction_y = 0, eax = 0, ebx = 0, edx = 0, entry_count = 0, entry_index = 0, flags = 0, frame = 0, game_object_family = 0, handle = 0, handle_type = 0, hit_x = 0, hit_z = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_skip = 0, object = 0, offset_vector = 0, offset_vector_2 = 0, pool = 0, pool_index = 0, skip_slot = 0, skips_left = 0, target = 0, target_model = 0, target_position = 0, type_count = 0, user = 0;
-	uint32_t stack_BC = 0, handle_3 = 0, attacker_handle_5 = 0, skips_left_2 = 0, outer_radius_2 = 0, inner_radius_2 = 0, damage_2 = 0, center_4 = 0, attacker_2 = 0, attacker_handle_4 = 0;
+	uint32_t data = 0, handle_3 = 0, attacker_handle_5 = 0, skips_left_2 = 0, outer_radius_2 = 0, inner_radius_2 = 0, damage_2 = 0, center_4 = 0, attacker_2 = 0, attacker_handle_4 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
 
@@ -945,7 +945,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 										center_y = MEM32(center_2 + 4u);
 										center_z = MEM32(center_2 + 8u);
 										local->at_64[2] = center_y;
-										stack_BC = frame + 0x58u;
+										data = frame + 0x58u;
 										local->at_64[0] = target_model;
 										attacker_handle_3 = attacker_handle_4;
 										handle_3 = handle;
@@ -955,7 +955,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 										local->at_74[0] = (float)-x87_float(local->at_90[0]);
 										local->at_74[1] = (float)-x87_float(local->at_90[1]);
 										local->at_74[2] = (float)-x87_float(local->at_90[2]);
-										GameObjectSendMessage(0xF001u, attacker_handle_5, handle_3, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
+										GameObjectSendMessage(0xF001u, attacker_handle_5, handle_3, data, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 									}
 								}
 								else
@@ -1026,7 +1026,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 												attacker_handle_2 = attacker_handle_4;
 												local->at_64[0] = local->at_24[3];
 												local->at_64[2] = local->at_24[9];
-												stack_BC = frame + 0x58u;
+												data = frame + 0x58u;
 												local->at_64[1] = hit_x;
 												hit_z = local->at_24[10];
 												handle_3 = handle;
@@ -1036,7 +1036,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 												local->at_74[0] = (float)-x87_float(local->at_90[0]);
 												local->at_74[1] = (float)-x87_float(local->at_90[1]);
 												local->at_74[2] = (float)-x87_float(local->at_90[2]);
-												GameObjectSendMessage(0xF001u, attacker_handle_5, handle_3, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
+												GameObjectSendMessage(0xF001u, attacker_handle_5, handle_3, data, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 											}
 										}
 									}
@@ -2316,7 +2316,7 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 {
 	uint32_t edi = 0, edx = 0, game_loop_pending_ticks = 0, i = 0, ignored = 0, ignored_2 = 0, interpolate_callback_2 = 0;
 	uint32_t frame_callback_2 = 0, update_callback_2 = 0;
-	uint64_t stack_C = 0, stack = 0;
+	uint64_t seconds_2 = 0, stack = 0;
 	double game_loop_tick_fraction = 0, seconds = 0;
 
 	update_callback_2 = update_callback;
@@ -2330,7 +2330,7 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 	{
 		i = 0u;
 		PerformanceCounterGetSeconds(&ignored, &edx, &seconds);
-		stack_C = double_to_bits(seconds);
+		seconds_2 = double_to_bits(seconds);
 		if (x87_round(seconds - double_from_bits(stack)) >= 0.032999999821186066)
 		{
 			do
@@ -2342,17 +2342,17 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 				edx = g_edx;
 				i++;
 				stack = double_to_bits(x87_round(double_from_bits(stack) + 0.032999999821186066));
-			} while (x87_round(double_from_bits(stack_C) - double_from_bits(stack)) >= 0.032999999821186066);
+			} while (x87_round(double_from_bits(seconds_2) - double_from_bits(stack)) >= 0.032999999821186066);
 		}
 		if (vcGameTime != 0u)
 		{
-			if (x87_round(double_from_bits(stack_C) - double_from_bits(stack)) >= 0.032999999821186066)
-				stack = double_to_bits(x87_round(double_from_bits(stack_C) - 0.032999999821186066));
+			if (x87_round(double_from_bits(seconds_2) - double_from_bits(stack)) >= 0.032999999821186066)
+				stack = double_to_bits(x87_round(double_from_bits(seconds_2) - 0.032999999821186066));
 			x86_icall(frame_callback_2, 0x0010FD2Bu, 0x0010FD2Eu, 0);
 			edx = g_edx;
 			if ((uint32_t)GameLoopInterpolates != 0u)
 			{
-				game_loop_tick_fraction = x87_round(x87_round(double_from_bits(stack_C) - double_from_bits(stack)) * 30.30303046723043);
+				game_loop_tick_fraction = x87_round(x87_round(double_from_bits(seconds_2) - double_from_bits(stack)) * 30.30303046723043);
 				GameLoopTickFraction = (float)game_loop_tick_fraction;
 				if (!(game_loop_tick_fraction < 1.0))
 					GameLoopTickFraction = 1.0;

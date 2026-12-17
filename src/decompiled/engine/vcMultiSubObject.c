@@ -112,14 +112,14 @@ uint32_t vcMultiSubObject_Destroy(uint32_t edx, uint32_t handle, uint32_t multi_
 uint32_t vcMultiSubObject_Collect(uint32_t multi_sub_object, uint32_t changed, uint32_t list)
 {
 	uint32_t changed_2 = 0, changed_bits = 0, element_ptr = 0, group = 0, i = 0, next_group = 0, result = 0, vc_multi_sub_object = 0;
-	uint32_t stack_1FFFF8 = 0, multi_sub_object_2 = 0;
+	uint32_t next_group_2 = 0, multi_sub_object_2 = 0;
 
 	multi_sub_object_2 = multi_sub_object;
 	vc_multi_sub_object = multi_sub_object;
 	group = vcMultiSubObject_groups(vc_multi_sub_object);
 	changed_2 = vcObjectCollectChanged(vcMultiSubObject_main_object(vc_multi_sub_object), list);
 	changed_bits = changed | changed_2;
-	stack_1FFFF8 = 0u;
+	next_group_2 = 0u;
 	if (vcMultiSubObject_group_count(vc_multi_sub_object) <= 0)
 	{
 		result = changed_bits;
@@ -142,9 +142,9 @@ uint32_t vcMultiSubObject_Collect(uint32_t multi_sub_object, uint32_t changed, u
 			} while ((int32_t)i < (int32_t)MEM32(group + 8u));
 			vc_multi_sub_object = multi_sub_object_2;
 		}
-		next_group = stack_1FFFF8 + 1u;
+		next_group = next_group_2 + 1u;
 		group += 0x138u;
-		stack_1FFFF8 = next_group;
+		next_group_2 = next_group;
 	} while ((int32_t)next_group < vcMultiSubObject_group_count(vc_multi_sub_object));
 	result = changed_bits;
 	return result;
@@ -570,7 +570,7 @@ uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uin
 {
 	vcMultiSubObjectRayHit_Locals *local = NULL;
 	uint32_t cached_handle = 0, eax = 0, frame = 0, hit_node = 0, main_object = 0, matrix_offset = 0, object_data = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0;
-	uint32_t stack = 0, hit_2 = 0, saved_arg2 = 0, ray_3 = 0, handle_2 = 0;
+	uint32_t matrix_offset_2 = 0, hit_2 = 0, saved_arg2 = 0, ray_3 = 0, handle_2 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -618,7 +618,7 @@ uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uin
 		}
 	}
 	eax = ObjectUpdateHitMatrices(vc_multi_sub_object);
-	stack = matrix_offset;
+	matrix_offset_2 = matrix_offset;
 	if ((int32_t)MEM32(object_data + 0xCu) <= (int32_t)matrix_offset)
 	{
 		g_esp = g_esp + 0x30u;
@@ -642,10 +642,10 @@ uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uin
 		eax = RayIntersectTransformedBox(hit_node, frame + 0xCu, frame, handle_2, ray_3, hit_2);
 		if (eax != 0u && (saved_arg2 & 1u) != 0u)
 			break;
-		eax = stack + 1u;
+		eax = matrix_offset_2 + 1u;
 		matrix_offset += 0x40u;
 		hit_node += 0x80u;
-		stack = eax;
+		matrix_offset_2 = eax;
 	} while ((int32_t)eax < (int32_t)MEM32(object_data + 0xCu));
 	g_esp = g_esp + 0x30u;
 	return eax;
@@ -666,7 +666,7 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 {
 	vcMultiSubObjectSweepHit_Locals *local = NULL;
 	uint32_t cached_handle = 0, eax = 0, frame = 0, hit_node = 0, hit_result = 0, main_object = 0, matrix_offset = 0, scene_sweep = 0, scene_sweep_4 = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0;
-	uint32_t stack = 0, stack_48 = 0, trace_2 = 0, handle_2 = 0;
+	uint32_t matrix_offset_2 = 0, stack = 0, trace_2 = 0, handle_2 = 0;
 	float position = 0, position_3 = 0;
 	double hit_radius = 0, t1 = 0;
 
@@ -704,25 +704,25 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 	if (main_object != cached_handle)
 	{
 		if (main_object == matrix_offset || (main_object & ~0xFFFFFFu) != 0u)
-			stack_48 = matrix_offset;
+			stack = matrix_offset;
 		else
 		{
 			vcObjectCacheHandle = main_object;
 			vc_multi_sub = MEM32((main_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(main_object >> 16)));
 			vcObjectCacheData = vc_multi_sub;
-			stack_48 = vc_multi_sub;
+			stack = vc_multi_sub;
 		}
 	}
 	else
-		stack_48 = vc_multi_sub_object;
+		stack = vc_multi_sub_object;
 	eax = ObjectUpdateHitMatrices(vc_multi_sub_object_2);
 	hit_radius = (double)vcMultiSubObject_hit_radius(vc_multi_sub_object_2);
 	t1 = 0.0f;
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(hit_radius, t1, 0u);
 	if (!(hit_radius > t1))
 	{
-		hit_node = stack_48;
-		stack = matrix_offset;
+		hit_node = stack;
+		matrix_offset_2 = matrix_offset;
 		if ((int32_t)MEM32(hit_node + 0xCu) <= (int32_t)matrix_offset)
 		{
 			g_esp = g_esp + 0x40u;
@@ -745,11 +745,11 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 			local->at_0[1] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x34u);
 			local->at_0[2] = (float)FLOAT_AT(matrix_offset + vcMultiSubObject_hit_matrices(vc_multi_sub_object_2) + 0x38u);
 			SphereSweepAgainstBox(hit_node, frame + 0x1Cu, frame, handle_2, scene_sweep_4, scene_sweep_4);
-			eax = stack + 1u;
+			eax = matrix_offset_2 + 1u;
 			matrix_offset += 0x40u;
 			hit_node += 0x80u;
-			stack = eax;
-		} while ((int32_t)eax < (int32_t)MEM32(stack_48 + 0xCu));
+			matrix_offset_2 = eax;
+		} while ((int32_t)eax < (int32_t)MEM32(stack + 0xCu));
 		g_esp = g_esp + 0x40u;
 		return eax;
 	}
@@ -795,7 +795,7 @@ uint32_t ObjectSetFlags(uint32_t handle)
 void MultiSubObjectCollectElementIds(uint32_t handle)
 {
 	uint32_t cached_handle = 0, element_count_ptr = 0, element_ptr = 0, groups = 0, i = 0, j = 0, main_object = 0, material_count = 0, material_handle = 0, material_ptr = 0, next_group = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0;
-	uint32_t element_count_ptr_2 = 0, stack = 0, stack_200000 = 0;
+	uint32_t element_count_ptr_2 = 0, next_group_2 = 0, stack = 0;
 
 	vc_multi_sub_object_handle = handle;
 	cached_handle = vcObjectCacheHandle;
@@ -825,21 +825,21 @@ void MultiSubObjectCollectElementIds(uint32_t handle)
 	if (main_object != cached_handle)
 	{
 		if (main_object == 0u || (main_object & ~0xFFFFFFu) != 0u)
-			stack_200000 = 0u;
+			stack = 0u;
 		else
 		{
 			vcObjectCacheHandle = main_object;
 			vc_multi_sub = MEM32((main_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(main_object >> 16)));
 			vcObjectCacheData = vc_multi_sub;
-			stack_200000 = vc_multi_sub;
+			stack = vc_multi_sub;
 		}
 	}
 	else
-		stack_200000 = vc_multi_sub_object_2;
+		stack = vc_multi_sub_object_2;
 	groups = vcMultiSubObject_groups(vc_multi_sub_object);
 	vcMultiSubObject_material_count(vc_multi_sub_object) = 0;
-	stack = 0u;
-	if ((int32_t)MEM32(stack_200000 + 4u) <= 0)
+	next_group_2 = 0u;
+	if ((int32_t)MEM32(stack + 4u) <= 0)
 		return;
 	element_count_ptr = groups + 8u;
 	element_count_ptr_2 = element_count_ptr;
@@ -876,10 +876,10 @@ void MultiSubObjectCollectElementIds(uint32_t handle)
 			} while ((int32_t)i < (int32_t)MEM32(element_count_ptr));
 		}
 		element_count_ptr += 0x138u;
-		next_group = stack + 1u;
-		stack = next_group;
+		next_group = next_group_2 + 1u;
+		next_group_2 = next_group;
 		element_count_ptr_2 = element_count_ptr;
-	} while ((int32_t)next_group < (int32_t)MEM32(stack_200000 + 4u));
+	} while ((int32_t)next_group < (int32_t)MEM32(stack + 4u));
 }
 
 /* Resolves the handle arg0 and reinitializes sub-object group arg1: it vcObjectRelease's the group's
@@ -2335,7 +2335,7 @@ uint32_t TransformTrackSamplerInit(uint32_t vc_object_cache_handle, uint32_t sam
 void TransformTrackSample(uint32_t quaternion, uint32_t sampler, uint32_t position)
 {
 	uint32_t key_map = 0, next_key = 0, next_position = 0, no_blend = 0, position_2 = 0, transform_key = 0, vector3 = 0, vector3_2 = 0;
-	uint32_t stack = 0, next_position_2 = 0, position_3 = 0;
+	uint32_t next_key_2 = 0, next_position_2 = 0, position_3 = 0;
 	float fraction_2 = 0;
 	double t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
@@ -2366,7 +2366,7 @@ void TransformTrackSample(uint32_t quaternion, uint32_t sampler, uint32_t positi
 	else
 	{
 		transform_key = TransformTrackSampler_key(sampler);
-		next_key = stack;
+		next_key = next_key_2;
 		no_blend = 1u;
 	}
 	TransformTrackSampler_key_map(sampler) = key_map + 4u;
@@ -2567,7 +2567,7 @@ void MeshUpdateSkinning(uint32_t model)
 	bool L_11FD1D = false;
 	uint8_t aim_flags = 0, motion_flags = 0;
 	uint32_t aim_flags_2 = 0, aim_node = 0, aim_node_2 = 0, aim_node_count = 0, blend_count = 0, blend_position = 0, blended_position = 0, bone_matrix = 0, bone_position = 0, elapsed_ms = 0, first_weighted = 0, first_weighted_2 = 0, frame = 0, group_last = 0, heading = 0, i = 0, ignored = 0, ignored_2 = 0, last_motion = 0, local_direction = 0, main_object = 0, matrix_cursor = 0, matrix_element = 0, matrix_element_2 = 0, matrix_element_3 = 0, matrix_out = 0, motion_count = 0, motion_count_2 = 0, motion_flags_ptr = 0, motion_flags_ptr_2 = 0, motion_flags_ptr_3 = 0, motion_handle = 0, next_bone = 0, next_motion = 0, object_position = 0, parent = 0, parent_element = 0, parent_element_2 = 0, parent_ptr = 0, parent_ptr_2 = 0, parent_rotation = 0, pitch = 0, position = 0, position_element = 0, position_element_2 = 0, position_element_3 = 0, quaternion = 0, quaternion_element = 0, quaternion_element_2 = 0, quaternion_element_3 = 0, raw_count = 0, raw_count_2 = 0, raw_entries = 0, sampled = 0, sampler_offset = 0, sampler_offset_2 = 0, sampler_offset_3 = 0, target = 0, to_target = 0, to_target_2 = 0, to_target_3 = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, weight_ptr = 0, weight_ptr_2 = 0, world_position = 0, world_position_2 = 0;
-	uint32_t stack = 0, model_2 = 0;
+	uint32_t position_4 = 0, model_2 = 0;
 	uint32_t t8 = 0, t20 = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0;
 
@@ -2756,13 +2756,13 @@ void MeshUpdateSkinning(uint32_t model)
 					motion_flags = (uint8_t)MEM32(motion_flags_ptr);
 					if ((motion_flags & 2u) == 0u)
 					{
-						stack = frame + 0x310u;
+						position_4 = frame + 0x310u;
 						if ((motion_flags & 4u) == 0u)
-							TransformTrackSample(frame + 0x2E8u, frame + 0xC0u + local->sampler_offset, stack);
+							TransformTrackSample(frame + 0x2E8u, frame + 0xC0u + local->sampler_offset, position_4);
 						else
 						{
 							sampler_offset_3 = local->sampler_offset;
-							TransformStateBlend(frame + sampler_offset_3, frame + 0xC0u + sampler_offset_3, frame + 0x2E8u, MEM32(local->motion_flags_ptr_2 - 0x20u), stack);
+							TransformStateBlend(frame + sampler_offset_3, frame + 0xC0u + sampler_offset_3, frame + 0x2E8u, MEM32(local->motion_flags_ptr_2 - 0x20u), position_4);
 						}
 						L_11FD1D = true;
 					}
@@ -2819,17 +2819,17 @@ void MeshUpdateSkinning(uint32_t model)
 				motion_flags = (uint8_t)MEM32(motion_flags_ptr);
 				if ((motion_flags & 2u) == 0u)
 				{
-					stack = frame + 0x31Cu;
+					position_4 = frame + 0x31Cu;
 					if ((motion_flags & 4u) == 0u)
 					{
-						TransformTrackSample(frame + 0x300u, frame + 0xC0u + local->sampler_offset, stack);
+						TransformTrackSample(frame + 0x300u, frame + 0xC0u + local->sampler_offset, position_4);
 						local->at_334.u = 0u;
 						motion_flags_ptr = local->motion_flags_ptr_2;
 					}
 					else
 					{
 						sampler_offset_3 = local->sampler_offset;
-						TransformStateBlend(frame + sampler_offset_3, frame + 0xC0u + sampler_offset_3, frame + 0x300u, MEM32(local->motion_flags_ptr_2 - 0x20u), stack);
+						TransformStateBlend(frame + sampler_offset_3, frame + 0xC0u + sampler_offset_3, frame + 0x300u, MEM32(local->motion_flags_ptr_2 - 0x20u), position_4);
 						local->at_334.u = 0u;
 						motion_flags_ptr = local->motion_flags_ptr_2;
 					}
@@ -3115,7 +3115,7 @@ void MeshUpdateSkinning(uint32_t model)
 void MultiSubObjectRebuildMatrices(uint32_t handle)
 {
 	uint32_t bone_count = 0, bone_matrices = 0, bone_records = 0, bones_left = 0, cached_handle = 0, matrix_out = 0, object_data = 0, object_data_2 = 0, parent_bone = 0, rest_matrix = 0, vc_class = 0, vc_multi_sub_object_handle = 0, vc_object_cache_handle = 0;
-	uint32_t stack = 0;
+	uint32_t object_data_3 = 0;
 	uint32_t t1 = 0;
 
 	vc_multi_sub_object_handle = handle;
@@ -3125,7 +3125,7 @@ void MultiSubObjectRebuildMatrices(uint32_t handle)
 		if (vc_multi_sub_object_handle == 0u || (vc_multi_sub_object_handle & ~0xFFFFFFu) != 0u)
 		{
 			object_data = vcObjectCacheData;
-			stack = 0u;
+			object_data_3 = 0u;
 		}
 		else
 		{
@@ -3134,15 +3134,15 @@ void MultiSubObjectRebuildMatrices(uint32_t handle)
 			vcObjectCacheHandle = cached_handle;
 			object_data = MEM32((vc_multi_sub_object_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = object_data;
-			stack = object_data;
+			object_data_3 = object_data;
 		}
-		object_data_2 = stack;
+		object_data_2 = object_data_3;
 	}
 	else
 	{
 		object_data = vcObjectCacheData;
 		object_data_2 = object_data;
-		stack = object_data_2;
+		object_data_3 = object_data_2;
 	}
 	vc_object_cache_handle = MEM32(object_data_2 + 0xBCu);
 	if (vc_object_cache_handle != cached_handle)
@@ -3179,7 +3179,7 @@ void MultiSubObjectRebuildMatrices(uint32_t handle)
 		t1 = bones_left;
 		bones_left = t1 - 1u;
 	} while (t1 != 1u);
-	MEM32(stack + 0xC0u) = MEM32(stack + 0xC0u) | 4u;
+	MEM32(object_data_3 + 0xC0u) = MEM32(object_data_3 + 0xC0u) | 4u;
 }
 
 /* Resolves the object handle, finds the first motion slot whose priority at +0x128 is at or below arg1,

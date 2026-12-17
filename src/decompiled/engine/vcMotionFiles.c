@@ -283,7 +283,7 @@ uint32_t ObjectCacheGetObject(uint32_t handle)
 void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_t matrices, uint32_t motion_number)
 {
 	uint32_t cached_handle = 0, eax = 0, frame = 0, matrix_out = 0, motion_count = 0, next_bone = 0, object_data = 0, parent_bone = 0, parent_bone_2 = 0, parent_ptr = 0, quaternion = 0, rest_quad = 0, rotation_ptr = 0, translation_ptr = 0, vc_class = 0, vc_motion_files = 0, vc_motion_files_handle = 0, vc_multi_sub_handle = 0, vector3 = 0;
-	uint32_t stack = 0, stack_88 = 0, stack_8C = 0, stack_90 = 0, matrices_2 = 0;
+	uint32_t stack = 0, stack_88 = 0, next_bone_2 = 0, stack_90 = 0, matrices_2 = 0;
 
 	g_esp = g_esp - 0x80u;
 	frame = g_esp;
@@ -330,7 +330,7 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
 	matrix_out = matrices;
 	if (eax == 0u || (uint32_t)vcMotionFiles_frame_count(vc_motion_files) == 0u)
 	{
-		stack_8C = 0u;
+		next_bone_2 = 0u;
 		if (vcMotionFiles_motion_count(vc_motion_files) <= 0)
 		{
 			g_esp = g_esp + 0x80u;
@@ -351,12 +351,12 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
 			}
 			else
 				QuaternionToMatrix(matrix_out, quaternion, translation_ptr);
-			next_bone = stack_8C + 1u;
+			next_bone = next_bone_2 + 1u;
 			parent_ptr = stack_90 + 0x80u;
 			matrix_out += 0x40u;
 			rest_quad += 0x20u;
 			translation_ptr += 0x20u;
-			stack_8C = next_bone;
+			next_bone_2 = next_bone;
 			stack_90 = parent_ptr;
 		} while ((int32_t)next_bone < vcMotionFiles_motion_count(vc_motion_files));
 		g_esp = g_esp + 0x80u;
@@ -366,7 +366,7 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
 	motion_count = vcMotionFiles_motion_count(vc_motion_files);
 	eax = ((vcMotionFiles_animated_bone_count(vc_motion_files) * (eax - 1u) + motion_count) << 5) + rest_quad;
 	stack_88 = eax;
-	stack_8C = 0u;
+	next_bone_2 = 0u;
 	if ((int32_t)motion_count <= 0)
 	{
 		g_esp = g_esp + 0x80u;
@@ -391,10 +391,10 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
 		}
 		else
 			QuaternionToMatrix(matrix_out, rotation_ptr, vector3);
-		next_bone = stack_8C + 1u;
+		next_bone = next_bone_2 + 1u;
 		matrix_out += 0x40u;
 		rest_quad += 0x20u;
-		stack_8C = next_bone;
+		next_bone_2 = next_bone;
 		stack = stack + 0x80u;
 		stack_90 = stack_90 + 4u;
 		if (vcMotionFiles_motion_count(vc_motion_files) <= (int32_t)next_bone)

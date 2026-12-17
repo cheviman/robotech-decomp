@@ -284,7 +284,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	LensFlareDraw_Locals *local = NULL;
 	uint32_t camera = 0, camera_position = 0, colour = 0, colour_alpha = 0, eax = 0, ebx = 0, ecx = 0, element = 0, element_3 = 0, element_offset = 0, element_offset_2 = 0, element_offset_3 = 0, faded_colour = 0, flare = 0, forward = 0, frame = 0, half_height = 0, half_width = 0, i = 0, ignored = 0, ignored_2 = 0, next_to_last = 0, quad_count = 0, screen_quad_list_entry = 0, vc_lens_flare = 0, vc_lens_flare_2 = 0, vc_lens_flare_3 = 0, vc_lens_flare_handle = 0, viewport_bottom = 0, viewport_height = 0, viewport_left = 0, viewport_left_2 = 0, viewport_right = 0, viewport_top = 0, viewport_top_2 = 0, viewport_width = 0, viewport_width_2 = 0;
 	uint32_t element_4 = 0;
-	float stack = 0;
+	float x = 0;
 	float forward_y = 0, forward_z = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -492,9 +492,9 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 							MEMF(MEM32(screen_quad_list_entry) * 0x3Cu + vc_lens_flare_2 + 0x38u) = (float)x87_round(x87_round(x87_round(f1 / f0) * 0.8f) + 0.7f);
 						element_offset_2 = MEM32(screen_quad_list_entry) * 0x3Cu;
 						local->at_0.f = (float)(double)(int32_t)local->at_14;
-						stack = (float)(double)(int32_t)local->at_74;
+						x = (float)(double)(int32_t)local->at_74;
 						element_4 = element_offset_2 + vc_lens_flare_2 + 0x20u;
-						QuadDrawClipped(element_4, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
+						QuadDrawClipped(element_4, float_to_bits(x), local->at_0.u, &ignored, &ecx, &ignored_2);
 					}
 				}
 				else
@@ -533,9 +533,9 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 		{
 			element_offset = MEM32(screen_quad_list_entry) * 0x3Cu;
 			local->at_0.f = (float)(double)(int32_t)local->at_14;
-			stack = (float)(double)(int32_t)local->at_74;
+			x = (float)(double)(int32_t)local->at_74;
 			element_4 = element_offset + vc_lens_flare_2 + 0x20u;
-			QuadDrawClipped(element_4, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
+			QuadDrawClipped(element_4, float_to_bits(x), local->at_0.u, &ignored, &ecx, &ignored_2);
 		}
 		quad_count = ScreenQuadListCount;
 		i++;

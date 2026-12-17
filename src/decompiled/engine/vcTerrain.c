@@ -711,7 +711,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 	uint8_t bottom_left_max = 0, bottom_left_min = 0, bottom_right_min = 0, height = 0, left_max = 0, max_height = 0, min_height = 0, right_min = 0, top_right_max = 0;
 	uint32_t bottom_max = 0, bottom_min = 0, cell_offset = 0, cell_ptr = 0, child_column = 0, column_offset = 0, frame = 0, height_range_index = 0, height_range_index_2 = 0, i = 0, j = 0, level_row = 0, mesh_count = 0, mesh_ptr = 0, next_row_offset = 0, object_data = 0, object_data_2 = 0, range_ptr = 0, range_ptr_2 = 0, row = 0, row_offset = 0, start_row = 0, terrain_grid_level_start_index = 0, terrain_grid_level_start_index_2 = 0, tile_cell_index = 0, top_max = 0, top_min = 0, vc_object_cache_handle = 0, vertex_row = 0;
 	uint8_t max_height_2 = 0, bottom_left_max_2 = 0, stack_2D = 0;
-	uint32_t stack_C = 0, stack = 0, column_offset_2 = 0, stack_18 = 0, stack_1C = 0, stack_20 = 0, terrain_grid_level_start_index_3 = 0, stack_28 = 0, stack_2C = 0, stack_1FFFFC = 0;
+	uint32_t stack_C = 0, stack = 0, column_offset_2 = 0, stack_18 = 0, stack_1C = 0, stack_20 = 0, terrain_grid_level_start_index_3 = 0, stack_28 = 0, row_2 = 0, stack_1FFFFC = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 4u;
@@ -722,7 +722,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 	stack_20 = vcTerrain_tiles_across(vc_terrain);
 	row = start_row;
 	terrain_grid_level_start_index_3 = terrain_grid_level_start_index;
-	stack_2C = row;
+	row_2 = row;
 	MEM32(frame) = tiles_across;
 	if ((int32_t)start_row < (int32_t)tiles_across)
 	{
@@ -777,7 +777,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 						stack_18 = t1 - 1u;
 					} while (t1 != 1u);
 					i = stack_28;
-					tile_cell_index = shl32(stack_2C, (int)(vcTerrain_tile_depth(vc_terrain) & 0x1Fu)) + i;
+					tile_cell_index = shl32(row_2, (int)(vcTerrain_tile_depth(vc_terrain) & 0x1Fu)) + i;
 					mesh_count = vcTerrainTileCells_count(vcTerrain_tile_cells(vc_terrain, (int32_t)tile_cell_index));
 					cell_ptr = ((uint32_t)vcTerrainTileCells_first_cell(vcTerrain_tile_cells(vc_terrain, (int32_t)tile_cell_index)) << 4) + vcTerrain_cells(vc_terrain);
 					if (mesh_count != 0u)
@@ -833,7 +833,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 					MEM8(range_ptr_2 + 1u) = stack_2D;
 					column_offset += 4u;
 					t3 = stack;
-					row = stack_2C;
+					row = row_2;
 					i++;
 					stack_28 = i;
 					column_offset_2 = column_offset;
@@ -843,7 +843,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 				tiles_across = MEM32(frame);
 			}
 			row++;
-			stack_2C = row;
+			row_2 = row;
 		} while ((int32_t)row < (int32_t)tiles_across);
 	}
 	if (terrain_grid_level_start_index == 0u)
@@ -862,7 +862,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 		terrain_grid_level_start_index_3 = terrain_grid_level_start_index;
 		stack_1FFFFC = stack_1FFFFC - 4u;
 		stack_20 = row;
-		stack_2C = 0u;
+		row_2 = 0u;
 		if ((int32_t)row > 0)
 		{
 			for (;;)
@@ -936,11 +936,11 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t tiles_across, uint32_t vc_terrain
 					stack_28 = j;
 					if ((int32_t)stack_20 <= (int32_t)j)
 						break;
-					level_row = stack_2C;
+					level_row = row_2;
 				}
 				terrain_grid_level_start_index = terrain_grid_level_start_index_3;
-				row = stack_2C + 1u;
-				stack_2C = row;
+				row = row_2 + 1u;
+				row_2 = row;
 				if ((int32_t)stack_20 <= (int32_t)row)
 					break;
 				level_row = row;
@@ -1357,7 +1357,7 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 {
 	HeightmapSweepFindClosestHit_Locals *local = NULL;
 	uint32_t column = 0, corner_ptr = 0, ebp = 0, end_ptr = 0, first_column = 0, first_row = 0, frame = 0, grid_origin_ptr = 0, grid_ptr = 0, height_byte = 0, height_byte_2 = 0, last_column = 0, last_row = 0, max_column = 0, max_row = 0, movement = 0, next_row = 0, object_handle = 0, origin_ptr = 0, origin_ptr_2 = 0, origin_ptr_3 = 0, point_ptr = 0, row = 0, scene_sweep = 0, scene_sweep_2 = 0, scene_sweep_3 = 0, skip_object = 0, triangle_ptr = 0, vc_terrain = 0, vc_terrain_handle = 0, world_ptr = 0;
-	uint32_t last_row_2 = 0, stack_C4 = 0, stack_D4 = 0, stack_D8 = 0, trace_2 = 0, handle_2 = 0;
+	uint32_t last_row_2 = 0, count = 0, stack_D4 = 0, stack_D8 = 0, trace_2 = 0, handle_2 = 0;
 	float stack_D0 = 0;
 	float position = 0, position_3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0;
@@ -1498,14 +1498,14 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 	}
 	f0 = x87_round((double)local->at_0[1] - 0.1f);
 	row = first_row;
-	stack_C4 = ebp;
+	count = ebp;
 	local->at_3C = row;
 	local->at_1C = (float)f0;
 	if ((int32_t)last_row <= (int32_t)first_row)
 	{
 		scene_sweep_3 = trace_2;
 		object_handle = handle_2;
-		SphereSweepAgainstTriangles(stack_C4, HeightmapSweepTriangles_VA, ebp, ebp, object_handle, scene_sweep_3, scene_sweep_3);
+		SphereSweepAgainstTriangles(count, HeightmapSweepTriangles_VA, ebp, ebp, object_handle, scene_sweep_3, scene_sweep_3);
 		skip_object = SceneSweep_skip_object(scene_sweep_3);
 		if (skip_object == object_handle)
 		{
@@ -1586,7 +1586,7 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 					row = local->at_3C;
 					local->at_58 = triangle_ptr + 0x94u;
 					last_column = stack_D4;
-					stack_C4 = stack_C4 + 2u;
+					count = count + 2u;
 				}
 				column++;
 			} while ((int32_t)column < (int32_t)last_column);
@@ -1598,7 +1598,7 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 	ebp = 0u;
 	scene_sweep_3 = trace_2;
 	object_handle = handle_2;
-	SphereSweepAgainstTriangles(stack_C4, HeightmapSweepTriangles_VA, ebp, ebp, object_handle, scene_sweep_3, scene_sweep_3);
+	SphereSweepAgainstTriangles(count, HeightmapSweepTriangles_VA, ebp, ebp, object_handle, scene_sweep_3, scene_sweep_3);
 	skip_object = SceneSweep_skip_object(scene_sweep_3);
 	if (skip_object == object_handle)
 	{
@@ -2234,7 +2234,7 @@ uint32_t vcTerrain_Load(uint32_t handle, uint32_t file, uint32_t version, uint32
 {
 	vcTerrain_Load_Locals *local = NULL;
 	uint32_t base_object = 0, bytes = 0, cell_count = 0, cell_count_ptr = 0, cell_ptr = 0, cells_left = 0, file_2 = 0, frame = 0, grid_height_ptr = 0, grid_width_ptr = 0, i = 0, ignored = 0, ignored_2 = 0, mesh_slot = 0, object_handle = 0, object_index = 0, object_slot = 0, terrain_handle = 0, tiles_across = 0, tree_nodes = 0, vc_terrain = 0;
-	uint32_t object_slot_2 = 0, stack_1FFFF4 = 0, version_2 = 0, handle_2 = 0;
+	uint32_t object_slot_2 = 0, object_index_2 = 0, version_2 = 0, handle_2 = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x38u;
@@ -2264,7 +2264,7 @@ uint32_t vcTerrain_Load(uint32_t handle, uint32_t file, uint32_t version, uint32
 	TerrainGridCellInitWorldCorners(vc_terrain, vc_terrain + 0x78u, 0u, 0u, MEM32(grid_width_ptr) - 1u, MEM32(grid_height_ptr) - 1u);
 	vcFileReadU32(file_2, frame);
 	TerrainSetObjectCount(handle_2, local->at_0);
-	stack_1FFFF4 = 0u;
+	object_index_2 = 0u;
 	if (vcTerrain_object_count(vc_terrain) > 0)
 	{
 		object_slot_2 = vc_terrain + 0x263E8u;
@@ -2273,9 +2273,9 @@ uint32_t vcTerrain_Load(uint32_t handle, uint32_t file, uint32_t version, uint32
 			object_handle = vcObjectLoad(file_2);
 			object_slot = object_slot_2;
 			MEM32(object_slot) = object_handle;
-			object_index = stack_1FFFF4 + 1u;
+			object_index = object_index_2 + 1u;
 			object_slot_2 = object_slot + 4u;
-			stack_1FFFF4 = object_index;
+			object_index_2 = object_index;
 		} while ((int32_t)object_index < vcTerrain_object_count(vc_terrain));
 	}
 	base_object = vcObjectLoad(file_2);
@@ -3866,7 +3866,7 @@ void TerrainCellComputeCornerPoints(uint32_t handle, uint32_t column, uint32_t r
 	TerrainCellComputeCornerPoints_Locals *local = NULL;
 	uint32_t cell_row = 0, cell_value = 0, column_2 = 0, frame = 0, next_column = 0, point_ptr = 0, points_left = 0, triangle_corners = 0, vc_terrain_handle = 0, z_bits = 0;
 	uint32_t cell_value_2 = 0;
-	float stack = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, stack_48 = 0;
+	float stack = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, z_3 = 0;
 	uint32_t t2 = 0;
 	float x_2 = 0, x_3 = 0, y = 0, y_2 = 0, z = 0, z_2 = 0, z_bits_2 = 0, z_bits_3 = 0;
 	double f0 = 0, f1 = 0, x = 0, t1 = 0;
@@ -3879,7 +3879,7 @@ void TerrainCellComputeCornerPoints(uint32_t handle, uint32_t column, uint32_t r
 	f0 = (double)(int32_t)row;
 	vc_terrain_handle = handle;
 	cell_row = row;
-	stack_48 = (float)f0;
+	z_3 = (float)f0;
 	cell_value = TerrainGetCellValue(vc_terrain_handle, column_2, cell_row);
 	next_column = column_2 + 1u;
 	stack_40 = (float)(double)(int32_t)(uint8_t)cell_value;
@@ -3890,7 +3890,7 @@ void TerrainCellComputeCornerPoints(uint32_t handle, uint32_t column, uint32_t r
 	stack = (float)(double)(int32_t)(uint8_t)cell_value;
 	cell_value = TerrainGetCellValue(vc_terrain_handle, column_2, cell_row);
 	cell_value_2 = (uint8_t)cell_value;
-	z_bits = float_to_bits(stack_48);
+	z_bits = float_to_bits(z_3);
 	local->at_0[0] = stack_44;
 	local->at_0[1] = stack_40;
 	f1 = x87_round(stack_44 + 1.0);
@@ -3898,7 +3898,7 @@ void TerrainCellComputeCornerPoints(uint32_t handle, uint32_t column, uint32_t r
 	local->at_C[0] = (float)f1;
 	local->at_C[1] = stack_3C;
 	local->at_18[0] = (float)f1;
-	f1 = x87_round(stack_48 + 1.0);
+	f1 = x87_round(z_3 + 1.0);
 	local->z_bits_2.u = z_bits;
 	local->at_18[1] = stack;
 	local->at_18[3] = stack_44;
@@ -3972,7 +3972,7 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 	TerrainDrawCellObjects_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint32_t cached_data = 0, cached_handle = 0, camera_2 = 0, distance_ptr = 0, draw_record = 0, eax = 0, entries = 0, entry_ptr = 0, forward_ptr = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, level_count = 0, lod_data = 0, lod_data_2 = 0, lod_data_3 = 0, lod_entry = 0, lod_handle = 0, material_ptr = 0, mesh_data = 0, mesh_handle = 0, object = 0, object_type = 0, offset_ptr = 0, part_index = 0, placement_count = 0, placement_ptr = 0, placement_ptr_2 = 0, point_ptr = 0, position_ptr = 0, stack_top = 0, texture_factor = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_terrain = 0;
-	uint32_t stack = 0, texture_factor_3 = 0, stack_60 = 0, stack_64 = 0, part_index_2 = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, vc_terrain_2 = 0, stack_84 = 0, lod_data_4 = 0, item_2 = 0, camera_4 = 0;
+	uint32_t position_ptr_2 = 0, texture_factor_3 = 0, point_ptr_2 = 0, forward_ptr_2 = 0, part_index_2 = 0, stack_6C = 0, stack = 0, stack_74 = 0, vc_terrain_2 = 0, stack_84 = 0, lod_data_4 = 0, item_2 = 0, camera_4 = 0;
 	float stack_5C = 0, stack_78 = 0, stack_7C = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
@@ -4031,7 +4031,7 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 	else
 		mesh_data = cached_data;
 	eax = MEM32(vc_terrain + object_type * 4u + 0x2A628u);
-	stack_70 = eax;
+	stack = eax;
 	if (MEM32(mesh_data + 0x13Cu) == 0xFFFFFFFFu)
 	{
 		g_esp = g_esp + 0x50u;
@@ -4112,29 +4112,29 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 		return stack_top;
 	}
 	local->at_C = mesh_data + 0x12Cu;
-	stack = frame;
-	stack_64 = camera_2 + 0x290u;
-	stack_60 = frame;
+	position_ptr_2 = frame;
+	forward_ptr_2 = camera_2 + 0x290u;
+	point_ptr_2 = frame;
 	stack_74 = placement_count;
 	for (;;)
 	{
-		placement_ptr = ((uint32_t)MEM16(stack_70) << 4) + MEM32(vc_terrain + 0x2A7A8u);
+		placement_ptr = ((uint32_t)MEM16(stack) << 4) + MEM32(vc_terrain + 0x2A7A8u);
 		offset_ptr = local->at_C;
 		placement_ptr_2 = placement_ptr;
-		position_ptr = stack;
+		position_ptr = position_ptr_2;
 		f1 = x87_round(FLOAT_AT(offset_ptr + 4u) + FLOAT_AT(placement_ptr_2 + 4u));
 		t1 = x87_round(FLOAT_AT(offset_ptr + 8u) + FLOAT_AT(placement_ptr_2 + 8u));
 		MEMF(position_ptr) = (float)x87_round(FLOAT_AT(offset_ptr) + FLOAT_AT(placement_ptr_2));
 		MEMF(position_ptr + 4u) = (float)f1;
 		MEMF(position_ptr + 8u) = (float)t1;
-		forward_ptr = stack_64;
-		point_ptr = stack_60;
+		forward_ptr = forward_ptr_2;
+		point_ptr = point_ptr_2;
 		t2 = x87_round(FLOAT_AT(forward_ptr + 8u) * FLOAT_AT(point_ptr + 8u));
 		stack_5C = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(forward_ptr + 4u) * FLOAT_AT(point_ptr + 4u)) + x87_round(FLOAT_AT(forward_ptr) * FLOAT_AT(point_ptr))));
 		lod_data_3 = lod_data_4;
 		lod_entry = 0u;
 		i = 0u;
-		f0 = x87_round(x87_round(stack_5C - FLOAT_AT(stack_64 + 0xCu)) * (double)Camera_field_of_view(camera_2));
+		f0 = x87_round(x87_round(stack_5C - FLOAT_AT(forward_ptr_2 + 0xCu)) * (double)Camera_field_of_view(camera_2));
 		level_count = MEM32(lod_data_3 + 8u);
 		stack_7C = (float)f0;
 		if ((int32_t)level_count > 0)
@@ -4183,7 +4183,7 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 			}
 		}
 		t3 = stack_74;
-		stack_70 = stack_70 + 2u;
+		stack = stack + 2u;
 		stack_74 = t3 - 1u;
 		if (t3 == 1u)
 			break;

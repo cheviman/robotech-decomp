@@ -79,8 +79,8 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 {
 	vcGeometryTrail_InUse_Locals *local = NULL;
 	uint32_t drift = 0, drift_2 = 0, eax = 0, ebx = 0, elapsed_ms = 0, frame = 0, ignored = 0, ignored_2 = 0, newer = 0, older = 0, older_2 = 0, position = 0, position_2 = 0, since_point_ms = 0, time_2 = 0, time_left_ms = 0, vc_geometry_trail = 0, vc_trail_point = 0, velocity = 0;
-	uint32_t stack = 0;
-	float stack_200000 = 0;
+	uint32_t drift_3 = 0;
+	float stack = 0;
 	uint8_t t1 = 0;
 	double distance = 0, f0 = 0, f1 = 0, t2 = 0, t3 = 0;
 
@@ -160,23 +160,23 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 		f0 = (double)(int32_t)elapsed_ms;
 		if ((int32_t)elapsed_ms < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		stack_200000 = (float)x87_round(f0 * 0.001f);
+		stack = (float)x87_round(f0 * 0.001f);
 		velocity = vc_geometry_trail + 0x128u;
 		drift = frame;
-		f1 = x87_round(FLOAT_AT(velocity + 4u) * stack_200000);
-		t2 = x87_round(FLOAT_AT(velocity + 8u) * stack_200000);
-		MEMF(drift) = (float)x87_round(FLOAT_AT(velocity) * stack_200000);
+		f1 = x87_round(FLOAT_AT(velocity + 4u) * stack);
+		t2 = x87_round(FLOAT_AT(velocity + 8u) * stack);
+		MEMF(drift) = (float)x87_round(FLOAT_AT(velocity) * stack);
 		MEMF(drift + 4u) = (float)f1;
 		MEMF(drift + 8u) = (float)t2;
 		eax = vcGeometryTrail_newest_point(vc_geometry_trail);
 		older = vcTrailPoint_older(eax);
 		if (older != eax)
 		{
-			stack = frame;
+			drift_3 = frame;
 			do
 			{
 				vc_trail_point = older;
-				drift_2 = stack;
+				drift_2 = drift_3;
 				eax = older;
 				f1 = x87_round((double)vcTrailPoint_position(vc_trail_point)[1] + FLOAT_AT(drift_2 + 4u));
 				t3 = x87_round((double)vcTrailPoint_position(vc_trail_point)[2] + FLOAT_AT(drift_2 + 8u));

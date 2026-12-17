@@ -2547,7 +2547,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 {
 	bool L_03E40F = false, L_03E415 = false, L_03E4B6 = false, L_03E5D0 = false;
 	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_spec = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_on = 0, lock_on = 0, pad_offset = 0, pad_offset_2 = 0, paused = 0, player = 0, player_3 = 0, player_handle_2 = 0, player_sniper_lock_on_button_time = 0, right_stick_disabled = 0, stick_down = 0, stick_left = 0, stick_right = 0, stick_up = 0, view = 0;
-	uint32_t pad_offset_3 = 0, stack = 0, saved_eax = 0, stack_200000 = 0;
+	uint32_t pad_offset_3 = 0, stack = 0, saved_eax = 0, pad_offset_4 = 0;
 	float sniper_pitch_speed = 0;
 	double f0 = 0, f1 = 0, hit_points = 0, random_unit = 0, sniper_charge = 0, sniper_pitch_speed_2 = 0, sniper_yaw_speed = 0, sniper_zoom_speed = 0, turn = 0, t1 = 0, t2 = 0;
 
@@ -2582,7 +2582,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 		Entity_control_forward(entity_2) = 0.0f;
 		Entity_control_sideways(entity_2) = 0.0f;
 		Entity_control_jetpack(entity_2) = 0.0f;
-		stack_200000 = pad_offset_2;
+		pad_offset_4 = pad_offset_2;
 		sniper_zoom_speed = (double)Player_sniper_zoom_speed(player_3);
 		f1 = x87_round(x87_round(x87_round(x87_round(x87_round(fabs(x87_round(FLOAT_AT(pad_offset_2 + vcPad_right_trigger_VA(vcPads_VA)) - FLOAT_AT(pad_offset_2 + vcPad_left_trigger_VA(vcPads_VA)))) * FLOAT_AT(pad_offset_2 + vcPad_right_trigger_VA(vcPads_VA))) - FLOAT_AT(pad_offset_2 + vcPad_left_trigger_VA(vcPads_VA))) * x87_round(1.0 - x87_round((double)Player_sniper_zoom(player_3) * 0.85f))) * 0.01f) + (double)Player_sniper_zoom_speed(player_3));
 		Player_sniper_zoom_speed(player_3) = (float)f1;
@@ -2914,17 +2914,17 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 									stick_right = 0u;
 									if (right_stick_disabled != 0u)
 										stick_left = 0u;
-									else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
 								}
-								else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) > 0.0f))
+								else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) > 0.0f))
 								{
 									stick_right = 0u;
 									if (right_stick_disabled != 0u)
 										stick_left = 0u;
-									else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
@@ -2932,13 +2932,13 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 								else
 								{
 									stick_right = 1u;
-									if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
 								}
 							}
-							else if (!(FLOAT_AT(stack_200000 + vcPad_right_y_VA(vcPads_VA)) > 0.0f))
+							else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_y_VA(vcPads_VA)) > 0.0f))
 							{
 								stick_up = 0u;
 								if (right_stick_disabled != 0u)
@@ -2946,17 +2946,17 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 									stick_right = 0u;
 									if (right_stick_disabled != 0u)
 										stick_left = 0u;
-									else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
 								}
-								else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) > 0.0f))
+								else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) > 0.0f))
 								{
 									stick_right = 0u;
 									if (right_stick_disabled != 0u)
 										stick_left = 0u;
-									else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
@@ -2964,7 +2964,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 								else
 								{
 									stick_right = 1u;
-									if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
@@ -2973,12 +2973,12 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 							else
 							{
 								stick_up = 1u;
-								if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) > 0.0f))
+								if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) > 0.0f))
 								{
 									stick_right = 0u;
 									if (right_stick_disabled != 0u)
 										stick_left = 0u;
-									else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
@@ -2986,7 +2986,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 								else
 								{
 									stick_right = 1u;
-									if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
@@ -2996,7 +2996,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 						else
 						{
 							stick_down = 1u;
-							if (!(FLOAT_AT(stack_200000 + vcPad_right_y_VA(vcPads_VA)) > 0.0f))
+							if (!(FLOAT_AT(pad_offset_4 + vcPad_right_y_VA(vcPads_VA)) > 0.0f))
 							{
 								stick_up = 0u;
 								if (right_stick_disabled != 0u)
@@ -3004,17 +3004,17 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 									stick_right = 0u;
 									if (right_stick_disabled != 0u)
 										stick_left = 0u;
-									else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
 								}
-								else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) > 0.0f))
+								else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) > 0.0f))
 								{
 									stick_right = 0u;
 									if (right_stick_disabled != 0u)
 										stick_left = 0u;
-									else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
@@ -3022,7 +3022,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 								else
 								{
 									stick_right = 1u;
-									if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
@@ -3031,12 +3031,12 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 							else
 							{
 								stick_up = 1u;
-								if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) > 0.0f))
+								if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) > 0.0f))
 								{
 									stick_right = 0u;
 									if (right_stick_disabled != 0u)
 										stick_left = 0u;
-									else if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									else if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
@@ -3044,7 +3044,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 								else
 								{
 									stick_right = 1u;
-									if (!(FLOAT_AT(stack_200000 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
+									if (!(FLOAT_AT(pad_offset_4 + vcPad_right_x_VA(vcPads_VA)) < 0.0f))
 										stick_left = 0u;
 									else
 										stick_left = 1u;
@@ -3062,7 +3062,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 		}
 		else
 			Player_lock_stick_held(player_3) = ebx;
-		pad_offset = stack_200000;
+		pad_offset = pad_offset_4;
 		if (MEM32(pad_offset + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
 		{
 			paused = GameIsPaused();
@@ -3075,16 +3075,16 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 		}
 		eax = ControllerItems_y(ControllerItemsDisabled_VA);
 		if (eax != 0u)
-			stack_200000 = 0u;
+			pad_offset_4 = 0u;
 		else
 		{
 			eax = MEM32(pad_offset + vcPad_pressed_y_VA(vcPads_VA));
-			stack_200000 = 1u;
+			pad_offset_4 = 1u;
 			if (eax == 0u)
 			{
-				stack_200000 = 0u;
+				pad_offset_4 = 0u;
 				ecx = 0x20u;
-				if ((double)(int32_t)stack_200000 > 0.0f)
+				if ((double)(int32_t)pad_offset_4 > 0.0f)
 					Entity_flags(entity_2) |= ecx;
 				f0 = x87_round((double)LevelBox_min_y(PlayerLevelBounds_VA) + 6e+01);
 				t2 = (double)Entity_position(entity_2)[1];
@@ -3095,7 +3095,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 			}
 		}
 		ecx = 0x20u;
-		if ((double)(int32_t)stack_200000 > 0.0f)
+		if ((double)(int32_t)pad_offset_4 > 0.0f)
 			Entity_flags(entity_2) |= ecx;
 		f0 = x87_round((double)LevelBox_min_y(PlayerLevelBounds_VA) + 6e+01);
 		t2 = (double)Entity_position(entity_2)[1];
@@ -3240,7 +3240,7 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 {
 	bool L_03EEA4 = false, L_03EEAA = false, L_03EEB6 = false, L_03EFDB = false;
 	uint32_t can_put_down = 0, controls = 0, eax = 0, ebp = 0, ecx = 0, entity = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lock_on = 0, now = 0, object_handle = 0, pad_port = 0, player_2 = 0, player_handle_2 = 0, port = 0, right_stick_disabled = 0, stick_down = 0, stick_left = 0, stick_right = 0, stick_up = 0, vc_pad_offset = 0, vc_pad_offset_2 = 0, vc_pad_offset_3 = 0;
-	uint32_t stack = 0, now_2 = 0, saved_ecx = 0, mode_2 = 0, entity_record_2 = 0;
+	uint32_t stack = 0, now_2 = 0, pad_port_3 = 0, mode_2 = 0, entity_record_2 = 0;
 	double f0 = 0, hit_points = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	entity_record_2 = entity_record;
@@ -3252,7 +3252,7 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 	player_handle_2 = player_handle;
 	ecx = Player_pad(player_2);
 	player = (player & ~0xFFFFu) | (uint16_t)x87_status(hit_points, t1, 0u);
-	saved_ecx = ecx;
+	pad_port_3 = ecx;
 	now_2 = now;
 	if (hit_points <= t1)
 		return player;
@@ -3276,7 +3276,7 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 				{
 					mode_2 = PlayerModeRequestMode;
 					PlayerRequestModeChange(ecx, player_handle_2, mode_2);
-					ecx = saved_ecx;
+					ecx = pad_port_3;
 				}
 			}
 			else
@@ -3342,7 +3342,7 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 				{
 					mode_2 = 2u;
 					PlayerRequestModeChange(ecx, player_handle_2, mode_2);
-					ecx = saved_ecx;
+					ecx = pad_port_3;
 				}
 			}
 			else
@@ -3356,7 +3356,7 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 						{
 							mode_2 = 2u;
 							PlayerRequestModeChange(ecx, player_handle_2, mode_2);
-							ecx = saved_ecx;
+							ecx = pad_port_3;
 						}
 					}
 					else
@@ -3364,7 +3364,7 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 						Entity_control_forward(entity) = 0.0f;
 						mode_2 = 1u;
 						PlayerRequestModeChange(ecx, player_handle_2, mode_2);
-						ecx = saved_ecx;
+						ecx = pad_port_3;
 					}
 				}
 				else
@@ -3372,7 +3372,7 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 					Entity_control_forward(entity) = 1.0;
 					mode_2 = 1u;
 					PlayerRequestModeChange(ecx, player_handle_2, mode_2);
-					ecx = saved_ecx;
+					ecx = pad_port_3;
 				}
 			}
 		}
@@ -3380,7 +3380,7 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 		{
 			mode_2 = ebp;
 			PlayerRequestModeChange(ecx, player_handle_2, mode_2);
-			ecx = saved_ecx;
+			ecx = pad_port_3;
 		}
 	}
 	if (ControllerItems_x(ControllerItemsDisabled_VA) == ebp && (double)vcPad_x(vcPads(ecx)) > 0.0f)
@@ -3403,13 +3403,13 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 			if ((uint32_t)PlayerModeRequestPending == ebp)
 			{
 				PlayerRequestModeChange(ecx, player_handle_2, 3u);
-				ecx = saved_ecx;
+				ecx = pad_port_3;
 			}
 		}
 		else if (Entity_carried(entity) == ebp)
 		{
 			Entity_flags(entity) |= 0x20u;
-			ecx = saved_ecx;
+			ecx = pad_port_3;
 		}
 		else
 		{
@@ -3417,12 +3417,12 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 			if (can_put_down != 0u)
 			{
 				Entity_flags(entity) |= 0x20u;
-				ecx = saved_ecx;
+				ecx = pad_port_3;
 			}
 			else
 			{
 				SoundSlotPlayObject(PlayerClickSound, &ignored, &ignored_2);
-				ecx = saved_ecx;
+				ecx = pad_port_3;
 			}
 		}
 	}
@@ -3458,7 +3458,7 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 		Player_lock_stick_held(player_2) = 0u;
 	else
 	{
-		vc_pad_offset_3 = saved_ecx * 0x210u;
+		vc_pad_offset_3 = pad_port_3 * 0x210u;
 		if (fabs(FLOAT_AT(vc_pad_offset_3 + vcPad_right_x_VA(vcPads_VA))) > 0.5 || fabs(FLOAT_AT(vc_pad_offset_3 + vcPad_right_y_VA(vcPads_VA))) > 0.5)
 		{
 			L_03EFDB = Player_lock_stick_held(player_2) != 0u;
@@ -3787,7 +3787,7 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 		else
 			Player_lock_stick_held(player_2) = 0u;
 	}
-	pad_port = saved_ecx;
+	pad_port = pad_port_3;
 	port = pad_port;
 	StatsSetPadPresses(port);
 	vc_pad_offset = pad_port * 0x210u;

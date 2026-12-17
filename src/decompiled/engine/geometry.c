@@ -416,7 +416,7 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 	uint16_t fpu_status = 0;
 	uint32_t centre_offset_ptr = 0, centre_ptr = 0, frame = 0, hit_axis = 0, hit_normal = 0, i = 0, level_box = 0, local_ray_ptr = 0, matrix3x3 = 0, matrix3x3_2 = 0, normal_ptr = 0, offset_ptr = 0, ray_2 = 0, scene_hit_query = 0, vector3 = 0;
 	uint32_t stack_54 = 0, handle_2 = 0, rotation_2 = 0, box_2 = 0;
-	float stack = 0, stack_58 = 0;
+	float stack = 0, hit_distance = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
 	g_esp = g_esp - 0x4Cu;
@@ -447,7 +447,7 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 	MEMF(centre_offset_ptr) = (float)x87_round(FLOAT_AT(centre_ptr) - FLOAT_AT(local_ray_ptr));
 	MEMF(centre_offset_ptr + 4u) = (float)f1;
 	MEMF(centre_offset_ptr + 8u) = (float)t2;
-	stack_58 = -3.4028235e+38f;
+	hit_distance = -3.4028235e+38f;
 	stack_54 = 0x7F7FFFFFu;
 	i = 0u;
 	do
@@ -471,9 +471,9 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 			f0 = x87_round(t3 * x87_round(f0 - FLOAT_AT(frame + i * 4u)));
 			if (!(stack > f0))
 			{
-				if (stack > stack_58)
+				if (stack > hit_distance)
 				{
-					stack_58 = stack;
+					hit_distance = stack;
 					hit_axis = i;
 				}
 				if (f0 < x87_float(stack_54))
@@ -484,35 +484,35 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 			}
 			else
 			{
-				if (f0 > stack_58)
+				if (f0 > hit_distance)
 				{
-					stack_58 = (float)f0;
+					hit_distance = (float)f0;
 					hit_axis = i;
 				}
 				if (stack < x87_float(stack_54))
 					stack_54 = float_to_bits(stack);
 			}
-			if (stack_58 > x87_float(stack_54))
+			if (hit_distance > x87_float(stack_54))
 			{
 				g_esp = g_esp + 0x4Cu;
 				return 0u;
 			}
 			fpu_status = (uint16_t)x87_status(x87_float(stack_54), 0.0f, 0u);
 		}
-		if (x86_parity_even((fpu_status >> 8) & 5u) == 0u || stack_58 > (double)Ray_length(ray_2))
+		if (x86_parity_even((fpu_status >> 8) & 5u) == 0u || hit_distance > (double)Ray_length(ray_2))
 		{
 			g_esp = g_esp + 0x4Cu;
 			return 0u;
 		}
 		i++;
 	} while ((int32_t)i < 3);
-	if (!(stack_58 > 0.0f))
+	if (!(hit_distance > 0.0f))
 	{
 		g_esp = g_esp + 0x4Cu;
 		return 0u;
 	}
 	scene_hit_query = hit;
-	if (!(stack_58 < (double)SceneHitQuery_hit_distance(scene_hit_query)))
+	if (!(hit_distance < (double)SceneHitQuery_hit_distance(scene_hit_query)))
 	{
 		g_esp = g_esp + 0x4Cu;
 		return 1u;
@@ -522,7 +522,7 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 	local->at_24[0] = 0u;
 	local->at_24[1] = 0u;
 	local->at_24[2] = 0u;
-	SceneHitQuery_hit_distance(scene_hit_query) = stack_58;
+	SceneHitQuery_hit_distance(scene_hit_query) = hit_distance;
 	if (!(f0 > 0.0f))
 		MEM32(frame + 0x24u + hit_axis * 4u) = 0x3F800000u;
 	else
@@ -1778,8 +1778,8 @@ uint32_t RayIntersectsBox(uint32_t ray, uint32_t box)
 {
 	uint16_t fpu_status = 0;
 	uint32_t axis_offset = 0, centre_ptr = 0, direction_ptr = 0, far_bits = 0, frame = 0, half_extent_ptr = 0, level_box = 0, offset_ptr = 0, ray_2 = 0, ray_3 = 0;
-	uint32_t stack = 0, box_2 = 0, ray_4 = 0;
-	float stack_2C = 0, stack_30 = 0;
+	uint32_t far_bits_2 = 0, box_2 = 0, ray_4 = 0;
+	float far_bits_4 = 0, far_bits_3 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -1806,7 +1806,7 @@ uint32_t RayIntersectsBox(uint32_t ray, uint32_t box)
 	MEMF(offset_ptr + 8u) = (float)t2;
 	f0 = -3.4028235e+38f;
 	ray_3 = ray_4;
-	stack = 0x7F7FFFFFu;
+	far_bits_2 = 0x7F7FFFFFu;
 	direction_ptr = ray_3 + 0xCu;
 	axis_offset = 0u;
 	do
@@ -1825,38 +1825,38 @@ uint32_t RayIntersectsBox(uint32_t ray, uint32_t box)
 		else
 		{
 			f2 = x87_round(1.0 / f2);
-			stack_30 = (float)x87_round(x87_round(f1 + FLOAT_AT(frame + axis_offset)) * f2);
+			far_bits_3 = (float)x87_round(x87_round(f1 + FLOAT_AT(frame + axis_offset)) * f2);
 			t3 = f2;
-			stack_2C = (float)x87_round(x87_round(f1 - FLOAT_AT(frame + axis_offset)) * t3);
-			if (!(stack_30 > stack_2C))
+			far_bits_4 = (float)x87_round(x87_round(f1 - FLOAT_AT(frame + axis_offset)) * t3);
+			if (!(far_bits_3 > far_bits_4))
 			{
-				if (stack_30 < stack_2C)
+				if (far_bits_3 < far_bits_4)
 				{
-					if (stack_30 > f0)
-						f0 = stack_30;
-					if (stack_2C < x87_float(stack))
+					if (far_bits_3 > f0)
+						f0 = far_bits_3;
+					if (far_bits_4 < x87_float(far_bits_2))
 					{
-						far_bits = float_to_bits(stack_2C);
-						stack = far_bits;
+						far_bits = float_to_bits(far_bits_4);
+						far_bits_2 = far_bits;
 					}
 				}
 			}
 			else
 			{
-				if (stack_2C > f0)
-					f0 = stack_2C;
-				if (stack_30 < x87_float(stack))
+				if (far_bits_4 > f0)
+					f0 = far_bits_4;
+				if (far_bits_3 < x87_float(far_bits_2))
 				{
-					far_bits = float_to_bits(stack_30);
-					stack = far_bits;
+					far_bits = float_to_bits(far_bits_3);
+					far_bits_2 = far_bits;
 				}
 			}
-			if (f0 > x87_float(stack))
+			if (f0 > x87_float(far_bits_2))
 			{
 				g_esp = g_esp + 0x24u;
 				return 0u;
 			}
-			fpu_status = (uint16_t)x87_status(x87_float(stack), 0.0f, 1u);
+			fpu_status = (uint16_t)x87_status(x87_float(far_bits_2), 0.0f, 1u);
 		}
 		if (x86_parity_even((fpu_status >> 8) & 5u) == 0u)
 		{
@@ -1982,7 +1982,7 @@ void RayClipToBox(uint32_t ray, uint32_t box)
 	uint16_t fpu_status = 0;
 	uint32_t axis_offset = 0, centre_ptr = 0, direction = 0, direction_2 = 0, direction_ptr = 0, frame = 0, half_extent_ptr = 0, level_box = 0, offset_ptr = 0, ray_2 = 0, ray_3 = 0, ray_4 = 0;
 	uint32_t stack_30 = 0, box_2 = 0, ray_5 = 0;
-	float stack = 0, stack_2C = 0;
+	float stack = 0, length = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -2010,7 +2010,7 @@ void RayClipToBox(uint32_t ray, uint32_t box)
 	ray_4 = ray_5;
 	direction_2 = ray_4 + 0xCu;
 	stack_30 = 0xFF7FFFFFu;
-	stack_2C = 3.4028235e+38f;
+	length = 3.4028235e+38f;
 	direction_ptr = direction_2;
 	axis_offset = 0u;
 	do
@@ -2036,22 +2036,22 @@ void RayClipToBox(uint32_t ray, uint32_t box)
 			{
 				if (stack > x87_float(stack_30))
 					stack_30 = float_to_bits(stack);
-				if (f0 < stack_2C)
-					stack_2C = (float)f0;
+				if (f0 < length)
+					length = (float)f0;
 			}
 			else
 			{
 				if (f0 > x87_float(stack_30))
 					stack_30 = float_to_bits((float)f0);
-				if (stack < stack_2C)
-					stack_2C = stack;
+				if (stack < length)
+					length = stack;
 			}
-			if (x87_float(stack_30) > stack_2C)
+			if (x87_float(stack_30) > length)
 			{
 				g_esp = g_esp + 0x24u;
 				return;
 			}
-			fpu_status = (uint16_t)x87_status(stack_2C, 0.0f, 0u);
+			fpu_status = (uint16_t)x87_status(length, 0.0f, 0u);
 		}
 		if (x86_parity_even((fpu_status >> 8) & 5u) == 0u)
 		{
@@ -2063,8 +2063,8 @@ void RayClipToBox(uint32_t ray, uint32_t box)
 	} while ((int32_t)axis_offset < 0xC);
 	if (!(x87_float(stack_30) > 0.0f))
 	{
-		if (stack_2C < (double)Ray_length(ray_4))
-			Ray_length(ray_4) = stack_2C;
+		if (length < (double)Ray_length(ray_4))
+			Ray_length(ray_4) = length;
 		g_esp = g_esp + 0x24u;
 		return;
 	}
@@ -2073,8 +2073,8 @@ void RayClipToBox(uint32_t ray, uint32_t box)
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	if (stack_2C < (double)Ray_length(ray_4))
-		Ray_length(ray_4) = stack_2C;
+	if (length < (double)Ray_length(ray_4))
+		Ray_length(ray_4) = length;
 	if (x87_float(stack_30) < (double)Ray_length(ray_4))
 		Ray_length(ray_4) = (float)x87_round((double)Ray_length(ray_4) - x87_float(stack_30));
 	direction = direction_2;
@@ -2096,7 +2096,7 @@ void RayClipToBox(uint32_t ray, uint32_t box)
 void BoundingSphereMerge(uint32_t sphere, uint32_t other_sphere)
 {
 	uint32_t frame = 0, sphere_2 = 0, sphere_3 = 0, sphere_4 = 0, sphere_5 = 0;
-	float stack = 0, stack_1FFFFC = 0;
+	float stack = 0, radius = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -2123,14 +2123,14 @@ void BoundingSphereMerge(uint32_t sphere, uint32_t other_sphere)
 		}
 		if (!(x87_round(stack + (double)Sphere_radius(sphere_3)) <= (double)Sphere_radius(sphere_2)))
 		{
-			stack_1FFFFC = (float)x87_round(x87_round(x87_round(stack + (double)Sphere_radius(sphere_3)) + (double)Sphere_radius(sphere_2)) * 0.5);
+			radius = (float)x87_round(x87_round(x87_round(stack + (double)Sphere_radius(sphere_3)) + (double)Sphere_radius(sphere_2)) * 0.5);
 			if (!(stack < 0.0001f) || !(stack > -0.0001f))
 			{
-				stack = (float)x87_round(x87_round(stack_1FFFFC - (double)Sphere_radius(sphere_3)) / stack);
+				stack = (float)x87_round(x87_round(radius - (double)Sphere_radius(sphere_3)) / stack);
 				VectorSubtract(frame, sphere_2, sphere_3);
 				VectorScaleAdd(sphere_3, sphere_3, frame, float_to_bits(stack));
 			}
-			Sphere_radius(sphere_3) = stack_1FFFFC;
+			Sphere_radius(sphere_3) = radius;
 			g_esp = g_esp + 0xCu;
 			return;
 		}
@@ -2196,7 +2196,7 @@ uint32_t BoundingBoxTransformByMatrix(uint32_t result, uint32_t box, uint32_t ro
 {
 	BoundingBoxTransformByMatrix_Locals *local = NULL;
 	uint32_t corner_ptr = 0, corners_left = 0, ecx = 0, frame = 0, level_box = 0, level_box_2 = 0, level_box_3 = 0, matrix3x3 = 0, transformed_ptr = 0, vector3 = 0;
-	uint32_t stack = 0;
+	uint32_t transformed_ptr_2 = 0;
 	uint32_t t2 = 0;
 	double f1 = 0, t1 = 0;
 
@@ -2214,12 +2214,12 @@ uint32_t BoundingBoxTransformByMatrix(uint32_t result, uint32_t box, uint32_t ro
 		LevelBox_max_x(level_box_3) = -3.4028235e+38f;
 		LevelBox_max_y(level_box_3) = -3.4028235e+38f;
 		LevelBox_max_z(level_box_3) = -3.4028235e+38f;
-		stack = frame;
+		transformed_ptr_2 = frame;
 		corner_ptr = frame + 0xCu;
 		corners_left = 8u;
 		do
 		{
-			transformed_ptr = stack;
+			transformed_ptr = transformed_ptr_2;
 			matrix3x3 = rotation;
 			ecx = corner_ptr;
 			vector3 = position;
@@ -2561,23 +2561,23 @@ uint32_t PlaneSetClassifySphere(uint32_t planes, uint32_t sphere, uint32_t skip_
 uint32_t BoxTestPlanes(uint32_t planes, uint32_t box, uint32_t skip_mask)
 {
 	uint32_t corner_ptr = 0, frame = 0, ignored = 0, ignored_2 = 0, normal_ptr = 0, plane_bit = 0, plane_ptr = 0, planes_end = 0;
-	uint32_t stack_1FFFF8 = 0, box_2 = 0;
+	uint32_t skip_mask_2 = 0, box_2 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
 	box_2 = box;
-	stack_1FFFF8 = skip_mask;
+	skip_mask_2 = skip_mask;
 	plane_ptr = planes;
 	planes_end = plane_ptr + 0x60u;
 	plane_bit = 1u;
 	if (plane_ptr == planes_end)
 	{
 		g_esp = g_esp + 0x18u;
-		return stack_1FFFF8;
+		return skip_mask_2;
 	}
 	for (;;)
 	{
-		if ((stack_1FFFF8 & plane_bit) == 0u)
+		if ((skip_mask_2 & plane_bit) == 0u)
 		{
 			BoxGetCornersByDirection(box_2, plane_ptr, frame, frame + 0xCu, &ignored, &ignored_2);
 			normal_ptr = plane_ptr;
@@ -2590,14 +2590,14 @@ uint32_t BoxTestPlanes(uint32_t planes, uint32_t box, uint32_t skip_mask)
 					break;
 			}
 			else
-				stack_1FFFF8 = stack_1FFFF8 | plane_bit;
+				skip_mask_2 = skip_mask_2 | plane_bit;
 		}
 		plane_bit = plane_bit << 1;
 		plane_ptr += 0x10u;
 		if (plane_ptr == planes_end)
 		{
 			g_esp = g_esp + 0x18u;
-			return stack_1FFFF8;
+			return skip_mask_2;
 		}
 	}
 	g_esp = g_esp + 0x18u;
@@ -2611,7 +2611,7 @@ void BoxClassifyAgainstPlanes(uint32_t planes, uint32_t box, uint32_t *p_classif
 {
 	uint32_t zero = 0;
 	uint32_t corner_ptr = 0, frame = 0, ignored = 0, normal_ptr = 0, plane_ptr = 0, planes_end = 0, straddles_plane = 0;
-	uint32_t stack = 0, box_2 = 0;
+	uint32_t corner_ptr_2 = 0, box_2 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
@@ -2626,12 +2626,12 @@ void BoxClassifyAgainstPlanes(uint32_t planes, uint32_t box, uint32_t *p_classif
 		g_esp = g_esp + 0x18u;
 		return;
 	}
-	stack = frame;
+	corner_ptr_2 = frame;
 	for (;;)
 	{
 		BoxGetCornersByDirection(box_2, plane_ptr, frame, frame + 0xCu, &ignored, p_edx);
 		normal_ptr = plane_ptr;
-		corner_ptr = stack;
+		corner_ptr = corner_ptr_2;
 		if ((float)x87_round(x87_round(FLOAT_AT(normal_ptr + 8u) * FLOAT_AT(corner_ptr + 8u)) + x87_round(x87_round(FLOAT_AT(normal_ptr + 4u) * FLOAT_AT(corner_ptr + 4u)) + x87_round(FLOAT_AT(normal_ptr) * FLOAT_AT(corner_ptr)))) < FLOAT_AT(plane_ptr + 0xCu))
 		{
 			normal_ptr = plane_ptr;

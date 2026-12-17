@@ -1236,8 +1236,8 @@ void ButtonPromptElementStart(uint32_t handle, uint32_t element, uint32_t elemen
 void ButtonPromptElementDraw(uint32_t element)
 {
 	uint32_t ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, layout = 0, size_bits = 0, sprite = 0, string_table = 0, string_table_2 = 0, text = 0, text_3 = 0, text_4 = 0, text_after = 0;
-	uint32_t stack_18 = 0, stack_20 = 0, stack_28 = 0, stack_2C = 0, stack_30 = 0, stack_34 = 0, number = 0;
-	float stack = 0, stack_1C = 0, stack_24 = 0;
+	uint32_t text_width_2 = 0, stack_20 = 0, y_4 = 0, x_4 = 0, x = 0, y = 0, number = 0;
+	float stack = 0, stack_1C = 0, y_5 = 0;
 	double f0 = 0, ignored64 = 0, text_width = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -1249,12 +1249,12 @@ void ButtonPromptElementDraw(uint32_t element)
 	text_4 = 0u;
 	string_table = StringTableGet();
 	string_table_2 = string_table;
-	stack_30 = 0u;
-	stack_34 = 0u;
-	stack_18 = 0u;
+	x = 0u;
+	y = 0u;
+	text_width_2 = 0u;
 	stack_20 = 0u;
-	stack_2C = 0u;
-	stack_28 = 0u;
+	x_4 = 0u;
+	y_4 = 0u;
 	if (ButtonPromptElement_sprite(element) == 0u)
 	{
 		g_esp = g_esp + 0x10u;
@@ -1280,50 +1280,50 @@ void ButtonPromptElementDraw(uint32_t element)
 			{
 				ignored64 = vcTextSetSize(float_to_bits(stack_1C));
 				text_width = vcTextWidth(text_3);
-				stack_18 = float_to_bits((float)text_width);
-				stack_30 = float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]);
-				stack_34 = float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[1] + (double)ButtonPromptElement_text_y(element)));
+				text_width_2 = float_to_bits((float)text_width);
+				x = float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]);
+				y = float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[1] + (double)ButtonPromptElement_text_y(element)));
 				if (text_4 != 0u)
 				{
 					text_width = vcTextWidth(text_4);
 					stack_20 = float_to_bits((float)x87_round(text_width + (double)(int32_t)ButtonPromptElement_text_size(element)));
 					text_width = vcTextWidth(text_3);
-					stack_28 = stack_34;
-					stack_2C = float_to_bits((float)x87_round(x87_round(text_width + (double)(int32_t)ButtonPromptElement_text_size(element)) + x87_float(stack_30)));
+					y_4 = y;
+					x_4 = float_to_bits((float)x87_round(x87_round(text_width + (double)(int32_t)ButtonPromptElement_text_size(element)) + x87_float(x)));
 				}
 			}
-			stack_20 = float_to_bits((float)x87_round(x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[0] + (double)(int32_t)ButtonPromptElement_text_size(element)) + x87_float(stack_20)) + x87_float(stack_18)));
-			stack_24 = (float)(double)(int32_t)ScreenElement_rect(element)[1];
+			stack_20 = float_to_bits((float)x87_round(x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[0] + (double)(int32_t)ButtonPromptElement_text_size(element)) + x87_float(stack_20)) + x87_float(text_width_2)));
+			y_5 = (float)(double)(int32_t)ScreenElement_rect(element)[1];
 			if (text_3 != 0u)
 			{
 				ignored64 = vcTextSetSize(float_to_bits((float)(double)(int32_t)ButtonPromptElement_text_size(element)));
-				vcTextDraw(float_to_bits((float)x87_round(x87_float(stack_30) + 1.0)), float_to_bits((float)x87_round(x87_float(stack_34) + 1.0)), 0xFF000000u, text_3);
-				vcTextDraw(stack_30, stack_34, ButtonPromptElement_text_colour(element), text_3);
+				vcTextDraw(float_to_bits((float)x87_round(x87_float(x) + 1.0)), float_to_bits((float)x87_round(x87_float(y) + 1.0)), 0xFF000000u, text_3);
+				vcTextDraw(x, y, ButtonPromptElement_text_colour(element), text_3);
 			}
 		}
 		else
 		{
 			stack_20 = float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]);
-			stack_24 = (float)(double)(int32_t)ScreenElement_rect(element)[1];
+			y_5 = (float)(double)(int32_t)ScreenElement_rect(element)[1];
 			if (text_3 != 0u)
 			{
 				ecx = float_to_bits(stack_1C);
 				ignored64 = vcTextSetSize(ecx);
 				text_width = vcTextWidth(text_3);
-				stack_18 = float_to_bits((float)text_width);
-				stack_34 = float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[1] + (double)ButtonPromptElement_text_y(element)));
+				text_width_2 = float_to_bits((float)text_width);
+				y = float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[1] + (double)ButtonPromptElement_text_y(element)));
 				if (text_4 != 0u)
 				{
 					text_width = vcTextWidth(text_4);
-					stack_28 = stack_34;
-					stack_2C = float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] - x87_round(text_width + stack)));
+					y_4 = y;
+					x_4 = float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] - x87_round(text_width + stack)));
 				}
-				stack_30 = float_to_bits((float)x87_round(x87_round(x87_float(stack_2C) - x87_float(stack_18)) - (double)(int32_t)ButtonPromptElement_text_size(element)));
+				x = float_to_bits((float)x87_round(x87_round(x87_float(x_4) - x87_float(text_width_2)) - (double)(int32_t)ButtonPromptElement_text_size(element)));
 				if (text_3 != 0u)
 				{
 					ignored64 = vcTextSetSize(float_to_bits((float)(double)(int32_t)ButtonPromptElement_text_size(element)));
-					vcTextDraw(float_to_bits((float)x87_round(x87_float(stack_30) + 1.0)), float_to_bits((float)x87_round(x87_float(stack_34) + 1.0)), 0xFF000000u, text_3);
-					vcTextDraw(stack_30, stack_34, ButtonPromptElement_text_colour(element), text_3);
+					vcTextDraw(float_to_bits((float)x87_round(x87_float(x) + 1.0)), float_to_bits((float)x87_round(x87_float(y) + 1.0)), 0xFF000000u, text_3);
+					vcTextDraw(x, y, ButtonPromptElement_text_colour(element), text_3);
 				}
 			}
 		}
@@ -1331,32 +1331,32 @@ void ButtonPromptElementDraw(uint32_t element)
 	else
 	{
 		stack_20 = float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]);
-		stack_24 = (float)(double)(int32_t)ScreenElement_rect(element)[1];
+		y_5 = (float)(double)(int32_t)ScreenElement_rect(element)[1];
 		if (text_3 != 0u)
 		{
 			size_bits = float_to_bits(stack_1C);
 			ignored64 = vcTextSetSize(size_bits);
-			stack_30 = float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[0] + FLOAT_AT(ButtonPromptElement_sprite(element) + 8u)) + stack));
-			stack_34 = float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[1] + (double)ButtonPromptElement_text_y(element)));
+			x = float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[0] + FLOAT_AT(ButtonPromptElement_sprite(element) + 8u)) + stack));
+			y = float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[1] + (double)ButtonPromptElement_text_y(element)));
 			if (text_4 == 0u)
 			{
 				if (text_3 != 0u)
 				{
 					ignored64 = vcTextSetSize(float_to_bits((float)(double)(int32_t)ButtonPromptElement_text_size(element)));
-					vcTextDraw(float_to_bits((float)x87_round(x87_float(stack_30) + 1.0)), float_to_bits((float)x87_round(x87_float(stack_34) + 1.0)), 0xFF000000u, text_3);
-					vcTextDraw(stack_30, stack_34, ButtonPromptElement_text_colour(element), text_3);
+					vcTextDraw(float_to_bits((float)x87_round(x87_float(x) + 1.0)), float_to_bits((float)x87_round(x87_float(y) + 1.0)), 0xFF000000u, text_3);
+					vcTextDraw(x, y, ButtonPromptElement_text_colour(element), text_3);
 				}
 			}
 			else
 			{
 				text_width = vcTextWidth(text_3);
-				stack_28 = stack_34;
-				stack_2C = float_to_bits((float)x87_round(x87_round(text_width + (double)(int32_t)ButtonPromptElement_text_size(element)) + x87_float(stack_30)));
+				y_4 = y;
+				x_4 = float_to_bits((float)x87_round(x87_round(text_width + (double)(int32_t)ButtonPromptElement_text_size(element)) + x87_float(x)));
 				if (text_3 != 0u)
 				{
 					ignored64 = vcTextSetSize(float_to_bits((float)(double)(int32_t)ButtonPromptElement_text_size(element)));
-					vcTextDraw(float_to_bits((float)x87_round(x87_float(stack_30) + 1.0)), float_to_bits((float)x87_round(x87_float(stack_34) + 1.0)), 0xFF000000u, text_3);
-					vcTextDraw(stack_30, stack_34, ButtonPromptElement_text_colour(element), text_3);
+					vcTextDraw(float_to_bits((float)x87_round(x87_float(x) + 1.0)), float_to_bits((float)x87_round(x87_float(y) + 1.0)), 0xFF000000u, text_3);
+					vcTextDraw(x, y, ButtonPromptElement_text_colour(element), text_3);
 				}
 			}
 		}
@@ -1364,14 +1364,14 @@ void ButtonPromptElementDraw(uint32_t element)
 	if (text_4 != 0u)
 	{
 		ignored64 = vcTextSetSize(float_to_bits((float)(double)(int32_t)ButtonPromptElement_text_size(element)));
-		vcTextDraw(float_to_bits((float)x87_round(x87_float(stack_2C) + 1.0)), float_to_bits((float)x87_round(x87_float(stack_28) + 1.0)), 0xFF000000u, text_4);
-		vcTextDraw(stack_2C, stack_28, ButtonPromptElement_text_colour(element), text_4);
+		vcTextDraw(float_to_bits((float)x87_round(x87_float(x_4) + 1.0)), float_to_bits((float)x87_round(x87_float(y_4) + 1.0)), 0xFF000000u, text_4);
+		vcTextDraw(x_4, y_4, ButtonPromptElement_text_colour(element), text_4);
 	}
-	QuadDrawClipped(ButtonPromptElement_sprite(element), stack_20, float_to_bits(stack_24), &ignored_3, &ignored, &ignored_2);
+	QuadDrawClipped(ButtonPromptElement_sprite(element), stack_20, float_to_bits(y_5), &ignored_3, &ignored, &ignored_2);
 	if (ButtonPromptElement_caption(element) >= 0)
 	{
 		sprite = ButtonPromptElement_sprite(element);
-		vcRectSet(frame, x87_ftol(x87_float(stack_20)), x87_ftol(stack_24), x87_ftol(x87_round(x87_float(stack_20) + FLOAT_AT(sprite + 8u))), x87_ftol(x87_round(stack_24 + FLOAT_AT(sprite + 0xCu))));
+		vcRectSet(frame, x87_ftol(x87_float(stack_20)), x87_ftol(y_5), x87_ftol(x87_round(x87_float(stack_20) + FLOAT_AT(sprite + 8u))), x87_ftol(x87_round(y_5 + FLOAT_AT(sprite + 0xCu))));
 		vcRectOffset(frame, 1u, 1u);
 		vcStringManagerGetText(string_table_2, ButtonPromptElement_caption(element), &text, &ignored, &ignored_2);
 		vcTextDrawInRect(frame, 0xFF000000u, text, 3u, 0u);
@@ -2184,7 +2184,7 @@ uint32_t TextLabelElementSetString(uint32_t object_handle, uint32_t text, uint32
 void TimerElementDraw(uint32_t timer_element, uint32_t ecx)
 {
 	uint32_t colour = 0, element_ptr = 0;
-	float size_2 = 0, stack = 0;
+	float size_2 = 0, x_2 = 0;
 	double ignored64 = 0, text_size = 0, text_width = 0;
 
 	element_ptr = timer_element;
@@ -2196,9 +2196,9 @@ void TimerElementDraw(uint32_t timer_element, uint32_t ecx)
 		colour = TimerElement_colour(element_ptr);
 		element_ptr += 0x2Cu;
 		text_width = vcTextWidth(element_ptr);
-		stack = (float)(double)(int32_t)(0x140u - x87_ftol(x87_round(text_width * 0.5)));
-		vcTextDraw(float_to_bits((float)x87_round(stack + 1.0)), 0x42240000u, 0xFF000000u, element_ptr);
-		vcTextDraw(float_to_bits(stack), 0x42200000u, colour, element_ptr);
+		x_2 = (float)(double)(int32_t)(0x140u - x87_ftol(x87_round(text_width * 0.5)));
+		vcTextDraw(float_to_bits((float)x87_round(x_2 + 1.0)), 0x42240000u, 0xFF000000u, element_ptr);
+		vcTextDraw(float_to_bits(x_2), 0x42200000u, colour, element_ptr);
 		ignored64 = vcTextSetSize(float_to_bits(size_2));
 	}
 }
@@ -2889,8 +2889,8 @@ void TextDrawWrappedAligned(uint32_t rect, uint32_t colour, uint32_t text, uint3
 	TextDrawWrappedAligned_Locals *local = NULL;
 	uint8_t character = 0;
 	uint32_t align_flags = 0, clear_ptr = 0, ecx = 0, frame = 0, i = 0, last_space = 0, left = 0, line_dest = 0, line_total = 0, read_ptr = 0, text_2 = 0, text_ptr = 0, top = 0, vc_rect = 0, write_ptr = 0;
-	uint32_t stack_80C = 0, stack_814 = 0, stack_818 = 0, align_flags_2 = 0, stack_82C = 0, color = 0, y_bits = 0, x_bits = 0, last_line_2 = 0, first_line_2 = 0, colour_2 = 0, rect_2 = 0;
-	float stack = 0;
+	uint32_t line_total_2 = 0, stack = 0, stack_818 = 0, align_flags_2 = 0, text_5 = 0, color = 0, y_bits = 0, x_bits = 0, last_line_2 = 0, first_line_2 = 0, colour_2 = 0, rect_2 = 0;
+	float text_size_2 = 0;
 	double f0 = 0, text_size = 0, text_width = 0;
 
 	g_esp = g_esp - 0x804u;
@@ -2907,11 +2907,11 @@ void TextDrawWrappedAligned(uint32_t rect, uint32_t colour, uint32_t text, uint3
 	MEM16(clear_ptr) = 0u;
 	MEM8(clear_ptr + 2u) = 0u;
 	last_space = 0u;
-	stack_80C = 1u;
-	stack_814 = indent;
+	line_total_2 = 1u;
+	stack = indent;
 	text_size = vcTextGetSize();
 	text_2 = text;
-	stack = (float)text_size;
+	text_size_2 = (float)text_size;
 	if (text_2 == 0u)
 	{
 		g_esp = g_esp + 0x804u;
@@ -2936,7 +2936,7 @@ void TextDrawWrappedAligned(uint32_t rect, uint32_t colour, uint32_t text, uint3
 			}
 			text_width = vcTextWidth(stack_818);
 			ecx = MEM32(rect_2 + 8u) - vcRect_left(rect_2);
-			if (x87_round((double)(int32_t)ecx - x87_float(stack_814)) < text_width || MEM8(text_ptr) == 0xAu)
+			if (x87_round((double)(int32_t)ecx - x87_float(stack)) < text_width || MEM8(text_ptr) == 0xAu)
 			{
 				character = MEM8(text_ptr);
 				if (last_space == 0u)
@@ -2955,8 +2955,8 @@ void TextDrawWrappedAligned(uint32_t rect, uint32_t colour, uint32_t text, uint3
 					MEM8(last_space) = 0xAu;
 					stack_818 = last_space;
 				}
-				stack_80C = stack_80C + 1u;
-				stack_814 = 0u;
+				line_total_2 = line_total_2 + 1u;
+				stack = 0u;
 				last_space = 0u;
 			}
 			character = MEM8(text_ptr + 1u);
@@ -2973,15 +2973,15 @@ void TextDrawWrappedAligned(uint32_t rect, uint32_t colour, uint32_t text, uint3
 		left = vcRect_left(vc_rect);
 		f0 = (double)(int32_t)(((int32_t)(vcRect_right(vc_rect) - left) >> 1) + left);
 	}
-	stack_814 = float_to_bits((float)f0);
+	stack = float_to_bits((float)f0);
 	if ((align_flags & 2u) == 0u)
 		f0 = (double)(int32_t)vcRect_top(vc_rect);
 	else
 	{
 		top = vcRect_top(vc_rect);
-		f0 = x87_round((double)(int32_t)(((int32_t)(vcRect_bottom(vc_rect) - top) >> 1) + top) - x87_round(x87_round(x87_round((double)(int32_t)(last_line - first_line + 1u) * stack) * 0.5) - x87_round(stack * 0.5)));
+		f0 = x87_round((double)(int32_t)(((int32_t)(vcRect_bottom(vc_rect) - top) >> 1) + top) - x87_round(x87_round(x87_round((double)(int32_t)(last_line - first_line + 1u) * text_size_2) * 0.5) - x87_round(text_size_2 * 0.5)));
 	}
-	line_total = stack_80C;
+	line_total = line_total_2;
 	stack_818 = float_to_bits((float)f0);
 	i = 0u;
 	read_ptr = frame;
@@ -3010,16 +3010,16 @@ void TextDrawWrappedAligned(uint32_t rect, uint32_t colour, uint32_t text, uint3
 		if ((int32_t)first_line_2 <= (int32_t)i && (int32_t)i <= (int32_t)last_line_2)
 		{
 			align_flags_2 = align_flags;
-			stack_82C = frame + 0x400u;
+			text_5 = frame + 0x400u;
 			color = colour_2;
 			y_bits = stack_818;
 			if (i != 0u)
-				x_bits = stack_814;
+				x_bits = stack;
 			else
-				x_bits = float_to_bits((float)x87_round(x87_float(stack_814) + x87_float(indent)));
-			vcTextDrawAligned(x_bits, y_bits, color, stack_82C, align_flags_2);
+				x_bits = float_to_bits((float)x87_round(x87_float(stack) + x87_float(indent)));
+			vcTextDrawAligned(x_bits, y_bits, color, text_5, align_flags_2);
 			align_flags = align;
-			stack_818 = float_to_bits((float)x87_round(x87_float(stack_818) + stack));
+			stack_818 = float_to_bits((float)x87_round(x87_float(stack_818) + text_size_2));
 		}
 		i++;
 		read_ptr++;
@@ -3039,7 +3039,7 @@ uint32_t TextWrapToWidth(uint32_t rect, uint32_t text, uint32_t indent)
 	TextWrapToWidth_Locals *local = NULL;
 	uint8_t eax = 0;
 	uint32_t clear_ptr = 0, ecx = 0, frame = 0, last_space = 0, read_ptr = 0, write_ptr = 0;
-	uint32_t text_3 = 0, stack = 0, stack_414 = 0, rect_2 = 0;
+	uint32_t text_3 = 0, indent_2 = 0, stack = 0, rect_2 = 0;
 	double ignored64 = 0, text_width = 0;
 
 	g_esp = g_esp - 0x404u;
@@ -3054,8 +3054,8 @@ uint32_t TextWrapToWidth(uint32_t rect, uint32_t text, uint32_t indent)
 	MEM8(clear_ptr + 2u) = 0u;
 	read_ptr = text;
 	last_space = 0u;
-	stack_414 = 1u;
-	stack = indent;
+	stack = 1u;
+	indent_2 = indent;
 	if (read_ptr == 0u)
 	{
 		g_esp = g_esp + 0x404u;
@@ -3068,7 +3068,7 @@ uint32_t TextWrapToWidth(uint32_t rect, uint32_t text, uint32_t indent)
 	if (MEM8(read_ptr) == 0u)
 	{
 		g_esp = g_esp + 0x404u;
-		return stack_414;
+		return stack;
 	}
 	do
 	{
@@ -3083,7 +3083,7 @@ uint32_t TextWrapToWidth(uint32_t rect, uint32_t text, uint32_t indent)
 		}
 		text_width = vcTextWidth(text_3);
 		ecx = MEM32(rect_2 + 8u) - vcRect_left(rect_2);
-		if (x87_round((double)(int32_t)ecx - x87_float(stack)) < text_width || MEM8(read_ptr) == 0xAu)
+		if (x87_round((double)(int32_t)ecx - x87_float(indent_2)) < text_width || MEM8(read_ptr) == 0xAu)
 		{
 			eax = MEM8(read_ptr);
 			if (last_space == 0u)
@@ -3102,15 +3102,15 @@ uint32_t TextWrapToWidth(uint32_t rect, uint32_t text, uint32_t indent)
 				MEM8(last_space) = 0xAu;
 				text_3 = last_space;
 			}
-			stack_414 = stack_414 + 1u;
-			stack = 0u;
+			stack = stack + 1u;
+			indent_2 = 0u;
 			last_space = 0u;
 		}
 		eax = MEM8(read_ptr + 1u);
 		read_ptr++;
 	} while (eax != 0u);
 	g_esp = g_esp + 0x404u;
-	return stack_414;
+	return stack;
 }
 
 /* Draws the wrapped message text of a message box element: fetches the string with StringTableGet and
@@ -3484,8 +3484,8 @@ void PackArmorBarInit(uint32_t handle, uint32_t element_start, uint32_t element,
 void PackArmorBarDraw(uint32_t time, uint32_t element)
 {
 	uint32_t drain_time = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, object = 0, player = 0, player_handle = 0, time_2 = 0;
-	uint32_t stack_24 = 0;
-	float stack = 0, stack_1C = 0, stack_20 = 0;
+	uint32_t stack = 0;
+	float height = 0, stack_1C = 0, height_2 = 0;
 	double f0 = 0, f1 = 0, shown_armor = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -3522,21 +3522,21 @@ void PackArmorBarDraw(uint32_t time, uint32_t element)
 	if (Players(1) != 0u)
 		PackArmorBarElement_bar_height(element) = (float)x87_round((double)vcSprite_height(PackArmorBarFrameBodySprite_VA) + 75.0);
 	f0 = x87_round(x87_round(FLOAT_AT(object + 0x17Cu) / FLOAT_AT(MEM32(object + 0x180u) * 4u + VeritechPackArmor_VA)) * (double)PackArmorBarElement_bar_height(element));
-	stack_24 = float_to_bits((float)f0);
+	stack = float_to_bits((float)f0);
 	if (!(f0 >= 95.0))
 	{
-		f0 = x87_float(stack_24);
-		stack = 0.0f;
+		f0 = x87_float(stack);
+		height = 0.0f;
 	}
 	else
 	{
 		f0 = 95.0;
-		t1 = x87_float(stack_24);
+		t1 = x87_float(stack);
 		f1 = x87_round((double)PackArmorBarElement_bar_height(element) - 95.0);
 		if (!(t1 < (double)PackArmorBarElement_bar_height(element)))
-			stack = (float)f1;
+			height = (float)f1;
 		else
-			stack = (float)x87_round(x87_round(x87_round(x87_float(stack_24) - 95.0) / f1) * f1);
+			height = (float)x87_round(x87_round(x87_round(x87_float(stack) - 95.0) / f1) * f1);
 	}
 	if ((double)PackArmorBarElement_shown_armor(element) != FLOAT_AT(object + 0x17Cu))
 	{
@@ -3560,18 +3560,18 @@ void PackArmorBarDraw(uint32_t time, uint32_t element)
 	f1 = x87_round(x87_round((double)PackArmorBarElement_shown_armor(element) / FLOAT_AT(MEM32(object + 0x180u) * 4u + VeritechPackArmor_VA)) * (double)PackArmorBarElement_bar_height(element));
 	if (!(f1 >= 95.0))
 	{
-		stack_24 = float_to_bits((float)f1);
-		stack_20 = 0.0f;
+		stack = float_to_bits((float)f1);
+		height_2 = 0.0f;
 	}
 	else
 	{
-		stack_24 = 0x42BE0000u;
+		stack = 0x42BE0000u;
 		if (!(f1 < (double)PackArmorBarElement_bar_height(element)))
-			stack_20 = (float)x87_round((double)PackArmorBarElement_bar_height(element) - 95.0);
+			height_2 = (float)x87_round((double)PackArmorBarElement_bar_height(element) - 95.0);
 		else
 		{
 			t2 = x87_round((double)PackArmorBarElement_bar_height(element) - 95.0);
-			stack_20 = (float)x87_round(x87_round(x87_round(f1 - 95.0) / t2) * t2);
+			height_2 = (float)x87_round(x87_round(x87_round(f1 - 95.0) / t2) * t2);
 		}
 	}
 	f0 = (double)(int32_t)x87_ftol(f0);
@@ -3582,11 +3582,11 @@ void PackArmorBarDraw(uint32_t time, uint32_t element)
 		UiElementSetBoundsFromObject(ignored_3, PackArmorBarFillBodySprite_VA, vcSprite_texture(PackArmorBarFillBodySprite_VA), frame, 0u, 0u);
 		UiElementSetColor(PackArmorBarFillBodySprite_VA, (((((PackArmorBarZeroColours(4) & 0xFFu) | (PackArmorBarAlphaScratch(1) << 8)) << 8) | (PackArmorBarZeroColours(3) & 0xFFu)) << 8) | (PackArmorBarColours_fill_blue(PackArmorBarColours_VA) & 0xFFu));
 	}
-	f0 = (double)(int32_t)x87_ftol(x87_float(stack_24));
-	stack_24 = float_to_bits((float)f0);
+	f0 = (double)(int32_t)x87_ftol(x87_float(stack));
+	stack = float_to_bits((float)f0);
 	if (f0 < 95.0 || (double)vcSprite_height(PackArmorBarLagBodySprite_VA) < 95.0)
 	{
-		vcRectSet(frame, 0xDu, 0xF9u - x87_ftol(x87_float(stack_24)), 0x1Du, 0xF9u);
+		vcRectSet(frame, 0xDu, 0xF9u - x87_ftol(x87_float(stack)), 0x1Du, 0xF9u);
 		UiElementSetBoundsFromObject(ignored_3, PackArmorBarLagBodySprite_VA, vcSprite_texture(PackArmorBarLagBodySprite_VA), frame, 0u, 0u);
 		UiElementSetColor(PackArmorBarLagBodySprite_VA, (((((PackArmorBarZeroColours(0) & 0xFFu) | (PackArmorBarColours_lag_alpha(PackArmorBarColours_VA) << 8)) << 8) | (PackArmorBarZeroColours(2) & 0xFFu)) << 8) | (PackArmorBarZeroColours(1) & 0xFFu));
 	}
@@ -3594,12 +3594,12 @@ void PackArmorBarDraw(uint32_t time, uint32_t element)
 	vcSprite_height(PackArmorBarFrameStretchSprite_VA) = (float)x87_round((double)PackArmorBarElement_bar_height(element) - 95.0);
 	QuadDrawClipped(PackArmorBarFrameStretchSprite_VA, float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]), float_to_bits((float)x87_round((double)(int32_t)(ScreenElement_rect(element)[3] - 0x5Fu) - (double)vcSprite_height(PackArmorBarFrameStretchSprite_VA))), &ignored_3, &ignored, &ignored_2);
 	QuadDrawClipped(PackArmorBarFrameCapSprite_VA, float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]), float_to_bits((float)x87_round(x87_round((double)(int32_t)(ScreenElement_rect(element)[3] - 0x5Fu) - (double)vcSprite_height(PackArmorBarFrameStretchSprite_VA)) - 1.0)), &ignored_3, &ignored, &ignored_2);
-	QuadDrawClipped(PackArmorBarLagBodySprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[3] - x87_float(stack_24))), &ignored_3, &ignored, &ignored_2);
-	vcSprite_height(PackArmorBarLagStretchSprite_VA) = stack_20;
-	QuadDrawClipped(PackArmorBarLagStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - x87_float(stack_24)) - stack_20)), &ignored_3, &ignored, &ignored_2);
+	QuadDrawClipped(PackArmorBarLagBodySprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[3] - x87_float(stack))), &ignored_3, &ignored, &ignored_2);
+	vcSprite_height(PackArmorBarLagStretchSprite_VA) = height_2;
+	QuadDrawClipped(PackArmorBarLagStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - x87_float(stack)) - height_2)), &ignored_3, &ignored, &ignored_2);
 	QuadDrawClipped(PackArmorBarFillBodySprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C)), &ignored_3, &ignored, &ignored_2);
-	vcSprite_height(PackArmorBarFillStretchSprite_VA) = stack;
-	QuadDrawClipped(PackArmorBarFillStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C) - stack)), &ignored_3, &ignored, &ignored_2);
+	vcSprite_height(PackArmorBarFillStretchSprite_VA) = height;
+	QuadDrawClipped(PackArmorBarFillStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C) - height)), &ignored_3, &ignored, &ignored_2);
 	g_esp = g_esp + 0x10u;
 }
 
@@ -5677,7 +5677,7 @@ void TargetLockDrawMarker(uint32_t player_entity, uint32_t screen_position, uint
 void TargetLockDrawBracket(uint32_t lock_index, uint32_t colour, uint32_t view, uint32_t entity, uint32_t target_position, uint32_t screen_position)
 {
 	uint32_t camera = 0, centre_x = 0, centre_y = 0, colour_2 = 0, entity_2 = 0, gun_spec = 0, half_size = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, launcher_spec = 0, lock_slot = 0, player_position = 0, range = 0, screen_x = 0, screen_y = 0, target_lock_corner_angle_offset = 0, target_lock_corner_angle_offset_2 = 0, vector3 = 0, vector3_2 = 0;
-	uint32_t screen_x_2 = 0, stack_10 = 0, stack_14 = 0, stack_18 = 0, stack_1C = 0, stack_20 = 0, stack_24 = 0, stack_1FFFF0 = 0;
+	uint32_t screen_x_2 = 0, stack_10 = 0, stack_14 = 0, stack_18 = 0, degrees_4 = 0, degrees_3 = 0, degrees = 0, stack_1FFFF0 = 0;
 	float stack = 0, stack_1FFFF8 = 0;
 	float value = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
@@ -5735,9 +5735,9 @@ void TargetLockDrawBracket(uint32_t lock_index, uint32_t colour, uint32_t view, 
 		}
 		if (!(x87_float(stack_18) <= f0))
 		{
-			stack_24 = 0x42340000u;
-			stack_20 = 0u;
-			stack_1C = 0xC2340000u;
+			degrees = 0x42340000u;
+			degrees_3 = 0u;
+			degrees_4 = 0xC2340000u;
 			stack_18 = 0xC2340000u;
 		}
 		else
@@ -5757,7 +5757,7 @@ void TargetLockDrawBracket(uint32_t lock_index, uint32_t colour, uint32_t view, 
 			}
 			else
 				f1 = 9e+01;
-			stack_24 = float_to_bits((float)x87_round(f1 - 45.0));
+			degrees = float_to_bits((float)x87_round(f1 - 45.0));
 			f1 = x87_round(1.8e+02 * f0);
 			if (f1 < 1.8e+02)
 			{
@@ -5766,7 +5766,7 @@ void TargetLockDrawBracket(uint32_t lock_index, uint32_t colour, uint32_t view, 
 			}
 			else
 				f1 = 1.8e+02;
-			stack_20 = float_to_bits((float)x87_round(1.8e+02 - f1));
+			degrees_3 = float_to_bits((float)x87_round(1.8e+02 - f1));
 			f0 = x87_round(f0 * 51.3f);
 			if (f0 < 51.3f)
 			{
@@ -5777,29 +5777,29 @@ void TargetLockDrawBracket(uint32_t lock_index, uint32_t colour, uint32_t view, 
 				f0 = 51.3f;
 			f0 = x87_round(51.3f - f0);
 			target_lock_corner_angle_offset = lock_slot << 4;
-			stack_1C = float_to_bits((float)x87_round(f0 - 45.0));
+			degrees_4 = float_to_bits((float)x87_round(f0 - 45.0));
 			stack_18 = float_to_bits((float)x87_round(-f0 - 45.0));
 			f0 = x87_round(FLOAT_AT(target_lock_corner_angle_offset + TargetLockCornerAngles_VA) - 5.0);
-			if (!(x87_float(stack_24) > f0))
-				stack_24 = float_to_bits((float)f0);
+			if (!(x87_float(degrees) > f0))
+				degrees = float_to_bits((float)f0);
 			f0 = x87_round(FLOAT_AT(target_lock_corner_angle_offset + TargetLockBracketAngles_bracket3_angle_VA(TargetLockCornerAngles_VA)) + 5.0);
-			if (!(x87_float(stack_20) < f0))
-				stack_20 = float_to_bits((float)f0);
+			if (!(x87_float(degrees_3) < f0))
+				degrees_3 = float_to_bits((float)f0);
 			f0 = x87_round(FLOAT_AT(target_lock_corner_angle_offset + TargetLockBracketAngles_bracket4a_angle_VA(TargetLockCornerAngles_VA)) + 5.0);
-			if (!(x87_float(stack_1C) < f0))
-				stack_1C = float_to_bits((float)f0);
+			if (!(x87_float(degrees_4) < f0))
+				degrees_4 = float_to_bits((float)f0);
 			f0 = x87_round(FLOAT_AT(target_lock_corner_angle_offset + TargetLockBracketAngles_bracket4b_angle_VA(TargetLockCornerAngles_VA)) - 5.0);
 			if (!(x87_float(stack_18) > f0))
 				stack_18 = float_to_bits((float)f0);
 		}
 		f0 = x87_round(x87_float(stack_1FFFF0) * 128.0);
 		target_lock_corner_angle_offset_2 = lock_slot << 4;
-		MEM32(target_lock_corner_angle_offset_2 + TargetLockCornerAngles_VA) = stack_24;
+		MEM32(target_lock_corner_angle_offset_2 + TargetLockCornerAngles_VA) = degrees;
 		vcSprite_height(TargetReticleBracket1Sprite_VA) = (float)f0;
 		stack_1FFFF8 = (float)f0;
-		MEM32(target_lock_corner_angle_offset_2 + TargetLockBracketAngles_bracket3_angle_VA(TargetLockCornerAngles_VA)) = stack_20;
+		MEM32(target_lock_corner_angle_offset_2 + TargetLockBracketAngles_bracket3_angle_VA(TargetLockCornerAngles_VA)) = degrees_3;
 		vcSprite_width(TargetReticleBracket1Sprite_VA) = (float)f0;
-		MEM32(target_lock_corner_angle_offset_2 + TargetLockBracketAngles_bracket4a_angle_VA(TargetLockCornerAngles_VA)) = stack_1C;
+		MEM32(target_lock_corner_angle_offset_2 + TargetLockBracketAngles_bracket4a_angle_VA(TargetLockCornerAngles_VA)) = degrees_4;
 		MEM32(target_lock_corner_angle_offset_2 + TargetLockBracketAngles_bracket4b_angle_VA(TargetLockCornerAngles_VA)) = stack_18;
 		QuadCenterOrigin(TargetReticleBracket1Sprite_VA);
 		UiElementSetColor(TargetReticleBracket1Sprite_VA, colour_2);
@@ -5813,26 +5813,26 @@ void TargetLockDrawBracket(uint32_t lock_index, uint32_t colour, uint32_t view, 
 		vcSprite_width(TargetReticleBracket2Sprite_VA) = value;
 		QuadCenterOrigin(TargetReticleBracket2Sprite_VA);
 		UiElementSetColor(TargetReticleBracket2Sprite_VA, colour_2);
-		QuadDrawRotated(TargetReticleBracket2Sprite_VA, centre_x, centre_y, stack_24, &ignored, &ignored_2);
+		QuadDrawRotated(TargetReticleBracket2Sprite_VA, centre_x, centre_y, degrees, &ignored, &ignored_2);
 		value = stack_1FFFF8;
 		vcSprite_height(TargetReticleBracket3Sprite_VA) = value;
 		vcSprite_width(TargetReticleBracket3Sprite_VA) = value;
 		QuadCenterOrigin(TargetReticleBracket3Sprite_VA);
 		UiElementSetColor(TargetReticleBracket3Sprite_VA, colour_2);
-		QuadDrawRotated(TargetReticleBracket3Sprite_VA, centre_x, centre_y, stack_20, &ignored, &ignored_2);
+		QuadDrawRotated(TargetReticleBracket3Sprite_VA, centre_x, centre_y, degrees_3, &ignored, &ignored_2);
 		value = stack_1FFFF8;
 		vcSprite_height(TargetReticleBracket4aSprite_VA) = value;
 		vcSprite_width(TargetReticleBracket4aSprite_VA) = value;
 		QuadCenterOrigin(TargetReticleBracket4aSprite_VA);
 		UiElementSetColor(TargetReticleBracket4aSprite_VA, colour_2);
-		QuadDrawRotated(TargetReticleBracket4aSprite_VA, centre_x, centre_y, stack_1C, &ignored, &ignored_2);
+		QuadDrawRotated(TargetReticleBracket4aSprite_VA, centre_x, centre_y, degrees_4, &ignored, &ignored_2);
 		value = stack_1FFFF8;
 		vcSprite_height(TargetReticleBracket4bSprite_VA) = value;
 		vcSprite_width(TargetReticleBracket4bSprite_VA) = value;
 		QuadCenterOrigin(TargetReticleBracket4bSprite_VA);
 		UiElementSetColor(TargetReticleBracket4bSprite_VA, colour_2);
 		QuadDrawRotated(TargetReticleBracket4bSprite_VA, centre_x, centre_y, stack_18, &ignored, &ignored_2);
-		if (x87_float(stack_24) == -45.0)
+		if (x87_float(degrees) == -45.0)
 		{
 			f0 = x87_round(x87_float(stack_1FFFF0) * 13.0);
 			vcSprite_height(TargetReticleActiveDotSprite_VA) = (float)f0;
@@ -7267,7 +7267,7 @@ void HudGaugeDraw(uint32_t time, uint32_t element)
 {
 	uint32_t drain_time = 0, eax = 0, edi = 0, enemy_target_category_sprite_index = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, gauge_entity = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0, time_2 = 0;
 	uint32_t stack_1C = 0;
-	float stack = 0, stack_18 = 0, stack_20 = 0;
+	float stack = 0, height = 0, stack_20 = 0;
 	double f0 = 0, f1 = 0, shown_hp = 0, t1 = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -7327,7 +7327,7 @@ void HudGaugeDraw(uint32_t time, uint32_t element)
 	if (!(f0 >= 44.0))
 	{
 		f0 = x87_float(stack_1C);
-		stack_18 = 0.0f;
+		height = 0.0f;
 	}
 	else
 	{
@@ -7335,9 +7335,9 @@ void HudGaugeDraw(uint32_t time, uint32_t element)
 		t1 = x87_float(stack_1C);
 		f1 = x87_round(stack_20 - 44.0);
 		if (!(t1 < stack_20))
-			stack_18 = (float)f1;
+			height = (float)f1;
 		else
-			stack_18 = (float)x87_round(x87_round(x87_round(x87_float(stack_1C) - 44.0) / f1) * f1);
+			height = (float)x87_round(x87_round(x87_round(x87_float(stack_1C) - 44.0) / f1) * f1);
 	}
 	if ((double)EnemyTargetElement_shown_hp(element) != (double)Entity_hit_points(entity))
 	{
@@ -7397,7 +7397,7 @@ void HudGaugeDraw(uint32_t time, uint32_t element)
 	stack_20 = (float)x87_round(stack_20 + 1.0);
 	QuadDrawRotated(EnemyTargetFillBodySprite_VA, float_to_bits((float)x87_round(x87_float(stack_1C) - x87_round(44.0 - (double)vcSprite_height(EnemyTargetFillBodySprite_VA)))), float_to_bits(stack_20), 0x42B40000u, &ignored_3, &ignored);
 	f0 = x87_round(x87_round((double)vcSprite_width(EnemyTargetFillStretchSprite_VA) + stack_20) + 1.0);
-	vcSprite_height(EnemyTargetFillStretchSprite_VA) = stack_18;
+	vcSprite_height(EnemyTargetFillStretchSprite_VA) = height;
 	QuadDrawRotated(EnemyTargetFillStretchSprite_VA, float_to_bits((float)x87_round(x87_round(x87_round(x87_round(x87_float(stack_1C) + stack) - 44.0) - 14.0) + 11.5)), float_to_bits((float)f0), 0xC2B40000u, &ignored_3, &ignored);
 	g_esp = g_esp + 0x10u;
 }
@@ -7696,7 +7696,7 @@ void HealthBarInit(uint32_t handle, uint32_t element_start, uint32_t element, ui
 void HealthBarDraw(uint32_t time, uint32_t element)
 {
 	uint32_t drain_time = 0, entity = 0, entity_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, player = 0, player_2 = 0, player_handle = 0, time_2 = 0;
-	float stack = 0, stack_1C = 0, stack_20 = 0, stack_24 = 0;
+	float height = 0, stack_1C = 0, stack = 0, stack_24 = 0;
 	double f0 = 0, f1 = 0, shown_hp = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -7739,21 +7739,21 @@ void HealthBarDraw(uint32_t time, uint32_t element)
 	if (Players(1) != 0u)
 		HealthBarElement_bar_height(element) = (float)x87_round((double)vcSprite_height(HealthBarFrameBodySprite_VA) + 75.0);
 	f0 = x87_round(x87_round(stack_24 / FLOAT_AT(MEM32(MEM32(entity)))) * (double)HealthBarElement_bar_height(element));
-	stack_20 = (float)f0;
+	stack = (float)f0;
 	if (!(f0 >= 95.0))
 	{
-		f0 = stack_20;
-		stack = 0.0f;
+		f0 = stack;
+		height = 0.0f;
 	}
 	else
 	{
 		f0 = 95.0;
-		t1 = stack_20;
+		t1 = stack;
 		f1 = x87_round((double)HealthBarElement_bar_height(element) - 95.0);
 		if (!(t1 < (double)HealthBarElement_bar_height(element)))
-			stack = (float)f1;
+			height = (float)f1;
 		else
-			stack = (float)x87_round(x87_round(x87_round(stack_20 - 95.0) / f1) * f1);
+			height = (float)x87_round(x87_round(x87_round(stack - 95.0) / f1) * f1);
 	}
 	if ((double)HealthBarElement_shown_hp(element) != stack_24)
 	{
@@ -7778,17 +7778,17 @@ void HealthBarDraw(uint32_t time, uint32_t element)
 	if (!(f1 >= 95.0))
 	{
 		stack_24 = (float)f1;
-		stack_20 = 0.0f;
+		stack = 0.0f;
 	}
 	else
 	{
 		stack_24 = 95.0;
 		if (!(f1 < (double)HealthBarElement_bar_height(element)))
-			stack_20 = (float)x87_round((double)HealthBarElement_bar_height(element) - 95.0);
+			stack = (float)x87_round((double)HealthBarElement_bar_height(element) - 95.0);
 		else
 		{
 			t2 = x87_round((double)HealthBarElement_bar_height(element) - 95.0);
-			stack_20 = (float)x87_round(x87_round(x87_round(f1 - 95.0) / t2) * t2);
+			stack = (float)x87_round(x87_round(x87_round(f1 - 95.0) / t2) * t2);
 		}
 	}
 	f0 = (double)(int32_t)x87_ftol(f0);
@@ -7812,11 +7812,11 @@ void HealthBarDraw(uint32_t time, uint32_t element)
 	QuadDrawClipped(HealthBarFrameStretchSprite_VA, float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]), float_to_bits((float)x87_round((double)(int32_t)(ScreenElement_rect(element)[3] - 0x5Fu) - (double)vcSprite_height(HealthBarFrameStretchSprite_VA))), &ignored_3, &ignored, &ignored_2);
 	QuadDrawClipped(HealthBarFrameCapSprite_VA, float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]), float_to_bits((float)x87_round(x87_round((double)(int32_t)(ScreenElement_rect(element)[3] - 0x5Fu) - (double)vcSprite_height(HealthBarFrameStretchSprite_VA)) - 1.0)), &ignored_3, &ignored, &ignored_2);
 	QuadDrawClipped(HealthBarLagBodySprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_24)), &ignored_3, &ignored, &ignored_2);
-	vcSprite_height(HealthBarLagStretchSprite_VA) = stack_20;
-	QuadDrawClipped(HealthBarLagStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_24) - stack_20)), &ignored_3, &ignored, &ignored_2);
+	vcSprite_height(HealthBarLagStretchSprite_VA) = stack;
+	QuadDrawClipped(HealthBarLagStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_24) - stack)), &ignored_3, &ignored, &ignored_2);
 	QuadDrawClipped(HealthBarFillBodySprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C)), &ignored_3, &ignored, &ignored_2);
-	vcSprite_height(HealthBarFillStretchSprite_VA) = stack;
-	QuadDrawClipped(HealthBarFillStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C) - stack)), &ignored_3, &ignored, &ignored_2);
+	vcSprite_height(HealthBarFillStretchSprite_VA) = height;
+	QuadDrawClipped(HealthBarFillStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 1.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C) - height)), &ignored_3, &ignored, &ignored_2);
 	g_esp = g_esp + 0x10u;
 }
 
@@ -8005,7 +8005,7 @@ void SniperChargeGaugeDraw(uint32_t element)
 {
 	uint32_t entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, object = 0, player = 0, player_handle = 0;
 	uint32_t stack_24 = 0;
-	float stack = 0, stack_18 = 0, stack_1C = 0, stack_20 = 0;
+	float stack = 0, height_2 = 0, stack_1C = 0, height = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -8013,7 +8013,7 @@ void SniperChargeGaugeDraw(uint32_t element)
 	player_handle = SniperChargeGaugeElement_player_handle(element);
 	last_handle = GameObjectLastHandle;
 	stack_24 = 0u;
-	stack_20 = 0.0f;
+	height = 0.0f;
 	if (player_handle != last_handle)
 	{
 		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
@@ -8047,7 +8047,7 @@ void SniperChargeGaugeDraw(uint32_t element)
 	if (!(f0 >= 65.0))
 	{
 		f0 = stack_1C;
-		stack_18 = 0.0f;
+		height_2 = 0.0f;
 	}
 	else
 	{
@@ -8055,9 +8055,9 @@ void SniperChargeGaugeDraw(uint32_t element)
 		t1 = stack_1C;
 		f1 = x87_round((double)SniperChargeGaugeElement_bar_height(element) - 65.0);
 		if (!(t1 < (double)SniperChargeGaugeElement_bar_height(element)))
-			stack_18 = (float)f1;
+			height_2 = (float)f1;
 		else
-			stack_18 = (float)x87_round(x87_round(x87_round(stack_1C - 65.0) / f1) * f1);
+			height_2 = (float)x87_round(x87_round(x87_round(stack_1C - 65.0) / f1) * f1);
 	}
 	if (FLOAT_AT(object + 0x188u) > 0.0f)
 	{
@@ -8065,17 +8065,17 @@ void SniperChargeGaugeDraw(uint32_t element)
 		if (!(f1 >= 65.0))
 		{
 			stack_24 = float_to_bits((float)f1);
-			stack_20 = 0.0f;
+			height = 0.0f;
 		}
 		else
 		{
 			stack_24 = 0x42820000u;
 			if (!(f1 < (double)SniperChargeGaugeElement_bar_height(element)))
-				stack_20 = (float)x87_round((double)SniperChargeGaugeElement_bar_height(element) - 65.0);
+				height = (float)x87_round((double)SniperChargeGaugeElement_bar_height(element) - 65.0);
 			else
 			{
 				t2 = x87_round((double)SniperChargeGaugeElement_bar_height(element) - 65.0);
-				stack_20 = (float)x87_round(x87_round(x87_round(f1 - 65.0) / t2) * t2);
+				height = (float)x87_round(x87_round(x87_round(f1 - 65.0) / t2) * t2);
 			}
 		}
 	}
@@ -8100,11 +8100,11 @@ void SniperChargeGaugeDraw(uint32_t element)
 	QuadDrawClipped(SniperChargeGaugeFrameStretchSprite_VA, float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]), float_to_bits((float)x87_round((double)(int32_t)(ScreenElement_rect(element)[3] - 0x41u) - (double)vcSprite_height(SniperChargeGaugeFrameStretchSprite_VA))), &ignored_3, &ignored, &ignored_2);
 	QuadDrawClipped(SniperChargeGaugeFrameCapSprite_VA, float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]), float_to_bits((float)x87_round(x87_round((double)(int32_t)(ScreenElement_rect(element)[3] - 0x41u) - (double)vcSprite_height(SniperChargeGaugeFrameStretchSprite_VA)) - 1.0)), &ignored_3, &ignored, &ignored_2);
 	QuadDrawClipped(SniperChargeGaugeChargeBodySprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 2.0)), float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C)), &ignored_3, &ignored, &ignored_2);
-	vcSprite_height(SniperChargeGaugeChargeStretchSprite_VA) = stack_18;
-	QuadDrawClipped(SniperChargeGaugeChargeStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 2.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C) - stack_18)), &ignored_3, &ignored, &ignored_2);
+	vcSprite_height(SniperChargeGaugeChargeStretchSprite_VA) = height_2;
+	QuadDrawClipped(SniperChargeGaugeChargeStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 2.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C) - height_2)), &ignored_3, &ignored, &ignored_2);
 	QuadDrawClipped(SniperChargeGaugeAmmoBodySprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 2.0)), float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[3] - x87_float(stack_24))), &ignored_3, &ignored, &ignored_2);
-	vcSprite_height(SniperChargeGaugeAmmoStretchSprite_VA) = stack_20;
-	QuadDrawClipped(SniperChargeGaugeAmmoStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 2.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - x87_float(stack_24)) - stack_20)), &ignored_3, &ignored, &ignored_2);
+	vcSprite_height(SniperChargeGaugeAmmoStretchSprite_VA) = height;
+	QuadDrawClipped(SniperChargeGaugeAmmoStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 2.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - x87_float(stack_24)) - height)), &ignored_3, &ignored, &ignored_2);
 	g_esp = g_esp + 0x10u;
 }
 
@@ -8296,7 +8296,7 @@ void GunAmmoGaugeElementInit(uint32_t handle, uint32_t element_start, uint32_t e
 void HudDrawObjectGauge(uint32_t element)
 {
 	uint32_t entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0;
-	float stack = 0, stack_1C = 0;
+	float height = 0, stack_1C = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -8335,7 +8335,7 @@ void HudDrawObjectGauge(uint32_t element)
 	if (!(f0 >= 65.0))
 	{
 		f0 = stack_1C;
-		stack = 0.0f;
+		height = 0.0f;
 	}
 	else
 	{
@@ -8343,9 +8343,9 @@ void HudDrawObjectGauge(uint32_t element)
 		t1 = stack_1C;
 		f1 = x87_round((double)GunAmmoGaugeElement_bar_height(element) - 65.0);
 		if (!(t1 < (double)GunAmmoGaugeElement_bar_height(element)))
-			stack = (float)f1;
+			height = (float)f1;
 		else
-			stack = (float)x87_round(x87_round(x87_round(stack_1C - 65.0) / f1) * f1);
+			height = (float)x87_round(x87_round(x87_round(stack_1C - 65.0) / f1) * f1);
 	}
 	f0 = (double)(int32_t)x87_ftol(f0);
 	stack_1C = (float)f0;
@@ -8360,8 +8360,8 @@ void HudDrawObjectGauge(uint32_t element)
 	QuadDrawClipped(GunAmmoGaugeFrameStretchSprite_VA, float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]), float_to_bits((float)x87_round((double)(int32_t)(ScreenElement_rect(element)[3] - 0x41u) - (double)vcSprite_height(GunAmmoGaugeFrameStretchSprite_VA))), &ignored_3, &ignored, &ignored_2);
 	QuadDrawClipped(GunAmmoGaugeFrameCapSprite_VA, float_to_bits((float)(double)(int32_t)ScreenElement_rect(element)[0]), float_to_bits((float)x87_round(x87_round((double)(int32_t)(ScreenElement_rect(element)[3] - 0x41u) - (double)vcSprite_height(GunAmmoGaugeFrameStretchSprite_VA)) - 1.0)), &ignored_3, &ignored, &ignored_2);
 	QuadDrawClipped(GunAmmoGaugeFillBodySprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 2.0)), float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C)), &ignored_3, &ignored, &ignored_2);
-	vcSprite_height(GunAmmoGaugeFillStretchSprite_VA) = stack;
-	QuadDrawClipped(GunAmmoGaugeFillStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 2.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C) - stack)), &ignored_3, &ignored, &ignored_2);
+	vcSprite_height(GunAmmoGaugeFillStretchSprite_VA) = height;
+	QuadDrawClipped(GunAmmoGaugeFillStretchSprite_VA, float_to_bits((float)x87_round((double)(int32_t)ScreenElement_rect(element)[0] + 2.0)), float_to_bits((float)x87_round(x87_round((double)(int32_t)ScreenElement_rect(element)[3] - stack_1C) - height)), &ignored_3, &ignored, &ignored_2);
 	g_esp = g_esp + 0x10u;
 }
 
@@ -8496,7 +8496,7 @@ void MissileCountElementDrawSlots(uint32_t element)
 {
 	uint16_t missile_count = 0;
 	uint32_t controls = 0, entity = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, missile_count_element = 0, player = 0, player_2 = 0, player_handle = 0, slot_count = 0, slot_y = 0, sprite_x = 0, sprite_y = 0, vc_pad_offset = 0;
-	uint32_t slot_count_2 = 0, stack_C = 0, stack = 0, stack_18 = 0, element_3 = 0;
+	uint32_t slot_count_2 = 0, missile_count_2 = 0, stack = 0, stack_18 = 0, element_3 = 0;
 
 	element_3 = element;
 	last_handle = GameObjectLastHandle;
@@ -8516,7 +8516,7 @@ void MissileCountElementDrawSlots(uint32_t element)
 	}
 	player_handle = MissileCountElement_player_handle(missile_count_element);
 	i = 0u;
-	stack_C = 0u;
+	missile_count_2 = 0u;
 	if (player_handle != last_handle)
 	{
 		GameObjectFromHandle(player_handle, &player_2, &ignored, &ignored_2);
@@ -8541,7 +8541,7 @@ void MissileCountElementDrawSlots(uint32_t element)
 	missile_count = MEM16(last_object + 0x1A4u);
 	slot_count_2 = slot_count;
 	if ((int16_t)missile_count >= 1)
-		stack_C = (int16_t)missile_count;
+		missile_count_2 = (int16_t)missile_count;
 	slot_y = ScreenElement_rect(missile_count_element)[3];
 	stack = ScreenElement_rect(missile_count_element)[0];
 	if ((int32_t)slot_count > 0)
@@ -8553,7 +8553,7 @@ void MissileCountElementDrawSlots(uint32_t element)
 			sprite_y = float_to_bits((float)(double)(int32_t)slot_y);
 			sprite_x = float_to_bits((float)(double)(int32_t)stack);
 			QuadDrawClipped(MissileCountSlotSprite_VA, sprite_x, sprite_y, &ignored_3, &ignored, &ignored_2);
-			if ((int32_t)(slot_count_2 - stack_C) <= (int32_t)i)
+			if ((int32_t)(slot_count_2 - missile_count_2) <= (int32_t)i)
 			{
 				player = stack_18;
 				controls = Player_controls(player);
@@ -9042,7 +9042,7 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 	GameObjectDrawRadarMarker_Locals *local = NULL;
 	uint16_t eax = 0;
 	uint32_t difference = 0, direction = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, marker_alpha = 0, marker_position = 0, object = 0, offset_x = 0, offset_y = 0, offset_z = 0, offset_z_2 = 0, offset_z_3 = 0, own_position = 0, player_handle = 0, player_object = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, scaled = 0, vector3 = 0;
-	uint32_t marker_alpha_2 = 0, stack = 0, stack_78 = 0, proximity_2 = 0, above_2 = 0, marker_color_2 = 0, highlight_2 = 0, model_index_2 = 0;
+	uint32_t marker_alpha_2 = 0, position_3 = 0, matrix = 0, proximity_2 = 0, above_2 = 0, marker_color_2 = 0, highlight_2 = 0, model_index_2 = 0;
 	float radar_range = 0, y = 0, z = 0;
 	double f0 = 0, f1 = 0, heading = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
@@ -9194,8 +9194,8 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 		local->offset_y = 0u;
 		MatrixBuildOrthonormalBasis(frame + 0x24u, frame + 0xCu, ScreenElement_camera(radar_element_2));
 		marker_alpha_2 = marker_alpha;
-		stack = frame + 0xCu;
-		stack_78 = frame + 0x24u;
+		position_3 = frame + 0xCu;
+		matrix = frame + 0x24u;
 	}
 	else
 	{
@@ -9210,10 +9210,10 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 		local->offset_y = 0u;
 		MatrixBuildOrthonormalBasis(frame + 0x24u, frame + 0xCu, ScreenElement_camera(radar_element_2));
 		marker_alpha_2 = marker_alpha;
-		stack = frame + 0xCu;
-		stack_78 = frame + 0x24u;
+		position_3 = frame + 0xCu;
+		matrix = frame + 0x24u;
 	}
-	ModelDrawWithStateOverride(radar_element_handle, RadarElement_objects(radar_element_2)[7], stack_78, stack, marker_alpha_2);
+	ModelDrawWithStateOverride(radar_element_handle, RadarElement_objects(radar_element_2)[7], matrix, position_3, marker_alpha_2);
 	g_esp = g_esp + 0x48u;
 }
 
@@ -9233,7 +9233,7 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 	RadarElementDrawContacts_Locals *local = NULL;
 	uint32_t contact_position = 0, difference = 0, difference_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, missile = 0, missile_handle = 0, missile_slot = 0, model = 0, object = 0, own_position = 0, player = 0, player_handle = 0, player_object = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, radar_player = 0, rotated = 0, rotation = 0, slot_ptr = 0;
 	uint32_t stack = 0, proximity_2 = 0, element_handle_2 = 0;
-	float stack_4C = 0;
+	float heading_3 = 0;
 	uint32_t t6 = 0;
 	double f1 = 0, heading_2 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -9316,15 +9316,15 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 				MEMF(difference_2 + 4u) = (float)f1;
 				MEMF(difference_2 + 8u) = (float)t1;
 				heading_2 = MatrixGetForwardHeading(last_object + 0x30u);
-				stack_4C = (float)heading_2;
+				heading_3 = (float)heading_2;
 				player_handle = RadarElement_player_handle(radar_element_2);
 				if (player_handle != GameObjectLastHandle)
 					GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 				else
 					player = GameObjectLastObject;
-				stack_4C = (float)x87_round(stack_4C + (double)PlayerView_turn_around_angle(Player_view_VA(player)));
+				heading_3 = (float)x87_round(heading_3 + (double)PlayerView_turn_around_angle(Player_view_VA(player)));
 				Matrix3x3Identity(frame + 0x18u, &ignored_3, &ignored_2);
-				MatrixSetHeadingPitch(frame + 0x18u, float_to_bits(stack_4C), 0u, &ignored_3, &ignored);
+				MatrixSetHeadingPitch(frame + 0x18u, float_to_bits(heading_3), 0u, &ignored_3, &ignored);
 				rotated = frame;
 				rotation = frame + 0x18u;
 				difference = frame + 0xCu;
@@ -9373,7 +9373,7 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 {
 	RadarElementBuildTargetTransform_Locals *local = NULL;
 	uint32_t alpha = 0, difference = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, object = 0, own_position = 0, player = 0, player_handle = 0, player_object = 0, position_y = 0, position_z = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, target_position = 0;
-	float stack_4C = 0;
+	float heading_3 = 0;
 	double f1 = 0, heading = 0, ignored64 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x54u;
@@ -9436,13 +9436,13 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 		MEMF(difference + 4u) = (float)f1;
 		MEMF(difference + 8u) = (float)t1;
 		heading = MatrixGetForwardHeading(last_object + 0x30u);
-		stack_4C = (float)heading;
+		heading_3 = (float)heading;
 		player_handle = RadarElement_player_handle(radar_element_2);
 		if (player_handle != GameObjectLastHandle)
 			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = GameObjectLastObject;
-		MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round(stack_4C + (double)PlayerView_turn_around_angle(Player_view_VA(player)))), 0u, 0u);
+		MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round(heading_3 + (double)PlayerView_turn_around_angle(Player_view_VA(player)))), 0u, 0u);
 		Matrix3x3MultiplyVectorTransposed(frame, frame + 0x24u, frame + 0xCu, &ignored_3, &ignored);
 		local->position_y = 0u;
 		VectorNormalize(frame, &ignored_3, &ignored64);
@@ -9477,7 +9477,7 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 	RadarElementDrawTarget_Locals *local = NULL;
 	uint32_t answered = 0, difference = 0, entity = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, object = 0, own_position = 0, player = 0, player_handle = 0, player_object = 0, position_x = 0, position_y = 0, position_y_2 = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, radar_element_handle_4 = 0, target_position = 0;
 	uint32_t proximity_2 = 0, element_handle_2 = 0;
-	float stack = 0;
+	float heading_3 = 0;
 	double f0 = 0, f1 = 0, heading_2 = 0, ignored64 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x80u;
@@ -9571,13 +9571,13 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 		MEMF(difference + 4u) = (float)f1;
 		MEMF(difference + 8u) = (float)t1;
 		heading_2 = MatrixGetForwardHeading(last_object + 0x30u);
-		stack = (float)heading_2;
+		heading_3 = (float)heading_2;
 		player_handle = RadarElement_player_handle(radar_element_2);
 		if (player_handle != GameObjectLastHandle)
 			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = GameObjectLastObject;
-		MatrixSetEulerAngles(frame + 0x2Cu, float_to_bits((float)x87_round(stack + (double)PlayerView_turn_around_angle(Player_view_VA(player)))), 0u, 0u);
+		MatrixSetEulerAngles(frame + 0x2Cu, float_to_bits((float)x87_round(heading_3 + (double)PlayerView_turn_around_angle(Player_view_VA(player)))), 0u, 0u);
 		Matrix3x3MultiplyVectorTransposed(frame, frame + 0x2Cu, frame + 0xCu, &ignored_3, &ignored);
 		local->position_y = 0u;
 		VectorNormalize(frame, &ignored_3, &ignored64);
@@ -9787,7 +9787,7 @@ void RadarElementDraw(uint32_t element, uint32_t element_handle)
 {
 	RadarElementDraw_Locals *local = NULL;
 	uint32_t alive = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, proximity_bits = 0, radar_element = 0;
-	float stack = 0;
+	float proximity_5 = 0;
 	double proximity = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -9804,17 +9804,17 @@ void RadarElementDraw(uint32_t element, uint32_t element_handle)
 		}
 		proximity = RadarElementMaxProximityOfType(element_handle, 5u, 0u, RadarScoutNearRadius_BITS, RadarScoutFarRadius_BITS);
 		proximity = RadarElementMaxProximityOfType(element_handle, 0x17u, float_to_bits((float)proximity), RadarSpaceScoutNearRadius_BITS, RadarSpaceScoutFarRadius_BITS);
-		stack = (float)proximity;
+		proximity_5 = (float)proximity;
 		ScreenUpdate(ScreenElement_camera(radar_element), &ignored_3, &ignored);
 		vcScreenClearDepth(ScreenElement_camera(radar_element) + 0x2C0u, 0x3F800000u);
-		proximity_bits = float_to_bits(stack);
+		proximity_bits = float_to_bits(proximity_5);
 		local->at_0[0] = 0u;
 		local->at_0[1] = 0u;
 		local->at_0[2] = 0u;
 		RadarElementDrawBlips(element_handle, 0u, proximity_bits);
 		RadarElementBuildTargetTransform(element_handle, proximity_bits);
 		RadarElementDrawTarget(element_handle, proximity_bits);
-		if (stack > 0.0f)
+		if (proximity_5 > 0.0f)
 		{
 			RadarElementDrawModels(element_handle, proximity_bits);
 			RadarElementDrawBlips(element_handle, 1u, proximity_bits);
@@ -9835,7 +9835,7 @@ void RadarElementDraw(uint32_t element, uint32_t element_handle)
 		local->at_C[6] = 0u;
 		local->at_C[7] = 0u;
 		local->at_C[8] = 0x3F800000u;
-		ModelDrawWithStateOverride(element_handle, model, frame + 0xCu, frame, float_to_bits((float)x87_round(1.0 - stack)));
+		ModelDrawWithStateOverride(element_handle, model, frame + 0xCu, frame, float_to_bits((float)x87_round(1.0 - proximity_5)));
 		RadarElementDrawBlips(element_handle, 1u, proximity_bits);
 		RadarElementDrawContacts(element_handle, proximity_bits);
 		g_esp = g_esp + 0x30u;

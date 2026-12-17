@@ -1691,7 +1691,7 @@ void SplineNodeCreateObjects(uint32_t spline_node, uint32_t node_handle)
 {
 	SplineNodeCreateObjects_Locals *local = NULL;
 	uint32_t cache_handle = 0, frame = 0, ignored = 0, ignored_3 = 0, object_handle = 0, object_handle_2 = 0, object_handle_4 = 0, placed = 0, point = 0, point_count = 0, point_index = 0, point_name = 0, rotated = 0, spline = 0, spline_data = 0, spline_object = 0, translation = 0, vc_class = 0, vc_spline = 0;
-	uint32_t stack_DC = 0, node_handle_2 = 0;
+	uint32_t point_index_2 = 0, node_handle_2 = 0;
 	uint32_t t1 = 0;
 	double f1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -1731,7 +1731,7 @@ void SplineNodeCreateObjects(uint32_t spline_node, uint32_t node_handle)
 	{
 		vcSceneObjectGetTransform(SplineNode_spline_object(spline_node), frame + 0xA8u, frame + 0x14u);
 		point_index = 0u;
-		stack_DC = 0u;
+		point_index_2 = 0u;
 		if ((int32_t)MEM32(spline_data) <= 0)
 		{
 			g_esp = g_esp + 0xD0u;
@@ -1760,7 +1760,7 @@ void SplineNodeCreateObjects(uint32_t spline_node, uint32_t node_handle)
 				x86_call(crt_strncpy, 0x0003A62Cu, 3, frame + 0x24u, point_name, 0x40u);
 				GameObjectCreate(0xBu, 0xAu, frame + 0x24u, 0x80u, &object_handle, &ignored, &ignored_3);
 				object_handle_2 = object_handle;
-				PointNodeSetSplinePoint(object_handle_2, stack_DC);
+				PointNodeSetSplinePoint(object_handle_2, point_index_2);
 				if (object_handle_2 != 0u)
 				{
 					Matrix3x3MultiplyVector(frame, frame + 0xA8u, point);
@@ -1787,7 +1787,7 @@ void SplineNodeCreateObjects(uint32_t spline_node, uint32_t node_handle)
 					x86_call(crt_strncpy, 0x0003A726u, 3, frame + 0x24u, SplineHandleInText_VA, 0x40u);
 					GameObjectCreate(0xBu, 0xAu, frame + 0x24u, 0x80u, &object_handle, &ignored, &ignored_3);
 					object_handle_4 = object_handle;
-					GameObjectSetSplineKindWithData(object_handle_4, stack_DC, 0u);
+					GameObjectSetSplineKindWithData(object_handle_4, point_index_2, 0u);
 					Matrix3x3MultiplyVector(frame, frame + 0xA8u, local->at_20 + 0xCu);
 					rotated = frame;
 					translation = frame + 0x14u;
@@ -1812,7 +1812,7 @@ void SplineNodeCreateObjects(uint32_t spline_node, uint32_t node_handle)
 					x86_call(crt_strncpy, 0x0003A81Eu, 3, frame + 0x24u, SplineHandleOutText_VA, 0x40u);
 					GameObjectCreate(0xBu, 0xAu, frame + 0x24u, 0x80u, &object_handle, &ignored, &ignored_3);
 					object_handle_2 = object_handle;
-					GameObjectSetSplineKindWithData(object_handle_2, stack_DC, 1u);
+					GameObjectSetSplineKindWithData(object_handle_2, point_index_2, 1u);
 					Matrix3x3MultiplyVector(frame, frame + 0xA8u, local->at_20 + 0x18u);
 					rotated = frame;
 					translation = frame + 0x14u;
@@ -1827,8 +1827,8 @@ void SplineNodeCreateObjects(uint32_t spline_node, uint32_t node_handle)
 				spline_data = local->at_C[0];
 			}
 			point_count = MEM32(spline_data);
-			point_index = stack_DC + 1u;
-			stack_DC = point_index;
+			point_index = point_index_2 + 1u;
+			point_index_2 = point_index;
 			local->at_C[1] = local->at_C[1] + 0x2Cu;
 		} while ((int32_t)point_index < (int32_t)point_count);
 	}
@@ -2710,7 +2710,7 @@ uint32_t PathNodeDraw(uint32_t object_handle, uint32_t node, uint32_t draw_data)
 {
 	PathNodeDraw_Locals *local = NULL;
 	uint32_t centre = 0, data = 0, edge = 0, frame = 0, ignored = 0, ignored_2 = 0, next_centre = 0, next_edge = 0, point = 0, point_offset = 0, point_ptr = 0, point_record = 0, point_x = 0, points = 0, result = 0, segment = 0, segment_end = 0, segment_start = 0, segment_start_2 = 0, side = 0;
-	uint32_t stack_58 = 0;
+	uint32_t result_2 = 0;
 	float stack = 0, stack_4C = 0, stack_5C = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0;
 
@@ -2727,7 +2727,7 @@ uint32_t PathNodeDraw(uint32_t object_handle, uint32_t node, uint32_t draw_data)
 	{
 		point_offset = 0u;
 		stack_5C = (float)x87_round((double)PathNode_width(node) * 0.5);
-		stack_58 = 0u;
+		result_2 = 0u;
 		if ((int32_t)(PathNode_point_count(node) - 1u) <= 0)
 		{
 			g_esp = g_esp + 0x3Cu;
@@ -2809,9 +2809,9 @@ uint32_t PathNodeDraw(uint32_t object_handle, uint32_t node, uint32_t draw_data)
 				MEMF(next_edge + 4u) = (float)t9;
 				LineVerticesDrawTransformed(frame + 0xCu, frame, 0xFF00B400u, 0u, 0u, &ignored_2, &ignored);
 			}
-			result = stack_58 + 1u;
+			result = result_2 + 1u;
 			point_offset += 0x20u;
-			stack_58 = result;
+			result_2 = result;
 		} while ((int32_t)result < (int32_t)(PathNode_point_count(node) - 1u));
 	}
 	g_esp = g_esp + 0x3Cu;
@@ -4351,7 +4351,7 @@ uint32_t SpawnGroupNodeCreatePoints(uint32_t node, uint32_t parent)
 {
 	SpawnGroupNodeCreatePoints_Locals *local = NULL;
 	uint32_t frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, object_handle_3 = 0, point = 0, point_index = 0, point_name = 0, point_number = 0, point_offset = 0, points = 0, result = 0, rotation_8 = 0;
-	uint32_t stack_E4 = 0, parent_2 = 0;
+	uint32_t point_index_3 = 0, parent_2 = 0;
 	float rotation = 0, rotation_2 = 0, rotation_3 = 0, rotation_4 = 0, rotation_5 = 0, rotation_6 = 0, rotation_7 = 0;
 
 	g_esp = g_esp - 0xE0u;
@@ -4365,13 +4365,13 @@ uint32_t SpawnGroupNodeCreatePoints(uint32_t node, uint32_t parent)
 		g_esp = g_esp + 0xE0u;
 		return result;
 	}
-	stack_E4 = point_index;
+	point_index_3 = point_index;
 	do
 	{
 		x86_rep_stos32(frame + 0x34u, 0u, 0x20u);
 		points = SpawnGroupNode_points(node);
 		local->at_74[0] = parent_2;
-		point = points + stack_E4;
+		point = points + point_index_3;
 		local->at_74[4] = 0x3F800000u;
 		local->at_74[5] = 0u;
 		local->at_74[6] = 0u;
@@ -4397,7 +4397,7 @@ uint32_t SpawnGroupNodeCreatePoints(uint32_t node, uint32_t parent)
 				GameObjectFromHandle(object_handle_3, &ignored_2, &ignored, &ignored_3);
 			rotation_3 = Node_rotation(node)[3];
 			rotation_6 = Node_rotation(node)[6];
-			point_offset = stack_E4;
+			point_offset = point_index_3;
 			local->at_10 = Node_rotation(node)[0];
 			rotation = Node_rotation(node)[1];
 			local->rotation_3 = rotation_3;
@@ -4423,7 +4423,7 @@ uint32_t SpawnGroupNodeCreatePoints(uint32_t node, uint32_t parent)
 		}
 		point_index = local->point_number;
 		result = SpawnGroupNode_point_count(node);
-		stack_E4 = stack_E4 + 0x30u;
+		point_index_3 = point_index_3 + 0x30u;
 	} while ((int32_t)point_index < (int32_t)result);
 	g_esp = g_esp + 0xE0u;
 	return result;
@@ -6407,14 +6407,14 @@ void PathGraphNodeAddNeighbour(uint32_t node_index, uint32_t neighbor_index)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t farthest = 0, i = 0, last_index = 0, neighbor_index_2 = 0, neighbour_count = 0, neighbour_position = 0, neighbour_ptr = 0, node_index_2 = 0, own_position = 0, path_graph_node = 0, position = 0, replaced = 0;
-	uint32_t position_2 = 0, farthest_2 = 0, stack_14 = 0;
-	float stack = 0, stack_200000 = 0;
+	uint32_t position_2 = 0, farthest_2 = 0, stack = 0;
+	float distance_2 = 0, stack_200000 = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double distance = 0, f0 = 0, f1 = 0, f2 = 0;
 
 	node_index_2 = node_index;
 	replaced = 0u;
-	stack_14 = 0u;
+	stack = 0u;
 	farthest_2 = 0xFFFFFFFFu;
 	if ((int32_t)node_index_2 >= 0)
 	{
@@ -6447,7 +6447,7 @@ void PathGraphNodeAddNeighbour(uint32_t node_index, uint32_t neighbor_index)
 				position = path_graph_node + 8u;
 				distance = VectorDistance(position, PathGraphNode_position_VA(PathNodes(neighbor_index_2)));
 				position_2 = position;
-				stack = (float)distance;
+				distance_2 = (float)distance;
 				i = 0u;
 				neighbour_ptr = path_graph_node + 0x18u;
 				do
@@ -6458,16 +6458,16 @@ void PathGraphNodeAddNeighbour(uint32_t node_index, uint32_t neighbor_index)
 					f1 = x87_round(FLOAT_AT(own_position + 4u) - FLOAT_AT(neighbour_position + 4u));
 					f2 = x87_round(FLOAT_AT(own_position + 8u) - FLOAT_AT(neighbour_position + 8u));
 					stack_200000 = (float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
-					if (stack_200000 > x87_float(stack_14))
+					if (stack_200000 > x87_float(stack))
 					{
-						stack_14 = float_to_bits(stack_200000);
+						stack = float_to_bits(stack_200000);
 						farthest_2 = i;
 					}
 					neighbour_ptr += 4u;
 					i++;
 				} while ((int32_t)i < 0xA);
 				farthest = farthest_2;
-				if ((int32_t)farthest >= 0 && x87_float(stack_14) > stack)
+				if ((int32_t)farthest >= 0 && x87_float(stack) > distance_2)
 				{
 					neighbour_count = farthest;
 					replaced = 1u;
@@ -7628,7 +7628,7 @@ void ModelNodeCreateSceneNodes(uint32_t node_handle, uint32_t node)
 	uint8_t letter = 0;
 	uint16_t part_kind = 0;
 	uint32_t cache_data = 0, cached_handle = 0, frame = 0, handle = 0, ignored = 0, ignored_3 = 0, model_data = 0, object = 0, object_data = 0, object_handle = 0, object_handle_3 = 0, part = 0, part_count = 0, part_index = 0, part_node = 0, position_x = 0, position_y = 0, position_z = 0, resolved = 0, rotation_0 = 0, rotation_1 = 0, rotation_2 = 0, rotation_3 = 0, rotation_4 = 0, rotation_5 = 0, rotation_6 = 0, rotation_7 = 0, rotation_8 = 0, scene = 0, scene_object = 0, source_name = 0, target_name = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_scene_object = 0;
-	uint32_t part_count_2 = 0, stack_13C = 0, stack = 0, node_2 = 0, node_handle_2 = 0;
+	uint32_t part_count_2 = 0, part_index_2 = 0, stack = 0, node_2 = 0, node_handle_2 = 0;
 
 	g_esp = g_esp - 0x134u;
 	frame = g_esp;
@@ -7658,7 +7658,7 @@ void ModelNodeCreateSceneNodes(uint32_t node_handle, uint32_t node)
 	part_count = MEM32(stack + 0x104u);
 	part_index = 0u;
 	part_count_2 = part_count;
-	stack_13C = 0u;
+	part_index_2 = 0u;
 	if ((int32_t)part_count <= 0)
 	{
 		g_esp = g_esp + 0x134u;
@@ -7669,8 +7669,8 @@ void ModelNodeCreateSceneNodes(uint32_t node_handle, uint32_t node)
 		part = MEM32(stack + 0x108u) + part_index * 8u;
 		if (part == 0u)
 		{
-			part_index = stack_13C + 1u;
-			stack_13C = part_index;
+			part_index = part_index_2 + 1u;
+			part_index_2 = part_index;
 			if ((int32_t)part_count_2 <= (int32_t)part_index)
 				break;
 			continue;
@@ -7753,8 +7753,8 @@ void ModelNodeCreateSceneNodes(uint32_t node_handle, uint32_t node)
 			{
 				if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 				{
-					part_index = stack_13C + 1u;
-					stack_13C = part_index;
+					part_index = part_index_2 + 1u;
+					part_index_2 = part_index;
 					if ((int32_t)part_count_2 <= (int32_t)part_index)
 						break;
 					continue;
@@ -7766,8 +7766,8 @@ void ModelNodeCreateSceneNodes(uint32_t node_handle, uint32_t node)
 			}
 			if (cache_data == 0u)
 			{
-				part_index = stack_13C + 1u;
-				stack_13C = part_index;
+				part_index = part_index_2 + 1u;
+				part_index_2 = part_index;
 				if ((int32_t)part_count_2 <= (int32_t)part_index)
 					break;
 				continue;
@@ -7835,8 +7835,8 @@ void ModelNodeCreateSceneNodes(uint32_t node_handle, uint32_t node)
 			MEM32(part_node + 0x74u) = local->at_C[7];
 			MEM32(part_node + 0x78u) = local->at_C[8];
 		}
-		part_index = stack_13C + 1u;
-		stack_13C = part_index;
+		part_index = part_index_2 + 1u;
+		part_index_2 = part_index;
 		if ((int32_t)part_count_2 <= (int32_t)part_index)
 			break;
 	}
@@ -8228,7 +8228,7 @@ uint32_t CosmeticUnitSpawn(uint32_t lane_index, uint32_t count, uint32_t node, u
 	CosmeticUnitSpawn_Locals *local = NULL;
 	uint8_t speed_index = 0;
 	uint32_t box_max_ptr = 0, direction_y = 0, direction_z = 0, frame = 0, ignored = 0, lane = 0, lane_number = 0, lane_speed = 0, max_z = 0, min_z = 0, model_index = 0, model_number = 0, node_2 = 0, random_number = 0, rotation = 0, swatch_index = 0, unit = 0;
-	uint32_t box_max_ptr_2 = 0, stack = 0, stack_48 = 0, stack_4C = 0, stack_50 = 0, motion_index_2 = 0, node_3 = 0;
+	uint32_t box_max_ptr_2 = 0, stack = 0, lane_index_2 = 0, stack_4C = 0, stack_50 = 0, motion_index_2 = 0, node_3 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f0_2 = 0, random_unit = 0;
 
@@ -8239,7 +8239,7 @@ uint32_t CosmeticUnitSpawn(uint32_t lane_index, uint32_t count, uint32_t node, u
 	motion_index_2 = motion_index;
 	node_2 = node;
 	lane = lane_index * 0x4Cu + node_2;
-	stack_48 = 0u;
+	lane_index_2 = 0u;
 	if (MEM32(lane + 0xF0u) == 0u)
 	{
 		g_esp = g_esp + 0x3Cu;
@@ -8248,7 +8248,7 @@ uint32_t CosmeticUnitSpawn(uint32_t lane_index, uint32_t count, uint32_t node, u
 	if ((int32_t)count <= 0)
 	{
 		g_esp = g_esp + 0x3Cu;
-		return stack_48;
+		return lane_index_2;
 	}
 	box_max_ptr_2 = (lane_index + 3u) * 0x4Cu + node_2;
 	lane_number = lane_index & 0xFu;
@@ -8329,13 +8329,13 @@ uint32_t CosmeticUnitSpawn(uint32_t lane_index, uint32_t count, uint32_t node, u
 		if (unit != 0u)
 		{
 			MEM32(lane + 0x120u) = MEM32(lane + 0x120u) + 1u;
-			stack_48 = stack_48 + 1u;
+			lane_index_2 = lane_index_2 + 1u;
 		}
 		t1 = stack;
 		stack = t1 - 1u;
 	} while (t1 != 1u);
 	g_esp = g_esp + 0x3Cu;
-	return stack_48;
+	return lane_index_2;
 }
 
 /* The CiviliansNode type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -11256,7 +11256,7 @@ void PlayerStandInMSONodeInitialize(uint32_t data, uint32_t node, uint32_t entry
 {
 	PlayerStandInMSONodeInitialize_Locals *local = NULL;
 	uint32_t child_index = 0, child_number = 0, esi = 0, flags = 0, frame = 0, helper_name = 0, ignored = 0, ignored_3 = 0, model_data = 0, node_start = 0, object_handle = 0, object_handle_2 = 0, player_stand_in_mso_node_handle = 0, prefix = 0, scene_object = 0;
-	uint32_t model_data_2 = 0, stack_8C = 0, stack = 0, handle_3 = 0, entry_2 = 0;
+	uint32_t model_data_2 = 0, stack_8C = 0, name_2 = 0, handle_3 = 0, entry_2 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
@@ -11308,7 +11308,7 @@ void PlayerStandInMSONodeInitialize(uint32_t data, uint32_t node, uint32_t entry
 		g_esp = g_esp + 0x84u;
 		return;
 	}
-	stack = model_data + 0x18u;
+	name_2 = model_data + 0x18u;
 	do
 	{
 		x86_rep_stos32(frame, 0u, 0x20u);
@@ -11323,20 +11323,20 @@ void PlayerStandInMSONodeInitialize(uint32_t data, uint32_t node, uint32_t entry
 		local->at_50[0] = 0x3F800000u;
 		local->at_50[4] = 0x3F800000u;
 		local->at_50[8] = 0x3F800000u;
-		helper_name = x86_call(vcFormat_entry, 0x000DDAA8u, 3, PlayerStandInMSONodeHelperNameFormat_VA, prefix, stack);
+		helper_name = x86_call(vcFormat_entry, 0x000DDAA8u, 3, PlayerStandInMSONodeHelperNameFormat_VA, prefix, name_2);
 		x86_call(crt_strncpy, 0x000DDAB6u, 3, frame, helper_name, 0x40u);
 		GameObjectCreate(0xBu, 4u, frame, 0x80u, &object_handle, &ignored_3, &ignored);
 		object_handle_2 = object_handle;
 		if (object_handle_2 != 0u)
 		{
-			child_index = ObjectFindEmbeddedChildIndex(PlayerStandInMSONode_scene_object(node), stack);
+			child_index = ObjectFindEmbeddedChildIndex(PlayerStandInMSONode_scene_object(node), name_2);
 			if (child_index == 0xFFFFFFFFu)
 				child_index = stack_8C;
 			HelperNodeSetPart(object_handle_2, PlayerStandInMSONode_scene_object(node), child_index);
 		}
 		child_number = stack_8C + 1u;
 		stack_8C = child_number;
-		stack = stack + 0x80u;
+		name_2 = name_2 + 0x80u;
 	} while ((int32_t)child_number < (int32_t)MEM32(model_data_2 + 8u));
 	esi = 0u;
 	PlayerStandInMSONode_linked(node) = esi;

@@ -69,12 +69,12 @@ uint32_t vcMultiSub_Destroy(uint32_t object)
 uint32_t vcMultiSub_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
 	uint32_t changed_2 = 0, changed_bits = 0, element_ptr = 0, entry = 0, i = 0, next_entry = 0, result = 0, vc_multi_sub = 0;
-	uint32_t stack = 0, object_2 = 0;
+	uint32_t next_entry_2 = 0, object_2 = 0;
 
 	object_2 = object;
 	vc_multi_sub = object;
 	entry = vcMultiSub_object_entries(vc_multi_sub);
-	stack = 0u;
+	next_entry_2 = 0u;
 	if (vcMultiSub_object_count(vc_multi_sub) <= 0)
 		return changed;
 	changed_bits = changed;
@@ -95,9 +95,9 @@ uint32_t vcMultiSub_Collect(uint32_t object, uint32_t changed, uint32_t list)
 			} while ((int32_t)i < (int32_t)MEM32(entry + 8u));
 			vc_multi_sub = object_2;
 		}
-		next_entry = stack + 1u;
+		next_entry = next_entry_2 + 1u;
 		entry += 0x2Cu;
-		stack = next_entry;
+		next_entry_2 = next_entry;
 	} while ((int32_t)next_entry < vcMultiSub_object_count(vc_multi_sub));
 	result = changed_bits;
 	return result;
@@ -108,7 +108,7 @@ uint32_t vcMultiSub_Collect(uint32_t object, uint32_t changed, uint32_t list)
 uint32_t vcMultiSub_GetSize(uint32_t object, uint32_t with_children)
 {
 	uint32_t ecx = 0, element_ptr = 0, entry = 0, entry_offset = 0, i = 0, next_entry = 0, object_count = 0, object_handle = 0, result = 0, size = 0, total_size = 0, vc_multi_sub = 0;
-	uint32_t stack = 0, stack_8 = 0, object_2 = 0;
+	uint32_t stack = 0, entry_offset_2 = 0, object_2 = 0;
 
 	object_2 = object;
 	vc_multi_sub = object;
@@ -123,11 +123,11 @@ uint32_t vcMultiSub_GetSize(uint32_t object, uint32_t with_children)
 			result = total_size;
 			return result;
 		}
-		stack_8 = ecx;
+		entry_offset_2 = ecx;
 		do
 		{
 			entry = vcMultiSub_object_entries(vc_multi_sub);
-			entry_offset = stack_8;
+			entry_offset = entry_offset_2;
 			object_handle = MEM32(entry + entry_offset);
 			entry += entry_offset;
 			size = vcObjectGetSize(object_handle, with_children);
@@ -147,7 +147,7 @@ uint32_t vcMultiSub_GetSize(uint32_t object, uint32_t with_children)
 			}
 			next_entry = stack + 1u;
 			stack = next_entry;
-			stack_8 = stack_8 + 0x2Cu;
+			entry_offset_2 = entry_offset_2 + 0x2Cu;
 		} while ((int32_t)next_entry < vcMultiSub_object_count(vc_multi_sub));
 	}
 	result = total_size;
@@ -159,21 +159,21 @@ uint32_t vcMultiSub_GetSize(uint32_t object, uint32_t with_children)
 uint32_t vcMultiSub_Reload(uint32_t file, uint32_t object)
 {
 	uint32_t eax = 0, element_ptr = 0, file_2 = 0, i = 0, list_count_ptr = 0, next_entry = 0, vc_multi_sub = 0;
-	uint32_t stack = 0, stack_8 = 0;
+	uint32_t next_entry_2 = 0, stack = 0;
 
 	vc_multi_sub = object;
 	file_2 = file;
 	vcFileSkip(file_2, ((uint32_t)vcMultiSub_raw_count(vc_multi_sub) << 7) + 0x10u);
 	list_count_ptr = vcMultiSub_object_entries(vc_multi_sub);
 	eax = 0u;
-	stack = 0u;
+	next_entry_2 = 0u;
 	if (vcMultiSub_object_count(vc_multi_sub) <= 0)
 		return 1u;
 	list_count_ptr += 8u;
-	stack_8 = eax;
+	stack = eax;
 	do
 	{
-		vcObjectReload(file_2, MEM32(vcMultiSub_object_entries(vc_multi_sub) + stack_8));
+		vcObjectReload(file_2, MEM32(vcMultiSub_object_entries(vc_multi_sub) + stack));
 		vcFileSkip(file_2, 8u);
 		i = 0u;
 		if ((int32_t)MEM32(list_count_ptr) > 0)
@@ -188,9 +188,9 @@ uint32_t vcMultiSub_Reload(uint32_t file, uint32_t object)
 			vc_multi_sub = object;
 		}
 		list_count_ptr += 0x2Cu;
-		next_entry = stack + 1u;
-		stack = next_entry;
-		stack_8 = stack_8 + 0x2Cu;
+		next_entry = next_entry_2 + 1u;
+		next_entry_2 = next_entry;
+		stack = stack + 0x2Cu;
 	} while ((int32_t)next_entry < vcMultiSub_object_count(vc_multi_sub));
 	return 1u;
 }

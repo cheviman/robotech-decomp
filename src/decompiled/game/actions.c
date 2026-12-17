@@ -253,7 +253,7 @@ void ObjectRemoveAction(uint32_t object, uint32_t action)
 void OrientSpawnActionOffsetSpawnPositions(uint32_t node_handle, uint32_t points, uint32_t new_position)
 {
 	uint32_t frame = 0, i = 0, ignored = 0, ignored_2 = 0, new_position_2 = 0, point_list = 0, point_offset = 0, position = 0, position_delta = 0, position_delta_2 = 0, spawn_group_node = 0, spawn_group_node_handle = 0, spawn_point = 0, spawn_point_2 = 0;
-	uint32_t stack = 0;
+	uint32_t position_delta_3 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -286,13 +286,13 @@ void OrientSpawnActionOffsetSpawnPositions(uint32_t node_handle, uint32_t points
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		stack = frame;
+		position_delta_3 = frame;
 		point_offset = 0u;
 		do
 		{
 			spawn_point = MEM32(point_list + 8u) + point_offset;
 			spawn_point_2 = spawn_point;
-			position_delta_2 = stack;
+			position_delta_2 = position_delta_3;
 			f1 = x87_round(FLOAT_AT(spawn_point_2 + 4u) + FLOAT_AT(position_delta_2 + 4u));
 			t2 = x87_round(FLOAT_AT(spawn_point_2 + 8u) + FLOAT_AT(position_delta_2 + 8u));
 			MEMF(spawn_point) = (float)x87_round(FLOAT_AT(spawn_point_2) + FLOAT_AT(position_delta_2));
@@ -1954,7 +1954,7 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 {
 	AISetTransformAction_SendTransform_Locals *local = NULL;
 	uint32_t carried_object = 0, eax = 0, entity = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, player = 0, target = 0;
-	uint32_t stack = 0, receiver = 0, sender = 0;
+	uint32_t data = 0, receiver = 0, sender = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
@@ -2016,10 +2016,10 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 			MEM32(entity + 4u) = MEM32(entity + 4u) & ~0x20u;
 			local->at_0 = AISetTransformAction_mode(action);
 			entity_handle = MEM32(player + 0x44u);
-			stack = frame;
+			data = frame;
 			receiver = entity_handle;
 			sender = entity_handle;
-			GameObjectSendMessage(0x3EDu, sender, receiver, stack, 4u, 0u, &ignored, &ignored_2, &ignored_3);
+			GameObjectSendMessage(0x3EDu, sender, receiver, data, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 			Action_done(action) = 1u;
 			g_esp = g_esp + 4u;
 			return;
@@ -2040,11 +2040,11 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 			return;
 		}
 		MEM32(entity + 4u) = MEM32(entity + 4u) & ~0x20u;
-		stack = frame;
+		data = frame;
 		receiver = carried_object;
 		local->at_0 = AISetTransformAction_mode(action);
 		sender = carried_object;
-		GameObjectSendMessage(0x3EDu, sender, receiver, stack, 4u, 0u, &ignored, &ignored_2, &ignored_3);
+		GameObjectSendMessage(0x3EDu, sender, receiver, data, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 		Action_done(action) = 1u;
 		g_esp = g_esp + 4u;
 		return;

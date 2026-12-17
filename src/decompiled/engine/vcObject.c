@@ -697,7 +697,7 @@ void EffectInstanceOrientFromPosition(uint32_t out, uint32_t position)
 void SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_handle)
 {
 	uint32_t cached_handle = 0, child_count = 0, child_ptr = 0, handle_2 = 0, i = 0, i_2 = 0, ignored = 0, ignored_3 = 0, model_child_count = 0, model_handle_2 = 0, model_record = 0, vc_class = 0, vc_class_2 = 0, vc_object = 0, vc_object_cache_data = 0;
-	uint32_t stack = 0;
+	uint32_t model_child_count_2 = 0;
 
 	handle_2 = handle;
 	cached_handle = vcObjectCacheHandle;
@@ -744,9 +744,9 @@ void SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_handle)
 		else
 			model_record = vcObjectCacheData;
 		model_child_count = MEM32(model_record + 4u);
-		stack = model_child_count;
+		model_child_count_2 = model_child_count;
 		if ((int32_t)model_child_count > 8)
-			stack = 8u;
+			model_child_count_2 = 8u;
 		if ((int32_t)i_2 < (int32_t)MEM32(vc_object + 0x1E4u))
 		{
 			child_ptr = vc_object + 0xC0u;
@@ -758,7 +758,7 @@ void SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_handle)
 				i_2++;
 			} while ((int32_t)i_2 < (int32_t)MEM32(vc_object + 0x1E4u));
 		}
-		MEM32(vc_object + 0x1E4u) = stack;
+		MEM32(vc_object + 0x1E4u) = model_child_count_2;
 		MEM32(vc_object + 0x60u) = MEM32(model_record + 0x28u);
 		MEM32(vc_object + 0x64u) = MEM32(model_record + 0x2Cu);
 		MEM32(vc_object + 0x68u) = MEM32(model_record + 0x30u);
@@ -1469,7 +1469,7 @@ void vcObject_Register(uint32_t edx)
 uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 {
 	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, item_2 = 0, model = 0, model_record = 0, result = 0, result_2 = 0, vc_class = 0, vc_class_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
-	uint32_t saved_esi = 0, stack = 0, stack_C = 0, count = 0, more_lights = 0, lights = 0, item_4 = 0, camera_5 = 0;
+	uint32_t saved_esi = 0, stack = 0, result_3 = 0, count = 0, more_lights = 0, lights = 0, item_4 = 0, camera_5 = 0;
 
 	camera_5 = camera;
 	item_4 = item;
@@ -1481,7 +1481,7 @@ uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 		{
 			result = vcObjectCacheData;
-			stack_C = 0u;
+			result_3 = 0u;
 		}
 		else
 		{
@@ -1490,15 +1490,15 @@ uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 			vcObjectCacheHandle = edx;
 			result = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class_2));
 			vcObjectCacheData = result;
-			stack_C = result;
+			result_3 = result;
 		}
 	}
 	else
 	{
 		result = vcObjectCacheData;
-		stack_C = result;
+		result_3 = result;
 	}
-	model = MEM32(stack_C + 0xBCu);
+	model = MEM32(result_3 + 0xBCu);
 	esi = MEM32(item_2 + 0x48u);
 	saved_esi = esi;
 	stack = 0u;
@@ -1539,7 +1539,7 @@ uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 	if ((MEM8(edi + 8u) & 4u) != 0u)
 		stack = 1u;
 	camera_3 = camera;
-	RenderMaterialBind(stack_C + edx * 9u * 4u + 0xC0u, camera_3, &ignored, &ignored_2);
+	RenderMaterialBind(result_3 + edx * 9u * 4u + 0xC0u, camera_3, &ignored, &ignored_2);
 	if ((MEM8(result_2) & 2u) == 0u)
 	{
 		VertexBufferSetStream(MEM32(edi));
@@ -1552,7 +1552,7 @@ uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 		}
 		else
 		{
-			eax = stack_C;
+			eax = result_3;
 			count = 3u;
 			more_lights = eax + 0x1E8u;
 			lights = eax + 0x1F4u;
@@ -1564,7 +1564,7 @@ uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 		return result;
 	}
 	camera_2 = camera_5;
-	return MeshDrawIndexedGeometry(camera_2, stack_C, edi, model_record, esi, camera_2, item_4);
+	return MeshDrawIndexedGeometry(camera_2, result_3, edi, model_record, esi, camera_2, item_4);
 }
 
 void vcObject_Create_entry(void)

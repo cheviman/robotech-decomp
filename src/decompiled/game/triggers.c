@@ -3598,7 +3598,7 @@ uint32_t EntityHealthTrigger_Load(uint32_t file, uint32_t type, uint32_t version
 {
 	uint32_t entity_health_trigger = 0, file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, percent = 0, version_2 = 0, watched_object = 0;
 	uint32_t object_handle_3 = 0;
-	float stack = 0;
+	float max_hit_points_2 = 0;
 	double f0 = 0, max_hit_points = 0;
 
 	version_2 = version;
@@ -3636,13 +3636,13 @@ uint32_t EntityHealthTrigger_Load(uint32_t file, uint32_t type, uint32_t version
 		return object_handle_3;
 	}
 	max_hit_points = GameObjectHandleGetMaxHitPoints(MEM32(entity_health_trigger + 0x40u));
-	stack = (float)max_hit_points;
+	max_hit_points_2 = (float)max_hit_points;
 	if (max_hit_points > 0.0f)
 	{
 		f0 = (double)(int32_t)MEM32(percent);
-		if (stack > f0)
+		if (max_hit_points_2 > f0)
 		{
-			MEM32(percent) = x87_ftol(x87_round(x87_round(f0 / stack) * 1e+02));
+			MEM32(percent) = x87_ftol(x87_round(x87_round(f0 / max_hit_points_2) * 1e+02));
 			return object_handle_3;
 		}
 	}

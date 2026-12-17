@@ -407,7 +407,7 @@ uint32_t EntitySetController(uint32_t entity_handle, uint32_t player_handle, uin
 uint32_t EntityRecharge(uint32_t handle)
 {
 	uint32_t boost_energy = 0, entity = 0, gun_ammo = 0, hit_points = 0, ignored = 0, ignored_2 = 0, missiles = 0, spec = 0;
-	float stack = 0;
+	float boost_energy_4 = 0;
 	double boost_energy_2 = 0, boost_energy_3 = 0, gun_ammo_2 = 0, hit_points_2 = 0, missiles_2 = 0, t1 = 0, t2 = 0;
 
 	if (handle != GameObjectLastHandle)
@@ -489,9 +489,9 @@ uint32_t EntityRecharge(uint32_t handle)
 	}
 	boost_energy_2 = (double)Entity_boost_energy(entity);
 	boost_energy_3 = x87_round(x87_round(FLOAT_AT(EntitySpec_boost_energy_refill(spec)) * 0.033f) + (double)Entity_boost_energy(entity));
-	stack = (float)boost_energy_3;
+	boost_energy_4 = (float)boost_energy_3;
 	Entity_boost_energy(entity) = (float)boost_energy_3;
-	if (boost_energy_2 < 0.0f && stack > 0.0f)
+	if (boost_energy_2 < 0.0f && boost_energy_4 > 0.0f)
 	{
 		handle = EntitySpec_boost_energy(spec);
 		Entity_boost_energy(entity) = (float)x87_round(FLOAT_AT(handle) * 0.1f);
@@ -1421,7 +1421,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 	EntityTakeDamage_Locals *local = NULL;
 	uint8_t flags = 0, mask = 0;
 	uint32_t attacker = 0, attacker_object = 0, cheat_on = 0, controller = 0, damage_data = 0, damage_data_2 = 0, damage_kind_index = 0, death_motions = 0, death_stage = 0, direction = 0, direction_2 = 0, direction_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, effect = 0, effect_handle = 0, effect_slot = 0, entity_2 = 0, entity_3 = 0, entity_death_record = 0, entity_type = 0, frame = 0, game_mode = 0, hit_trigger = 0, hit_trigger_slot = 0, hostile = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, knock_back = 0, knock_back_2 = 0, knock_back_vector = 0, next_stage = 0, own_handle = 0, pad = 0, pad_2 = 0, player = 0, player_handle = 0, player_handle_3 = 0, position = 0, position_2 = 0, side = 0, spec = 0, spec_2 = 0, stat_entry = 0, stat_value = 0, triggers_left = 0;
-	uint32_t death_motions_2 = 0, stack_44 = 0, stack_48 = 0, stack_4C = 0, stack_60 = 0, stack_64 = 0, player_index = 0, damage_2 = 0, entity_4 = 0, handle_2 = 0;
+	uint32_t death_motions_2 = 0, stack_44 = 0, stack_48 = 0, effect_slot_2 = 0, stack_60 = 0, stack_64 = 0, player_index = 0, damage_2 = 0, entity_4 = 0, handle_2 = 0;
 	float stack = 0, stack_34 = 0, stack_3C = 0, stack_40 = 0;
 	uint32_t t1 = 0, t9 = 0, jump_target = 0;
 	float orientation = 0;
@@ -1544,7 +1544,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 		stack_48 = ebp;
 		if ((int32_t)ebp < EntityDeathRecord_stage_count(death_motions))
 		{
-			stack_4C = entity_2 + 0xD0u;
+			effect_slot_2 = entity_2 + 0xD0u;
 			do
 			{
 				if (stack_3C > FLOAT_AT(death_stage))
@@ -1579,7 +1579,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					i = 0u;
 					if ((int16_t)MEM16(death_stage + 6u) > 0)
 					{
-						effect_slot = stack_4C;
+						effect_slot = effect_slot_2;
 						do
 						{
 							entity_3 = entity_4;
@@ -1594,7 +1594,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 				next_stage = stack_48 + 1u;
 				death_stage += 0xCu;
 				stack_48 = next_stage;
-				stack_4C = stack_4C + 0x10u;
+				effect_slot_2 = effect_slot_2 + 0x10u;
 			} while ((int32_t)next_stage < EntityDeathRecord_stage_count(death_motions_2));
 		}
 	}
@@ -9237,7 +9237,7 @@ uint32_t VeritechUpdate(uint32_t entry, uint32_t entity, uint32_t arg2)
 {
 	uint16_t eax_2 = 0;
 	uint32_t controller = 0, eax = 0, ebp = 0, effect_handle = 0, engine_sound = 0, engine_sound_on = 0, entity_handle = 0, fighter_loop_sound = 0, game_object_entry = 0, guardian_loop_sound = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, pack_weapon = 0, remove_time = 0, spec = 0, thrust_boost = 0, trail_effect_handle = 0, trail_effect_handle_2 = 0, velocity = 0, veritech = 0;
-	uint32_t entity_handle_3 = 0, stack_1FFFFC = 0, stack = 0;
+	uint32_t entity_handle_3 = 0, stack_1FFFFC = 0, thrust_boost_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 	double f0 = 0, f1 = 0;
 
@@ -9439,13 +9439,13 @@ uint32_t VeritechUpdate(uint32_t entry, uint32_t entity, uint32_t arg2)
 	f0 = FLOAT_AT(EntitySpec_speed_forward(spec));
 	f1 = x87_round((float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity)))))) - f0);
 	stack_1FFFFC = 1u;
-	stack = float_to_bits((float)x87_round(f1 / x87_round(x87_round(FLOAT_AT(EntitySpec_boost(spec)) * f0) - f0)));
-	if (!(x87_float(stack) < 0.0001f))
+	thrust_boost_2 = float_to_bits((float)x87_round(f1 / x87_round(x87_round(FLOAT_AT(EntitySpec_boost(spec)) * f0) - f0)));
+	if (!(x87_float(thrust_boost_2) < 0.0001f))
 		stack_1FFFFC = ebp;
 	if (fabs((double)(int32_t)stack_1FFFFC) != 0.0f)
 	{
-		stack = 0u;
-		thrust_boost = stack;
+		thrust_boost_2 = 0u;
+		thrust_boost = thrust_boost_2;
 		ThrustEffectSetBoost(Veritech_thrusts(veritech)[0], thrust_boost);
 		ThrustEffectSetBoost(Veritech_thrusts(veritech)[1], thrust_boost);
 		pack_weapon = Veritech_pack_weapon(veritech);
@@ -9453,11 +9453,11 @@ uint32_t VeritechUpdate(uint32_t entry, uint32_t entity, uint32_t arg2)
 			ArmourPackWeaponSetThrustBoost(pack_weapon, thrust_boost);
 		return EntityUpdate(entity_handle_3);
 	}
-	if (!(x87_float(stack) >= 0.0f))
-		thrust_boost = stack;
+	if (!(x87_float(thrust_boost_2) >= 0.0f))
+		thrust_boost = thrust_boost_2;
 	else
 	{
-		thrust_boost = stack;
+		thrust_boost = thrust_boost_2;
 		ThrustEffectSetBoost(Veritech_thrusts(veritech)[0], thrust_boost);
 		ThrustEffectSetBoost(Veritech_thrusts(veritech)[1], thrust_boost);
 	}
@@ -10480,7 +10480,7 @@ uint32_t VeritechBattloidToFighterUpdate(uint32_t entry, uint32_t entity)
 /* State 5's update: counts the time down and, at 0, goes to state 1 with the forward it had (+0x2D4). */
 uint32_t VeritechBattloidToGuardianUpdate(uint32_t entry, uint32_t entity)
 {
-	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, saved_forward = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
+	uint32_t eax = 0, flags = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, save_forward = 0, target_point = 0, target_point_2 = 0, transform_time = 0, veritech = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -10514,10 +10514,10 @@ uint32_t VeritechBattloidToGuardianUpdate(uint32_t entry, uint32_t entity)
 	flags = GameObjectEntry_flags(game_object_entry) | 1u;
 	GameObjectEntry_next_state(game_object_entry) = 1;
 	GameObjectEntry_flags(game_object_entry) = flags;
-	saved_forward = Veritech_saved_forward_BITS(veritech);
-	Entity_control_forward_BITS(veritech) = saved_forward;
+	save_forward = Veritech_saved_forward_BITS(veritech);
+	Entity_control_forward_BITS(veritech) = save_forward;
 	g_esp = g_esp + 0x24u;
-	return saved_forward;
+	return save_forward;
 }
 
 /* State 6's update: counts the time down (EntityLockOnKeepFirst on the way) and, at 0, goes to state 0. */
@@ -11002,7 +11002,7 @@ uint32_t Veritech_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
 	bool L_049054 = false, L_049153 = false, L_049158 = false, L_04925D = false, L_049262 = false;
 	uint16_t flags = 0, next_state = 0;
 	uint32_t answered = 0, controller = 0, death_time_ms = 0, eax = 0, engine_sound = 0, entity_ai = 0, entry_2 = 0, flags_2 = 0, flags_3 = 0, frame = 0, game_object_entry = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_2 = 0, model_constants = 0, model_constants_2 = 0, pack = 0, sender = 0, state_2 = 0, to_guardian_motion = 0, transform_motion = 0, transform_motion_2 = 0, transform_motion_3 = 0, veritech = 0, veritech_3 = 0, veritech_4 = 0, veritech_5 = 0, veritech_6 = 0;
-	uint32_t stack = 0;
+	uint32_t damage = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
@@ -11122,11 +11122,11 @@ uint32_t Veritech_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
 																															return 1u;
 																														}
 																													}
-																													stack = local->data;
+																													damage = local->data;
 																												}
 																											}
 																											veritech_4 = local->at_4;
-																											EntityTakeDamage(handle, veritech_4, stack, &answered, &ignored_2);
+																											EntityTakeDamage(handle, veritech_4, damage, &answered, &ignored_2);
 																											if (answered != 0u)
 																											{
 																												GameObjectEntry_flags(entry_2) |= 1u;
@@ -11166,7 +11166,7 @@ uint32_t Veritech_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
 																											g_esp = g_esp + 0x24u;
 																											return 1u;
 																										}
-																										stack = local->data;
+																										damage = local->data;
 																										L_049262 = true;
 																									}
 																								} while (L_049262);
@@ -11190,10 +11190,10 @@ uint32_t Veritech_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
 																									return 0u;
 																								}
 																							}
-																							stack = local->data;
+																							damage = local->data;
 																						}
 																						veritech_4 = local->at_4;
-																						EntityTakeDamage(handle, veritech_4, stack, &answered, &ignored_2);
+																						EntityTakeDamage(handle, veritech_4, damage, &answered, &ignored_2);
 																						if (answered != 0u)
 																						{
 																							GameObjectEntry_flags(entry_2) |= 1u;
@@ -11229,7 +11229,7 @@ uint32_t Veritech_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
 																						g_esp = g_esp + 0x24u;
 																						return 0u;
 																					}
-																					stack = local->data;
+																					damage = local->data;
 																					L_049262 = true;
 																				}
 																			} while (L_049262);
@@ -11264,10 +11264,10 @@ uint32_t Veritech_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
 																			g_esp = g_esp + 0x24u;
 																			return 0u;
 																		}
-																		stack = local->data;
+																		damage = local->data;
 																	}
 																	veritech_4 = local->at_4;
-																	EntityTakeDamage(handle, veritech_4, stack, &answered, &ignored_2);
+																	EntityTakeDamage(handle, veritech_4, damage, &answered, &ignored_2);
 																	if (answered == 0u)
 																	{
 																		if (!((double)Entity_pack_armor(veritech_4) <= 0.0f) || Entity_pack(veritech_4) == 0u)
@@ -11322,7 +11322,7 @@ uint32_t Veritech_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
 															g_esp = g_esp + 0x24u;
 															return 0u;
 														}
-														stack = local->data;
+														damage = local->data;
 														L_049054 = true;
 													}
 												}
@@ -11334,7 +11334,7 @@ uint32_t Veritech_StateMachine(uint32_t entry, uint32_t object, uint32_t state, 
 														g_esp = g_esp + 0x24u;
 														return 0u;
 													}
-													stack = local->data;
+													damage = local->data;
 													L_049158 = true;
 												}
 											} while (L_049158);
@@ -14794,8 +14794,8 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 	uint8_t ebx = 0;
 	uint16_t status = 0;
 	uint32_t axis = 0, controller = 0, eax = 0, ecx = 0, effect = 0, entity_spec = 0, entry_second_motion = 0, family_offset = 0, flags = 0, flags_2 = 0, idle_motion = 0, idle_motion_2 = 0, idle_motion_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, landing_ms = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, pad_2 = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_sideways = 0, velocity = 0, velocity_2 = 0, wanted_motion = 0;
-	uint32_t stack_18 = 0, stack_1C = 0, idle_motion_5 = 0, stack_24 = 0, stack_2C = 0, blend_ms = 0, stack_4C = 0, motion_handle = 0, model_2 = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
-	float stack = 0, stack_10 = 0, stack_14 = 0, stack_28 = 0, stack_30 = 0;
+	uint32_t motion_handle = 0, stack_1C = 0, idle_motion_5 = 0, stack_24 = 0, pad_4 = 0, blend_ms = 0, stack_4C = 0, motion_handle_3 = 0, model_2 = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
+	float gravity_2 = 0, stack = 0, stack_14 = 0, stack_28 = 0, stack_30 = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double blend = 0, f0 = 0, gravity = 0;
 
@@ -14804,16 +14804,16 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 	motions = EntitySpec_motions(spec);
 	stack_1C = vcGameTime;
 	gravity = LevelGravityGet();
-	stack = (float)gravity;
+	gravity_2 = (float)gravity;
 	if (((Entity_flags(entity) >> 8) & 2u) == 0u)
 		idle_motion = MEM32(motions + 0x60u);
 	else
 		idle_motion = MEM32(motions + 0xD4u);
 	idle_motion_5 = idle_motion;
 	if (Entity_pack(entity) != 2u)
-		stack_18 = MEM32(motions + 0x68u);
+		motion_handle = MEM32(motions + 0x68u);
 	else
-		stack_18 = MEM32(motions + 0xE0u);
+		motion_handle = MEM32(motions + 0xE0u);
 	controller = Entity_controller(entity);
 	family_offset = (controller & 0x7C0000u) - 0x40000u;
 	carry = family_offset != 0u;
@@ -14821,11 +14821,11 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 	t1 = family_offset - family_offset - carry + 1u;
 	stack_24 = t1;
 	if (t1 == 0u)
-		stack_2C = 0u;
+		pad_4 = 0u;
 	else
 	{
 		PlayerGetPad(controller, &pad_2, &ignored);
-		stack_2C = pad_2;
+		pad_4 = pad_2;
 	}
 	if (((Entity_flags(entity) >> 8) & 1u) != 0u)
 	{
@@ -14876,7 +14876,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 					entity_spec = stack_1FFFFC;
 					speed_limit_vertical = EntitySpec_speed_limit_vertical(entity_spec);
 					stack_14 = (float)x87_round(FLOAT_AT(speed_limit_vertical) * 0.025f);
-					stack_10 = (float)x87_round(FLOAT_AT(speed_limit_vertical) * 0.8f);
+					stack = (float)x87_round(FLOAT_AT(speed_limit_vertical) * 0.8f);
 					L_0506EC = (ebx & MEM8(Entity_last_motion_flags_VA(entity))) != 0u || !(-stack_14 > x87_float(stack_1FFFF8));
 					if (!L_0506EC)
 					{
@@ -14887,7 +14887,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 						{
 							if (((flags >> 8) & 0x10u) == 0u)
 							{
-								f0 = x87_round(x87_round(-x87_float(stack_1FFFF8) - stack_14) / x87_round((double)stack_10 - stack_14));
+								f0 = x87_round(x87_round(-x87_float(stack_1FFFF8) - stack_14) / x87_round((double)stack - stack_14));
 								if (!(f0 < 0.0f))
 								{
 									if (!(f0 > 1.0))
@@ -14907,7 +14907,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									vcSoundPlayAtPoint(object_handle, entity + 8u);
 								}
 								if (stack_24 != 0u)
-									vcPadRumbleStart(stack_2C, 2u, 0x37u - x87_ftol(x87_round(x87_float(stack_1FFFFC) * -2e+02)), &ignored_2, &ignored);
+									vcPadRumbleStart(pad_4, 2u, 0x37u - x87_ftol(x87_round(x87_float(stack_1FFFFC) * -2e+02)), &ignored_2, &ignored);
 							}
 						}
 					}
@@ -14920,7 +14920,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 							{
 								if (stack_24 != 0u)
 								{
-									pad = stack_2C;
+									pad = pad_4;
 									effect = vcPadRumbleGetEffect(pad);
 									is_movement = PadRumbleEffectIsMovement(effect);
 									if (is_movement != 0u)
@@ -14959,9 +14959,9 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												if (MotionListEntry_motion(motion_list_entry_3) != idle_motion_3 || second_motion != idle_motion_3)
 												{
 													stack_4C = wanted_motion;
-													motion_handle = idle_motion_3;
+													motion_handle_3 = idle_motion_3;
 													model_2 = Entity_model(entity);
-													motion_list_entry = ObjectMotionStart(model_2, motion_handle, stack_4C, 0xFAu, 0x25u, 0u);
+													motion_list_entry = ObjectMotionStart(model_2, motion_handle_3, stack_4C, 0xFAu, 0x25u, 0u);
 													motion_list_entry_3 = motion_list_entry;
 												}
 												else
@@ -14977,9 +14977,9 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												if (MotionListEntry_motion(motion_list_entry_3) != idle_motion_3 || second_motion != idle_motion_3)
 												{
 													stack_4C = wanted_motion;
-													motion_handle = idle_motion_3;
+													motion_handle_3 = idle_motion_3;
 													model_2 = Entity_model(entity);
-													motion_list_entry = ObjectMotionStart(model_2, motion_handle, stack_4C, 0xFAu, 0x25u, 0u);
+													motion_list_entry = ObjectMotionStart(model_2, motion_handle_3, stack_4C, 0xFAu, 0x25u, 0u);
 													motion_list_entry_3 = motion_list_entry;
 												}
 												else
@@ -15002,9 +15002,9 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											if (motion != idle_motion_3 || MotionListEntry_second_motion(motion_list_entry_3) != idle_motion_3)
 											{
 												stack_4C = idle_motion_3;
-												motion_handle = wanted_motion;
+												motion_handle_3 = wanted_motion;
 												model_2 = Entity_model(entity);
-												motion_list_entry = ObjectMotionStart(model_2, motion_handle, stack_4C, 0xFAu, 0x25u, 0u);
+												motion_list_entry = ObjectMotionStart(model_2, motion_handle_3, stack_4C, 0xFAu, 0x25u, 0u);
 												motion_list_entry_3 = motion_list_entry;
 											}
 											else
@@ -15020,9 +15020,9 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											if (motion != idle_motion_3 || MotionListEntry_second_motion(motion_list_entry_3) != idle_motion_3)
 											{
 												stack_4C = idle_motion_3;
-												motion_handle = wanted_motion;
+												motion_handle_3 = wanted_motion;
 												model_2 = Entity_model(entity);
-												motion_list_entry = ObjectMotionStart(model_2, motion_handle, stack_4C, 0xFAu, 0x25u, 0u);
+												motion_list_entry = ObjectMotionStart(model_2, motion_handle_3, stack_4C, 0xFAu, 0x25u, 0u);
 												motion_list_entry_3 = motion_list_entry;
 											}
 											else
@@ -15053,7 +15053,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												if (stack_24 != 0u)
 												{
 													f0 = x87_round(stack_28 * 255.0);
-													vcPadRumbleStart(stack_2C, 0xBu, x87_ftol(f0), &ignored_2, &ignored);
+													vcPadRumbleStart(pad_4, 0xBu, x87_ftol(f0), &ignored_2, &ignored);
 												}
 											}
 										}
@@ -15087,10 +15087,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											Entity_motion_flags(entity) |= 4u;
 											if (stack_24 != 0u)
 											{
-												effect = vcPadRumbleGetEffect(stack_2C);
+												effect = vcPadRumbleGetEffect(pad_4);
 												is_movement = PadRumbleEffectIsMovement(effect);
 												if (is_movement != 0u)
-													vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+													vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 											}
 										}
 									}
@@ -15124,10 +15124,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										Entity_motion_flags(entity) |= 4u;
 										if (stack_24 != 0u)
 										{
-											effect = vcPadRumbleGetEffect(stack_2C);
+											effect = vcPadRumbleGetEffect(pad_4);
 											is_movement = PadRumbleEffectIsMovement(effect);
 											if (is_movement != 0u)
-												vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+												vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 										}
 									}
 								}
@@ -15143,7 +15143,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										if (stack_24 != 0u)
 										{
 											f0 = x87_round(stack_28 * -255.0);
-											vcPadRumbleStart(stack_2C, 0xBu, x87_ftol(f0), &ignored_2, &ignored);
+											vcPadRumbleStart(pad_4, 0xBu, x87_ftol(f0), &ignored_2, &ignored);
 										}
 									}
 								}
@@ -15163,7 +15163,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											motion_list_entry = ObjectMotionStart(Entity_model(entity), MEM32(motions + 0x6Cu), wanted_motion, 0xFAu, 0x25u, 0u);
 											motion_list_entry_3 = motion_list_entry;
 											if (stack_24 != 0u)
-												vcPadRumbleStart(stack_2C, 0xBu, x87_ftol(x87_round(stack_30 * 255.0)), &ignored_2, &ignored);
+												vcPadRumbleStart(pad_4, 0xBu, x87_ftol(x87_round(stack_30 * 255.0)), &ignored_2, &ignored);
 										}
 										MotionListEntry_speed(motion_list_entry_3) = 1.0;
 										MotionListEntry_blend(motion_list_entry_3) = 1.0;
@@ -15174,9 +15174,9 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										wanted_motion = MEM32(motions + 0x6Cu);
 										if (second_motion != wanted_motion)
 										{
-											if (second_motion != stack_18)
+											if (second_motion != motion_handle)
 											{
-												motion_list_entry = ObjectMotionStart(Entity_model(entity), stack_18, wanted_motion, 0xFAu, 0x25u, 0u);
+												motion_list_entry = ObjectMotionStart(Entity_model(entity), motion_handle, wanted_motion, 0xFAu, 0x25u, 0u);
 												motion_list_entry_3 = motion_list_entry;
 											}
 											else
@@ -15188,39 +15188,39 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										MotionListEntry_speed(motion_list_entry_3) = (float)x87_round(x87_round(FLOAT_AT(MEM32(motions + 8u)) * blend) + 1.0);
 										if (stack_24 != 0u)
 										{
-											effect = vcPadRumbleGetEffect(stack_2C);
+											effect = vcPadRumbleGetEffect(pad_4);
 											is_movement = PadRumbleEffectIsMovement(effect);
 											if (is_movement != 0u)
-												vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+												vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 										}
 									}
 								}
 								else
 								{
 									entry_second_motion = MotionListEntry_second_motion(motion_list_entry_3);
-									if (entry_second_motion != stack_18)
+									if (entry_second_motion != motion_handle)
 									{
 										if (MotionListEntry_motion(motion_list_entry_3) != MEM32(motions + 0x5Cu))
 										{
 											if (entry_second_motion != MEM32(motions + 0x6Cu))
 											{
-												motion_list_entry = ObjectMotionStart(Entity_model(entity), idle_motion_5, stack_18, 0xFAu, 0x25u, 0u);
+												motion_list_entry = ObjectMotionStart(Entity_model(entity), idle_motion_5, motion_handle, 0xFAu, 0x25u, 0u);
 												motion_list_entry_3 = motion_list_entry;
 											}
 											else
 												ObjectCacheSetHandle(motion_list_entry_3, idle_motion_5);
 										}
 										else
-											MotionEntrySwitchMotion(entry_second_motion, motion_list_entry_3, stack_18);
+											MotionEntrySwitchMotion(entry_second_motion, motion_list_entry_3, motion_handle);
 									}
 									MotionListEntry_speed(motion_list_entry_3) = 1.0;
 									MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_30 / FLOAT_AT(MEM32(motions)));
 									if (stack_24 != 0u)
 									{
-										effect = vcPadRumbleGetEffect(stack_2C);
+										effect = vcPadRumbleGetEffect(pad_4);
 										is_movement = PadRumbleEffectIsMovement(effect);
 										if (is_movement != 0u)
-											vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+											vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 									}
 								}
 							}
@@ -15229,7 +15229,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 								wanted_motion = MEM32(motions + 0x5Cu);
 								if (MotionListEntry_motion(motion_list_entry_3) != wanted_motion)
 								{
-									if (MotionListEntry_second_motion(motion_list_entry_3) != stack_18)
+									if (MotionListEntry_second_motion(motion_list_entry_3) != motion_handle)
 									{
 										motion_list_entry = ObjectMotionStart(Entity_model(entity), wanted_motion, idle_motion_5, 0xFAu, 0x25u, 0u);
 										motion_list_entry_3 = motion_list_entry;
@@ -15241,10 +15241,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 								MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_30 / FLOAT_AT(MEM32(motions + 0xCu))) + 1.0);
 								if (stack_24 != 0u)
 								{
-									effect = vcPadRumbleGetEffect(stack_2C);
+									effect = vcPadRumbleGetEffect(pad_4);
 									is_movement = PadRumbleEffectIsMovement(effect);
 									if (is_movement != 0u)
-										vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+										vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 								}
 							}
 						}
@@ -15267,7 +15267,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 								}
 								else
 								{
-									vcPadRumbleStart(stack_2C, 0xBu, x87_ftol(x87_round(stack_30 * -255.0)), &ignored_2, &ignored);
+									vcPadRumbleStart(pad_4, 0xBu, x87_ftol(x87_round(stack_30 * -255.0)), &ignored_2, &ignored);
 									MotionListEntry_speed(motion_list_entry_3) = 1.0;
 									MotionListEntry_blend(motion_list_entry_3) = 0.0f;
 								}
@@ -15281,7 +15281,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 					{
 						do
 						{
-							if (L_0505CD || L_0505DF || ((stack == 0.0f || ((flags >> 8) & 0x40u) != 0u) && x87_float(stack_1FFFF8) < 0.0001f))
+							if (L_0505CD || L_0505DF || ((gravity_2 == 0.0f || ((flags >> 8) & 0x40u) != 0u) && x87_float(stack_1FFFF8) < 0.0001f))
 							{
 								if (!L_0505CD)
 								{
@@ -15311,10 +15311,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												{
 													if (stack_24 != 0u)
 													{
-														effect = vcPadRumbleGetEffect(stack_2C);
+														effect = vcPadRumbleGetEffect(pad_4);
 														is_movement = PadRumbleEffectIsMovement(effect);
 														if (is_movement != 0u)
-															vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+															vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 													}
 												}
 												else
@@ -15328,22 +15328,22 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 																L_0505CD = false;
 																blend_ms = 0xFAu;
 																stack_4C = wanted_motion;
-																motion_handle = wanted_motion;
+																motion_handle_3 = wanted_motion;
 																model_2 = Entity_model(entity);
 															}
 														}
 													}
 													L_0505DF = false;
-													motion_list_entry = ObjectMotionStart(model_2, motion_handle, stack_4C, blend_ms, 0x25u, 0u);
+													motion_list_entry = ObjectMotionStart(model_2, motion_handle_3, stack_4C, blend_ms, 0x25u, 0u);
 													motion_list_entry_3 = motion_list_entry;
 													MotionListEntry_speed(motion_list_entry_3) = 1.0;
 													MotionListEntry_blend(motion_list_entry_3) = 0.0f;
 													if (stack_24 != 0u)
 													{
-														effect = vcPadRumbleGetEffect(stack_2C);
+														effect = vcPadRumbleGetEffect(pad_4);
 														is_movement = PadRumbleEffectIsMovement(effect);
 														if (is_movement != 0u)
-															vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+															vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 													}
 												}
 											}
@@ -15354,7 +15354,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												{
 													blend_ms = 0xFAu;
 													stack_4C = wanted_motion;
-													motion_handle = wanted_motion;
+													motion_handle_3 = wanted_motion;
 													model_2 = Entity_model(entity);
 													L_0505DF = true;
 												}
@@ -15362,10 +15362,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												{
 													if (stack_24 != 0u)
 													{
-														effect = vcPadRumbleGetEffect(stack_2C);
+														effect = vcPadRumbleGetEffect(pad_4);
 														is_movement = PadRumbleEffectIsMovement(effect);
 														if (is_movement != 0u)
-															vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+															vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 													}
 												}
 											}
@@ -15378,7 +15378,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										{
 											blend_ms = 0xFAu;
 											stack_4C = wanted_motion;
-											motion_handle = wanted_motion;
+											motion_handle_3 = wanted_motion;
 											model_2 = Entity_model(entity);
 											L_0505DF = true;
 										}
@@ -15386,10 +15386,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										{
 											if (stack_24 != 0u)
 											{
-												effect = vcPadRumbleGetEffect(stack_2C);
+												effect = vcPadRumbleGetEffect(pad_4);
 												is_movement = PadRumbleEffectIsMovement(effect);
 												if (is_movement != 0u)
-													vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+													vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 											}
 										}
 									}
@@ -15404,10 +15404,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 									{
 										if (stack_24 != 0u)
 										{
-											effect = vcPadRumbleGetEffect(stack_2C);
+											effect = vcPadRumbleGetEffect(pad_4);
 											is_movement = PadRumbleEffectIsMovement(effect);
 											if (is_movement != 0u)
-												vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+												vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 										}
 									}
 									else
@@ -15418,10 +15418,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										{
 											if (stack_24 != 0u)
 											{
-												effect = vcPadRumbleGetEffect(stack_2C);
+												effect = vcPadRumbleGetEffect(pad_4);
 												is_movement = PadRumbleEffectIsMovement(effect);
 												if (is_movement != 0u)
-													vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+													vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 											}
 										}
 									}
@@ -15440,7 +15440,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												{
 													blend_ms = 0x1F4u;
 													stack_4C = wanted_motion;
-													motion_handle = wanted_motion;
+													motion_handle_3 = wanted_motion;
 													model_2 = Entity_model(entity);
 													L_0505DF = true;
 												}
@@ -15448,10 +15448,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												{
 													if (stack_24 != 0u)
 													{
-														effect = vcPadRumbleGetEffect(stack_2C);
+														effect = vcPadRumbleGetEffect(pad_4);
 														is_movement = PadRumbleEffectIsMovement(effect);
 														if (is_movement != 0u)
-															vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+															vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 													}
 												}
 											}
@@ -15472,10 +15472,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												MotionListEntry_blend(motion_list_entry_3) = (float)x87_round((double)Entity_yaw_speed(entity) / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)) * 1.0));
 												if (stack_24 != 0u)
 												{
-													effect = vcPadRumbleGetEffect(stack_2C);
+													effect = vcPadRumbleGetEffect(pad_4);
 													is_movement = PadRumbleEffectIsMovement(effect);
 													if (is_movement != 0u)
-														vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+														vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 												}
 											}
 											else
@@ -15495,10 +15495,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 												MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round((double)Entity_yaw_speed(entity) / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)) * 1.0)) + 1.0);
 												if (stack_24 != 0u)
 												{
-													effect = vcPadRumbleGetEffect(stack_2C);
+													effect = vcPadRumbleGetEffect(pad_4);
 													is_movement = PadRumbleEffectIsMovement(effect);
 													if (is_movement != 0u)
-														vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+														vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 												}
 											}
 										}
@@ -15519,10 +15519,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_28 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)) * 1.0));
 											if (stack_24 != 0u)
 											{
-												effect = vcPadRumbleGetEffect(stack_2C);
+												effect = vcPadRumbleGetEffect(pad_4);
 												is_movement = PadRumbleEffectIsMovement(effect);
 												if (is_movement != 0u)
-													vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+													vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 											}
 										}
 										else
@@ -15542,10 +15542,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 											MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_28 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)) * 1.0)) + 1.0);
 											if (stack_24 != 0u)
 											{
-												effect = vcPadRumbleGetEffect(stack_2C);
+												effect = vcPadRumbleGetEffect(pad_4);
 												is_movement = PadRumbleEffectIsMovement(effect);
 												if (is_movement != 0u)
-													vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+													vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 											}
 										}
 									}
@@ -15566,10 +15566,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(stack_30 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x68u)) * 1.0));
 										if (stack_24 != 0u)
 										{
-											effect = vcPadRumbleGetEffect(stack_2C);
+											effect = vcPadRumbleGetEffect(pad_4);
 											is_movement = PadRumbleEffectIsMovement(effect);
 											if (is_movement != 0u)
-												vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+												vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 										}
 									}
 									else
@@ -15589,10 +15589,10 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 										MotionListEntry_blend(motion_list_entry_3) = (float)x87_round(x87_round(stack_30 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x68u)) * 1.0)) + 1.0);
 										if (stack_24 != 0u)
 										{
-											effect = vcPadRumbleGetEffect(stack_2C);
+											effect = vcPadRumbleGetEffect(pad_4);
 											is_movement = PadRumbleEffectIsMovement(effect);
 											if (is_movement != 0u)
-												vcPadRumbleStop(stack_2C, &ignored_2, &ignored, &ignored_3);
+												vcPadRumbleStop(pad_4, &ignored_2, &ignored, &ignored_3);
 										}
 									}
 								}
@@ -15612,9 +15612,9 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 						if (motion != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 						{
 							stack_4C = wanted_motion;
-							motion_handle = wanted_motion;
+							motion_handle_3 = wanted_motion;
 							model_2 = Entity_model(entity);
-							motion_list_entry = ObjectMotionStart(model_2, motion_handle, stack_4C, 0xFAu, 0x25u, 0u);
+							motion_list_entry = ObjectMotionStart(model_2, motion_handle_3, stack_4C, 0xFAu, 0x25u, 0u);
 							motion_list_entry_3 = motion_list_entry;
 							MotionListEntry_speed(motion_list_entry_3) = 1.0;
 							MotionListEntry_blend(motion_list_entry_3) = 0.0f;
@@ -15626,9 +15626,9 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 						if (motion != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 						{
 							stack_4C = wanted_motion;
-							motion_handle = wanted_motion;
+							motion_handle_3 = wanted_motion;
 							model_2 = Entity_model(entity);
-							motion_list_entry = ObjectMotionStart(model_2, motion_handle, stack_4C, 0xFAu, 0x25u, 0u);
+							motion_list_entry = ObjectMotionStart(model_2, motion_handle_3, stack_4C, 0xFAu, 0x25u, 0u);
 							motion_list_entry_3 = motion_list_entry;
 							MotionListEntry_speed(motion_list_entry_3) = 1.0;
 							MotionListEntry_blend(motion_list_entry_3) = 0.0f;
@@ -15641,9 +15641,9 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 					if (motion != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 					{
 						stack_4C = wanted_motion;
-						motion_handle = wanted_motion;
+						motion_handle_3 = wanted_motion;
 						model_2 = Entity_model(entity);
-						motion_list_entry = ObjectMotionStart(model_2, motion_handle, stack_4C, 0xFAu, 0x25u, 0u);
+						motion_list_entry = ObjectMotionStart(model_2, motion_handle_3, stack_4C, 0xFAu, 0x25u, 0u);
 						motion_list_entry_3 = motion_list_entry;
 						MotionListEntry_speed(motion_list_entry_3) = 1.0;
 						MotionListEntry_blend(motion_list_entry_3) = 0.0f;
@@ -15655,9 +15655,9 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 					if (motion != wanted_motion && stack_1C - MotionListEntry_start_time(motion_list_entry_3) > 0xFAu)
 					{
 						stack_4C = wanted_motion;
-						motion_handle = wanted_motion;
+						motion_handle_3 = wanted_motion;
 						model_2 = Entity_model(entity);
-						motion_list_entry = ObjectMotionStart(model_2, motion_handle, stack_4C, 0xFAu, 0x25u, 0u);
+						motion_list_entry = ObjectMotionStart(model_2, motion_handle_3, stack_4C, 0xFAu, 0x25u, 0u);
 						motion_list_entry_3 = motion_list_entry;
 						MotionListEntry_speed(motion_list_entry_3) = 1.0;
 						MotionListEntry_blend(motion_list_entry_3) = 0.0f;
@@ -15665,7 +15665,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 				}
 				if (stack_24 != 0u)
 				{
-					pad = stack_2C;
+					pad = pad_4;
 					rumble_on = vcPadRumbleIsOn(pad);
 					if (rumble_on == 0u && (double)Entity_control_boost(entity) > 0.0f)
 						vcPadRumbleStart(pad, 5u, x87_ftol(x87_round((double)Entity_control_boost(entity) * 255.0)), &ignored_2, &ignored);
@@ -15791,7 +15791,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 			Entity_motion_flags(entity) |= 2u;
 			if (stack_24 != 0u)
 			{
-				pad = stack_2C;
+				pad = pad_4;
 				rumble_on = vcPadRumbleIsOn(pad);
 				if (rumble_on == 0u && (double)Entity_control_boost(entity) > 0.0f)
 					vcPadRumbleStart(pad, 5u, x87_ftol(x87_round((double)Entity_control_boost(entity) * 255.0)), &ignored_2, &ignored);
@@ -17476,7 +17476,7 @@ uint32_t EntityAimModelAtTarget(uint32_t entity_handle)
 {
 	EntityAimModelAtTarget_Locals *local = NULL;
 	uint32_t bone_position = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, target_point = 0, to_target = 0;
-	uint32_t stack_94 = 0, a_2 = 0, stack_9C = 0;
+	uint32_t b = 0, a_2 = 0, out = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -17561,17 +17561,17 @@ uint32_t EntityAimModelAtTarget(uint32_t entity_handle)
 		ObjectGetBoneTransform(Entity_model(entity_3), ZenHeavyMissileTurretLauncherNode, frame + 0x34u, frame + 0x18u);
 		if (!((double)local->at_30 > 0.0f))
 		{
-			stack_94 = frame + 0x34u;
+			b = frame + 0x34u;
 			a_2 = ZenHeavyMissileTurretTurnStepBack_VA;
-			stack_9C = frame + 0x58u;
+			out = frame + 0x58u;
 		}
 		else
 		{
-			stack_94 = frame + 0x34u;
+			b = frame + 0x34u;
 			a_2 = ZenHeavyMissileTurretTurnStep_VA;
-			stack_9C = frame + 0x58u;
+			out = frame + 0x58u;
 		}
-		Matrix3x3Multiply(stack_9C, a_2, stack_94);
+		Matrix3x3Multiply(out, a_2, b);
 		eax = ObjectSetBoneTransform(Entity_model(entity_3), ZenHeavyMissileTurretLauncherNode, frame + 0x58u, frame + 0x18u);
 	}
 	g_esp = g_esp + 0x7Cu;
@@ -18248,7 +18248,7 @@ uint32_t ObjectAimModelNodeAtTarget(uint32_t entity_handle)
 {
 	ObjectAimModelNodeAtTarget_Locals *local = NULL;
 	uint32_t bone_position = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle_2 = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, target_point = 0, to_target = 0;
-	uint32_t stack_94 = 0, a_2 = 0, stack_9C = 0;
+	uint32_t b = 0, a_2 = 0, out = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -18325,17 +18325,17 @@ uint32_t ObjectAimModelNodeAtTarget(uint32_t entity_handle)
 			ObjectGetBoneTransform(Entity_model(entity_3), ZenLightMissileTurretLauncherNode, frame + 0x34u, frame + 0x18u);
 			if (!((double)local->at_30 > 0.0f))
 			{
-				stack_94 = frame + 0x34u;
+				b = frame + 0x34u;
 				a_2 = ZenLightMissileTurretTurnStepBack_VA;
-				stack_9C = frame + 0x58u;
+				out = frame + 0x58u;
 			}
 			else
 			{
-				stack_94 = frame + 0x34u;
+				b = frame + 0x34u;
 				a_2 = ZenLightMissileTurretTurnStep_VA;
-				stack_9C = frame + 0x58u;
+				out = frame + 0x58u;
 			}
-			Matrix3x3Multiply(stack_9C, a_2, stack_94);
+			Matrix3x3Multiply(out, a_2, b);
 			eax = ObjectSetBoneTransform(Entity_model(entity_3), ZenLightMissileTurretLauncherNode, frame + 0x58u, frame + 0x18u);
 		}
 	}
@@ -19764,7 +19764,7 @@ uint32_t VF1SXFighterUpdate(uint32_t entry, uint32_t entity)
 {
 	uint16_t status = 0;
 	uint32_t boost_bits = 0, contrail_left = 0, contrail_right = 0, ebx = 0, effect_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, spec = 0, velocity = 0, vf1_sx_fighter = 0;
-	uint32_t stack = 0, stack_1FFFFC = 0;
+	uint32_t stack = 0, boost_bits_2 = 0;
 	float stack_8 = 0, stack_200000 = 0;
 	double f0 = 0, t1 = 0;
 
@@ -19778,22 +19778,22 @@ uint32_t VF1SXFighterUpdate(uint32_t entry, uint32_t entity)
 	ebx = 0u;
 	stack = 1u;
 	f0 = x87_round(x87_round((double)stack_8 - stack_200000) / x87_round(x87_round(FLOAT_AT(EntitySpec_boost(spec)) * stack_200000) - stack_200000));
-	stack_1FFFFC = float_to_bits((float)f0);
+	boost_bits_2 = float_to_bits((float)f0);
 	if (!(f0 < 0.0001f))
 		stack = ebx;
 	if (fabs((double)(int32_t)stack) == 0.0f)
 	{
-		if (x87_float(stack_1FFFFC) >= 0.0f)
+		if (x87_float(boost_bits_2) >= 0.0f)
 		{
-			boost_bits = stack_1FFFFC;
+			boost_bits = boost_bits_2;
 			ThrustEffectSetBoost(VF1SXFighter_exhaust_left_effect(vf1_sx_fighter), boost_bits);
 			ThrustEffectSetBoost(VF1SXFighter_exhaust_right_effect(vf1_sx_fighter), boost_bits);
 		}
 	}
 	else
 	{
-		stack_1FFFFC = 0u;
-		boost_bits = stack_1FFFFC;
+		boost_bits_2 = 0u;
+		boost_bits = boost_bits_2;
 		ThrustEffectSetBoost(VF1SXFighter_exhaust_left_effect(vf1_sx_fighter), boost_bits);
 		ThrustEffectSetBoost(VF1SXFighter_exhaust_right_effect(vf1_sx_fighter), boost_bits);
 	}
@@ -20457,7 +20457,7 @@ uint32_t VF1AXFighterUpdate(uint32_t entry, uint32_t entity)
 {
 	uint16_t status = 0;
 	uint32_t boost_bits = 0, contrail_left = 0, contrail_right = 0, ebx = 0, effect_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, spec = 0, velocity = 0, vf1_ax_fighter = 0;
-	uint32_t stack = 0, stack_1FFFFC = 0;
+	uint32_t stack = 0, boost_bits_2 = 0;
 	float stack_8 = 0, stack_200000 = 0;
 	double f0 = 0, t1 = 0;
 
@@ -20471,22 +20471,22 @@ uint32_t VF1AXFighterUpdate(uint32_t entry, uint32_t entity)
 	ebx = 0u;
 	stack = 1u;
 	f0 = x87_round(x87_round((double)stack_8 - stack_200000) / x87_round(x87_round(FLOAT_AT(EntitySpec_boost(spec)) * stack_200000) - stack_200000));
-	stack_1FFFFC = float_to_bits((float)f0);
+	boost_bits_2 = float_to_bits((float)f0);
 	if (!(f0 < 0.0001f))
 		stack = ebx;
 	if (fabs((double)(int32_t)stack) == 0.0f)
 	{
-		if (x87_float(stack_1FFFFC) >= 0.0f)
+		if (x87_float(boost_bits_2) >= 0.0f)
 		{
-			boost_bits = stack_1FFFFC;
+			boost_bits = boost_bits_2;
 			ThrustEffectSetBoost(VF1AXFighter_exhaust_left_effect(vf1_ax_fighter), boost_bits);
 			ThrustEffectSetBoost(VF1AXFighter_exhaust_right_effect(vf1_ax_fighter), boost_bits);
 		}
 	}
 	else
 	{
-		stack_1FFFFC = 0u;
-		boost_bits = stack_1FFFFC;
+		boost_bits_2 = 0u;
+		boost_bits = boost_bits_2;
 		ThrustEffectSetBoost(VF1AXFighter_exhaust_left_effect(vf1_ax_fighter), boost_bits);
 		ThrustEffectSetBoost(VF1AXFighter_exhaust_right_effect(vf1_ax_fighter), boost_bits);
 	}
@@ -21961,13 +21961,13 @@ void MissileBudgetAdd(uint32_t size)
 uint32_t EntityOldestIncomingMissileSlot(uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t ebx = 0, entity_2 = 0, entity_handle_2 = 0, i = 0, ignored = 0, ignored_2 = 0, incoming_since = 0, incoming_slot = 0, j = 0, missile_target = 0, oldest_since = 0, slot_handle = 0, slot_missile = 0, warheads = 0;
-	uint32_t stack = 0, entity_handle_3 = 0;
+	uint32_t i_2 = 0, entity_handle_3 = 0;
 
 	entity_handle_3 = entity_handle;
 	entity_2 = entity;
 	oldest_since = 0xFFFFFFFFu;
 	ebx = 0u;
-	stack = 0xFFFFFFFFu;
+	i_2 = 0xFFFFFFFFu;
 	if (entity_2 == 0u)
 	{
 		entity_handle_2 = entity_handle;
@@ -22029,7 +22029,7 @@ uint32_t EntityOldestIncomingMissileSlot(uint32_t entity_handle, uint32_t entity
 						incoming_since = MEM32(incoming_slot + 0x10u);
 						if (incoming_since < oldest_since)
 						{
-							stack = i;
+							i_2 = i;
 							oldest_since = incoming_since;
 						}
 					}
@@ -22039,7 +22039,7 @@ uint32_t EntityOldestIncomingMissileSlot(uint32_t entity_handle, uint32_t entity
 		incoming_slot += 4u;
 		i++;
 	} while ((int32_t)i < 4);
-	return stack;
+	return i_2;
 }
 
 /* Enters the missile among the entity's incoming_missiles, once, in a slot that is empty or whose
@@ -23156,7 +23156,7 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 {
 	MissileLeaveTube_Locals *local = NULL;
 	uint32_t camera = 0, controller = 0, eax = 0, ebx = 0, ecx = 0, entity_handle = 0, frame = 0, game_object_entry = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_2 = 0, missile_launcher = 0, missile_launcher_2 = 0, missile_launcher_handle = 0, missile_spec = 0, model = 0, object_handle = 0, orientation = 0, player = 0, player_2 = 0, player_velocity = 0, position = 0, scene_object_slot = 0, tube = 0, tube_model = 0, warhead_place_y = 0, warheads = 0, warheads_2 = 0;
-	uint32_t stack = 0, matrix = 0, slot = 0, time_2 = 0, missile_handle_3 = 0, entry_2 = 0;
+	uint32_t position_6 = 0, matrix = 0, slot = 0, time_2 = 0, missile_handle_3 = 0, entry_2 = 0;
 	float position_5 = 0, step_position = 0;
 	double f0 = 0, f1 = 0, f2 = 0, length = 0, random_spread = 0, random_unit = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
@@ -23193,18 +23193,18 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 	tube_model = MissileLauncher_tube_models(missile_launcher_2)[(int32_t)tube];
 	if (tube_model != 0u)
 	{
-		stack = frame + 0x1Cu;
+		position_6 = frame + 0x1Cu;
 		matrix = missile_2 + 0x30u;
 		slot = MissileLauncher_tube_nodes(missile_launcher_2)[(int32_t)tube];
 	}
 	else
 	{
-		stack = frame + 0x1Cu;
+		position_6 = frame + 0x1Cu;
 		matrix = missile_2 + 0x30u;
 		tube_model = PlayerView_history_BITS(Player_view_VA(player_2))[74];
 		slot = MissileLauncher_tube_nodes(missile_launcher_2)[(int32_t)tube];
 	}
-	SceneObjectGetAttachedTransform(tube_model, slot, matrix, stack, &ignored_3, &ignored);
+	SceneObjectGetAttachedTransform(tube_model, slot, matrix, position_6, &ignored_3, &ignored);
 	orientation = missile_2 + 0x30u;
 	Matrix3x3MultiplyVector(frame + 0x10u, orientation, ((MissileLaunch_tube(Missile_launch_VA(missile_2)) * 3u) << 4) + missile_launcher_2 + 0x1CCu);
 	t1 = fabs((double)PlayerView_camera_back_offset(Player_view_VA(player_2)));
@@ -34998,7 +34998,7 @@ uint32_t FemalePowerArmorFireLasersAndMissiles(uint32_t own_handle, uint32_t arg
 {
 	FemalePowerArmorFireLasersAndMissiles_Locals *local = NULL;
 	uint32_t accuracy_bits = 0, entity_handle = 0, female_power_armor = 0, female_power_armor_2 = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, result = 0, velocity = 0;
-	float stack = 0;
+	float scaled_amount_2 = 0;
 	double scaled_amount = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -35031,12 +35031,12 @@ uint32_t FemalePowerArmorFireLasersAndMissiles(uint32_t own_handle, uint32_t arg
 	if ((MEM8(Entity_flags_VA(female_power_armor_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(female_power_armor_2)))), 0x3E99999Au);
-		stack = (float)scaled_amount;
+		scaled_amount_2 = (float)scaled_amount;
 		if ((handle & 0x3F800u) != 0xC000u)
-			result = WeaponFire(FemalePowerArmor_laser(female_power_armor_2), 1u, Entity_flags(female_power_armor_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, female_power_armor_2 + 0x14u, 0u, float_to_bits(stack));
+			result = WeaponFire(FemalePowerArmor_laser(female_power_armor_2), 1u, Entity_flags(female_power_armor_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, female_power_armor_2 + 0x14u, 0u, float_to_bits(scaled_amount_2));
 		else
 		{
-			accuracy_bits = float_to_bits(stack);
+			accuracy_bits = float_to_bits(scaled_amount_2);
 			velocity = female_power_armor_2 + 0x14u;
 			WeaponFire(FemalePowerArmor_paired_lasers(female_power_armor_2)[0], 1u, Entity_flags(female_power_armor_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, velocity, 0u, accuracy_bits);
 			result = WeaponFire(FemalePowerArmor_paired_lasers(female_power_armor_2)[1], 1u, Entity_flags(female_power_armor_2) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, frame, velocity, 0u, accuracy_bits);
@@ -35073,7 +35073,7 @@ uint32_t FemalePowerArmorFireAutoCannonsAndMissiles(uint32_t own_handle, uint32_
 {
 	FemalePowerArmorFireAutoCannonsAndMissiles_Locals *local = NULL;
 	uint32_t accuracy_bits = 0, entity_handle = 0, female_power_armor = 0, female_power_armor_2 = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, result = 0, velocity = 0;
-	float stack = 0;
+	float scaled_amount_2 = 0;
 	double scaled_amount = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -35106,12 +35106,12 @@ uint32_t FemalePowerArmorFireAutoCannonsAndMissiles(uint32_t own_handle, uint32_
 	if ((MEM8(Entity_flags_VA(female_power_armor_2)) & 4u) != 0u)
 	{
 		scaled_amount = EntityScaleBySkill(handle, float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(female_power_armor_2)))), 0x3E99999Au);
-		stack = (float)scaled_amount;
+		scaled_amount_2 = (float)scaled_amount;
 		if ((handle & 0x3F800u) != 0xC000u)
-			result = WeaponFire(FemalePowerArmor_auto_cannon(female_power_armor_2), 1u, Entity_flags(female_power_armor_2) & 0x10u, 0x3F000000u, 0x3F800000u, 1u, frame, female_power_armor_2 + 0x14u, 0u, float_to_bits(stack));
+			result = WeaponFire(FemalePowerArmor_auto_cannon(female_power_armor_2), 1u, Entity_flags(female_power_armor_2) & 0x10u, 0x3F000000u, 0x3F800000u, 1u, frame, female_power_armor_2 + 0x14u, 0u, float_to_bits(scaled_amount_2));
 		else
 		{
-			accuracy_bits = float_to_bits(stack);
+			accuracy_bits = float_to_bits(scaled_amount_2);
 			velocity = female_power_armor_2 + 0x14u;
 			WeaponFire(FemalePowerArmor_paired_auto_cannons(female_power_armor_2)[0], 1u, Entity_flags(female_power_armor_2) & 0x10u, 0x3F000000u, 0x3F800000u, 1u, frame, velocity, 0u, accuracy_bits);
 			result = WeaponFire(FemalePowerArmor_paired_auto_cannons(female_power_armor_2)[1], 1u, Entity_flags(female_power_armor_2) & 0x10u, 0x3F000000u, 0x3F800000u, 1u, frame, velocity, 0u, accuracy_bits);
@@ -35696,7 +35696,7 @@ uint32_t ObjectAimNodeUpdate(uint32_t node_handle)
 uint32_t FemalePowerArmorUpdate(uint32_t entry, uint32_t entity)
 {
 	uint32_t boost = 0, entity_handle = 0, female_power_armor = 0, flags = 0, game_object_entry = 0, handle = 0, result = 0, spec = 0, velocity = 0;
-	uint32_t stack_1FFFFC = 0, stack = 0;
+	uint32_t stack_1FFFFC = 0, boost_3 = 0;
 	double f0 = 0, f1 = 0;
 
 	game_object_entry = entry;
@@ -35714,22 +35714,22 @@ uint32_t FemalePowerArmorUpdate(uint32_t entry, uint32_t entity)
 	f0 = FLOAT_AT(EntitySpec_speed_forward(spec));
 	f1 = x87_round((float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(velocity + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(velocity + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(velocity) * FLOAT_AT(velocity)))))) - f0);
 	stack_1FFFFC = 1u;
-	stack = float_to_bits((float)x87_round(f1 / x87_round(x87_round(FLOAT_AT(EntitySpec_boost(spec)) * f0) - f0)));
-	if (!(x87_float(stack) < 0.0001f))
+	boost_3 = float_to_bits((float)x87_round(f1 / x87_round(x87_round(FLOAT_AT(EntitySpec_boost(spec)) * f0) - f0)));
+	if (!(x87_float(boost_3) < 0.0001f))
 		stack_1FFFFC = 0u;
 	if (fabs((double)(int32_t)stack_1FFFFC) == 0.0f)
 	{
-		if (x87_float(stack) >= 0.0f)
+		if (x87_float(boost_3) >= 0.0f)
 		{
-			boost = stack;
+			boost = boost_3;
 			ThrustEffectSetBoost(FemalePowerArmor_thruster_left_effect(female_power_armor), boost);
 			ThrustEffectSetBoost(FemalePowerArmor_thruster_right_effect(female_power_armor), boost);
 		}
 	}
 	else
 	{
-		stack = 0u;
-		boost = stack;
+		boost_3 = 0u;
+		boost = boost_3;
 		ThrustEffectSetBoost(FemalePowerArmor_thruster_left_effect(female_power_armor), boost);
 		ThrustEffectSetBoost(FemalePowerArmor_thruster_right_effect(female_power_armor), boost);
 	}
@@ -43233,8 +43233,8 @@ void ZenReEntryPodStartLanding(uint32_t data, uint32_t entry, uint32_t entity_ha
 {
 	ZenReEntryPodStartLanding_Locals *local = NULL;
 	uint32_t best_landing = 0, ebx = 0, entity_handle_2 = 0, flags = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, landing = 0, landing_count = 0, landing_index = 0, landing_position = 0, landing_type = 0, landing_x = 0, landing_z = 0, mode_receiver = 0, mode_receiver_2 = 0, move_steering = 0, move_steering_2 = 0, object = 0, offset = 0, offset_2 = 0, offset_3 = 0, position = 0, turn_steering = 0, turn_steering_2 = 0, zen_re_entry_pod = 0;
-	uint32_t landing_count_2 = 0, stack = 0, stack_6C = 0, stack_74 = 0, entry_2 = 0;
-	float stack_70 = 0;
+	uint32_t landing_count_2 = 0, landing_index_2 = 0, stack_6C = 0, landing_2 = 0, entry_2 = 0;
+	float stack = 0;
 	float landing_speed = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
@@ -43246,14 +43246,14 @@ void ZenReEntryPodStartLanding(uint32_t data, uint32_t entry, uint32_t entity_ha
 	zen_re_entry_pod = entity;
 	ZenReEntryPod_mode_receiver(zen_re_entry_pod) = 0u;
 	stack_6C = 0x7F7FFFFFu;
-	stack_74 = 0u;
+	landing_2 = 0u;
 	if (MEM32(data) == 1u)
 	{
 		landing_type = GameObjectFamily_types(GameObjectFamilies(2))[34];
 		landing_count = MEM32(landing_type + 0x28u);
 		landing_index = 0u;
 		landing_count_2 = landing_count;
-		stack = 0u;
+		landing_index_2 = 0u;
 		if ((int32_t)landing_count <= (int32_t)ebx)
 		{
 			g_esp = g_esp + 0x54u;
@@ -43283,20 +43283,20 @@ void ZenReEntryPodStartLanding(uint32_t data, uint32_t entry, uint32_t entity_ha
 					MEMF(offset_2 + 8u) = (float)t1;
 					offset = frame;
 					offset_3 = frame;
-					stack_70 = (float)x87_round(x87_round(FLOAT_AT(offset + 8u) * FLOAT_AT(offset_3 + 8u)) + x87_round(x87_round(FLOAT_AT(offset + 4u) * FLOAT_AT(offset_3 + 4u)) + x87_round(FLOAT_AT(offset) * FLOAT_AT(offset_3))));
+					stack = (float)x87_round(x87_round(FLOAT_AT(offset + 8u) * FLOAT_AT(offset_3 + 8u)) + x87_round(x87_round(FLOAT_AT(offset + 4u) * FLOAT_AT(offset_3 + 4u)) + x87_round(FLOAT_AT(offset) * FLOAT_AT(offset_3))));
 					ebx = 0u;
-					if (stack_70 < x87_float(stack_6C))
+					if (stack < x87_float(stack_6C))
 					{
 						ZenReEntryPod_mode_receiver(zen_re_entry_pod) = mode_receiver;
-						stack_74 = landing;
-						stack_6C = float_to_bits(stack_70);
+						landing_2 = landing;
+						stack_6C = float_to_bits(stack);
 					}
 				}
 			}
-			landing_index = stack + 1u;
-			stack = landing_index;
+			landing_index = landing_index_2 + 1u;
+			landing_index_2 = landing_index;
 		} while ((int32_t)landing_index < (int32_t)landing_count_2);
-		if (stack_74 != ebx)
+		if (landing_2 != ebx)
 		{
 			mode_receiver_2 = ZenReEntryPod_mode_receiver(zen_re_entry_pod);
 			entity_handle_2 = entity_handle;
@@ -43317,7 +43317,7 @@ void ZenReEntryPodStartLanding(uint32_t data, uint32_t entry, uint32_t entity_ha
 			landing_speed = ShipConstants_landing_speed(ZenReEntryPodConstants_VA);
 			Entity_turn_steering(zen_re_entry_pod) = turn_steering;
 			x86_rep_stos32(frame + 0xCu, 0u, 7u);
-			best_landing = stack_74;
+			best_landing = landing_2;
 			landing_x = MEM32(best_landing + 8u);
 			local->at_24 = landing_speed;
 			landing_z = MEM32(best_landing + 0x10u);
@@ -45895,7 +45895,7 @@ uint32_t MacIIUpdateFiring(uint32_t entry, uint32_t entity)
 	MacIIUpdateFiring_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint32_t cannon_index = 0, entity_handle = 0, exhaust_index = 0, exhaust_node = 0, exhaust_position = 0, fire_mode = 0, fire_wait = 0, fired = 0, forward = 0, forward_y = 0, forward_y_2 = 0, forward_z = 0, forward_z_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mac_ii = 0, own_handle = 0, particle_position = 0, particles_left = 0, spec = 0, update_result = 0;
-	uint32_t stack = 0, velocity = 0, stack_A4 = 0;
+	uint32_t accuracy = 0, velocity = 0, targets = 0;
 	uint32_t t1 = 0, t5 = 0, t6 = 0;
 	double random_spread = 0, random_unit = 0, scaled_amount = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -45976,15 +45976,15 @@ uint32_t MacIIUpdateFiring(uint32_t entry, uint32_t entity)
 			exhaust_index = 1u;
 		exhaust_node = MEM32(exhaust_index * 4u + MacIIExhaust02Node_VA);
 		t1 = fire_mode;
-		stack = local->at_4[1].u;
+		accuracy = local->at_4[1].u;
 		velocity = mac_ii + 0x14u;
-		stack_A4 = frame;
+		targets = frame;
 		local->at_4[0].u = 0x40000000u;
 		if (t1 != 4u)
-			WeaponFire(MacII_cannons(mac_ii)[(int32_t)cannon_index], 1u, 0x10u, 0x3F800000u, 0x3F800000u, 1u, stack_A4, velocity, 0u, stack);
+			WeaponFire(MacII_cannons(mac_ii)[(int32_t)cannon_index], 1u, 0x10u, 0x3F800000u, 0x3F800000u, 1u, targets, velocity, 0u, accuracy);
 		else
 		{
-			fired = WeaponFire(MacII_cannons(mac_ii)[(int32_t)cannon_index], 1u, Entity_flags(mac_ii) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, stack_A4, velocity, 0u, stack);
+			fired = WeaponFire(MacII_cannons(mac_ii)[(int32_t)cannon_index], 1u, Entity_flags(mac_ii) & 0x10u, 0x3F800000u, 0x3F800000u, 1u, targets, velocity, 0u, accuracy);
 			if (fired == 0u)
 			{
 				MacII_fire_mode(mac_ii)--;
@@ -47430,8 +47430,8 @@ void ZenReconShipStartLanding(uint32_t data, uint32_t entry, uint32_t entity_han
 {
 	ZenReconShipStartLanding_Locals *local = NULL;
 	uint32_t best_landing = 0, ebx = 0, entity_handle_2 = 0, flags = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, landing = 0, landing_count = 0, landing_index = 0, landing_position = 0, landing_type = 0, landing_x = 0, landing_z = 0, mode_receiver = 0, mode_receiver_2 = 0, move_steering = 0, move_steering_2 = 0, object = 0, offset = 0, offset_2 = 0, offset_3 = 0, position = 0, turn_steering = 0, turn_steering_2 = 0, zen_recon_ship = 0;
-	uint32_t landing_count_2 = 0, stack = 0, stack_6C = 0, stack_74 = 0, entry_2 = 0;
-	float stack_70 = 0;
+	uint32_t landing_count_2 = 0, landing_index_2 = 0, stack_6C = 0, landing_2 = 0, entry_2 = 0;
+	float stack = 0;
 	float landing_speed = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
@@ -47443,14 +47443,14 @@ void ZenReconShipStartLanding(uint32_t data, uint32_t entry, uint32_t entity_han
 	zen_recon_ship = entity;
 	ZenReconShip_mode_receiver(zen_recon_ship) = 0u;
 	stack_6C = 0x7F7FFFFFu;
-	stack_74 = 0u;
+	landing_2 = 0u;
 	if (MEM32(data) == 1u)
 	{
 		landing_type = GameObjectFamily_types(GameObjectFamilies(2))[51];
 		landing_count = MEM32(landing_type + 0x28u);
 		landing_index = 0u;
 		landing_count_2 = landing_count;
-		stack = 0u;
+		landing_index_2 = 0u;
 		if ((int32_t)landing_count <= (int32_t)ebx)
 		{
 			g_esp = g_esp + 0x54u;
@@ -47480,20 +47480,20 @@ void ZenReconShipStartLanding(uint32_t data, uint32_t entry, uint32_t entity_han
 					MEMF(offset_2 + 8u) = (float)t1;
 					offset = frame;
 					offset_3 = frame;
-					stack_70 = (float)x87_round(x87_round(FLOAT_AT(offset + 8u) * FLOAT_AT(offset_3 + 8u)) + x87_round(x87_round(FLOAT_AT(offset + 4u) * FLOAT_AT(offset_3 + 4u)) + x87_round(FLOAT_AT(offset) * FLOAT_AT(offset_3))));
+					stack = (float)x87_round(x87_round(FLOAT_AT(offset + 8u) * FLOAT_AT(offset_3 + 8u)) + x87_round(x87_round(FLOAT_AT(offset + 4u) * FLOAT_AT(offset_3 + 4u)) + x87_round(FLOAT_AT(offset) * FLOAT_AT(offset_3))));
 					ebx = 0u;
-					if (stack_70 < x87_float(stack_6C))
+					if (stack < x87_float(stack_6C))
 					{
 						ZenReconShip_mode_receiver(zen_recon_ship) = mode_receiver;
-						stack_74 = landing;
-						stack_6C = float_to_bits(stack_70);
+						landing_2 = landing;
+						stack_6C = float_to_bits(stack);
 					}
 				}
 			}
-			landing_index = stack + 1u;
-			stack = landing_index;
+			landing_index = landing_index_2 + 1u;
+			landing_index_2 = landing_index;
 		} while ((int32_t)landing_index < (int32_t)landing_count_2);
-		if (stack_74 != ebx)
+		if (landing_2 != ebx)
 		{
 			mode_receiver_2 = ZenReconShip_mode_receiver(zen_recon_ship);
 			entity_handle_2 = entity_handle;
@@ -47514,7 +47514,7 @@ void ZenReconShipStartLanding(uint32_t data, uint32_t entry, uint32_t entity_han
 			landing_speed = ShipConstants_landing_speed(ZenReconShipConstants_VA);
 			Entity_turn_steering(zen_recon_ship) = turn_steering;
 			x86_rep_stos32(frame + 0xCu, 0u, 7u);
-			best_landing = stack_74;
+			best_landing = landing_2;
 			landing_x = MEM32(best_landing + 8u);
 			local->at_24 = landing_speed;
 			landing_z = MEM32(best_landing + 0x10u);
@@ -56289,8 +56289,8 @@ uint32_t ZenShuttleStartLanding(uint32_t data, uint32_t entry, uint32_t entity_h
 {
 	ZenShuttleStartLanding_Locals *local = NULL;
 	uint32_t ebx = 0, entity_handle_2 = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, index = 0, landing_type = 0, mode_receiver = 0, mode_receiver_2 = 0, move_steering = 0, move_steering_2 = 0, object = 0, offset = 0, offset_2 = 0, offset_3 = 0, position = 0, spot = 0, spot_2 = 0, spot_position = 0, spot_x = 0, spot_z = 0, turn_steering = 0, turn_steering_2 = 0, zen_shuttle = 0;
-	uint32_t data_3 = 0, stack = 0, stack_6C = 0, stack_74 = 0, entry_2 = 0;
-	float stack_70 = 0;
+	uint32_t data_3 = 0, index_2 = 0, stack_6C = 0, spot_3 = 0, entry_2 = 0;
+	float stack = 0;
 	float landing_speed = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
@@ -56302,14 +56302,14 @@ uint32_t ZenShuttleStartLanding(uint32_t data, uint32_t entry, uint32_t entity_h
 	zen_shuttle = entity;
 	ZenShuttle_mode_receiver(zen_shuttle) = 0u;
 	stack_6C = 0x7F7FFFFFu;
-	stack_74 = 0u;
+	spot_3 = 0u;
 	if (MEM32(data) == 1u)
 	{
 		landing_type = GameObjectFamily_types(GameObjectFamilies(2))[50];
 		data = MEM32(landing_type + 0x28u);
 		index = 0u;
 		data_3 = data;
-		stack = 0u;
+		index_2 = 0u;
 		if ((int32_t)data <= (int32_t)ebx)
 		{
 			g_esp = g_esp + 0x54u;
@@ -56339,21 +56339,21 @@ uint32_t ZenShuttleStartLanding(uint32_t data, uint32_t entry, uint32_t entity_h
 					MEMF(offset_2 + 8u) = (float)t1;
 					offset = frame;
 					offset_3 = frame;
-					stack_70 = (float)x87_round(x87_round(FLOAT_AT(offset + 8u) * FLOAT_AT(offset_3 + 8u)) + x87_round(x87_round(FLOAT_AT(offset + 4u) * FLOAT_AT(offset_3 + 4u)) + x87_round(FLOAT_AT(offset) * FLOAT_AT(offset_3))));
+					stack = (float)x87_round(x87_round(FLOAT_AT(offset + 8u) * FLOAT_AT(offset_3 + 8u)) + x87_round(x87_round(FLOAT_AT(offset + 4u) * FLOAT_AT(offset_3 + 4u)) + x87_round(FLOAT_AT(offset) * FLOAT_AT(offset_3))));
 					ebx = 0u;
-					if (stack_70 < x87_float(stack_6C))
+					if (stack < x87_float(stack_6C))
 					{
 						ZenShuttle_mode_receiver(zen_shuttle) = mode_receiver;
-						stack_74 = spot_2;
-						stack_6C = float_to_bits(stack_70);
+						spot_3 = spot_2;
+						stack_6C = float_to_bits(stack);
 					}
 				}
 			}
 			data = data_3;
-			index = stack + 1u;
-			stack = index;
+			index = index_2 + 1u;
+			index_2 = index;
 		} while ((int32_t)index < (int32_t)data);
-		if (stack_74 != ebx)
+		if (spot_3 != ebx)
 		{
 			mode_receiver_2 = ZenShuttle_mode_receiver(zen_shuttle);
 			entity_handle_2 = entity_handle;
@@ -56374,7 +56374,7 @@ uint32_t ZenShuttleStartLanding(uint32_t data, uint32_t entry, uint32_t entity_h
 			landing_speed = ShipConstants_landing_speed(ZenShuttleConstants_VA);
 			Entity_turn_steering(zen_shuttle) = turn_steering;
 			x86_rep_stos32(frame + 0xCu, 0u, 7u);
-			spot = stack_74;
+			spot = spot_3;
 			spot_x = MEM32(spot + 8u);
 			local->at_24 = landing_speed;
 			spot_z = MEM32(spot + 0x10u);
@@ -59115,8 +59115,8 @@ void SeaSergeantStartLanding(uint32_t data, uint32_t entry, uint32_t entity_hand
 {
 	SeaSergeantStartLanding_Locals *local = NULL;
 	uint32_t ebx = 0, entity_handle_2 = 0, flags = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, index = 0, landing_type = 0, mode_receiver = 0, mode_receiver_2 = 0, move_steering = 0, move_steering_2 = 0, object = 0, offset = 0, offset_2 = 0, offset_3 = 0, position = 0, sea_sergeant = 0, spot = 0, spot_2 = 0, spot_count = 0, spot_position = 0, spot_x = 0, spot_z = 0, turn_steering = 0, turn_steering_2 = 0;
-	uint32_t spot_count_2 = 0, stack = 0, stack_6C = 0, stack_74 = 0, entry_2 = 0;
-	float stack_70 = 0;
+	uint32_t spot_count_2 = 0, index_2 = 0, stack_6C = 0, spot_3 = 0, entry_2 = 0;
+	float stack = 0;
 	float landing_speed = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
@@ -59128,14 +59128,14 @@ void SeaSergeantStartLanding(uint32_t data, uint32_t entry, uint32_t entity_hand
 	sea_sergeant = entity;
 	SeaSergeant_mode_receiver(sea_sergeant) = 0u;
 	stack_6C = 0x7F7FFFFFu;
-	stack_74 = 0u;
+	spot_3 = 0u;
 	if (MEM32(data) == 1u)
 	{
 		landing_type = GameObjectFamily_types(GameObjectFamilies(2))[49];
 		spot_count = MEM32(landing_type + 0x28u);
 		index = 0u;
 		spot_count_2 = spot_count;
-		stack = 0u;
+		index_2 = 0u;
 		if ((int32_t)spot_count <= (int32_t)ebx)
 		{
 			g_esp = g_esp + 0x54u;
@@ -59165,20 +59165,20 @@ void SeaSergeantStartLanding(uint32_t data, uint32_t entry, uint32_t entity_hand
 					MEMF(offset_2 + 8u) = (float)t1;
 					offset = frame;
 					offset_3 = frame;
-					stack_70 = (float)x87_round(x87_round(FLOAT_AT(offset + 8u) * FLOAT_AT(offset_3 + 8u)) + x87_round(x87_round(FLOAT_AT(offset + 4u) * FLOAT_AT(offset_3 + 4u)) + x87_round(FLOAT_AT(offset) * FLOAT_AT(offset_3))));
+					stack = (float)x87_round(x87_round(FLOAT_AT(offset + 8u) * FLOAT_AT(offset_3 + 8u)) + x87_round(x87_round(FLOAT_AT(offset + 4u) * FLOAT_AT(offset_3 + 4u)) + x87_round(FLOAT_AT(offset) * FLOAT_AT(offset_3))));
 					ebx = 0u;
-					if (stack_70 < x87_float(stack_6C))
+					if (stack < x87_float(stack_6C))
 					{
 						SeaSergeant_mode_receiver(sea_sergeant) = mode_receiver;
-						stack_74 = spot_2;
-						stack_6C = float_to_bits(stack_70);
+						spot_3 = spot_2;
+						stack_6C = float_to_bits(stack);
 					}
 				}
 			}
-			index = stack + 1u;
-			stack = index;
+			index = index_2 + 1u;
+			index_2 = index;
 		} while ((int32_t)index < (int32_t)spot_count_2);
-		if (stack_74 != ebx)
+		if (spot_3 != ebx)
 		{
 			mode_receiver_2 = SeaSergeant_mode_receiver(sea_sergeant);
 			entity_handle_2 = entity_handle;
@@ -59199,7 +59199,7 @@ void SeaSergeantStartLanding(uint32_t data, uint32_t entry, uint32_t entity_hand
 			landing_speed = ShipConstants_landing_speed(SeaSergeantConstants_VA);
 			Entity_turn_steering(sea_sergeant) = turn_steering;
 			x86_rep_stos32(frame + 0xCu, 0u, 7u);
-			spot = stack_74;
+			spot = spot_3;
 			spot_x = MEM32(spot + 8u);
 			local->at_24 = landing_speed;
 			spot_z = MEM32(spot + 0x10u);
@@ -66817,7 +66817,7 @@ uint32_t EntityComputeYawTurn(uint32_t entity, uint32_t yaw, uint32_t target_yaw
 {
 	uint32_t entity_2 = 0, spec = 0;
 	uint32_t stack_1FFFFC = 0;
-	float stack = 0, stack_8 = 0, stack_1FFFF8 = 0, stack_200000 = 0;
+	float stack = 0, stack_8 = 0, stack_1FFFF8 = 0, turn = 0;
 	double f0 = 0, f1 = 0, f2 = 0, yaw_speed = 0;
 
 	entity_2 = entity;
@@ -66873,20 +66873,20 @@ uint32_t EntityComputeYawTurn(uint32_t entity, uint32_t yaw, uint32_t target_yaw
 		Entity_turn(entity_2) = (float)x87_round(-1.0 * x87_float(stack_1FFFFC));
 		return 0u;
 	}
-	stack_200000 = -1.0;
+	turn = -1.0;
 	if (!((double)Entity_yaw_speed(entity_2) < 0.0f))
-		stack_200000 = 1.0;
+		turn = 1.0;
 	f2 = fabs((double)Entity_yaw_speed(entity_2));
 	stack = (float)x87_round(x87_round(f2 / f1) * stack);
 	stack_8 = (float)x87_round(1.0 / f2);
-	if (x87_round(fabs(x87_round(x87_round(stack_200000 * -1.8e+02) - f0)) * stack_8) < stack)
+	if (x87_round(fabs(x87_round(x87_round(turn * -1.8e+02) - f0)) * stack_8) < stack)
 	{
-		Entity_turn(entity_2) = stack_200000;
+		Entity_turn(entity_2) = turn;
 		return 0u;
 	}
-	if (!(x87_round(stack_200000 * f0) > 0.0f) || !(x87_round(x87_round(stack_1FFFF8 - 2.0) * stack_8) > stack))
+	if (!(x87_round(turn * f0) > 0.0f) || !(x87_round(x87_round(stack_1FFFF8 - 2.0) * stack_8) > stack))
 		return 0u;
-	Entity_turn(entity_2) = (float)x87_round(stack_200000 * x87_float(stack_1FFFFC));
+	Entity_turn(entity_2) = (float)x87_round(turn * x87_float(stack_1FFFFC));
 	return 0u;
 }
 
@@ -67040,8 +67040,8 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 	bool L_0D3D21 = false;
 	uint32_t carry = 0;
 	uint32_t controller_bits = 0, displacement = 0, ebp = 0, ebx = 0, entity = 0, entity_handle = 0, frame = 0, handle = 0, hit_found = 0, hit_point = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, move_to_point_steering = 0, move_to_point_steering_2 = 0, move_to_point_steering_handle = 0, mover = 0, object = 0, obstacle = 0, obstacle_spec = 0, obstacle_velocity = 0, offset = 0, position = 0, spec = 0, user = 0, velocity = 0, velocity_2 = 0;
-	uint32_t stack_B0 = 0, move_to_point_steering_3 = 0, scale = 0, stack_CC = 0;
-	float stack_AC = 0;
+	uint32_t stack_B0 = 0, move_to_point_steering_3 = 0, scale = 0, vector = 0;
+	float length_2 = 0;
 	double dot = 0, f0 = 0, f1 = 0, ignored64 = 0, length = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xA4u;
@@ -67134,7 +67134,7 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 		if (obstacle != 0u)
 		{
 			length = Vector3NormalizeReturnLength(frame + 0x24u, velocity);
-			stack_AC = (float)length;
+			length_2 = (float)length;
 			obstacle_velocity = obstacle + 0x14u;
 			Vector3NormalizeReturnLength(frame + 0x98u, obstacle_velocity);
 			Vector3CrossProduct(frame + 0x18u, frame + 0x24u, frame);
@@ -67156,7 +67156,7 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 				return stack_B0;
 			}
 			dot = Vector3DotProduct(frame + 0x24u, obstacle_velocity);
-			if (x87_round(stack_AC * 0.9f) <= dot)
+			if (x87_round(length_2 * 0.9f) <= dot)
 			{
 				stack_B0 = ebp;
 				move_to_point_steering_2 = move_to_point_steering_3;
@@ -67191,8 +67191,8 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 				if (!(x87_round(f0 + f0) > (double)local->at_6C[1]))
 				{
 					scale = 0x3FC00000u;
-					stack_CC = frame + 0xCu;
-					VectorScale(move_to_point_steering_2 + 0x2Cu, stack_CC, scale);
+					vector = frame + 0xCu;
+					VectorScale(move_to_point_steering_2 + 0x2Cu, vector, scale);
 					Vector3NormalizeReturnLength(frame + 0x98u, frame + 0xCu);
 					mover += 0x20Cu;
 					VectorLerp(mover, mover, frame + 0x98u, 0x3E99999Au);
@@ -67208,16 +67208,16 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 			else
 				f0 = -FLOAT_AT(EntitySpec_speed_sideways(Entity_spec(mover)));
 			scale = float_to_bits((float)f0);
-			stack_CC = frame;
+			vector = frame;
 		}
 		else
 		{
 			Vector3NormalizeReturnLength(frame + 0x24u, velocity);
 			dot = Vector3DotProduct(frame + 0xCu, velocity);
 			scale = float_to_bits((float)x87_round(dot * 1.5));
-			stack_CC = frame + 0x24u;
+			vector = frame + 0x24u;
 		}
-		VectorScale(move_to_point_steering_2 + 0x2Cu, stack_CC, scale);
+		VectorScale(move_to_point_steering_2 + 0x2Cu, vector, scale);
 		Vector3NormalizeReturnLength(frame + 0x98u, frame + 0xCu);
 		mover += 0x20Cu;
 		VectorLerp(mover, mover, frame + 0x98u, 0x3E99999Au);

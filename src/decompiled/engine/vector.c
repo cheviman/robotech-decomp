@@ -1451,7 +1451,7 @@ void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 void MatrixSetHeadingPitch(uint32_t out, uint32_t heading, uint32_t pitch, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t matrix3x3 = 0;
-	float stack = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
+	float stack = 0, yy = 0, stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	matrix3x3 = out;
@@ -1462,16 +1462,16 @@ void MatrixSetHeadingPitch(uint32_t out, uint32_t heading, uint32_t pitch, uint3
 	f1 = f0;
 	f0 = t1;
 	stack_1FFFFC = (float)x87_sin(f1);
-	stack_1FFFF8 = (float)x87_cos(f0);
+	yy = (float)x87_cos(f0);
 	f0 = x87_sin(f0);
-	Matrix3x3_yy(matrix3x3) = stack_1FFFF8;
+	Matrix3x3_yy(matrix3x3) = yy;
 	Matrix3x3_xx(matrix3x3) = stack;
 	Matrix3x3_xy(matrix3x3) = (float)-x87_round(stack_1FFFFC * f0);
-	Matrix3x3_xz(matrix3x3) = (float)x87_round((double)stack_1FFFF8 * stack_1FFFFC);
+	Matrix3x3_xz(matrix3x3) = (float)x87_round((double)yy * stack_1FFFFC);
 	Matrix3x3_yz(matrix3x3) = (float)f0;
 	Matrix3x3_zx(matrix3x3) = -stack_1FFFFC;
 	Matrix3x3_zy(matrix3x3) = (float)-x87_round(f0 * stack);
-	Matrix3x3_zz(matrix3x3) = (float)x87_round((double)stack_1FFFF8 * stack);
+	Matrix3x3_zz(matrix3x3) = (float)x87_round((double)yy * stack);
 	*p_ecx = float_to_bits(stack);
 	*p_eax = matrix3x3;
 }
@@ -2314,7 +2314,7 @@ uint32_t VectorClampToBounds(uint32_t axis, uint32_t out, uint32_t minimum, uint
 void VectorClosestPointOnSegment(uint32_t point, uint32_t start, uint32_t end, uint32_t direction, uint32_t length, uint32_t closest)
 {
 	uint32_t difference_ptr = 0, dot_ptr = 0, frame = 0, projection_bits = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
-	float stack = 0;
+	float projection = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -2330,11 +2330,11 @@ void VectorClosestPointOnSegment(uint32_t point, uint32_t start, uint32_t end, u
 	vector3 = direction;
 	dot_ptr = frame;
 	t2 = x87_round((double)Vector3_z(vector3) * FLOAT_AT(dot_ptr + 8u));
-	stack = (float)x87_round(t2 + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(dot_ptr + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(dot_ptr))));
-	projection_bits = float_to_bits(stack);
-	if (!(stack < 0.0f))
+	projection = (float)x87_round(t2 + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(dot_ptr + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(dot_ptr))));
+	projection_bits = float_to_bits(projection);
+	if (!(projection < 0.0f))
 	{
-		if (!(stack > x87_float(length)))
+		if (!(projection > x87_float(length)))
 		{
 			vector3 = direction;
 			vector3_2 = start;

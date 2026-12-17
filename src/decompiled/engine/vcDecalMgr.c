@@ -1090,7 +1090,7 @@ uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, ui
 {
 	DecalMgrAddTriangles_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, point_offset = 0, points_left = 0, ring_end = 0, ring_slot = 0, source_point = 0, third_position = 0, triangle_capacity = 0, triangle_count = 0, triangle_head = 0, triangle_offset = 0, triangles = 0, triangles_left = 0, uv_offset = 0, vc_decal_mgr = 0, vector3 = 0;
-	uint32_t points_2 = 0, stack_1FFFFC = 0;
+	uint32_t points_2 = 0, source_point_2 = 0;
 	uint32_t t4 = 0, t5 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
@@ -1112,7 +1112,7 @@ uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, ui
 	vc_decal_mgr = ring;
 	local->at_0[2] = frame + 0x1Cu;
 	local->at_0[5] = frame + 0x1Cu;
-	stack_1FFFFC = points + 0x18u;
+	source_point_2 = points + 0x18u;
 	local->at_0[0] = triangles_left;
 	do
 	{
@@ -1135,7 +1135,7 @@ uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, ui
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Vector3_x(vector3));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
-		source_point = stack_1FFFFC;
+		source_point = source_point_2;
 		triangles = vcDecalMgr_triangles(vc_decal_mgr);
 		local->at_0[3] = source_point - 0xCu;
 		local->at_0[1] = triangles + triangle_offset + 0xCu;
@@ -1172,7 +1172,7 @@ uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, ui
 			MEMF(vcDecalMgr_triangles(vc_decal_mgr) + uv_offset + 0x20u) = (float)x87_round(x87_round((double)local->at_30 * 0.5) + 0.5);
 		} while (t4 != 1u);
 		t5 = local->at_0[0];
-		stack_1FFFFC = stack_1FFFFC + 0xCu;
+		source_point_2 = source_point_2 + 0xCu;
 		local->at_0[0] = t5 - 1u;
 	} while (t5 != 1u);
 	triangles_left = local->triangles_left;
@@ -1455,7 +1455,7 @@ void DecalMgrBuildPendingDecals(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ed
 void DecalMgrRetireExpired(uint32_t handle)
 {
 	uint32_t capacity = 0, decal_group = 0, decals = 0, ecx = 0, group_offset = 0, head = 0, next_group = 0, next_head = 0, remaining = 0, vc_decal_mgr = 0, vc_decal_mgr_handle = 0;
-	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, vc_decal_mgr_2 = 0;
+	uint32_t stack = 0, stack_8 = 0, stack_C = 0, group_offset_2 = 0, remaining_2 = 0, vc_decal_mgr_2 = 0;
 	uint32_t t1 = 0;
 
 	vc_decal_mgr_handle = handle;
@@ -1478,15 +1478,15 @@ void DecalMgrRetireExpired(uint32_t handle)
 	stack_8 = ecx;
 	if (vcDecalMgr_group_count(vc_decal_mgr) <= (int32_t)ecx)
 		return;
-	stack_10 = ecx;
+	group_offset_2 = ecx;
 	do
 	{
 		decal_group = vcDecalMgr_groups(vc_decal_mgr);
-		group_offset = stack_10;
+		group_offset = group_offset_2;
 		remaining = MEM32(decal_group + group_offset + 0x1Cu);
 		head = MEM32(decal_group + group_offset + 0x18u);
 		decal_group += group_offset;
-		stack_14 = remaining;
+		remaining_2 = remaining;
 		if ((int32_t)remaining > 0)
 		{
 			decals = MEM32(decal_group + 0x24u);
@@ -1497,7 +1497,7 @@ void DecalMgrRetireExpired(uint32_t handle)
 			{
 				if ((int32_t)MEM32(decal_group + 4u) < (int32_t)(stack - MEM32((x86_srem64((uint32_t)((int32_t)next_head >> 31), next_head, capacity) << 4) + decals)))
 				{
-					stack_14 = stack_14 - 1u;
+					remaining_2 = remaining_2 - 1u;
 					head = x86_srem64((uint32_t)((int32_t)(head + 1u) >> 31), head + 1u, capacity);
 				}
 				next_head++;
@@ -1505,13 +1505,13 @@ void DecalMgrRetireExpired(uint32_t handle)
 				stack_C = t1 - 1u;
 			} while (t1 != 1u);
 			vc_decal_mgr = vc_decal_mgr_2;
-			remaining = stack_14;
+			remaining = remaining_2;
 		}
 		MEM32(decal_group + 0x18u) = head;
 		MEM32(decal_group + 0x1Cu) = remaining;
 		next_group = stack_8 + 1u;
 		stack_8 = next_group;
-		stack_10 = stack_10 + 0x34u;
+		group_offset_2 = group_offset_2 + 0x34u;
 	} while ((int32_t)next_group < vcDecalMgr_group_count(vc_decal_mgr));
 }
 
@@ -1521,7 +1521,7 @@ void DecalMgrRetireExpired(uint32_t handle)
 uint32_t DecalMgrBuildVisibleList(uint32_t handle)
 {
 	uint32_t cached_handle = 0, decal_count = 0, decal_group = 0, decal_index = 0, decal_mgr_handle = 0, decal_offset = 0, decals = 0, group_offset = 0, group_offset_2 = 0, i = 0, ring_position = 0, ring_slot = 0, terrain = 0, terrain_record = 0, vc_class = 0, vc_decal_mgr = 0, vc_decal_mgr_2 = 0, vc_terrain = 0, visible_vertices = 0;
-	uint32_t stack = 0, stack_8 = 0, vc_decal_mgr_3 = 0;
+	uint32_t stack = 0, decal_index_2 = 0, vc_decal_mgr_3 = 0;
 
 	cached_handle = vcObjectCacheHandle;
 	decal_mgr_handle = handle;
@@ -1582,11 +1582,11 @@ uint32_t DecalMgrBuildVisibleList(uint32_t handle)
 	stack = decal_index;
 	if (vcDecalMgr_group_count(vc_decal_mgr_2) <= (int32_t)decal_index)
 		return group_offset_2;
-	stack_8 = decal_index;
+	decal_index_2 = decal_index;
 	do
 	{
 		decal_group = vcDecalMgr_groups(vc_decal_mgr_2);
-		group_offset = stack_8;
+		group_offset = decal_index_2;
 		decal_count = MEM32(decal_group + group_offset + 0x1Cu);
 		decal_group += group_offset;
 		if ((int32_t)decal_index < (int32_t)decal_count)
@@ -1612,7 +1612,7 @@ uint32_t DecalMgrBuildVisibleList(uint32_t handle)
 		}
 		group_offset_2 = stack + 1u;
 		stack = group_offset_2;
-		stack_8 = stack_8 + 0x34u;
+		decal_index_2 = decal_index_2 + 0x34u;
 	} while ((int32_t)group_offset_2 < vcDecalMgr_group_count(vc_decal_mgr_2));
 	return group_offset_2;
 }
@@ -1629,7 +1629,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 {
 	vcDecalMgrDraw_Locals *local = NULL;
 	uint32_t alpha = 0, cached_handle = 0, decal = 0, decal_group = 0, decals = 0, ebp = 0, edx = 0, fade = 0, fade_ms = 0, first_position = 0, fog_enable = 0, frame = 0, group_count = 0, ignored = 0, ignored_2 = 0, made_at = 0, next_decal = 0, next_group = 0, next_triangle = 0, record = 0, ring_position = 0, second_position = 0, third_position = 0, triangles_drawn = 0, vc_decal_mgr = 0, vc_decal_mgr_2 = 0, vc_decal_mgr_handle = 0, vc_object_cache_handle = 0, vertices = 0;
-	uint32_t stack = 0, stack_64 = 0, decal_2 = 0, stack_6C = 0, stack_70 = 0, vc_decal_mgr_3 = 0;
+	uint32_t triangles_drawn_2 = 0, stack = 0, decal_2 = 0, next_triangle_2 = 0, vertices_2 = 0, vc_decal_mgr_3 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x5Cu;
@@ -1720,17 +1720,17 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 		if (MEM32(decal_group + 0x28u) != ebp)
 		{
 			vertices = VertexBufferLockSpace(2u, MEM32(decal_group + 0x2Cu), frame);
-			stack_70 = vertices;
+			vertices_2 = vertices;
 			triangles_drawn = 0u;
-			stack = 0u;
-			stack_64 = ebp;
+			triangles_drawn_2 = 0u;
+			stack = ebp;
 			if ((int32_t)ebp < (int32_t)MEM32(decal_group + 0x28u))
 			{
 				do
 				{
 					decals = MEM32(decal_group + 0x24u);
 					fade_ms = MEM32(decal_group + 8u);
-					decal = (uint32_t)MEM16(MEM32(decal_group + 0x30u) + stack_64 * 2u) << 4;
+					decal = (uint32_t)MEM16(MEM32(decal_group + 0x30u) + stack * 2u) << 4;
 					made_at = MEM32(decal + decals);
 					decal += decals;
 					edx = local->at_0[2] - made_at;
@@ -1754,14 +1754,14 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 							alpha = x86_sdiv64((uint32_t)((int32_t)fade >> 31), fade, fade_ms) << 24;
 						}
 					}
-					stack_6C = 0u;
+					next_triangle_2 = 0u;
 					if ((int32_t)MEM32(decal + 0xCu) > 0)
 					{
 						local->at_0[4] = 0x48u;
 						local->at_0[3] = frame + 0x14u;
 						do
 						{
-							ring_position = MEM32(decal + 8u) + stack_6C;
+							ring_position = MEM32(decal + 8u) + next_triangle_2;
 							edx = x86_srem64((uint32_t)((int32_t)ring_position >> 31), ring_position, MEM32(vc_decal_mgr_2 + 8u)) * 0x3Cu + MEM32(vc_decal_mgr_2 + 0xCu);
 							first_position = edx;
 							local->at_14[0] = MEM32(first_position);
@@ -1784,18 +1784,18 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 							local->at_14[16] = MEM32(edx + 0x34u);
 							local->at_14[17] = MEM32(edx + 0x38u);
 							local->at_14[15] = MEM32(decal_group + 0x10u) | alpha;
-							x86_rep_movs32(stack_70, local->at_0[3], local->at_0[4] >> 2);
+							x86_rep_movs32(vertices_2, local->at_0[3], local->at_0[4] >> 2);
 							decal = decal_2;
-							next_triangle = stack_6C + 1u;
-							stack_70 = stack_70 + 0x48u;
+							next_triangle = next_triangle_2 + 1u;
+							vertices_2 = vertices_2 + 0x48u;
 							vc_decal_mgr_2 = vc_decal_mgr_3;
-							stack_6C = next_triangle;
+							next_triangle_2 = next_triangle;
 						} while ((int32_t)next_triangle < (int32_t)MEM32(decal + 0xCu));
 					}
-					triangles_drawn = stack + MEM32(decal + 0xCu);
-					next_decal = stack_64 + 1u;
-					stack = triangles_drawn;
-					stack_64 = next_decal;
+					triangles_drawn = triangles_drawn_2 + MEM32(decal + 0xCu);
+					next_decal = stack + 1u;
+					triangles_drawn_2 = triangles_drawn;
+					stack = next_decal;
 				} while ((int32_t)next_decal < (int32_t)MEM32(decal_group + 0x28u));
 				ebp = 0u;
 			}

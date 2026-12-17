@@ -1293,7 +1293,7 @@ uint32_t TargetListNegativeTeamGetCount(void)
 void TargetListBuild(uint32_t *p_game_object_family, uint32_t *p_type_count)
 {
 	uint32_t entity = 0, entity_ai = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, index = 0, is_player = 0, is_vehicle = 0, object = 0, object_count = 0, object_handle = 0, object_type = 0, player_handle = 0, target_list_negative_index = 0, target_list_positive_index = 0, type_count = 0, type_index = 0, valid_target = 0;
-	uint32_t object_count_2 = 0, stack = 0, stack_C = 0, stack_10 = 0;
+	uint32_t object_count_2 = 0, type_index_2 = 0, index_2 = 0, stack = 0;
 
 	x86_rep_stos32(TargetListNegative_VA, 0u, 0x1Eu);
 	x86_rep_stos32(TargetListPositive_VA, 0u, 0x1Eu);
@@ -1302,22 +1302,22 @@ void TargetListBuild(uint32_t *p_game_object_family, uint32_t *p_type_count)
 	*p_type_count = 0u;
 	TargetListPositiveCount = 0u;
 	TargetListNegativeCount = 0u;
-	stack = 0u;
+	type_index_2 = 0u;
 	if ((int32_t)type_count <= 0)
 	{
 		*p_game_object_family = game_object_family;
 		return;
 	}
-	stack_10 = 0x10u;
+	stack = 0x10u;
 	do
 	{
-		object_type = MEM32(stack_10 + game_object_family);
+		object_type = MEM32(stack + game_object_family);
 		if (object_type != 0u)
 		{
 			object_count = MEM32(object_type + 0x28u);
 			index = 0u;
 			object_count_2 = object_count;
-			stack_C = 0u;
+			index_2 = 0u;
 			if ((int32_t)object_count > 0)
 			{
 				do
@@ -1383,16 +1383,16 @@ void TargetListBuild(uint32_t *p_game_object_family, uint32_t *p_type_count)
 							}
 						}
 					}
-					index = stack_C + 1u;
-					stack_C = index;
+					index = index_2 + 1u;
+					index_2 = index;
 				} while ((int32_t)index < (int32_t)object_count_2);
 				game_object_family = GameObjectFamilies(2);
 			}
 		}
 		*p_type_count = GameObjectFamily_type_count(game_object_family);
-		type_index = stack + 1u;
-		stack = type_index;
-		stack_10 = stack_10 + 4u;
+		type_index = type_index_2 + 1u;
+		type_index_2 = type_index;
+		stack = stack + 4u;
 	} while ((int32_t)type_index < (int32_t)*p_type_count);
 	*p_game_object_family = game_object_family;
 }
@@ -4968,7 +4968,7 @@ uint32_t AIGroupSortNearestFirst(uint32_t passthrough, uint32_t group)
 uint32_t AIGroupFindNearestMember(uint32_t group, uint32_t reference_index)
 {
 	uint32_t ai_group = 0, frame = 0, ignored = 0, ignored_2 = 0, member = 0, member_object = 0, member_position = 0, next_index = 0, owner_handle = 0, reference_index_2 = 0, reference_object = 0, reference_position = 0, result = 0;
-	uint32_t result_2 = 0, stack = 0, stack_200000 = 0;
+	uint32_t result_2 = 0, stack = 0, next_index_2 = 0;
 	float stack_2C = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
@@ -4990,7 +4990,7 @@ uint32_t AIGroupFindNearestMember(uint32_t group, uint32_t reference_index)
 	else
 		reference_object = GameObjectLastObject;
 	EntityCopyPosition(reference_object, frame + 0xCu);
-	stack_200000 = 0u;
+	next_index_2 = 0u;
 	do
 	{
 		if ((int32_t)reference_index_2 >= 0 && (int32_t)reference_index_2 < 0x14)
@@ -5014,12 +5014,12 @@ uint32_t AIGroupFindNearestMember(uint32_t group, uint32_t reference_index)
 				if (stack_2C < x87_float(stack))
 				{
 					stack = float_to_bits(stack_2C);
-					result_2 = stack_200000;
+					result_2 = next_index_2;
 				}
 			}
 		}
-		next_index = stack_200000 + 1u;
-		stack_200000 = next_index;
+		next_index = next_index_2 + 1u;
+		next_index_2 = next_index;
 	} while ((int32_t)next_index < 0x14);
 	result = result_2;
 	g_esp = g_esp + 0x18u;
@@ -5203,7 +5203,7 @@ void AIGroupRefreshByGroupId(uint32_t group)
 {
 	bool L_09E880 = false, leave_loop = false;
 	uint32_t ai_group = 0, alive = 0, assign_roles = 0, count = 0, cursor = 0, ebp = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_2 = 0, entity_ai_3 = 0, group_2 = 0, group_limit = 0, group_limit_2 = 0, held = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, member = 0, member_ptr = 0, owner = 0, owner_handle = 0, pool_number = 0;
-	uint32_t side = 0, stack = 0, entity_ai_5 = 0;
+	uint32_t side = 0, pool_number_2 = 0, entity_ai_5 = 0;
 
 	ai_group = group;
 	ebp = 0u;
@@ -5272,7 +5272,7 @@ void AIGroupRefreshByGroupId(uint32_t group)
 		}
 	}
 	pool_number = 0u;
-	stack = 0u;
+	pool_number_2 = 0u;
 	do
 	{
 		if (EntityAICount <= (int32_t)pool_number)
@@ -5319,8 +5319,8 @@ void AIGroupRefreshByGroupId(uint32_t group)
 				}
 			}
 		}
-		pool_number = stack + 1u;
-		stack = pool_number;
+		pool_number = pool_number_2 + 1u;
+		pool_number_2 = pool_number;
 	} while ((int32_t)pool_number < 0x14);
 	assign_roles = AIGroup_assign_roles(ai_group);
 	if (assign_roles != 0u)
@@ -6202,18 +6202,18 @@ uint32_t AIPullMissileTriggerEntry(uint32_t ai)
 uint32_t AIChooseWeapon(uint32_t ai)
 {
 	uint32_t alive = 0, choice = 0, enough_missiles = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_handle = 0, entity_handle_3 = 0, fires = 0, fires_2 = 0, frame = 0, gun_spec = 0, has_launcher = 0, has_position = 0, ignored = 0, ignored_2 = 0, launcher_spec = 0, owner = 0, skill_tier_minus_one = 0;
-	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, choice_2 = 0, stack_20 = 0;
+	uint32_t stack = 0, stack_14 = 0, has_launcher_3 = 0, choice_2 = 0, has_launcher_2 = 0;
 	double distance = 0, f0 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	entity_ai = ai;
 	enough_missiles = 0u;
-	stack_20 = 0u;
+	has_launcher_2 = 0u;
 	stack = 0u;
 	choice_2 = 0xFFFFFFFFu;
 	stack_14 = 0u;
-	stack_18 = 0u;
+	has_launcher_3 = 0u;
 	if (entity_ai == 0u)
 	{
 		g_esp = g_esp + 0xCu;
@@ -6235,8 +6235,8 @@ uint32_t AIChooseWeapon(uint32_t ai)
 	if (Entity_gun_spec(entity_2) != enough_missiles)
 		stack_14 = 1u;
 	if (Entity_launcher_spec(entity_2) != enough_missiles)
-		stack_18 = 1u;
-	if (stack_14 != enough_missiles || stack_18 != enough_missiles)
+		has_launcher_3 = 1u;
+	if (stack_14 != enough_missiles || has_launcher_3 != enough_missiles)
 	{
 		entity_handle = ObjectGetTargetHandle(entity_2);
 		entity_handle_3 = entity_handle;
@@ -6255,7 +6255,7 @@ uint32_t AIChooseWeapon(uint32_t ai)
 		distance = VectorDistance(frame, entity_2 + 8u);
 		launcher_spec = Entity_launcher_spec(entity_2);
 		if (launcher_spec != 0u && distance <= FLOAT_AT(WeaponSpec_range(launcher_spec)) && distance >= FLOAT_AT(WeaponSpec_min_range(launcher_spec)))
-			stack_20 = 1u;
+			has_launcher_2 = 1u;
 		gun_spec = Entity_gun_spec(entity_2);
 		if (gun_spec != 0u && distance <= FLOAT_AT(WeaponSpec_range(gun_spec)))
 		{
@@ -6263,9 +6263,9 @@ uint32_t AIChooseWeapon(uint32_t ai)
 			if (distance >= t1)
 				stack = 1u;
 		}
-		has_launcher = stack_18;
+		has_launcher = has_launcher_3;
 		if (has_launcher == 0u)
-			stack_20 = has_launcher;
+			has_launcher_2 = has_launcher;
 		fires = AIRollMissileChance(entity_ai);
 		fires_2 = fires;
 		skill_tier_minus_one = EntityAI_skill_tier(entity_ai) - 1u;
@@ -6288,7 +6288,7 @@ uint32_t AIChooseWeapon(uint32_t ai)
 				f0 = x87_round(FLOAT_AT(EntitySpec_missiles(Entity_spec(entity_2))) * 0.7f);
 				if (f0 < (double)Entity_missiles(entity_2))
 					enough_missiles = 1u;
-				if (has_launcher != 0u && stack_20 != 0u && enough_missiles != 0u && fires_2 != 0u)
+				if (has_launcher != 0u && has_launcher_2 != 0u && enough_missiles != 0u && fires_2 != 0u)
 				{
 					choice_2 = 1u;
 					choice = choice_2;
@@ -6300,7 +6300,7 @@ uint32_t AIChooseWeapon(uint32_t ai)
 					g_esp = g_esp + 0xCu;
 					return 0u;
 				}
-				if (has_launcher == 0u || stack_20 == 0u)
+				if (has_launcher == 0u || has_launcher_2 == 0u)
 				{
 					choice = choice_2;
 					g_esp = g_esp + 0xCu;
@@ -6314,7 +6314,7 @@ uint32_t AIChooseWeapon(uint32_t ai)
 		}
 		if (f0 < (double)Entity_missiles(entity_2))
 			enough_missiles = 1u;
-		if (has_launcher != 0u && stack_20 != 0u && enough_missiles != 0u && fires_2 != 0u)
+		if (has_launcher != 0u && has_launcher_2 != 0u && enough_missiles != 0u && fires_2 != 0u)
 		{
 			choice_2 = 1u;
 			choice = choice_2;
@@ -6326,7 +6326,7 @@ uint32_t AIChooseWeapon(uint32_t ai)
 			g_esp = g_esp + 0xCu;
 			return 0u;
 		}
-		if (has_launcher == 0u || stack_20 == 0u)
+		if (has_launcher == 0u || has_launcher_2 == 0u)
 		{
 			choice = choice_2;
 			g_esp = g_esp + 0xCu;
@@ -9962,7 +9962,7 @@ uint32_t AIActionFindNearestTarget(uint32_t ai, uint32_t entity)
 {
 	AIActionFindNearestTarget_Locals *local = NULL;
 	uint32_t entity_2 = 0, entity_ai = 0, entity_handle = 0, entity_handle_2 = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, node_count = 0, node_handle = 0, node_type = 0, own_part = 0, radius = 0, ray_clear = 0, spec = 0;
-	uint32_t entity_ai_2 = 0, stack = 0, entity_3 = 0, ai_2 = 0;
+	uint32_t entity_ai_2 = 0, distance_2 = 0, entity_3 = 0, ai_2 = 0;
 	double distance = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -9973,7 +9973,7 @@ uint32_t AIActionFindNearestTarget(uint32_t ai, uint32_t entity)
 	entity_ai = ai;
 	i = 0u;
 	entity_ai_2 = 0u;
-	stack = 0x49742400u;
+	distance_2 = 0x49742400u;
 	if (entity_ai != 0u)
 	{
 		entity_2 = entity;
@@ -10014,9 +10014,9 @@ uint32_t AIActionFindNearestTarget(uint32_t ai, uint32_t entity)
 							if (ray_clear != 0u)
 							{
 								distance = VectorDistance(frame, frame + 0xCu);
-								if (distance < x87_float(stack))
+								if (distance < x87_float(distance_2))
 								{
-									stack = float_to_bits((float)distance);
+									distance_2 = float_to_bits((float)distance);
 									entity_ai_2 = node_handle;
 								}
 							}

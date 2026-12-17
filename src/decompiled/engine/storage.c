@@ -24,7 +24,7 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 {
 	StorageDeviceCreateSaveGame_Locals *local = NULL;
 	uint8_t character = 0;
-	uint32_t device_2 = 0, eax = 0, edx = 0, esi = 0, found = 0, frame = 0, name_end_ptr = 0, name_number = 0, random_number = 0, save_game_signature_index = 0, saved_game_device = 0, slot_2 = 0, suffix_dwords = 0;
+	uint32_t device_2 = 0, eax = 0, edx = 0, esi = 0, found = 0, frame = 0, name_end_ptr = 0, name_number = 0, random_number = 0, save_game_device = 0, save_game_signature_index = 0, slot_2 = 0, suffix_dwords = 0;
 	uint32_t device_3 = 0;
 
 	g_esp = g_esp - 0x104u;
@@ -86,8 +86,8 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 				x86_rep_movs32(name_end_ptr, esi, suffix_dwords);
 				x86_rep_movs8(name_end_ptr + suffix_dwords * 4u, esi + suffix_dwords * 4u, eax & 3u);
 			}
-			saved_game_device = device_3;
-			found = SavedGamesContainsName(saved_game_device, frame);
+			save_game_device = device_3;
+			found = SavedGamesContainsName(save_game_device, frame);
 			if (found == 0u)
 				break;
 			name_number++;
@@ -107,8 +107,8 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 			save_game_signature_index++;
 		} while ((int32_t)save_game_signature_index < 8);
 		SavedGameVersion = 7u;
-		StorageDeviceWriteSaveGame(ebx, saved_game_device, SavedGameName_VA, SavedGameSignature_VA, 0x2E4u);
-		SavedGameDevice = saved_game_device;
+		StorageDeviceWriteSaveGame(ebx, save_game_device, SavedGameName_VA, SavedGameSignature_VA, 0x2E4u);
+		SavedGameDevice = save_game_device;
 		g_esp = g_esp + 0x104u;
 		return;
 	}
@@ -380,11 +380,11 @@ void StorageDevicesEnumerate(void)
 uint32_t StorageDevicesUnmountAll(void)
 {
 	uint32_t ebx = 0, record = 0, root_path = 0, unit_offset = 0, units = 0, vc_storage_device = 0;
-	uint32_t stack = 0;
+	uint32_t units_2 = 0;
 
 	units = vcMemoryUnitCount;
 	ebx = 0u;
-	stack = 0u;
+	units_2 = 0u;
 	if (units <= 0u)
 	{
 		vcMemoryUnitsInserted = ebx;
@@ -412,8 +412,8 @@ uint32_t StorageDevicesUnmountAll(void)
 			x86_rep_stos32(vc_storage_device + unit_offset + 0x3DC40u, 0u, 0xF710u);
 		}
 		unit_offset += 0x3DC40u;
-		units = stack + 1u;
-		stack = units;
+		units = units_2 + 1u;
+		units_2 = units;
 	} while (units < vcMemoryUnitCount);
 	vcMemoryUnitsInserted = ebx;
 	vcMemoryUnitsRemoved = ebx;
@@ -993,7 +993,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 	uint32_t zero = 0;
 	uint16_t time_part = 0;
 	uint32_t data_ptr = 0, data_size = 0, device_2 = 0, edx = 0, esi = 0, file_handle = 0, frame = 0, i = 0, name_2 = 0, result = 0, result_2 = 0;
-	uint32_t stack = 0, stack_44C = 0, stack_450 = 0, size_3 = 0, data_3 = 0;
+	uint32_t stack = 0, stack_44C = 0, buffer = 0, size_3 = 0, data_3 = 0;
 
 	g_esp = g_esp - 0x434u;
 	frame = g_esp;
@@ -1029,39 +1029,39 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		{
 			stack = time_part - 0xCu;
 			stack_44C = SavedGameNameNumberFormat_VA;
-			stack_450 = frame + 0x12Cu;
+			buffer = frame + 0x12Cu;
 		}
 		else
 		{
 			stack = time_part - 0xCu;
 			stack_44C = SavedGameNameNumberFormat_VA;
-			stack_450 = frame + 0x12Cu;
+			buffer = frame + 0x12Cu;
 		}
 	}
 	else
 	{
 		stack = time_part;
 		stack_44C = SavedGameNameSmallNumberFormat_VA;
-		stack_450 = frame + 0x12Cu;
+		buffer = frame + 0x12Cu;
 	}
 	g_ebx = ebx;
-	x86_call(xapi_wsprintfW, 0x0012E6C2u, 3, stack_450, stack_44C, stack);
+	x86_call(xapi_wsprintfW, 0x0012E6C2u, 3, buffer, stack_44C, stack);
 	x86_call(crt_wcscat, 0x0012E6D7u, 2, frame + 0x2Cu, frame + 0x12Cu);
 	time_part = local->at_C[1];
 	if (time_part >= 0xAu)
 	{
 		stack = time_part;
 		stack_44C = SavedGameNameNumberFormat_VA;
-		stack_450 = frame + 0x12Cu;
+		buffer = frame + 0x12Cu;
 	}
 	else
 	{
 		stack = time_part;
 		stack_44C = SavedGameNameSmallNumberFormat_VA;
-		stack_450 = frame + 0x12Cu;
+		buffer = frame + 0x12Cu;
 	}
 	g_ebx = ebx;
-	x86_call(xapi_wsprintfW, 0x0012E70Eu, 3, stack_450, stack_44C, stack);
+	x86_call(xapi_wsprintfW, 0x0012E70Eu, 3, buffer, stack_44C, stack);
 	x86_call(crt_wcscat, 0x0012E723u, 2, frame + 0x2Cu, frame + 0x12Cu);
 	if (local->at_C[0] <= 0xCu)
 	{

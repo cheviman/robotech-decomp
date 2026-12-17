@@ -16,7 +16,7 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 {
 	uint8_t character = 0, character_byte = 0;
 	uint32_t chunk_end = 0, drawn = 0, eax = 0, ebp = 0, glyph = 0, glyph_vertices = 0, ignored = 0, index = 0, length = 0, push_cursor = 0, text_next = 0, vertex = 0, vertex_colour = 0, vertex_words = 0;
-	uint32_t stack_8 = 0, chunk_end_2 = 0, stack_14 = 0, stack_18 = 0, y_2 = 0, stack_200000 = 0;
+	uint32_t stack_8 = 0, chunk_end_2 = 0, length_2 = 0, stack_18 = 0, y_2 = 0, stack_200000 = 0;
 	float stack = 0, stack_C = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0;
 
@@ -55,16 +55,16 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 	ebp = 0x3F800000u;
 	for (;;)
 	{
-		stack_14 = length;
+		length_2 = length;
 		if ((int32_t)length >= 0x40)
-			stack_14 = 0x40u;
-		vertex_words = (int32_t)(stack_14 * 0x70u) >> 2;
+			length_2 = 0x40u;
+		vertex_words = (int32_t)(length_2 * 0x70u) >> 2;
 		push_cursor = x86_call(D3DDevice_BeginPush_4, 0x0013E0ABu, 1, vertex_words + 5u);
 		MEM32(push_cursor + 8u) = (vertex_words << 18) + 0x40001818u;
 		MEM32(push_cursor) = 0x417FCu;
 		MEM32(push_cursor + 4u) = 8u;
 		glyph_vertices = push_cursor + 0xCu;
-		chunk_end = stack_14;
+		chunk_end = length_2;
 		index = drawn;
 		if (proportional == 0u)
 		{
@@ -185,7 +185,7 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 		MEM32(glyph_vertices + 4u) = 0u;
 		x86_call(D3DDevice_EndPush, 0x0013E390u, 1, glyph_vertices + 8u);
 		drawn = chunk_end_2;
-		eax = stack_8 - stack_14;
+		eax = stack_8 - length_2;
 		stack_8 = eax;
 		if ((int32_t)eax <= 0)
 			break;
