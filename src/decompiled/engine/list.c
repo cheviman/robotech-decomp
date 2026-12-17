@@ -24,84 +24,80 @@ void ListInit(uint32_t list)
 
 /* Sets the list's current node at offset 8 to its head and returns the head node's value, or 0 when the
    list is empty. */
-void ListGetFirst(uint32_t list, uint32_t *p_item, uint32_t *p_ecx)
+void ListGetFirst(uint32_t list, uint32_t *p_item, uint32_t *p_list_out)
 {
-	uint32_t eax = 0;
+	uint32_t first = 0;
 
-	*p_ecx = list;
-	eax = MEM32(*p_ecx);
-	if (eax == 0u)
+	*p_list_out = list;
+	first = Container_first(*p_list_out);
+	if (first == 0u)
 	{
-		eax = 0u;
-		*p_item = eax;
+		*p_item = 0u;
 		return;
 	}
-	MEM32(*p_ecx + 8u) = eax;
-	eax = MEM32(eax);
-	*p_item = eax;
+	Container_current(*p_list_out) = first;
+	*p_item = ContainerEntry_value(first);
 }
 
 /* Advances the list's current node at offset 8 to the node's next pointer and returns its value, or 0 at
    the end of the list. */
-void ListGetNext(uint32_t list, uint32_t *p_item, uint32_t *p_ecx)
+void ListGetNext(uint32_t list, uint32_t *p_item, uint32_t *p_list_out)
 {
-	uint32_t eax = 0;
+	uint32_t current = 0, next = 0;
 
-	*p_ecx = list;
-	eax = MEM32(*p_ecx + 8u);
-	if (eax != 0u)
+	*p_list_out = list;
+	current = Container_current(*p_list_out);
+	if (current != 0u)
 	{
-		eax = MEM32(eax + 4u);
-		MEM32(*p_ecx + 8u) = eax;
-		if (eax != 0u)
+		next = ContainerEntry_next(current);
+		Container_current(*p_list_out) = next;
+		if (next != 0u)
 		{
-			eax = MEM32(eax);
-			*p_item = eax;
+			*p_item = ContainerEntry_value(next);
 			return;
 		}
 	}
-	eax = 0u;
-	*p_item = eax;
+	*p_item = 0u;
 }
 
 /* Allocates a 12-byte node with crt_malloc holding arg1 and appends it to the list at arg0, updating
    head, tail, current and the count. */
 void ListAppend(uint32_t edx, uint32_t list, uint32_t value)
 {
-	uint32_t eax = 0, ecx = 0, value_2 = 0;
+	uint32_t container = 0, new_node = 0, value_2 = 0;
 	uint32_t list_2 = 0;
 
 	list_2 = list;
 	g_edx = edx;
 	x86_call(crt_malloc, 0x00118D08u, 1, 0xCu);
-	eax = g_eax;
-	ecx = list_2;
-	MEM32(eax) = 0u;
-	MEM32(eax + 8u) = 0u;
-	MEM32(eax + 4u) = 0u;
+	new_node = g_eax;
+	container = list_2;
+	MEM32(new_node) = 0u;
+	MEM32(new_node + 8u) = 0u;
+	MEM32(new_node + 4u) = 0u;
 	value_2 = value;
-	if (MEM32(ecx) != 0u)
+	if (Container_first(container) != 0u)
 	{
-		MEM32(eax) = value_2;
-		MEM32(eax + 8u) = MEM32(ecx + 4u);
-		MEM32(MEM32(ecx + 4u) + 4u) = eax;
-		MEM32(ecx + 4u) = eax;
-		MEM32(ecx + 8u) = eax;
-		MEM32(ecx + 0xCu) = MEM32(ecx + 0xCu) + 1u;
+		MEM32(new_node) = value_2;
+		MEM32(new_node + 8u) = Container_last(container);
+		ContainerEntry_next(Container_last(container)) = new_node;
+		Container_last(container) = new_node;
+		Container_current(container) = new_node;
+		Container_count(container)++;
 		return;
 	}
-	MEM32(ecx) = eax;
-	MEM32(ecx + 4u) = eax;
-	MEM32(ecx + 8u) = eax;
-	MEM32(eax) = value_2;
-	MEM32(ecx + 0xCu) = MEM32(ecx + 0xCu) + 1u;
+	Container_first(container) = new_node;
+	Container_last(container) = new_node;
+	Container_current(container) = new_node;
+	MEM32(new_node) = value_2;
+	Container_count(container)++;
 }
 
 /* Unlinks the entry at offset 8 of the container, relinks its neighbours, crt_free's it and decrements
    the entry count at offset 0xC. */
 uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 {
-	uint32_t container_2 = 0, count = 0, current = 0, ebx = 0, edx_2 = 0, next = 0, previous = 0;
+	uint32_t container_2 = 0, count = 0, current = 0, current_2 = 0, ebx = 0, next = 0, previous = 0;
 
 	container_2 = container;
 	current = Container_current(container_2);
@@ -126,13 +122,13 @@ uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 		}
 		Container_last(container_2) = previous;
 		ContainerEntry_next(previous) = ebx;
-		edx_2 = Container_current(container_2);
-		g_edx = edx_2;
-		x86_call(crt_free, 0x00118DCAu, 1, edx_2);
-		edx_2 = g_edx;
+		current_2 = Container_current(container_2);
+		g_edx = current_2;
+		x86_call(crt_free, 0x00118DCAu, 1, current_2);
+		current_2 = g_edx;
 		Container_current(container_2) = Container_last(container_2);
 		Container_count(container_2)--;
-		return edx_2;
+		return current_2;
 	}
 	if (next != ebx)
 	{

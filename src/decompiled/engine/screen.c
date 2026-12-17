@@ -14,11 +14,11 @@
    vcScreenClear. */
 void ScreenClearViewport(uint32_t camera, uint32_t clear_color, uint32_t color, uint32_t clear_depth, uint32_t depth, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t esi = 0;
+	uint32_t viewport = 0;
 
-	esi = camera + 0x2C0u;
-	vcScreenSetViewport(esi);
-	x86_call(vcScreenClear_entry, 0x0011301Bu, 5, esi, clear_color, color, clear_depth, depth);
+	viewport = camera + 0x2C0u;
+	vcScreenSetViewport(viewport);
+	x86_call(vcScreenClear_entry, 0x0011301Bu, 5, viewport, clear_color, color, clear_depth, depth);
 	*p_eax = g_eax;
 	*p_edx = g_edx;
 }
@@ -47,28 +47,28 @@ void vcScreenSetVideoMode(uint32_t video_mode)
    vcScreenGamma, at most 255. */
 uint32_t vcScreenSetGamma(void)
 {
-	uint8_t eax = 0;
-	uint32_t eax_2 = 0, esi = 0, frame = 0;
+	uint8_t ramp_value = 0;
+	uint32_t frame = 0, level = 0, result = 0;
 	float stack = 0;
 
 	g_esp = g_esp - 0x300u;
 	frame = g_esp;
 	stack = (float)x87_round(1.0 / (double)vcScreenGamma);
 	x86_call(D3DDevice_GetGammaRamp, 0x00115D71u, 1, frame);
-	esi = 0u;
+	level = 0u;
 	do
 	{
-		eax = (uint8_t)x87_ftol(x87_round(x87_CIpow(0x115D93u, x87_round((double)(int32_t)esi * 0.003921569f), stack) * 255.0));
-		if ((uint8_t)eax > 0xFFu)
-			eax = 0xFFu;
-		MEM8(frame + 0x200u + esi) = eax;
-		MEM8(frame + 0x100u + esi) = eax;
-		MEM8(frame + esi) = eax;
-		esi++;
-	} while ((int32_t)esi < 0x100);
-	eax_2 = x86_call(D3DDevice_SetGammaRamp, 0x00115DCFu, 2, 2u, frame);
+		ramp_value = (uint8_t)x87_ftol(x87_round(x87_CIpow(0x115D93u, x87_round((double)(int32_t)level * 0.003921569f), stack) * 255.0));
+		if ((uint8_t)ramp_value > 0xFFu)
+			ramp_value = 0xFFu;
+		MEM8(frame + 0x200u + level) = ramp_value;
+		MEM8(frame + 0x100u + level) = ramp_value;
+		MEM8(frame + level) = ramp_value;
+		level++;
+	} while ((int32_t)level < 0x100);
+	result = x86_call(D3DDevice_SetGammaRamp, 0x00115DCFu, 2, 2u, frame);
 	g_esp = g_esp + 0x300u;
-	return eax_2;
+	return result;
 }
 
 void ScreenClearViewport_entry(void)
