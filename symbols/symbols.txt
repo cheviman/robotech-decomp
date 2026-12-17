@@ -38411,3 +38411,533 @@ param  MissionCompleteScreenDrawText  edi  screen_handle  @MissionCompleteScreen
 ret  SavedGamesListRefresh  esi  LoadGameScreen  # hands back the screen it was given, which its callers go on reading
 param  SubtitlesScreenSelectOption  eax  left  # whether left was pressed: its caller's flag from the pads' left; nonzero picks the first option
 param  VeritechChoiceScreenInit  eax  start  ScreenStart  # handed on to ScreenInitialize as its start
+# ======== section s-screen-elems (16-12-2026): game/screen_elements.c, game/saves.c, game/versus.c, game/stats.c, game/timers.c ========
+# parameters
+param  SavedGameDelete                                  arg0  device_index    # StorageDeviceDeleteSaveGame's device and the table's row (SavedGamesScreenDeleteSelected passes the screen's +0x124 device)
+param  SavedGameDelete                                  arg1  game_index      # the saved game within the device (the screen's +0x128, the list's cursor)
+param  SavedGamesRescan                                 arg0  device_index    # handed to SavedGamesCheckDevice
+param  SavedGamesScreenUpdateDeviceLabel                arg1  force           # set: the label is written again whether it changed or not (the screens pass 1, SavedGamesListRefresh 0)
+param  SavedGamesFreeTail                               eax   block           # the block handed to crt_free, 0 for none
+param  VersusCheckMatchEndSinglePlayerFromHandle        eax   player_handle   @Player  # resolved with GameObjectFromHandle; its entity's handle (+0x44) is asked whether it is alive
+param  VersusResultGetScoresReturn                      eax   result          # returned as it is
+param  StatsInit                                        arg1  init_argument   # kept, no less than 0, in StatsInitArgument
+param  TimerElement_StateMachine                        arg4  data            ScreenElementStart  # the started message (0xFFF9)'s data: +0x18 the player it is made for
+param  MessageBoxElement_StateMachine                   arg4  data            ScreenElementStart  # the started message's data: +0x18 the player
+param  LetterboxElement_StateMachine                    arg4  data            ScreenElementStart  # handed to ScreenElementInitialize
+param  TargetScreenMarkerDraw                           arg0  entry           GameObjectEntry     # TargetMarkerElement_StateMachine's entry
+param  TargetScreenMarkerDraw                           arg2  element         TargetMarkerElement  # +0x28 the player, the point history from +0x2C
+ret    VersusCheckMatchEnd                              eax   =match_over     # 1 when the match or the game is over: GameSessionCheckEnd then begins the mission's end
+# VersusResultGetScores' out arguments, each a value per player
+struct  PlayerCounts  8                                  # one count per player, both players'
+field   PlayerCounts  0  by_player  s32[2]              # the first player's, the second's
+param  VersusResultGetScores                            arg0  shots_fired     PlayerCounts  # out, may be 0: PlayerShotsFired
+param  VersusResultGetScores                            arg1  shots_hit       PlayerCounts  # out, may be 0: PlayerShotsHit
+param  VersusResultGetScores                            arg2  missiles_fired  PlayerCounts  # out, may be 0: PlayerMissilesFired
+param  VersusResultGetScores                            arg3  missiles_hit    PlayerCounts  # out, may be 0: PlayerMissilesHit
+param  PackArmorBarInit                                 ecx   element_start   ScreenElementStart  # handed to ScreenElementInitialize; its own player (+0x18) is read
+param  FriendlyReticleElementDrawTargetMarker           eax   player_entity   # its position (+8) is what the target's distance is measured from
+param  FriendlyReticleElementDrawTargetMarker           ecx   screen_position # the target's point on the screen (x at +0, y at +8)
+param  MissileLockElementMissLockSpriteUpdate           eax   player_entity   # its position (+8) is what the target's distance is measured from
+param  FriendlyReticleElementResetTargetSlot            eax   slot            # the target slot, shifted into its spin's byte offset (0x10 each)
+param  PickupReticleElement_DrawTargetReticle           eax   player_entity   # its position (+8) is what the target's distance is measured from
+param  PickupReticleElement_DrawTargetReticle           arg2  screen_position Vector3  # the target's point on the screen (x at +0, y at +8)
+param  PickupReticleElement_DrawTargetReticle           arg6  draw_pulse      # set: the pulsing ring is drawn too (the player's flag state is 1)
+param  TargetLockDrawMarker                             eax   player_entity   # its position (+8) is what the target's distance is measured from
+param  TargetLockDrawBracket                            eax   lock_index      # which lock's brackets: indexes the corner angle table (0x10 each)
+param  TargetLockResetCornerAngles                      eax   lock_index      # shifted into its corner angles' byte offset (0x10 each)
+param  HealthBarInit                                    ecx   element_start   ScreenElementStart  # handed to ScreenElementInitialize; its own player (+0x18) is read
+param  SniperChargeGaugeInit                            ecx   element_start   ScreenElementStart  # handed to ScreenElementInitialize; its own player (+0x18) is read
+param  GunAmmoGaugeElementInit                          ecx   element_start   ScreenElementStart  # handed to ScreenElementInitialize; its own player (+0x18) is read
+param  GameObjectDrawRadarMarker                        arg1  model_index  # the radar object (RadarElement_objects) drawn as the marker
+param  GameObjectDrawRadarMarker                        arg2  highlight  # not negative: also draws radar object 9, half as big again, under the marker
+param  GameObjectDrawRadarMarker                        arg3  marker_color  # LineVerticesDrawTransformed's colour of the stalk line
+param  GameObjectDrawRadarMarker                        arg4  above  # 0 draws only a marker below the radar's plane, else only one above it
+param  GameObjectDrawRadarMarker                        arg5  proximity  # the marker's model is drawn with 1.0 less it
+ret MessageBoxElementIsShowing eax =showing
+ret MessagePortraitShow edx =game_time
+ret ScreenElementSetVisible eax =screen_element
+ret TextLabelElementSetText eax =label_element
+# locals
+local  SavedGamesResetSlots                         0002E171,0002E1B5  esi  devices_left                 # counts StorageDeviceSavedGamesCount down to 0
+local  SavedGamesResetSlots                         0002E181,0002E1AF  edx  free_space_ptr               # walks each device's free_space (+0x3708), its record cleared and count and status set around it
+local  SavedGamesContainsName                       0002E1CE  ebp  game_count                   # DeviceSavedGames.count (+0x3700) of the device searched: the loop's bound
+local  SavedGamesContainsName                       0002E1D9,0002E22B,0002E22F  eax  found                        # 0, or 1 once a saved game's name is the one asked
+local  SavedGamesContainsName                       0002E1E1,0002E21E  ebx  game_record                  # walks the device's saved games, 0x370 bytes each
+local  SavedGamesContainsName                       0002E1E7,0002E209  esi  record_name_ptr              # walks the record's name in the string compare
+local  SavedGamesContainsName                       0002E1F0,0002E1FC  eax  name_byte                    # a byte of the name looked for, compared with the record's
+local  SavedGamesContainsName                       0002E1F2,0002E1FF  edx  name_char                    # the same byte: 0 ends the compare
+local  SavedGamesContainsName                       0002E1E3,0002E206  ecx  name_cursor                  # the name compared with each game's
+local  SavedGamesContainsName                       0002E210,0002E216  ecx  difference                   # 0 when they match
+local  SavedGamesFree                               0002E240,0002E24A  eax  block                        # the table of saved games, handed to crt_free
+local  SavedGameDelete                              0002E461  esi  device                       # copy of the device index: StorageDeviceDeleteSaveGame's and the table's row
+local  SavedGameDelete                              0002E466  edi  game                         # copy of the game index: the record cleared
+local  SavedGamesCheckDevice                        0002E7F8  eax  device_record                # the device's row of the table: count and status written when no device is present
+local  SavedGamesCheckDevice                        0002E766,0002E79E  edi  device_record                # the row's offset, then its address: free_space and status
+local  SavedGamesClearDevice                        0002E82C  edx  device_record                # the device's row of the table, cleared
+local  SavedGamesFillDeviceEntry                    0002E88D,0002E921  esi  device_offset                # device_index * 0x370C into the table
+local  SavedGamesFillDeviceEntry                    0002E8BD  ebp  device_record                # the device's row: free_space against the size a game needs
+local  SavedGamesReadDeviceGame                     0002E9DE,0002EA1A  esi  slot_offset                  # the offset of the game's record in the table: device * 0x370C + game * 0x370
+local  SavedGamesReadDeviceGame                     0002E9E5  edi  game_index                   # DeviceSavedGames.count: the next file of the device to read into its slot
+local  SavedGamesScreenUpdateDeviceLabel            000BB5F4,000BB617,000BB625,000BB647,000BB660,000BB682,000BB690  ecx  character                    # a byte of the string being copied or measured
+local  SavedGamesScreenUpdateDeviceLabel            000BB5E8,000BB5F6,000BB60D,000BB619,000BB622,000BB63B,000BB649,000BB653,000BB662,000BB678,000BB684,000BB68D  eax  length_scan                  # walks a string to find its length, then holds that length
+local  SavedGamesScreenUpdateDeviceLabel            000BB5F0,000BB5F9,000BB643,000BB64C  edx  dest_ptr                     # the label in the frame, as it is filled
+local  SavedGamesScreenUpdateDeviceLabel            000BB615,000BB657,000BB680  edx  source_start                 # the start of the string being measured
+local  SavedGamesScreenUpdateDeviceLabel            000BB5A5  edi  clear_ptr                    # the label's buffer, zeroed
+local  SavedGamesScreenUpdateDeviceLabel            000BB624,000BB628,000BB68F,000BB693  edi  append_ptr                   # walks to the end of the label, where the next text goes
+local  SavedGamesScreenUpdateDeviceLabel            000BB5C6  esi  drive_name                   # the device's drive letter name, compared with ""
+local  SavedGamesScreenUpdateDeviceLabel            000BB69D  esi  source_ptr                   # the string appended
+local  SavedGamesScreenUpdateDeviceLabel            000BB69A  ecx  dword_count                  # length >> 2: the words rep movs copies
+local  SavedGamesGetSlotDescription                 000BE181,000BE1B5  esi  result_buffer                # the caller's buffer, handed back
+local  SavedGamesGetSlotDescription                 000BE189  edx  format                       # crt_sprintf's format: the text just copied into the frame
+local  SavedGamesGetDeviceDescription               000BE206,000BE218  ebp  free_blocks                  # the device's free space in 16 KB blocks (8000 when it is not ready)
+local  SavedGamesGetDeviceDescription               000BE240  eax  character                    # 
+local  SavedGamesGetDeviceDescription               000BE2B0  edx  character                    # 
+local  SavedGamesGetDeviceDescription               000BE230,000BE270,000BE280,000BE2D5,000BE2E3  ecx  character                    # 
+local  SavedGamesGetDeviceDescription               000BE291  ecx  tail_length                  # the length, whose low two bits rep movsb copies
+local  SavedGamesGetDeviceDescription               000BE229,000BE235  edx  dest_ptr                     # the text in the frame, as it is filled
+local  SavedGamesGetDeviceDescription               000BE267,000BE2D3  edx  source_start                 # the start of the string being measured
+local  SavedGamesGetDeviceDescription               000BE23E,000BE243,000BE27E,000BE283,000BE28F,000BE2E2,000BE2E6  edi  append_ptr                   # walks to the end of the frame's string, where the next text goes
+local  SavedGamesGetDeviceDescription               000BE28D,000BE28F,000BE2F0  esi  source_ptr                   # the string appended
+local  SavedGamesGetDeviceDescription               000BE2A9  esi  copy_offset                  # the caller's buffer less the frame's text
+local  SavedGamesGetDeviceDescription               000BE300  esi  result_buffer                # the caller's buffer, handed to crt_sprintf and back
+local  SavedGamesGetDeviceDescription               000BE28A,000BE2ED  ecx  dword_count                  # length >> 2: the words rep movs copies
+local  SavedGamesGetDeviceDescription               000BE2A5,000BE2B5  ecx  text_ptr                     # walks the frame's text as it is copied to the caller
+local  SavedGamesGetDeviceDescription               000BE293  eax  out_buffer                   # the buffer given, reloaded
+local  SavedGameSetName                             0002EF70  ecx  character                    # a byte of the name copied into SavedGameName
+local  SavedGameSetName                             0002EF60,0002EF75  eax  name_ptr                     # walks the name given
+local  SavedGameSetName                             0002EF69  edx  copy_offset                  # from the name given to SavedGameName
+local  SavedGameDataApply                           0002F050,0002F0BC  eax  version                      # SavedGameVersion: how much of the record is applied
+local  SavedGameDataApply                           0002F028,0002F045  esi  stat_offset                  # 4 a saved stat
+local  AwardRankIncrement                           0002F1FD  eax  rank                         # AwardRanks(award), one more
+local  SavedGameRecordVeritechUsed                  0002F2F0  eax  recorded_veritech            # SavedGameVeritechUsed before: -1 none yet
+local  CheatIsOn                                    0002F35B,0002F35D,0002F361  eax  is_on                        # 1 when every bit of the mask is set in Cheats
+local  SavedGamesInit                               0002F4CC,0002F4DC,0002F4E1  eax  i                            # the byte of "JACK" copied into SavedGameName
+local  SavedGamesInit                               0002F4D0  ecx  character                    # 
+local  VersusCheckMatchEndSinglePlayer              00024BC6,00024BCE,00024BEA,00024CCA  eax  player                       # the first player's object
+local  VersusResultGetScores                        00028474,00028499,000284BC,000284BF  eax  surprise_player              # VersusSurprisePlayer
+local  StatsSlotValuesRestoreOrAllocate             0002EFA6,0002EFE4  esi  stat_offset                  # walks SavedStatIds and SavedGame.stats, 4 bytes a tally
+local  StatsSlotValuesRestoreOrAllocate             0002EFB2  eax  stat_number                  # SavedStatIds' entry: the tally
+local  StatsInit                                    000303EB  ecx  init_argument                # arg1, clamped to 0 or more
+local  StatsInit                                    00030425  ecx  clear_count                  # the dwords rep stos clears
+local  StatsInit                                    00030438,0003044E  ecx  stats_left                   # StatsCount down to 0
+local  StatsInit                                    000303FA  esi  byte_size                    # 12 bytes a stat
+local  StatsInit                                    00030404,0003040C  edx  init_argument                # arg1, or 0 when it is negative
+local  StatsShutdown                                00030460,00030474  eax  block                        # the tallies, handed to crt_free
+local  StatsResetAllSlots                           000305A0  edx  stat_count                   # StatsCount
+local  StatsResetAllSlots                           000305B4,000305CC  eax  count_ptr                    # walks the tallies' count words (+8)
+local  TimerUpdate                                  0001E749  ecx  game_time                    # vcGameTime, stored as the timer's last time
+local  TimerUpdate                                  0001E77B  edx  seconds_floor                # the milliseconds divided by 1000 by a multiplication
+local  TimerUpdate                                  0001E78C  eax  seconds                      # 
+local  TimerUpdate                                  0001E78E  edx  seconds_sign                 # 
+local  TimerUpdateAll                               0001E7D1  eax  mission_timer                # what TimerUpdate answers
+local  TimerSlotAllocate                            0001E7F0,0001E80C,0001E826  eax  slot_index                   # 0x10 up to 0x50; -1 when none is free
+local  ScreenElementInitialize                      0003CB26  eax  result                       # what CameraSetPerspective answers, returned
+local  ScreenElementIsSelected                      0003CCC1,0003CCC4,0003CCCC,0003CCD5,0003CCD8,0003CCE3  eax  selected                     # the element's flags masked to the selected bit, then 0 or 1
+local  ScreenElementFreeCamera                      0003CC0C,0003CC16  eax  camera                       # ScreenElement_camera, handed to CameraFree
+local  ScreenFadeElementDraw                        0003CFCE  ecx  height                       # the viewport's height (bottom less top), the fade sprite's
+local  ScreenFadeElementSet                         0003D163,0003D167  ecx  mode_left                    # the mode, less each case tested
+local  TextDrawCenteredWithShadow                   000A425E  eax  left                         # the rect's left edge: the middle of the rect is half the width past it
+local  ScrolledTextElementStart                     000A4879  eax  sound                        # MenuCursorSound
+local  ScrolledTextElementDrawOpening               000A4940  edx  top                          # the rect's top edge
+local  ScrolledTextElement_Startup                  000A4D3D  edx  height                       # the screen rect's height, the shade sprite's
+local  ScrolledTextElement_Startup                  000A4F2F  eax  result                       # what UiElementInit answers, returned
+local  ScreenElementSetOwnPair                      000A50BC  eax  object                       # GameObjectLastObject, the element written
+local  ScreenElementSetPosition                     000A5249  ebx  left                         # the rect's left edge
+local  ScreenElementSetPosition                     000A5258  ebp  top                          # the rect's top edge
+local  ScreenElementSetPosition                     000A525D  edi  dx                           # the point's x less the left edge
+local  ScreenElementSetPosition                     000A526A  eax  dy                           # the point's z less the top edge
+local  ScreenElementSetPosition                     000A526E  edx  right                        # the moved right edge
+local  ScreenElementSetPosition                     000A5273  ecx  bottom                       # the moved bottom edge
+local  LetterboxElementDraw                         000C6230  edx  viewport_bottom              # vcViewportRect's bottom
+local  LetterboxElementDraw                         000C6244  eax  rect_bottom                  # 
+local  ButtonPromptElement_Startup                  000C6A3F,000C6A45  eax  result                       # what vcObjectCopyConstruct and vcObjectRelease answer, returned
+local  ButtonPromptElement_Shutdown                 000C6A66  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  ButtonPromptElement_Shutdown                 000C6A69  eax  result                       # what vcObjectRelease answers
+local  TextLabelElement_StateMachine                000C71BE  edx  text_start                   # the address after the text's first byte, taken off to give its length
+local  TextLabelElement_StateMachine                000C71C1  ecx  character                    # the byte read while the text's end is looked for
+local  TextLabelElement_StateMachine                000C71B6,000C71C3  eax  text_ptr                     # 
+local  ScreenElementRefreshTextLength               000C7417  edx  text_start                   # the address after the text's first byte
+local  ScreenElementRefreshTextLength               000C7420  ecx  character                    # the byte read while the text's end is looked for
+local  TextLabelElementSetString                    000C756B  eax  added_index                  # what ObjectAddString answers: the new string's index, when none was found
+local  TimerElementDraw                             000D19D4,000D19FF  esi  element_ptr                  # the timer element, then its text (+0x2C)
+local  TimerElementSetText                          000D1B90  ecx  character                    # the byte read while the text's end is looked for
+local  TimerElementSetText                          000D1BC3  edx  byte_copied                  # the byte copied into the element's text
+local  TimerElementSetText                          000D1BBF,000D1BC8  ecx  source_ptr                   # walks the text given
+local  TimerElementSetText                          000D1BC1  esi  dest_offset                  # from the text given to the element's text (+0x2C)
+local  TimerElementSetText                          000D1B87  edx  text_start                   # 
+local  MessagePortraitElement_StateMachine          000D23E8,000D2475  edx  sender                       # the message's sender, whose camera is freed
+local  MessagePortraitElement_StateMachine          000D242C,000D245B,000D246D,000D248E,000D2496  eax  picture_object               # the portrait picture's object, released
+local  MessagePortraitPlacePieces                   000D2257,000D2292,000D22D4,000D2313  edi  piece_rect                   # each portrait piece's rect in the element (+0x8C, +0x9C, +0xAC, +0xBC)
+local  MessageBoxElementDrawText                    000D2A1C,000D2B55  ecx  rect_right                   # the element rect's right edge, shifted and then put back
+local  MessageBoxElementDrawText                    000D2A14  edx  shifted_left                 # the rect's left edge moved 0x19 pixels right
+local  TextDrawWrappedAligned                       000D2760,000D27A3,000D27CE,000D2860,000D2876  eax  character                    # the byte of the text looked at
+local  TextDrawWrappedAligned                       000D2757,000D27D1  ebx  text_ptr                     # 
+local  TextDrawWrappedAligned                       000D2849  ebx  line_total                   # the lines laid out, read back from the frame
+local  TextDrawWrappedAligned                       000D27D6,000D28C1  edx  align_flags                  # bit 0 centred across, bit 1 centred down; handed to vcTextDrawAligned
+local  TextDrawWrappedAligned                       000D2864,000D2879  ecx  line_dest                    # where a line is copied to be drawn (frame+0x400)
+local  TextDrawWrappedAligned                       000D271B,000D271F  edi  clear_ptr                    # the buffer cleared
+local  TextDrawWrappedAligned                       000D2727,000D2766,000D27CC  edi  last_space                   # where the line can break
+local  TextDrawWrappedAligned                       000D2759,000D276E,000D27BB  esi  write_ptr                    # the wrapped text written
+local  TextDrawWrappedAligned                       000D2855,000D287A,000D28CB  esi  read_ptr                     # and read back a line at a time
+local  MissionBoundaryElementStart                  000E4A07,000E4A14  eax  text_ptr                     # walks the string 0x4A2, copied into the element's text
+local  MissionBoundaryElementStart                  000E4A0F,000E4A17  edx  dest_ptr                     # the element's text (+0x2C), as it is filled
+local  MissionBoundaryElementStart                  000E4A12  ecx  character                    # 
+local  MissionBoundaryElementDraw                   000E4A89,000E4A9C  ecx  warning_colour               # red at the element's text alpha
+local  MissionBoundaryElementDraw                   000E4AC0  eax  next_alpha                   # the text alpha plus 0x20, taken modulo 0xFF
+local  PackArmorBarInit                             000E4BEF  ecx  own_handle                   # the player the element is for
+local  PackArmorBarInit                             000E4C09,000E4C23  ecx  last_handle                  # 
+local  PackArmorBarInit                             000E4C13,000E4C29  edi  last_object                  # GameObjectLastObject
+local  PackArmorBarInit                             000E4C19,000E4C1E,000E4C42,000E4C47  eax  player                       # the element's player, whose entity is looked up (+0x44)
+local  PackArmorBarInit                             000E4C37,000E4C53  eax  entity                       # the player's entity: its spec and veritech are read
+local  PackArmorBarDraw                             000E4CC3,000E4CD9,000E4D07  ecx  object                       # GameObjectLastObject, then the player's entity
+local  PackArmorBarDraw                             000E4CB0,000E4CD3  edx  last_handle                  # 
+local  PackArmorBarElement_Startup                  000E5203,000E528A,000E531B,000E53A5,000E542F  eax  alpha                        # the colour's alpha byte
+local  PackArmorBarElement_Startup                  000E5210,000E5297,000E5328,000E53B2,000E543C  edx  green                        # 
+local  PackArmorBarElement_Startup                  000E5216,000E529D,000E532E,000E53B8,000E5442  ecx  red                          # 
+local  FriendlyReticleElement_Startup               000E5A04  eax  result                       # what QuadCenterOrigin answers, returned
+local  FriendlyReticleElement_Shutdown              000E5A33  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  FriendlyReticleElement_Shutdown              000E5A39  eax  result                       # what vcObjectRelease answers
+local  MissileLockElement_Shutdown                  000E6680  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  MissileLockElement_Shutdown                  000E6686  eax  result                       # what vcObjectRelease answers
+local  FriendlyReticleElementInitTargets            000E5872,000E589B  edi  target_slot_ptr              # walks the element's six targets (+0x2C), 0x14 bytes each
+local  PositionInterpolateClamped                   000E5A64  eax  direction                    # the frame's vector from start to end
+local  PositionInterpolateClamped                   000E5AB2  ebx  direction                    # 
+local  MissileLockElementAcquireTarget              000E6589  eax  last_handle                  # 
+local  MissileLockElementStateTrackTarget           000E6851,000E6875  ebp  player_entity                # the player's entity, handed to the sprite's update
+local  MissileLockElementStateTrackTarget           000E690F  eax  element_flags                # 
+local  MissileLockElementStateTrackTarget           000E67F3,000E6811,000E683B  ecx  last_handle                  # 
+local  MissileLockElementStateTrackTarget           000E6931  ecx  screen_x                     # the target projected
+local  MissileLockElementStateTrackTarget           000E6944  ecx  screen_y                     # 
+local  FriendlyReticleElementFindTargets            000E56B0,000E56B8,000E5798,000E57A0  eax  object                       # the object of the handle listed
+local  FriendlyReticleElementFindTargets            000E5675,000E5764  edi  type_list                    # the family's list of one object type
+local  FriendlyReticleElementFindTargets            000E5680,000E576F  ebp  object_count                 # that list's count (+0x28)
+local  FriendlyReticleElementFindTargets            000E561B  ecx  last_handle                  # 
+local  FriendlyReticleElementFindTargets            000E5722,000E5800  ecx  type_index                   # 
+local  FriendlyReticleElementFindTargets            000E569B,000E56E5,000E5783,000E57C7  esi  handle                       # the listed object's handle
+local  FriendlyReticleElementGatherTargets          000E6120,000E6128,000E6208,000E6210,000E62E7,000E62EF,000E63E2,000E63EA  eax  object                       # 
+local  FriendlyReticleElementGatherTargets          000E60EF,000E61DF  ebp  object_count                 # 
+local  FriendlyReticleElementGatherTargets          000E62AB,000E63A6  ebx  type_list                    # 
+local  FriendlyReticleElementGatherTargets          000E6089  ecx  last_handle                  # 
+local  FriendlyReticleElementGatherTargets          000E6192,000E6270,000E636B,000E644D  ecx  type_index                   # 
+local  FriendlyReticleElementGatherTargets          000E60E4,000E61D4  edi  type_list                    # the family's list of a type
+local  FriendlyReticleElementGatherTargets          000E62B6,000E634B,000E63B1,000E6431  edi  object_count                 # that list's count (+0x28), read back from the frame
+local  FriendlyReticleElementGatherTargets          000E632C,000E633D,000E6416,000E6427  edi  filled                       # the targets written
+local  FriendlyReticleElementGatherTargets          000E610B,000E6155,000E61F3,000E6237,000E62D2,000E63CD  esi  handle                       # the listed object's handle
+local  MissionMenuElement_Startup                   000E776E  edx  blue                         # MissionMenuElementColourBlue's byte
+local  MissionMenuElement_Startup                   000E76F2  eax  colour_low                   # the main menu sprite's top left colour, low word: blue and green
+local  MissionMenuElement_Startup                   000E7787  eax  colour_bytes                 # red and green over 0xDC alpha, shifted: the colour being composed
+local  MissionMenuElement_Shutdown                  000E77C0  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  MissionMenuElement_Shutdown                  000E77C6,000E77D2,000E77DE  eax  result                       # what vcObjectRelease answers
+local  TargetMarkerElementStart                     000E7ABA,000E7ACA  eax  point_ptr                    # walks the element's point history (+0x2C), 0xC bytes each
+local  TargetMarkerElementStart                     000E7ABD,000E7ACD  ecx  points_left                  # 0x1E down to 0
+local  TargetMarkerElement_Startup                  000E7B25  eax  result                       # what QuadCenterOrigin answers, returned
+local  TargetMarkerElement_Shutdown                 000E7B30  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  TargetMarkerElement_Shutdown                 000E7B3A  eax  result                       # what vcObjectRelease answers
+local  TargetReticleElement_Startup                 000E8595  eax  result                       # what QuadCenterOrigin answers, returned
+local  TargetReticleElement_Shutdown                000E85E6  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  TargetReticleElement_Shutdown                000E85EC,000E85F8  eax  result                       # what vcObjectRelease answers
+local  GunCrosshairElement_Shutdown                 000E9220  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  GunCrosshairElement_Shutdown                 000E9226,000E9232  eax  result                       # what vcObjectRelease answers
+local  PickupReticleElement_Startup                 000E984C  eax  result                       # what QuadCenterOrigin answers, returned
+local  PickupReticleElement_Shutdown                000E9883  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  PickupReticleElement_Shutdown                000E9889,000E9895  eax  result                       # what vcObjectRelease answers
+local  TargetReticleElementStart                    000E82A7,000E82D1,000E8306  ecx  last_handle                  # 
+local  TargetReticleElementStart                    000E82AD,000E82D7,000E830C  edx  last_object                  # 
+local  IncomingMissileElement_Draw                  000EA35C  eax  next_alpha                   # the alpha plus 0x20, taken modulo 0xFF
+local  IncomingMissileElement_Draw                  000EA2A2  ecx  last_handle                  # 
+local  IncomingMissileElement_Draw                  000EA320  ecx  text_colour                  # the alpha over red
+local  TargetLockUpdate                             000E8DD6  eax  element_flags                # TargetReticleElement's flags byte
+local  TargetLockUpdate                             000E8D13,000E8D3F,000E8FFE,000E9007,000E904D  edi  player_entity                # the player's entity, whose target and lock are drawn
+local  TargetLockUpdate                             000E8CB3,000E8CD2,000E8CFE  ecx  last_handle                  # 
+local  TargetLockUpdate                             000E8E02,000E8F75  ecx  screen_x                     # the target projected
+local  TargetLockUpdate                             000E8E15,000E8F8C  ecx  screen_y                     # 
+local  TargetLockUpdate                             000E8E9F  ecx  missile_count                # the entity's +0x1A4: how many locks
+local  TargetLockUpdate                             000E9019  ecx  position_x                   # the x the lock's position takes
+local  ItemHeldElementDraw                          000EA4D3,000EA4EE  edx  last_handle                  # 
+local  HudGaugeDraw                                 000EA850,000EA873,000EA8A5  ecx  last_handle                  # 
+local  HudGaugeDraw                                 000EA888  edi  gauge_entity                 # the player's entity, whose target is shown
+local  EnemyTargetElement_Startup                   000EAE59,000EAEE0,000EAF71,000EAFFB,000EB085  eax  alpha                        # the colour's alpha byte
+local  EnemyTargetElement_Startup                   000EAE66,000EAEED,000EAF7E,000EB008,000EB092  edx  green                        # 
+local  EnemyTargetElement_Startup                   000EAE6C,000EAEF3,000EAF84,000EB00E,000EB098  ecx  red                          # 
+local  EnemyTargetElement_Shutdown                  000EB68E,000EB699  esi  sprite                       # walks the category sprites, 0x3C bytes each
+local  HealthBarInit                                000EB71F  ecx  own_handle                   # the player the element is for
+local  HealthBarInit                                000EB739,000EB753  ecx  last_handle                  # 
+local  HealthBarInit                                000EB795  ecx  hit_points_ptr               # EntitySpec.hit_points: compared with 25000, scales the bar's height
+local  HealthBarInit                                000EB743,000EB759  edi  last_object                  # 
+local  HealthBarInit                                000EB749,000EB74E,000EB772,000EB777  eax  player                       # the element's player, whose entity is looked up (+0x44)
+local  HealthBarInit                                000EB767,000EB783  eax  entity                       # the player's entity
+local  HealthBarInit                                000EB78F  eax  entity_spec                  # the entity's first word, its EntitySpec
+local  HealthBarDraw                                000EB7D0,000EB7F3  ecx  last_handle                  # 
+local  HealthBarDraw                                000EB807,000EB82B  ecx  entity                       # the player's entity
+local  HealthBarElement_Startup                     000EBD43,000EBDCA,000EBE5B,000EBEE5,000EBF6F  eax  alpha                        # 
+local  HealthBarElement_Startup                     000EBD50,000EBDD7,000EBE68,000EBEF2,000EBF7C  edx  green                        # 
+local  HealthBarElement_Startup                     000EBD56,000EBDDD,000EBE6E,000EBEF8,000EBF82  ecx  red                          # 
+local  SniperChargeGaugeInit                        000EC11C  ecx  own_handle                   # the player the element is for
+local  SniperChargeGaugeInit                        000EC136,000EC150  ecx  last_handle                  # 
+local  SniperChargeGaugeInit                        000EC193  ecx  gun_ammo_ptr                 # EntitySpec.gun_ammo: scales the bar's height
+local  SniperChargeGaugeInit                        000EC140,000EC156  edi  last_object                  # 
+local  SniperChargeGaugeInit                        000EC146,000EC14B,000EC16F,000EC174  eax  player                       # the element's player, whose entity is looked up (+0x44)
+local  SniperChargeGaugeInit                        000EC164,000EC180  eax  entity                       # the player's entity
+local  SniperChargeGaugeInit                        000EC18D  eax  entity_spec                  # the entity's first word, its EntitySpec
+local  SniperChargeGaugeDraw                        000EC1D6,000EC200  edx  last_handle                  # 
+local  SniperChargeGaugeDraw                        000EC1F0,000EC206,000EC234  ecx  object                       # the object looked up: the player, then its entity
+local  SniperChargeGaugeElement_Startup             000EC6C0,000EC747,000EC7D8,000EC862,000EC94C  eax  alpha                        # 
+local  SniperChargeGaugeElement_Startup             000EC6CD,000EC754,000EC7E5,000EC86F  edx  green                        # 
+local  SniperChargeGaugeElement_Startup             000EC6D3,000EC75A,000EC7EB,000EC875  ecx  red                          # 
+local  SniperChargeGaugeElement_Startup             000EC95F  edx  red                          # 
+local  SniperChargeGaugeElement_Startup             000EC959  ecx  blue                         # 
+local  GunAmmoGaugeElementInit                      000ECABC  ecx  own_handle                   # the player the element is for
+local  GunAmmoGaugeElementInit                      000ECAD6,000ECAF0  ecx  last_handle                  # 
+local  GunAmmoGaugeElementInit                      000ECB33  ecx  gun_ammo_ptr                 # EntitySpec.gun_ammo: scales the bar's height
+local  GunAmmoGaugeElementInit                      000ECAE0,000ECAF6  edi  last_object                  # 
+local  GunAmmoGaugeElementInit                      000ECAE6,000ECAEB,000ECB0F,000ECB14  eax  player                       # the element's player, whose entity is looked up (+0x44)
+local  GunAmmoGaugeElementInit                      000ECB04,000ECB20  eax  entity                       # the player's entity
+local  GunAmmoGaugeElementInit                      000ECB2D  eax  entity_spec                  # the entity's first word, its EntitySpec
+local  HudDrawObjectGauge                           000ECB73,000ECB91  edx  last_handle                  # 
+local  HudDrawObjectGauge                           000ECBA5,000ECBC1  eax  entity                       # the player's entity, whose ammunition fills the bar
+local  GunAmmoGaugeElement_Startup                  000ECEC0,000ECF47,000ECFD8,000ED062,000ED0EC  eax  alpha                        # 
+local  GunAmmoGaugeElement_Startup                  000ECECD,000ECF54,000ECFE5,000ED06F,000ED0F9  edx  green                        # 
+local  GunAmmoGaugeElement_Startup                  000ECED3,000ECF5A,000ECFEB,000ED075,000ED0FF  ecx  red                          # 
+local  HudPieceDirectionDraw                        000ED55B,000ED56A,000ED576,000ED582,000ED596  esi  sprite                       # the arrow of the element's direction
+local  HudPieceDirectionDraw                        000ED55D  eax  colour                       # grey blue at the element's alpha
+local  RadarElementInit                             000ED8C4  ebp  game_object_entry            # the entry: its timer (+0x18) is set to -1
+local  RadarElementInit                             000ED94E,000ED96D  edi  object_slot                  # walks the element's ten radar objects (+0x2C)
+local  RadarElementInit                             000ED953  eax  radar_object                 # the ref object just made from a radar object
+local  RadarElementInit                             000ED9EE,000EDA1A,000EDA24  eax  radar_data                   # the radar object's data, whose +0x11C is the range
+local  ModelDrawWithStateOverride                   000EDA94,000EDA9F,000EDADB  ecx  cached_data                  # vcObjectCacheData
+local  ModelDrawWithStateOverride                   000EDA5E,000EDA74,000EDAD0  edi  cached_handle                # vcObjectCacheHandle
+local  ModelDrawWithStateOverride                   000EDAA9,000EDAE4,000EDAE8  edx  model_data                   # the model's data
+local  ModelDrawWithStateOverride                   000EDAF1,000EDB28,000EDB2C  esi  draw_state                   # the data at the model's +0xC, whose +0x30 is overridden with the alpha
+local  RadarElementMaxProximityOfType               000EEA32  esi  type_list                    # the family's list of the entity type asked
+local  RadarElementMaxProximityOfType               000EEA37  ebp  object_count                 # that list's count (+0x28)
+local  RadarElementMaxProximityOfType               000EEA53,000EEA68,000EEA70  eax  object                       # the listed handle, then its object
+local  RadarElementMaxProximityOfType               000EE9E0  ecx  last_handle                  # 
+local  RadarElementDraw                             000EED6F  edi  proximity_bits               # 
+local  RadarElement_StateMachine                    000EEF13,000EEF31  esi  object_slot                  # walks the element's ten radar objects (+0x2C)
+local  RadarElement_StateMachine                    000EEF16,000EEF34  edi  objects_left                 # 0xA down to 0
+local  SavedGamesScanFirstDevice                    0002E5B9  esi  device_record                # StorageDeviceSavedGames' record of the device
+local  SavedGamesScanFirstDevice                    0002E526,0002E54D  ecx  device_record                # 
+local  SavedGamesScanFirstDevice                    0002E565  ecx  device_count                 # StorageDeviceSavedGamesCount
+local  SavedGamesScanFirstDevice                    0002E595  ecx  device_index                 # SavedGamesScanDevice
+local  SavedGamesScanNextDevice                     0002E656,0002E67D  ecx  device_record                # StorageDeviceSavedGames' record of the device
+local  SavedGamesScanNextDevice                     0002E695  ecx  device_count                 # StorageDeviceSavedGamesCount
+local  SavedGamesScanNextDevice                     0002E6C4  ecx  device_index                 # SavedGamesScanDevice
+local  SavedGamesScanNextDevice                     0002E6E8  esi  device_record                # 
+local  SavedGamesTaskUpdate                         0002EC06  edx  game_offset                  # the game's index times its 0x370 bytes
+local  SavedGamesTaskUpdate                         0002EC18  ecx  character                    # the name copied byte by byte
+local  SavedGamesTaskUpdate                         0002EA8A  eax  task_ticks                   # SavedGamesTaskTicks, rescanned at 5
+local  SavedGamesTaskUpdate                         0002EAE9,0002EB25,0002EB5A,0002EBA1,0002EC63,0002EC94  eax  answer                       # what the scan steps answer
+local  SavedGamesTaskUpdate                         0002EB8C,0002EC4E  eax  game_count_ptr               # the device's game_count (+0x3700)
+local  SavedGamesTaskUpdate                         0002EBED,0002EC1A  eax  text                         # the string manager's text 0x7EF, copied
+local  SavedGamesTaskUpdate                         0002ED2B  eax  task_case                    # SavedGamesTask less 1
+local  SavedGamesTaskUpdate                         0002EBE0  esi  game_count                   # the device's game_count (+0x3700)
+local  SavedGamesTaskUpdate                         0002EC11,0002EC1D  esi  name_dest                    # where the new game's name is written (+0x94)
+local  SavedGamesListRefresh                        000BB875,000BBAA5,000BBB17  ebp  game_count                   # the device's saved games
+local  SavedGamesListRefresh                        000BB9F5  edx  copy_offset                  # the frame's name less the record's, for the byte copy
+local  SavedGamesListRefresh                        000BBA08  edx  name_buffer                  # frame + 8, where each slot's name is built
+local  SavedGamesListRefresh                        000BB9F7  ecx  character                    # 
+local  SavedGamesListRefresh                        000BB9E8,000BB9FC  eax  name_source                  # the saved game slot's name (+0x94), copied
+local  SavedGamesListRefresh                        000BBA48  eax  string_index                 # the index ObjectAddString answers
+local  SavedGamesListRefresh                        000BBA9B  eax  game_count                   # 
+local  SavedGamesListRefresh                        000BBB4F  eax  picture_level                # the selected slot's level, -1 for none
+local  SavedGamesScreenDeleteSelected               000BBC07,000BBC24  edx  message_buffer               # frame + 4, where the message is printed
+local  SavedGamesScreenDeleteSelected               000BBD1A,000BBD23  eax  new_selection                # one up, not below 0
+local  ItemHeldElement_Shutdown                     000EA660  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  ItemHeldElement_Shutdown                     000EA666  eax  result                       # what vcObjectRelease answers
+local  MessagePortraitElement_Shutdown              000D2143  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  MessagePortraitElement_Shutdown              000D2149  eax  result                       # what vcObjectRelease answers
+local  MenuArrowElement_Startup                     000ED7C0  eax  result                       # the sprite's texture, then what comes back in its place: returned
+local  MenuArrowElement_Startup                     000ED7D7,000ED7F1  eax  result                       # what UiElementSetBoundsFromObject answers
+local  PickupReticleElementBuildTargetList          000E95F0,000E95F8  eax  object                       # the player's object
+local  PickupReticleElementBuildTargetList          000E955B  ecx  last_handle                  # 
+local  PickupReticleElementBuildTargetList          000E95BF,000E9638  ecx  object_count                 # the type list's count (+0x28), read back from the frame
+local  PickupReticleElementBuildTargetList          000E9654  ecx  type_index                   # 
+local  PickupReticleElementBuildTargetList          000E95B4  edi  type_list                    # the family's list of a type
+local  PickupReticleElementBuildTargetList          000E95DB,000E9617  esi  handle                       # the listed object's handle
+local  FriendlyReticleElementDrawTargetMarker       000E5AFE  edi  screen_point                 # ecx: the projected screen position
+local  FriendlyReticleElementDrawTargetMarker       000E5B04  ebx  player_position              # the player entity's position (+8)
+local  FriendlyReticleElementDrawTargetMarker       000E5B3C  esi  screen_x                     # the screen position's x, truncated
+local  FriendlyReticleElementDrawTargetMarker       000E5B45,000E5BF7  edi  screen_y                     # its y, then less the half size
+local  FriendlyReticleElementDrawTargetMarker       000E5BE8  eax  half_size                    # the marker's distance scale times 64
+local  FriendlyReticleElementDrawTargetMarker       000E5D8B  ebx  marker_colour                # what UiElementSetColor paints the sprite with
+local  FriendlyReticleElementDrawTargetMarker       000E5CE3  esi  centre_x                     # x as a float, what QuadDrawRotated takes
+local  FriendlyReticleElementDrawTargetMarker       000E5D9A  edi  centre_y                     # 
+local  MissileLockElementMissLockSpriteUpdate       000E66A1  ebx  player_position              # the player entity's position (+8)
+local  MissileLockElementMissLockSpriteUpdate       000E66D9  esi  screen_x                     # the screen position's x, truncated
+local  MissileLockElementMissLockSpriteUpdate       000E66DF  eax  screen_y                     # 
+local  TargetLockDrawMarker                         000E8621  ebx  player_position              # the player entity's position (+8)
+local  TargetLockDrawMarker                         000E8659  esi  screen_x                     # 
+local  TargetLockDrawMarker                         000E865F  eax  screen_y                     # 
+local  TargetLockDrawBracket                        000E874B  edi  lock_slot                    # eax: which lock the brackets are of
+local  TargetLockDrawBracket                        000E8758  ebx  player_position              # the entity's position (+8)
+local  TargetLockDrawBracket                        000E879E,000E8857  esi  screen_x                     # then less the half size
+local  TargetLockDrawBracket                        000E87A7,000E8859  ebx  screen_y                     # 
+local  TargetLockDrawBracket                        000E884C  eax  half_size                    # 
+local  TargetLockDrawBracket                        000E8AD0  esi  centre_y                     # y as a float, what QuadDrawRotated takes second
+local  TargetLockDrawBracket                        000E8AD9  edi  centre_x                     # 
+local  PickupReticleElement_DrawTargetReticle       000E98A5  ebp  screen_point                 # arg2: the projected screen position
+local  PickupReticleElement_DrawTargetReticle       000E98B1  ebx  player_position              # the player entity's position (+8)
+local  PickupReticleElement_DrawTargetReticle       000E98F4  esi  screen_x                     # 
+local  PickupReticleElement_DrawTargetReticle       000E98FD  ebx  screen_y                     # 
+local  PickupReticleElement_DrawTargetReticle       000E99A2  eax  half_size                    # 
+local  PickupReticleElement_DrawTargetReticle       000E9A36,000E9A62  esi  reticle_slot                 # which of the pickup reticles
+local  PickupReticleElement_DrawTargetReticle       000E9AD2  ebx  centre_y                     # y as a float
+local  PickupReticleElement_DrawTargetReticle       000E9ADB  ebp  centre_x                     # 
+local  PickupReticleElement_DrawTargetReticle       000E9C2A  ecx  pulse_frame                  # PickupReticleCounters, wrapping at 3: which pulse size
+local  GunCrosshairElementDraw                      000E9251,000E926B,000E9295  ecx  last_handle                  # 
+local  GunCrosshairElementDraw                      000E925B,000E9271,000E929B,000E92C9  esi  last_object                  # GameObjectLastObject, then the entity looked up
+local  GunCrosshairElementDraw                      000E9323  ecx  forward_y                    # the gun's attached transform, third column
+local  GunCrosshairElementDraw                      000E9327  edx  forward_z                    # 
+local  GunCrosshairElementDraw                      000E9377  eax  screen_x                     # the aim point projected
+local  GunCrosshairElementDraw                      000E9389  edx  screen_y                     # 
+local  TargetScreenMarkerDraw                       000E7E2A  ebp  marker_element               # the element given, reloaded
+local  TargetScreenMarkerDraw                       000E7E2E,000E7E60,000E7E85  eax  player_handle                # the element's +0x28
+local  TargetScreenMarkerDraw                       000E7E67,000E7E6C,000E7E8C,000E7E91  eax  player                       # that handle's object
+local  TargetScreenMarkerDraw                       000E7EE6  eax  shot_speed                   # WeaponSpec +0x14 speed, what WeaponComputeInterceptAimPoint leads by
+local  TargetScreenMarkerDraw                       000E7F2E  eax  camera                       # the player's +0x50, its viewport checked
+local  TargetScreenMarkerDraw                       000E7E20,000E7E47,000E7E71  ecx  last_handle                  # 
+local  TargetScreenMarkerDraw                       000E7EEF  ecx  aim_point                    # the intercept point's address
+local  TargetScreenMarkerDraw                       000E7F23  ecx  screen_x                     # the aim point projected
+local  TargetScreenMarkerDraw                       000E7F39  ecx  screen_y                     # 
+local  TargetScreenMarkerDraw                       000E7E3D,000E7E56  edi  player_object                # the element's player
+local  TargetScreenMarkerDraw                       000E7F4D  edx  camera                       # 
+local  TargetScreenMarkerDraw                       000E7E37,000E7E4D,000E7E77,000E7EA5  esi  last_object                  # GameObjectLastObject, then the entity looked up
+local  PickupReticleElement_DrawVisibleReticles     000E9E50,000E9E58  eax  target                       # the listed object, for the line of sight
+local  PickupReticleElement_DrawVisibleReticles     000E9ECC  eax  entity_handle                # the player's entity (+0x44)
+local  PickupReticleElement_DrawVisibleReticles     000E9ED7,000E9EDF  eax  player_entity                # 
+local  PickupReticleElement_DrawVisibleReticles     000E9F26,000EA14B  eax  object_count                 # the type list's +0x28
+local  PickupReticleElement_DrawVisibleReticles     000EA072  eax  screen_x                     # the object projected
+local  PickupReticleElement_DrawVisibleReticles     000EA094  eax  screen_y                     # 
+local  PickupReticleElement_DrawVisibleReticles     000EA0BA  eax  grab_reach                   # VeritechMode +0x18 grab_reach
+local  PickupReticleElement_DrawVisibleReticles     000EA0E7  eax  extra_reach                  # the object's spec +4: added to the reach, 75 without one
+local  PickupReticleElement_DrawVisibleReticles     000EA104  eax  flag_state                   # what GameObjectGetFlagState answers
+local  PickupReticleElement_DrawVisibleReticles     000EA170  eax  type_index                   # 
+local  PickupReticleElement_DrawVisibleReticles     000E9F1B  ebp  type_list                    # the family's list of a type
+local  PickupReticleElement_DrawVisibleReticles     000E9FD3  ebx  object_position              # the object +0xC
+local  PickupReticleElement_DrawVisibleReticles     000E9D3A,000E9DC3  ecx  last_handle                  # 
+local  PickupReticleElement_DrawVisibleReticles     000E9E1F,000E9E98  ecx  object_count                 # 
+local  PickupReticleElement_DrawVisibleReticles     000E9EB4  ecx  type_index                   # 
+local  PickupReticleElement_DrawVisibleReticles     000E9FD7,000EA085  ecx  camera                       # the player's +0x50
+local  PickupReticleElement_DrawVisibleReticles     000EA045  ecx  position_z                   # 
+local  PickupReticleElement_DrawVisibleReticles     000E9E14  edi  type_list                    # 
+local  PickupReticleElement_DrawVisibleReticles     000E9F65,000E9F76  edi  target                       # 
+local  PickupReticleElement_DrawVisibleReticles     000E9E3B,000E9E77,000E9F4C  esi  handle                       # the listed object's handle
+local  PickupReticleElement_DrawVisibleReticles     000E9EB5,000EA171  esi  type_offset                  # 4 a type, from 0x10
+local  PickupReticleElement_DrawVisibleReticles     000E9FC8  esi  object_position              # 
+local  PickupReticleElement_DrawVisibleReticles     000EA10D,000EA13D  esi  reticle_count                # the reticles drawn, 40 at most
+local  RadarElementDrawContacts                     000EDF70,000EDF94,000EDFB6,000EDFD8  ecx  last_handle                  # 
+local  RadarElementDrawContacts                     000EDF84,000EDF9A,000EDFBC,000EDFDE,000EE00C  esi  last_object                  # GameObjectLastObject, then the entity looked up
+local  RadarElementDrawContacts                     000EDFCE,000EDFD3,000EDFF3,000EDFF8  eax  player_object                # the element's player
+local  RadarElementDrawContacts                     000EE040  eax  missile_handle               # the entity's incoming missile slot
+local  RadarElementDrawContacts                     000EE053,000EE05B  eax  missile                      # 
+local  RadarElementDrawContacts                     000EE097  eax  difference                   # where the missile less the entity goes (frame+0xC)
+local  RadarElementDrawContacts                     000EE126  eax  rotated                      # where the matrix times it goes (frame)
+local  RadarElementDrawContacts                     000EE02C,000EE1E8  ebp  slot_ptr                     # the entity's four incoming missile slots, +0x1DC
+local  RadarElementDrawContacts                     000EDFAC,000EDFC5  ebx  radar_player                 # 
+local  RadarElementDrawContacts                     000EE08F  ebx  contact_position             # the missile's position, at the frame
+local  RadarElementDrawContacts                     000EE12A  ebx  rotation                     # the matrix at frame+0x18
+local  RadarElementDrawContacts                     000EE093  ecx  own_position                 # the entity +8
+local  RadarElementDrawContacts                     000EE12E  ecx  difference                   # 
+local  RadarElementDrawTarget                       000EE740,000EE767,000EE789,000EE7AB  ecx  last_handle                  # 
+local  RadarElementDrawTarget                       000EE757,000EE76D,000EE78F,000EE7B1,000EE7DF  esi  last_object                  # 
+local  RadarElementDrawTarget                       000EE7A1,000EE7A6,000EE7C6,000EE7CB  eax  player_object                # 
+local  RadarElementDrawTarget                       000EE87A  eax  position_y                   # the target position the message answers, copied
+local  RadarElementDrawTarget                       000EE872  edx  position_x                   # 
+local  RadarElementDrawTarget                       000EE85D  ecx  position_y                   # 
+local  RadarElementDrawTarget                       000EE8A5  eax  difference                   # where the target less the entity goes (frame+0xC)
+local  RadarElementDrawTarget                       000EE89D  ebx  target_position              # 
+local  RadarElementDrawTarget                       000EE8A1  ecx  own_position                 # the entity +8
+local  RadarElementBuildTargetTransform             000EE580,000EE5A4,000EE5C6  ecx  last_handle                  # 
+local  RadarElementBuildTargetTransform             000EE594,000EE5AA,000EE5CC,000EE5FA  esi  last_object                  # 
+local  RadarElementBuildTargetTransform             000EE5BC,000EE5C1,000EE5E1,000EE5E6  eax  player_object                # 
+local  RadarElementBuildTargetTransform             000EE656  eax  difference                   # where the target less the entity goes (frame+0xC)
+local  RadarElementBuildTargetTransform             000EE622  ecx  position_y                   # the objective's position, copied
+local  RadarElementBuildTargetTransform             000EE626  edx  position_z                   # 
+local  RadarElementBuildTargetTransform             000EE64E  ebx  target_position              # 
+local  RadarElementBuildTargetTransform             000EE652  ecx  own_position                 # the entity +8
+local  GameObjectDrawRadarMarker                    000EDB60,000EDB87,000EDBA9  ecx  last_handle                  # 
+local  GameObjectDrawRadarMarker                    000EDB77,000EDB8D,000EDBAF,000EDBDD  edi  last_object                  # 
+local  GameObjectDrawRadarMarker                    000EDB9F,000EDBA4,000EDBC4,000EDBC9  eax  player_object                # 
+local  GameObjectDrawRadarMarker                    000EDC1A  eax  difference                   # where the position less the entity goes (frame)
+local  GameObjectDrawRadarMarker                    000EDC8C  eax  scaled                       # where it times the radar's range goes
+local  GameObjectDrawRadarMarker                    000EDE1B  eax  offset_z                     # the offset on the radar, copied
+local  GameObjectDrawRadarMarker                    000EDD8D  edx  offset_z                     # 
+local  GameObjectDrawRadarMarker                    000EDC12  ebx  marker_position              # the given position, copied to frame+0x18
+local  GameObjectDrawRadarMarker                    000EDC88  ebx  direction                    # the unit vector, at the frame
+local  GameObjectDrawRadarMarker                    000EDC16  ecx  own_position                 # the entity +8
+local  GameObjectDrawRadarMarker                    000EDE0D  ecx  offset_x                     # 
+local  GameObjectDrawRadarMarker                    000EDE17  edx  offset_y                     # 
+local  GameObjectDrawRadarMarker                    000EDEEB  ecx  offset_z                     # 
+local  GameObjectDrawRadarMarker                    000EDF27  edx  offset_z                     # 
+local  GameObjectDrawRadarMarker                    000EDEB8  edi  marker_alpha                 # 1 less the proximity, as ModelDrawWithStateOverride takes it
+local  MissileCountElementDrawSlots                 000ED1E0,000ED209,000ED233  ecx  last_handle                  # 
+local  MissileCountElementDrawSlots                 000ED1F7,000ED20F,000ED239,000ED267  esi  last_object                  # 
+local  MissileCountElementDrawSlots                 000ED277  eax  slot_count                   # the entity's +0xB0, truncated: the slots drawn
+local  MissileCountElementDrawSlots                 000ED27C  esi  missile_count                # the entity's +0x1A4
+local  MissileCountElementDrawSlots                 000ED29A,000ED34D,000ED364  ebx  slot_y                       # the element's rect bottom, 8 up a slot
+local  MissileCountElementDrawSlots                 000ED2C4  esi  sprite_y                     # as floats, what QuadDrawClipped takes
+local  MissileCountElementDrawSlots                 000ED2CD  edi  sprite_x                     # 
+local  MessagePortraitUpdate                        000D1C97  ecx  texture                      # the picture's object, tested
+local  MessagePortraitUpdate                        000D1CD6,000D1CD9  edx  corner_x                     # corner_slide_x, less 20
+local  TextWrapToWidth                              000D290A,000D294C,000D29B2  ebx  last_space                   # 
+local  TextWrapToWidth                              000D28FB,000D28FF  edi  clear_ptr                    # 
+local  TextWrapToWidth                              000D2904,000D29B7  edi  read_ptr                     # the text given, a character at a time
+local  TextWrapToWidth                              000D2940,000D2954,000D29A1  esi  write_ptr                    # 
+local  TextLabelElementDraw                         000C6D01,000C6D5C  eax  rect_top                     # the element's rect, for its centre
+local  TextLabelElementDraw                         000C6DE2  eax  rect_left                    # 
+local  TextLabelElementDraw                         000C6E5A,000C6E62,000C6F2C,000C6F39  eax  text_ptr                     # the label walked to its end
+local  TextLabelElementDraw                         000C6F8D  eax  cursor_ptr                   # the copy's end, where the revealed text stops
+local  TextLabelElementDraw                         000C6DEC  ecx  centre_x                     # 
+local  TextLabelElementDraw                         000C6F62,000C6F66  ecx  fill_count                   # the blanks to write: in bytes, then in the words rep stos writes
+local  TextLabelElementDraw                         000C7024  ecx  rect_right                   # 
+local  TextLabelElementDraw                         000C6E60,000C6F37  ecx  character                    # 
+local  TextLabelElementDraw                         000C6D33,000C6D40,000C6D47,000C6D4F  ebp  text_colour                  # 
+local  TextLabelElementDraw                         000C6C2B,000C6DC1  ebx  label_text                   # the string manager's text
+local  TextLabelElementDraw                         000C6D8C  ebx  icon_x                       # 
+local  TextLabelElementDraw                         000C6EFF  ebx  text_y                       # 
+local  TextLabelElementDraw                         000C6D83  edi  icon_y                       # 
+local  TextLabelElementDraw                         000C6F0E,000C6F7B  edi  faded_colour                 # the text's colour at a quarter of the alpha
+local  TextLabelElementDraw                         000C6F6E  edi  blank_ptr                    # the copy blanked with spaces
+local  TextLabelElementDraw                         000C701A,000C7042  edi  draw_flags                   # what vcTextDrawInRect takes
+local  TextLabelElementDraw                         000C6E5C  edx  text_start                   # 
+local  TextLabelElementDraw                         000C6E7D  edx  alpha_bits                   # 
+local  TextLabelElementDraw                         000C6F64  esi  blank_length                 # 
+local  ButtonPromptElementDraw                      000C654C  ecx  size_bits                    # the text size's bits, what vcTextSetSize takes
+local  MessagePortraitShow                          000D21E8  eax  until_time                   # vcGameTime plus the delay
+local  MessagePortraitShow                          000D2208  eax  cinema_playing               # 
+local  VersusFogSet                                 00027325,00027361,00027368,0002736F,00027376  eax  fog_colour                   # 
+local  FriendlyReticleElementUpdateTargetSlot       000E5EAE  eax  slot_flags_ptr               # the slot's flags (+0x2C, 20 bytes a slot)
+local  FriendlyReticleElementUpdateTargetSlot       000E5EF1  eax  slot_flags                   # 
+local  FriendlyReticleElementUpdateTargetSlot       000E5F5E  eax  slot_flags                   # 
+local  FriendlyReticleElementUpdateTargetSlot       000E5FA3  ebx  slot_position                # the slot +0x30: where its marker is
+local  FriendlyReticleElementUpdateTargetSlot       000E5E00,000E5E2D,000E5E5B  ecx  last_handle                  # 
+local  FriendlyReticleElementUpdateTargetSlot       000E5EC4  ecx  slot_target_ptr              # the slot's target handle
+local  FriendlyReticleElementUpdateTargetSlot       000E5EEE  ecx  slot_words                   # the slot times 5 words
+local  FriendlyReticleElementUpdateTargetSlot       000E5F80  ecx  screen_x                     # the target projected
+local  FriendlyReticleElementUpdateTargetSlot       000E5F93  ecx  screen_y                     # 
+local  FriendlyReticleElementUpdateTargetSlot       000E5FDA  ecx  position_y                   # 
+local  FriendlyReticleElementUpdateTargetSlot       000E5FDE  edx  position_z                   # 
+local  FriendlyReticleElementUpdateTargetSlot       000E5E10,000E5EF7  esi  element_ptr                  # the element given, then moved on to the slot's words
+local  PointHistoryAddAndAverage                    000E7BB1  ebx  tail_bytes                   # the bytes left after the double words
+local  PointHistoryAddAndAverage                    000E7C74,000E7CC0  ebx  sum                          # the sum of the points so far
+local  PointHistoryAddAndAverage                    000E7B50,000E7BAE,000E7BB3  ecx  count                        # the points held, then the bytes and words the history moves by
+local  PointHistoryAddAndAverage                    000E7C78  ecx  point_ptr                    # the point added next
+local  PointHistoryAddAndAverage                    000E7C7C  eax  sum_ptr                      # 
+local  PointHistoryAddAndAverage                    000E7C6E,000E7CA1  edi  point_ptr                    # 
+local  PointHistoryAddAndAverage                    000E7BB6  esi  source_ptr                   # the history from its third point
+local  RadarElementDrawModels                       000EEB30,000EEB4C,000EEB64,000EEB81  ecx  last_handle                  # 
+local  RadarElementDrawModels                       000EEBEE  eax  model_handle                 # 
+local  RadarElementDrawModels                       000EEBF2  eax  model                        # 
+local  RadarElementDrawModels                       000EEC5D,000EECA3  eax  object_handle                # 
+local  RadarElementDrawModels                       000EEC60,000EECA6  eax  model                        # 
+local  RadarElementDrawModels                       000EEC65,000EECAB  eax  material_handle              # the model's +0x0C
+local  RadarElementDrawModels                       000EEC68,000EECAE  eax  material                     # 
+local  RadarElementDrawModels                       000EEC77,000EECB3  edi  material                     # +0x30 its alpha
+local  RadarElementDrawModels                       000EEC0E  edx  blink_phase                  # the time in 6 steps
+local  RadarElementDrawModels                       000EEC79  edx  kept_alpha                   # restored after the draw
+local  RadarElement_Startup                         000EEF58  eax  radar_handle                 # the object named GuiRadar
+local  RadarElement_Startup                         000EEF69  eax  radar_object                 # 
+local  RadarElement_Startup                         000EF050  eax  result                       # 
+local  RadarElement_Startup                         000EEF5D  ebp  radar_handle                 # 
+local  RadarElement_Startup                         000EEF70  ebx  object_count                 # +0x104
+local  RadarElement_Startup                         000EEF6E  edi  radar_object                 # 
