@@ -227,8 +227,7 @@ uint32_t vcObjectCacheFindNamedEntryIndex(uint32_t object_handle, uint32_t name)
 	uint32_t carry = 0;
 	uint8_t name_char = 0, name_char_2 = 0;
 	uint32_t ecx = 0, entry_count = 0, entry_name_ptr = 0, entry_ptr = 0, i = 0, object_handle_2 = 0, vc_object_cache_data = 0;
-	uint8_t t1 = 0, t3 = 0;
-	uint32_t t2 = 0;
+	uint8_t t1 = 0, t2 = 0;
 
 	object_handle_2 = object_handle;
 	if (object_handle_2 != vcObjectCacheHandle)
@@ -265,22 +264,18 @@ uint32_t vcObjectCacheFindNamedEntryIndex(uint32_t object_handle, uint32_t name)
 			carry = name_char < t1;
 			if (name_char != t1)
 			{
-				t2 = ecx - ecx - carry;
-				carry = x86_carry_sub32(ecx, ecx, carry);
-				ecx = t2 + 1u - carry;
+				ecx = carry ? 0xFFFFFFFFu : 1u;
 				break;
 			}
 			if (name_char_2 != 0u)
 			{
 				name_char = MEM8(ecx + 1u);
 				name_char_2 = (uint8_t)name_char;
-				t3 = MEM8(entry_name_ptr + 1u);
-				carry = name_char < t3;
-				if (name_char != t3)
+				t2 = MEM8(entry_name_ptr + 1u);
+				carry = name_char < t2;
+				if (name_char != t2)
 				{
-					t2 = ecx - ecx - carry;
-					carry = x86_carry_sub32(ecx, ecx, carry);
-					ecx = t2 + 1u - carry;
+					ecx = carry ? 0xFFFFFFFFu : 1u;
 					break;
 				}
 				ecx += 2u;
@@ -312,8 +307,7 @@ uint32_t vcObjectCacheFindStringEntryIndex(uint32_t object_handle, uint32_t text
 	uint32_t carry = 0;
 	uint8_t entry_char = 0, entry_char_copy = 0;
 	uint32_t ecx = 0, entry_offset_ptr = 0, i = 0, object_handle_2 = 0, text_offset = 0, text_ptr = 0, vc_object_cache_data = 0, vc_string_manager = 0;
-	uint8_t t1 = 0, t3 = 0;
-	uint32_t t2 = 0;
+	uint8_t t1 = 0, t2 = 0;
 
 	object_handle_2 = object_handle;
 	if (object_handle_2 != vcObjectCacheHandle)
@@ -352,22 +346,18 @@ uint32_t vcObjectCacheFindStringEntryIndex(uint32_t object_handle, uint32_t text
 				carry = entry_char < t1;
 				if (entry_char != t1)
 				{
-					t2 = ecx - ecx - carry;
-					carry = x86_carry_sub32(ecx, ecx, carry);
-					ecx = t2 + 1u - carry;
+					ecx = carry ? 0xFFFFFFFFu : 1u;
 					break;
 				}
 				if (entry_char_copy != 0u)
 				{
 					entry_char = MEM8(ecx + 1u);
 					entry_char_copy = (uint8_t)entry_char;
-					t3 = MEM8(text_ptr + 1u);
-					carry = entry_char < t3;
-					if (entry_char != t3)
+					t2 = MEM8(text_ptr + 1u);
+					carry = entry_char < t2;
+					if (entry_char != t2)
 					{
-						t2 = ecx - ecx - carry;
-						carry = x86_carry_sub32(ecx, ecx, carry);
-						ecx = t2 + 1u - carry;
+						ecx = carry ? 0xFFFFFFFFu : 1u;
 						break;
 					}
 					ecx += 2u;

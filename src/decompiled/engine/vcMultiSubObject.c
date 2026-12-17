@@ -1360,8 +1360,7 @@ uint32_t ObjectFindChildIndex(uint32_t handle, uint32_t name)
 	uint32_t carry = 0;
 	uint8_t name_char = 0, name_char_2 = 0;
 	uint32_t bone_count = 0, bone_name = 0, bone_name_ptr = 0, cached_handle = 0, compare_result = 0, i = 0, i_2 = 0, main_object = 0, name_ptr = 0, object_data = 0, vc_class = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0;
-	uint8_t t1 = 0, t3 = 0;
-	uint32_t t2 = 0;
+	uint8_t t1 = 0, t2 = 0;
 
 	vc_multi_sub_object_handle = handle;
 	cached_handle = vcObjectCacheHandle;
@@ -1419,22 +1418,18 @@ uint32_t ObjectFindChildIndex(uint32_t handle, uint32_t name)
 			carry = name_char < t1;
 			if (name_char != t1)
 			{
-				t2 = name_ptr - name_ptr - carry;
-				carry = x86_carry_sub32(name_ptr, name_ptr, carry);
-				compare_result = t2 + 1u - carry;
+				compare_result = carry ? 0xFFFFFFFFu : 1u;
 				break;
 			}
 			if (name_char_2 != 0u)
 			{
 				name_char = MEM8(name_ptr + 1u);
 				name_char_2 = (uint8_t)name_char;
-				t3 = MEM8(bone_name_ptr + 1u);
-				carry = name_char < t3;
-				if (name_char != t3)
+				t2 = MEM8(bone_name_ptr + 1u);
+				carry = name_char < t2;
+				if (name_char != t2)
 				{
-					t2 = name_ptr - name_ptr - carry;
-					carry = x86_carry_sub32(name_ptr, name_ptr, carry);
-					compare_result = t2 + 1u - carry;
+					compare_result = carry ? 0xFFFFFFFFu : 1u;
 					break;
 				}
 				name_ptr += 2u;
@@ -1463,8 +1458,7 @@ uint32_t ObjectFindEmbeddedChildIndex(uint32_t handle, uint32_t name)
 	uint32_t carry = 0;
 	uint8_t name_char = 0, name_char_2 = 0;
 	uint32_t bone_count = 0, bone_name = 0, bone_name_ptr = 0, cached_handle = 0, compare_result = 0, i = 0, i_2 = 0, main_object = 0, name_ptr = 0, object_data = 0, vc_class = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0;
-	uint8_t t1 = 0, t3 = 0;
-	uint32_t t2 = 0;
+	uint8_t t1 = 0, t2 = 0;
 
 	vc_multi_sub_object_handle = handle;
 	cached_handle = vcObjectCacheHandle;
@@ -1522,22 +1516,18 @@ uint32_t ObjectFindEmbeddedChildIndex(uint32_t handle, uint32_t name)
 			carry = name_char < t1;
 			if (name_char != t1)
 			{
-				t2 = name_ptr - name_ptr - carry;
-				carry = x86_carry_sub32(name_ptr, name_ptr, carry);
-				compare_result = t2 + 1u - carry;
+				compare_result = carry ? 0xFFFFFFFFu : 1u;
 				break;
 			}
 			if (name_char_2 != 0u)
 			{
 				name_char = MEM8(name_ptr + 1u);
 				name_char_2 = (uint8_t)name_char;
-				t3 = MEM8(bone_name_ptr + 1u);
-				carry = name_char < t3;
-				if (name_char != t3)
+				t2 = MEM8(bone_name_ptr + 1u);
+				carry = name_char < t2;
+				if (name_char != t2)
 				{
-					t2 = name_ptr - name_ptr - carry;
-					carry = x86_carry_sub32(name_ptr, name_ptr, carry);
-					compare_result = t2 + 1u - carry;
+					compare_result = carry ? 0xFFFFFFFFu : 1u;
 					break;
 				}
 				name_ptr += 2u;
@@ -1567,8 +1557,7 @@ uint32_t ObjectFindGroupByBoneName(uint32_t handle, uint32_t name)
 	uint8_t name_char = 0, name_char_2 = 0;
 	uint32_t bone_name_ptr = 0, cached_handle = 0, compare_result = 0, group = 0, group_count = 0, i = 0, i_2 = 0, main_object = 0, name_ptr = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0;
 	uint32_t stack = 0;
-	uint8_t t1 = 0, t3 = 0;
-	uint32_t t2 = 0;
+	uint8_t t1 = 0, t2 = 0;
 
 	vc_multi_sub_object_handle = handle;
 	cached_handle = vcObjectCacheHandle;
@@ -1629,22 +1618,18 @@ uint32_t ObjectFindGroupByBoneName(uint32_t handle, uint32_t name)
 				carry = name_char < t1;
 				if (name_char != t1)
 				{
-					t2 = bone_name_ptr - bone_name_ptr - carry;
-					carry = x86_carry_sub32(bone_name_ptr, bone_name_ptr, carry);
-					compare_result = t2 + 1u - carry;
+					compare_result = carry ? 0xFFFFFFFFu : 1u;
 					break;
 				}
 				if (name_char_2 != 0u)
 				{
 					name_char = MEM8(name_ptr + 1u);
 					name_char_2 = (uint8_t)name_char;
-					t3 = MEM8(bone_name_ptr + 1u);
-					carry = name_char < t3;
-					if (name_char != t3)
+					t2 = MEM8(bone_name_ptr + 1u);
+					carry = name_char < t2;
+					if (name_char != t2)
 					{
-						t2 = bone_name_ptr - bone_name_ptr - carry;
-						carry = x86_carry_sub32(bone_name_ptr, bone_name_ptr, carry);
-						compare_result = t2 + 1u - carry;
+						compare_result = carry ? 0xFFFFFFFFu : 1u;
 						break;
 					}
 					name_ptr += 2u;

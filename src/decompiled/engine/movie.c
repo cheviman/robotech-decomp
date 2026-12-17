@@ -83,13 +83,12 @@ void vcMovieSetSoundSystem(uint32_t edx)
 /* Whether a movie has frames left to show. */
 uint32_t vcMovieIsPlaying(uint32_t movie)
 {
-	uint32_t eax = 0;
+	uint32_t bink = 0;
 
-	eax = vcMovie_bink(movie);
-	if (eax == 0u)
+	bink = vcMovie_bink(movie);
+	if (bink == 0u)
 		return 0u;
-	eax = 0u - (eax - eax - (BINK_frame_num(eax) < BINK_frames(eax)));
-	return eax;
+	return BINK_frame_num(bink) < BINK_frames(bink);
 }
 
 /* Writes where a movie is: the data's folder, the platform's, vcMovie and the name. */

@@ -118,7 +118,6 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
    0x21C5C4. */
 void StorageDeviceComputeReadBufferBlocks(uint32_t device)
 {
-	uint32_t carry = 0;
 	uint32_t buffer_size = 0, extra_block = 0;
 
 	buffer_size = StorageDeviceGetReadBufferSize(device);
@@ -128,10 +127,7 @@ void StorageDeviceComputeReadBufferBlocks(uint32_t device)
 		return;
 	}
 	buffer_size = StorageDeviceGetReadBufferSize(device);
-	extra_block = (buffer_size + 0x370u) & 0x3FFFu;
-	carry = extra_block != 0u;
-	extra_block = 0u - extra_block;
-	extra_block = 0u - (extra_block - extra_block - carry);
+	extra_block = ((buffer_size + 0x370u) & 0x3FFFu) != 0u;
 	buffer_size = StorageDeviceGetReadBufferSize(device);
 	SavedGameBlockCount = extra_block + ((buffer_size + 0x370u) >> 14);
 }

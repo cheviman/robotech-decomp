@@ -205,7 +205,6 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	SceneRaycastSegment_Locals *local = NULL;
 	uint32_t origin = *p_origin;
 	uint32_t direction = *p_direction;
-	uint32_t carry = 0;
 	uint32_t ecx = 0, frame = 0, hit = 0, ignored = 0;
 	uint32_t layers_2 = 0;
 	float x = 0, y = 0, y_2 = 0, z = 0, z_2 = 0;
@@ -242,9 +241,7 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	local->at_1C[0] = 0u;
 	local->at_1C[2] = layers_2;
 	SceneHitTreeRaycast(frame, 1u, frame + 0x1Cu, &hit, &ecx);
-	carry = hit != 0u;
-	hit = 0u - hit;
-	hit = 0u - (hit - hit - carry);
+	hit = hit != 0u;
 	g_esp = g_esp + 0x48u;
 	*p_origin = hit;
 	*p_direction = ecx;

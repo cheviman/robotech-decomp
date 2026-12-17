@@ -14,14 +14,11 @@
    otherwise. */
 uint32_t vcFileCreateSuccess(uint32_t name)
 {
-	uint32_t carry = 0;
 	uint32_t created = 0, name_2 = 0;
 
 	name_2 = name;
 	created = vcFileCreate(vcPadRecordingFile_VA, name_2);
-	carry = created != 0u;
-	created = 0u - created;
-	created = 0u - (created - created - carry);
+	created = created != 0u;
 	return created;
 }
 

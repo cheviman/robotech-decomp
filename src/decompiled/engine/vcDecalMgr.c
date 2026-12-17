@@ -422,25 +422,40 @@ uint32_t DecalMgrNoRecentDecalNear(uint32_t object, uint32_t position, uint32_t 
    (DecalMgrNoRecentDecalNear), records this one (DecalMgrRecentAdd); says whether it did. */
 uint32_t DecalMgrNoteRecentDecal(uint32_t handle, uint32_t position, uint32_t size)
 {
-	uint32_t carry = 0;
 	uint32_t added = 0, none_near = 0, position_2 = 0, size_2 = 0, vc_decal_mgr = 0, vc_decal_mgr_2 = 0, vc_decal_mgr_handle = 0;
 	double f0 = 0;
 
 	vc_decal_mgr_handle = handle;
-	if (vc_decal_mgr_handle != vcObjectCacheHandle)
+	if (vc_decal_mgr_handle == vcObjectCacheHandle)
 	{
-		if (vc_decal_mgr_handle == 0u || (vc_decal_mgr_handle & ~0xFFFFFFu) != 0u)
-			vc_decal_mgr_2 = 0u;
-		else
-		{
-			vcObjectCacheHandle = vc_decal_mgr_handle;
-			vc_decal_mgr = MEM32((vc_decal_mgr_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_decal_mgr_handle >> 16)));
-			vcObjectCacheData = vc_decal_mgr;
-			vc_decal_mgr_2 = vc_decal_mgr;
-		}
-	}
-	else
 		vc_decal_mgr_2 = vcObjectCacheData;
+		size_2 = size;
+		position_2 = position;
+		f0 = x87_round(FLOAT_AT(size_2 * 0x34u + vcDecalMgr_groups(vc_decal_mgr_2) + 0x14u) * 0.5);
+		none_near = DecalMgrNoRecentDecalNear(vc_decal_mgr_2, position_2, size_2, vcGameTime, float_to_bits((float)x87_round(f0 * f0)));
+		if (none_near == 0u)
+			return none_near;
+		added = DecalMgrRecentAdd(vc_decal_mgr_2, position_2, size_2, vcGameTime);
+		added = added != 0u;
+		return added;
+	}
+	if (vc_decal_mgr_handle == 0u || (vc_decal_mgr_handle & ~0xFFFFFFu) != 0u)
+	{
+		vc_decal_mgr_2 = 0u;
+		size_2 = size;
+		position_2 = position;
+		f0 = x87_round(FLOAT_AT(size_2 * 0x34u + vcDecalMgr_groups(vc_decal_mgr_2) + 0x14u) * 0.5);
+		none_near = DecalMgrNoRecentDecalNear(vc_decal_mgr_2, position_2, size_2, vcGameTime, float_to_bits((float)x87_round(f0 * f0)));
+		if (none_near == 0u)
+			return none_near;
+		added = DecalMgrRecentAdd(vc_decal_mgr_2, position_2, size_2, vcGameTime);
+		added = added != 0u;
+		return added;
+	}
+	vcObjectCacheHandle = vc_decal_mgr_handle;
+	vc_decal_mgr = MEM32((vc_decal_mgr_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_decal_mgr_handle >> 16)));
+	vcObjectCacheData = vc_decal_mgr;
+	vc_decal_mgr_2 = vc_decal_mgr;
 	size_2 = size;
 	position_2 = position;
 	f0 = x87_round(FLOAT_AT(size_2 * 0x34u + vcDecalMgr_groups(vc_decal_mgr_2) + 0x14u) * 0.5);
@@ -448,9 +463,7 @@ uint32_t DecalMgrNoteRecentDecal(uint32_t handle, uint32_t position, uint32_t si
 	if (none_near == 0u)
 		return none_near;
 	added = DecalMgrRecentAdd(vc_decal_mgr_2, position_2, size_2, vcGameTime);
-	carry = added != 0u;
-	added = 0u - added;
-	added = 0u - (added - added - carry);
+	added = added != 0u;
 	return added;
 }
 

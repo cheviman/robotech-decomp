@@ -35,7 +35,7 @@ void TextureStageStateSet(uint32_t stage, uint32_t state)
 	{
 		dirty_flags = D3D__DirtyFlags;
 		MEM32(stage_offset * 4u + (D3D__TextureState_VA + 0x30u)) = value;
-		D3D__DirtyFlags = dirty_flags | (((state_offset - state_offset - (value < 0x19u)) & ~0x400Eu) + 0x480Fu);
+		D3D__DirtyFlags = dirty_flags | (value < 0x19u ? 0x800u : 0x480Fu);
 		return;
 	}
 	if ((int32_t)state_2 < 0x16)
