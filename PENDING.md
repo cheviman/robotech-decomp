@@ -1268,6 +1268,8 @@ decompiled C as the game has them, none is decided):
 - **`ObjectGroupComponentInitialize` clears the triggers list twice and never the actions list.**
 - **`PlayerKeepInsideHeight` hands the entity pointer to `HUDScreenSetBoundaryWarning`** when the player flag is
   clear. Probably never reached; not checked.
+- **`ModelUpdateSubObjectTransforms` turns falling nodes by spin x seconds fallen each frame**, so the turn
+  depends on the frame rate (the mission lane).
 - **11 functions read through a null handle, at 0 + offset** (`MEM32(0xECu)`, `MEM32(0x100u)`), as the original
   does; the effects lane's report lists them (to name here when its names are merged).
 
