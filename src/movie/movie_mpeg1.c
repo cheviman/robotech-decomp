@@ -16,6 +16,7 @@
  *    else in it), so the game is told how many there are, as Bink's header told it; the time a stream's
  *    packets give would miss the last ones where they are small (a fade to black) and share a packet.
  */
+#include <stdio.h>      /* (before pl_mpeg.h, whose declarations take FILE and do not include it) */
 #include <stdlib.h>
 #include <string.h>
 

@@ -416,6 +416,7 @@ docs/rounds.md          the log of the rounds up to 30-11-2026: a history, nothi
 analysis/               the pipeline's data: a copy of the XBE, disassembly, function and ABI databases
                         (ignored by git)
 licenses/               licenses of the code this project starts from
+third_party/            code of others built into the port as it is: pl_mpeg, the movies' decoder
 ```
 
 ## How the port works
@@ -456,8 +457,9 @@ licenses/               licenses of the code this project starts from
 - `tools/reference/xemu/xemu-reference.patch` changes xemu and is licensed as xemu is, GPL-2.0-or-later;
   xemu itself is not part of this repository, and neither are the console's MCPX ROM, BIOS or hard disk
   it runs with.
-- `third_party/pl_mpeg/pl_mpeg.h` is pl_mpeg by Dominic Szablewski (MIT; the licence is at the end of
-  the header), the movies' decoder.
+- `third_party/pl_mpeg/pl_mpeg.h` is pl_mpeg by Dominic Szablewski (MIT; see
+  `third_party/pl_mpeg/LICENSE`, and `SOURCE.md` beside it for where it was taken from and its SHA-256),
+  the movies' decoder.
 - `symbols/xdk_symbols.json` is the output of XbSymbolDatabase (MIT): names and addresses, no code.
 - `symbols/lib_matches.json` holds names and addresses only: the XDK's libraries are read on your
   machine, and no XDK code or file is part of this repository.
