@@ -710,23 +710,23 @@ void LevelReleaseMusicAndObjects(uint32_t edx)
 /* Pauses LevelMusic with MusicPause when LevelMusic is not null. */
 uint32_t LevelMusicPause(uint32_t edx)
 {
-	uint32_t music = 0;
+	uint32_t eax = 0;
 
-	music = LevelMusic;
-	if (music != 0u)
-		music = MusicPause(edx, music);
-	return music;
+	eax = LevelMusic;
+	if (eax != 0u)
+		eax = MusicPause(edx, eax);
+	return eax;
 }
 
 /* Resumes LevelMusic with MusicResume when LevelMusic is not null. */
 uint32_t LevelMusicResume(void)
 {
-	uint32_t music = 0;
+	uint32_t eax = 0;
 
-	music = LevelMusic;
-	if (music != 0u)
-		music = MusicResume(music);
-	return music;
+	eax = LevelMusic;
+	if (eax != 0u)
+		eax = MusicResume(eax);
+	return eax;
 }
 
 /* Calls MusicResume on the music object passed in eax when it is not null. */
@@ -741,15 +741,15 @@ uint32_t MusicResumeObject(uint32_t eax)
    value as a 0..1 menu setting (index * 0.071428575f), so it probably sets the level music volume. */
 uint32_t LevelMusicSetVolume(uint32_t volume)
 {
-	uint32_t music = 0, volume_2 = 0;
+	uint32_t eax = 0, volume_2 = 0;
 
-	music = LevelMusic;
-	if (music != 0u)
+	eax = LevelMusic;
+	if (eax != 0u)
 	{
 		volume_2 = volume;
-		music = MusicSetBufferVolumes(music, volume_2);
+		eax = MusicSetBufferVolumes(eax, volume_2);
 	}
-	return music;
+	return eax;
 }
 
 /* Resolves the object given by arg0 through the vcObjectCache (vcObjectCacheHandle, vcObjectCacheData,

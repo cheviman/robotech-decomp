@@ -34366,65 +34366,6 @@ local ThrustBlueEffect_Startup 000FD59E ecx vc_object_cache_handle  # vcObjectCa
 local ThrustBlueEffect_Startup 000FD5B0 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local ThrustBlueEffect_Startup 000FD5F1 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
 local ThrustBlueEffect_Startup 000FD5C3 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
-local ReconLightEffect_Shutdown 000F6840 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local SmokeLight02Effect_Shutdown 000F6A10 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CyclopsDamageChunkEffect_Shutdown 000F7220 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksLargeWEffect_Shutdown 000F73F0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksMedWEffect_Shutdown 000F75C0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksSmallWEffect_Shutdown 000F7790 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksLargeGEffect_Shutdown 000F7960 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksMedGEffect_Shutdown 000F7B30 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksSmallGEffect_Shutdown 000F7D00 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksLargeBEffect_Shutdown 000F7ED0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksMedBEffect_Shutdown 000F80A0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksSmallBEffect_Shutdown 000F8270 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksLargeEffect_Shutdown 000F8440 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksMedEffect_Shutdown 000F8610 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CharacterDamageChunksSmallEffect_Shutdown 000F87E0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local Chunk1LargeEffect_Shutdown 000F89B0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local Chunk1MediumEffect_Shutdown 000F8B80 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local Chunk1SmallEffect_Shutdown 000F8D50 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CatsEyeThrustEffect_Shutdown 000FC850 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local ZenMPALegThrustEffect_Shutdown 000FC980 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local ZenMPABackThrustEffect_Shutdown 000FCAB0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local FPAThrustersEffect_Shutdown 000FCBE0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local CyclopsThrustEffect_Shutdown 000FCD10 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local ZenShuttleNewEffect_Shutdown 000FCE40 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local ThrustRed01BigEffect_Shutdown 000FCF70 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local ThrustRed01Effect_Shutdown 000FD0A0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local PlayerThrustBlueEffect_Shutdown 000FD1D0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local ThrustBPBlueEffect_Shutdown 000FD300 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local GuardianThrustBlueEffect_Shutdown 000FD430 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local ThrustBlueEffect_Shutdown 000FD560 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local ZenCratesPickup_Shutdown 00106440 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local NoseconePickup_Shutdown 00106AC0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local SpyCapsule_Shutdown 00106DF0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local BuildingSmoulderEffect_Shutdown 000F8F30 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local ScoutPodRadarEffect_Shutdown 000F9080 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local BuildingExplosion03Effect_Shutdown 000F9110 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local BuildingExplosion02Effect_Shutdown 000F9230 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local BuildingExplosion01Effect_Shutdown 000F9350 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local BuildingGlass03Effect_Shutdown 000F9470 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local BuildingGlass02Effect_Shutdown 000F9590 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local BuildingGlass01Effect_Shutdown 000F96B0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local BuildingSmoke03Effect_Shutdown 000F97D0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local BuildingSmoke02Effect_Shutdown 000F98F0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local BuildingSmoke01Effect_Shutdown 000F9A10 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local DamageSmokeFastMediumEffect_Shutdown 000F9B60 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local DamageSmokeFastSmallEffect_Shutdown 000F9C20 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local DamageSmokeZenLargeEffect_Shutdown 000F9CE0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local DamageSmokeEffect_Shutdown 000F9DA0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local DamageSmokeZenSmallEffect_Shutdown 000F9E60 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local DamageFireEffect_Shutdown 000F9F20 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local SparksEffect_Shutdown 000F9FE0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local DustFlybyEffect_Shutdown 000FA070 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local FootDustEffect_Shutdown 000FAA40 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local SmokeLightEffect_Shutdown 000FAB90 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local MotionTrailEffect_Shutdown 000FD6B0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local HeavyMissileContrailEffect_Shutdown 000FD7C0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local LightMissileContrailEffect_Shutdown 000FD8D0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local FighterContrailEffect_Shutdown 000FD9E0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
-local VeritechBulletsEffect_Shutdown 000FA1C0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
 local CrateExplosionEffect_Shutdown 000FA310 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
 local CyclopsExplosionEffect_Shutdown 000FA480 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
 local Explosion01LargeEffect_Shutdown 000FA5F0 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
@@ -34437,69 +34378,43 @@ local HitSpotBlueEffect_Shutdown 000FB130 eax scene  # the scene handle in the r
 local HitSpotRedEffect_Shutdown 000FB2A0 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
 local ZenCruiserTurret1MuzzleEffect_Startup 000FB45E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local ZenCruiserTurret1MuzzleEffect_Startup 000FB4EC esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local ZenCruiserTurret1MuzzleEffect_Startup 000FB4F0 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local ZenDestroidMuzzleEffect_Startup 000FB5EE ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local ZenDestroidMuzzleEffect_Startup 000FB67C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local ZenDestroidMuzzleEffect_Startup 000FB680 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local CyclopsTurretMuzzleEffect_Startup 000FB77E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local CyclopsTurretMuzzleEffect_Startup 000FB80C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local CyclopsTurretMuzzleEffect_Startup 000FB810 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local RDFTurretMuzzleEffect_Startup 000FB90E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local RDFTurretMuzzleEffect_Startup 000FB99C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local RDFTurretMuzzleEffect_Startup 000FB9A0 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local MPASniperEffect_Startup 000FBA9E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local MPASniperEffect_Startup 000FBB2C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local MPASniperEffect_Startup 000FBB30 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local FPAMuzzleFlashEffect_Startup 000FBC2E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local FPAMuzzleFlashEffect_Startup 000FBCBC esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local FPAMuzzleFlashEffect_Startup 000FBCC0 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local SpartanCannonEffect_Startup 000FBDBE ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local SpartanCannonEffect_Startup 000FBE4C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local SpartanCannonEffect_Startup 000FBE50 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local MakkArmLaserEffect_Startup 000FBF4E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local MakkArmLaserEffect_Startup 000FBFDC esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local MakkArmLaserEffect_Startup 000FBFE0 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local MakkCannonEffect_Startup 000FC0DE ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local MakkCannonEffect_Startup 000FC16C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local MakkCannonEffect_Startup 000FC170 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local ZenCruiserTurretMuzzleEffect_Startup 000FC26E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local ZenCruiserTurretMuzzleEffect_Startup 000FC2FC esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local ZenCruiserTurretMuzzleEffect_Startup 000FC300 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local MuzzleFlashBlueEffect_Startup 000FC3FE ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local MuzzleFlashBlueEffect_Startup 000FC48C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local MuzzleFlashBlueEffect_Startup 000FC490 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local RDFDestroidMuzzleFlashEffect_Startup 000FC58E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local RDFDestroidMuzzleFlashEffect_Startup 000FC61C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local RDFDestroidMuzzleFlashEffect_Startup 000FC620 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local VeritechMuzzleFlashEffect_Startup 000FC71E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
 local VeritechMuzzleFlashEffect_Startup 000FC7AC esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
-local VeritechMuzzleFlashEffect_Startup 000FC7B0 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
 local ZenCruiserTurret1MuzzleEffect_Shutdown 000FB411 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local ZenCruiserTurret1MuzzleEffect_Shutdown 000FB413 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local ZenDestroidMuzzleEffect_Shutdown 000FB5A1 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local ZenDestroidMuzzleEffect_Shutdown 000FB5A3 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local CyclopsTurretMuzzleEffect_Shutdown 000FB731 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local CyclopsTurretMuzzleEffect_Shutdown 000FB733 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local RDFTurretMuzzleEffect_Shutdown 000FB8C1 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local RDFTurretMuzzleEffect_Shutdown 000FB8C3 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local MPASniperEffect_Shutdown 000FBA51 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local MPASniperEffect_Shutdown 000FBA53 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local FPAMuzzleFlashEffect_Shutdown 000FBBE1 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local FPAMuzzleFlashEffect_Shutdown 000FBBE3 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local SpartanCannonEffect_Shutdown 000FBD71 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local SpartanCannonEffect_Shutdown 000FBD73 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local MakkArmLaserEffect_Shutdown 000FBF01 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local MakkArmLaserEffect_Shutdown 000FBF03 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local MakkCannonEffect_Shutdown 000FC091 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local MakkCannonEffect_Shutdown 000FC093 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local ZenCruiserTurretMuzzleEffect_Shutdown 000FC221 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local ZenCruiserTurretMuzzleEffect_Shutdown 000FC223 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local MuzzleFlashBlueEffect_Shutdown 000FC3B1 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local MuzzleFlashBlueEffect_Shutdown 000FC3B3 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local RDFDestroidMuzzleFlashEffect_Shutdown 000FC541 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local RDFDestroidMuzzleFlashEffect_Shutdown 000FC543 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local VeritechMuzzleFlashEffect_Shutdown 000FC6D1 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
-local VeritechMuzzleFlashEffect_Shutdown 000FC6D3 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
 local DustFlybyEffect_Startup 000FA0BE esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
 local VeritechBulletsEffect_Startup 000FA20E esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
 local FootDustEffect_Startup 000FAA8E esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
@@ -34527,7 +34442,6 @@ local PilotTextSetText 00105E2F edx copy_offset  # where the copy goes less wher
 local PilotTextSetText 00105E31 ecx character  # the byte just copied: the loop ends on the 0
 local PunyHumanPickup_Load 00105EAD eax puny_human_pickup  # the pickup the handle resolves to (GameObjectFromHandle's, or GameObjectLastObject)
 local PunyHumanPickup_Load 00105EBD edi model_name  # the pickup + 0x5C: the 64 bytes of the file are read there and handed to PilotTextSetText
-local PunyHumanPickup_Shutdown 00105DCD eax motion  # the third motion ("ph scare") let go of; the call's answer is left in the register and returned
 local ZenCratesPickupUpdateState 001064D2 ecx node_position  # the frame vector SceneObjectGetAttachedTransform filled for the "pickup node": the item's position less it is the attach offset
 local ZenCratesMunitionsPickupUpdateState 00106087 ecx node_position  # the frame vector SceneObjectGetAttachedTransform filled for the pickup node: the item's position less it is the attach offset
 local LevelReleaseObjectTypes 00026A84 esi type_slot  # the level object's table of object types (+0x90, 32 words) walked a word at a time
@@ -34552,9 +34466,6 @@ local LevelMusicPlayAction 00027171 esi music  # LevelMusic: released (action -2
 local LevelGroupCompletedCountMinimum 0002F2B3 ebx minimum  # the least completed count of the boss levels: starts at 999999 and takes each count that is lower
 local LevelGroupCompletedCountMinimum 0002F2D1 eax completed_count  # the group's saved completed count (16 bits, signed)
 local LevelGetBounds 0002703C eax level_object  # the gcLevel the handle resolves to (the cache's, 0 for none): its bounds (+0x40...) are copied out
-local LevelMusicSetVolume 00026F90 eax music  # LevelMusic, given the volume; the call's answer is left in the register and returned
-local LevelMusicResume 00026F70 eax music  # LevelMusic, resumed (MusicResume); the call's answer is left in the register and returned
-local LevelMusicPause 00026F50 eax music  # LevelMusic, paused (MusicPause); the call's answer is left in the register and returned
 local LevelUnlock 000252DA eax flags  # the level's flags: bit 0x80000 must be set for bit 0x20 (unlocked) to be set
 local LevelIsUnlocked 00025308 eax flags  # the level's flags: bits 0x80000 and 0x20 both set
 local LevelIsOpen 00025099 eax flags  # the level's flags (the low byte): 4 not shown on its own, 8 opens once its chapter is finished

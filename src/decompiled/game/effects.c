@@ -536,13 +536,13 @@ void SparksLoopEffect_Register(uint32_t family)
 /* The ReconLightEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t ReconLightEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = ReconLightEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = ReconLightEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	ReconLightEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Returns the address 0x224784, where ReconLightEffect keeps the scene object it clones from;
@@ -666,13 +666,13 @@ uint32_t SmokeLight02Effect_Startup(void)
 /* The SmokeLight02Effect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t SmokeLight02Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = SmokeLight02EffectParticles;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = SmokeLight02EffectParticles;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	SmokeLight02EffectParticles = 0u;
-	return scene;
+	return eax;
 }
 
 /* Gives a new smoke puff its own clone of fx_smoke_light02 (SmokeLight02Effect.particles), set to keep
@@ -1123,13 +1123,13 @@ void ThrownObjectEffect_Register(uint32_t family)
    share. */
 uint32_t CyclopsDamageChunkEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CyclopsDamageChunkEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CyclopsDamageChunkEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CyclopsDamageChunkEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CyclopsDamageChunkEffect's ChunksRecord: its 8 pieces, their
@@ -1234,13 +1234,13 @@ uint32_t CyclopsDamageChunkEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksLargeWEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksLargeWEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksLargeWEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksLargeWEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeWEffect's ChunksRecord: its 16 pieces,
@@ -1345,13 +1345,13 @@ void CharacterDamageChunksLargeWEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksMedWEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksMedWEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksMedWEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksMedWEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksMedWEffect's ChunksRecord: its 16 pieces,
@@ -1455,13 +1455,13 @@ void CharacterDamageChunksMedWEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksSmallWEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksSmallWEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksSmallWEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksSmallWEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallWEffect's ChunksRecord: its 16 pieces,
@@ -1566,13 +1566,13 @@ void CharacterDamageChunksSmallWEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksLargeGEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksLargeGEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksLargeGEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksLargeGEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeGEffect's ChunksRecord: its 16 pieces,
@@ -1677,13 +1677,13 @@ void CharacterDamageChunksLargeGEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksMedGEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksMedGEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksMedGEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksMedGEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksMedGEffect's ChunksRecord: its 16 pieces,
@@ -1787,13 +1787,13 @@ void CharacterDamageChunksMedGEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksSmallGEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksSmallGEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksSmallGEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksSmallGEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallGEffect's ChunksRecord: its 16 pieces,
@@ -1898,13 +1898,13 @@ void CharacterDamageChunksSmallGEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksLargeBEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksLargeBEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksLargeBEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksLargeBEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeBEffect's ChunksRecord: its 16 pieces,
@@ -2009,13 +2009,13 @@ void CharacterDamageChunksLargeBEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksMedBEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksMedBEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksMedBEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksMedBEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksMedBEffect's ChunksRecord: its 16 pieces,
@@ -2119,13 +2119,13 @@ void CharacterDamageChunksMedBEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksSmallBEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksSmallBEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksSmallBEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksSmallBEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallBEffect's ChunksRecord: its 16 pieces,
@@ -2230,13 +2230,13 @@ void CharacterDamageChunksSmallBEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksLargeEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksLargeEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksLargeEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksLargeEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeEffect's ChunksRecord: its 16 pieces,
@@ -2341,13 +2341,13 @@ void CharacterDamageChunksLargeEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksMedEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksMedEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksMedEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksMedEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksMedEffect's ChunksRecord: its 16 pieces, their
@@ -2451,13 +2451,13 @@ void CharacterDamageChunksMedEffect_Register(uint32_t family)
    objects share. */
 uint32_t CharacterDamageChunksSmallEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CharacterDamageChunksSmallEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CharacterDamageChunksSmallEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CharacterDamageChunksSmallEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallEffect's ChunksRecord: its 16 pieces,
@@ -2561,13 +2561,13 @@ void CharacterDamageChunksSmallEffect_Register(uint32_t family)
 /* The Chunk1LargeEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t Chunk1LargeEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = Chunk1LargeEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = Chunk1LargeEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	Chunk1LargeEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the Chunk1LargeEffect's ChunksRecord: its 6 pieces, their models' scene
@@ -2670,13 +2670,13 @@ void Chunk1LargeEffect_Register(uint32_t family)
 /* The Chunk1MediumEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t Chunk1MediumEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = Chunk1MediumEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = Chunk1MediumEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	Chunk1MediumEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the Chunk1MediumEffect's ChunksRecord: its 6 pieces, their models'
@@ -2779,13 +2779,13 @@ void Chunk1MediumEffect_Register(uint32_t family)
 /* The Chunk1SmallEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t Chunk1SmallEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = Chunk1SmallEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = Chunk1SmallEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	Chunk1SmallEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands ChunksEffectChildrenInit the Chunk1SmallEffect's ChunksRecord: its 6 pieces, their models' scene
@@ -2896,13 +2896,13 @@ uint32_t BuildingSmoulderEffectSceneGet(void)
    share. */
 uint32_t BuildingSmoulderEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(BuildingSmoulderEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(BuildingSmoulderEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(BuildingSmoulderEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The BuildingSmoulderEffect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -2974,13 +2974,13 @@ uint32_t ScoutPodRadarEffect_Startup(void)
    share. */
 uint32_t ScoutPodRadarEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(ScoutPodRadarEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(ScoutPodRadarEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(ScoutPodRadarEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the ScoutPodRadarEffect type (Effect 82), its asset fx_scoutpod_radar: fills its
@@ -3010,13 +3010,13 @@ uint32_t BuildingExplosion03EffectSceneGet(void)
    share. */
 uint32_t BuildingExplosion03Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(BuildingExplosion03EffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(BuildingExplosion03EffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(BuildingExplosion03EffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The BuildingExplosion03Effect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -3075,13 +3075,13 @@ uint32_t BuildingExplosion02EffectSceneGet(void)
    share. */
 uint32_t BuildingExplosion02Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(BuildingExplosion02EffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(BuildingExplosion02EffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(BuildingExplosion02EffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The BuildingExplosion02Effect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -3140,13 +3140,13 @@ uint32_t BuildingExplosion01EffectSceneGet(void)
    share. */
 uint32_t BuildingExplosion01Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(BuildingExplosion01EffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(BuildingExplosion01EffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(BuildingExplosion01EffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The BuildingExplosion01Effect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -3205,13 +3205,13 @@ uint32_t BuildingGlass03EffectSceneGet(void)
    share. */
 uint32_t BuildingGlass03Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(BuildingGlass03EffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(BuildingGlass03EffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(BuildingGlass03EffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The BuildingGlass03Effect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -3270,13 +3270,13 @@ uint32_t BuildingGlass02EffectSceneGet(void)
    share. */
 uint32_t BuildingGlass02Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(BuildingGlass02EffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(BuildingGlass02EffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(BuildingGlass02EffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The BuildingGlass02Effect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -3335,13 +3335,13 @@ uint32_t BuildingGlass01EffectSceneGet(void)
    share. */
 uint32_t BuildingGlass01Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(BuildingGlass01EffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(BuildingGlass01EffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(BuildingGlass01EffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The BuildingGlass01Effect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -3400,13 +3400,13 @@ uint32_t BuildingSmoke03EffectSceneGet(void)
    share. */
 uint32_t BuildingSmoke03Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(BuildingSmoke03EffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(BuildingSmoke03EffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(BuildingSmoke03EffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The BuildingSmoke03Effect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -3465,13 +3465,13 @@ uint32_t BuildingSmoke02EffectSceneGet(void)
    share. */
 uint32_t BuildingSmoke02Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(BuildingSmoke02EffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(BuildingSmoke02EffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(BuildingSmoke02EffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The BuildingSmoke02Effect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -3530,13 +3530,13 @@ uint32_t BuildingSmoke01EffectSceneGet(void)
    share. */
 uint32_t BuildingSmoke01Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(BuildingSmoke01EffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(BuildingSmoke01EffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(BuildingSmoke01EffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The BuildingSmoke01Effect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -3608,13 +3608,13 @@ uint32_t DamageSmokeFastMediumEffect_Startup(void)
    objects share. */
 uint32_t DamageSmokeFastMediumEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(DamageSmokeFastMediumEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(DamageSmokeFastMediumEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(DamageSmokeFastMediumEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the DamageSmokeFastMediumEffect type (Effect 72), its asset damagesmoke_fast_medium: fills
@@ -3657,13 +3657,13 @@ uint32_t DamageSmokeFastSmallEffect_Startup(void)
    objects share. */
 uint32_t DamageSmokeFastSmallEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(DamageSmokeFastSmallEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(DamageSmokeFastSmallEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(DamageSmokeFastSmallEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the DamageSmokeFastSmallEffect type (Effect 71), its asset damagesmoke_fast_small: fills its
@@ -3706,13 +3706,13 @@ uint32_t DamageSmokeZenLargeEffect_Startup(void)
    share. */
 uint32_t DamageSmokeZenLargeEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(DamageSmokeZenLargeEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(DamageSmokeZenLargeEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(DamageSmokeZenLargeEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the DamageSmokeZenLargeEffect type (Effect 70), its asset damagesmoke_zen_large: fills its
@@ -3754,13 +3754,13 @@ uint32_t DamageSmokeEffect_Startup(void)
 /* The DamageSmokeEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t DamageSmokeEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(DamageSmokeEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(DamageSmokeEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(DamageSmokeEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the DamageSmokeEffect type (Effect 69), its asset damagesmoke: fills its GameObjectType and
@@ -3803,13 +3803,13 @@ uint32_t DamageSmokeZenSmallEffect_Startup(void)
    share. */
 uint32_t DamageSmokeZenSmallEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(DamageSmokeZenSmallEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(DamageSmokeZenSmallEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(DamageSmokeZenSmallEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the DamageSmokeZenSmallEffect type (Effect 68), its asset damagesmoke_zen_small: fills its
@@ -3851,13 +3851,13 @@ uint32_t DamageFireEffect_Startup(void)
 /* The DamageFireEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t DamageFireEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(DamageFireEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(DamageFireEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(DamageFireEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the DamageFireEffect type (Effect 67), its asset FX_damagefire: fills its GameObjectType and
@@ -3899,13 +3899,13 @@ uint32_t SparksEffect_Startup(void)
 /* The SparksEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t SparksEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = AttachedRecord_scene(SparksEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = AttachedRecord_scene(SparksEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	AttachedRecord_scene(SparksEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the SparksEffect type (Effect 66), its asset FX_sparks: fills its GameObjectType and stores
@@ -3934,13 +3934,13 @@ uint32_t DustFlybyEffectSceneGet(void)
 /* The DustFlybyEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t DustFlybyEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = BurstRecord_scene(DustFlybyEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = BurstRecord_scene(DustFlybyEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	BurstRecord_scene(DustFlybyEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The DustFlybyEffect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -4009,16 +4009,16 @@ uint32_t VeritechBulletsEffectSceneGet(void)
    share. */
 uint32_t VeritechBulletsEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = BurstRecord_scene(VeritechBulletsEffectRecord_VA);
-	if (scene != 0u)
+	eax = BurstRecord_scene(VeritechBulletsEffectRecord_VA);
+	if (eax != 0u)
 	{
-		g_eax = scene;
-		scene = vcObjectRelease(scene);
+		g_eax = eax;
+		eax = vcObjectRelease(eax);
 		BurstRecord_scene(VeritechBulletsEffectRecord_VA) = 0u;
 	}
-	return scene;
+	return eax;
 }
 
 /* The VeritechBulletsEffect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -4475,13 +4475,13 @@ uint32_t FootDustEffectSceneGet(void)
 /* The FootDustEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t FootDustEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = BurstRecord_scene(FootDustEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = BurstRecord_scene(FootDustEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	BurstRecord_scene(FootDustEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The FootDustEffect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -4549,13 +4549,13 @@ uint32_t SmokeLightEffectSceneGet(void)
 /* The SmokeLightEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t SmokeLightEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = BurstRecord_scene(SmokeLightEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = BurstRecord_scene(SmokeLightEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	BurstRecord_scene(SmokeLightEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* The SmokeLightEffect type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -5010,27 +5010,27 @@ uint32_t ZenCruiserTurret1MuzzleEffectSceneObjectsGet(void)
    objects share. */
 uint32_t ZenCruiserTurret1MuzzleEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + ZenCruiserTurret1MuzzleEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + ZenCruiserTurret1MuzzleEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + ZenCruiserTurret1MuzzleEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The ZenCruiserTurret1MuzzleEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenCruiserTurret1MuzzleEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, ZenCruiserTurret1MuzzleEffectFXZenturretmuzzle01Text_VA);
 	object_handle_2 = object_handle;
@@ -5067,12 +5067,12 @@ uint32_t ZenCruiserTurret1MuzzleEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + ZenCruiserTurret1MuzzleEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FB502u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + ZenCruiserTurret1MuzzleEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FB502u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the ZenCruiserTurret1MuzzleEffect type (Effect 51), its asset FX_zenturretmuzzle01:
@@ -5106,27 +5106,27 @@ uint32_t ZenDestroidMuzzleEffectSceneObjectsGet(void)
    share. */
 uint32_t ZenDestroidMuzzleEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + ZenDestroidMuzzleEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + ZenDestroidMuzzleEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + ZenDestroidMuzzleEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The ZenDestroidMuzzleEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenDestroidMuzzleEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FxZenDestriodMuzzleText_VA);
 	object_handle_2 = object_handle;
@@ -5163,12 +5163,12 @@ uint32_t ZenDestroidMuzzleEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + ZenDestroidMuzzleEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FB692u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + ZenDestroidMuzzleEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FB692u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the ZenDestroidMuzzleEffect type (Effect 50), its asset fx_zen_destriod_muzzle: fills its
@@ -5203,27 +5203,27 @@ uint32_t CyclopsTurretMuzzleEffectSceneObjectsGet(void)
    share. */
 uint32_t CyclopsTurretMuzzleEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + CyclopsTurretMuzzleEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + CyclopsTurretMuzzleEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + CyclopsTurretMuzzleEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The CyclopsTurretMuzzleEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t CyclopsTurretMuzzleEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FxCyclopsturretmuzzleText_VA);
 	object_handle_2 = object_handle;
@@ -5260,12 +5260,12 @@ uint32_t CyclopsTurretMuzzleEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + CyclopsTurretMuzzleEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FB822u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + CyclopsTurretMuzzleEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FB822u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the CyclopsTurretMuzzleEffect type (Effect 49), its asset fx_cyclopsturretmuzzle: fills its
@@ -5299,27 +5299,27 @@ uint32_t RDFTurretMuzzleEffectSceneObjectsGet(void)
    share. */
 uint32_t RDFTurretMuzzleEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + RDFTurretMuzzleEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + RDFTurretMuzzleEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + RDFTurretMuzzleEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The RDFTurretMuzzleEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t RDFTurretMuzzleEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FxRdfturretmuzzleText_VA);
 	object_handle_2 = object_handle;
@@ -5356,12 +5356,12 @@ uint32_t RDFTurretMuzzleEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + RDFTurretMuzzleEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FB9B2u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + RDFTurretMuzzleEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FB9B2u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the RDFTurretMuzzleEffect type (Effect 48), its asset fx_rdfturretmuzzle: fills its
@@ -5394,27 +5394,27 @@ uint32_t MPASniperEffectSceneObjectsGet(void)
 /* The MPASniperEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t MPASniperEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + MPASniperEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + MPASniperEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + MPASniperEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The MPASniperEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MPASniperEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FxMpaSniperText_VA);
 	object_handle_2 = object_handle;
@@ -5451,12 +5451,12 @@ uint32_t MPASniperEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + MPASniperEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FBB42u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + MPASniperEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FBB42u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the MPASniperEffect type (Effect 47), its asset fx_mpa_sniper: fills its GameObjectType and
@@ -5490,27 +5490,27 @@ uint32_t FPAMuzzleFlashEffectSceneObjectsGet(void)
    share. */
 uint32_t FPAMuzzleFlashEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + FPAMuzzleFlashEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + FPAMuzzleFlashEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + FPAMuzzleFlashEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The FPAMuzzleFlashEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t FPAMuzzleFlashEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FXFpaMuzzleFlashText_VA);
 	object_handle_2 = object_handle;
@@ -5547,12 +5547,12 @@ uint32_t FPAMuzzleFlashEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + FPAMuzzleFlashEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FBCD2u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + FPAMuzzleFlashEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FBCD2u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the FPAMuzzleFlashEffect type (Effect 46), its asset FX_fpa_muzzle flash: fills its
@@ -5586,27 +5586,27 @@ uint32_t SpartanCannonEffectSceneObjectsGet(void)
    share. */
 uint32_t SpartanCannonEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + SpartanCannonEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + SpartanCannonEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + SpartanCannonEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The SpartanCannonEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t SpartanCannonEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FXSpartanCannonText_VA);
 	object_handle_2 = object_handle;
@@ -5643,12 +5643,12 @@ uint32_t SpartanCannonEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + SpartanCannonEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FBE62u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + SpartanCannonEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FBE62u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the SpartanCannonEffect type (Effect 45), its asset FX_Spartan_Cannon: fills its
@@ -5681,27 +5681,27 @@ uint32_t MakkArmLaserEffectSceneObjectsGet(void)
 /* The MakkArmLaserEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t MakkArmLaserEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + MakkArmLaserEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + MakkArmLaserEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + MakkArmLaserEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The MakkArmLaserEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MakkArmLaserEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FXMakkArmLaserText_VA);
 	object_handle_2 = object_handle;
@@ -5738,12 +5738,12 @@ uint32_t MakkArmLaserEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + MakkArmLaserEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FBFF2u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + MakkArmLaserEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FBFF2u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the MakkArmLaserEffect type (Effect 44), its asset FX_makk_arm_laser: fills its
@@ -5776,27 +5776,27 @@ uint32_t MakkCannonEffectSceneObjectsGet(void)
 /* The MakkCannonEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t MakkCannonEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + MakkCannonEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + MakkCannonEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + MakkCannonEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The MakkCannonEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MakkCannonEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FXMakkCannonText_VA);
 	object_handle_2 = object_handle;
@@ -5833,12 +5833,12 @@ uint32_t MakkCannonEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + MakkCannonEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FC182u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + MakkCannonEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FC182u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the MakkCannonEffect type (Effect 43), its asset FX_Makk_Cannon: fills its GameObjectType
@@ -5873,27 +5873,27 @@ uint32_t ZenCruiserTurretMuzzleEffectSceneObjectsGet(void)
    objects share. */
 uint32_t ZenCruiserTurretMuzzleEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + ZenCruiserTurretMuzzleEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + ZenCruiserTurretMuzzleEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + ZenCruiserTurretMuzzleEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The ZenCruiserTurretMuzzleEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenCruiserTurretMuzzleEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, ZenCruiserTurretMuzzleEffectFXZenturretmuzzle01Text_VA);
 	object_handle_2 = object_handle;
@@ -5930,12 +5930,12 @@ uint32_t ZenCruiserTurretMuzzleEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + ZenCruiserTurretMuzzleEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FC312u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + ZenCruiserTurretMuzzleEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FC312u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the ZenCruiserTurretMuzzleEffect type (Effect 42), its asset FX_zenturretmuzzle01:
@@ -5969,27 +5969,27 @@ uint32_t MuzzleFlashBlueEffectSceneObjectsGet(void)
    share. */
 uint32_t MuzzleFlashBlueEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + MuzzleFlashBlueEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + MuzzleFlashBlueEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + MuzzleFlashBlueEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The MuzzleFlashBlueEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MuzzleFlashBlueEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FXMuzzleFlashBlue01Text_VA);
 	object_handle_2 = object_handle;
@@ -6026,12 +6026,12 @@ uint32_t MuzzleFlashBlueEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + MuzzleFlashBlueEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FC4A2u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + MuzzleFlashBlueEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FC4A2u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the MuzzleFlashBlueEffect type (Effect 41), its asset FX_muzzle_flash_blue01: fills its
@@ -6066,27 +6066,27 @@ uint32_t RDFDestroidMuzzleFlashEffectSceneObjectsGet(void)
    objects share. */
 uint32_t RDFDestroidMuzzleFlashEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + RDFDestroidMuzzleFlashEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + RDFDestroidMuzzleFlashEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + RDFDestroidMuzzleFlashEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The RDFDestroidMuzzleFlashEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t RDFDestroidMuzzleFlashEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FxRdfDestriodMFlashText_VA);
 	object_handle_2 = object_handle;
@@ -6123,12 +6123,12 @@ uint32_t RDFDestroidMuzzleFlashEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + RDFDestroidMuzzleFlashEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FC632u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + RDFDestroidMuzzleFlashEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FC632u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the RDFDestroidMuzzleFlashEffect type (Effect 40), its asset fx_rdf_destriod_m_flash: fills
@@ -6163,27 +6163,27 @@ uint32_t VeritechMuzzleFlashEffectSceneObjectsGet(void)
    share. */
 uint32_t VeritechMuzzleFlashEffect_Shutdown(void)
 {
-	uint32_t scene = 0, slot_offset = 0;
+	uint32_t eax = 0, slot_offset = 0;
 
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + VeritechMuzzleFlashEffectRecord_VA);
-		if (scene != 0u)
+		eax = MEM32(slot_offset + VeritechMuzzleFlashEffectRecord_VA);
+		if (eax != 0u)
 		{
-			g_eax = scene;
-			scene = vcObjectRelease(scene);
+			g_eax = eax;
+			eax = vcObjectRelease(eax);
 			MEM32(slot_offset + VeritechMuzzleFlashEffectRecord_VA) = 0u;
 		}
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* The VeritechMuzzleFlashEffect type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t VeritechMuzzleFlashEffect_Startup(void)
 {
-	uint32_t count = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
+	uint32_t count = 0, eax = 0, i = 0, object_handle = 0, object_handle_2 = 0, scene_export = 0, slot_offset = 0, vc_class = 0;
 
 	object_handle = vcObjectGet(8u, FXVeritechMuzzleFlash00Text_VA);
 	object_handle_2 = object_handle;
@@ -6220,12 +6220,12 @@ uint32_t VeritechMuzzleFlashEffect_Startup(void)
 	slot_offset = 0u;
 	do
 	{
-		scene = MEM32(slot_offset + VeritechMuzzleFlashEffectRecord_VA);
-		if (scene != 0u)
-			scene = x86_call(vcSceneObjectSetFlags_entry, 0x000FC7C2u, 2, scene, 0x16u);
+		eax = MEM32(slot_offset + VeritechMuzzleFlashEffectRecord_VA);
+		if (eax != 0u)
+			eax = x86_call(vcSceneObjectSetFlags_entry, 0x000FC7C2u, 2, eax, 0x16u);
 		slot_offset += 4u;
 	} while (slot_offset < 0x14u);
-	return scene;
+	return eax;
 }
 
 /* Registers the VeritechMuzzleFlashEffect type (Effect 39), its asset FX_Veritech Muzzle Flash 00: fills
@@ -6252,13 +6252,13 @@ void VeritechMuzzleFlashEffect_Register(uint32_t family)
    share. */
 uint32_t CatsEyeThrustEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CatsEyeThrustEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CatsEyeThrustEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CatsEyeThrustEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Returns the address 0x22632C, where CatsEyeThrustEffect keeps the scene object it clones from;
@@ -6347,13 +6347,13 @@ void CatsEyeThrustEffect_Register(uint32_t family)
    share. */
 uint32_t ZenMPALegThrustEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = ZenMPALegThrustEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = ZenMPALegThrustEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	ZenMPALegThrustEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Returns the address 0x226374, where ZenMPALegThrustEffect keeps the scene object it clones from;
@@ -6442,13 +6442,13 @@ void ZenMPALegThrustEffect_Register(uint32_t family)
    share. */
 uint32_t ZenMPABackThrustEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = ZenMPABackThrustEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = ZenMPABackThrustEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	ZenMPABackThrustEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Returns the address 0x2263BC, where ZenMPABackThrustEffect keeps the scene object it clones from;
@@ -6536,13 +6536,13 @@ void ZenMPABackThrustEffect_Register(uint32_t family)
 /* The FPAThrustersEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t FPAThrustersEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = FPAThrustersEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = FPAThrustersEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	FPAThrustersEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Returns the address 0x226404, where FPAThrustersEffect keeps the scene object it clones from;
@@ -6631,13 +6631,13 @@ void FPAThrustersEffect_Register(uint32_t family)
    share. */
 uint32_t CyclopsThrustEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = CyclopsThrustEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = CyclopsThrustEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	CyclopsThrustEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Returns the address 0x22644C, where CyclopsThrustEffect keeps the scene object it clones from;
@@ -6726,13 +6726,13 @@ void CyclopsThrustEffect_Register(uint32_t family)
    share. */
 uint32_t ZenShuttleNewEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = ZenShuttleNewEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = ZenShuttleNewEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	ZenShuttleNewEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Returns the address 0x226494, where ZenShuttleNewEffect keeps the scene object it clones from;
@@ -6821,13 +6821,13 @@ void ZenShuttleNewEffect_Register(uint32_t family)
    share. */
 uint32_t ThrustRed01BigEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = ThrustRed01BigEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = ThrustRed01BigEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	ThrustRed01BigEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Returns the address 0x2264DC, where ThrustRed01BigEffect keeps the scene object it clones from;
@@ -6915,13 +6915,13 @@ void ThrustRed01BigEffect_Register(uint32_t family)
 /* The ThrustRed01Effect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t ThrustRed01Effect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = ThrustRed01EffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = ThrustRed01EffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	ThrustRed01EffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Returns the address 0x226524, where ThrustRed01Effect keeps the scene object it clones from;
@@ -7010,13 +7010,13 @@ void ThrustRed01Effect_Register(uint32_t family)
    share. */
 uint32_t PlayerThrustBlueEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = PlayerThrustBlueEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = PlayerThrustBlueEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	PlayerThrustBlueEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands out where PlayerThrustBlueEffect keeps the scene its effects clone
@@ -7104,13 +7104,13 @@ void PlayerThrustBlueEffect_Register(uint32_t family)
 /* The ThrustBPBlueEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t ThrustBPBlueEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = ThrustBPBlueEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = ThrustBPBlueEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	ThrustBPBlueEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Returns the address 0x2265B4, where ThrustBPBlueEffect keeps the scene object it clones from;
@@ -7199,13 +7199,13 @@ void ThrustBPBlueEffect_Register(uint32_t family)
    share. */
 uint32_t GuardianThrustBlueEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = GuardianThrustBlueEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = GuardianThrustBlueEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	GuardianThrustBlueEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands out where GuardianThrustBlueEffect keeps the scene its effects clone
@@ -7295,13 +7295,13 @@ void GuardianThrustBlueEffect_Register(uint32_t family)
 /* The ThrustBlueEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t ThrustBlueEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = ThrustBlueEffectScene;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = ThrustBlueEffectScene;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	ThrustBlueEffectScene = 0u;
-	return scene;
+	return eax;
 }
 
 /* Hands out where ThrustBlueEffect keeps the scene its effects clone (ThrustBlueEffectScene). */
@@ -7406,13 +7406,13 @@ uint32_t MotionTrailEffect_Startup(void)
 /* The MotionTrailEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t MotionTrailEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = TrailRecord_scene(MotionTrailEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = TrailRecord_scene(MotionTrailEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	TrailRecord_scene(MotionTrailEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the MotionTrailEffect type (Effect 26), its asset fx_motion_trail: fills its GameObjectType
@@ -7462,13 +7462,13 @@ uint32_t HeavyMissileContrailEffect_Startup(void)
    objects share. */
 uint32_t HeavyMissileContrailEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = TrailRecord_scene(HeavyMissileContrailEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = TrailRecord_scene(HeavyMissileContrailEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	TrailRecord_scene(HeavyMissileContrailEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the HeavyMissileContrailEffect type (Effect 23), its asset FX_Missile_contrail_anim:
@@ -7519,13 +7519,13 @@ uint32_t LightMissileContrailEffect_Startup(void)
    objects share. */
 uint32_t LightMissileContrailEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = TrailRecord_scene(LightMissileContrailEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = TrailRecord_scene(LightMissileContrailEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	TrailRecord_scene(LightMissileContrailEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the LightMissileContrailEffect type (Effect 25), its asset FX_Missile_contrail_anim: the
@@ -7576,13 +7576,13 @@ uint32_t FighterContrailEffect_Startup(void)
    share. */
 uint32_t FighterContrailEffect_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = TrailRecord_scene(FighterContrailEffectRecord_VA);
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = TrailRecord_scene(FighterContrailEffectRecord_VA);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	TrailRecord_scene(FighterContrailEffectRecord_VA) = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the FighterContrailEffect type (Effect 24), its asset FX_Missile_contrail_anim:

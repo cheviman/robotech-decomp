@@ -393,17 +393,17 @@ uint32_t PunyHumanPickup_Startup(void)
 /* The PunyHumanPickup type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t PunyHumanPickup_Shutdown(void)
 {
-	uint32_t handle = 0, motion = 0;
+	uint32_t eax = 0, handle = 0;
 
 	vcObjectRelease(PunyHumanPickupModel);
 	handle = PunyHumanPickupMotions(0);
 	PunyHumanPickupModel = 0u;
 	vcObjectRelease(handle);
 	vcObjectRelease(PunyHumanPickupMotions(1));
-	motion = PunyHumanPickupMotions(2);
-	g_eax = motion;
-	motion = vcObjectRelease(motion);
-	return motion;
+	eax = PunyHumanPickupMotions(2);
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
+	return eax;
 }
 
 /* resolves the handle, makes a text object with vcMultiSubObjectCreateByName, swaps the object's +0x54
@@ -727,13 +727,13 @@ uint32_t ZenCratesPickup_Startup(void)
 /* The ZenCratesPickup type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t ZenCratesPickup_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = ZenCratesPickupModel;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = ZenCratesPickupModel;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	ZenCratesPickupModel = 0u;
-	return scene;
+	return eax;
 }
 
 /* Calls ItemInitialize, sets the pickup's visible flag at edi+0xE and edi+0x10 from MEM32(esi+0x4C),
@@ -1061,13 +1061,13 @@ uint32_t NoseconePickup_Startup(void)
 /* The NoseconePickup type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t NoseconePickup_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = NoseconePickupSceneObject;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = NoseconePickupSceneObject;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	NoseconePickupSceneObject = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the NoseconePickup type (Item 1), its asset nosecone_pickup: fills its GameObjectType and
@@ -1230,13 +1230,13 @@ uint32_t SpyCapsule_Startup(void)
 /* The SpyCapsule type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t SpyCapsule_Shutdown(void)
 {
-	uint32_t scene = 0;
+	uint32_t eax = 0;
 
-	scene = SpyCapsuleSceneObject;
-	g_eax = scene;
-	scene = vcObjectRelease(scene);
+	eax = SpyCapsuleSceneObject;
+	g_eax = eax;
+	eax = vcObjectRelease(eax);
 	SpyCapsuleSceneObject = 0u;
-	return scene;
+	return eax;
 }
 
 /* Registers the SpyCapsule type (Item 0), its asset spy_capsule: fills its GameObjectType and stores it
