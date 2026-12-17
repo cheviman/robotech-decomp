@@ -8,6 +8,8 @@ Dominic Szablewski (https://github.com/phoboslab/pl_mpeg). MIT: the header says 
 - On: 17-12-2026 (21:23 UTC)
 - Size: 141,424 bytes, 4,439 lines
 - SHA-256: `3a8cb30c83c2a1147719c30fe0c8b93da2987aa43140077c575b39aaa75fc2c9`
+  (of the file as taken, with LF line ends, as git stores it: `git show HEAD:third_party/pl_mpeg/pl_mpeg.h |
+  sha256sum`; a checkout with CRLF line ends hashes otherwise)
 - Not changed. Only the raw file was taken, not the repository: the year of its `LICENSE` file is not in
   the header, so it is left out of the copyright line here.
 
