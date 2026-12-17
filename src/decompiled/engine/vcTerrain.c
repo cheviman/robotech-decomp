@@ -1356,7 +1356,7 @@ typedef volatile struct
 uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 {
 	HeightmapSweepFindClosestHit_Locals *local = NULL;
-	uint32_t column = 0, corner_ptr = 0, ebp = 0, end_ptr = 0, first_column = 0, first_row = 0, frame = 0, grid_origin_ptr = 0, grid_ptr = 0, height_byte = 0, height_byte_2 = 0, last_column = 0, last_row = 0, max_column = 0, max_row = 0, movement = 0, next_row = 0, object_handle = 0, origin_ptr = 0, origin_ptr_2 = 0, origin_ptr_3 = 0, point_ptr = 0, row = 0, scene_sweep = 0, scene_sweep_2 = 0, scene_sweep_3 = 0, skip_object = 0, triangle_ptr = 0, vc_terrain = 0, vc_terrain_handle = 0, world_ptr = 0;
+	uint32_t column = 0, corner_ptr = 0, end_ptr = 0, first_column = 0, first_row = 0, frame = 0, grid_origin_ptr = 0, grid_ptr = 0, height_byte = 0, height_byte_2 = 0, last_column = 0, last_row = 0, max_column = 0, max_row = 0, movement = 0, next_row = 0, object_handle = 0, origin_ptr = 0, origin_ptr_2 = 0, origin_ptr_3 = 0, point_ptr = 0, row = 0, scene_sweep = 0, scene_sweep_2 = 0, scene_sweep_3 = 0, skip_object = 0, triangle_ptr = 0, vc_terrain = 0, vc_terrain_handle = 0, world_ptr = 0;
 	uint32_t last_row_2 = 0, stack_C4 = 0, stack_D4 = 0, stack_D8 = 0, trace_2 = 0, handle_2 = 0;
 	float stack_D0 = 0;
 	float position = 0, position_3 = 0;
@@ -1464,7 +1464,6 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 	else
 		first_row = 0u;
 	last_column = x87_ftol(x87_round((double)local->at_C + 1.0));
-	ebp = 0u;
 	stack_D4 = last_column;
 	if ((int32_t)last_column >= 0)
 	{
@@ -1477,12 +1476,12 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 	}
 	else
 	{
-		stack_D4 = ebp;
+		stack_D4 = 0u;
 		last_column = stack_D4;
 	}
 	last_row = x87_ftol(x87_round((double)local->at_14 + 1.0));
 	last_row_2 = last_row;
-	if ((int32_t)ebp <= (int32_t)last_row)
+	if ((int32_t)last_row >= 0)
 	{
 		max_row = vcTerrain_grid_height(vc_terrain) - 1u;
 		if ((int32_t)max_row < (int32_t)last_row)
@@ -1493,24 +1492,24 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 	}
 	else
 	{
-		last_row_2 = ebp;
+		last_row_2 = 0u;
 		last_row = last_row_2;
 	}
 	f0 = x87_round((double)local->at_0[1] - 0.1f);
 	row = first_row;
-	stack_C4 = ebp;
+	stack_C4 = 0u;
 	local->at_3C = row;
 	local->at_1C = (float)f0;
 	if ((int32_t)last_row <= (int32_t)first_row)
 	{
 		scene_sweep_3 = trace_2;
 		object_handle = handle_2;
-		SphereSweepAgainstTriangles(stack_C4, HeightmapSweepTriangles_VA, ebp, ebp, object_handle, scene_sweep_3, scene_sweep_3);
+		SphereSweepAgainstTriangles(stack_C4, HeightmapSweepTriangles_VA, 0u, 0u, object_handle, scene_sweep_3, scene_sweep_3);
 		skip_object = SceneSweep_skip_object(scene_sweep_3);
 		if (skip_object == object_handle)
 		{
 			SceneSweep_skip_face(scene_sweep_3) = -1;
-			SceneSweep_skip_object(scene_sweep_3) = ebp;
+			SceneSweep_skip_object(scene_sweep_3) = 0u;
 		}
 		g_esp = g_esp + 0xBCu;
 		return skip_object;
@@ -1595,15 +1594,14 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 		row++;
 		local->at_3C = row;
 	} while ((int32_t)row < (int32_t)last_row);
-	ebp = 0u;
 	scene_sweep_3 = trace_2;
 	object_handle = handle_2;
-	SphereSweepAgainstTriangles(stack_C4, HeightmapSweepTriangles_VA, ebp, ebp, object_handle, scene_sweep_3, scene_sweep_3);
+	SphereSweepAgainstTriangles(stack_C4, HeightmapSweepTriangles_VA, 0u, 0u, object_handle, scene_sweep_3, scene_sweep_3);
 	skip_object = SceneSweep_skip_object(scene_sweep_3);
 	if (skip_object == object_handle)
 	{
 		SceneSweep_skip_face(scene_sweep_3) = -1;
-		SceneSweep_skip_object(scene_sweep_3) = ebp;
+		SceneSweep_skip_object(scene_sweep_3) = 0u;
 	}
 	g_esp = g_esp + 0xBCu;
 	return skip_object;
@@ -1661,18 +1659,18 @@ uint32_t TerrainBuildRenderObjects(uint32_t handle, uint32_t view)
 						list_index = MEM32(mesh_entry_ptr);
 						MEM16(vcTerrain_index_lists(vc_terrain)[(int32_t)list_index] + vcTerrain_index_list_sizes(vc_terrain)[(int32_t)list_index] * 2u) = cell;
 						vcTerrain_index_list_sizes(vc_terrain)[(int32_t)list_index]++;
-						cell++;
 						t1 = entries_left;
 						entries_left = t1 - 1u;
 						mesh_entry_ptr += 0x10u;
+						cell++;
 					} while (t1 != 1u);
 					tile = stack_8;
 					tile_count = stack;
 					tile_ptr = stack_C;
 				}
 			}
-			tile_ptr += 4u;
 			tile++;
+			tile_ptr += 4u;
 			stack_8 = tile;
 			stack_C = tile_ptr;
 		} while ((int32_t)tile < (int32_t)tile_count);
@@ -1691,8 +1689,8 @@ uint32_t TerrainBuildRenderObjects(uint32_t handle, uint32_t view)
 			mesh_handle = MEM32(stack_8);
 			if (mesh_handle != cached_handle)
 			{
-				if (mesh_handle == j || (mesh_handle & ~0xFFFFFFu) != 0u)
-					stack_10 = j;
+				if (mesh_handle == 0u || (mesh_handle & ~0xFFFFFFu) != 0u)
+					stack_10 = 0u;
 				else
 				{
 					cached_handle = mesh_handle;
@@ -1706,7 +1704,7 @@ uint32_t TerrainBuildRenderObjects(uint32_t handle, uint32_t view)
 			else
 				stack_10 = cached_data;
 			mesh_data = stack_10;
-			if ((int32_t)j < (int32_t)MEM32(mesh_data + 4u))
+			if ((int32_t)MEM32(mesh_data + 4u) > 0)
 			{
 				stack_C = mesh_data + 0xCu;
 				do
@@ -1836,14 +1834,13 @@ uint32_t TerrainSetObjectCount(uint32_t handle, uint32_t count)
    SceneObjectInsertBoundsAndHitBounds. */
 void TerrainInitGrid(uint32_t handle, uint32_t columns, uint32_t rows)
 {
-	uint32_t columns_2 = 0, columns_read = 0, edi = 0, grid_width = 0, ignored = 0, ignored_2 = 0, max_x = 0, max_z = 0, rows_2 = 0, tile_depth = 0, tiles_across = 0, tiles_across_2 = 0, vc_terrain = 0, vc_terrain_2 = 0, vc_terrain_handle = 0, width_log2 = 0;
+	uint32_t columns_2 = 0, columns_read = 0, grid_width = 0, ignored = 0, ignored_2 = 0, max_x = 0, max_z = 0, rows_2 = 0, tile_depth = 0, tiles_across = 0, tiles_across_2 = 0, vc_terrain = 0, vc_terrain_2 = 0, vc_terrain_handle = 0, width_log2 = 0;
 	uint32_t stack_1FFFFC = 0;
 
 	vc_terrain_handle = handle;
-	edi = 0u;
 	if (vc_terrain_handle != vcObjectCacheHandle)
 	{
-		if (vc_terrain_handle == edi || (vc_terrain_handle & ~0xFFFFFFu) != 0u)
+		if (vc_terrain_handle == 0u || (vc_terrain_handle & ~0xFFFFFFu) != 0u)
 			vc_terrain_2 = 0u;
 		else
 		{
@@ -1876,13 +1873,13 @@ void TerrainInitGrid(uint32_t handle, uint32_t columns, uint32_t rows)
 	max_z = vcTerrain_grid_height(vc_terrain_2) - 1u;
 	max_x = grid_width - 1u;
 	MEM32(vc_terrain_2 + 0xD0u) = (int32_t)tiles_across >> 1;
-	TerrainGridCellInitWorldCorners(vc_terrain_2, vc_terrain_2 + 0x60u, edi, edi, max_x, max_z);
-	TerrainGridCellInitWorldCorners(vc_terrain_2, vc_terrain_2 + 0x78u, edi, edi, vcTerrain_grid_width(vc_terrain_2) - 1u, vcTerrain_grid_height(vc_terrain_2) - 1u);
+	TerrainGridCellInitWorldCorners(vc_terrain_2, vc_terrain_2 + 0x60u, 0u, 0u, max_x, max_z);
+	TerrainGridCellInitWorldCorners(vc_terrain_2, vc_terrain_2 + 0x78u, 0u, 0u, vcTerrain_grid_width(vc_terrain_2) - 1u, vcTerrain_grid_height(vc_terrain_2) - 1u);
 	columns_read = vcTerrain_grid_width(vc_terrain_2);
 	stack_1FFFFC = vcTerrain_grid_height(vc_terrain_2) - 1u;
-	MEM32(vc_terrain_2 + 0x26504u) = edi;
-	MEM32(vc_terrain_2 + 0x26508u) = edi;
-	MEM32(vc_terrain_2 + 0x2650Cu) = edi;
+	MEM32(vc_terrain_2 + 0x26504u) = 0u;
+	MEM32(vc_terrain_2 + 0x26508u) = 0u;
+	MEM32(vc_terrain_2 + 0x2650Cu) = 0u;
 	MEM32(vc_terrain_2 + 0x26514u) = 0x437F0000u;
 	MEMF(vc_terrain_2 + 0x26510u) = (float)(double)(int32_t)(columns_read - 1u);
 	MEMF(vc_terrain_2 + 0x26518u) = (float)(double)(int32_t)stack_1FFFFC;
@@ -2016,7 +2013,7 @@ typedef volatile struct
 void TerrainGetHeightAtPoint(uint32_t handle, uint32_t point, uint32_t normal, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_esi, double *p_height)
 {
 	TerrainGetHeightAtPoint_Locals *local = NULL;
-	uint32_t eax = 0, fpu_status = 0, frame = 0, normal_2 = 0, point_2 = 0, scale_ptr = 0, terrain_origin_ptr = 0, vc_terrain = 0, vc_terrain_2 = 0, vc_terrain_handle = 0, vector_out = 0;
+	uint32_t eax = 0, fpu_status = 0, frame = 0, normal_2 = 0, point_2 = 0, terrain_origin_ptr = 0, vc_terrain = 0, vc_terrain_2 = 0, vc_terrain_handle = 0, vector_out = 0;
 	uint32_t stack = 0;
 	double f0 = 0, f0_2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
@@ -2041,7 +2038,6 @@ void TerrainGetHeightAtPoint(uint32_t handle, uint32_t point, uint32_t normal, u
 	stack = *p_ebx;
 	point_2 = point;
 	terrain_origin_ptr = vc_terrain_2 + 0x264F8u;
-	scale_ptr = TerrainGridWorldToCell_VA;
 	vector_out = frame;
 	t1 = x87_round(FLOAT_AT(point_2 + 8u) - FLOAT_AT(terrain_origin_ptr + 8u));
 	t2 = x87_round(x87_round(FLOAT_AT(point_2) - FLOAT_AT(terrain_origin_ptr)) * (double)TerrainGridWorldToCell(0));
@@ -2079,7 +2075,7 @@ void TerrainGetHeightAtPoint(uint32_t handle, uint32_t point, uint32_t normal, u
 				}
 				normal_2 = normal;
 				stack = *p_esi;
-				TerrainGridSampleHeightAndNormal(normal_2, scale_ptr, frame, vc_terrain_2, normal_2, &eax, p_ebx, &f0_2);
+				TerrainGridSampleHeightAndNormal(normal_2, TerrainGridWorldToCell_VA, frame, vc_terrain_2, normal_2, &eax, p_ebx, &f0_2);
 				*p_esi = stack;
 				g_esp = g_esp + 0xCu;
 				*p_eax = eax;
@@ -3182,7 +3178,7 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 {
 	vcObjectDrawWithTrail_Locals *local = NULL;
 	uint8_t flags_2 = 0;
-	uint32_t camera = 0, cell_node = 0, current_value = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, terrain_cell_list_index = 0, texture_handle = 0, vc_terrain = 0;
+	uint32_t camera = 0, cell_node = 0, current_value = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, terrain_cell_list_index = 0, texture_handle = 0, vc_terrain = 0;
 	uint32_t stack = 0, stack_4C = 0, stack_50 = 0, view_2 = 0, vc_terrain_2 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, fraction = 0;
@@ -3192,10 +3188,9 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 	local = (vcObjectDrawWithTrail_Locals *)XBOX_PTR(frame);
 	view_2 = view;
 	eax = handle;
-	edi = 0u;
 	if (eax != vcObjectCacheHandle)
 	{
-		if (eax == edi || (eax & ~0xFFFFFFu) != 0u)
+		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			vc_terrain = 0u;
 		else
 		{
@@ -3216,143 +3211,128 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 	}
 	flags_2 = (uint8_t)flags;
 	if ((flags_2 & 2u) != 0u)
-		stack_50 = edi;
+		stack_50 = 0u;
 	else
 	{
 		eax = vcTerrain_base_object(vc_terrain);
 		vcObjectCacheResolve(&eax, &edx);
 		stack_4C = eax;
-		if (eax == edi)
-			stack_50 = edi;
+		if (eax == 0u)
+			stack_50 = 0u;
 	}
 	if ((flags_2 & 8u) != 0u)
 	{
 		g_esp = g_esp + 0x40u;
 		return eax;
 	}
-	RenderMaterialBind(edi, view, &ignored, &ignored_2);
-	LightEnableFromObjectLists(edi, edi, edi);
-	if (vcRenderStates(59) != edi)
+	RenderMaterialBind(0u, view, &ignored, &ignored_2);
+	LightEnableFromObjectLists(0u, 0u, 0u);
+	if (vcRenderStates(59) != 0u)
 	{
 		edx = 0u;
-		vcRenderStates(59) = edi;
+		vcRenderStates(59) = 0u;
 		g_ecx = 0x40304u;
-		g_edx = edx;
+		g_edx = 0u;
 		x86_call(D3DDevice_SetRenderState_Simple, 0x0012CF89u, 0);
 	}
-	if (vcRenderStates(60) != edi)
+	if (vcRenderStates(60) != 0u)
 	{
 		edx = 0u;
-		vcRenderStates(60) = edi;
+		vcRenderStates(60) = 0u;
 		g_ecx = 0x40300u;
-		g_edx = edx;
+		g_edx = 0u;
 		x86_call(D3DDevice_SetRenderState_Simple, 0x0012CFA3u, 0);
 	}
-	ecx = 0x2000u;
-	esi = 4u;
-	if ((MEM8(vc_terrain + 0xBCu) & 4u) != 0u || LevelFogOn == edi)
+	if ((MEM8(vc_terrain + 0xBCu) & 4u) != 0u || LevelFogOn == 0u)
 	{
-		if (vcRenderStates(92) != edi)
+		if (vcRenderStates(92) != 0u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | ecx;
-			vcRenderStates(92) = edi;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x2000u;
+			vcRenderStates(92) = 0u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__RenderState(92) = edi;
+			D3D__RenderState(92) = 0u;
 		}
-		eax = 1u;
 	}
-	else
+	else if (vcRenderStates(92) != 1u)
 	{
-		eax = 1u;
-		if (vcRenderStates(92) != 1u)
-		{
-			edx = D3D__DirtyFlags | ecx;
-			vcRenderStates(92) = eax;
-			D3D__DirtyFlags = edx;
-			D3D__RenderState(92) = eax;
-		}
+		edx = D3D__DirtyFlags | 0x2000u;
+		vcRenderStates(92) = 1u;
+		D3D__DirtyFlags = edx;
+		D3D__RenderState(92) = 1u;
 	}
-	ecx = 0x3000u;
 	if ((flags_2 & 0x10u) == 0u)
 	{
-		if (vcRenderStates(103) != eax)
+		if (vcRenderStates(103) != 1u)
 		{
-			edx = D3D__DirtyFlags | ecx;
-			vcRenderStates(103) = eax;
+			edx = D3D__DirtyFlags | 0x3000u;
+			vcRenderStates(103) = 1u;
 			D3D__DirtyFlags = edx;
-			D3D__RenderState(103) = eax;
+			D3D__RenderState(103) = 1u;
 		}
 	}
-	else if (vcRenderStates(103) != edi)
+	else if (vcRenderStates(103) != 0u)
 	{
-		d3_d_dirty_flags = D3D__DirtyFlags | ecx;
-		vcRenderStates(103) = edi;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x3000u;
+		vcRenderStates(103) = 0u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__RenderState(103) = edi;
+		D3D__RenderState(103) = 0u;
 	}
 	t1 = flags_2 & 1u;
 	stack = t1;
-	ecx = 0x800u;
-	edi = 3u;
 	if (t1 == 0u)
 	{
 		current_value = vcRenderTextureStageStates(12);
 		if ((flags_2 & 4u) == 0u)
 		{
-			if (current_value != esi)
+			if (current_value != 4u)
 			{
-				vcRenderTextureStageStates(12) = esi;
-				D3D__TextureState(12) = esi;
-				D3D__DirtyFlags = D3D__DirtyFlags | ecx;
+				vcRenderTextureStageStates(12) = 4u;
+				D3D__TextureState(12) = 4u;
+				D3D__DirtyFlags = D3D__DirtyFlags | 0x800u;
 			}
 		}
-		else if (current_value != edi)
+		else if (current_value != 3u)
 		{
-			vcRenderTextureStageStates(12) = edi;
-			D3D__TextureState(12) = edi;
-			D3D__DirtyFlags = D3D__DirtyFlags | ecx;
+			vcRenderTextureStageStates(12) = 3u;
+			D3D__TextureState(12) = 3u;
+			D3D__DirtyFlags = D3D__DirtyFlags | 0x800u;
 		}
 	}
-	else
+	else if (vcRenderTextureStageStates(12) != 2u)
 	{
-		eax = 2u;
-		if (vcRenderTextureStageStates(12) != 2u)
-		{
-			edx = D3D__DirtyFlags | ecx;
-			vcRenderTextureStageStates(12) = eax;
-			D3D__DirtyFlags = edx;
-			D3D__TextureState(12) = eax;
-		}
+		edx = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(12) = 2u;
+		D3D__DirtyFlags = edx;
+		D3D__TextureState(12) = 2u;
 	}
-	if (vcRenderTextureStageStates(8) != esi)
+	if (vcRenderTextureStageStates(8) != 4u)
 	{
 		d3_d_dirty_flags = D3D__DirtyFlags | 1u;
-		vcRenderTextureStageStates(8) = esi;
+		vcRenderTextureStageStates(8) = 4u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__TextureState(8) = esi;
+		D3D__TextureState(8) = 4u;
 	}
 	if (stack_50 != 0u)
 	{
-		ebx = 1u;
 		TextureStageBind(edx, stack_4C, 1u);
-		if (vcRenderTextureStageStates(44) != esi)
+		if (vcRenderTextureStageStates(44) != 4u)
 		{
 			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
-			vcRenderTextureStageStates(44) = esi;
+			vcRenderTextureStageStates(44) = 4u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(44) = esi;
+			D3D__TextureState(44) = 4u;
 		}
-		if (vcRenderTextureStageStates(48) != edi)
+		if (vcRenderTextureStageStates(48) != 3u)
 		{
 			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
-			vcRenderTextureStageStates(48) = edi;
+			vcRenderTextureStageStates(48) = 3u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(48) = edi;
+			D3D__TextureState(48) = 3u;
 		}
-		if (vcRenderTextureStageStates(60) != ebx)
+		if (vcRenderTextureStageStates(60) != 1u)
 		{
-			vcRenderTextureStageStates(60) = ebx;
-			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0012D165u, 2, ebx, ebx);
+			vcRenderTextureStageStates(60) = 1u;
+			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0012D165u, 2, 1u, 1u);
 		}
 		if ((MEM8(vc_terrain + 0xBCu) & 1u) != 0u)
 		{
@@ -3370,15 +3350,14 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 			FloatFractionalPart(float_to_bits((float)x87_round(x87_round(f0 * (double)vcTerrain_texture_scroll_v_speed(vc_terrain)) * 1e-05f)), &ecx, &edx, &fraction);
 			local->fraction = (float)fraction;
 			local->at_20 = stack_4C;
-			eax = 2u;
 			if (vcRenderTextureStageStates(53) != 2u)
 			{
 				d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x400u;
-				vcRenderTextureStageStates(53) = eax;
+				vcRenderTextureStageStates(53) = 2u;
 				D3D__DirtyFlags = d3_d_dirty_flags_2;
-				D3D__TextureState(53) = eax;
+				D3D__TextureState(53) = 2u;
 			}
-			TransformSet(frame, ebx);
+			TransformSet(frame, 1u);
 		}
 	}
 	TransformSetOrDefault(0u);
@@ -3398,34 +3377,33 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 				{
 					vcObjectCacheResolve(&texture_handle, &ignored_3);
 					TextureStageBind(ignored_3, texture_handle, 0u);
-					if (vcRenderTextureStageStates(0) != edi)
+					if (vcRenderTextureStageStates(0) != 3u)
 					{
 						d3_d_dirty_flags = D3D__DirtyFlags | 1u;
-						vcRenderTextureStageStates(0) = edi;
+						vcRenderTextureStageStates(0) = 3u;
 						D3D__DirtyFlags = d3_d_dirty_flags;
-						D3D__TextureState(0) = edi;
+						D3D__TextureState(0) = 3u;
 					}
-					eax = 1u;
-					if (vcRenderTextureStageStates(1) != edi)
+					if (vcRenderTextureStageStates(1) != 3u)
 					{
-						d3_d_dirty_flags_2 = D3D__DirtyFlags | eax;
-						vcRenderTextureStageStates(1) = edi;
+						d3_d_dirty_flags_2 = D3D__DirtyFlags | 1u;
+						vcRenderTextureStageStates(1) = 3u;
 						D3D__DirtyFlags = d3_d_dirty_flags_2;
-						D3D__TextureState(1) = edi;
+						D3D__TextureState(1) = 3u;
 					}
-					if (vcRenderTextureStageStates(3) != edi)
+					if (vcRenderTextureStageStates(3) != 3u)
 					{
-						d3_d_dirty_flags_2 = D3D__DirtyFlags | eax;
-						vcRenderTextureStageStates(3) = edi;
+						d3_d_dirty_flags_2 = D3D__DirtyFlags | 1u;
+						vcRenderTextureStageStates(3) = 3u;
 						D3D__DirtyFlags = d3_d_dirty_flags_2;
-						D3D__TextureState(3) = edi;
+						D3D__TextureState(3) = 3u;
 					}
-					if (vcRenderTextureStageStates(4) != edi)
+					if (vcRenderTextureStageStates(4) != 3u)
 					{
-						d3_d_dirty_flags_2 = D3D__DirtyFlags | eax;
-						vcRenderTextureStageStates(4) = edi;
+						d3_d_dirty_flags_2 = D3D__DirtyFlags | 1u;
+						vcRenderTextureStageStates(4) = 3u;
 						D3D__DirtyFlags = d3_d_dirty_flags_2;
-						D3D__TextureState(4) = edi;
+						D3D__TextureState(4) = 3u;
 					}
 					do
 					{
@@ -3435,104 +3413,92 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 					} while (cell_node != 0u);
 				}
 			}
-			vc_terrain += 4u;
 			terrain_cell_list_index++;
+			vc_terrain += 4u;
 		} while ((int32_t)terrain_cell_list_index < (int32_t)MEM32(vc_terrain_2 + 0xE4u));
 	}
-	edi = 0u;
 	TextureStageBind(edx, 0u, 0u);
-	esi = 1u;
 	if (vcRenderStates(60) != 1u)
 	{
-		edx = esi;
-		vcRenderStates(60) = esi;
+		edx = 1u;
+		vcRenderStates(60) = 1u;
 		g_ecx = 0x40300u;
-		g_edx = edx;
+		g_edx = 1u;
 		x86_call(D3DDevice_SetRenderState_Simple, 0x0012D378u, 0);
 	}
-	if (vcRenderStates(103) != edi)
+	if (vcRenderStates(103) != 0u)
 	{
 		d3_d_dirty_flags = D3D__DirtyFlags | 0x3000u;
-		vcRenderStates(103) = edi;
+		vcRenderStates(103) = 0u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__RenderState(103) = edi;
+		D3D__RenderState(103) = 0u;
 	}
-	if (stack == edi)
-		ebx = 0x800u;
-	else
+	if (stack != 0u && vcRenderTextureStageStates(12) != 4u)
 	{
-		eax = 4u;
-		if (vcRenderTextureStageStates(12) == 4u)
-			ebx = 0x800u;
-		else
-		{
-			ebx = 0x800u;
-			d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
-			vcRenderTextureStageStates(12) = eax;
-			D3D__DirtyFlags = d3_d_dirty_flags_2;
-			D3D__TextureState(12) = eax;
-		}
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(12) = 4u;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
+		D3D__TextureState(12) = 4u;
 	}
-	if (stack_50 != edi)
+	if (stack_50 != 0u)
 	{
-		TextureStageBind(edx, edi, esi);
-		if (vcRenderTextureStageStates(44) != esi)
+		TextureStageBind(edx, 0u, 1u);
+		if (vcRenderTextureStageStates(44) != 1u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | ebx;
-			vcRenderTextureStageStates(44) = esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(44) = 1u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(44) = esi;
+			D3D__TextureState(44) = 1u;
 		}
-		if (vcRenderTextureStageStates(48) != esi)
+		if (vcRenderTextureStageStates(48) != 1u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | ebx;
-			vcRenderTextureStageStates(48) = esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(48) = 1u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(48) = esi;
+			D3D__TextureState(48) = 1u;
 		}
-		if (vcRenderTextureStageStates(60) != edi)
+		if (vcRenderTextureStageStates(60) != 0u)
 		{
-			vcRenderTextureStageStates(60) = edi;
-			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0012D43Eu, 2, esi, edi);
+			vcRenderTextureStageStates(60) = 0u;
+			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0012D43Eu, 2, 1u, 0u);
 		}
-		if ((MEM8(vc_terrain_2 + 0xBCu) & 1u) != 0u && vcRenderTextureStageStates(53) != edi)
+		if ((MEM8(vc_terrain_2 + 0xBCu) & 1u) != 0u && vcRenderTextureStageStates(53) != 0u)
 		{
 			d3_d_dirty_flags = D3D__DirtyFlags | 0x400u;
-			vcRenderTextureStageStates(53) = edi;
+			vcRenderTextureStageStates(53) = 0u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(53) = edi;
+			D3D__TextureState(53) = 0u;
 		}
 	}
-	eax = 2u;
 	if (vcRenderTextureStageStates(4) != 2u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | esi;
-		vcRenderTextureStageStates(4) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 1u;
+		vcRenderTextureStageStates(4) = 2u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(4) = eax;
+		D3D__TextureState(4) = 2u;
 	}
-	if (vcRenderTextureStageStates(3) != eax)
+	if (vcRenderTextureStageStates(3) != 2u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | esi;
-		vcRenderTextureStageStates(3) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 1u;
+		vcRenderTextureStageStates(3) = 2u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(3) = eax;
+		D3D__TextureState(3) = 2u;
 	}
-	if (vcRenderTextureStageStates(8) != esi)
+	if (vcRenderTextureStageStates(8) != 1u)
 	{
-		d3_d_dirty_flags = D3D__DirtyFlags | esi;
-		vcRenderTextureStageStates(8) = esi;
+		d3_d_dirty_flags = D3D__DirtyFlags | 1u;
+		vcRenderTextureStageStates(8) = 1u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__TextureState(8) = esi;
+		D3D__TextureState(8) = 1u;
 	}
 	vcDecalMgrDraw(MEM32(vc_terrain_2 + 0x2A7ACu), view_2);
 	eax = vcRenderStates(92);
-	if (eax != edi)
+	if (eax != 0u)
 	{
 		eax = D3D__DirtyFlags | 0x2000u;
-		vcRenderStates(92) = edi;
+		vcRenderStates(92) = 0u;
 		D3D__DirtyFlags = eax;
-		D3D__RenderState(92) = edi;
+		D3D__RenderState(92) = 0u;
 	}
 	g_esp = g_esp + 0x40u;
 	return eax;
@@ -3544,15 +3510,14 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
    D3DDevice_SetIndices and D3DDevice_DrawIndexedVertices before restoring the render states. */
 uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_factor)
 {
-	uint32_t cell_node = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebp = 0, ecx = 0, edx = 0, esi = 0, factor = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, terrain_cell_list_index = 0, vc_terrain = 0;
+	uint32_t cell_node = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, factor = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, terrain_cell_list_index = 0, vc_terrain = 0;
 	uint32_t texture_factor_3 = 0;
 
 	texture_factor_3 = texture_factor;
 	eax = handle;
-	ebp = 0u;
 	if (eax != vcObjectCacheHandle)
 	{
-		if (eax == ebp || (eax & ~0xFFFFFFu) != 0u)
+		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			vc_terrain = 0u;
 		else
 		{
@@ -3566,34 +3531,31 @@ uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_f
 		vc_terrain = vcObjectCacheData;
 	if (TerrainCellNodeNext == TerrainCellNodePool_VA)
 		return eax;
-	RenderMaterialBind(ebp, view, &ignored, &ignored_2);
-	LightEnableFromObjectLists(ebp, ebp, ebp);
-	TransformSetOrDefault(ebp);
-	TextureStageBind(0u, ebp, ebp);
-	esi = 1u;
-	TextureStageBind(ignored_3, ebp, 1u);
-	ecx = 0x800u;
+	RenderMaterialBind(0u, view, &ignored, &ignored_2);
+	LightEnableFromObjectLists(0u, 0u, 0u);
+	TransformSetOrDefault(0u);
+	TextureStageBind(0u, 0u, 0u);
+	TextureStageBind(ignored_3, 0u, 1u);
 	if (vcRenderTextureStageStates(14) != 1u)
 	{
-		d3_d_dirty_flags = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(14) = esi;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(14) = 1u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__TextureState(14) = esi;
+		D3D__TextureState(14) = 1u;
 	}
-	eax = 3u;
 	if (vcRenderTextureStageStates(15) != 3u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(15) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(15) = 3u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(15) = eax;
+		D3D__TextureState(15) = 3u;
 	}
-	if (vcRenderTextureStageStates(12) != eax)
+	if (vcRenderTextureStageStates(12) != 3u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(12) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(12) = 3u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(12) = eax;
+		D3D__TextureState(12) = 3u;
 	}
 	factor = texture_factor_3;
 	if (factor != vcRenderStates(148))
@@ -3601,87 +3563,81 @@ uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_f
 		vcRenderStates(148) = factor;
 		x86_call(D3DDevice_SetRenderState_TextureFactor, 0x0012D633u, 1, factor);
 	}
-	eax = 0x1B01u;
 	if (vcRenderStates(139) != 0x1B01u)
 	{
-		vcRenderStates(139) = eax;
-		x86_call(D3DDevice_SetRenderState_FillMode, 0x0012D64Du, 1, eax);
+		vcRenderStates(139) = 0x1B01u;
+		x86_call(D3DDevice_SetRenderState_FillMode, 0x0012D64Du, 1, 0x1B01u);
 	}
-	if (vcRenderStates(64) != ebp)
+	if (vcRenderStates(64) != 0u)
 	{
-		vcRenderStates(64) = ebp;
+		vcRenderStates(64) = 0u;
 		g_ecx = 0x4035Cu;
 		g_edx = 0u;
 		x86_call(D3DDevice_SetRenderState_Simple, 0x0012D667u, 0);
 	}
-	esi = 2u;
 	if (vcRenderStates(149) != 2u)
 	{
-		vcRenderStates(149) = esi;
-		x86_call(D3DDevice_SetRenderState_ZBias, 0x0012D681u, 1, esi);
+		vcRenderStates(149) = 2u;
+		x86_call(D3DDevice_SetRenderState_ZBias, 0x0012D681u, 1, 2u);
 	}
 	VertexShaderSetCurrent(0x2C2u, &ignored, &ignored_2);
 	VertexStreamSourceSetCached(VertexBufferGlobal, 0x24u);
 	terrain_cell_list_index = 0u;
-	if ((int32_t)ebp < vcTerrain_object_count(vc_terrain))
+	if (vcTerrain_object_count(vc_terrain) > 0)
 	{
 		do
 		{
 			cell_node = TerrainCellLists(terrain_cell_list_index);
-			if (cell_node != ebp)
+			if (cell_node != 0u)
 			{
 				do
 				{
-					x86_call(D3DDevice_SetIndices, 0x0012D6C9u, 2, ebp, MEM32(cell_node));
+					x86_call(D3DDevice_SetIndices, 0x0012D6C9u, 2, 0u, MEM32(cell_node));
 					x86_call(D3DDevice_DrawIndexedVertices, 0x0012D6D7u, 3, 6u, 0x2Eu, TerrainPatchStripIndices_VA);
 					cell_node = MEM32(cell_node + 4u);
-				} while (cell_node != ebp);
+				} while (cell_node != 0u);
 			}
 			terrain_cell_list_index++;
 		} while ((int32_t)terrain_cell_list_index < vcTerrain_object_count(vc_terrain));
-		esi = 2u;
 	}
-	if (vcRenderStates(149) != ebp)
+	if (vcRenderStates(149) != 0u)
 	{
-		vcRenderStates(149) = ebp;
-		x86_call(D3DDevice_SetRenderState_ZBias, 0x0012D703u, 1, ebp);
+		vcRenderStates(149) = 0u;
+		x86_call(D3DDevice_SetRenderState_ZBias, 0x0012D703u, 1, 0u);
 	}
-	edx = 1u;
 	if (vcRenderStates(64) != 1u)
 	{
-		vcRenderStates(64) = edx;
+		vcRenderStates(64) = 1u;
 		g_ecx = 0x4035Cu;
-		g_edx = edx;
+		g_edx = 1u;
 		x86_call(D3DDevice_SetRenderState_Simple, 0x0012D721u, 0);
 	}
-	eax = 0x1B02u;
 	if (vcRenderStates(139) != 0x1B02u)
 	{
-		vcRenderStates(139) = eax;
-		x86_call(D3DDevice_SetRenderState_FillMode, 0x0012D73Bu, 1, eax);
+		vcRenderStates(139) = 0x1B02u;
+		x86_call(D3DDevice_SetRenderState_FillMode, 0x0012D73Bu, 1, 0x1B02u);
 	}
-	ecx = 0x800u;
-	if (vcRenderTextureStageStates(14) != esi)
+	if (vcRenderTextureStageStates(14) != 2u)
 	{
-		d3_d_dirty_flags = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(14) = esi;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(14) = 2u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__TextureState(14) = esi;
+		D3D__TextureState(14) = 2u;
 	}
-	if (vcRenderTextureStageStates(15) != ebp)
+	if (vcRenderTextureStageStates(15) != 0u)
 	{
-		d3_d_dirty_flags = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(15) = ebp;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(15) = 0u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__TextureState(15) = ebp;
+		D3D__TextureState(15) = 0u;
 	}
 	eax = 4u;
 	if (vcRenderTextureStageStates(12) != 4u)
 	{
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(12) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(12) = 4u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(12) = eax;
+		D3D__TextureState(12) = 4u;
 	}
 	return eax;
 }

@@ -108,9 +108,9 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 			Matrix4x4FromRotationAndTranslation(frame + 0x10u, orientation_2, position);
 			TransformSetOrDefault(frame + 0x10u);
 			VertexBufferSetStream(vcRefObject_vertex_buffer_set(vc_ref_object_2));
-			LightEnableFromObjectLists(range_offset, range_offset, range_offset);
-			stack = range_offset;
-			if (vcRefObject_entry_count(vc_ref_object_2) <= (int32_t)range_offset)
+			LightEnableFromObjectLists(0u, 0u, 0u);
+			stack = 0u;
+			if (vcRefObject_entry_count(vc_ref_object_2) <= 0)
 			{
 				g_esp = g_esp + 0x50u;
 				return;
@@ -127,9 +127,9 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 					x86_call(D3DDevice_SetIndices, 0x00136041u, 2, 0u, vcRefObject_first_vertex(vc_ref_object_2) + MEM32(index_ranges));
 					x86_call(D3DDevice_DrawIndexedVertices, 0x00136050u, 3, 5u, MEM32(index_ranges + 0x10u), MEM32(index_ranges + 0x14u));
 				}
-				range_offset += 0x18u;
 				entry_ptr += 0x24u;
 				next_entry = stack + 1u;
+				range_offset += 0x18u;
 				stack = next_entry;
 			} while ((int32_t)next_entry < vcRefObject_entry_count(vc_ref_object_2));
 		}

@@ -778,50 +778,46 @@ void vcObjectDraw(uint32_t handle)
 		ebp = vcObjectCacheData;
 		local->at_0[0] = ebp;
 	}
-	esi = 0u;
 	local->at_0[5] = 0u;
 	Matrix4x4FromRotationAndTranslation(frame + 0x28u, ebp, ebp + 0x24u);
-	ecx = 3u;
-	edx = 0x800u;
 	if (vcRenderTextureStageStates(12) != 3u)
 	{
-		d3_d_dirty_flags = D3D__DirtyFlags | edx;
-		vcRenderTextureStageStates(12) = ecx;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(12) = 3u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__TextureState(12) = ecx;
+		D3D__TextureState(12) = 3u;
 	}
-	eax = 2u;
 	if (vcRenderTextureStageStates(18) != 2u)
 	{
-		d3_d_dirty_flags_3 = D3D__DirtyFlags | edx;
-		vcRenderTextureStageStates(18) = eax;
-		D3D__DirtyFlags = d3_d_dirty_flags_3;
-		D3D__TextureState(18) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(18) = 2u;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
+		D3D__TextureState(18) = 2u;
 	}
-	if (vcRenderTextureStageStates(19) != ecx)
+	if (vcRenderTextureStageStates(19) != 3u)
 	{
-		d3_d_dirty_flags = D3D__DirtyFlags | edx;
-		vcRenderTextureStageStates(19) = ecx;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(19) = 3u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__TextureState(19) = ecx;
+		D3D__TextureState(19) = 3u;
 	}
 	edx = 1u;
 	if (vcRenderStates(59) != 1u)
 	{
-		vcRenderStates(59) = edx;
+		vcRenderStates(59) = 1u;
 		g_ecx = 0x40304u;
-		g_edx = edx;
+		g_edx = 1u;
 		x86_call(D3DDevice_SetRenderState_Simple, 0x0014124Cu, 0);
 	}
-	TextureStageBind(edx, esi, esi);
+	TextureStageBind(edx, 0u, 0u);
 	eax = MEM32(ebp + 0xC8u);
-	local->at_0[7] = esi;
-	if ((int32_t)eax <= (int32_t)esi)
+	local->at_0[7] = 0u;
+	if ((int32_t)eax <= 0)
 	{
 		g_esp = g_esp + 0xA8u;
 		return;
 	}
-	local->at_0[2] = esi;
+	local->at_0[2] = 0u;
 	local->at_0[3] = 0x1Cu;
 	do
 	{
@@ -876,9 +872,9 @@ void vcObjectDraw(uint32_t handle)
 							if (vcRenderTextureStageStates(16) != 3u)
 							{
 								eax = 3u;
-								d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
+								d3_d_dirty_flags_3 = D3D__DirtyFlags | 0x800u;
 								vcRenderTextureStageStates(16) = eax;
-								D3D__DirtyFlags = d3_d_dirty_flags_2;
+								D3D__DirtyFlags = d3_d_dirty_flags_3;
 								D3D__TextureState(16) = eax;
 							}
 						}
@@ -891,9 +887,9 @@ void vcObjectDraw(uint32_t handle)
 								eax = 3u;
 								if (vcRenderTextureStageStates(16) != 3u)
 								{
-									d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
+									d3_d_dirty_flags_3 = D3D__DirtyFlags | 0x800u;
 									vcRenderTextureStageStates(16) = eax;
-									D3D__DirtyFlags = d3_d_dirty_flags_2;
+									D3D__DirtyFlags = d3_d_dirty_flags_3;
 									D3D__TextureState(16) = eax;
 								}
 							}
@@ -903,9 +899,9 @@ void vcObjectDraw(uint32_t handle)
 								eax = 4u;
 								if (vcRenderTextureStageStates(16) != 4u)
 								{
-									d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
+									d3_d_dirty_flags_3 = D3D__DirtyFlags | 0x800u;
 									vcRenderTextureStageStates(16) = eax;
-									D3D__DirtyFlags = d3_d_dirty_flags_2;
+									D3D__DirtyFlags = d3_d_dirty_flags_3;
 									D3D__TextureState(16) = eax;
 								}
 							}
@@ -939,11 +935,11 @@ void vcObjectDraw(uint32_t handle)
 						x86_call(D3DDevice_DrawIndexedVertices, 0x00141489u, 3, 5u, MEM32(esi + 0x10u), MEM32(esi + 0x14u));
 						ecx = MEM32(sub_object_ptr + 8u);
 						edx = local->at_0[4] + 0x24u;
-						ebp += 0x24u;
 						esi += 0x18u;
 						eax = local->at_0[9] + 1u;
 						local->at_0[9] = eax;
 						local->at_0[4] = edx;
+						ebp += 0x24u;
 					} while ((int32_t)eax < (int32_t)ecx);
 					ebp = local->at_0[0];
 				}
@@ -965,19 +961,18 @@ void vcObjectDraw(uint32_t handle)
    allocates each as a crt_calloc array of 0xC-byte elements sized by MEM32(object+0x6Cu). */
 void vcObjectEntryAllocBuffers(uint32_t object, uint32_t index)
 {
-	uint32_t eax = 0, ecx = 0, groups = 0, sub_object_ptr = 0, vc_instance = 0, vc_model = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, groups = 0, sub_object_ptr = 0, vc_instance = 0, vc_model = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 
 	vc_instance = vcObjectCacheHandle;
 	sub_object_ptr = index * 0x138u;
 	groups = vcMultiSubObject_groups(object);
 	vc_object_cache_handle = MEM32(sub_object_ptr + groups);
 	sub_object_ptr += groups;
-	ecx = 0u;
 	if (vc_object_cache_handle == vc_instance)
 	{
 		vc_model = vcObjectCacheData;
-		MEM32(sub_object_ptr + 0x130u) = ecx;
-		MEM32(sub_object_ptr + 0x134u) = ecx;
+		MEM32(sub_object_ptr + 0x130u) = 0u;
+		MEM32(sub_object_ptr + 0x134u) = 0u;
 		if ((MEM8(vc_model) & 1u) != 0u)
 		{
 			g_edx = vc_instance;
@@ -992,11 +987,11 @@ void vcObjectEntryAllocBuffers(uint32_t object, uint32_t index)
 		}
 		return;
 	}
-	if (vc_object_cache_handle == ecx || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
+	if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 	{
 		vc_model = 0u;
-		MEM32(sub_object_ptr + 0x130u) = ecx;
-		MEM32(sub_object_ptr + 0x134u) = ecx;
+		MEM32(sub_object_ptr + 0x130u) = 0u;
+		MEM32(sub_object_ptr + 0x134u) = 0u;
 		if ((MEM8(vc_model) & 1u) != 0u)
 		{
 			g_edx = vc_instance;
@@ -1016,8 +1011,8 @@ void vcObjectEntryAllocBuffers(uint32_t object, uint32_t index)
 	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vc_instance);
 	vcObjectCacheData = vc_object_cache_data;
 	vc_model = vc_object_cache_data;
-	MEM32(sub_object_ptr + 0x130u) = ecx;
-	MEM32(sub_object_ptr + 0x134u) = ecx;
+	MEM32(sub_object_ptr + 0x130u) = 0u;
+	MEM32(sub_object_ptr + 0x134u) = 0u;
 	if ((MEM8(vc_model) & 1u) != 0u)
 	{
 		g_edx = vc_instance;

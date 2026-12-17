@@ -129,7 +129,7 @@ typedef volatile struct
 uint32_t SpaceSceneFillVertices(uint32_t vertices, uint32_t ecx, uint32_t vertex_count)
 {
 	SpaceSceneFillVertices_Locals *local = NULL;
-	uint32_t colour = 0, corner_x_bits = 0, corner_y_bits = 0, corner_z_bits = 0, ebp = 0, frame = 0, grey_base = 0, ignored = 0, ignored_2 = 0, random_number = 0, triangle_count = 0, triangles_left = 0, vertex = 0;
+	uint32_t colour = 0, corner_x_bits = 0, corner_y_bits = 0, corner_z_bits = 0, frame = 0, grey_base = 0, ignored = 0, ignored_2 = 0, random_number = 0, triangle_count = 0, triangles_left = 0, vertex = 0;
 	uint32_t stack = 0;
 	float z = 0, y = 0;
 	uint32_t t1 = 0;
@@ -148,7 +148,6 @@ uint32_t SpaceSceneFillVertices(uint32_t vertices, uint32_t ecx, uint32_t vertex
 		return triangles_left;
 	}
 	stack = triangle_count;
-	ebp = 0x3F800000u;
 	do
 	{
 		random_spread = vcRandomCosmeticSpread();
@@ -196,9 +195,9 @@ uint32_t SpaceSceneFillVertices(uint32_t vertices, uint32_t ecx, uint32_t vertex
 		MEM32(vertex + 0x30u) = corner_x_bits;
 		MEM32(vertex + 0x38u) = ecx;
 		MEM32(vertex + 0x10u) = 0u;
-		MEM32(vertex + 0x14u) = ebp;
-		MEM32(vertex + 0x40u) = ebp;
-		MEM32(vertex + 0x44u) = ebp;
+		MEM32(vertex + 0x14u) = 0x3F800000u;
+		MEM32(vertex + 0x40u) = 0x3F800000u;
+		MEM32(vertex + 0x44u) = 0x3F800000u;
 		t1 = stack;
 		triangles_left = t1 - 1u;
 		vertex += 0x48u;

@@ -73,9 +73,9 @@ uint32_t StatsInit(uint32_t count, uint32_t init_argument)
 		return eax;
 	clear_count = byte_size >> 2;
 	stats_2 = stats;
-	StatsFirstEmpty = eax;
-	x86_rep_stos32(stats_2, eax, clear_count);
-	x86_rep_stos8(stats_2 + clear_count * 4u, eax, 0u);
+	StatsFirstEmpty = 0u;
+	x86_rep_stos32(stats_2, 0u, clear_count);
+	x86_rep_stos8(stats_2 + clear_count * 4u, 0u, 0u);
 	stats_left = StatsCount;
 	if ((int32_t)stats_left > 0)
 	{
@@ -188,29 +188,28 @@ uint32_t StatsGetSlot(uint32_t stat_index)
 /* frees every Stats slot from index 0 up to StatsCount and sets 0x1EA644 to 0 */
 void StatsResetAllSlots(void)
 {
-	uint32_t count_ptr = 0, esi = 0, i = 0, stat_count = 0;
+	uint32_t count_ptr = 0, i = 0, stat_count = 0;
 
 	stat_count = StatsCount;
-	esi = 0u;
 	i = 0u;
 	if ((int32_t)stat_count <= 0)
 	{
-		StatsFirstEmpty = esi;
+		StatsFirstEmpty = 0u;
 		return;
 	}
 	count_ptr = Stats + 8u;
 	do
 	{
-		if ((int32_t)esi <= (int32_t)i && (int32_t)i < (int32_t)stat_count)
+		if ((int32_t)i >= 0 && (int32_t)i < (int32_t)stat_count)
 		{
 			MEM32(count_ptr - 8u) = 0xFFFFFFFFu;
-			MEM32(count_ptr - 4u) = esi;
-			MEM32(count_ptr) = esi;
+			MEM32(count_ptr - 4u) = 0u;
+			MEM32(count_ptr) = 0u;
 		}
-		count_ptr += 0xCu;
 		i++;
+		count_ptr += 0xCu;
 	} while ((int32_t)i < (int32_t)stat_count);
-	StatsFirstEmpty = esi;
+	StatsFirstEmpty = 0u;
 }
 
 /* Adds sum as a float and count as an int into the Stats entry at index stat_index after marking it

@@ -325,16 +325,16 @@ void EffectAttachSceneObjects(uint32_t effect)
 {
 	uint32_t i = 0, scene_slot = 0;
 
-	i = 0u;
 	if (ThrustEffect_scene_count(effect) <= 0)
 		return;
 	scene_slot = effect + 0x58u;
+	i = 0u;
 	do
 	{
 		vcSceneObjectAttach(MEM32(scene_slot), 0u, 0xFFFFFFFFu);
 		vcSceneObjectChangeFlags(MEM32(scene_slot), 4u, 0u);
-		i++;
 		scene_slot += 4u;
+		i++;
 	} while ((int32_t)i < ThrustEffect_scene_count(effect));
 }
 
@@ -8062,7 +8062,7 @@ void SceneAttachmentCreate(uint32_t object, uint32_t handle)
    releases the point when freed. */
 uint32_t SceneAttachmentEffectStateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t attachment = 0, attachment_2 = 0, edi = 0, entry_handle = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, quadtree_object = 0, scene_attachment_effect = 0;
+	uint32_t attachment = 0, entry_handle = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, quadtree_object = 0, scene_attachment_effect = 0;
 
 	game_object_message = message;
 	game_object_entry = entry;
@@ -8082,27 +8082,25 @@ uint32_t SceneAttachmentEffectStateMachine(uint32_t entry, uint32_t object, uint
 			if (id != 0xFFFEu)
 				return 0u;
 			scene_attachment_effect = object;
-			attachment_2 = SceneAttachmentEffect_attachment(scene_attachment_effect);
-			attachment = 0u;
-			if (attachment_2 != 0u)
+			attachment = SceneAttachmentEffect_attachment(scene_attachment_effect);
+			if (attachment != 0u)
 			{
-				vcObjectRelease(attachment_2);
-				SceneAttachmentEffect_attachment(scene_attachment_effect) = attachment;
+				vcObjectRelease(attachment);
+				SceneAttachmentEffect_attachment(scene_attachment_effect) = 0u;
 			}
 			return 1u;
 		}
 		scene_attachment_effect = object;
-		attachment_2 = SceneAttachmentEffect_attachment(scene_attachment_effect);
-		edi = 0u;
-		if (attachment_2 != 0u)
-			vcSceneObjectAttach(attachment_2, edi, 0xFFFFFFFFu);
+		attachment = SceneAttachmentEffect_attachment(scene_attachment_effect);
+		if (attachment != 0u)
+			vcSceneObjectAttach(attachment, 0u, 0xFFFFFFFFu);
 		quadtree_object = SceneAttachmentEffect_quadtree_object(scene_attachment_effect);
-		if (quadtree_object != edi)
+		if (quadtree_object != 0u)
 		{
 			ObjectRemoveFromQuadtree(quadtree_object);
-			SceneAttachmentEffect_quadtree_object(scene_attachment_effect) = edi;
+			SceneAttachmentEffect_quadtree_object(scene_attachment_effect) = 0u;
 		}
-		GameObjectEntry_update(game_object_entry) = edi;
+		GameObjectEntry_update(game_object_entry) = 0u;
 		return 1u;
 	}
 	scene_attachment_effect = object;

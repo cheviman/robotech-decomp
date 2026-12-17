@@ -75,23 +75,21 @@ uint32_t Item_Load(uint32_t file, uint32_t type)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, ebx = 0, flags = 0, game_object_entry = 0, handle = 0, id = 0, item = 0, item_2 = 0, item_3 = 0, item_4 = 0, scene = 0, scene_3 = 0, state_2 = 0;
-	uint32_t t1 = 0;
+	uint32_t data_2 = 0, flags = 0, game_object_entry = 0, handle = 0, id = 0, item = 0, item_2 = 0, item_3 = 0, item_4 = 0, scene = 0, scene_3 = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
-	ebx = 1u;
 	if (state_2 != 0x7FFFu)
 	{
 		if (state_2 != 0u)
 		{
-			if (state_2 != ebx)
+			if (state_2 != 1u)
 			{
 				if (state_2 != 2u || GameObjectMessage_id(message) != 0xFFFDu)
 					return 0u;
-				Item_flags(object) |= ebx;
-				return ebx;
+				Item_flags(object) |= 1u;
+				return 1u;
 			}
 			id = GameObjectMessage_id(message);
 			if (id != 0xFFFDu)
@@ -101,15 +99,15 @@ uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 				data_2 = data;
 				SceneObjectAttach(object, data_2, time);
 				if (MEM32(data_2) == 0u)
-					return ebx;
-				GameObjectEntry_flags(game_object_entry) |= ebx;
+					return 1u;
+				GameObjectEntry_flags(game_object_entry) |= 1u;
 				GameObjectEntry_next_state(game_object_entry) = 0;
-				return ebx;
+				return 1u;
 			}
 			item = object;
 			Item_flags(item) |= 2u;
 			vcSceneObjectChangeFlags(Item_scene(item), 0x1010u, 0u);
-			return ebx;
+			return 1u;
 		}
 		id = GameObjectMessage_id(message);
 		if (id != 0xFFFDu)
@@ -119,16 +117,16 @@ uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 			data_2 = data;
 			GameObjectCreateAttachedSceneObject(object, data_2);
 			if (MEM32(data_2 + 8u) == 0u)
-				return ebx;
-			flags = GameObjectEntry_flags(game_object_entry) | ebx;
-			GameObjectEntry_next_state(game_object_entry) = ebx;
+				return 1u;
+			flags = GameObjectEntry_flags(game_object_entry) | 1u;
+			GameObjectEntry_next_state(game_object_entry) = 1;
 			GameObjectEntry_flags(game_object_entry) = flags;
-			return ebx;
+			return 1u;
 		}
 		item = object;
 		Item_flags(item) &= ~2u;
 		vcSceneObjectChangeFlags(Item_scene(item), 0u, 0x10u);
-		return ebx;
+		return 1u;
 	}
 	id = GameObjectMessage_id(message);
 	if (id != 0xFFFFu)
@@ -137,17 +135,16 @@ uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 		{
 			item_4 = object;
 			ItemInitialize(item_4, data);
-			t1 = Item_present(item_4);
 			flags = GameObjectEntry_flags(game_object_entry);
-			if (t1 != 0u)
+			if (Item_present(item_4) != 0u)
 			{
-				GameObjectEntry_next_state(game_object_entry) = ebx;
-				GameObjectEntry_flags(game_object_entry) = flags | ebx;
-				return ebx;
+				GameObjectEntry_next_state(game_object_entry) = 1;
+				GameObjectEntry_flags(game_object_entry) = flags | 1u;
+				return 1u;
 			}
-			GameObjectEntry_flags(game_object_entry) = flags | ebx;
+			GameObjectEntry_flags(game_object_entry) = flags | 1u;
 			GameObjectEntry_next_state(game_object_entry) = 0;
-			return ebx;
+			return 1u;
 		}
 		if (id != 0xFFFEu)
 		{
@@ -156,32 +153,32 @@ uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 				if (id == 0xF000u)
 				{
 					ItemSetTransform(handle, data);
-					return ebx;
+					return 1u;
 				}
 				if (id == 0xF003u)
 				{
 					GameObjectGetTransformInto(handle, data);
-					return ebx;
+					return 1u;
 				}
 				if (id != 0xF006u)
 					return 0u;
 				MEM32(data) = Item_scene(object);
-				return ebx;
+				return 1u;
 			}
 			scene_3 = Item_scene(object);
 			vcSceneObjectChangeFlags(scene_3, 0x14u, 0u);
-			return ebx;
+			return 1u;
 		}
 		item_2 = object;
 		vcObjectRelease(Item_scene(item_2));
 		Item_scene(item_2) = 0u;
-		return ebx;
+		return 1u;
 	}
 	scene = vcObjectClone(TrainingBeaconSceneObject);
 	item_3 = object;
 	Item_scene(item_3) = scene;
 	Item_spec(item_3) = TrainingBeaconSpec_VA;
-	return ebx;
+	return 1u;
 }
 
 /* The TrainingBeacon type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -265,32 +262,31 @@ void PunyHumanPickupInitialize(uint32_t data, uint32_t object, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_3 = 0, ebx = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, state_2 = 0;
+	uint32_t data_3 = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
-	ebx = 1u;
 	if (state_2 != 0x7FFFu)
 	{
 		if (state_2 != 0u)
 		{
-			if (state_2 != ebx)
+			if (state_2 != 1u)
 			{
 				if (state_2 != 0x14u)
 					return 0u;
 				id = GameObjectMessage_id(game_object_message);
 				if (id == 0xFFFDu)
 				{
-					Item_flags(object) |= ebx;
-					GameObjectEntry_timer(game_object_entry) = ebx;
-					return ebx;
+					Item_flags(object) |= 1u;
+					GameObjectEntry_timer(game_object_entry) = 1;
+					return 1u;
 				}
 				if (id != 0xFFFBu)
 					return 0u;
 				GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
-				return ebx;
+				return 1u;
 			}
 			id = GameObjectMessage_id(game_object_message);
 			if (id != 0xFFFDu)
@@ -300,15 +296,15 @@ uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 				data_3 = data;
 				SceneObjectAttach(object, data_3, time);
 				if (MEM32(data_3) == 0u)
-					return ebx;
-				GameObjectEntry_flags(game_object_entry) |= ebx;
+					return 1u;
+				GameObjectEntry_flags(game_object_entry) |= 1u;
 				GameObjectEntry_next_state(game_object_entry) = 0;
-				return ebx;
+				return 1u;
 			}
 			item = object;
 			Item_flags(item) |= 2u;
 			vcSceneObjectChangeFlags(Item_scene(item), 0x1010u, 0u);
-			return ebx;
+			return 1u;
 		}
 		id = GameObjectMessage_id(game_object_message);
 		if (id != 0xFFFDu)
@@ -318,16 +314,16 @@ uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 			data_3 = data;
 			GameObjectCreateAttachedSceneObject(object, data_3);
 			if (MEM32(data_3 + 8u) == 0u)
-				return ebx;
-			flags = GameObjectEntry_flags(game_object_entry) | ebx;
-			GameObjectEntry_next_state(game_object_entry) = ebx;
+				return 1u;
+			flags = GameObjectEntry_flags(game_object_entry) | 1u;
+			GameObjectEntry_next_state(game_object_entry) = 1;
 			GameObjectEntry_flags(game_object_entry) = flags;
-			return ebx;
+			return 1u;
 		}
 		item = object;
 		Item_flags(item) &= ~2u;
 		vcSceneObjectChangeFlags(Item_scene(item), state_2, 0x10u);
-		return ebx;
+		return 1u;
 	}
 	id = GameObjectMessage_id(game_object_message);
 	if (id != 0xFFFFu)
@@ -335,7 +331,7 @@ uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 		if (id == 0xFFF9u)
 		{
 			PunyHumanPickupInitialize(data, object, game_object_entry);
-			return ebx;
+			return 1u;
 		}
 		if (id != 0xFFFEu)
 		{
@@ -344,32 +340,32 @@ uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 				if (id == 0xF000u)
 				{
 					ItemSetTransform(handle, data);
-					return ebx;
+					return 1u;
 				}
 				if (id == 0xF003u)
 				{
 					GameObjectGetTransformInto(handle, data);
-					return ebx;
+					return 1u;
 				}
 				if (id != 0xF006u)
 					return 0u;
 				MEM32(data) = Item_scene(object);
-				return ebx;
+				return 1u;
 			}
 			scene = Item_scene(object);
 			vcSceneObjectChangeFlags(scene, 0x14u, 0u);
-			return ebx;
+			return 1u;
 		}
 		item_3 = object;
 		vcObjectRelease(Item_scene(item_3));
 		Item_scene(item_3) = 0u;
-		return ebx;
+		return 1u;
 	}
 	scene_2 = vcObjectClone(PunyHumanPickupModel);
 	item_2 = object;
 	Item_scene(item_2) = scene_2;
 	Item_spec(item_2) = PunyHumanPickupSpec_VA;
-	return ebx;
+	return 1u;
 }
 
 /* The PunyHumanPickup type's first use (GameObjectTypeUse): gets what its objects share. */
@@ -562,18 +558,17 @@ void ZenCratesMunitionsPickupUpdateState(uint32_t start, uint32_t pickup, uint32
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, eax = 0, ebx = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, scene_3 = 0, scene_4 = 0, state_2 = 0;
+	uint32_t data_2 = 0, eax = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, scene_3 = 0, scene_4 = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
-	ebx = 1u;
 	if (state_2 != 0x7FFFu)
 	{
 		if (state_2 != 0u)
 		{
-			if (state_2 != ebx)
+			if (state_2 != 1u)
 			{
 				if (state_2 != 2u)
 					return 0u;
@@ -583,14 +578,14 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, 
 					if (id != 0xFFFBu)
 						return 0u;
 					GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
-					return ebx;
+					return 1u;
 				}
 				item_2 = object;
 				scene_4 = Item_scene(item_2);
-				Item_flags(item_2) |= ebx;
+				Item_flags(item_2) |= 1u;
 				EffectCreateInstance(4u, scene_4, 0xFFFFFFFFu, 0u, item_2 + 0xCu, item_2 + 0x18u, 0u, &ignored, &ignored_2);
-				GameObjectEntry_timer(game_object_entry) = ebx;
-				return ebx;
+				GameObjectEntry_timer(game_object_entry) = 1;
+				return 1u;
 			}
 			id = GameObjectMessage_id(game_object_message);
 			if (id != 0xFFFDu)
@@ -600,15 +595,15 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, 
 				data_2 = data;
 				SceneObjectAttach(object, data_2, time);
 				if (MEM32(data_2) == 0u)
-					return ebx;
-				GameObjectEntry_flags(game_object_entry) |= ebx;
+					return 1u;
+				GameObjectEntry_flags(game_object_entry) |= 1u;
 				GameObjectEntry_next_state(game_object_entry) = 0;
-				return ebx;
+				return 1u;
 			}
 			item_2 = object;
 			Item_flags(item_2) |= 2u;
 			vcSceneObjectChangeFlags(Item_scene(item_2), 0x1010u, 0u);
-			return ebx;
+			return 1u;
 		}
 		id = GameObjectMessage_id(game_object_message);
 		if (id != 0xFFFDu)
@@ -618,17 +613,17 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, 
 			data_2 = data;
 			GameObjectCreateAttachedSceneObject(object, data_2);
 			if (MEM32(data_2 + 8u) == 0u)
-				return ebx;
-			flags = GameObjectEntry_flags(game_object_entry) | ebx;
-			GameObjectEntry_next_state(game_object_entry) = ebx;
+				return 1u;
+			flags = GameObjectEntry_flags(game_object_entry) | 1u;
+			GameObjectEntry_next_state(game_object_entry) = 1;
 			GameObjectEntry_flags(game_object_entry) = flags;
-			return ebx;
+			return 1u;
 		}
 		item_2 = object;
 		scene_3 = Item_scene(item_2);
 		Item_flags(item_2) &= ~2u;
 		vcSceneObjectChangeFlags(scene_3, state_2, 0x10u);
-		return ebx;
+		return 1u;
 	}
 	id = GameObjectMessage_id(game_object_message);
 	if (id != 0xFFFFu)
@@ -636,7 +631,7 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, 
 		if (id == 0xFFF9u)
 		{
 			ZenCratesMunitionsPickupUpdateState(data, object, handle, game_object_entry);
-			return ebx;
+			return 1u;
 		}
 		if (id != 0xFFFEu)
 		{
@@ -645,41 +640,41 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, 
 				if (id == 0xF000u)
 				{
 					ItemSetTransform(handle, data);
-					return ebx;
+					return 1u;
 				}
 				if (id == 0xF003u)
 				{
 					GameObjectGetTransformInto(handle, data);
-					return ebx;
+					return 1u;
 				}
 				if (id == 0xF006u)
 				{
 					MEM32(data) = Item_scene(object);
-					return ebx;
+					return 1u;
 				}
 				if (id != 0xF001u)
 					return 0u;
 				eax = ZenCratesMunitionsPickupTakeDamage(object, data);
 				if (eax == 0u)
-					return ebx;
-				GameObjectEntry_flags(game_object_entry) |= ebx;
+					return 1u;
+				GameObjectEntry_flags(game_object_entry) |= 1u;
 				GameObjectEntry_next_state(game_object_entry) = 2;
-				return ebx;
+				return 1u;
 			}
 			scene = Item_scene(object);
 			vcSceneObjectChangeFlags(scene, 0x14u, 0u);
-			return ebx;
+			return 1u;
 		}
 		item_3 = object;
 		vcObjectRelease(Item_scene(item_3));
 		Item_scene(item_3) = 0u;
-		return ebx;
+		return 1u;
 	}
 	scene_2 = vcObjectClone(ZenCratesMunitionsPickupModel);
 	item = object;
 	Item_scene(item) = scene_2;
 	Item_spec(item) = ZenCratesMunitionsPickupSpec_VA;
-	return ebx;
+	return 1u;
 }
 
 /* Registers the ZenCratesMunitionsPickup type (Item 3), its asset zen_crates_munitions_pickup: fills its
@@ -777,23 +772,22 @@ void ZenCratesPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, ebx = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_3 = 0, item_4 = 0, scene = 0, scene_2 = 0, state_2 = 0;
+	uint32_t data_2 = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_3 = 0, item_4 = 0, scene = 0, scene_2 = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
-	ebx = 1u;
 	if (state_2 != 0x7FFFu)
 	{
 		if (state_2 != 0u)
 		{
-			if (state_2 != ebx)
+			if (state_2 != 1u)
 			{
 				if (state_2 != 2u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
 					return 0u;
-				Item_flags(object) |= ebx;
-				return ebx;
+				Item_flags(object) |= 1u;
+				return 1u;
 			}
 			id = GameObjectMessage_id(game_object_message);
 			if (id != 0xFFFDu)
@@ -803,15 +797,15 @@ uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 				data_2 = data;
 				SceneObjectAttach(object, data_2, time);
 				if (MEM32(data_2) == 0u)
-					return ebx;
-				GameObjectEntry_flags(game_object_entry) |= ebx;
+					return 1u;
+				GameObjectEntry_flags(game_object_entry) |= 1u;
 				GameObjectEntry_next_state(game_object_entry) = 0;
-				return ebx;
+				return 1u;
 			}
 			item = object;
 			Item_flags(item) |= 2u;
 			vcSceneObjectChangeFlags(Item_scene(item), 0x1010u, 0u);
-			return ebx;
+			return 1u;
 		}
 		id = GameObjectMessage_id(game_object_message);
 		if (id != 0xFFFDu)
@@ -821,16 +815,16 @@ uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 			data_2 = data;
 			GameObjectCreateAttachedSceneObject(object, data_2);
 			if (MEM32(data_2 + 8u) == 0u)
-				return ebx;
-			flags = GameObjectEntry_flags(game_object_entry) | ebx;
-			GameObjectEntry_next_state(game_object_entry) = ebx;
+				return 1u;
+			flags = GameObjectEntry_flags(game_object_entry) | 1u;
+			GameObjectEntry_next_state(game_object_entry) = 1;
 			GameObjectEntry_flags(game_object_entry) = flags;
-			return ebx;
+			return 1u;
 		}
 		item = object;
 		Item_flags(item) &= ~2u;
 		vcSceneObjectChangeFlags(Item_scene(item), 0u, 0x10u);
-		return ebx;
+		return 1u;
 	}
 	id = GameObjectMessage_id(game_object_message);
 	if (id != 0xFFFFu)
@@ -838,7 +832,7 @@ uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 		if (id == 0xFFF9u)
 		{
 			ZenCratesPickupUpdateState(data, object, game_object_entry);
-			return ebx;
+			return 1u;
 		}
 		if (id != 0xFFFEu)
 		{
@@ -847,32 +841,32 @@ uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 				if (id == 0xF000u)
 				{
 					ItemSetTransform(handle, data);
-					return ebx;
+					return 1u;
 				}
 				if (id == 0xF003u)
 				{
 					GameObjectGetTransformInto(handle, data);
-					return ebx;
+					return 1u;
 				}
 				if (id != 0xF006u)
 					return 0u;
 				MEM32(data) = Item_scene(object);
-				return ebx;
+				return 1u;
 			}
 			scene_2 = Item_scene(object);
 			vcSceneObjectChangeFlags(scene_2, 0x14u, 0u);
-			return ebx;
+			return 1u;
 		}
 		item_4 = object;
 		vcObjectRelease(Item_scene(item_4));
 		Item_scene(item_4) = 0u;
-		return ebx;
+		return 1u;
 	}
 	scene = vcObjectClone(ZenCratesPickupModel);
 	item_3 = object;
 	Item_scene(item_3) = scene;
 	Item_spec(item_3) = ZenCratesPickupSpec_VA;
-	return ebx;
+	return 1u;
 }
 
 /* Registers the ZenCratesPickup type (Item 2), its asset zen_crates_pickup: fills its GameObjectType and
@@ -1117,23 +1111,22 @@ void SpyCapsulePickupUpdateState(uint32_t data, uint32_t entry, uint32_t capsule
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t SpyCapsule_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_3 = 0, ebx = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, state_2 = 0;
+	uint32_t data_3 = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
-	ebx = 1u;
 	if (state_2 != 0x7FFFu)
 	{
 		if (state_2 != 0u)
 		{
-			if (state_2 != ebx)
+			if (state_2 != 1u)
 			{
 				if (state_2 != 2u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
 					return 0u;
-				Item_flags(object) |= ebx;
-				return ebx;
+				Item_flags(object) |= 1u;
+				return 1u;
 			}
 			id = GameObjectMessage_id(game_object_message);
 			if (id != 0xFFFDu)
@@ -1143,15 +1136,15 @@ uint32_t SpyCapsule_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 				data_3 = data;
 				SceneObjectAttach(object, data_3, time);
 				if (MEM32(data_3) == 0u)
-					return ebx;
-				GameObjectEntry_flags(game_object_entry) |= ebx;
+					return 1u;
+				GameObjectEntry_flags(game_object_entry) |= 1u;
 				GameObjectEntry_next_state(game_object_entry) = 0;
-				return ebx;
+				return 1u;
 			}
 			item = object;
 			Item_flags(item) |= 2u;
 			vcSceneObjectChangeFlags(Item_scene(item), 0x1010u, 0u);
-			return ebx;
+			return 1u;
 		}
 		id = GameObjectMessage_id(game_object_message);
 		if (id != 0xFFFDu)
@@ -1161,16 +1154,16 @@ uint32_t SpyCapsule_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 			data_3 = data;
 			GameObjectCreateAttachedSceneObject(object, data_3);
 			if (MEM32(data_3 + 8u) == 0u)
-				return ebx;
-			flags = GameObjectEntry_flags(game_object_entry) | ebx;
-			GameObjectEntry_next_state(game_object_entry) = ebx;
+				return 1u;
+			flags = GameObjectEntry_flags(game_object_entry) | 1u;
+			GameObjectEntry_next_state(game_object_entry) = 1;
 			GameObjectEntry_flags(game_object_entry) = flags;
-			return ebx;
+			return 1u;
 		}
 		item = object;
 		Item_flags(item) &= ~2u;
 		vcSceneObjectChangeFlags(Item_scene(item), 0u, 0x10u);
-		return ebx;
+		return 1u;
 	}
 	id = GameObjectMessage_id(game_object_message);
 	if (id != 0xFFFFu)
@@ -1178,7 +1171,7 @@ uint32_t SpyCapsule_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 		if (id == 0xFFF9u)
 		{
 			SpyCapsulePickupUpdateState(data, game_object_entry, object);
-			return ebx;
+			return 1u;
 		}
 		if (id != 0xFFFEu)
 		{
@@ -1187,32 +1180,32 @@ uint32_t SpyCapsule_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 				if (id == 0xF000u)
 				{
 					ItemSetTransform(handle, data);
-					return ebx;
+					return 1u;
 				}
 				if (id == 0xF003u)
 				{
 					GameObjectGetTransformInto(handle, data);
-					return ebx;
+					return 1u;
 				}
 				if (id != 0xF006u)
 					return 0u;
 				MEM32(data) = Item_scene(object);
-				return ebx;
+				return 1u;
 			}
 			scene_2 = Item_scene(object);
 			vcSceneObjectChangeFlags(scene_2, 0x14u, 0u);
-			return ebx;
+			return 1u;
 		}
 		item_2 = object;
 		vcObjectRelease(Item_scene(item_2));
 		Item_scene(item_2) = 0u;
-		return ebx;
+		return 1u;
 	}
 	scene = vcObjectClone(SpyCapsuleSceneObject);
 	item_3 = object;
 	Item_scene(item_3) = scene;
 	Item_spec(item_3) = SpyCapsuleSpec_VA;
-	return ebx;
+	return 1u;
 }
 
 /* The SpyCapsule type's first use (GameObjectTypeUse): gets what its objects share. */

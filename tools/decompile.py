@@ -1278,6 +1278,7 @@ def write_once(out_dir, for_build, refused):
         arguments_by_value[entry] = registers
     whole = set(signatures.CONTEXT)     # global variables in C: the guest's SP, g_esp
     slot_values = cpu.current.slot_values
+    import constant_webs    # (here, not at the top: the analysis' key, as typed_values)
 
     def tidied(entry):
         f = built[entry]
@@ -1302,11 +1303,13 @@ def write_once(out_dir, for_build, refused):
             expressions.tidy(f, flow, after, whole)
         knownbits.simplify(f, found[entry], signatures.CONTEXT, results_of_calls)
         expressions.simplify_function(f)
-        return after, start
+        return constant_webs.fold(f, flow, results_of_calls, whole, after, start, lambda: cleanup.eliminate(
+            flow, f, found[entry].results, signatures.CONTEXT, arguments_by_value), whole)
     live_after, live_at_start = {}, {}
     for entry, (after, start) in zip(built, scoped.run(list(built), tidied, THREADS)):
         live_after[entry], live_at_start[entry] = after, start
     stage("each function tidied")
+    print("  " + constant_webs.report(os.path.join(os.path.dirname(DECOMPILED_CACHE), "constant_webs.json")))
     emit.use_memory_map()
     known = NoNames()
     # what symbols.txt says a parameter points at (param ... STRUCT), for the typing to follow in its function

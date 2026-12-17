@@ -65,11 +65,10 @@ uint32_t PlayerProximityTrigger_Load(uint32_t file, uint32_t type, uint32_t vers
    fields. */
 void PlayerProximityTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry, uint32_t handle)
 {
-	uint32_t data_2 = 0, edi = 0, handle_2 = 0, player_proximity_trigger = 0;
+	uint32_t data_2 = 0, handle_2 = 0, player_proximity_trigger = 0;
 	uint32_t entry_2 = 0;
 
 	entry_2 = entry;
-	edi = 0u;
 	if (data != 0u)
 	{
 		data_2 = data;
@@ -87,7 +86,7 @@ void PlayerProximityTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry,
 		PlayerProximityTrigger_radius(trigger) = 125.0;
 		PlayerProximityTrigger_cone_angle(trigger) = -1.0;
 		PlayerProximityTrigger_flat(trigger) = 1u;
-		PlayerProximityTrigger_use_box(trigger) = edi;
+		PlayerProximityTrigger_use_box(trigger) = 0u;
 		PlayerProximityTrigger_box_min(trigger)[0] = 3.4028235e+38f;
 		PlayerProximityTrigger_box_min(trigger)[1] = 3.4028235e+38f;
 		PlayerProximityTrigger_box_min(trigger)[2] = 3.4028235e+38f;
@@ -410,11 +409,10 @@ uint32_t TriggerCollectWithWatchedNode(uint32_t trigger_handle, uint32_t changed
    setting its transform, bounding-box, and state fields. */
 void EntityProximityTrigger_Init(uint32_t data, uint32_t trigger, uint32_t entry, uint32_t handle)
 {
-	uint32_t data_2 = 0, edi = 0, entity_proximity_trigger = 0, handle_2 = 0;
+	uint32_t data_2 = 0, entity_proximity_trigger = 0, handle_2 = 0;
 	uint32_t entry_2 = 0;
 
 	entry_2 = entry;
-	edi = 0u;
 	if (data != 0u)
 	{
 		data_2 = data;
@@ -430,8 +428,8 @@ void EntityProximityTrigger_Init(uint32_t data, uint32_t trigger, uint32_t entry
 		EntityProximityTrigger_point(trigger)[1] = 0.0f;
 		EntityProximityTrigger_point(trigger)[2] = 0.0f;
 		EntityProximityTrigger_radius(trigger) = 125.0;
-		EntityProximityTrigger_watched(trigger) = edi;
-		EntityProximityTrigger_use_box(trigger) = edi;
+		EntityProximityTrigger_watched(trigger) = 0u;
+		EntityProximityTrigger_use_box(trigger) = 0u;
 		EntityProximityTrigger_box_min(trigger)[0] = 3.4028235e+38f;
 		EntityProximityTrigger_box_min(trigger)[1] = 3.4028235e+38f;
 		EntityProximityTrigger_box_min(trigger)[2] = 3.4028235e+38f;
@@ -460,8 +458,7 @@ typedef volatile struct
 void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 {
 	EntityProximityTriggerUpdate_Locals *local = NULL;
-	uint8_t state_bits = 0;
-	uint32_t box_center = 0, box_max = 0, box_min = 0, box_offset = 0, box_offset_left = 0, box_offset_right = 0, ecx = 0, edi = 0, entity_type = 0, entries_made = 0, entry_handle = 0, frame = 0, game_object_family = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, next_type_index = 0, object = 0, offset_left = 0, offset_right = 0, pitch = 0, point = 0, position_out = 0, shorter = 0, sphere_offset = 0, trigger_center = 0, watched = 0, watched_box_offset = 0, watched_box_position = 0, watched_position = 0, watched_sphere_offset = 0;
+	uint32_t box_center = 0, box_max = 0, box_min = 0, box_offset = 0, box_offset_left = 0, box_offset_right = 0, ecx = 0, entity_type = 0, entries_made = 0, entry_handle = 0, frame = 0, game_object_family = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, next_type_index = 0, object = 0, offset_left = 0, offset_right = 0, pitch = 0, point = 0, position_out = 0, shorter = 0, sphere_offset = 0, state_bits = 0, trigger_center = 0, watched = 0, watched_box_offset = 0, watched_box_position = 0, watched_position = 0, watched_sphere_offset = 0;
 	uint32_t entries_made_2 = 0, stack = 0, stack_5C = 0, stack_60 = 0, stack_64 = 0, proximity_trigger_2 = 0, data_2 = 0;
 	uint32_t t5 = 0;
 	double box_heading = 0, f0 = 0, f1 = 0, f2 = 0, radius = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -472,11 +469,10 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 	data_2 = data;
 	TriggerStateReply_state(data) = Trigger_state(proximity_trigger);
 	watched = EntityProximityTrigger_watched(proximity_trigger);
-	edi = 0u;
 	if (watched == 0u)
 	{
-		stack_5C = edi;
-		if (EntityProximityTrigger_use_box(proximity_trigger) == edi || (!((double)EntityProximityTrigger_box_pitch(proximity_trigger) > 1.0) && !((double)EntityProximityTrigger_box_pitch(proximity_trigger) < -1.0) && !((double)EntityProximityTrigger_box_heading(proximity_trigger) > 1.0) && !((double)EntityProximityTrigger_box_heading(proximity_trigger) < -1.0)))
+		stack_5C = 0u;
+		if (EntityProximityTrigger_use_box(proximity_trigger) == 0u || (!((double)EntityProximityTrigger_box_pitch(proximity_trigger) > 1.0) && !((double)EntityProximityTrigger_box_pitch(proximity_trigger) < -1.0) && !((double)EntityProximityTrigger_box_heading(proximity_trigger) > 1.0) && !((double)EntityProximityTrigger_box_heading(proximity_trigger) < -1.0)))
 			stack_64 = 0u;
 		else
 		{
@@ -501,8 +497,8 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 			stack_64 = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
 		}
 		game_object_family = GameObjectFamilies(2);
-		stack = edi;
-		if (GameObjectFamily_type_count(game_object_family) <= (int32_t)edi)
+		stack = 0u;
+		if (GameObjectFamily_type_count(game_object_family) <= 0)
 		{
 			if ((MEM8(Trigger_state_VA(proximity_trigger)) & 2u) == 0u)
 			{
@@ -638,10 +634,10 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 	}
 	position_out = frame;
 	trigger_center = proximity_trigger + 0x78u;
-	if (EntityProximityTrigger_use_box(proximity_trigger) == edi)
+	if (EntityProximityTrigger_use_box(proximity_trigger) == 0u)
 		trigger_center = proximity_trigger + 0x44u;
 	NodeGetObjectPosition(watched, position_out, trigger_center);
-	if (EntityProximityTrigger_use_box(proximity_trigger) != edi)
+	if (EntityProximityTrigger_use_box(proximity_trigger) != 0u)
 	{
 		if ((double)EntityProximityTrigger_box_pitch(proximity_trigger) > 1.0 || (double)EntityProximityTrigger_box_pitch(proximity_trigger) < -1.0 || (double)EntityProximityTrigger_box_heading(proximity_trigger) > 1.0 || (double)EntityProximityTrigger_box_heading(proximity_trigger) < -1.0)
 		{
@@ -1056,12 +1052,12 @@ uint32_t BooleanTrigger_Load(uint32_t trigger_file, uint32_t trigger_type)
 	vcFileReadU32(trigger_file_2, trigger + 0x2Cu);
 	vcFileReadBytes(trigger_file_2, trigger, 0x20u);
 	vcFileReadU32(trigger_file_2, frame);
-	i = 0u;
 	if ((int32_t)local->at_0 <= 0)
 	{
 		g_esp = g_esp + 0x14u;
 		return object_handle_2;
 	}
+	i = 0u;
 	for (;;)
 	{
 		GameObjectLoad(trigger_file_2, &object_handle, &ignored);
@@ -1119,7 +1115,7 @@ uint32_t Trigger_Collect(uint32_t trigger_handle, uint32_t changed)
    parent's type is 7. */
 void TriggerDestroyTree(uint32_t root_handle)
 {
-	uint32_t ebx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, next_listed = 0, owner = 0, owner_family = 0, owner_trigger = 0, previous_listed = 0, trigger = 0, trigger_2 = 0, trigger_handle = 0, trigger_handle_3 = 0;
+	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, next_listed = 0, owner = 0, owner_family = 0, owner_trigger = 0, previous_listed = 0, trigger = 0, trigger_2 = 0, trigger_handle = 0, trigger_handle_3 = 0;
 
 	trigger_handle = root_handle;
 	if (trigger_handle != GameObjectLastHandle)
@@ -1129,24 +1125,23 @@ void TriggerDestroyTree(uint32_t root_handle)
 	}
 	else
 		trigger_2 = GameObjectLastObject;
-	ebx = 0u;
 	if (Trigger_first_listed(trigger_2) != 0u)
 	{
 		do
 		{
 			GameObjectDestroy(Trigger_first_listed(trigger_2), &ignored_3, &ignored, &ignored_2);
-		} while (Trigger_first_listed(trigger_2) != ebx);
+		} while (Trigger_first_listed(trigger_2) != 0u);
 	}
 	owner = Trigger_owner(trigger_2);
 	owner_family = ((int32_t)owner >> 18) & 0x1Fu;
 	if (owner_family != 8u)
 	{
 		if (owner_family == 7u)
-			ComponentRemoveTrigger(owner, trigger_handle, ebx);
-		Trigger_owner(trigger_2) = ebx;
-		Trigger_next_listed(trigger_2) = ebx;
-		Trigger_previous_listed(trigger_2) = ebx;
-		Trigger_first_listed(trigger_2) = ebx;
+			ComponentRemoveTrigger(owner, trigger_handle, 0u);
+		Trigger_owner(trigger_2) = 0u;
+		Trigger_next_listed(trigger_2) = 0u;
+		Trigger_previous_listed(trigger_2) = 0u;
+		Trigger_first_listed(trigger_2) = 0u;
 		return;
 	}
 	if (owner != GameObjectLastHandle)
@@ -1156,12 +1151,12 @@ void TriggerDestroyTree(uint32_t root_handle)
 	if (MEM32(owner_trigger + 0x34u) == trigger_handle)
 	{
 		trigger_handle_3 = Trigger_previous_listed(trigger_2);
-		if (trigger_handle_3 == ebx)
+		if (trigger_handle_3 == 0u)
 			trigger_handle_3 = Trigger_next_listed(trigger_2);
 		MEM32(owner_trigger + 0x34u) = trigger_handle_3;
 	}
 	previous_listed = Trigger_previous_listed(trigger_2);
-	if (previous_listed != ebx)
+	if (previous_listed != 0u)
 	{
 		if (previous_listed != GameObjectLastHandle)
 			GameObjectFromHandle(previous_listed, &trigger, &ignored, &ignored_2);
@@ -1170,29 +1165,29 @@ void TriggerDestroyTree(uint32_t root_handle)
 		Trigger_next_listed(trigger) = Trigger_next_listed(trigger_2);
 	}
 	next_listed = Trigger_next_listed(trigger_2);
-	if (next_listed == ebx)
+	if (next_listed == 0u)
 	{
-		Trigger_owner(trigger_2) = ebx;
-		Trigger_next_listed(trigger_2) = ebx;
-		Trigger_previous_listed(trigger_2) = ebx;
-		Trigger_first_listed(trigger_2) = ebx;
+		Trigger_owner(trigger_2) = 0u;
+		Trigger_next_listed(trigger_2) = 0u;
+		Trigger_previous_listed(trigger_2) = 0u;
+		Trigger_first_listed(trigger_2) = 0u;
 		return;
 	}
 	if (next_listed != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(next_listed, &trigger, &ignored, &ignored_2);
 		Trigger_previous_listed(trigger) = Trigger_previous_listed(trigger_2);
-		Trigger_owner(trigger_2) = ebx;
-		Trigger_next_listed(trigger_2) = ebx;
-		Trigger_previous_listed(trigger_2) = ebx;
-		Trigger_first_listed(trigger_2) = ebx;
+		Trigger_owner(trigger_2) = 0u;
+		Trigger_next_listed(trigger_2) = 0u;
+		Trigger_previous_listed(trigger_2) = 0u;
+		Trigger_first_listed(trigger_2) = 0u;
 		return;
 	}
 	Trigger_previous_listed(GameObjectLastObject) = Trigger_previous_listed(trigger_2);
-	Trigger_owner(trigger_2) = ebx;
-	Trigger_next_listed(trigger_2) = ebx;
-	Trigger_previous_listed(trigger_2) = ebx;
-	Trigger_first_listed(trigger_2) = ebx;
+	Trigger_owner(trigger_2) = 0u;
+	Trigger_next_listed(trigger_2) = 0u;
+	Trigger_previous_listed(trigger_2) = 0u;
+	Trigger_first_listed(trigger_2) = 0u;
 }
 
 /* Replaces a trigger's two stored object handles (at eax+0x40 and eax+0x44) with the handle pair in
@@ -1257,13 +1252,13 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 	has_los_trigger = trigger;
 	TriggerStateReply_state(data) = Trigger_state(has_los_trigger);
 	i = 0u;
-	if (HasLOSTrigger_watcher(has_los_trigger) == 0u || HasLOSTrigger_seen(has_los_trigger) == i)
+	if (HasLOSTrigger_watcher(has_los_trigger) == 0u || HasLOSTrigger_seen(has_los_trigger) == 0u)
 	{
 		if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) != 0u)
 			TriggerFlagClear(has_los_trigger);
 		return;
 	}
-	if (HasLOSTrigger_resolved(has_los_trigger) == i)
+	if (HasLOSTrigger_resolved(has_los_trigger) == 0u)
 	{
 		AITargetTriggerResolveTargetHandles(has_los_trigger);
 		HasLOSTrigger_resolved(has_los_trigger) = 1u;
@@ -1281,12 +1276,12 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 		}
 		own_part = NodeGetOwnPart(watcher);
 		own_part_2 = own_part;
-		if (own_part_2 == i)
+		if (own_part_2 == 0u)
 		{
-			HasLOSTrigger_watcher(has_los_trigger) = i;
+			HasLOSTrigger_watcher(has_los_trigger) = 0u;
 			return;
 		}
-		if ((int32_t)MEM32(own_part_2 + 0x350u) <= (int32_t)i)
+		if ((int32_t)MEM32(own_part_2 + 0x350u) <= 0)
 		{
 			if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
 				return;
@@ -1320,8 +1315,8 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 					}
 				}
 			}
-			member_cursor += 4u;
 			i++;
+			member_cursor += 4u;
 		} while ((int32_t)i < (int32_t)MEM32(own_part_2 + 0x350u));
 		if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
 			return;
@@ -1332,15 +1327,15 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 		GameObjectFromHandle(watcher, &watcher_entity, &ignored, &ignored_2);
 	else
 		watcher_entity = GameObjectLastObject;
-	if (watcher_entity == i)
+	if (watcher_entity == 0u)
 	{
-		HasLOSTrigger_watcher(has_los_trigger) = i;
+		HasLOSTrigger_watcher(has_los_trigger) = 0u;
 		return;
 	}
 	watcher_2 = watcher_entity;
 	eax = HasLOSTrigger_seen(has_los_trigger);
 	eax = EntityOrChildrenTestAgainstObject(eax, watcher_2);
-	if (eax == i)
+	if (eax == 0u)
 	{
 		if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
 			return;
@@ -1613,7 +1608,7 @@ typedef volatile struct
 void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proximity_trigger)
 {
 	EntityToEntityProximityTrigger_CheckProximity_Locals *local = NULL;
-	uint32_t alive_count = 0, classified = 0, ebp = 0, entity_to_entity_proximity_trigger = 0, first = 0, first_entity = 0, first_group_entity = 0, first_group_handle = 0, first_group_next = 0, first_group_slot = 0, frame = 0, group_member = 0, group_member_handle = 0, group_member_slot = 0, i = 0, ignored = 0, ignored_2 = 0, lone_entity = 0, lone_structure = 0, members_entity = 0, members_handle = 0, members_slot = 0, object = 0, own_part = 0, own_part_2 = 0, pair_entity = 0, pair_kind = 0, pair_structure = 0, second = 0, second_entity = 0, second_group_entity = 0, second_group_handle = 0, second_group_slot = 0;
+	uint32_t alive_count = 0, classified = 0, entity_to_entity_proximity_trigger = 0, first = 0, first_entity = 0, first_group_entity = 0, first_group_handle = 0, first_group_next = 0, first_group_slot = 0, frame = 0, group_member = 0, group_member_handle = 0, group_member_slot = 0, i = 0, ignored = 0, ignored_2 = 0, lone_entity = 0, lone_structure = 0, members_entity = 0, members_handle = 0, members_slot = 0, object = 0, own_part = 0, own_part_2 = 0, pair_entity = 0, pair_kind = 0, pair_structure = 0, second = 0, second_entity = 0, second_group_entity = 0, second_group_handle = 0, second_group_slot = 0;
 	uint32_t own_part_3 = 0, stack = 0, proximity_trigger_2 = 0;
 	float stack_18 = 0;
 	double distance = 0, dot = 0;
@@ -1625,7 +1620,6 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 	entity_to_entity_proximity_trigger = proximity_trigger;
 	TriggerStateReply_state(data) = Trigger_state(entity_to_entity_proximity_trigger);
 	classified = EntityToEntityProximityTrigger_classified(entity_to_entity_proximity_trigger);
-	ebp = 0u;
 	local->at_0[0] = 0u;
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
@@ -1635,7 +1629,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 		EntityToEntityProximityTrigger_classified(entity_to_entity_proximity_trigger) = 1u;
 	}
 	pair_kind = EntityToEntityProximityTrigger_pair_kind(entity_to_entity_proximity_trigger);
-	if (pair_kind == ebp)
+	if (pair_kind == 0u)
 	{
 		g_esp = g_esp + 0xCu;
 		return;
@@ -1645,7 +1639,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 	stack_18 = (float)x87_round(distance * distance);
 	if (pair_kind > 4u)
 	{
-		EntityToEntityProximityTrigger_pair_kind(entity_to_entity_proximity_trigger) = ebp;
+		EntityToEntityProximityTrigger_pair_kind(entity_to_entity_proximity_trigger) = 0;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
@@ -1665,7 +1659,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			GameObjectFromHandle(second, &second_entity, &ignored, &ignored_2);
 		else
 			second_entity = GameObjectLastObject;
-		if (first_entity == ebp || second_entity == ebp)
+		if (first_entity == 0u || second_entity == 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return;
@@ -1705,7 +1699,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			GameObjectFromHandle(second, &pair_structure, &ignored, &ignored_2);
 		else
 			pair_structure = GameObjectLastObject;
-		if (pair_entity == ebp || pair_structure == ebp)
+		if (pair_entity == 0u || pair_structure == 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return;
@@ -1747,7 +1741,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 		else
 			lone_entity = GameObjectLastObject;
 		own_part = NodeGetOwnPart(EntityToEntityProximityTrigger_second(entity_to_entity_proximity_trigger));
-		if (lone_entity == ebp || own_part == ebp)
+		if (lone_entity == 0u || own_part == 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return;
@@ -1781,8 +1775,8 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 					}
 				}
 			}
-			group_member_slot += 4u;
 			i++;
+			group_member_slot += 4u;
 		} while ((int32_t)i < 0x64);
 		entity_to_entity_proximity_trigger = proximity_trigger_2;
 		if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) == 0u)
@@ -1809,7 +1803,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 		else
 			lone_structure = GameObjectLastObject;
 		own_part = NodeGetOwnPart(EntityToEntityProximityTrigger_second(entity_to_entity_proximity_trigger));
-		if (lone_structure == ebp || own_part == ebp)
+		if (lone_structure == 0u || own_part == 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return;
@@ -1843,8 +1837,8 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 					}
 				}
 			}
-			members_slot += 4u;
 			i++;
+			members_slot += 4u;
 		} while ((int32_t)i < 0x64);
 		entity_to_entity_proximity_trigger = proximity_trigger_2;
 		if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) == 0u)
@@ -1872,12 +1866,12 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 		own_part_2 = own_part;
 		own_part = NodeGetOwnPart(EntityToEntityProximityTrigger_second(entity_to_entity_proximity_trigger));
 		own_part_3 = own_part;
-		if (own_part_2 == ebp || own_part == ebp)
+		if (own_part_2 == 0u || own_part == 0u)
 		{
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		stack = ebp;
+		stack = 0u;
 		first_group_slot = own_part_2 + 0x18u;
 		do
 		{
@@ -1917,13 +1911,13 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 							return;
 						}
 					}
-					second_group_slot += 4u;
 					i++;
+					second_group_slot += 4u;
 				} while ((int32_t)i < 0x64);
 				entity_to_entity_proximity_trigger = proximity_trigger_2;
 			}
-			first_group_slot += 4u;
 			first_group_next = stack + 1u;
+			first_group_slot += 4u;
 			stack = first_group_next;
 		} while ((int32_t)first_group_next < 0x64);
 		if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) == 0u)

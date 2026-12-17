@@ -156,7 +156,6 @@ uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
 	vc_texture = texture;
 	TextureMemoryUsed = (uint32_t)TextureMemoryUsed - vcTexture_memory_size(vc_texture);
 	edx = TextureReleaseResource(edx, vc_texture);
-	i = 0u;
 	if (vcTexture_object_count(vc_texture) <= 0)
 	{
 		g_edx = edx;
@@ -167,6 +166,7 @@ uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
 		freed = g_eax;
 		return freed;
 	}
+	i = 0u;
 	do
 	{
 		edx = vcTexture_objects(vc_texture);
@@ -578,7 +578,7 @@ uint32_t vcTexture_LoadChunk(uint32_t handle, uint32_t file, uint32_t version, u
 	vcTexture_LoadChunk_Locals *local = NULL;
 	uint32_t file_2 = 0, format = 0, frame = 0, i = 0, mip_levels_ptr = 0, resource_2 = 0, result = 0, vc_texture = 0, width_ptr = 0;
 	uint32_t resource_3 = 0;
-	uint32_t t1 = 0, t2 = 0;
+	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x2Cu;
 	frame = g_esp;
@@ -616,7 +616,7 @@ uint32_t vcTexture_LoadChunk(uint32_t handle, uint32_t file, uint32_t version, u
 		return result;
 	}
 	t1 = MEM32(mip_levels_ptr);
-	vcTexture_memory_size(vc_texture) = i;
+	vcTexture_memory_size(vc_texture) = 0;
 	if ((int32_t)t1 > 0)
 	{
 		do
@@ -625,10 +625,9 @@ uint32_t vcTexture_LoadChunk(uint32_t handle, uint32_t file, uint32_t version, u
 			vcFileReadU32(file_2, frame + 0x1Cu);
 			vcFileReadIfOpen(file_2, local->at_8, local->at_1C[0]);
 			vcTexture_memory_size(vc_texture) += local->at_1C[0];
-			t2 = MEM32(mip_levels_ptr);
 			resource_2 = resource_3;
 			i++;
-		} while ((int32_t)i < (int32_t)t2);
+		} while ((int32_t)i < (int32_t)MEM32(mip_levels_ptr));
 	}
 	vcTexture_resource(vc_texture) = resource_2;
 	result = 1u;

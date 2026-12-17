@@ -115,7 +115,7 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 	vcMaterial_Load_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint16_t flags = 0;
-	uint32_t diffuse_x = 0, diffuse_z = 0, ebp = 0, file_2 = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, material_data = 0, object_handle = 0, quad_w = 0, quad_y = 0, quad_y_2 = 0, quad_y_3 = 0, quad_z = 0, quad_z_2 = 0, quad_z_3 = 0, result = 0, stage_mode_ptr = 0, stage_texcoord = 0, texture_ptr = 0, textures_left = 0, version_2 = 0;
+	uint32_t diffuse_x = 0, diffuse_z = 0, file_2 = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, material_data = 0, object_handle = 0, quad_w = 0, quad_y = 0, quad_y_2 = 0, quad_y_3 = 0, quad_z = 0, quad_z_2 = 0, quad_z_3 = 0, result = 0, stage_mode_ptr = 0, stage_texcoord = 0, texture_ptr = 0, textures_left = 0, version_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -211,7 +211,6 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 		} while (t3 != 1u);
 	}
 	version_2 = local->version;
-	ebp = 1u;
 	if (version_2 > 1u)
 		vcFileReadU32(file_2, material_data + 0x3Cu);
 	if (version_2 > 5u)
@@ -251,27 +250,27 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 				MEM32(stage_mode_ptr) = 0x10000u;
 			if ((stage_texcoord & 0x4000000u) != 0u)
 				MEM32(stage_mode_ptr) = 0u;
-			stage_mode_ptr += 4u;
 			i++;
+			stage_mode_ptr += 4u;
 		} while ((int32_t)i < 4);
 	}
 	MEM16(material_data + 0xA0u) = 0u;
-	MEM16(material_data + 0xA4u) = ebp;
+	MEM16(material_data + 0xA4u) = 1u;
 	MEM16(material_data + 0xA8u) = 2u;
 	MEM16(material_data + 0xACu) = 3u;
 	if ((MEM8(material_data + 0x34u) & 1u) == 0u)
 	{
-		result = ebp;
+		result = 1u;
 		g_esp = g_esp + 0x30u;
 		return result;
 	}
-	result = ebp;
+	result = 1u;
 	if (!(FLOAT_AT(material_data + 0x30u) < 1.0))
 	{
 		g_esp = g_esp + 0x30u;
 		return result;
 	}
-	MEM32(material_data + 0x3Cu) = ebp;
+	MEM32(material_data + 0x3Cu) = 1u;
 	g_esp = g_esp + 0x30u;
 	return result;
 }

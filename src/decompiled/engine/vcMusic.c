@@ -201,7 +201,7 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 {
 	SoundStreamBufferUpdate_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t current_part = 0, eax = 0, ebx = 0, edi = 0, edx_2 = 0, frame = 0, object_name = 0, read_buffer = 0, read_buffer_2 = 0, read_size = 0, ring_offset = 0, second_half_filled = 0, stream_file = 0, vc_music = 0, vc_music_2 = 0, vc_music_3 = 0, volume = 0, volume_2 = 0;
+	uint32_t current_part = 0, eax = 0, edx_2 = 0, frame = 0, object_name = 0, read_buffer = 0, read_buffer_2 = 0, read_size = 0, ring_offset = 0, second_half_filled = 0, stream_file = 0, vc_music = 0, vc_music_2 = 0, vc_music_3 = 0, volume = 0, volume_2 = 0;
 	uint32_t current_part_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -209,8 +209,7 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 	frame = g_esp;
 	local = (SoundStreamBufferUpdate_Locals *)XBOX_PTR(frame);
 	vc_music = MusicStream;
-	ebx = 0u;
-	if (vc_music == 0u || vcMusic_playing(vc_music) == ebx || vcMusic_paused(vc_music) != ebx)
+	if (vc_music == 0u || vcMusic_playing(vc_music) == 0u || vcMusic_paused(vc_music) != 0u)
 	{
 		g_esp = g_esp + 0x18u;
 		return edx;
@@ -223,9 +222,9 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 	}
 	x86_call(IDirectSoundBuffer_GetCurrentPosition, 0x00129560u, 3, vcMusic_stream_buffer(vc_music), frame + 0x10u, frame);
 	vc_music = MusicStream;
-	if (vcMusic_part_active(vc_music) == ebx)
+	if (vcMusic_part_active(vc_music) == 0u)
 	{
-		x86_call(IDirectSoundBuffer_GetCurrentPosition, 0x00129795u, 3, vcMusic_stream_buffer(vc_music), frame + 8u, ebx);
+		x86_call(IDirectSoundBuffer_GetCurrentPosition, 0x00129795u, 3, vcMusic_stream_buffer(vc_music), frame + 8u, 0u);
 		eax = g_eax;
 		edx = 0xFFF0u;
 		carry = local->at_8 < 0xFFF0u;
@@ -235,20 +234,20 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 		second_half_filled = vcMusic_second_half_filled(vc_music_3);
 		if (0u == t1)
 		{
-			if (second_half_filled != ebx)
+			if (second_half_filled != 0u)
 			{
 				edx = CircularBufferRead(vcMusic_part_sizes(vc_music_3)[(int32_t)((uint32_t)vcMusic_current_part(vc_music_3))], edx, vcMusic_stream_data(vc_music_3), vcMusic_read_buffer(vc_music_3), vc_music_3 + 0xC0u);
-				vcMusic_second_half_filled(vc_music_3) = ebx;
+				vcMusic_second_half_filled(vc_music_3) = 0u;
 			}
 			g_esp = g_esp + 0x18u;
 			return edx;
 		}
-		if (second_half_filled != ebx)
+		if (second_half_filled != 0u)
 		{
 			g_esp = g_esp + 0x18u;
 			return edx;
 		}
-		edx = CircularBufferRead(vcMusic_part_sizes(vc_music_3)[(int32_t)((uint32_t)vcMusic_current_part(vc_music_3))], edx, vcMusic_stream_data(vc_music_3) + edx, vcMusic_read_buffer(vc_music_3), vc_music_3 + 0xC0u);
+		edx = CircularBufferRead(vcMusic_part_sizes(vc_music_3)[(int32_t)((uint32_t)vcMusic_current_part(vc_music_3))], edx, vcMusic_stream_data(vc_music_3) + 0xFFF0u, vcMusic_read_buffer(vc_music_3), vc_music_3 + 0xC0u);
 		vcMusic_second_half_filled(vc_music_3) = 1u;
 		g_esp = g_esp + 0x18u;
 		return edx;
@@ -259,9 +258,9 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 	volume = vcMusic_volume(vc_music);
 	if ((int32_t)volume <= (int32_t)edx)
 	{
-		if (vcMusic_loading(vc_music) == ebx)
+		if (vcMusic_loading(vc_music) == 0u)
 		{
-			if (local->at_4 != ebx)
+			if (local->at_4 != 0u)
 			{
 				g_esp = g_esp + 0x18u;
 				return edx;
@@ -269,13 +268,13 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 			x86_call(IDirectSoundBuffer_SetVolume, 0x00129763u, 2, vcMusic_stream_buffer(vc_music), volume);
 			edx_2 = vcMusic_stream_buffer(MusicStream);
 			g_edx = edx_2;
-			x86_call(IDirectSoundBuffer_Play, 0x00129775u, 4, edx_2, ebx, ebx, 1u);
+			x86_call(IDirectSoundBuffer_Play, 0x00129775u, 4, edx_2, 0u, 0u, 1u);
 			edx_2 = g_edx;
-			vcMusic_part_active(MusicStream) = ebx;
+			vcMusic_part_active(MusicStream) = 0u;
 			g_esp = g_esp + 0x18u;
 			return edx_2;
 		}
-		if (vcMusic_read_done(vc_music) != ebx)
+		if (vcMusic_read_done(vc_music) != 0u)
 		{
 			current_part = vcMusic_current_part(vc_music);
 			ring_offset = vcMusic_part_buffers(vc_music)[(int32_t)((vcMusic_next_chunk(vc_music)[(int32_t)current_part] + current_part * 4u + 4u) - 1)];
@@ -283,18 +282,18 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 			x86_rep_movs32(vcMusic_stream_data(vc_music), vcMusic_read_buffer(vc_music) + ring_offset, 0x7FF8u);
 			vcMusic_second_half_filled(vc_music) = 1u;
 			vcMusic_ring_offset(vc_music) += 0x1FFE0u;
-			vcMusic_loading(vc_music) = ebx;
+			vcMusic_loading(vc_music) = 0u;
 			x86_call(xapi_CloseHandle, 0x00129734u, 1, vcMusic_stream_file(vc_music));
 			edx_2 = g_edx;
 			vc_music = MusicStream;
 			vcMusic_stream_file(vc_music) = 0xFFFFFFFFu;
-			vcMusic_read_done(vc_music) = ebx;
+			vcMusic_read_done(vc_music) = 0u;
 			g_esp = g_esp + 0x18u;
 			return edx_2;
 		}
 		edx = vc_music + 0xC8u;
 		g_edx = edx;
-		x86_call(xapi_GetOverlappedResult, 0x001296D2u, 4, vcMusic_stream_file(vc_music), edx, frame + 8u, ebx);
+		x86_call(xapi_GetOverlappedResult, 0x001296D2u, 4, vcMusic_stream_file(vc_music), edx, frame + 8u, 0u);
 		eax = g_eax;
 		edx = g_edx;
 		if (eax == 0u)
@@ -309,12 +308,12 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 		x86_rep_movs32(vcMusic_stream_data(vc_music), vcMusic_read_buffer(vc_music) + ring_offset, 0x7FF8u);
 		vcMusic_second_half_filled(vc_music) = 1u;
 		vcMusic_ring_offset(vc_music) += 0x1FFE0u;
-		vcMusic_loading(vc_music) = ebx;
+		vcMusic_loading(vc_music) = 0u;
 		x86_call(xapi_CloseHandle, 0x00129734u, 1, vcMusic_stream_file(vc_music));
 		edx_2 = g_edx;
 		vc_music = MusicStream;
 		vcMusic_stream_file(vc_music) = 0xFFFFFFFFu;
-		vcMusic_read_done(vc_music) = ebx;
+		vcMusic_read_done(vc_music) = 0u;
 		g_esp = g_esp + 0x18u;
 		return edx_2;
 	}
@@ -332,37 +331,36 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 	}
 	vcMusic_fade_volume(vc_music) = volume;
 	read_buffer_2 = vcMusic_read_buffer(vc_music);
-	if (read_buffer_2 != ebx)
+	if (read_buffer_2 != 0u)
 	{
 		g_edx = edx;
 		x86_call(crt_free, 0x001295C1u, 1, read_buffer_2);
 		edx = g_edx;
 		vc_music = MusicStream;
 	}
-	vcMusic_overlapped(vc_music)[2] = ebx;
-	vcMusic_overlapped(vc_music)[3] = ebx;
+	vcMusic_overlapped(vc_music)[2] = 0u;
+	vcMusic_overlapped(vc_music)[3] = 0u;
 	read_size = (vcMusic_part_sizes(vc_music)[(int32_t)((uint32_t)vcMusic_current_part(vc_music))] + 0x7FFu) & ~0x7FFu;
 	g_edx = edx;
 	x86_call(crt_malloc, 0x001295F4u, 1, read_size);
 	read_buffer = g_eax;
 	vc_music_2 = MusicStream;
-	edi = 1u;
 	vcMusic_read_buffer(vc_music_2) = read_buffer;
 	current_part_2 = vcMusic_current_part(vc_music_2);
 	object_name = vcObjectGetName(MusicHandle);
 	eax = x86_call(vcFormat_entry, 0x00129637u, 3, FormatSoundStreamFile_VA, object_name, current_part_2);
-	x86_call(xapi_CreateFileA, 0x00129640u, 6, eax, 0x80000000u, 1u, ebx, 3u, 0x60000080u);
+	x86_call(xapi_CreateFileA, 0x00129640u, 6, eax, 0x80000000u, 1u, 0u, 3u, 0x60000080u);
 	stream_file = g_eax;
 	vc_music_2 = MusicStream;
 	vcMusic_stream_file(vc_music_2) = stream_file;
-	x86_call(xapi_ReadFile, 0x00129662u, 5, stream_file, vcMusic_read_buffer(vc_music_2), read_size, ebx, vc_music_2 + 0xC8u);
+	x86_call(xapi_ReadFile, 0x00129662u, 5, stream_file, vcMusic_read_buffer(vc_music_2), read_size, 0u, vc_music_2 + 0xC8u);
 	eax = g_eax;
 	edx_2 = g_edx;
 	t2 = eax;
 	vc_music = MusicStream;
 	if (t2 != 0u)
-		vcMusic_read_done(vc_music) = edi;
-	vcMusic_loading(vc_music) = edi;
+		vcMusic_read_done(vc_music) = 1u;
+	vcMusic_loading(vc_music) = 1u;
 	g_esp = g_esp + 0x18u;
 	return edx_2;
 }

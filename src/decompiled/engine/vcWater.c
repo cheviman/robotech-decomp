@@ -265,14 +265,13 @@ void WaterSetSecondMaterial(uint32_t handle, uint32_t object_handle, uint32_t va
    that size, builds its mesh (WaterBuildMesh) and puts it in the scene. */
 void WaterInit(uint32_t handle, uint32_t width, uint32_t depth, uint32_t columns, uint32_t rows, uint32_t height, uint32_t vertex_alpha)
 {
-	uint32_t ecx = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_water = 0, vc_water_handle = 0;
+	uint32_t ignored = 0, ignored_2 = 0, vc_class = 0, vc_water = 0, vc_water_handle = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	vc_water_handle = handle;
-	ecx = 0u;
 	if (vc_water_handle != vcObjectCacheHandle)
 	{
-		if (vc_water_handle == ecx || (vc_water_handle & ~0xFFFFFFu) != 0u)
+		if (vc_water_handle == 0u || (vc_water_handle & ~0xFFFFFFu) != 0u)
 			vc_water = 0u;
 		else
 		{
@@ -550,7 +549,7 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
    back 1. */
 uint32_t vcWater_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t water)
 {
-	uint32_t columns_ptr = 0, depth_ptr = 0, eax = 0, file_2 = 0, object_handle = 0, object_handle_2 = 0, object_handle_3 = 0, rows_ptr = 0, vc_water = 0, version_2 = 0, version_3 = 0, vertex_alpha_ptr = 0, water_handle = 0, wave_height_ptr = 0, width_ptr = 0;
+	uint32_t columns_ptr = 0, depth_ptr = 0, file_2 = 0, object_handle = 0, object_handle_2 = 0, object_handle_3 = 0, rows_ptr = 0, vc_water = 0, version_2 = 0, version_3 = 0, vertex_alpha_ptr = 0, water_handle = 0, wave_height_ptr = 0, width_ptr = 0;
 	uint32_t width_ptr_2 = 0, depth_ptr_2 = 0, columns_ptr_2 = 0, rows_ptr_2 = 0, wave_height_ptr_2 = 0, vertex_alpha_ptr_2 = 0, handle_2 = 0;
 
 	handle_2 = handle;
@@ -583,26 +582,22 @@ uint32_t vcWater_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	else
 		vcFileReadU32(file_2, vertex_alpha_ptr);
 	if (version_2 < 4u)
-	{
-		eax = 0u;
 		object_handle = 0u;
-	}
 	else
 	{
 		object_handle_2 = vcObjectLoad(file_2);
 		object_handle = object_handle_2;
 		vcFileReadU32(file_2, vc_water + 0x11Cu);
-		eax = 0u;
 	}
 	version_3 = version;
 	if (version_3 != 5u)
 	{
-		vcWater_primary_scene_object(vc_water) = eax;
-		vcWater_secondary_scene_object(vc_water) = eax;
+		vcWater_primary_scene_object(vc_water) = 0u;
+		vcWater_secondary_scene_object(vc_water) = 0u;
 		if (version_3 >= 6u)
 		{
-			vcWater_primary_scene_object(vc_water) = eax;
-			vcWater_secondary_scene_object(vc_water) = eax;
+			vcWater_primary_scene_object(vc_water) = 0u;
+			vcWater_secondary_scene_object(vc_water) = 0u;
 		}
 	}
 	else
@@ -1065,7 +1060,7 @@ typedef volatile struct
 uint32_t WaterDraw(uint32_t camera, uint32_t item)
 {
 	WaterDraw_Locals *local = NULL;
-	uint32_t blue = 0, camera_3 = 0, color = 0, constant_count = 0, constants_ptr = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, draw_record = 0, eax = 0, ebp = 0, ecx = 0, edx = 0, esi = 0, frame = 0, green = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, packed_color = 0, red = 0, row_count = 0, row_vertices = 0, second_material = 0, second_mode_left = 0, start_vertex = 0, texture_handle = 0, texture_object = 0, vc_object_cache_data = 0, vc_water = 0;
+	uint32_t blue = 0, camera_3 = 0, color = 0, constant_count = 0, constants_ptr = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, draw_record = 0, eax = 0, frame = 0, green = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, packed_color = 0, red = 0, row_count = 0, row_vertices = 0, second_material = 0, second_mode_left = 0, start_vertex = 0, texture_handle = 0, texture_object = 0, vc_object_cache_data = 0, vc_water = 0;
 	uint32_t item_2 = 0, camera_4 = 0;
 	float stack_9C = 0;
 	uint32_t t2 = 0, t3 = 0;
@@ -1183,29 +1178,26 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	g_ecx = 0x73u;
 	g_edx = constants_ptr;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x001427FFu, 0);
-	ebp = 1u;
-	ecx = 0x74u;
-	constants_ptr = GridSlopeNormals_VA;
 	constant_count = GridSlopeKeyCount + 1u;
 	if (constant_count != 1u)
 	{
 		if (constant_count != 4u)
 		{
-			g_ecx = ecx;
-			g_edx = constants_ptr;
+			g_ecx = 0x74u;
+			g_edx = GridSlopeNormals_VA;
 			x86_call(D3DDevice_SetVertexShaderConstantNotInline, 0x00142834u, 1, constant_count << 2);
 		}
 		else
 		{
-			g_ecx = ecx;
-			g_edx = constants_ptr;
+			g_ecx = 0x74u;
+			g_edx = GridSlopeNormals_VA;
 			x86_call(D3DDevice_SetVertexShaderConstant4, 0x00142829u, 0);
 		}
 	}
 	else
 	{
-		g_ecx = ecx;
-		g_edx = constants_ptr;
+		g_ecx = 0x74u;
+		g_edx = GridSlopeNormals_VA;
 		x86_call(D3DDevice_SetVertexShaderConstant1, 0x0014281Du, 0);
 	}
 	second_material = MEM32(vc_water + 0xF8u);
@@ -1218,65 +1210,62 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 		vcObjectCacheResolve(&texture_handle, &ignored_2);
 		texture_object = texture_handle;
 		RenderMaterialBind(vc_water + 0xBCu, camera_3, &ignored_3, &ignored);
-		TextureStageBind(ignored_2, texture_object, ebp);
-		esi = 0x800u;
-		if (vcRenderTextureStageStates(14) != ebp)
+		TextureStageBind(ignored_2, texture_object, 1u);
+		if (vcRenderTextureStageStates(14) != 1u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(14) = ebp;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(14) = 1u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(14) = ebp;
+			D3D__TextureState(14) = 1u;
 		}
-		edx = 2u;
 		if (vcRenderTextureStageStates(15) != 2u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(15) = edx;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(15) = 2u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(15) = edx;
+			D3D__TextureState(15) = 2u;
 		}
-		ecx = 4u;
 		if (vcRenderTextureStageStates(12) != 4u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(12) = ecx;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(12) = 4u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(12) = ecx;
+			D3D__TextureState(12) = 4u;
 		}
-		if (vcRenderTextureStageStates(18) != ebp)
+		if (vcRenderTextureStageStates(18) != 1u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(18) = ebp;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(18) = 1u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(18) = ebp;
+			D3D__TextureState(18) = 1u;
 		}
-		if (vcRenderTextureStageStates(19) != edx)
+		if (vcRenderTextureStageStates(19) != 2u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(19) = edx;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(19) = 2u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(19) = edx;
+			D3D__TextureState(19) = 2u;
 		}
-		if (vcRenderTextureStageStates(16) != ecx)
+		if (vcRenderTextureStageStates(16) != 4u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(16) = ecx;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(16) = 4u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(16) = ecx;
+			D3D__TextureState(16) = 4u;
 		}
-		if (vcRenderTextureStageStates(46) != ebp)
+		if (vcRenderTextureStageStates(46) != 1u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(46) = ebp;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(46) = 1u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(46) = ebp;
+			D3D__TextureState(46) = 1u;
 		}
-		if (vcRenderTextureStageStates(47) != edx)
+		if (vcRenderTextureStageStates(47) != 2u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(47) = edx;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(47) = 2u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(47) = edx;
+			D3D__TextureState(47) = 2u;
 		}
 		t2 = MEM32(vc_water + 0x11Cu);
 		second_mode_left = t2 - 1u;
@@ -1285,7 +1274,7 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 			eax = 7u;
 			if (vcRenderTextureStageStates(44) != eax)
 			{
-				d3_d_dirty_flags_3 = D3D__DirtyFlags | esi;
+				d3_d_dirty_flags_3 = D3D__DirtyFlags | 0x800u;
 				vcRenderTextureStageStates(44) = eax;
 				D3D__DirtyFlags = d3_d_dirty_flags_3;
 				D3D__TextureState(44) = eax;
@@ -1297,12 +1286,12 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 			second_mode_left = t3 - 1u;
 			if (t3 == 1u)
 			{
-				if (vcRenderTextureStageStates(44) != ecx)
+				if (vcRenderTextureStageStates(44) != 4u)
 				{
-					d3_d_dirty_flags = D3D__DirtyFlags | esi;
-					vcRenderTextureStageStates(44) = ecx;
+					d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+					vcRenderTextureStageStates(44) = 4u;
 					D3D__DirtyFlags = d3_d_dirty_flags;
-					D3D__TextureState(44) = ecx;
+					D3D__TextureState(44) = 4u;
 				}
 			}
 			else if (second_mode_left == 1u)
@@ -1310,73 +1299,70 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 				eax = 5u;
 				if (vcRenderTextureStageStates(44) != eax)
 				{
-					d3_d_dirty_flags_3 = D3D__DirtyFlags | esi;
+					d3_d_dirty_flags_3 = D3D__DirtyFlags | 0x800u;
 					vcRenderTextureStageStates(44) = eax;
 					D3D__DirtyFlags = d3_d_dirty_flags_3;
 					D3D__TextureState(44) = eax;
 				}
 			}
 		}
-		if (vcRenderTextureStageStates(50) != ebp)
+		if (vcRenderTextureStageStates(50) != 1u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(50) = ebp;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(50) = 1u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(50) = ebp;
+			D3D__TextureState(50) = 1u;
 		}
-		if (vcRenderTextureStageStates(51) != edx)
+		if (vcRenderTextureStageStates(51) != 2u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(51) = edx;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(51) = 2u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(51) = edx;
+			D3D__TextureState(51) = 2u;
 		}
-		if (vcRenderTextureStageStates(48) != ecx)
+		if (vcRenderTextureStageStates(48) != 4u)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | esi;
-			vcRenderTextureStageStates(48) = ecx;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+			vcRenderTextureStageStates(48) = 4u;
 			D3D__DirtyFlags = d3_d_dirty_flags;
-			D3D__TextureState(48) = ecx;
+			D3D__TextureState(48) = 4u;
 		}
-		if (vcRenderStates(59) != ebp)
+		if (vcRenderStates(59) != 1u)
 		{
-			vcRenderStates(59) = ebp;
+			vcRenderStates(59) = 1u;
 			g_ecx = 0x40304u;
-			g_edx = ebp;
+			g_edx = 1u;
 			x86_call(D3DDevice_SetRenderState_Simple, 0x00142A5Fu, 0);
 		}
-		edx = 0x302u;
 		if (vcRenderStates(62) != 0x302u)
 		{
-			vcRenderStates(62) = edx;
+			vcRenderStates(62) = 0x302u;
 			g_ecx = 0x40344u;
-			g_edx = edx;
+			g_edx = 0x302u;
 			x86_call(D3DDevice_SetRenderState_Simple, 0x00142A7Du, 0);
 		}
-		edx = 0x303u;
 		if (vcRenderStates(63) != 0x303u)
 		{
-			vcRenderStates(63) = edx;
+			vcRenderStates(63) = 0x303u;
 			g_ecx = 0x40348u;
-			g_edx = edx;
+			g_edx = 0x303u;
 			x86_call(D3DDevice_SetRenderState_Simple, 0x00142A9Bu, 0);
 		}
 	}
-	esi = 0u;
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	TransformSetOrDefault(item_2);
 	VertexStreamSourceSetCached(MEM32(vc_water + 0x128u), 0x20u);
 	if (vcRenderStates(147) != 0u)
 	{
-		vcRenderStates(147) = esi;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x00142AEAu, 1, esi);
+		vcRenderStates(147) = 0u;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x00142AEAu, 1, 0u);
 	}
-	if (vcRenderStates(93) != esi)
+	if (vcRenderStates(93) != 0u)
 	{
 		d3_d_dirty_flags = D3D__DirtyFlags | 0x2000u;
-		vcRenderStates(93) = esi;
+		vcRenderStates(93) = 0u;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__RenderState(93) = esi;
+		D3D__RenderState(93) = 0u;
 	}
 	i = 0u;
 	start_vertex = 0u;
@@ -1390,19 +1376,18 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 			i++;
 		} while (i < MEM32(vc_water + 0xE4u));
 	}
-	eax = 0x901u;
 	if (vcRenderStates(147) != 0x901u)
 	{
-		vcRenderStates(147) = eax;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x00142B61u, 1, eax);
+		vcRenderStates(147) = 0x901u;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x00142B61u, 1, 0x901u);
 	}
 	eax = 3u;
 	if (vcRenderStates(93) != 3u)
 	{
 		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x2000u;
-		vcRenderStates(93) = eax;
+		vcRenderStates(93) = 3u;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__RenderState(93) = eax;
+		D3D__RenderState(93) = 3u;
 	}
 	g_esp = g_esp + 0x98u;
 	return eax;

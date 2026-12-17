@@ -97,18 +97,17 @@ void ListAppend(uint32_t edx, uint32_t list, uint32_t value)
    the entry count at offset 0xC. */
 uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 {
-	uint32_t container_2 = 0, count = 0, current = 0, current_2 = 0, ebx = 0, next = 0, previous = 0;
+	uint32_t container_2 = 0, count = 0, current = 0, current_2 = 0, next = 0, previous = 0;
 
 	container_2 = container;
 	current = Container_current(container_2);
-	ebx = 0u;
-	if (current == 0u || Container_first(container_2) == ebx)
+	if (current == 0u || Container_first(container_2) == 0u)
 		return edx;
 	previous = ContainerEntry_previous(current);
 	next = ContainerEntry_next(current);
-	if (previous != ebx)
+	if (previous != 0u)
 	{
-		if (next != ebx)
+		if (next != 0u)
 		{
 			ContainerEntry_next(previous) = next;
 			ContainerEntry_previous(next) = previous;
@@ -121,7 +120,7 @@ uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 			return edx;
 		}
 		Container_last(container_2) = previous;
-		ContainerEntry_next(previous) = ebx;
+		ContainerEntry_next(previous) = 0u;
 		current_2 = Container_current(container_2);
 		g_edx = current_2;
 		x86_call(crt_free, 0x00118DCAu, 1, current_2);
@@ -130,10 +129,10 @@ uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 		Container_count(container_2)--;
 		return current_2;
 	}
-	if (next != ebx)
+	if (next != 0u)
 	{
 		Container_first(container_2) = next;
-		ContainerEntry_previous(next) = ebx;
+		ContainerEntry_previous(next) = 0u;
 		g_edx = edx;
 		x86_call(crt_free, 0x00118DA4u, 1, Container_current(container_2));
 		edx = g_edx;
@@ -146,9 +145,9 @@ uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 	x86_call(crt_free, 0x00118D80u, 1, current);
 	edx = g_edx;
 	count = Container_count(container_2);
-	Container_first(container_2) = ebx;
-	Container_last(container_2) = ebx;
-	Container_current(container_2) = ebx;
+	Container_first(container_2) = 0u;
+	Container_last(container_2) = 0u;
+	Container_current(container_2) = 0u;
 	Container_count(container_2) = count - 1u;
 	return edx;
 }

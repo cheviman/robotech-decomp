@@ -113,17 +113,16 @@ uint32_t vcSplineObject_Copy(uint32_t handle, uint32_t source)
 uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
 	uint32_t zero = 0;
-	uint32_t camera = 0, clip_flags = 0, draw_record = 0, ebx = 0, frame = 0, ignored = 0, spline_object = 0, vc_class = 0, vc_spline_object_handle = 0;
+	uint32_t camera = 0, clip_flags = 0, draw_record = 0, frame = 0, ignored = 0, spline_object = 0, vc_class = 0, vc_spline_object_handle = 0;
 	uint32_t view_2 = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
 	view_2 = view;
 	vc_spline_object_handle = handle;
-	ebx = 0u;
 	if (vc_spline_object_handle != vcObjectCacheHandle)
 	{
-		if (vc_spline_object_handle == ebx || (vc_spline_object_handle & ~0xFFFFFFu) != 0u)
+		if (vc_spline_object_handle == 0u || (vc_spline_object_handle & ~0xFFFFFFu) != 0u)
 			spline_object = 0u;
 		else
 		{
@@ -136,12 +135,12 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
 	else
 		spline_object = vcObjectCacheData;
 	clip_flags = 0x7Fu;
-	if (visible == ebx)
+	if (visible == 0u)
 	{
 		view += 0x90u;
 		PlaneSetTransformInverse(frame, view, spline_object, spline_object + 0x24u);
 		BoxClassifyAgainstPlanes(frame, spline_object + 0x60u, &draw_record, &ignored);
-		if (draw_record == ebx)
+		if (draw_record == 0u)
 		{
 			g_esp = g_esp + 0x60u;
 			return draw_record;
@@ -150,12 +149,12 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
 		clip_flags = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	camera = view_2;
-	draw_record = ArrayAppendSlot(camera, camera, ebx);
+	draw_record = ArrayAppendSlot(camera, camera, 0u);
 	DrawRecord_draw(draw_record) = MeshDrawBezierSurface_VA;
 	DrawRecord_object(draw_record) = vc_spline_object_handle;
-	DrawRecord_part(draw_record) = ebx;
+	DrawRecord_part(draw_record) = 0u;
 	DrawRecord_sort_order(draw_record) = 0x64;
-	DrawRecord_sort_handle(draw_record) = ebx;
+	DrawRecord_sort_handle(draw_record) = 0u;
 	MEM32(draw_record + 0x54u) = clip_flags;
 	Matrix4x4_xx(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(spline_object)[0];
 	Matrix4x4_xy(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(spline_object)[3];

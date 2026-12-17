@@ -1049,7 +1049,7 @@ uint32_t SceneHitTreeSweepSphere(uint32_t trace, uint32_t hit_position)
 {
 	SceneHitTreeSweepSphere_Locals *local = NULL;
 	bool L_11ADF9 = false;
-	uint32_t centre_y = 0, centre_z = 0, direction = 0, direction_3 = 0, eax = 0, ebx = 0, frame = 0, hit_face = 0, hit_object = 0, ignored = 0, inside = 0, movement = 0, movement_2 = 0, movement_3 = 0, object_record = 0, push = 0, scene_sweep = 0, scene_sweep_4 = 0, scene_sweep_5 = 0, scene_sweep_6 = 0, vc_quadtree = 0;
+	uint32_t centre_y = 0, centre_z = 0, direction = 0, direction_3 = 0, eax = 0, frame = 0, hit_face = 0, hit_object = 0, ignored = 0, inside = 0, movement = 0, movement_2 = 0, movement_3 = 0, object_record = 0, push = 0, scene_sweep = 0, scene_sweep_4 = 0, scene_sweep_5 = 0, scene_sweep_6 = 0, vc_quadtree = 0;
 	uint32_t stack_D4 = 0, hit_position_2 = 0, trace_2 = 0;
 	float scale = 0;
 	float hit_point = 0, movement_4 = 0, movement_5 = 0, position = 0, position_2 = 0, radius = 0;
@@ -1083,7 +1083,6 @@ uint32_t SceneHitTreeSweepSphere(uint32_t trace, uint32_t hit_position)
 	local->at_0[0] = local->at_10[0];
 	local->at_C = radius;
 	centre_z = local->at_10[2];
-	ebx = 0u;
 	SceneSweep_hit_distance(scene_sweep) = 3.4028235e+38f;
 	SceneSweep_depth(scene_sweep) = -1.0;
 	SceneSweep_hit_object(scene_sweep) = 0u;
@@ -1104,7 +1103,7 @@ uint32_t SceneHitTreeSweepSphere(uint32_t trace, uint32_t hit_position)
 		if (!(0.0f > f0))
 			stack_D4 = float_to_bits((float)f0);
 		else
-			stack_D4 = ebx;
+			stack_D4 = 0u;
 		direction_3 = direction;
 		scene_sweep_5 = trace_2;
 		scene_sweep_6 = trace_2;
@@ -1120,11 +1119,11 @@ uint32_t SceneHitTreeSweepSphere(uint32_t trace, uint32_t hit_position)
 	if ((MEM8(object_record + 0x90u) & 0x20u) == 0u)
 	{
 		inside = SceneSweep_inside(scene_sweep);
-		if (inside == ebx)
+		if (inside == 0u)
 		{
 			if (!((double)SceneSweep_hit_distance(scene_sweep) > 0.001f))
 			{
-				if (inside == ebx)
+				if (inside == 0u)
 				{
 					local->direction = direction;
 					direction_3 = local->direction;
@@ -1142,9 +1141,9 @@ uint32_t SceneHitTreeSweepSphere(uint32_t trace, uint32_t hit_position)
 			if (!L_11ADF9)
 			{
 				VectorScaleAdd(scene_sweep, scene_sweep, direction, float_to_bits((float)x87_round((double)SceneSweep_hit_distance(scene_sweep) - 0.001f)));
-				if (hit_position_2 == ebx)
+				if (hit_position_2 == 0u)
 				{
-					MEM32(movement) = ebx;
+					MEM32(movement) = 0u;
 					SceneSweep_movement(scene_sweep)[1] = 0.0f;
 					SceneSweep_movement(scene_sweep)[2] = 0.0f;
 					g_esp = g_esp + 0xD0u;
@@ -1174,14 +1173,14 @@ uint32_t SceneHitTreeSweepSphere(uint32_t trace, uint32_t hit_position)
 					g_esp = g_esp + 0xD0u;
 					return 1u;
 				}
-				MEM32(movement) = ebx;
+				MEM32(movement) = 0u;
 				SceneSweep_movement(scene_sweep)[1] = 0.0f;
 				SceneSweep_movement(scene_sweep)[2] = 0.0f;
 				g_esp = g_esp + 0xD0u;
 				return 1u;
 			}
 		}
-		if ((uint32_t)SceneHitTreeSweepRetrying != ebx)
+		if ((uint32_t)SceneHitTreeSweepRetrying != 0u)
 		{
 			local->direction = direction;
 			direction_3 = local->direction;
@@ -1197,13 +1196,13 @@ uint32_t SceneHitTreeSweepSphere(uint32_t trace, uint32_t hit_position)
 		scale = (float)x87_round((double)SceneSweep_depth(scene_sweep) + 0.002f);
 		x86_rep_movs32(frame + 0x68u, scene_sweep, 0x1Au);
 		local->at_8C[0] = 0xFFFFFFFFu;
-		local->at_8C[1] = ebx;
+		local->at_8C[1] = 0u;
 		VectorSubtract(frame + 0x78u, scene_sweep, scene_sweep + 0x44u);
 		VectorNormalize(frame + 0x78u, &ignored, &ignored64);
 		VectorScale(frame + 0x78u, frame + 0x78u, float_to_bits(scale));
 		SceneHitTreeSweepRetrying = 1u;
 		SceneHitTreeSweepSphere(frame + 0x68u, 1u);
-		SceneHitTreeSweepRetrying = ebx;
+		SceneHitTreeSweepRetrying = 0u;
 		VectorSubtract(frame + 0x38u, frame + 0x68u, scene_sweep);
 		push = scene_sweep + 0x58u;
 		VectorAdd(push, push, frame + 0x38u);

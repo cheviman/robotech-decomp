@@ -1154,15 +1154,14 @@ uint32_t LightStateArrayClear(void)
    index and calls D3DDevice_LightEnable for it. */
 void LightsDisableAll(void)
 {
-	uint32_t edi = 0, i = 0;
+	uint32_t i = 0;
 
-	edi = 0u;
 	i = 0u;
 	do
 	{
-		x86_call(D3DDevice_LightEnable, 0x0013D23Du, 2, i, edi);
-		LightEnabled(i) = edi;
-		LightHandles(i) = edi;
+		x86_call(D3DDevice_LightEnable, 0x0013D23Du, 2, i, 0u);
+		LightEnabled(i) = 0u;
+		LightHandles(i) = 0u;
 		i++;
 	} while ((int32_t)i < 8);
 }
@@ -1254,7 +1253,6 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 	LightEnableFromObjectLists_Locals *local = NULL;
 	uint32_t count_2 = 0, d3_d_dirty_flags = 0, enabled_count = 0, first_cursor = 0, frame = 0, handle = 0, i = 0, i_2 = 0, i_3 = 0, light_enabled_index = 0, light_handle_index = 0, light_handle_index_2 = 0, light_handle_index_3 = 0, lighting = 0, mark_cursor = 0, marked_handle = 0, more_lights_2 = 0, second_cursor = 0, vc_light = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, was_enabled = 0;
 	uint32_t stack = 0;
-	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x20u;
 	frame = g_esp;
@@ -1284,10 +1282,10 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 		return;
 	}
 	first_cursor = lights;
-	if (first_cursor != i)
+	if (first_cursor != 0u)
 	{
 		mark_cursor = first_cursor;
-		if ((int32_t)i < (int32_t)count_2)
+		if ((int32_t)count_2 > 0)
 		{
 			do
 			{
@@ -1306,8 +1304,8 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 					}
 					light_handle_index++;
 				} while ((int32_t)light_handle_index < 8);
-				mark_cursor += 4u;
 				i++;
+				mark_cursor += 4u;
 			} while ((int32_t)i < (int32_t)count);
 		}
 	}
@@ -1335,8 +1333,8 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 					}
 					light_handle_index++;
 				} while ((int32_t)light_handle_index < 8);
-				mark_cursor += 4u;
 				i++;
+				mark_cursor += 4u;
 			} while ((int32_t)i < (int32_t)count);
 		}
 	}
@@ -1396,8 +1394,8 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 					}
 					break;
 				}
-				first_cursor += 4u;
 				i_3++;
+				first_cursor += 4u;
 			} while ((int32_t)i_3 < (int32_t)count);
 		}
 	}
@@ -1458,8 +1456,8 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 					}
 					break;
 				}
-				second_cursor += 4u;
 				i_2++;
+				second_cursor += 4u;
 			} while ((int32_t)i_2 < (int32_t)count);
 		}
 	}
@@ -1478,9 +1476,8 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 		}
 		else
 		{
-			t1 = MEM32(frame + light_enabled_index * 4u);
 			was_enabled = LightEnabled(light_enabled_index);
-			if (t1 == 0u)
+			if (MEM32(frame + light_enabled_index * 4u) == 0u)
 			{
 				if (was_enabled != 0u)
 				{
