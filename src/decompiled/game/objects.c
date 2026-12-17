@@ -3662,7 +3662,6 @@ void NodeGetObjectPosition(uint32_t object_handle, uint32_t position, uint32_t p
 	NodeGetObjectPosition_Locals *local = NULL;
 	uint32_t answered = 0, carried = 0, carried_object = 0, carried_object_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, node = 0, node_handle = 0, type_case = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0, receiver = 0;
-	uint32_t jump_target = 0;
 	float x = 0, y = 0, y_2 = 0, y_3 = 0, z = 0, z_2 = 0, z_3 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -3691,10 +3690,9 @@ void NodeGetObjectPosition(uint32_t object_handle, uint32_t position, uint32_t p
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	jump_target = MEM32(MEM8(type_case + 0x38588u) * 4u + 0x38578u);
-	switch (jump_target)
+	switch (type_case)
 	{
-	case 0x038474u:
+	case 0:
 		PlayerStandInEntityNodeGetObject(node_handle, &carried_object, &ignored);
 		carried_object_2 = carried_object;
 		if (carried_object_2 != GameObjectLastHandle)
@@ -3727,7 +3725,7 @@ void NodeGetObjectPosition(uint32_t object_handle, uint32_t position, uint32_t p
 		Vector3_z(vector3_2) = z_3;
 		g_esp = g_esp + 0x30u;
 		return;
-	case 0x0384AAu:
+	case 14:
 		vector3 = point;
 		if (vector3 == 0u)
 		{
@@ -3756,7 +3754,9 @@ void NodeGetObjectPosition(uint32_t object_handle, uint32_t position, uint32_t p
 		Vector3_z(vector3_2) = z_2;
 		g_esp = g_esp + 0x30u;
 		return;
-	case 0x038520u:
+	case 2:
+	case 5:
+	case 6:
 		stack = frame;
 		receiver = node_handle;
 		GameObjectSendMessage(0xF003u, 0u, receiver, stack, 0x30u, 0u, &answered, &ignored, &ignored_2);
@@ -3775,7 +3775,16 @@ void NodeGetObjectPosition(uint32_t object_handle, uint32_t position, uint32_t p
 		Vector3_z(vector3_2) = z_3;
 		g_esp = g_esp + 0x30u;
 		return;
-	case 0x03856Fu:
+	case 1:
+	case 3:
+	case 4:
+	case 7:
+	case 8:
+	case 9:
+	case 10:
+	case 11:
+	case 12:
+	case 13:
 		g_esp = g_esp + 0x30u;
 		return;
 	}
@@ -3967,7 +3976,6 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 	uint32_t zero = 0, carry = 0;
 	uint32_t alive = 0, carried = 0, carried_family = 0, carried_object = 0, carried_scene_object = 0, child = 0, child_handle = 0, ignored = 0, ignored_2 = 0, negated_visible = 0, negated_visible_2 = 0, negated_visible_3 = 0, node = 0, node_handle = 0, node_scene_object = 0, node_type = 0, object = 0, scene_object = 0, type_case = 0, visible_2 = 0;
 	uint32_t saved_ebp = 0, node_2 = 0;
-	uint32_t jump_target = 0;
 
 	node_handle = root_handle;
 	if (node_handle != GameObjectLastHandle)
@@ -3983,13 +3991,13 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 	if (type_case <= 0x17u)
 	{
 		saved_ebp = ebp;
-		jump_target = MEM32(MEM8(type_case + 0x38B74u) * 4u + 0x38B5Cu);
-		switch (jump_target)
+		switch (type_case)
 		{
-		case 0x0389AFu:
+		case 5:
 			ModelNodeSetVisible(node_handle, visible_2);
 			break;
-		case 0x0389BBu:
+		case 2:
+		case 6:
 			NodeGetSceneObject(node_handle, &scene_object, &node_type);
 			node_scene_object = scene_object;
 			if (node_scene_object != 0u)
@@ -4001,9 +4009,26 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 				vcSceneObjectChangeFlags(node_scene_object, ((zero == 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
 			}
 			break;
-		case 0x0389E9u:
+		case 1:
+		case 3:
+		case 4:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+		case 13:
+		case 15:
+		case 16:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+		case 22:
 			break;
-		case 0x038A17u:
+		case 0:
 			PlayerStandInEntityNodeGetObject(node_handle, &carried_object, &node_type);
 			carried_family = ((int32_t)carried_object >> 18) & 0x1Fu;
 			NodeGetSceneObject(node_handle, &scene_object, &node_type);
@@ -4092,14 +4117,14 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 				}
 			}
 			break;
-		case 0x038AFEu:
+		case 14:
 			negated_visible_3 = visible_2;
 			carry = negated_visible_3 != 0u;
 			negated_visible_3 = 0u - negated_visible_3;
 			zero = visible_2 == 0u;
 			SpawnGroupNodeChangeMembersFlags(node_handle, ((zero == 0u) - 1u) & 0x14u, (negated_visible_3 - negated_visible_3 - carry) & 0x14u);
 			break;
-		case 0x038B1Fu:
+		case 23:
 			CiviliansNodeSetVisible(node_handle, visible_2);
 			break;
 		}
@@ -4132,7 +4157,6 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 	uint32_t zero = 0, carry = 0;
 	uint32_t carried_family = 0, carried_object = 0, child = 0, child_handle = 0, collidable_2 = 0, eax = 0, ignored = 0, ignored_2 = 0, negated_collidable = 0, negated_collidable_2 = 0, node_handle = 0, node_scene_object = 0, node_type = 0;
 	uint32_t saved_ebp = 0, saved_eax = 0;
-	uint32_t jump_target = 0;
 
 	node_handle = root_handle;
 	if (node_handle != GameObjectLastHandle)
@@ -4151,13 +4175,13 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 	if (eax <= 0xEu)
 	{
 		saved_ebp = *p_ebp;
-		jump_target = MEM32(MEM8(eax + 0x38CD0u) * 4u + 0x38CBCu);
-		switch (jump_target)
+		switch (eax)
 		{
-		case 0x038BDFu:
+		case 5:
 			eax = ModelNodeSetCollidable(node_handle, collidable_2);
 			break;
-		case 0x038BEBu:
+		case 2:
+		case 6:
 			NodeGetSceneObject(node_handle, &eax, &node_type);
 			node_scene_object = eax;
 			if (node_scene_object != 0u)
@@ -4170,9 +4194,18 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 				eax = g_eax;
 			}
 			break;
-		case 0x038C19u:
+		case 1:
+		case 3:
+		case 4:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+		case 13:
 			break;
-		case 0x038C40u:
+		case 0:
 			PlayerStandInEntityNodeGetObject(node_handle, &carried_object, &node_type);
 			carried_family = ((int32_t)carried_object >> 18) & 0x1Fu;
 			NodeGetSceneObject(node_handle, &eax, &node_type);
@@ -4207,7 +4240,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 				}
 			}
 			break;
-		case 0x038C73u:
+		case 14:
 			negated_collidable = collidable_2;
 			carry = negated_collidable != 0u;
 			negated_collidable = 0u - negated_collidable;
@@ -6225,7 +6258,6 @@ void EntityAIPoolReleaseAll(uint32_t pool)
 void ObjectHandleIsAlive(uint32_t handle, uint32_t *p_alive, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	uint32_t handle_2 = 0, object = 0;
-	uint32_t jump_target = 0;
 
 	handle_2 = handle;
 	if (handle_2 == 0u)
@@ -6240,10 +6272,9 @@ void ObjectHandleIsAlive(uint32_t handle, uint32_t *p_alive, uint32_t *p_ecx, ui
 		return;
 	}
 	*p_edx = MEM8(*p_ecx + 0x9C790u);
-	jump_target = MEM32(*p_edx * 4u + 0x9C778u);
-	switch (jump_target)
+	switch (*p_ecx)
 	{
-	case 0x09C708u:
+	case 0:
 		if (handle_2 != GameObjectLastHandle)
 			GameObjectFromHandle(handle_2, &object, p_ecx, p_edx);
 		else
@@ -6255,18 +6286,23 @@ void ObjectHandleIsAlive(uint32_t handle, uint32_t *p_alive, uint32_t *p_ecx, ui
 		}
 		handle_2 = MEM32(object + 0x44u);
 		break;
-	case 0x09C727u:
+	case 1:
 		break;
-	case 0x09C75Cu:
+	case 10:
 		*p_alive = 1u;
 		return;
-	case 0x09C762u:
+	case 4:
 		StructureIsAlive(handle_2, p_alive, p_ecx, p_edx);
 		return;
-	case 0x09C76Bu:
+	case 5:
 		ItemIsAlive(handle_2, p_alive, p_ecx, p_edx);
 		return;
-	case 0x09C774u:
+	case 2:
+	case 3:
+	case 6:
+	case 7:
+	case 8:
+	case 9:
 		*p_alive = 0u;
 		return;
 	}
@@ -6287,7 +6323,6 @@ void ObjectHandleIsAlive(uint32_t handle, uint32_t *p_alive, uint32_t *p_ecx, ui
 uint32_t ObjectHandleGetPosition(uint32_t object_handle, uint32_t vector)
 {
 	uint32_t alive = 0, entity = 0, handle = 0, handle_type = 0, ignored = 0, ignored_2 = 0, object = 0, own_part = 0, owner = 0, type_case = 0, vector3 = 0, vector3_2 = 0;
-	uint32_t jump_target = 0;
 
 	handle = object_handle;
 	ObjectHandleIsAlive(handle, &alive, &ignored, &ignored_2);
@@ -6298,10 +6333,9 @@ uint32_t ObjectHandleGetPosition(uint32_t object_handle, uint32_t vector)
 		type_case = (((int32_t)handle >> 18) & 0x1Fu) - 1u;
 		if (type_case > 0xAu)
 			return 0u;
-		jump_target = MEM32(MEM8(type_case + 0x9C948u) * 4u + 0x9C930u);
-		switch (jump_target)
+		switch (type_case)
 		{
-		case 0x09C7CEu:
+		case 0:
 			if (handle != GameObjectLastHandle)
 				GameObjectFromHandle(handle, &owner, &ignored, &ignored_2);
 			else
@@ -6313,9 +6347,14 @@ uint32_t ObjectHandleGetPosition(uint32_t object_handle, uint32_t vector)
 			if (alive != 0u)
 				continue;
 			return 0u;
-		case 0x09C7FAu:
+		case 2:
+		case 3:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
 			return 0u;
-		case 0x09C7FEu:
+		case 1:
 			if (handle != GameObjectLastHandle)
 				GameObjectFromHandle(handle, &entity, &ignored, &ignored_2);
 			else
@@ -6323,7 +6362,7 @@ uint32_t ObjectHandleGetPosition(uint32_t object_handle, uint32_t vector)
 			vector3_2 = vector;
 			EntityCopyPosition(entity, vector3_2);
 			return 1u;
-		case 0x09C82Cu:
+		case 4:
 			if (handle != GameObjectLastHandle)
 				GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 			else
@@ -6333,7 +6372,7 @@ uint32_t ObjectHandleGetPosition(uint32_t object_handle, uint32_t vector)
 			Vector3_y(vector3) = MEMF(object + 4u);
 			Vector3_z(vector3) = MEMF(object + 8u);
 			return 1u;
-		case 0x09C85Fu:
+		case 5:
 			if (handle != GameObjectLastHandle)
 				GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 			else
@@ -6343,7 +6382,7 @@ uint32_t ObjectHandleGetPosition(uint32_t object_handle, uint32_t vector)
 			Vector3_y(vector3) = MEMF(object + 0x10u);
 			Vector3_z(vector3) = MEMF(object + 0x14u);
 			return 1u;
-		case 0x09C893u:
+		case 10:
 			break;
 		}
 		break;
@@ -6441,7 +6480,6 @@ uint32_t GameObjectHandleGetSideReturn(uint32_t side)
 uint32_t GameObjectHandleGetModel(uint32_t object_handle)
 {
 	uint32_t alive = 0, case_index = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0, owner = 0, scene_object = 0, type_case = 0;
-	uint32_t jump_target = 0;
 
 	handle = object_handle;
 	ObjectHandleIsAlive(handle, &alive, &ignored, &ignored_2);
@@ -6453,28 +6491,33 @@ uint32_t GameObjectHandleGetModel(uint32_t object_handle)
 			if (type_case > 0xAu)
 				break;
 			case_index = MEM8(type_case + 0x9CC68u);
-			jump_target = MEM32(case_index * 4u + 0x9CC50u);
-			switch (jump_target)
+			switch (type_case)
 			{
-			case 0x09CBCEu:
+			case 0:
 				break;
-			case 0x09CBFAu:
+			case 2:
+			case 3:
+			case 4:
+			case 6:
+			case 7:
+			case 8:
+			case 9:
 				return 0u;
-			case 0x09CBFEu:
+			case 1:
 				if (handle != GameObjectLastHandle)
 				{
 					GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 					return MEM32(object + 0x194u);
 				}
 				return MEM32(GameObjectLastObject + 0x194u);
-			case 0x09CC24u:
+			case 5:
 				if (handle != GameObjectLastHandle)
 				{
 					GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 					return MEM32(object + 0x54u);
 				}
 				return MEM32(GameObjectLastObject + 0x54u);
-			case 0x09CC44u:
+			case 10:
 				NodeGetSceneObject(handle, &scene_object, &case_index);
 				return scene_object;
 			}
@@ -6777,7 +6820,6 @@ void ObjectHandleGetForward(uint32_t object_handle, uint32_t direction)
 	ObjectHandleGetForward_Locals *local = NULL;
 	uint32_t alive = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle_2 = 0, out_direction = 0, type_case = 0;
 	uint32_t direction_2 = 0;
-	uint32_t jump_target = 0;
 	double ignored64 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -6791,17 +6833,20 @@ void ObjectHandleGetForward(uint32_t object_handle, uint32_t direction)
 		type_case = (((int32_t)object_handle_2 >> 18) & 0x1Fu) - 1u;
 		if (type_case <= 5u)
 		{
-			jump_target = MEM32(MEM8(type_case + 0x9D0C4u) * 4u + 0x9D0BCu);
-			switch (jump_target)
+			switch (type_case)
 			{
-			case 0x09D071u:
+			case 0:
+			case 1:
+			case 4:
+			case 5:
 				ObjectHandleGetOrientation(object_handle_2, frame + 0xCu);
 				MatrixGetHeadingPitchRoll(frame + 0xCu, frame + 4u, frame, frame + 8u);
 				out_direction = direction_2;
 				VectorSetFromHeadingPitch(out_direction, local->at_4, local->at_0);
 				VectorNormalize(out_direction, &ignored_3, &ignored64);
 				break;
-			case 0x09D0B4u:
+			case 2:
+			case 3:
 				break;
 			}
 		}
@@ -10128,7 +10173,6 @@ void PointNodeSetCivilianLane(uint32_t object_handle, uint32_t entry_index)
 uint32_t PointNodeGetOwner(uint32_t node_handle)
 {
 	uint32_t ignored = 0, ignored_2 = 0, kind = 0, parent = 0, point_node = 0, point_node_handle = 0;
-	uint32_t jump_target = 0;
 
 	point_node_handle = node_handle;
 	if (point_node_handle != GameObjectLastHandle)
@@ -10138,16 +10182,21 @@ uint32_t PointNodeGetOwner(uint32_t node_handle)
 	kind = PointNode_kind(point_node);
 	if (kind > 7u)
 		return 0u;
-	jump_target = MEM32(MEM8(kind + 0xDC38Cu) * 4u + 0xDC384u);
-	switch (jump_target)
+	switch (kind)
 	{
-	case 0x0DC355u:
+	case 1:
 		parent = Node_parent(point_node);
 		if (parent == GameObjectLastHandle)
 			return Node_parent(GameObjectLastObject);
 		GameObjectFromHandle(parent, &point_node, &ignored, &ignored_2);
 		return MEM32(point_node + 0xB8u);
-	case 0x0DC378u:
+	case 0:
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+	case 6:
+	case 7:
 		return MEM32(point_node + 0xB8u);
 	}
 	unreachable();

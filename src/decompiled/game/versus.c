@@ -156,7 +156,6 @@ uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t player_handle)
 uint32_t VersusFogSet(void)
 {
 	uint32_t eax = 0, fog_colour = 0, ignored = 0, level_fog_end = 0;
-	uint32_t jump_target = 0;
 	double f0 = 0, t1 = 0;
 
 	eax = gcLevelObject;
@@ -175,10 +174,9 @@ uint32_t VersusFogSet(void)
 		return eax;
 	}
 	eax = MEM8(eax + 0x273A0u);
-	jump_target = MEM32(eax * 4u + 0x27388u);
-	switch (jump_target)
+	switch (eax)
 	{
-	case 0x027325u:
+	case 0:
 		fog_colour = 0xFFC8D1F2u;
 		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = fog_colour;
@@ -187,7 +185,7 @@ uint32_t VersusFogSet(void)
 		LevelFogEnd_BITS = level_fog_end;
 		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
 		return eax;
-	case 0x027361u:
+	case 1:
 		fog_colour = 0xFF625762u;
 		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = fog_colour;
@@ -196,7 +194,7 @@ uint32_t VersusFogSet(void)
 		LevelFogEnd_BITS = level_fog_end;
 		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
 		return eax;
-	case 0x027368u:
+	case 2:
 		fog_colour = 0xFF3A254Bu;
 		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = fog_colour;
@@ -205,7 +203,7 @@ uint32_t VersusFogSet(void)
 		LevelFogEnd_BITS = level_fog_end;
 		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
 		return eax;
-	case 0x02736Fu:
+	case 3:
 		fog_colour = 0xFFDC7927u;
 		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = fog_colour;
@@ -214,7 +212,7 @@ uint32_t VersusFogSet(void)
 		LevelFogEnd_BITS = level_fog_end;
 		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
 		return eax;
-	case 0x027376u:
+	case 4:
 		fog_colour = 0xFF8C1808u;
 		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = fog_colour;
@@ -223,7 +221,7 @@ uint32_t VersusFogSet(void)
 		LevelFogEnd_BITS = level_fog_end;
 		eax = FogParametersSet(0x42700000u, level_fog_end, fog_colour);
 		return eax;
-	case 0x02737Du:
+	case 5:
 		LevelFogOn = 0u;
 		return eax;
 	}

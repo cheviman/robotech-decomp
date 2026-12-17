@@ -7134,40 +7134,67 @@ void GunPodWeaponInit(uint32_t data, uint32_t handle, uint32_t object)
 void GunPodWeaponCreate(uint32_t gun_pod_weapon, uint32_t weapon_handle)
 {
 	uint32_t ebx = 0, ecx = 0, gun_pod_weapon_handle = 0, shots = 0, shots_2 = 0, shots_3 = 0, type_record = 0, type_record_2 = 0, vc_beam_particle_system = 0, weapon_type = 0;
-	uint32_t jump_target = 0, t1 = 0, jump_target_2 = 0;
+	uint32_t t1 = 0;
 
 	gun_pod_weapon_handle = weapon_handle;
 	weapon_type = ((int32_t)gun_pod_weapon_handle >> 11) & 0x7Fu;
 	if (weapon_type <= 0x22u)
 	{
-		jump_target = MEM32(MEM8(weapon_type + 0xD18ACu) * 4u + 0xD1890u);
-		switch (jump_target)
+		switch (weapon_type)
 		{
-		case 0x0D16D1u:
+		case 0:
 			type_record = GU11GunPodWeaponSpecGet();
 			GunPodWeapon_type_record(gun_pod_weapon) = type_record;
 			break;
-		case 0x0D16D8u:
+		case 1:
 			type_record = GU11AntiMissileGunPodWeaponSpecGet();
 			GunPodWeapon_type_record(gun_pod_weapon) = type_record;
 			break;
-		case 0x0D16DFu:
+		case 2:
 			type_record = GU11SniperGunPodWeaponSpecGet();
 			GunPodWeapon_type_record(gun_pod_weapon) = type_record;
 			break;
-		case 0x0D16E6u:
+		case 34:
 			type_record = GU11FighterGunPodWeaponSpecGet();
 			GunPodWeapon_type_record(gun_pod_weapon) = type_record;
 			break;
-		case 0x0D16EDu:
+		case 23:
 			type_record = FPAPairedTriBarrelLaserWeaponSpecGet();
 			GunPodWeapon_type_record(gun_pod_weapon) = type_record;
 			break;
-		case 0x0D16F4u:
+		case 24:
 			type_record = FPAPairedAutoCannonWeaponSpecGet();
 			GunPodWeapon_type_record(gun_pod_weapon) = type_record;
 			break;
-		case 0x0D16FCu:
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+		case 13:
+		case 14:
+		case 15:
+		case 16:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+		case 22:
+		case 25:
+		case 26:
+		case 27:
+		case 28:
+		case 29:
+		case 30:
+		case 31:
+		case 32:
+		case 33:
 			break;
 		}
 	}
@@ -7223,20 +7250,51 @@ void GunPodWeaponCreate(uint32_t gun_pod_weapon, uint32_t weapon_handle)
 	vcSceneObjectChangeFlags(GunPodWeapon_shots(gun_pod_weapon), ebx, 4u);
 	if (weapon_type <= 0x22u)
 	{
-		jump_target_2 = MEM32(MEM8(weapon_type + 0xD18DCu) * 4u + 0xD18D0u);
-		switch (jump_target_2)
+		switch (weapon_type)
 		{
-		case 0x0D1856u:
+		case 0:
+		case 1:
+		case 23:
+		case 24:
+		case 34:
 			shots_2 = GunPodWeapon_shots(gun_pod_weapon);
 			GunPodWeapon_fire(gun_pod_weapon) = GunPodWeaponFire_VA;
 			vcBeamParticleSystemSetHitCallback(shots_2, GunHit_VA, gun_pod_weapon_handle);
 			return;
-		case 0x0D1872u:
+		case 2:
 			shots_2 = GunPodWeapon_shots(gun_pod_weapon);
 			GunPodWeapon_fire(gun_pod_weapon) = SniperGunPodWeaponFire_VA;
 			vcBeamParticleSystemSetHitCallback(shots_2, SniperHit_VA, gun_pod_weapon_handle);
 			break;
-		case 0x0D188Bu:
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+		case 13:
+		case 14:
+		case 15:
+		case 16:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+		case 22:
+		case 25:
+		case 26:
+		case 27:
+		case 28:
+		case 29:
+		case 30:
+		case 31:
+		case 32:
+		case 33:
 			break;
 		}
 	}
@@ -7811,32 +7869,35 @@ void TurretCannonWeaponInit(uint32_t data, uint32_t object, uint32_t weapon_hand
 void TurretCannonCreate(uint32_t turret_cannon_weapon, uint32_t weapon_handle)
 {
 	uint32_t color = 0, ebx = 0, object_handle = 0, shots_ptr = 0, type_index = 0, type_record = 0, vc_beam_particle_system = 0, vc_object_cache_data = 0, weapon_handle_2 = 0;
-	uint32_t jump_target = 0;
 
 	weapon_handle_2 = weapon_handle;
 	type_index = (((int32_t)weapon_handle_2 >> 11) & 0x7Fu) - 0x24u;
 	if (type_index <= 9u)
 	{
-		jump_target = MEM32(MEM8(type_index + 0xF41F8u) * 4u + 0xF41E4u);
-		switch (jump_target)
+		switch (type_index)
 		{
-		case 0x0F4058u:
+		case 0:
 			type_record = ZenCruiserTurretCannonWeaponSpecGet();
 			TurretCannonWeapon_type_record(turret_cannon_weapon) = type_record;
 			break;
-		case 0x0F405Fu:
+		case 1:
 			type_record = ZenCruiserTurret1CannonWeaponSpecGet();
 			TurretCannonWeapon_type_record(turret_cannon_weapon) = type_record;
 			break;
-		case 0x0F4066u:
+		case 2:
 			type_record = ZenReconShipCannonWeaponSpecGet();
 			TurretCannonWeapon_type_record(turret_cannon_weapon) = type_record;
 			break;
-		case 0x0F406Du:
+		case 9:
 			type_record = ARMDTurretCannonWeaponSpecGet();
 			TurretCannonWeapon_type_record(turret_cannon_weapon) = type_record;
 			break;
-		case 0x0F4075u:
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
 			break;
 		}
 	}

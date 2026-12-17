@@ -4614,7 +4614,6 @@ void MissileLockElementAcquireTarget(uint32_t element, uint32_t element_handle, 
 {
 	uint32_t entity_handle_bits = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, missile_lock_element = 0, player = 0, player_handle = 0;
 	uint32_t entry_2 = 0;
-	uint32_t jump_target = 0;
 
 	entry_2 = entry;
 	missile_lock_element = element;
@@ -4631,13 +4630,69 @@ void MissileLockElementAcquireTarget(uint32_t element, uint32_t element_handle, 
 	entity_handle_bits = ((int32_t)Player_entity_handle(player) >> 11) & 0x7Fu;
 	if (entity_handle_bits <= 0x3Au)
 	{
-		jump_target = MEM32(MEM8(entity_handle_bits + 0xE65ECu) * 4u + 0xE65E4u);
-		switch (jump_target)
+		switch (entity_handle_bits)
 		{
-		case 0x0E65CFu:
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+		case 13:
+		case 14:
+		case 15:
+		case 16:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+		case 22:
+		case 23:
+		case 24:
+		case 25:
+		case 30:
+		case 31:
+		case 32:
+		case 33:
+		case 34:
+		case 35:
+		case 36:
+		case 37:
+		case 38:
+		case 39:
+		case 40:
+		case 41:
+		case 42:
+		case 43:
+		case 44:
+		case 45:
+		case 46:
+		case 47:
+		case 48:
+		case 49:
+		case 50:
+		case 51:
+		case 52:
+		case 53:
+		case 54:
+		case 55:
 			GameObjectDestroy(element_handle, &ignored, &ignored_2, &ignored_3);
 			break;
-		case 0x0E65D8u:
+		case 0:
+		case 26:
+		case 27:
+		case 28:
+		case 29:
+		case 56:
+		case 57:
+		case 58:
 			break;
 		}
 		MEM32(entry_2 + 0x18u) = 0xFFFFFFFFu;

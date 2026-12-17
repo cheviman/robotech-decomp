@@ -1139,7 +1139,8 @@ def analysis_key(for_build, refused):
     tools = os.path.dirname(os.path.abspath(__file__))
     writing = {os.path.join(tools, "console", "x86", "emit.py"), os.path.join(tools, "core", "decompiler", "emit.py"),
                os.path.join(tools, "core", "decompiler", "cprint.py"),
-               os.path.join(tools, "console", "x86", "worked_out.py")}
+               os.path.join(tools, "console", "x86", "worked_out.py"),
+               os.path.join(tools, "console", "x86", "byte_switches.py")}
     # of this file, what the analysis is made of: all of it down to where the writing of the C starts
     own = open(os.path.abspath(__file__), encoding="utf-8").read()
     digest.update(own[:own.index("\ndef pointer_fields(")].encode())
@@ -1353,6 +1354,7 @@ def write_once(out_dir, for_build, refused):
     # the jump tables a switch can be written on the index of
     emitter.tables = program.index_tables(entry for entry, f in built.items()
                                           if any(isinstance(block.end, ir.Switch) for block in f.blocks.values()))
+    emitter.byte_tables = emit.byte_switches.tables(program, built)     # (and the sparse switches')
     emitter.writes = {entry: set(summary.writes)
                       for entry, summary in list(flow.summaries.items()) + list(flow.outside.items())}
     emitter.recompiled = set(flow.outside)

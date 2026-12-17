@@ -75,7 +75,6 @@ uint32_t AwardCheckUnlocks(void)
 	uint16_t completed_count_2 = 0, level_completed_count = 0, rank_2 = 0, rank_3 = 0, tier_award = 0, tier_rank = 0, value = 0;
 	uint32_t completed_count = 0, earned = 0, eax = 0, ebx = 0, edi = 0, esi = 0, granted = 0, incremented = 0, level = 0, level_index = 0, mission_unlock_offset = 0, new_completed_count = 0, open = 0, raised = 0, raised_award = 0, rank = 0, rank_step = 0, stat_value = 0, unlock_count = 0, unlock_level = 0, unlocked = 0, veritech_choice = 0;
 	uint32_t level_4 = 0, paint_design = 0, award_2 = 0;
-	uint32_t jump_target = 0;
 
 	eax = MissionCompleted;
 	ebx = 0u;
@@ -91,10 +90,9 @@ uint32_t AwardCheckUnlocks(void)
 	level_index--;
 	if (level_index <= 0x30u)
 	{
-		jump_target = MEM32(MEM8(level_index + 0x184FCu) * 4u + 0x184D0u);
-		switch (jump_target)
+		switch (level_index)
 		{
-		case 0x0180B1u:
+		case 0:
 			value = 1u;
 			raised = PilotRankRaise(value);
 			if (raised != 0u)
@@ -105,13 +103,13 @@ uint32_t AwardCheckUnlocks(void)
 				AwardGrant(award_2, paint_design, level_4);
 			}
 			break;
-		case 0x0180CEu:
+		case 3:
 			level_4 = 0xFFFFFFFFu;
 			paint_design = 3u;
 			award_2 = ebx;
 			AwardGrant(award_2, paint_design, level_4);
 			break;
-		case 0x0180D8u:
+		case 14:
 			value = 2u;
 			raised = PilotRankRaise(value);
 			if (raised != 0u)
@@ -121,7 +119,7 @@ uint32_t AwardCheckUnlocks(void)
 			award_2 = 5u;
 			AwardGrant(award_2, paint_design, level_4);
 			break;
-		case 0x0180FFu:
+		case 28:
 			value = 3u;
 			raised = PilotRankRaise(value);
 			if (raised != 0u)
@@ -135,7 +133,7 @@ uint32_t AwardCheckUnlocks(void)
 			award_2 = 1u;
 			AwardGrant(award_2, paint_design, level_4);
 			break;
-		case 0x018134u:
+		case 34:
 			value = 4u;
 			raised = PilotRankRaise(value);
 			if (raised != 0u)
@@ -146,7 +144,7 @@ uint32_t AwardCheckUnlocks(void)
 				AwardGrant(award_2, paint_design, level_4);
 			}
 			break;
-		case 0x018151u:
+		case 38:
 			rank = AwardRank(0xCu);
 			rank_3 = (uint16_t)rank;
 			if ((int32_t)(((int16_t)rank_3 + 1u) * 3u) <= (int32_t)(int16_t)level_completed_count)
@@ -161,13 +159,13 @@ uint32_t AwardCheckUnlocks(void)
 				}
 			}
 			break;
-		case 0x018193u:
+		case 42:
 			level_4 = 0x43u;
 			paint_design = 0xFFFFFFFFu;
 			award_2 = 0xBu;
 			AwardGrant(award_2, paint_design, level_4);
 			break;
-		case 0x01819Bu:
+		case 48:
 			value = 5u;
 			raised = PilotRankRaise(value);
 			if (raised != 0u)
@@ -177,7 +175,7 @@ uint32_t AwardCheckUnlocks(void)
 			award_2 = 0xFu;
 			AwardGrant(award_2, paint_design, level_4);
 			break;
-		case 0x0181BFu:
+		case 26:
 			veritech_choice = VeritechChoiceOfPlayer(ebx);
 			if (veritech_choice == 1u)
 			{
@@ -187,7 +185,7 @@ uint32_t AwardCheckUnlocks(void)
 				AwardGrant(award_2, paint_design, level_4);
 			}
 			break;
-		case 0x0181D5u:
+		case 23:
 			level = LevelGetCurrent();
 			completed_count = LevelGroupCompletedCountGet(level);
 			completed_count_2 = (uint16_t)completed_count;
@@ -200,7 +198,45 @@ uint32_t AwardCheckUnlocks(void)
 				AwardGrant(award_2, paint_design, level_4);
 			}
 			break;
-		case 0x018208u:
+		case 1:
+		case 2:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+		case 13:
+		case 15:
+		case 16:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+		case 22:
+		case 24:
+		case 25:
+		case 27:
+		case 29:
+		case 30:
+		case 31:
+		case 32:
+		case 33:
+		case 35:
+		case 36:
+		case 37:
+		case 39:
+		case 40:
+		case 41:
+		case 43:
+		case 44:
+		case 45:
+		case 46:
+		case 47:
 			break;
 		}
 	}

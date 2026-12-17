@@ -10093,7 +10093,6 @@ void VersusSetupScreenBuildElements(uint32_t screen, uint32_t data, uint32_t gam
 	VersusSetupScreenBuildElements_Locals *local = NULL;
 	uint32_t auto_label = 0, auto_off = 0, auto_on = 0, backdrop = 0, box_width = 0, center_x = 0, center_y = 0, double_label = 0, double_off = 0, double_on = 0, ebx = 0, edi = 0, fog_label = 0, fog_off = 0, fog_on = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_index = 0, right = 0, rounds = 0, rounds_5 = 0, rounds_7 = 0, rounds_label = 0, screen_left = 0, screen_right = 0, sniper_label = 0, sniper_off = 0, sniper_on = 0, string_table = 0, survivor_label = 0, survivor_off = 0, survivor_on = 0, text = 0, title = 0, versus_setup_screen = 0, versus_setup_screen_handle = 0;
 	uint32_t string_table_2 = 0, stack = 0;
-	uint32_t jump_target = 0;
 	double f0 = 0, ignored64 = 0, text_width = 0;
 
 	g_esp = g_esp - 0x1Cu;
@@ -10170,10 +10169,13 @@ void VersusSetupScreenBuildElements(uint32_t screen, uint32_t data, uint32_t gam
 		VersusSetupScreen_fog_label(versus_setup_screen) = 0u;
 	else
 	{
-		jump_target = MEM32(MEM8(level_index + 0xAF008u) * 4u + 0xAF000u);
-		switch (jump_target)
+		switch (level_index)
 		{
-		case 0x0AE4A4u:
+		case 0:
+		case 2:
+		case 6:
+		case 8:
+		case 10:
 			vcRectSet(frame, 0x10u, 0u, 0xE6u, 0x1Au);
 			vcRectOffset(frame, Screen_rect(versus_setup_screen)[0] + 0xAu, Screen_rect(versus_setup_screen)[1] + 0x12Cu);
 			GameObjectCreate(0xCu, 1u, frame, 0x1Cu, &fog_label, &ignored_2, &ignored_3);
@@ -10185,7 +10187,12 @@ void VersusSetupScreenBuildElements(uint32_t screen, uint32_t data, uint32_t gam
 				TextLabelElementSetSize(VersusSetupScreen_fog_label(versus_setup_screen), 0x41900000u);
 			}
 			break;
-		case 0x0AE522u:
+		case 1:
+		case 3:
+		case 4:
+		case 5:
+		case 7:
+		case 9:
 			VersusSetupScreen_fog_label(versus_setup_screen) = 0u;
 			break;
 		}

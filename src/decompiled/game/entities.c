@@ -1423,7 +1423,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 	uint32_t attacker = 0, attacker_object = 0, cheat_on = 0, controller = 0, damage_data = 0, damage_data_2 = 0, damage_kind_index = 0, death_motions = 0, death_stage = 0, direction = 0, direction_2 = 0, direction_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, effect = 0, effect_handle = 0, effect_slot = 0, entity_2 = 0, entity_3 = 0, entity_death_record = 0, entity_type = 0, frame = 0, game_mode = 0, hit_trigger = 0, hit_trigger_slot = 0, hostile = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, knock_back = 0, knock_back_2 = 0, knock_back_vector = 0, next_stage = 0, own_handle = 0, pad = 0, pad_2 = 0, player = 0, player_handle = 0, player_handle_3 = 0, position = 0, position_2 = 0, side = 0, spec = 0, spec_2 = 0, stat_entry = 0, stat_value = 0, triggers_left = 0;
 	uint32_t death_motions_2 = 0, stack_44 = 0, stack_48 = 0, stack_4C = 0, stack_60 = 0, stack_64 = 0, player_index = 0, damage_2 = 0, entity_4 = 0, handle_2 = 0;
 	float stack = 0, stack_34 = 0, stack_3C = 0, stack_40 = 0;
-	uint32_t t1 = 0, t9 = 0, jump_target = 0;
+	uint32_t t1 = 0, t9 = 0;
 	float orientation = 0;
 	double f0 = 0, f1 = 0, random_unit = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
 
@@ -1965,10 +1965,9 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 			damage_kind_index = DamageData_flags(damage_data) - 4u;
 			if (damage_kind_index <= 0x3Cu)
 			{
-				jump_target = MEM32(MEM8(damage_kind_index + 0x1B1A8u) * 4u + 0x1B190u);
-				switch (jump_target)
+				switch (damage_kind_index)
 				{
-				case 0x01AFAFu:
+				case 60:
 					direction_2 = direction_3;
 					ecx = frame;
 					direction = direction_3;
@@ -1990,7 +1989,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					*p_answered = eax;
 					*p_ecx = ecx;
 					return;
-				case 0x01B02Du:
+				case 12:
 					direction_2 = direction_3;
 					ecx = frame;
 					direction = direction_3;
@@ -2013,7 +2012,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					*p_answered = eax;
 					*p_ecx = knock_back_2;
 					return;
-				case 0x01B0ABu:
+				case 4:
 					direction_2 = direction_3;
 					knock_back = entity_2 + 0x78u;
 					f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x46C35000u));
@@ -2027,7 +2026,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					*p_answered = eax;
 					*p_ecx = ecx;
 					return;
-				case 0x01B0F7u:
+				case 0:
 					direction_2 = direction_3;
 					knock_back = entity_2 + 0x78u;
 					f1 = x87_round(FLOAT_AT(direction_2 + 4u) * x87_float(0x447A0000u));
@@ -2041,7 +2040,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					*p_answered = eax;
 					*p_ecx = ecx;
 					return;
-				case 0x01B143u:
+				case 28:
 					ecx = entity_2 + 0x78u;
 					direction_2 = direction_3;
 					knock_back_vector = ecx;
@@ -2052,7 +2051,62 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					MEMF(knock_back_vector + 8u) = (float)t16;
 					Entity_knock_back_count(entity_2) = 3;
 					break;
-				case 0x01B183u:
+				case 1:
+				case 2:
+				case 3:
+				case 5:
+				case 6:
+				case 7:
+				case 8:
+				case 9:
+				case 10:
+				case 11:
+				case 13:
+				case 14:
+				case 15:
+				case 16:
+				case 17:
+				case 18:
+				case 19:
+				case 20:
+				case 21:
+				case 22:
+				case 23:
+				case 24:
+				case 25:
+				case 26:
+				case 27:
+				case 29:
+				case 30:
+				case 31:
+				case 32:
+				case 33:
+				case 34:
+				case 35:
+				case 36:
+				case 37:
+				case 38:
+				case 39:
+				case 40:
+				case 41:
+				case 42:
+				case 43:
+				case 44:
+				case 45:
+				case 46:
+				case 47:
+				case 48:
+				case 49:
+				case 50:
+				case 51:
+				case 52:
+				case 53:
+				case 54:
+				case 55:
+				case 56:
+				case 57:
+				case 58:
+				case 59:
 					break;
 				}
 			}
@@ -6126,7 +6180,6 @@ void VeritechCreateModel(uint32_t entity_handle, uint32_t entity)
 	VeritechCreateModel_Locals *local = NULL;
 	uint32_t ebx = 0, frame = 0, model = 0, model_constants = 0, shadow = 0, terrain = 0, veritech_model = 0, voice_bank = 0;
 	uint32_t model_3 = 0;
-	uint32_t jump_target = 0;
 	float position = 0, position_3 = 0;
 	double f0 = 0;
 
@@ -6137,76 +6190,125 @@ void VeritechCreateModel(uint32_t entity_handle, uint32_t entity)
 	ebx = 0u;
 	if (entity_handle <= 0x3Fu)
 	{
-		jump_target = MEM32(MEM8(entity_handle + 0x41E08u) * 4u + 0x41DD0u);
-		switch (jump_target)
+		switch (entity_handle)
 		{
-		case 0x041C84u:
+		case 0:
 			veritech_model = VF1DXConstantsGet();
 			Veritech_voice_bank(entity) = VeritechChatterLines_VA;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041C98u:
+		case 26:
 			veritech_model = VF1AXConstantsGet();
 			Veritech_voice_bank(entity) = VeritechChatterLines_VA;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041CACu:
+		case 27:
 			veritech_model = VF1BXConstantsGet();
 			Veritech_voice_bank(entity) = VeritechChatterLines_VA;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041CBDu:
+		case 28:
 			veritech_model = VF1JXConstantsGet();
 			Veritech_voice_bank(entity) = VeritechChatterLines_VA;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041CCEu:
+		case 29:
 			veritech_model = VF1SXConstantsGet();
 			Veritech_voice_bank(entity) = VeritechChatterLines_VA;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041CDFu:
+		case 56:
 			veritech_model = VF1SXRickConstantsGet();
 			Veritech_voice_bank(entity) = ebx;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041CE6u:
+		case 57:
 			veritech_model = VF1SXRoyConstantsGet();
 			Veritech_voice_bank(entity) = ebx;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041CEDu:
+		case 58:
 			veritech_model = VF1AXIzzyConstantsGet();
 			Veritech_model_constants(entity) = veritech_model;
 			voice_bank = VF1AXIzzyVoiceTableGet();
 			Veritech_voice_bank(entity) = voice_bank;
 			break;
-		case 0x041D05u:
+		case 59:
 			veritech_model = VF1DMConstantsGet();
 			Veritech_voice_bank(entity) = ebx;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041D0Cu:
+		case 60:
 			veritech_model = VF1AMConstantsGet();
 			Veritech_voice_bank(entity) = ebx;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041D13u:
+		case 61:
 			veritech_model = VF1BMConstantsGet();
 			Veritech_voice_bank(entity) = ebx;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041D1Au:
+		case 62:
 			veritech_model = VF1JMConstantsGet();
 			Veritech_voice_bank(entity) = ebx;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041D21u:
+		case 63:
 			veritech_model = VF1SMConstantsGet();
 			Veritech_voice_bank(entity) = ebx;
 			Veritech_model_constants(entity) = veritech_model;
 			break;
-		case 0x041D32u:
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+		case 13:
+		case 14:
+		case 15:
+		case 16:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+		case 22:
+		case 23:
+		case 24:
+		case 25:
+		case 30:
+		case 31:
+		case 32:
+		case 33:
+		case 34:
+		case 35:
+		case 36:
+		case 37:
+		case 38:
+		case 39:
+		case 40:
+		case 41:
+		case 42:
+		case 43:
+		case 44:
+		case 45:
+		case 46:
+		case 47:
+		case 48:
+		case 49:
+		case 50:
+		case 51:
+		case 52:
+		case 53:
+		case 54:
+		case 55:
 			break;
 		}
 	}
@@ -7864,7 +7966,6 @@ uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_num
 	SkinTextApplyToObject_Locals *local = NULL;
 	uint32_t current_element_id = 0, current_element_id_2 = 0, eax = 0, element_id = 0, element_offset = 0, frame = 0, i = 0, j = 0, object_handle = 0, part_offset = 0, parts = 0, scene_object = 0, skin_number_2 = 0, vc_class = 0;
 	uint32_t stack_1FFFFC = 0, object_2 = 0;
-	uint32_t jump_target = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -7901,25 +8002,82 @@ uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_num
 	local->current_element_id_3 = current_element_id_2;
 	if (eax <= 0x3Fu)
 	{
-		jump_target = MEM32(MEM8(eax + 0x447F4u) * 4u + 0x447DCu);
-		switch (jump_target)
+		switch (eax)
 		{
-		case 0x0446B8u:
+		case 0:
+		case 59:
 			VF1DSkinTexturesGet(frame, skin_number_2);
 			break;
-		case 0x0446C5u:
+		case 26:
+		case 58:
+		case 60:
 			VF1ASkinTexturesGet(frame, skin_number_2);
 			break;
-		case 0x0446D2u:
+		case 27:
+		case 61:
 			VF1BSkinTexturesGet(frame, skin_number_2);
 			break;
-		case 0x0446DFu:
+		case 28:
+		case 62:
 			VF1JSkinTexturesGet(frame, skin_number_2);
 			break;
-		case 0x0446ECu:
+		case 29:
+		case 56:
+		case 57:
+		case 63:
 			VF1SSkinTexturesGet(frame, skin_number_2);
 			break;
-		case 0x0447D4u:
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+		case 13:
+		case 14:
+		case 15:
+		case 16:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+		case 22:
+		case 23:
+		case 24:
+		case 25:
+		case 30:
+		case 31:
+		case 32:
+		case 33:
+		case 34:
+		case 35:
+		case 36:
+		case 37:
+		case 38:
+		case 39:
+		case 40:
+		case 41:
+		case 42:
+		case 43:
+		case 44:
+		case 45:
+		case 46:
+		case 47:
+		case 48:
+		case 49:
+		case 50:
+		case 51:
+		case 52:
+		case 53:
+		case 54:
+		case 55:
 			g_esp = g_esp + 0x30u;
 			return eax;
 		}
@@ -12378,7 +12536,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 	uint32_t zero = 0;
 	uint32_t available = 0, carried_object = 0, cheat_on = 0, choice = 0, choice_2 = 0, choice_3 = 0, choice_4 = 0, choice_group = 0, choice_group_2 = 0, choice_label = 0, choice_label_2 = 0, eax = 0, ebx = 0, ecx_2 = 0, edi = 0, element = 0, entity_type = 0, esi = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level = 0, level_2 = 0, level_3 = 0, open = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_y_pressed = 0, pad2_left_x_pressed = 0, pad2_left_y_pressed = 0, pad3_left_x_pressed = 0, pad3_left_y_pressed = 0, paint = 0, paint_2 = 0, paint_3 = 0, port = 0, pressed = 0, screen_handle_2 = 0, vc_pad_index = 0, vc_pad_offset = 0, vc_pad_offset_2 = 0, veritech_choice_index = 0, veritech_choice_offset = 0, veritech_choice_screen = 0, x_pressed = 0;
 	uint32_t skin_number = 0, text_number = 0;
-	uint32_t t1 = 0, t2 = 0, jump_target = 0, t3 = 0, t4 = 0, t5 = 0, jump_target_2 = 0, t6 = 0, t7 = 0, t8 = 0;
+	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x20u;
@@ -12781,13 +12939,14 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 					VeritechChoiceScreen_choice(veritech_choice_screen) = choice - 1u;
 				else
 				{
-					jump_target = MEM32(MEM8(choice + 0x4C3F0u) * 4u + 0x4C3E4u);
-					switch (jump_target)
+					switch (choice)
 					{
-					case 0x04BACFu:
+					case 0:
+					case 5:
+					case 10:
 						VeritechChoiceScreen_choice(veritech_choice_screen) = 0xF;
 						break;
-					case 0x04BADBu:
+					case 15:
 						t3 = choice_group_2;
 						eax = t3;
 						if (t3 == 0u)
@@ -12802,7 +12961,18 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 								VeritechChoiceScreen_choice(veritech_choice_screen) = choice_3;
 						}
 						break;
-					case 0x04BB00u:
+					case 1:
+					case 2:
+					case 3:
+					case 4:
+					case 6:
+					case 7:
+					case 8:
+					case 9:
+					case 11:
+					case 12:
+					case 13:
+					case 14:
 						VeritechChoiceScreen_choice(veritech_choice_screen) = choice - 1u;
 						break;
 					}
@@ -12857,13 +13027,14 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 								VeritechChoiceScreen_choice(veritech_choice_screen) = choice + 1u;
 							else
 							{
-								jump_target_2 = MEM32(MEM8(ecx_2 + 0x4C40Cu) * 4u + 0x4C400u);
-								switch (jump_target_2)
+								switch (ecx_2)
 								{
-								case 0x04BC82u:
+								case 0:
+								case 5:
+								case 10:
 									VeritechChoiceScreen_choice(veritech_choice_screen) = edi;
 									break;
-								case 0x04BC8Au:
+								case 11:
 									t6 = choice_group;
 									eax = t6 - esi;
 									if (t6 == esi)
@@ -12878,7 +13049,14 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t game_object_entry, uint32_
 											VeritechChoiceScreen_choice(veritech_choice_screen) = 0xA;
 									}
 									break;
-								case 0x04BCB2u:
+								case 1:
+								case 2:
+								case 3:
+								case 4:
+								case 6:
+								case 7:
+								case 8:
+								case 9:
 									VeritechChoiceScreen_choice(veritech_choice_screen) = choice + 1u;
 									break;
 								}
@@ -15853,7 +16031,6 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 	EntityMoveOnGround_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_spec = 0, entity_spec_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, knock_back = 0, knock_back_limit = 0, spec = 0, type = 0;
 	uint32_t stack_E4 = 0;
-	uint32_t jump_target = 0;
 	float roll_angle = 0;
 	double f0 = 0, f1 = 0, gravity = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -15904,13 +16081,74 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 		}
 		else
 		{
-			jump_target = MEM32(MEM8(type + 0x51368u) * 4u + 0x51360u);
-			switch (jump_target)
+			switch (type)
 			{
-			case 0x051036u:
+			case 0:
+			case 24:
+			case 26:
+			case 27:
+			case 28:
+			case 29:
+			case 35:
+			case 41:
+			case 55:
+			case 59:
+			case 60:
+			case 61:
+			case 62:
+			case 63:
 				local->at_C[1] = MEM32(0x191DC4u);
 				break;
-			case 0x051041u:
+			case 1:
+			case 2:
+			case 3:
+			case 4:
+			case 5:
+			case 6:
+			case 7:
+			case 8:
+			case 9:
+			case 10:
+			case 11:
+			case 12:
+			case 13:
+			case 14:
+			case 15:
+			case 16:
+			case 17:
+			case 18:
+			case 19:
+			case 20:
+			case 21:
+			case 22:
+			case 23:
+			case 25:
+			case 30:
+			case 31:
+			case 32:
+			case 33:
+			case 34:
+			case 36:
+			case 37:
+			case 38:
+			case 39:
+			case 40:
+			case 42:
+			case 43:
+			case 44:
+			case 45:
+			case 46:
+			case 47:
+			case 48:
+			case 49:
+			case 50:
+			case 51:
+			case 52:
+			case 53:
+			case 54:
+			case 56:
+			case 57:
+			case 58:
 				ecx = local->at_4.u;
 				local->at_C[0] = 0u;
 				local->at_C[1] = ecx;
@@ -16812,19 +17050,17 @@ void VehicleInitialize(uint32_t entity_handle, uint32_t data, uint32_t entity, u
 void VehicleStateSetByType(uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t constants = 0, model = 0;
-	uint32_t jump_target = 0;
 
 	entity_handle = (((int32_t)entity_handle >> 11) & 0x7Fu) - 0x21u;
 	if (entity_handle <= 0xFu)
 	{
-		jump_target = MEM32(MEM8(entity_handle + 0x52A84u) * 4u + 0x52A70u);
-		switch (jump_target)
+		switch (entity_handle)
 		{
-		case 0x052A2Cu:
+		case 0:
 			constants = MechHaulerConstantsGet();
 			Vehicle_constants(entity) = constants;
 			break;
-		case 0x052A33u:
+		case 3:
 			constants = MilitaryTransportConstantsGet();
 			Vehicle_constants(entity) = constants;
 			constants = Vehicle_constants(entity);
@@ -16832,7 +17068,7 @@ void VehicleStateSetByType(uint32_t entity_handle, uint32_t entity)
 			model = vcObjectClone(VehicleBlock_model(constants));
 			Entity_model(entity) = model;
 			return;
-		case 0x052A3Au:
+		case 4:
 			constants = CentipedeConstantsGet();
 			Vehicle_constants(entity) = constants;
 			constants = Vehicle_constants(entity);
@@ -16840,7 +17076,7 @@ void VehicleStateSetByType(uint32_t entity_handle, uint32_t entity)
 			model = vcObjectClone(VehicleBlock_model(constants));
 			Entity_model(entity) = model;
 			return;
-		case 0x052A41u:
+		case 15:
 			constants = ZenRetrievalGetParameters();
 			Vehicle_constants(entity) = constants;
 			constants = Vehicle_constants(entity);
@@ -16848,7 +17084,18 @@ void VehicleStateSetByType(uint32_t entity_handle, uint32_t entity)
 			model = vcObjectClone(VehicleBlock_model(constants));
 			Entity_model(entity) = model;
 			return;
-		case 0x052A4Cu:
+		case 1:
+		case 2:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+		case 13:
+		case 14:
 			break;
 		}
 	}
@@ -31034,7 +31281,6 @@ void ExcaliburCreateModel(uint32_t entity_handle, uint32_t entity)
 	ExcaliburCreateModel_Locals *local = NULL;
 	uint32_t excalibur = 0, frame = 0, model = 0, model_constants = 0, model_constants_2 = 0, terrain = 0, voice_table = 0;
 	uint32_t model_3 = 0;
-	uint32_t jump_target = 0;
 	float position = 0, position_3 = 0;
 	double f0 = 0;
 
@@ -31046,28 +31292,75 @@ void ExcaliburCreateModel(uint32_t entity_handle, uint32_t entity)
 	Excalibur_voice_table(excalibur) = 0u;
 	if (entity_handle <= 0x34u)
 	{
-		jump_target = MEM32(MEM8(entity_handle + 0x69FB4u) * 4u + 0x69FA0u);
-		switch (jump_target)
+		switch (entity_handle)
 		{
-		case 0x069EFCu:
+		case 0:
 			model_constants = ExcaliburConstantsGet();
 			Excalibur_model_constants(excalibur) = model_constants;
 			break;
-		case 0x069F03u:
+		case 42:
 			model_constants = ExcaliburHiroConstantsGet();
 			Excalibur_model_constants(excalibur) = model_constants;
 			voice_table = ExcaliburHiroVoiceTableGet();
 			Excalibur_voice_table(excalibur) = voice_table;
 			break;
-		case 0x069F1Bu:
+		case 19:
 			model_constants = ExcaliburHiroBossConstantsGet();
 			Excalibur_model_constants(excalibur) = model_constants;
 			break;
-		case 0x069F22u:
+		case 52:
 			model_constants = ExcaliburHiroDisabledConstantsGet();
 			Excalibur_model_constants(excalibur) = model_constants;
 			break;
-		case 0x069F2Du:
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+		case 12:
+		case 13:
+		case 14:
+		case 15:
+		case 16:
+		case 17:
+		case 18:
+		case 20:
+		case 21:
+		case 22:
+		case 23:
+		case 24:
+		case 25:
+		case 26:
+		case 27:
+		case 28:
+		case 29:
+		case 30:
+		case 31:
+		case 32:
+		case 33:
+		case 34:
+		case 35:
+		case 36:
+		case 37:
+		case 38:
+		case 39:
+		case 40:
+		case 41:
+		case 43:
+		case 44:
+		case 45:
+		case 46:
+		case 47:
+		case 48:
+		case 49:
+		case 50:
+		case 51:
 			break;
 		}
 	}
@@ -67363,71 +67656,99 @@ uint32_t LookAroundSteeringReplace(uint32_t attached_handle, uint32_t entity_han
    index maps to through a jump table (the enemy target gauge uses it); -1 for any other handle. */
 uint32_t EntityHandleGetCategory(uint32_t handle)
 {
-	uint32_t jump_target = 0;
-
 	if (handle == 0u || (handle & 0x7C0000u) != 0x80000u)
 		return 0xFFFFFFFFu;
 	handle = ((int32_t)handle >> 11) & 0x7Fu;
 	if (handle > 0x3Au)
 		return 0xFFFFFFFFu;
-	jump_target = MEM32(MEM8(handle + 0xEA80Cu) * 4u + 0xEA79Cu);
-	switch (jump_target)
+	switch (handle)
 	{
-	case 0x0EA6F9u:
+	case 2:
 		return 0u;
-	case 0x0EA6FCu:
+	case 4:
+	case 9:
 		return 1u;
-	case 0x0EA702u:
+	case 3:
 		return 2u;
-	case 0x0EA708u:
+	case 7:
+	case 20:
 		return 0xEu;
-	case 0x0EA70Eu:
+	case 5:
+	case 23:
 		return 0xFu;
-	case 0x0EA714u:
+	case 17:
 		return 0x13u;
-	case 0x0EA71Au:
+	case 16:
 		return 0x14u;
-	case 0x0EA720u:
+	case 14:
 		return 0x15u;
-	case 0x0EA726u:
+	case 8:
 		return 0x12u;
-	case 0x0EA72Cu:
+	case 13:
 		return 0x16u;
-	case 0x0EA732u:
+	case 11:
 		return 0xCu;
-	case 0x0EA738u:
+	case 19:
 		return 0x11u;
-	case 0x0EA73Eu:
+	case 18:
+	case 21:
 		return 0xDu;
-	case 0x0EA744u:
+	case 32:
 		return 0xBu;
-	case 0x0EA74Au:
+	case 35:
 		return 0x17u;
-	case 0x0EA750u:
+	case 31:
+	case 54:
 		return 0x19u;
-	case 0x0EA756u:
+	case 55:
 		return 0x18u;
-	case 0x0EA75Cu:
+	case 41:
 		return 0xAu;
-	case 0x0EA762u:
+	case 47:
 		return 5u;
-	case 0x0EA768u:
+	case 25:
 		return 0x10u;
-	case 0x0EA76Eu:
+	case 30:
+	case 44:
 		return 9u;
-	case 0x0EA774u:
+	case 45:
 		return 8u;
-	case 0x0EA77Au:
+	case 46:
 		return 7u;
-	case 0x0EA780u:
+	case 52:
+	case 53:
 		return 0x1Au;
-	case 0x0EA786u:
+	case 12:
 		return 4u;
-	case 0x0EA78Cu:
+	case 40:
 		return 3u;
-	case 0x0EA792u:
+	case 0:
+	case 26:
+	case 27:
+	case 28:
+	case 29:
+	case 42:
+	case 43:
+	case 56:
+	case 57:
+	case 58:
 		return 6u;
-	case 0x0EA798u:
+	case 1:
+	case 6:
+	case 10:
+	case 15:
+	case 22:
+	case 24:
+	case 33:
+	case 34:
+	case 36:
+	case 37:
+	case 38:
+	case 39:
+	case 48:
+	case 49:
+	case 50:
+	case 51:
 		return 0xFFFFFFFFu;
 	}
 	unreachable();
