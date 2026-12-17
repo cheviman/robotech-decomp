@@ -27,8 +27,8 @@ uint32_t vcFileCreateSuccess(uint32_t name)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4;
+	uint32_t length;
+	uint32_t first_word;
 } vcFileReadCheckedBlock_Locals;
 
 /* Opens the file whose name it is handed with vcFileOpen on vcPadRecordingFile, requires its first word
@@ -46,8 +46,8 @@ uint32_t vcFileReadCheckedBlock(uint32_t name, uint32_t buffer, uint32_t size)
 	frame = g_esp;
 	local = (vcFileReadCheckedBlock_Locals *)XBOX_PTR(frame);
 	buffer_2 = buffer;
-	local->at_4 = 0u;
-	local->at_0 = 0u;
+	local->first_word = 0u;
+	local->length = 0u;
 	name_2 = name;
 	eax = vcFileOpen(vcPadRecordingFile_VA, name_2);
 	if (eax == 0u)
@@ -56,21 +56,21 @@ uint32_t vcFileReadCheckedBlock(uint32_t name, uint32_t buffer, uint32_t size)
 		return 0u;
 	}
 	vcFileReadU32(vcPadRecordingFile_VA, frame + 4u);
-	if (local->at_4 != 1u)
+	if (local->first_word != 1u)
 	{
 		g_esp = g_esp + 8u;
 		return 0u;
 	}
 	vcFileReadU32(vcPadRecordingFile_VA, frame);
 	size_2 = size;
-	eax = local->at_0;
+	eax = local->length;
 	if (MEM32(size_2) < eax)
 	{
 		g_esp = g_esp + 8u;
 		return 0u;
 	}
 	vcFileReadIfOpen(vcPadRecordingFile_VA, buffer_2, eax);
-	MEM32(size_2) = local->at_0;
+	MEM32(size_2) = local->length;
 	g_esp = g_esp + 8u;
 	return 1u;
 }

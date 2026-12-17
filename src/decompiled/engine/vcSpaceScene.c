@@ -211,8 +211,11 @@ void SpaceSceneReleaseVertexBuffer(uint32_t scene)
 
 typedef volatile struct
 {
-	float at_0[3];
-	uint32_t at_C[2];
+	float translation_x;
+	float translation_y;
+	float translation_z;
+	uint32_t material;
+	uint32_t material_flags;
 } SpaceSceneDraw_Locals;
 
 /* Resolves the scene object through vcObjectCacheHandle, clears with vcScreenClear, builds the vertex
@@ -246,15 +249,15 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 	vcScreenClear(camera_2 + 0x2C0u, 1u, vcSpaceScene_clear_colour(scene), 0u, 0u);
 	position = Camera_position(camera_2)[1];
 	position_2 = Camera_position(camera_2)[2];
-	local->at_0[0] = Camera_position(camera_2)[0];
-	local->at_0[1] = position;
-	local->at_0[2] = position_2;
+	local->translation_x = Camera_position(camera_2)[0];
+	local->translation_y = position;
+	local->translation_z = position_2;
 	Matrix3x3Identity(frame + 0x30u, &ignored, &ignored_2);
 	Matrix4x4FromRotationAndTranslation(frame + 0x54u, frame + 0x30u, frame);
 	TransformSetOrDefault(frame + 0x54u);
 	x86_rep_stos32(frame + 0xCu, 0u, 9u);
-	local->at_C[1] = 0u;
-	local->at_C[0] = vcSpaceScene_material(scene);
+	local->material_flags = 0u;
+	local->material = vcSpaceScene_material(scene);
 	RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	VertexShaderSetCurrent(0x142u);

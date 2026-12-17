@@ -291,8 +291,10 @@ uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32
 
 typedef volatile struct
 {
-	float at_0[2];
-	float at_8[2];
+	float vector2_x;
+	float vector2_y;
+	float vector2_x_2;
+	float vector2_y_2;
 } UiElementSetBoundsFromObject_Locals;
 
 /* Computes normalized bounds for a UI element from its rect and vcTextureGetWidth/vcTextureGetHeight of
@@ -325,24 +327,24 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 	f1 = x87_round((double)(int32_t)vcRect_left(vc_rect) * stack_1FFFFC);
 	if (flip_x == 0u)
 	{
-		local->at_0[0] = (float)f1;
-		local->at_8[0] = (float)x87_round((double)(int32_t)vcRect_right(vc_rect) * stack_1FFFFC);
+		local->vector2_x = (float)f1;
+		local->vector2_x_2 = (float)x87_round((double)(int32_t)vcRect_right(vc_rect) * stack_1FFFFC);
 	}
 	else
 	{
-		local->at_8[0] = (float)f1;
-		local->at_0[0] = (float)x87_round((double)(int32_t)vcRect_right(vc_rect) * stack_1FFFFC);
+		local->vector2_x_2 = (float)f1;
+		local->vector2_x = (float)x87_round((double)(int32_t)vcRect_right(vc_rect) * stack_1FFFFC);
 	}
 	f1 = x87_round((double)(int32_t)vcRect_top(vc_rect) * f0);
 	if (flip_y == 0u)
 	{
-		local->at_0[1] = (float)f1;
-		local->at_8[1] = (float)x87_round((double)(int32_t)vcRect_bottom(vc_rect) * f0);
+		local->vector2_y = (float)f1;
+		local->vector2_y_2 = (float)x87_round((double)(int32_t)vcRect_bottom(vc_rect) * f0);
 	}
 	else
 	{
-		local->at_8[1] = (float)f1;
-		local->at_0[1] = (float)x87_round((double)(int32_t)vcRect_bottom(vc_rect) * f0);
+		local->vector2_y_2 = (float)f1;
+		local->vector2_y = (float)x87_round((double)(int32_t)vcRect_bottom(vc_rect) * f0);
 	}
 	quad = element_2;
 	UiElementInit(quad, object_2, float_to_bits(width_3), float_to_bits(height_3));

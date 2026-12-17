@@ -1020,7 +1020,8 @@ void WaterBuildMesh(uint32_t water)
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[4];
+	union { uint32_t u; float f; } constants;
+	union { uint32_t u; float f; } at_4[3];
 	float at_10[2];
 } WaterDraw_Locals;
 
@@ -1089,11 +1090,11 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	g_ecx = 0x6Cu;
 	g_edx = constants_ptr;
 	x86_call(D3DDevice_SetVertexShaderConstant4, 0x0014269Fu, 0);
-	local->at_0[1].f = stack_9C;
+	local->at_4[0].f = stack_9C;
 	constants_ptr = frame;
-	local->at_0[0].u = 0x3F800000u;
-	local->at_0[2].u = 0x3F800000u;
-	local->at_0[3].u = 0u;
+	local->constants.u = 0x3F800000u;
+	local->at_4[1].u = 0x3F800000u;
+	local->at_4[2].u = 0u;
 	g_ecx = 0x64u;
 	g_edx = constants_ptr;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x001426CDu, 0);
@@ -1102,49 +1103,49 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	if ((int32_t)red < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	green = (packed_color >> 8) & 0xFFu;
-	local->at_0[0].f = (float)x87_round(f0 * 0.003921569f);
+	local->constants.f = (float)x87_round(f0 * 0.003921569f);
 	f0 = (double)(int32_t)green;
 	if ((int32_t)green < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	blue = packed_color & 0xFFu;
-	local->at_0[1].f = (float)x87_round(f0 * 0.003921569f);
+	local->at_4[0].f = (float)x87_round(f0 * 0.003921569f);
 	f0 = (double)(int32_t)blue;
 	if ((int32_t)blue < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	packed_color = packed_color >> 24;
-	local->at_0[2].f = (float)x87_round(f0 * 0.003921569f);
+	local->at_4[1].f = (float)x87_round(f0 * 0.003921569f);
 	f0 = (double)(int32_t)packed_color;
 	if ((int32_t)packed_color < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	constants_ptr = frame;
-	local->at_0[3].f = (float)x87_round(f0 * 0.003921569f);
+	local->at_4[2].f = (float)x87_round(f0 * 0.003921569f);
 	g_ecx = 0x65u;
 	g_edx = constants_ptr;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x0014276Bu, 0);
 	constants_ptr = frame;
-	local->at_0[0].u = 0x41800000u;
-	local->at_0[1].u = 0x3DCCCCCDu;
-	local->at_0[2].u = 0x3F800000u;
-	local->at_0[3].u = 0x3F800000u;
+	local->constants.u = 0x41800000u;
+	local->at_4[0].u = 0x3DCCCCCDu;
+	local->at_4[1].u = 0x3F800000u;
+	local->at_4[2].u = 0x3F800000u;
 	g_ecx = 0x71u;
 	g_edx = constants_ptr;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x00142799u, 0);
 	t1 = (double)Camera_position(camera_3)[2];
 	f1 = (double)Camera_position(camera_3)[0];
-	local->at_0[1].f = Camera_position(camera_3)[1];
+	local->at_4[0].f = Camera_position(camera_3)[1];
 	f1 = x87_round(f1 / (double)local->at_10[1]);
 	constants_ptr = frame;
-	local->at_0[3].u = 0x3F800000u;
-	local->at_0[0].f = (float)-f1;
-	local->at_0[2].f = (float)-x87_round(t1 / (double)local->at_10[0]);
+	local->at_4[2].u = 0x3F800000u;
+	local->constants.f = (float)-f1;
+	local->at_4[1].f = (float)-x87_round(t1 / (double)local->at_10[0]);
 	g_ecx = 0x72u;
 	g_edx = constants_ptr;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x001427D1u, 0);
 	constants_ptr = frame;
-	local->at_0[0].u = 0u;
-	local->at_0[1].u = 0xBF800000u;
-	local->at_0[2].u = 0u;
-	local->at_0[3].u = 0u;
+	local->constants.u = 0u;
+	local->at_4[0].u = 0xBF800000u;
+	local->at_4[1].u = 0u;
+	local->at_4[2].u = 0u;
 	g_ecx = 0x73u;
 	g_edx = constants_ptr;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x001427FFu, 0);

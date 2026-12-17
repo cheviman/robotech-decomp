@@ -20,6 +20,8 @@ Tells, and hands back 1 if it tells anything:
 - a field that is a record of another structure in place (`field OWNER OFFSET NAME INNER`, `INNER[N]`)
   whose INNER symbols.txt does not declare, or that does not fit (INNER's size times N) before the next
   field or inside its owner; a structure that holds itself in place, directly or through others;
+- a `frame FUNCTION OFFSET NAME [TYPE]` line of a function symbols.txt does not name, whose STRUCT it does
+  not declare, two of one member, and two members of one function that share bytes or a name;
 - a field accessor (STRUCT_field, STRUCT_field_VA, STRUCT_field_BITS, STRUCT_field_COUNT) by the name of a
   function, a variable or a data label: symbols.h's macro would take the place of that name in the C;
 - a `local` line the build drops without a word: its NAME a word the C or the writer keeps for itself (a C
@@ -52,7 +54,7 @@ def main():
 
     sym = S.load()
     generated = False
-    funcs, variables, comments, structs = (collections.defaultdict(list) for _ in range(4))
+    funcs, variables, comments, structs, frames = (collections.defaultdict(list) for _ in range(5))
     names = collections.defaultdict(set)
     for n, l in enumerate(open(S.SYMBOLS, encoding="utf-8").read().split("\n"), 1):
         if l.startswith("# ========"):
@@ -64,7 +66,7 @@ def main():
             names[f[2]].add((f[1], f[0].upper()))
         if generated:
             continue
-        starts = f[0] in ("field", "struct", "type", "param", "local", "comment", "ret") or \
+        starts = f[0] in ("field", "struct", "type", "param", "local", "comment", "ret", "frame") or \
             (len(f) > 1 and ADDR.match(f[0]) and f[1] in ("func", "var", "data", "file"))
         if starts and not S.entries([l]):
             tell("line %d is read as nothing: %s" % (n, l[:100]))
@@ -76,7 +78,10 @@ def main():
             comments[f[1]].append(n)
         elif f[0] == "struct" and len(f) in (3, 4):
             structs[f[1]].append(n)
-    for what, d in (("function at", funcs), ("variable at", variables), ("comment of", comments), ("struct", structs)):
+        elif f[0] == "frame" and len(f) >= 3:
+            frames[(f[1], f[2].upper().replace("0X", ""))].append(n)
+    for what, d in (("function at", funcs), ("variable at", variables), ("comment of", comments), ("struct", structs),
+                    ("frame member", frames)):
         for key, where in d.items():
             if len(where) > 1:
                 tell("%s %s on lines %s" % (what, key, ", ".join(map(str, where))))
@@ -172,6 +177,24 @@ def main():
             tell("%s is a handle of a %s: %s" % (v["name"], v["handle"], "symbols.txt does not declare it"
                                                  if v["handle"] not in declared else "a u32 or u32[N] is"))
     functions = set(sym["func"].values())
+    # the guest frame's members named by hand: a function symbols.txt names, a STRUCT it declares, and two
+    # members of one function that would share bytes or a name
+    by_function = collections.defaultdict(list)
+    for (function, offset), (name, kind) in sorted(sym["frames"].items()):
+        if function not in functions:
+            tell("frame %s 0x%X %s: no function of symbols.txt" % (function, offset, name))
+        if kind and not S.TYPE_RE.match(kind) and kind not in declared:
+            tell("frame %s 0x%X %s: %s is not declared" % (function, offset, name, kind))
+            continue
+        by_function[function].append((offset, offset + (length(kind) if kind else 4), name))
+    for function, members in by_function.items():
+        for (a, end, name), (b, _, other) in zip(members, members[1:]):
+            if b < end:
+                tell("frame %s: %s at 0x%X runs into %s at 0x%X" % (function, name, a, other, b))
+        names_ = collections.Counter(name for _, _, name in members)
+        for name, count in names_.items():
+            if count > 1:
+                tell("frame %s: %s names %d members" % (function, name, count))
     rets = collections.defaultdict(list)
     for n, l in enumerate(open(S.SYMBOLS, encoding="utf-8").read().split("\n"), 1):
         if not l.startswith("ret"):

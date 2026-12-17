@@ -44898,3 +44898,10 @@ param LogTextActionUseXboxText ebx text_ptr  # reads MEM32(ebx) as the text numb
 
 # ======== t-memory (17-12-2026): a local line's STRUCT, what the typing follows from where it is written (tools/typed_locals.py) ========
 local EntityUpdateWalkerMotions 0004FB5F ebp motions MechMotions  # EntitySpec.motions of a walking type (the field is of several structures by the type: MechMotions here, a walker's)
+
+# ======== the guest frame's members named by hand (t-frame, 17-12-2026: frame FUNCTION OFFSET NAME [TYPE], OFFSET from the frame's base as the C's frame + OFFSET) ========
+frame  vcFileReadCheckedBlock  4   first_word   u32         # vcFileReadU32 reads the file's first word into it: it must be 1
+frame  vcFileReadCheckedBlock  0   length       u32         # vcFileReadU32 reads the second, the block's length, checked against the buffer's size
+frame  CameraBuildLookAt       24  orientation  Matrix3x3   # right, up and forward by columns, handed to CameraBuildViewProjectionMatrices
+frame  gcLevel_Register        0   class_desc   vcClassDesc # zeroed (rep stos), filled and handed to vcRegisterClass
+frame  LogTextActionUseXboxText  0   text_rows    u32[52]     # 13 rows of four words built here, 0x531 first: the text, its Xbox version at +8 (row_index << 4); -1 ends it

@@ -503,10 +503,12 @@ uint32_t vcTextureGetFrameData(uint32_t handle, uint32_t time_ms, uint32_t index
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C;
+	uint32_t translation_x;
+	uint32_t translation_y;
+	uint32_t translation_z;
+	uint32_t matrix_xx;
 	uint8_t gap_10[16];
-	uint32_t at_20;
+	uint32_t matrix_yy;
 } TextureStageTransformSet_Locals;
 
 /* Builds a rotation/translation matrix with Matrix4x4FromRotationAndTranslation, multiplies it into the
@@ -522,11 +524,11 @@ void TextureStageTransformSet(uint32_t out, uint32_t matrix)
 	local = (TextureStageTransformSet_Locals *)XBOX_PTR(frame);
 	matrix_2 = matrix;
 	Matrix4x4Identity(frame + 0xCu);
-	local->at_0[2] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[0] = 0u;
-	local->at_C = 0x3F000000u;
-	local->at_20 = 0xBF000000u;
+	local->translation_z = 0u;
+	local->translation_y = 0u;
+	local->translation_x = 0u;
+	local->matrix_xx = 0x3F000000u;
+	local->matrix_yy = 0xBF000000u;
 	Matrix4x4FromRotationAndTranslation(frame + 0x4Cu, matrix_2, frame);
 	Matrix4MultiplyAffine(out, frame + 0x4Cu, frame + 0xCu);
 	MEM32(out + 0x30u) = 0x3F000000u;

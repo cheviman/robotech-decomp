@@ -317,7 +317,7 @@ void VersusSurprisePlayerSet(uint32_t player)
 #pragma pack(push, 1)
 typedef volatile struct
 {
-	uint16_t at_0;
+	uint16_t text;
 	uint32_t at_2[2];
 } VersusKillsDraw_Locals;
 #pragma pack(pop)
@@ -343,7 +343,7 @@ void VersusKillsDraw(uint32_t element_object)
 	local->at_2[0] = 0u;
 	local->at_2[1] = 0u;
 	t1 = Players(0);
-	local->at_0 = 0x30u;
+	local->text = 0x30u;
 	if (player_handle != t1)
 		stat_index = 0x42u;
 	else

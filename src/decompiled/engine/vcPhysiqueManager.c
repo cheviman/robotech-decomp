@@ -373,7 +373,8 @@ void CiviliansInitUnitPool(uint32_t handle)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t margin;
+	uint32_t at_4[2];
 } CiviliansUpdateBoundingBox_Locals;
 
 /* Computes the bounding box of the Civilians object's active node list at 0x2720, expands it by 5.0, and
@@ -402,9 +403,9 @@ uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 	}
 	else
 		vc_physique_manager_2 = vcObjectCacheData;
-	local->at_0[0] = 0x40A00000u;
-	local->at_0[1] = 0x40A00000u;
-	local->at_0[2] = 0x40A00000u;
+	local->margin = 0x40A00000u;
+	local->at_4[0] = 0x40A00000u;
+	local->at_4[1] = 0x40A00000u;
 	bounds_min_2 = vc_physique_manager_2 + 0x60u;
 	MEM32(bounds_min_2) = 0x7F7FFFFFu;
 	MEM32(bounds_min_2 + 4u) = 0x7F7FFFFFu;
@@ -435,17 +436,17 @@ uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 	bounds_max = vc_physique_manager_2 + 0x6Cu;
 	bounds_ptr = bounds_max;
 	margin = frame;
-	f1 = x87_round(FLOAT_AT(bounds_ptr + 4u) + FLOAT_AT(margin + 4u));
-	t1 = x87_round(FLOAT_AT(bounds_ptr + 8u) + FLOAT_AT(margin + 8u));
-	MEMF(bounds_max) = (float)x87_round(FLOAT_AT(bounds_ptr) + FLOAT_AT(margin));
+	f1 = x87_round(FLOAT_AT(bounds_ptr + 4u) + x87_float(local->at_4[0]));
+	t1 = x87_round(FLOAT_AT(bounds_ptr + 8u) + x87_float(local->at_4[1]));
+	MEMF(bounds_max) = (float)x87_round(FLOAT_AT(bounds_ptr) + x87_float(local->margin));
 	MEMF(bounds_max + 4u) = (float)f1;
 	MEMF(bounds_max + 8u) = (float)t1;
 	bounds_min_3 = bounds_min_2;
 	margin = frame;
 	bounds_min = bounds_min_2;
-	f1 = x87_round(FLOAT_AT(bounds_min_3 + 4u) - FLOAT_AT(margin + 4u));
-	t2 = x87_round(FLOAT_AT(bounds_min_3 + 8u) - FLOAT_AT(margin + 8u));
-	MEMF(bounds_min) = (float)x87_round(FLOAT_AT(bounds_min_3) - FLOAT_AT(margin));
+	f1 = x87_round(FLOAT_AT(bounds_min_3 + 4u) - x87_float(local->at_4[0]));
+	t2 = x87_round(FLOAT_AT(bounds_min_3 + 8u) - x87_float(local->at_4[1]));
+	MEMF(bounds_min) = (float)x87_round(FLOAT_AT(bounds_min_3) - x87_float(local->margin));
 	MEMF(bounds_min + 4u) = (float)f1;
 	MEMF(bounds_min + 8u) = (float)t2;
 	bounds_min = SceneObjectInsertBoundsAndHitBounds(bounds_min, vc_physique_manager_2, vc_physique_manager_2, vc_physique_manager_2 + 0x24u);

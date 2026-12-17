@@ -221,7 +221,7 @@ void SkyboxSetObject(uint32_t handle, uint32_t index, uint32_t object_handle)
 
 typedef volatile struct
 {
-	uint32_t at_0[9];
+	uint32_t orientation[9];
 } SkyNodeDrawModels_Locals;
 
 /* Draws every model of a sky node's vcObject (ModelDrawIndexed) with the camera's matrices and an
@@ -253,15 +253,15 @@ void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
 		skybox = vcObjectCacheData;
 	if (skybox != 0u)
 	{
-		local->at_0[0] = 0x3F800000u;
-		local->at_0[1] = 0u;
-		local->at_0[2] = 0u;
-		local->at_0[3] = 0u;
-		local->at_0[4] = 0x3F800000u;
-		local->at_0[5] = 0u;
-		local->at_0[6] = 0u;
-		local->at_0[7] = 0u;
-		local->at_0[8] = 0x3F800000u;
+		local->orientation[0] = 0x3F800000u;
+		local->orientation[1] = 0u;
+		local->orientation[2] = 0u;
+		local->orientation[3] = 0u;
+		local->orientation[4] = 0x3F800000u;
+		local->orientation[5] = 0u;
+		local->orientation[6] = 0u;
+		local->orientation[7] = 0u;
+		local->orientation[8] = 0x3F800000u;
 		i = 0u;
 		if (vcSkybox_object_count(skybox) > 0)
 		{
