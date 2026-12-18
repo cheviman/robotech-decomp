@@ -2,7 +2,7 @@
 Name:        decompile.py
 Description: the game's functions decompiled to C by arcade-decomp's decompiler (tools/core) through the
              x86 frontend (console-decomp's, tools/console/x86)
-Version:     0.5.0
+Version:     0.6.0
 Created:     26-10-2026
 Modified:    17-12-2026
 Author:      Sebastian Toyos
@@ -1729,13 +1729,21 @@ def write_sources(folder, cache, ordered):
         position = bisect.bisect_right(starts, int(key, 16)) - 1
         members[files[position][1] if position >= 0 else "game/unsorted"].append(key)
     written = set()
+    # the fixed limits a setting can raise (symbols/limits.txt): their counts written in as LIMIT_NAME, here as
+    # the C is written out, so the analysis is not made again for them
+    import limits
+    fixed_limits = limits.load()
+    texts = {key: limits.apply(cache[key]["name"], cache[key]["text"], fixed_limits) for key in ordered}
+    unused = set(fixed_limits["uses"]) - {cache[key]["name"] for key in ordered}
+    if unused:
+        raise limits.LimitsError("symbols/limits.txt: uses in functions not decompiled: " + ", ".join(sorted(unused)))
     for path, keys in sorted(members.items()):
         target = os.path.join(folder, *path.split("/")) + ".c"
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "w", encoding="ascii", errors="replace", newline="\n") as out:
             out.write(file_header(path + ".c", notes.get(path, "the functions of " + path)))
             out.write("#include \"decompiled.h\"\n\n")
-            out.write("\n".join(cache[key]["text"] for key in keys))
+            out.write("\n".join(texts[key] for key in keys))
             out.write("\n" + "\n".join(cache[key]["entry_text"] for key in keys))
         written.add(os.path.normcase(os.path.abspath(target)))
     for old in decompiled_c.paths(folder):

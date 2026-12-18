@@ -55,6 +55,7 @@
 #include "recomp_icall_feedback.h"
 #include "clock_bridge.h"
 #include "dsound_bridge.h"
+#include "port_limits.h"
 
 /*
  * If xboxrecomp.h is not an umbrella header in your setup, include
@@ -359,6 +360,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     }
     printf("XBE loaded: %zu bytes\n", xbe_size);
 
+    /* The fixed limits a setting raises (port_limits.c): their counts, and the guest's mapped range grown
+     * for the homes of the variables that make their room; nothing without the settings. */
+    limits_Configure();
+
     /* Step 2: Initialize Xbox memory layout */
     printf("Initializing Xbox memory layout...\n");
     if (!xbox_MemoryLayoutInit(xbe_data, xbe_size)) {
@@ -371,6 +376,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
     g_xbox_mem_offset = xbox_GetMemoryOffset();
     printf("Xbox memory mapped. Offset: 0x%llX\n", (unsigned long long)g_xbox_mem_offset);
+    limits_Place();             /* the raised limits' homes, the XBE's records copied in (port_limits.c) */
 
     /* The physical pages the XBE's image is loaded in are never contiguous
      * memory for someone else, as on the console. xboxrecomp's arena hands

@@ -1116,6 +1116,11 @@ colours, flat shading, lights past the eighth), and nobody has measured what of 
 ## Beside the port
 
 - **Its structures in the host's memory**, below.
+- **The fixed limits** (17-12-2026): seven are raised by `ROBOTECH_LIMIT_<NAME>` (`symbols/limits.txt`,
+  README), unset the original's. Left: the AI pool (38) with its behaviours, groups, timed events and event
+  data, and the pair cache (58), which needs a home inside another home and a field offset that follows
+  the count (M-L); a scenario that plays a level through, as none of the scripted ones reaches an original
+  limit (S-M). The census and the runs: the m-limits lane's report.
 - Real types, `bool`, enums, masks, names for types and messages, and readable floats. L-XL. Today every
   local and parameter is a `uint32_t` or a `double`.
 - The registers as parameters and results, the repeated blocks, the nesting, the long declarations. M-L.
@@ -1276,6 +1281,43 @@ decompiled C as the game has them, none is decided):
   resolve** (the weapons lane).
 - **11 functions read through a null handle, at 0 + offset** (`MEM32(0xECu)`, `MEM32(0x100u)`), as the original
   does; the effects lane's report lists them (to name here when its names are merged).
+
+Found in the census of the fixed limits (the m-limits lane, 17-12-2026; `build/tanda-1216/m-limits/report.md`
+has the table). What each does when its table is full; read in the code, the first two checked in the machine
+code too, none seen in play (no scenario fills them):
+- **The 39th AI takes over AI 0**: `EntityAIPoolAdd` gives 0 when the 38 are taken, and `EntityAIAllocate`
+  (0x1E8EE, `neg`/`sbb`/`and`) hands that on as AI number 0, so `EntityReadFromFile`, `SpawnGroupNodeUpdate` and
+  `PlayerStandInEntityNodeCreateAI` write the new entity's owner and behaviour into the first AI's. AI 0's
+  behaviour instance leaks, and the first of the two entities to die frees the slot under the other.
+- **`EventDataCreate` (0x9D13E) writes through a null pointer** when its AI's row of 50 is full: kind, position
+  and point at guest 0 to 0x2C (a crash on the Xbox, a silent write in the port).
+- **A timed event refused leaks its event data**: when `TimedEventAdd` finds the AI's 50 taken, its caller
+  (`ai.c` 330-341) never gives back the `EventData` it took, until the pools are reset with the level.
+- **`ObjectPairCache` keeps 58 entities**: the 59th gets 0 from `PairTableAddObject`, which `EntityInitialize`
+  does not look at, and keeps the row its record had (+0x21C): it shares distances and sight with a live
+  entity, and its death frees that entity's row.
+- **`ReleaseCurrent` tests `>= 0 || < 38`**, true for any index.
+- **`aidata.spt` is read with no cap on its states (30) nor its behaviours (100)**: a 31st state runs over
+  `AIStatesUnused` into `AIBehaviourInstances`, a 101st behaviour into `FirstPlayerSniperModels` and the AI
+  pool; the index of a state from tag 0x199 has no upper check. The shipped file has 27 and 9.
+- **The mission's tables trust the level**: `TimerGet`/`Start`/`Stop` and `ObjectiveSet`/`SetOnce`/`GetEntry`
+  take the level's number unchecked (a timer at 80 or more, an objective at 32 or more, writes past its table);
+  every timer `TimerSlotAllocate` refuses (all 80 taken) gets -1 and so shares one place in
+  `MissionTimersUnused`.
+- **An award past the 8 unlock lines** (`AwardCheckUnlocks`, `==8`) still raises the rank but skips the line,
+  its paint design and its level unlock for good.
+- **`SpawnGroupNode` writes its members past 100** when the level's quota is larger (not checked).
+- **`SoundEndedHandles` holds 16 and is written up to 32**, the rest over `VertexShaderSlots` (0x2BF480).
+- **Two of the renderer's static vertex sets give 0 when full**, and their callers copy the vertices to guest
+  address 0. **A dynamic lock larger than its buffer is not checked** (`VertexBufferLockSpace`): more than 2,048
+  particles (1,365 beams) live in one system overrun the 16,384 vertices.
+- **The 32nd building model is never used** (a heap of 32 x 0x1AC4, 31 counted), and a building that finds no
+  room gets type -1 and reads before the table.
+- **`MissilesAlive` may leak**: warheads destroyed before their launch are not given back, and
+  `Missile_ResetCounter` has no caller; a gun at its beams' limit charges the ammunition of a shot it never
+  fires.
+- **`SoundPlayPositional` never looks at voice 63**: its loop stops before the last voice.
+- **`MotionListAllocateSlot` writes without looking for a slot of 0.**
 
 From Asomodai's recomp (`robotech-battlecry-xbox-recomp`, `docs/research/AUDIO_REGION_FIX.md`, 23-11-2026; not
 checked here):

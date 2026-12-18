@@ -1,9 +1,9 @@
 """
 Name:        symbols.py
 Description: symbols/symbols.txt, the one place the names, descriptions and files of the C live
-Version:     0.5.1
+Version:     0.6.0
 Created:     25-10-2026
-Modified:    30-11-2026
+Modified:    17-12-2026
 Author:      Sebastian Toyos
 
 symbols/symbols.txt holds, by address, every name the C gets (functions and
@@ -92,6 +92,8 @@ import json
 import os
 import re
 import sys
+
+import limits as limits_txt   # symbols/limits.txt: the limits a setting can raise
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYMBOLS = os.path.join(REPO, "symbols", "symbols.txt")
@@ -844,6 +846,23 @@ def header():
            "#define ROBOTECH_SYMBOLS_H",
            ""]
     problems = []
+    # the fixed limits a setting can raise (symbols/limits.txt): the counts, and the homes of the variables
+    # that move when theirs is raised, whose NAME_VA below reads port_home_va[]
+    limits = limits_txt.load()
+    homes = limits["homes"]
+    for var in homes:
+        if var not in {v["name"] for v in sym["vars"].values()}:
+            problems.append("symbols/limits.txt: home %s, a variable symbols.txt does not have" % var)
+    try:
+        out += limits_txt.header_lines(limits, {v["name"]: (addr,) + var_record(v, sym["structs"])
+                                                for addr, v in sym["vars"].items() if v["name"] in homes})
+    except limits_txt.LimitsError as problem:
+        problems.append(str(problem))
+
+    def var_va(name, addr):
+        if name in homes:
+            return "#define %s_VA (port_home_va[PORT_HOME_%s])   /* 0x%08X in the original */" % (name, name, addr)
+        return "#define %s_VA 0x%08Xu" % (name, addr)
     for name, st in sorted(sym["structs"].items()):
         out.append("/* %s (0x%X bytes%s)%s */" % (name, st.get("size", 0),
                                                   (", a %s first: %s_field(p) reads its fields" % (st["base"], st["base"]))
@@ -906,7 +925,7 @@ def header():
             count = STRUCT_TYPE_RE.match(v["type"]).group(2)
             if v["note"]:
                 out.append("/* %s */" % v["note"])
-            out.append("#define %s_VA 0x%08Xu" % (v["name"], addr))
+            out.append(var_va(v["name"], addr))
             if count is not None:
                 if count:
                     out.append("#define %s_COUNT %du" % (v["name"], int(count)))
@@ -919,7 +938,7 @@ def header():
             what = ("points at a %s" % v["points"] if v["points"] else "a handle of a %s" % v["handle"])                 + ("; " + what if what else "")
         if what:
             out.append("/* %s */" % what)
-        out.append("#define %s_VA 0x%08Xu" % (v["name"], addr))
+        out.append(var_va(v["name"], addr))
         if count is None:
             out.append("#define %s (*(volatile %s *)XBOX_PTR(%s_VA))" % (v["name"], ctype, v["name"]))
         else:
@@ -978,6 +997,15 @@ def field_size(field, structs):
     kind, count = field_shape(field)
     one = WIDTHS[kind] if field.get("embed") is None else structs.get(kind, {}).get("size", 0)
     return one * (1 if count is None else max(count, 0))
+
+
+def var_record(var, structs):
+    """(a record's bytes, how many) of a variable that is an array: of a structure, or of a scalar."""
+    if var.get("struct"):
+        count = STRUCT_TYPE_RE.match(var["type"]).group(2)
+        return structs[var["struct"]].get("size", 0), int(count) if count else 1
+    m = TYPE_RE.match(var["type"])
+    return WIDTHS[m.group(1)], int(m.group(2)) if m.group(2) else 1
 
 
 def var_size(var, structs):
