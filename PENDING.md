@@ -130,7 +130,8 @@ the one to hold to is for Sebas to say.
 
 Parts of 3 and 6 that do not cross can go earlier. Naming the locals alone does not bring the port nearer.
 
-**Round 6 in lanes (16 and 17-12-2026), not in main yet.** Each lane was measured on its own base. None of them
+**Round 6 (16 and 17-12-2026), in main since 18-12-2026** (the merge cd8f5cd of merge-tools' f5dbaef; console
+63cf0ee, core 281e5a6 on core's branch `robotech`). Each lane was measured on its own base. None of them
 makes a file worse, and verify_c puts no function in another group.
 - The naming round (18 section lanes and 4 naming lanes, merged at `da1277f`) brings the C to 67.9% of the
   lines (123,962 of 182,571).
@@ -144,11 +145,23 @@ makes a file worse, and verify_c puts no function in another group.
     which is out of the build. The game then stops at boot on `crt_fpmath`.
   - The lanes move the four into `game/unsorted.c` by hand.
   - The repository's fix is still to make.
-  - Main stays at the C of 9-12-2026 until the round's merge passes.
-- The merge of all of them, with the game built, the scenarios and check_pads, is lane merge-tools. Its notes
-  are in `build/tanda-1216/TOOLS-notes.md`.
-- **Bink is out, in lane m-bink** (17-12-2026; `keep/m-bink` bf21d19, console `m-bink` 203d500). It goes into
-  main with merge-tools' merge.
+- The merge of all of them is lane merge-tools (notes in `build/tanda-1216/TOOLS-notes.md`, its report in
+  `build/tanda-1216/merge-tools/`).
+  - The merged C: 146,159 of 181,182 lines clean by the port's rule (80.7%), 2,038 of 4,593 functions.
+  - check_c_structure: 0 problems in the 4,593.
+  - verify_c: 2,293 the same, 15 differ, 1 faults; none that passed before fails.
+- **Built and tested whole on main** (18-12-2026, `build/tanda-1216/check-all/`), after `pipeline.py names`
+  and the four CRT blocks moved:
+  - The build gives 0 errors and the 3 old C4715 warnings, with `robotech_world.dll` beside the exe.
+  - `tools/limits.py` gives 0 problems.
+  - The 14 scenarios and the 53 levels are as their references, and check_pads fails 0 of 23.
+  - `--second-world` on menu and mission1: B's state and sound are A's.
+  - A movie run from boot: the logos and the Intro play through pl_mpeg, none dropped.
+  - force_of_arms with the seven limits raised: its 30 frames are as the reference. Its state differs at
+    `TargetListPositive`, because the recorder reads the moved table at the original's place, as the
+    README says.
+- **Bink is out, in lane m-bink** (17-12-2026; `keep/m-bink` bf21d19, console `m-bink` 203d500). In main since
+  18-12-2026.
   - `src/bink_bridge.c` answers Bink's 9 entries through the port's movie interface, `src/movie/movie.h`.
   - The movies play as MPEG-1 with MP2 through pl_mpeg, in `third_party/pl_mpeg/`, its SHA-256 pinned.
   - `tools/assets/movies.py` converts the disc's 20 `.bik`.
@@ -163,8 +176,8 @@ makes a file worse, and verify_c puts no function in another group.
     - an interview and a level's movie;
     - q3's blocks in the Intro's dark scenes.
   - The PENDING lines that change when it lands are in that report's §8.
-- **Seven fixed limits can be raised, in lane m-limits** (17-12-2026; `keep/m-limits` a362e03). It goes into main
-  with merge-tools' merge.
+- **Seven fixed limits can be raised, in lane m-limits** (17-12-2026; `keep/m-limits` a362e03). In main since
+  18-12-2026.
   - The seven: missiles 130, decals 100, decal triangles 2,500, decal requests 16, decal spots 48, sound
     voices 64 and targets 30.
   - Each is set by `ROBOTECH_LIMIT_<NAME>`. Unset, it is the original's count.
@@ -175,8 +188,8 @@ makes a file worse, and verify_c puts no function in another group.
   - The report is `build/tanda-1216/m-limits/report.md`.
   - **Waiting on Sebas:** whether any limit is on by default, and whether the AI pool comes before or after the
     port.
-- **A second world in the same process, in lane m-worlds** (17-12-2026; `keep/m-worlds` 1214f6c). It goes into
-  main with merge-tools' merge.
+- **A second world in the same process, in lane m-worlds** (17-12-2026; `keep/m-worlds` 1214f6c). In main since
+  18-12-2026.
   - The game and the port are compiled once and linked twice: the exe is world A, `robotech_world.dll` is
     world B, headless, with its own guest memory, registers and runtime.
   - The two take turns at each Present. The decompiled C, the recompiled C and xboxrecomp do not change.
@@ -665,10 +678,9 @@ its slots share bytes), and `MainMenuScreenUpdate` a `crt_sprintf` with no count
 **The XBE and its data**
 - `src/main.c` cannot start without `default.xbe` (checked); xboxrecomp puts its header and 26 sections,
   the code among them, at their own addresses. A start without it: M.
-- **30 switches go by addresses of the original's code** (171 cases), read from the XBE's `.text`: the
-  ones of two levels, whose index is a byte of a table of its own. Written on that byte they would still
-  read it there, and the meter would not see it, so they are left whole until the byte tables are C too
-  (`Instruction.byte_table`, `index_tables`). M.
+- **The switches on addresses of the original's code are gone** (lane t-switch, in main since 18-12-2026).
+  The 32 switches of two levels are switches on their index now (`x86/byte_switches.py`), checked against the
+  XBE's byte and jump tables. faithful's switches kind went from 274 lines to 0.
 - **Starting data**: 157,512 bytes the game's `.rdata` and `.data` start with. 2,821 names have to become
   tables of the C or assets (356 records, 2,175 texts, 82 arrays, 208 values). L-XL. 24,113 of the bytes
   have no name or no type: M.
