@@ -38,6 +38,7 @@
 
 #include "input_bridge.h"
 #include "d3d11_bridge.h"
+#include "world.h"
 
 extern RECOMP_TLS uint32_t g_esp, g_eax;
 extern ptrdiff_t g_xbox_mem_offset;
@@ -123,9 +124,12 @@ static uint32_t pads_present(void)
         script_load();
     if (s_script_len)
         return s_script_ports;
-    for (port = 1; port < PORTS; port++)
-        if (pad_there(port))
-            mask |= 1u << port;
+    /* a second world (world.h) gets what the shown one found */
+    if (!world_Index())
+        for (port = 1; port < PORTS; port++)
+            if (pad_there(port))
+                mask |= 1u << port;
+    world_Feed(WORLD_FEED_PADS, &mask, sizeof mask);
     return mask;
 }
 
@@ -372,8 +376,11 @@ void input_XInputGetState(void)
         script_load();
     if (s_script_len)
         script_apply(port, &st.Gamepad);
-    else
-        xbox_InputGetState(port, &st);
+    else {
+        if (!world_Index())
+            xbox_InputGetState(port, &st);
+        world_Feed(WORLD_FEED_PAD, &st.Gamepad, sizeof st.Gamepad);    /* a second world plays the same */
+    }
     if (memcmp(&st.Gamepad, &last[port], sizeof st.Gamepad)) {
         last[port] = st.Gamepad;
         packet[port]++;
@@ -409,7 +416,8 @@ void input_XInputSetState(void)
         p = (uint8_t *)((uintptr_t)fb + g_xbox_mem_offset);
         memcpy(&vib.wLeftMotorSpeed, p + 66, 2);
         memcpy(&vib.wRightMotorSpeed, p + 68, 2);
-        xbox_InputSetState(port, &vib);
+        if (!world_Headless())            /* the second world's game rumbles no pad */
+            xbox_InputSetState(port, &vib);
         if (memcmp(&vib, &last[port], sizeof vib) && getenv("ROBOTECH_TRACE_RUMBLE"))
             fprintf(stderr, "[RUMBLE] port %u: left %u, right %u\n", port, vib.wLeftMotorSpeed,
                     vib.wRightMotorSpeed);

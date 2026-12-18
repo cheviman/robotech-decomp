@@ -2,9 +2,9 @@
 Name:        faithful.py
 Description: how much of the game's C is clean, the measure a port waits for (99% of the lines), and what
              each kind of leftover costs
-Version:     0.1.0
+Version:     0.2.0
 Created:     30-11-2026
-Modified:    30-11-2026
+Modified:    16-12-2026
 Author:      Sebastian Toyos
 
 arcade-decomp's noise_report.py (tools/core) has the measure its games started their ports with: the lines,
@@ -88,8 +88,9 @@ LINE_KINDS = {
     "flags": ("the CPU's flags as variables", re.compile(r"\b(?:zero|negative|overflow|carry)(?:_\d+)?\b")),
     "unreachable": ("unreachable()", re.compile(r"\bunreachable\(\)")),
     "registers": ("variables named after a register: eax, ecx_2", re.compile(r"\b(?:p_)?%s\b" % REGISTER)),
-    "slots": ("stack slots named after their place, or the register they save: stack_4, saved_esi",
-              re.compile(r"\bstack(?:_[0-9A-F]+)?(?:_\d+)?\b|\bsaved_\w+\b")),
+    "slots": ("stack slots and frame members named after their place, or the register they save: stack_4, "
+              "local->at_10, saved_esi",
+              re.compile(r"\bstack(?:_[0-9A-F]+)?(?:_\d+)?\b|\bsaved_\w+\b|\blocal->at_[0-9A-F]+\b")),
     "arguments": ("arguments named after their place: arg0", re.compile(r"\barg\d+(?:_\d+)?\b")),
     "x87_names": ("x87 values named after their depth: f0", re.compile(r"\b(?:p_)?f[0-7](?:_\d+)?\b")),
 }

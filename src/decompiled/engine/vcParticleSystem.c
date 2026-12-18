@@ -13,227 +13,231 @@
 /* The vcParticleSystem class create: a scene object of 0x1A8 bytes with its particle settings at their
    starts (+0x168 0.05, +0x16C 1.0, +0x178 the 0x32 particles it has room for) and its object (+0xC8)
    empty. */
-uint32_t vcParticleSystem_Create(uint32_t edx, uint32_t handle)
+uint32_t vcParticleSystem_Create(uint32_t handle)
 {
-	uint32_t eax = 0, esi = 0;
-	uint32_t saved_handle = 0;
+	uint32_t allocation = 0, vc_particle_system = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
-	g_edx = edx;
+	handle_2 = handle;
 	x86_call(crt_calloc, 0x00131F6Eu, 2, 1u, 0x1A8u);
-	eax = g_eax;
-	esi = eax;
-	MEM32(esi + 0xC8u) = 0u;
-	MEM32(esi + 0xBCu) = 0u;
-	MEM32(esi + 0xC0u) = 0xC11CCCCDu;
-	MEM32(esi + 0xC4u) = 0u;
-	vcSceneObjectInit(saved_handle, esi, 0x16u);
-	MEM32(esi + 0x174u) = 0u;
-	MEM32(esi + 0x11Cu) = 0u;
-	MEM32(esi + 0x158u) = 1u;
-	MEM32(esi + 0x15Cu) = 1u;
-	MEM32(esi + 0x160u) = 0xFFFFFFFFu;
-	MEM32(esi + 0x164u) = 1u;
-	MEM32(esi + 0x168u) = 0x3D4CCCCDu;
-	MEM32(esi + 0x16Cu) = 0x3F800000u;
-	MEM32(esi + 0x178u) = 0x32u;
-	return esi;
+	allocation = g_eax;
+	vc_particle_system = allocation;
+	vcParticleSystem_object(vc_particle_system) = 0u;
+	Vector3_x(vcParticleSystem_acceleration_VA(vc_particle_system)) = 0.0f;
+	Vector3_y(vcParticleSystem_acceleration_VA(vc_particle_system)) = -9.8f;
+	Vector3_z(vcParticleSystem_acceleration_VA(vc_particle_system)) = 0.0f;
+	vcSceneObjectInit(handle_2, vc_particle_system, 0x16u);
+	vcParticleSystem_hit_layers(vc_particle_system) = 0u;
+	vcParticleSystem_fade_in_ms(vc_particle_system) = 0u;
+	vcParticleSystem_frames_across(vc_particle_system) = 1u;
+	vcParticleSystem_frames_down(vc_particle_system) = 1u;
+	vcParticleSystem_frame(vc_particle_system) = -1;
+	vcParticleSystem_animate_frames(vc_particle_system) = 1u;
+	vcParticleSystem_streak_length(vc_particle_system) = 0.05f;
+	vcParticleSystem_end_size_scale(vc_particle_system) = 1.0;
+	vcParticleSystem_particle_capacity(vc_particle_system) = 0x32;
+	return vc_particle_system;
 }
 
 /* The vcParticleSystem class destroy: lets go of the object it draws with (+0xC8), frees its particle
    array (+0x180), takes it out of the scene and frees it. */
-uint32_t vcParticleSystem_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
+uint32_t vcParticleSystem_Destroy(uint32_t handle, uint32_t object)
 {
-	uint32_t eax = 0, edx_2 = 0, vc_particle_system = 0;
-	uint32_t saved_handle = 0;
+	uint32_t result = 0, vc_particle_system = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	vc_particle_system = object;
 	vcObjectRelease(vcParticleSystem_object(vc_particle_system));
-	g_edx = edx;
 	x86_call(crt_free, 0x0013201Du, 1, vcParticleSystem_particles(vc_particle_system));
-	edx_2 = saved_handle;
-	vcSceneObjectRemove(edx_2, vc_particle_system);
-	g_edx = edx_2;
+	vcSceneObjectRemove(handle_2, vc_particle_system);
 	x86_call(crt_free, 0x0013202Eu, 1, vc_particle_system);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The vcParticleSystem size in bytes: 0x1F0 and 72 for each of its particles (the room it has, +0x178),
    plus its object size when asked with the children. */
 uint32_t vcParticleSystem_GetSize(uint32_t object, uint32_t what)
 {
-	uint32_t eax = 0, esi = 0, vc_particle_system = 0, what_2 = 0;
+	uint32_t own_size = 0, size = 0, vc_particle_system = 0, what_2 = 0;
 
 	vc_particle_system = object;
 	what_2 = what;
-	esi = vcParticleSystem_particle_capacity(vc_particle_system) * 9u * 8u + 0x1F0u;
+	own_size = vcParticleSystem_particle_capacity(vc_particle_system) * 9u * 8u + 0x1F0u;
 	if (what_2 == 0u)
-		return esi;
-	eax = vcObjectGetSize(vcParticleSystem_object(vc_particle_system), what_2);
-	eax += esi;
-	return eax;
+		return own_size;
+	size = vcObjectGetSize(vcParticleSystem_object(vc_particle_system), what_2);
+	size += own_size;
+	return size;
 }
 
 /* Takes a free particle of a system and sets it at a position with a velocity and a size, its life,
    color, frame and turn from the system's settings; hands back the particle, or 0 when none is free. */
-void vcParticleSystemNewParticle(uint32_t ebx, uint32_t edi, uint32_t velocity, uint32_t size, uint32_t *p_eax, uint32_t *p_ecx)
+void vcParticleSystemNewParticle(uint32_t position, uint32_t vc_particle_system, uint32_t velocity, uint32_t size, uint32_t *p_particle, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t eax = 0, ecx_2 = 0, esi = 0, ignored = 0, vector3 = 0;
+	uint32_t color = 0, color_count = 0, ecx_2 = 0, free_particle = 0, last_frame = 0, life_ms = 0, size_2 = 0, vc_particle = 0, vector3 = 0;
 	uint32_t stack = 0;
-	double f0 = 0, f1 = 0, t1 = 0;
+	double f1 = 0, random_spread = 0, random_unit = 0, turn_cos = 0, t1 = 0;
 
 	stack = ecx;
 	vector3 = velocity;
-	esi = MEM32(edi + 0x184u);
-	if (esi == 0u)
+	free_particle = vcParticleSystem_free_particle(vc_particle_system);
+	if (free_particle == 0u)
 	{
-		eax = 0u;
+		*p_particle = 0u;
 		ecx_2 = stack;
-		*p_eax = eax;
 		*p_ecx = ecx_2;
 		return;
 	}
-	MEM32(edi + 0x17Cu)++;
-	ecx_2 = vcParticleSystem_particles(edi);
-	MEM32(edi + 0x184u) = MEM32(esi + 0x40u);
-	MEM32(esi + 0x40u) = MEM32(ecx_2 + 0x40u);
-	MEM32(vcParticleSystem_particles(edi) + 0x40u) = esi;
-	MEM32(esi) = 0u;
-	f0 = vcRandomSpread();
-	f1 = (double)(int32_t)MEM32(edi + 0x114u);
-	if ((int32_t)MEM32(edi + 0x114u) < 0)
+	vcParticleSystem_live_count(vc_particle_system)++;
+	vc_particle = vcParticleSystem_particles(vc_particle_system);
+	vcParticleSystem_free_particle(vc_particle_system) = vcParticle_next(free_particle);
+	vcParticle_next(free_particle) = vcParticle_next(vc_particle);
+	vcParticle_next(vcParticleSystem_particles(vc_particle_system)) = free_particle;
+	vcParticle_flags(free_particle) = 0u;
+	random_spread = vcRandomSpread();
+	f1 = (double)(int32_t)vcParticleSystem_life_spread_ms(vc_particle_system);
+	if ((int32_t)vcParticleSystem_life_spread_ms(vc_particle_system) < 0)
 		f1 = x87_round(f1 + 4.2949673e+09f);
-	eax = x87_ftol(x87_round(f0 * f1)) + MEM32(edi + 0x110u);
-	MEM32(esi + 0x2Cu) = eax;
-	MEM32(esi + 0x30u) = eax;
-	MEMF(esi + 4u) = Vector3_x(ebx);
-	MEMF(esi + 8u) = Vector3_y(ebx);
-	MEMF(esi + 0xCu) = Vector3_z(ebx);
-	MEMF(esi + 0x10u) = Vector3_x(ebx);
-	MEMF(esi + 0x14u) = Vector3_y(ebx);
-	MEMF(esi + 0x18u) = Vector3_z(ebx);
-	MEMF(esi + 0x1Cu) = Vector3_x(vector3);
+	life_ms = x87_ftol(x87_round(random_spread * f1)) + vcParticleSystem_life_ms(vc_particle_system);
+	vcParticle_life_ms(free_particle) = life_ms;
+	vcParticle_life_left_ms(free_particle) = life_ms;
+	Vector3_x(vcParticle_position_VA(free_particle)) = Vector3_x(position);
+	Vector3_y(vcParticle_position_VA(free_particle)) = Vector3_y(position);
+	Vector3_z(vcParticle_position_VA(free_particle)) = Vector3_z(position);
+	Vector3_x(vcParticle_tail_position_VA(free_particle)) = Vector3_x(position);
+	Vector3_y(vcParticle_tail_position_VA(free_particle)) = Vector3_y(position);
+	Vector3_z(vcParticle_tail_position_VA(free_particle)) = Vector3_z(position);
+	Vector3_x(vcParticle_velocity_VA(free_particle)) = Vector3_x(vector3);
 	ecx_2 = Vector3_y_BITS(vector3);
-	MEM32(esi + 0x20u) = ecx_2;
-	MEMF(esi + 0x24u) = Vector3_z(vector3);
-	if (MEM32(edi + 0x164u) == 0u)
+	Vector3_y_BITS(vcParticle_velocity_VA(free_particle)) = ecx_2;
+	Vector3_z(vcParticle_velocity_VA(free_particle)) = Vector3_z(vector3);
+	if (vcParticleSystem_animate_frames(vc_particle_system) == 0u)
 	{
-		f0 = vcRandomUnit();
-		eax = MEM32(edi + 0x15Cu) * MEM32(edi + 0x158u) - 1u;
-		stack = eax;
-		f1 = (double)(int32_t)eax;
-		if ((int32_t)eax < 0)
+		random_unit = vcRandomUnit();
+		last_frame = vcParticleSystem_frames_down(vc_particle_system) * vcParticleSystem_frames_across(vc_particle_system) - 1u;
+		stack = last_frame;
+		f1 = (double)(int32_t)last_frame;
+		if ((int32_t)last_frame < 0)
 			f1 = x87_round(f1 + 4.2949673e+09f);
-		MEM32(esi + 0x44u) = x87_ftol(x87_round(f0 * f1));
+		vcParticle_frame(free_particle) = x87_ftol(x87_round(random_unit * f1));
 	}
 	else
-		MEM32(esi + 0x44u) = 0xFFFFFFFFu;
-	eax = MEM32(edi + 0x134u);
-	if (eax != 0u)
+		vcParticle_frame(free_particle) = 0xFFFFFFFFu;
+	color_count = vcParticleSystem_color_count(vc_particle_system);
+	if (color_count != 0u)
 	{
-		if (eax != 1u)
+		if (color_count != 1u)
 		{
-			f0 = vcRandomUnit();
-			MEM32(esi + 0x34u) = MEM32((uint32_t)(edi + x87_ftol(x87_round(f0 * (double)(int32_t)MEM32(edi + 0x134u))) * 4u + 0x138u)) & 0xFFFFFFu;
+			random_unit = vcRandomUnit();
+			vcParticle_color(free_particle) = vcParticleSystem_colors(vc_particle_system)[(int32_t)((uint32_t)x87_ftol(x87_round(random_unit * (double)(int32_t)vcParticleSystem_color_count(vc_particle_system))))] & 0xFFFFFFu;
 		}
 		else
 		{
-			ecx_2 = MEM32(edi + 0x138u) & 0xFFFFFFu;
-			MEM32(esi + 0x34u) = ecx_2;
+			ecx_2 = vcParticleSystem_colors(vc_particle_system)[0] & 0xFFFFFFu;
+			vcParticle_color(free_particle) = ecx_2;
 		}
 	}
 	else
-		MEM32(esi + 0x34u) = 0xFFFFFFu;
-	if ((MEM8(edi + 0xECu) & 0x40u) != 0u)
+		vcParticle_color(free_particle) = 0xFFFFFFu;
+	if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 0x40u) != 0u)
 	{
-		eax = ColorGetPackedVertexColor();
-		ColorAveragePacked(MEM32(esi + 0x34u), eax, &eax, &ecx_2, &ignored);
-		MEM32(esi + 0x34u) = eax;
+		color = ColorGetPackedVertexColor();
+		ColorAveragePacked(vcParticle_color(free_particle), color, &color, &ecx_2);
+		vcParticle_color(free_particle) = color;
 	}
-	if (FLOAT_AT(edi + 0xF0u) >= 1.0)
-		MEM32(esi) = MEM32(esi) | 1u;
+	if ((double)vcParticleSystem_collide_fraction(vc_particle_system) >= 1.0)
+		vcParticle_flags(free_particle) |= 1u;
 	else
 	{
-		f0 = vcRandomUnit();
-		if (f0 < FLOAT_AT(edi + 0xF0u))
-			MEM32(esi) = MEM32(esi) | 1u;
+		random_unit = vcRandomUnit();
+		if (random_unit < (double)vcParticleSystem_collide_fraction(vc_particle_system))
+			vcParticle_flags(free_particle) |= 1u;
 	}
-	ecx_2 = size;
-	MEM32(esi + 0x28u) = ecx_2;
-	if ((int8_t)MEM8(edi + 0xECu) < 0)
+	size_2 = size;
+	vcParticle_size_BITS(free_particle) = size_2;
+	if ((int8_t)((uint8_t)vcParticleSystem_flags(vc_particle_system)) < 0)
 	{
-		MEM32(esi + 0x38u) = 0x3F800000u;
-		MEM32(esi + 0x3Cu) = 0xBF800000u;
-		eax = esi;
+		vcParticle_turn_cos(free_particle) = 1.0;
+		vcParticle_turn_sin(free_particle) = -1.0;
+		*p_particle = free_particle;
 		ecx_2 = stack;
-		*p_eax = eax;
 		*p_ecx = ecx_2;
 		return;
 	}
-	f0 = vcRandomSpread();
-	MEMF(esi + 0x38u) = (float)f0;
-	f0 = vcRandomSpread();
-	f1 = FLOAT_AT(esi + 0x38u);
-	eax = esi;
-	f1 = x87_round(1.0 / x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(f1 * f1)))));
-	MEMF(esi + 0x38u) = (float)x87_round(f1 * FLOAT_AT(esi + 0x38u));
+	turn_cos = vcRandomSpread();
+	vcParticle_turn_cos(free_particle) = (float)turn_cos;
+	random_spread = vcRandomSpread();
+	f1 = (double)vcParticle_turn_cos(free_particle);
+	*p_particle = free_particle;
+	f1 = x87_round(1.0 / x87_round(sqrt(x87_round(x87_round(random_spread * random_spread) + x87_round(f1 * f1)))));
+	vcParticle_turn_cos(free_particle) = (float)x87_round(f1 * (double)vcParticle_turn_cos(free_particle));
 	t1 = f1;
-	MEMF(esi + 0x3Cu) = (float)x87_round(f0 * t1);
+	vcParticle_turn_sin(free_particle) = (float)x87_round(random_spread * t1);
 	ecx_2 = stack;
-	*p_eax = eax;
 	*p_ecx = ecx_2;
 }
 
 /* Links a particle system's particles into its free list, keeping the first as the head of the live
    ones, with none alive. */
-void ObjectBuildElementFreeList(uint32_t edx)
+void ObjectBuildElementFreeList(uint32_t vc_particle_system)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t next_particle = 0, particle = 0, particles_end = 0;
 
-	eax = vcParticleSystem_particles(edx);
-	edi = 0u;
-	MEM32(eax + 0x40u) = 0u;
-	MEM32(eax + 0x30u) = 0xFFFFFFFFu;
-	esi = vcParticleSystem_particles(edx) + vcParticleSystem_particle_capacity(edx) * 9u * 8u;
-	eax += 0x48u;
-	MEM32(edx + 0x184u) = eax;
-	if (eax != esi)
+	particle = vcParticleSystem_particles(vc_particle_system);
+	vcParticle_next(particle) = 0u;
+	vcParticle_life_left_ms(particle) = -1;
+	particles_end = vcParticleSystem_particles(vc_particle_system) + vcParticleSystem_particle_capacity(vc_particle_system) * 9u * 8u;
+	particle += 0x48u;
+	vcParticleSystem_free_particle(vc_particle_system) = particle;
+	if (particle != particles_end)
 	{
 		do
 		{
-			ecx = eax + 0x48u;
-			MEM32(eax + 0x40u) = ecx;
-			MEM32(eax + 0x30u) = edi;
-			eax = ecx;
-		} while (eax != esi);
+			next_particle = particle + 0x48u;
+			vcParticle_next(particle) = next_particle;
+			vcParticle_life_left_ms(particle) = 0;
+			particle = next_particle;
+		} while (particle != particles_end);
 	}
-	MEM32(eax + 0x40u) = edi;
-	MEM32(edx + 0x17Cu) = edi;
+	vcParticle_next(particle) = 0u;
+	vcParticleSystem_live_count(vc_particle_system) = 0;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t ray_origin[3];
 	uint8_t gap_C[12];
-	uint32_t at_18;
+	uint32_t ray_length;
 	float at_1C;
 	uint32_t at_20;
-	uint32_t at_24[12];
+	uint32_t hit_ignore_a;
+	uint32_t hit_ignore_b;
+	uint32_t hit_layers;
+	uint32_t hit_object;
+	uint32_t hit_distance;
+	uint32_t hit_normal[3];
+	union { uint32_t u; float f; } hit_point[3];
+	uint32_t at_50;
 	union { uint32_t u; float f; } at_54;
 	uint32_t at_58;
 	uint8_t gap_5C[12];
 	union { uint32_t u; float f; } at_68;
-	uint32_t at_6C[3];
+	float vector3_x;
+	float velocity_y;
+	float velocity_z;
 	float at_78[3];
-	uint32_t at_84[3];
-	uint32_t at_90[3];
-	uint32_t at_9C[3];
+	uint32_t position[3];
+	uint32_t box_min_x;
+	uint32_t box_min_y;
+	uint32_t box_min_z;
+	uint32_t bounds_max;
+	uint32_t box_max_y;
+	uint32_t box_max_z;
 	union { uint32_t u; float f; } at_A8;
-	uint32_t at_AC[3];
-	union { uint32_t u; float f; } at_B8;
+	union { uint32_t u; float f; } at_AC[4];
 	uint8_t gap_BC[36];
 	float at_E0[3];
 	float at_EC[3];
@@ -249,467 +253,468 @@ typedef volatile struct
 uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 {
 	vcParticleSystem_InUse_Locals *local = NULL;
-	uint8_t ebx_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, time_2 = 0;
-	uint32_t stack_10C = 0, saved_time = 0, saved_handle = 0;
+	uint8_t flags_2 = 0;
+	uint32_t acceleration = 0, age_ms = 0, back_direction = 0, back_direction_2 = 0, back_direction_3 = 0, bounds_max = 0, bounds_max_2 = 0, bounds_min = 0, bounds_min_2 = 0, eax = 0, ecx = 0, edx = 0, emit_duration_ms = 0, emit_duration_ms_2 = 0, emit_velocity = 0, emit_velocity_2 = 0, emitter_offset = 0, flags = 0, frame = 0, hit_callback = 0, hit_layers = 0, hit_normal = 0, hit_normal_2 = 0, ignore_object = 0, ignored = 0, ignored_2 = 0, last_position = 0, life_left_ms = 0, live_count = 0, local_velocity = 0, movement = 0, movement_2 = 0, next = 0, next_spawn = 0, old_position = 0, position = 0, position_2 = 0, position_3 = 0, position_4 = 0, ray_direction = 0, ray_direction_2 = 0, reflection = 0, reflection_2 = 0, since_spawn_ms = 0, size_margin = 0, spawn_count = 0, spawn_position = 0, spawn_velocity = 0, streak = 0, system_position = 0, system_position_2 = 0, tail_position = 0, time_2 = 0, vc_particle = 0, vc_particle_system = 0, vc_particle_system_2 = 0, vector3 = 0, velocity = 0, velocity_2 = 0, velocity_3 = 0, velocity_step = 0, velocity_step_2 = 0;
+	uint32_t system_position_3 = 0, time_3 = 0, handle_2 = 0;
 	float stack_1FFFFC = 0;
 	uint8_t t1 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, f3 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0;
+	float hit_x_tail = 0, hit_y = 0, hit_y_tail = 0, hit_z = 0, hit_z_tail = 0, system_position_y = 0, system_position_z = 0, velocity_y = 0, velocity_z = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, f3 = 0, length = 0, random_spread = 0, random_unit = 0, x = 0, y = 0, y_2 = 0, z = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0;
 
 	g_esp = g_esp - 0x108u;
 	frame = g_esp;
 	local = (vcParticleSystem_InUse_Locals *)XBOX_PTR(frame);
-	saved_handle = handle;
-	saved_time = time;
-	object_2 = object;
-	t1 = MEM8(object_2 + 0xECu) & 4u;
-	local->at_20 = object_2;
+	handle_2 = handle;
+	time_3 = time;
+	vc_particle_system = object;
+	t1 = ((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 4u;
+	local->at_20 = vc_particle_system;
 	if (t1 != 0u)
 	{
 		g_esp = g_esp + 0x108u;
 		return 0u;
 	}
-	ecx = MEM32(object_2 + 0x188u);
-	local->at_B8.u = object_2 + 0x194u;
-	local->at_A8.u = object_2 + 0x24u;
-	MEM32(object_2 + 0x188u) = ecx + 0x21u;
-	ebx = local->at_A8.u;
-	ecx = local->at_B8.u;
-	eax = frame + 0xD4u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t2;
-	f0 = x87_round(FLOAT_AT(object_2 + 0x130u) * 30.30303f);
+	age_ms = vcParticleSystem_age_ms(vc_particle_system);
+	local->at_AC[3].u = vc_particle_system + 0x194u;
+	local->at_A8.u = vc_particle_system + 0x24u;
+	vcParticleSystem_age_ms(vc_particle_system) = age_ms + 0x21u;
+	system_position = local->at_A8.u;
+	last_position = local->at_AC[3].u;
+	movement_2 = frame + 0xD4u;
+	y = x87_round((double)Vector3_y(system_position) - (double)Vector3_y(last_position));
+	t2 = x87_round((double)Vector3_z(system_position) - (double)Vector3_z(last_position));
+	Vector3_x(movement_2) = (float)x87_round((double)Vector3_x(system_position) - (double)Vector3_x(last_position));
+	Vector3_y(movement_2) = (float)y;
+	Vector3_z(movement_2) = (float)t2;
+	f0 = x87_round((double)vcParticleSystem_inherit_velocity(vc_particle_system) * 30.30303f);
 	local->at_A8.u = frame + 0xD4u;
 	stack_1FFFFC = (float)f0;
-	local->at_B8.u = frame + 0xD4u;
-	ebx = local->at_A8.u;
-	eax = local->at_B8.u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFFC);
-	t3 = x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFFC);
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack_1FFFFC);
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t3;
-	local->at_A8.u = object_2 + 0xBCu;
-	local->at_B8.u = frame + 0xC8u;
-	ebx = local->at_A8.u;
-	eax = local->at_B8.u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x3D072B02u));
-	t4 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x3D072B02u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(0x3D072B02u));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t4;
-	ebx = MEM32(object_2 + 0xECu);
-	if ((ebx & 0x30u) == 0u)
+	local->at_AC[3].u = frame + 0xD4u;
+	movement = local->at_A8.u;
+	movement_2 = local->at_AC[3].u;
+	y = x87_round((double)Vector3_y(movement) * stack_1FFFFC);
+	t3 = x87_round((double)Vector3_z(movement) * stack_1FFFFC);
+	Vector3_x(movement_2) = (float)x87_round((double)Vector3_x(movement) * stack_1FFFFC);
+	Vector3_y(movement_2) = (float)y;
+	Vector3_z(movement_2) = (float)t3;
+	local->at_A8.u = vc_particle_system + 0xBCu;
+	local->at_AC[3].u = frame + 0xC8u;
+	acceleration = local->at_A8.u;
+	velocity_step_2 = local->at_AC[3].u;
+	y = x87_round((double)Vector3_y(acceleration) * x87_float(0x3D072B02u));
+	t4 = x87_round((double)Vector3_z(acceleration) * x87_float(0x3D072B02u));
+	Vector3_x(velocity_step_2) = (float)x87_round((double)Vector3_x(acceleration) * x87_float(0x3D072B02u));
+	Vector3_y(velocity_step_2) = (float)y;
+	Vector3_z(velocity_step_2) = (float)t4;
+	flags = vcParticleSystem_flags(vc_particle_system);
+	if ((flags & 0x30u) == 0u)
 	{
-		if ((ebx & 8u) == 0u)
+		if ((flags & 8u) == 0u)
 		{
 			time_2 = time;
-			edx = time_2 - MEM32(object_2 + 0x190u);
-			f0 = (double)(int32_t)edx;
-			if ((int32_t)edx < 0)
+			since_spawn_ms = time_2 - vcParticleSystem_last_spawn(vc_particle_system);
+			f0 = (double)(int32_t)since_spawn_ms;
+			if ((int32_t)since_spawn_ms < 0)
 				f0 = x87_round(f0 + 4.2949673e+09f);
-			esi = x87_ftol(x87_round(x87_round(f0 * 0.001f) * FLOAT_AT(object_2 + 0x104u)));
-			if ((int32_t)esi > 0)
-				MEM32(object_2 + 0x190u) = time_2;
-			eax = MEM32(object_2 + 0x100u);
-			if (eax != 0u && eax < MEM32(object_2 + 0x188u))
-				esi = 0u;
+			spawn_count = x87_ftol(x87_round(x87_round(f0 * 0.001f) * (double)vcParticleSystem_rate(vc_particle_system)));
+			if ((int32_t)spawn_count > 0)
+				vcParticleSystem_last_spawn(vc_particle_system) = time_2;
+			emit_duration_ms_2 = vcParticleSystem_emit_duration_ms(vc_particle_system);
+			if (emit_duration_ms_2 != 0u && emit_duration_ms_2 < vcParticleSystem_age_ms(vc_particle_system))
+				spawn_count = 0u;
 		}
 		else
 		{
-			esi = x87_ftol(FLOAT_AT(object_2 + 0x104u));
-			MEM32(object_2 + 0xECu) = ebx & ~0x1000u;
+			spawn_count = x87_ftol((double)vcParticleSystem_rate(vc_particle_system));
+			vcParticleSystem_flags(vc_particle_system) = flags & ~0x1000u;
 		}
-		local->at_B8.u = 0u;
-		if ((int32_t)esi > 0)
+		local->at_AC[3].u = 0u;
+		if ((int32_t)spawn_count > 0)
 		{
-			stack_10C = object_2 + 0x24u;
+			system_position_3 = vc_particle_system + 0x24u;
 			local->at_58 = frame + 0x78u;
 			local->at_54.u = frame + 0x84u;
 			local->at_68.u = frame + 0xE0u;
-			local->at_24[11] = frame + 0xBCu;
+			local->at_50 = frame + 0xBCu;
 			ecx = frame + 0xBCu;
 			local->at_F8[1] = ecx;
 			local->at_100.u = frame + 0xD4u;
 			local->at_F8[0] = frame + 0x5Cu;
 			do
 			{
+				random_spread = vcRandomSpread();
+				local->at_78[0] = (float)x87_round(x87_round(random_spread * (double)Vector3_x(vcParticleSystem_emitter_size_VA(vc_particle_system))) * 0.5);
+				random_spread = vcRandomSpread();
+				local->at_78[1] = (float)x87_round(x87_round(random_spread * (double)Vector3_y(vcParticleSystem_emitter_size_VA(vc_particle_system))) * 0.5);
+				random_spread = vcRandomSpread();
+				local->at_78[2] = (float)x87_round(x87_round(random_spread * (double)Vector3_z(vcParticleSystem_emitter_size_VA(vc_particle_system))) * 0.5);
+				spawn_position = local->at_54.u;
+				vc_particle_system_2 = local->at_20;
+				emitter_offset = local->at_58;
+				system_position_2 = system_position_3;
+				y = x87_round(x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[3] * (double)Vector3_x(emitter_offset)) + x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[4] * (double)Vector3_y(emitter_offset)) + x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[5] * (double)Vector3_z(emitter_offset)))) + (double)Vector3_y(system_position_2));
+				t5 = x87_round(x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[6] * (double)Vector3_x(emitter_offset)) + x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[7] * (double)Vector3_y(emitter_offset)) + x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[8] * (double)Vector3_z(emitter_offset)))) + (double)Vector3_z(system_position_2));
+				Vector3_x(spawn_position) = (float)x87_round(x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[0] * (double)Vector3_x(emitter_offset)) + x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[1] * (double)Vector3_y(emitter_offset)) + x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[2] * (double)Vector3_z(emitter_offset)))) + (double)Vector3_x(system_position_2));
+				Vector3_y(spawn_position) = (float)y;
+				Vector3_z(spawn_position) = (float)t5;
+				random_unit = vcRandomUnit();
+				stack_1FFFFC = (float)x87_round(random_unit * 3.1415927f);
 				f0_2 = vcRandomSpread();
-				local->at_78[0] = (float)x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0xF4u)) * 0.5);
-				f0_2 = vcRandomSpread();
-				local->at_78[1] = (float)x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0xF8u)) * 0.5);
-				f0_2 = vcRandomSpread();
-				local->at_78[2] = (float)x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0xFCu)) * 0.5);
-				eax = local->at_54.u;
-				ebx = local->at_20;
-				ecx = local->at_58;
-				edx = stack_10C;
-				f1 = x87_round(x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 4u));
-				t5 = x87_round(x87_round(x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 8u));
-				MEMF(eax) = (float)x87_round(x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t5;
-				f0_2 = vcRandomUnit();
-				stack_1FFFFC = (float)x87_round(f0_2 * 3.1415927f);
-				f0_2 = vcRandomSpread();
-				f0_2 = x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0x12Cu)) * 0.017453292f);
+				f0_2 = x87_round(x87_round(f0_2 * (double)vcParticleSystem_spread_angle(vc_particle_system)) * 0.017453292f);
 				local->at_A8.f = (float)f0_2;
 				local->at_1C = (float)x87_sin(f0_2);
 				f0_2 = vcRandomSpread();
-				f0_2 = x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0x124u)) + FLOAT_AT(object_2 + 0x120u));
+				f0_2 = x87_round(x87_round(f0_2 * (double)vcParticleSystem_speed_spread(vc_particle_system)) + (double)vcParticleSystem_speed(vc_particle_system));
 				local->at_E0[0] = (float)x87_round(x87_round(x87_cos(stack_1FFFFC) * (double)local->at_1C) * f0_2);
 				local->at_E0[1] = (float)x87_round(x87_round(x87_sin(stack_1FFFFC) * (double)local->at_1C) * f0_2);
 				local->at_E0[2] = (float)x87_round(x87_cos(x87_float(local->at_A8.u)) * f0_2);
-				eax = local->at_24[11];
-				ebx = local->at_20;
-				ecx = local->at_68.u;
-				f1 = x87_round(x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx))));
-				t6 = x87_round(x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx))));
-				MEMF(eax) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t6;
-				ebx = local->at_100.u;
-				ecx = local->at_F8[1];
-				eax = local->at_F8[0];
-				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-				t7 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t7;
-				f0_2 = vcRandomSpread();
-				ecx = float_to_bits((float)x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0x10Cu)) + FLOAT_AT(object_2 + 0x108u)));
-				vcParticleSystemNewParticle(frame + 0x84u, object_2, frame + 0x5Cu, ecx, &eax, &ecx);
-				if (eax == 0u)
+				emit_velocity_2 = local->at_50;
+				vc_particle_system_2 = local->at_20;
+				local_velocity = local->at_68.u;
+				y = x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[5] * (double)Vector3_z(local_velocity)) + x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[4] * (double)Vector3_y(local_velocity)) + x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[3] * (double)Vector3_x(local_velocity))));
+				t6 = x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[8] * (double)Vector3_z(local_velocity)) + x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[7] * (double)Vector3_y(local_velocity)) + x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[6] * (double)Vector3_x(local_velocity))));
+				Vector3_x(emit_velocity_2) = (float)x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[2] * (double)Vector3_z(local_velocity)) + x87_round(x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[1] * (double)Vector3_y(local_velocity)) + x87_round((double)vcSceneObject_rotation(vc_particle_system_2)[0] * (double)Vector3_x(local_velocity))));
+				Vector3_y(emit_velocity_2) = (float)y;
+				Vector3_z(emit_velocity_2) = (float)t6;
+				movement = local->at_100.u;
+				emit_velocity = local->at_F8[1];
+				spawn_velocity = local->at_F8[0];
+				y = x87_round((double)Vector3_y(movement) + (double)Vector3_y(emit_velocity));
+				t7 = x87_round((double)Vector3_z(movement) + (double)Vector3_z(emit_velocity));
+				Vector3_x(spawn_velocity) = (float)x87_round((double)Vector3_x(movement) + (double)Vector3_x(emit_velocity));
+				Vector3_y(spawn_velocity) = (float)y;
+				Vector3_z(spawn_velocity) = (float)t7;
+				random_spread = vcRandomSpread();
+				ecx = float_to_bits((float)x87_round(x87_round(random_spread * (double)vcParticleSystem_size_spread(vc_particle_system)) + (double)vcParticleSystem_size(vc_particle_system)));
+				vcParticleSystemNewParticle(frame + 0x84u, vc_particle_system, frame + 0x5Cu, ecx, &vc_particle, &ecx);
+				if (vc_particle == 0u)
 					break;
-				eax = local->at_B8.u + 1u;
-				local->at_B8.u = eax;
-			} while ((int32_t)eax < (int32_t)esi);
+				next_spawn = local->at_AC[3].u + 1u;
+				local->at_AC[3].u = next_spawn;
+			} while ((int32_t)next_spawn < (int32_t)spawn_count);
 		}
 	}
-	eax = MEM32(object_2 + 0x180u);
-	esi = MEM32(eax + 0x40u);
-	if ((MEM8(object_2 + 0xECu) & 1u) != 0u)
+	vc_particle = vcParticleSystem_particles(vc_particle_system);
+	next = vcParticle_next(vc_particle);
+	if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u) != 0u)
 	{
-		local->at_90[0] = 0x7F7FFFFFu;
-		local->at_90[1] = 0x7F7FFFFFu;
-		local->at_90[2] = 0x7F7FFFFFu;
-		local->at_9C[0] = 0xFF7FFFFFu;
-		local->at_9C[1] = 0xFF7FFFFFu;
-		local->at_9C[2] = 0xFF7FFFFFu;
+		local->box_min_x = 0x7F7FFFFFu;
+		local->box_min_y = 0x7F7FFFFFu;
+		local->box_min_z = 0x7F7FFFFFu;
+		local->bounds_max = 0xFF7FFFFFu;
+		local->box_max_y = 0xFF7FFFFFu;
+		local->box_max_z = 0xFF7FFFFFu;
 	}
-	if (esi != 0u)
+	if (next != 0u)
 	{
 		do
 		{
-			edx = MEM32(esi + 0x30u) - 0x21u;
-			MEM32(esi + 0x30u) = edx;
-			if ((int32_t)edx > 0)
+			life_left_ms = vcParticle_life_left_ms(next) - 0x21u;
+			vcParticle_life_left_ms(next) = life_left_ms;
+			if ((int32_t)life_left_ms > 0)
 			{
-				local->at_AC[0] = MEM32(esi + 4u);
-				local->at_AC[1] = MEM32(esi + 8u);
-				local->at_AC[2] = MEM32(esi + 0xCu);
-				edx = esi + 0x1Cu;
+				local->at_AC[0].f = Vector3_x(vcParticle_position_VA(next));
+				local->at_AC[1].f = Vector3_y(vcParticle_position_VA(next));
+				local->at_AC[2].f = Vector3_z(vcParticle_position_VA(next));
+				velocity_3 = next + 0x1Cu;
 				local->at_F8[1] = frame + 0xC8u;
-				local->at_F8[0] = edx;
-				local->at_100.u = edx;
-				ebx = local->at_F8[0];
-				ecx = local->at_F8[1];
-				eax = local->at_100.u;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-				t8 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t8;
-				if (FLOAT_AT(object_2 + 0x128u) > 0.0f)
+				local->at_F8[0] = velocity_3;
+				local->at_100.u = velocity_3;
+				velocity = local->at_F8[0];
+				velocity_step = local->at_F8[1];
+				velocity_2 = local->at_100.u;
+				y = x87_round((double)Vector3_y(velocity) + (double)Vector3_y(velocity_step));
+				t8 = x87_round((double)Vector3_z(velocity) + (double)Vector3_z(velocity_step));
+				Vector3_x(velocity_2) = (float)x87_round((double)Vector3_x(velocity) + (double)Vector3_x(velocity_step));
+				Vector3_y(velocity_2) = (float)y;
+				Vector3_z(velocity_2) = (float)t8;
+				if ((double)vcParticleSystem_max_speed(vc_particle_system) > 0.0f)
 				{
-					f0 = -FLOAT_AT(object_2 + 0x128u);
-					if (!(f0 > FLOAT_AT(edx)))
+					x = -(double)vcParticleSystem_max_speed(vc_particle_system);
+					if (!(x > (double)Vector3_x(velocity_3)))
 					{
-						if (!(FLOAT_AT(edx) > FLOAT_AT(object_2 + 0x128u)))
-							f0 = FLOAT_AT(edx);
+						if (!((double)Vector3_x(velocity_3) > (double)vcParticleSystem_max_speed(vc_particle_system)))
+							x = (double)Vector3_x(velocity_3);
 						else
-							f0 = FLOAT_AT(object_2 + 0x128u);
+							x = (double)vcParticleSystem_max_speed(vc_particle_system);
 					}
-					MEMF(edx) = (float)f0;
-					f0 = -FLOAT_AT(object_2 + 0x128u);
-					if (!(f0 > FLOAT_AT(esi + 0x20u)))
+					Vector3_x(velocity_3) = (float)x;
+					y_2 = -(double)vcParticleSystem_max_speed(vc_particle_system);
+					if (!(y_2 > (double)Vector3_y(vcParticle_velocity_VA(next))))
 					{
-						if (!(FLOAT_AT(esi + 0x20u) > FLOAT_AT(object_2 + 0x128u)))
-							f0 = FLOAT_AT(esi + 0x20u);
+						if (!((double)Vector3_y(vcParticle_velocity_VA(next)) > (double)vcParticleSystem_max_speed(vc_particle_system)))
+							y_2 = (double)Vector3_y(vcParticle_velocity_VA(next));
 						else
-							f0 = FLOAT_AT(object_2 + 0x128u);
+							y_2 = (double)vcParticleSystem_max_speed(vc_particle_system);
 					}
-					MEMF(esi + 0x20u) = (float)f0;
-					f0 = -FLOAT_AT(object_2 + 0x128u);
-					if (!(f0 > FLOAT_AT(esi + 0x24u)))
+					Vector3_y(vcParticle_velocity_VA(next)) = (float)y_2;
+					z = -(double)vcParticleSystem_max_speed(vc_particle_system);
+					if (!(z > (double)Vector3_z(vcParticle_velocity_VA(next))))
 					{
-						if (!(FLOAT_AT(esi + 0x24u) > FLOAT_AT(object_2 + 0x128u)))
-							f0 = FLOAT_AT(esi + 0x24u);
+						if (!((double)Vector3_z(vcParticle_velocity_VA(next)) > (double)vcParticleSystem_max_speed(vc_particle_system)))
+							z = (double)Vector3_z(vcParticle_velocity_VA(next));
 						else
-							f0 = FLOAT_AT(object_2 + 0x128u);
+							z = (double)vcParticleSystem_max_speed(vc_particle_system);
 					}
-					MEMF(esi + 0x24u) = (float)f0;
+					Vector3_z(vcParticle_velocity_VA(next)) = (float)z;
 				}
-				local->at_F8[0] = edx;
-				edx = esi + 4u;
-				local->at_24[11] = 0x3D072B02u;
-				local->at_F8[1] = edx;
-				local->at_100.u = edx;
-				ebx = local->at_F8[0];
-				ecx = local->at_F8[1];
-				eax = local->at_100.u;
-				t9 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_24[11])) + FLOAT_AT(ecx));
-				t10 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_24[11])) + FLOAT_AT(ecx + 4u));
-				MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_24[11])) + FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)t9;
-				MEMF(eax + 4u) = (float)t10;
-				if ((MEM8(object_2 + 0xECu) & 2u) != 0u)
+				local->at_F8[0] = velocity_3;
+				position_4 = next + 4u;
+				local->at_50 = 0x3D072B02u;
+				local->at_F8[1] = position_4;
+				local->at_100.u = position_4;
+				velocity = local->at_F8[0];
+				position = local->at_F8[1];
+				vector3 = local->at_100.u;
+				t9 = x87_round(x87_round((double)Vector3_x(velocity) * x87_float(local->at_50)) + (double)Vector3_x(position));
+				t10 = x87_round(x87_round((double)Vector3_y(velocity) * x87_float(local->at_50)) + (double)Vector3_y(position));
+				Vector3_z(vector3) = (float)x87_round(x87_round((double)Vector3_z(velocity) * x87_float(local->at_50)) + (double)Vector3_z(position));
+				Vector3_x(vector3) = (float)t9;
+				Vector3_y(vector3) = (float)t10;
+				if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 2u) != 0u)
 				{
-					local->at_F8[1] = esi + 0x10u;
-					local->at_F8[0] = edx;
+					local->at_F8[1] = next + 0x10u;
+					local->at_F8[0] = position_4;
 					local->at_100.u = frame + 0x5Cu;
-					ebx = local->at_F8[0];
-					ecx = local->at_F8[1];
-					eax = local->at_100.u;
-					f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-					t11 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-					MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-					MEMF(eax + 4u) = (float)f1;
-					MEMF(eax + 8u) = (float)t11;
+					position_2 = local->at_F8[0];
+					tail_position = local->at_F8[1];
+					vector3 = local->at_100.u;
+					f1 = x87_round((double)Vector3_y(position_2) - (double)Vector3_y(tail_position));
+					t11 = x87_round((double)Vector3_z(position_2) - (double)Vector3_z(tail_position));
+					MEMF(vector3) = (float)x87_round((double)Vector3_x(position_2) - (double)Vector3_x(tail_position));
+					MEMF(vector3 + 4u) = (float)f1;
+					MEMF(vector3 + 8u) = (float)t11;
 					local->at_100.u = frame + 0x5Cu;
-					ebx = local->at_100.u;
-					f0 = x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
+					streak = local->at_100.u;
+					f0 = x87_round(x87_round((double)Vector3_z(streak) * (double)Vector3_z(streak)) + x87_round(x87_round((double)Vector3_y(streak) * (double)Vector3_y(streak)) + x87_round((double)Vector3_x(streak) * (double)Vector3_x(streak))));
 					if (!(0.0f >= f0))
 					{
 						f0 = x87_round(sqrt(f0));
 						f1 = x87_round(1.0 / f0);
 						f3 = f1;
-						t12 = x87_round(FLOAT_AT(ebx + 4u) * f1);
-						t13 = x87_round(f3 * FLOAT_AT(ebx));
-						MEMF(ebx + 8u) = (float)x87_round(FLOAT_AT(ebx + 8u) * f3);
-						MEMF(ebx + 4u) = (float)t12;
-						MEMF(ebx) = (float)t13;
+						t12 = x87_round((double)Vector3_y(streak) * f1);
+						t13 = x87_round(f3 * (double)Vector3_x(streak));
+						Vector3_z(streak) = (float)x87_round((double)Vector3_z(streak) * f3);
+						Vector3_y(streak) = (float)t12;
+						Vector3_x(streak) = (float)t13;
 						stack_1FFFFC = (float)f0;
 					}
 					else
 						stack_1FFFFC = (float)f0;
 					f0 = stack_1FFFFC;
-					if (stack_1FFFFC > FLOAT_AT(object_2 + 0x168u))
-						f0 = FLOAT_AT(object_2 + 0x168u);
+					if (stack_1FFFFC > (double)vcParticleSystem_streak_length(vc_particle_system))
+						f0 = (double)vcParticleSystem_streak_length(vc_particle_system);
 					if (f0 > 0.0001f)
 					{
 						local->at_100.f = (float)-f0;
 						local->at_68.u = frame + 0x5Cu;
-						local->at_F8[0] = edx;
-						local->at_F8[1] = esi + 0x10u;
-						ebx = local->at_68.u;
-						ecx = local->at_F8[0];
-						eax = local->at_F8[1];
-						t14 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_100.u)) + FLOAT_AT(ecx));
-						t15 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_100.u)) + FLOAT_AT(ecx + 4u));
-						MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_100.u)) + FLOAT_AT(ecx + 8u));
-						MEMF(eax) = (float)t14;
-						MEMF(eax + 4u) = (float)t15;
+						local->at_F8[0] = position_4;
+						local->at_F8[1] = next + 0x10u;
+						streak = local->at_68.u;
+						position = local->at_F8[0];
+						vector3 = local->at_F8[1];
+						t14 = x87_round(x87_round((double)Vector3_x(streak) * x87_float(local->at_100.u)) + (double)Vector3_x(position));
+						t15 = x87_round(x87_round((double)Vector3_y(streak) * x87_float(local->at_100.u)) + (double)Vector3_y(position));
+						Vector3_z(vector3) = (float)x87_round(x87_round((double)Vector3_z(streak) * x87_float(local->at_100.u)) + (double)Vector3_z(position));
+						Vector3_x(vector3) = (float)t14;
+						Vector3_y(vector3) = (float)t15;
 					}
 				}
-				if ((MEM8(esi) & 1u) != 0u)
+				if ((((uint8_t)vcParticle_flags(next)) & 1u) != 0u)
 				{
-					ecx = local->at_AC[1];
-					local->at_24[0] = 0u;
-					local->at_24[1] = 0u;
-					local->at_24[2] = 0u;
-					local->at_24[3] = 0u;
-					local->at_24[4] = 0u;
-					local->at_24[5] = 0u;
-					local->at_24[6] = 0u;
-					local->at_24[7] = 0u;
-					local->at_24[8] = 0u;
-					local->at_24[9] = 0u;
-					local->at_24[10] = 0u;
-					local->at_0[0] = local->at_AC[0];
-					eax = local->at_AC[2];
-					local->at_0[1] = ecx;
-					local->at_F8[0] = edx;
-					local->at_0[2] = eax;
+					ecx = local->at_AC[1].u;
+					local->hit_ignore_a = 0u;
+					local->hit_ignore_b = 0u;
+					local->hit_layers = 0u;
+					local->hit_object = 0u;
+					local->hit_distance = 0u;
+					local->hit_normal[0] = 0u;
+					local->hit_normal[1] = 0u;
+					local->hit_normal[2] = 0u;
+					local->hit_point[0].u = 0u;
+					local->hit_point[1].u = 0u;
+					local->hit_point[2].u = 0u;
+					local->ray_origin[0] = local->at_AC[0].u;
+					eax = local->at_AC[2].u;
+					local->ray_origin[1] = ecx;
+					local->at_F8[0] = position_4;
+					local->ray_origin[2] = eax;
 					local->at_F8[1] = frame + 0xACu;
 					local->at_100.u = frame + 0xCu;
-					ebx = local->at_F8[0];
-					ecx = local->at_F8[1];
-					eax = local->at_100.u;
-					f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-					t16 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-					MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-					MEMF(eax + 4u) = (float)f1;
-					MEMF(eax + 8u) = (float)t16;
+					position_2 = local->at_F8[0];
+					old_position = local->at_F8[1];
+					ray_direction_2 = local->at_100.u;
+					y = x87_round((double)Vector3_y(position_2) - (double)Vector3_y(old_position));
+					t16 = x87_round((double)Vector3_z(position_2) - (double)Vector3_z(old_position));
+					Vector3_x(ray_direction_2) = (float)x87_round((double)Vector3_x(position_2) - (double)Vector3_x(old_position));
+					Vector3_y(ray_direction_2) = (float)y;
+					Vector3_z(ray_direction_2) = (float)t16;
 					local->at_100.u = frame + 0xCu;
-					ebx = local->at_100.u;
-					f0 = x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
+					ray_direction = local->at_100.u;
+					f0 = x87_round(x87_round((double)Vector3_z(ray_direction) * (double)Vector3_z(ray_direction)) + x87_round(x87_round((double)Vector3_y(ray_direction) * (double)Vector3_y(ray_direction)) + x87_round((double)Vector3_x(ray_direction) * (double)Vector3_x(ray_direction))));
 					if (!(0.0f >= f0))
 					{
 						f0 = x87_round(sqrt(f0));
 						f1 = x87_round(1.0 / f0);
 						f3 = f1;
-						t17 = x87_round(FLOAT_AT(ebx + 4u) * f1);
-						t18 = x87_round(f3 * FLOAT_AT(ebx));
-						MEMF(ebx + 8u) = (float)x87_round(FLOAT_AT(ebx + 8u) * f3);
-						MEMF(ebx + 4u) = (float)t17;
-						MEMF(ebx) = (float)t18;
+						t17 = x87_round((double)Vector3_y(ray_direction) * f1);
+						t18 = x87_round(f3 * (double)Vector3_x(ray_direction));
+						Vector3_z(ray_direction) = (float)x87_round((double)Vector3_z(ray_direction) * f3);
+						Vector3_y(ray_direction) = (float)t17;
+						Vector3_x(ray_direction) = (float)t18;
 						local->at_54.f = (float)f0;
 					}
 					else
 						local->at_54.f = (float)f0;
-					edx = MEM32(object_2 + 0x170u);
-					eax = MEM32(object_2 + 0x174u);
-					local->at_18 = local->at_54.u;
-					local->at_24[0] = edx;
-					local->at_24[2] = eax;
-					SceneHitTreeRaycast(frame, 0u, frame + 0x24u, &eax, &ignored);
-					if (eax != 0u && x87_float(local->at_24[4]) > 0.0001f)
+					ignore_object = vcParticleSystem_ignore_object(vc_particle_system);
+					hit_layers = vcParticleSystem_hit_layers(vc_particle_system);
+					local->ray_length = local->at_54.u;
+					local->hit_ignore_a = ignore_object;
+					local->hit_layers = hit_layers;
+					SceneHitTreeRaycast(frame, 0u, frame + 0x24u, &vector3, &ignored);
+					if (vector3 != 0u && x87_float(local->hit_distance) > 0.0001f)
 					{
-						ecx = MEM32(esi + 0x20u);
-						edx = MEM32(esi + 0x24u);
-						local->at_6C[0] = MEM32(esi + 0x1Cu);
-						local->at_6C[1] = ecx;
-						local->at_6C[2] = edx;
-						VectorNormalize(frame + 0x6Cu, &ignored_2, &f0_2);
-						local->at_68.f = (float)f0_2;
+						velocity_y = Vector3_y(vcParticle_velocity_VA(next));
+						velocity_z = Vector3_z(vcParticle_velocity_VA(next));
+						local->vector3_x = Vector3_x(vcParticle_velocity_VA(next));
+						local->velocity_y = velocity_y;
+						local->velocity_z = velocity_z;
+						VectorNormalize(frame + 0x6Cu, &ignored_2, &length);
+						local->at_68.f = (float)length;
 						local->at_58 = 0xBF800000u;
 						local->at_F8[1] = frame + 0x6Cu;
 						local->at_100.u = frame + 0x6Cu;
-						ebx = local->at_F8[1];
-						eax = local->at_100.u;
-						f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_58));
-						t19 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_58));
-						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_58));
-						MEMF(eax + 4u) = (float)f1;
-						MEMF(eax + 8u) = (float)t19;
-						ecx = local->at_24[6];
-						edx = local->at_24[7];
-						local->at_84[0] = local->at_24[5];
-						local->at_84[1] = ecx;
-						local->at_84[2] = edx;
+						back_direction_2 = local->at_F8[1];
+						back_direction_3 = local->at_100.u;
+						y = x87_round((double)Vector3_y(back_direction_2) * x87_float(local->at_58));
+						t19 = x87_round((double)Vector3_z(back_direction_2) * x87_float(local->at_58));
+						Vector3_x(back_direction_3) = (float)x87_round((double)Vector3_x(back_direction_2) * x87_float(local->at_58));
+						Vector3_y(back_direction_3) = (float)y;
+						Vector3_z(back_direction_3) = (float)t19;
+						ecx = local->hit_normal[1];
+						edx = local->hit_normal[2];
+						local->position[0] = local->hit_normal[0];
+						local->position[1] = ecx;
+						local->position[2] = edx;
 						local->at_100.u = frame + 0x84u;
 						local->at_F8[1] = frame + 0x6Cu;
-						ebx = local->at_F8[1];
-						ecx = local->at_100.u;
-						local->at_B8.f = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-						f0 = x87_float(local->at_B8.u);
+						back_direction_2 = local->at_F8[1];
+						hit_normal = local->at_100.u;
+						local->at_AC[3].f = (float)x87_round(x87_round((double)Vector3_z(back_direction_2) * (double)Vector3_z(hit_normal)) + x87_round(x87_round((double)Vector3_y(back_direction_2) * (double)Vector3_y(hit_normal)) + x87_round((double)Vector3_x(back_direction_2) * (double)Vector3_x(hit_normal))));
+						f0 = x87_float(local->at_AC[3].u);
 						local->at_F8[0] = frame + 0x84u;
 						local->at_100.f = (float)x87_round(f0 + f0);
 						local->at_F8[1] = frame + 0x78u;
-						ebx = local->at_F8[0];
-						eax = local->at_F8[1];
-						f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_100.u));
-						t20 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_100.u));
-						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_100.u));
-						MEMF(eax + 4u) = (float)f1;
-						MEMF(eax + 8u) = (float)t20;
+						hit_normal_2 = local->at_F8[0];
+						reflection_2 = local->at_F8[1];
+						y = x87_round((double)Vector3_y(hit_normal_2) * x87_float(local->at_100.u));
+						t20 = x87_round((double)Vector3_z(hit_normal_2) * x87_float(local->at_100.u));
+						Vector3_x(reflection_2) = (float)x87_round((double)Vector3_x(hit_normal_2) * x87_float(local->at_100.u));
+						Vector3_y(reflection_2) = (float)y;
+						Vector3_z(reflection_2) = (float)t20;
 						local->at_F8[0] = frame + 0x78u;
-						edx = esi + 0x1Cu;
+						velocity_3 = next + 0x1Cu;
 						local->at_F8[1] = frame + 0x6Cu;
-						local->at_100.u = edx;
-						ebx = local->at_F8[0];
-						ecx = local->at_F8[1];
-						eax = local->at_100.u;
-						f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-						t21 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-						MEMF(eax + 4u) = (float)f1;
-						MEMF(eax + 8u) = (float)t21;
-						local->at_F8[1] = edx;
-						local->at_100.u = edx;
-						ebx = local->at_F8[1];
-						eax = local->at_100.u;
-						f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_68.u));
-						t22 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_68.u));
-						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_68.u));
-						MEMF(eax + 4u) = (float)f1;
-						MEMF(eax + 8u) = (float)t22;
-						edx = local->at_24[9];
-						eax = esi + 4u;
-						MEM32(eax) = local->at_24[8];
-						ecx = local->at_24[10];
-						MEM32(esi + 8u) = edx;
-						edx = local->at_24[8];
-						MEM32(esi + 0xCu) = ecx;
-						ecx = local->at_24[9];
-						MEM32(esi + 0x10u) = edx;
-						edx = local->at_24[10];
-						MEM32(esi + 0x14u) = ecx;
-						MEM32(esi + 0x18u) = edx;
-						ecx = MEM32(object_2 + 0x1A0u);
-						if (ecx != 0u)
+						local->at_100.u = velocity_3;
+						reflection = local->at_F8[0];
+						back_direction = local->at_F8[1];
+						velocity_2 = local->at_100.u;
+						y = x87_round((double)Vector3_y(reflection) - (double)Vector3_y(back_direction));
+						t21 = x87_round((double)Vector3_z(reflection) - (double)Vector3_z(back_direction));
+						Vector3_x(velocity_2) = (float)x87_round((double)Vector3_x(reflection) - (double)Vector3_x(back_direction));
+						Vector3_y(velocity_2) = (float)y;
+						Vector3_z(velocity_2) = (float)t21;
+						local->at_F8[1] = velocity_3;
+						local->at_100.u = velocity_3;
+						velocity = local->at_F8[1];
+						velocity_2 = local->at_100.u;
+						y = x87_round((double)Vector3_y(velocity) * x87_float(local->at_68.u));
+						t22 = x87_round((double)Vector3_z(velocity) * x87_float(local->at_68.u));
+						Vector3_x(velocity_2) = (float)x87_round((double)Vector3_x(velocity) * x87_float(local->at_68.u));
+						Vector3_y(velocity_2) = (float)y;
+						Vector3_z(velocity_2) = (float)t22;
+						hit_y = local->hit_point[1].f;
+						vector3 = next + 4u;
+						Vector3_x(vector3) = local->hit_point[0].f;
+						hit_z = local->hit_point[2].f;
+						Vector3_y(vcParticle_position_VA(next)) = hit_y;
+						hit_x_tail = local->hit_point[0].f;
+						Vector3_z(vcParticle_position_VA(next)) = hit_z;
+						hit_y_tail = local->hit_point[1].f;
+						Vector3_x(vcParticle_tail_position_VA(next)) = hit_x_tail;
+						hit_z_tail = local->hit_point[2].f;
+						Vector3_y(vcParticle_tail_position_VA(next)) = hit_y_tail;
+						Vector3_z(vcParticle_tail_position_VA(next)) = hit_z_tail;
+						hit_callback = vcParticleSystem_hit_callback(vc_particle_system);
+						if (hit_callback != 0u)
 						{
-							eax = x86_icall(ecx, 0x00132B42u, 0x00132B44u, 6, saved_handle, frame + 0x24u, eax, frame + 0x84u, local->at_B8.u, MEM32(object_2 + 0x1A4u));
-							if (eax == 0u)
-								MEM32(esi + 0x30u) = eax;
+							vector3 = x86_icall(hit_callback, 0x00132B42u, 0x00132B44u, 6, handle_2, frame + 0x24u, vector3, frame + 0x84u, local->at_AC[3].u, vcParticleSystem_hit_callback_data(vc_particle_system));
+							if (vector3 == 0u)
+								vcParticle_life_left_ms(next) = vector3;
 						}
 					}
 				}
-				ebx_2 = (uint8_t)MEM32(object_2 + 0xECu);
-				if ((ebx_2 & 1u) != 0u)
+				flags_2 = (uint8_t)vcParticleSystem_flags(vc_particle_system);
+				if ((flags_2 & 1u) != 0u)
 				{
-					BoxAddPoint(eax, esi + 4u, frame + 0x90u);
-					if ((ebx_2 & 2u) != 0u)
-						BoxAddPoint(eax, esi + 0x10u, frame + 0x90u);
+					BoxAddPoint(vector3, next + 4u, frame + 0x90u);
+					if ((flags_2 & 2u) != 0u)
+						BoxAddPoint(vector3, next + 0x10u, frame + 0x90u);
 				}
-				eax = esi;
-				esi = MEM32(esi + 0x40u);
+				vc_particle = next;
+				next = vcParticle_next(next);
 			}
 			else
 			{
-				MEM32(eax + 0x40u) = MEM32(esi + 0x40u);
-				MEM32(esi + 0x40u) = MEM32(object_2 + 0x184u);
-				ecx = MEM32(object_2 + 0x17Cu);
-				MEM32(object_2 + 0x184u) = esi;
-				esi = MEM32(eax + 0x40u);
-				MEM32(object_2 + 0x17Cu) = ecx - 1u;
+				vcParticle_next(vc_particle) = vcParticle_next(next);
+				vcParticle_next(next) = vcParticleSystem_free_particle(vc_particle_system);
+				live_count = vcParticleSystem_live_count(vc_particle_system);
+				vcParticleSystem_free_particle(vc_particle_system) = next;
+				next = vcParticle_next(vc_particle);
+				vcParticleSystem_live_count(vc_particle_system) = live_count - 1u;
 			}
-		} while (esi != 0u);
+		} while (next != 0u);
 	}
-	if ((MEM8(object_2 + 0xECu) & 1u) != 0u)
+	if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u) != 0u)
 	{
-		f0 = x87_round(FLOAT_AT(object_2 + 0x10Cu) + FLOAT_AT(object_2 + 0x108u));
+		f0 = x87_round((double)vcParticleSystem_size_spread(vc_particle_system) + (double)vcParticleSystem_size(vc_particle_system));
 		local->at_100.u = frame + 0xECu;
 		local->at_EC[0] = (float)f0;
 		local->at_F8[1] = frame + 0x90u;
 		local->at_EC[1] = (float)f0;
 		local->at_EC[2] = (float)f0;
-		ebx = local->at_F8[1];
-		ecx = local->at_100.u;
-		eax = frame + 0x90u;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t23 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t23;
+		bounds_min = local->at_F8[1];
+		size_margin = local->at_100.u;
+		bounds_min_2 = frame + 0x90u;
+		y = x87_round((double)Vector3_y(bounds_min) - (double)Vector3_y(size_margin));
+		t23 = x87_round((double)Vector3_z(bounds_min) - (double)Vector3_z(size_margin));
+		Vector3_x(bounds_min_2) = (float)x87_round((double)Vector3_x(bounds_min) - (double)Vector3_x(size_margin));
+		Vector3_y(bounds_min_2) = (float)y;
+		Vector3_z(bounds_min_2) = (float)t23;
 		local->at_100.u = frame + 0xECu;
 		local->at_F8[1] = frame + 0x9Cu;
-		ebx = local->at_F8[1];
-		ecx = local->at_100.u;
-		eax = frame + 0x9Cu;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-		t24 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t24;
-		BoundingBoxTransformToLocal(object_2 + 0x60u, frame + 0x90u, object_2, object_2 + 0x24u);
-		SceneObjectInsertBoundsAndHitBounds(object_2, object_2, object_2 + 0x24u, &ignored_2, &ignored_3);
+		bounds_max = local->at_F8[1];
+		size_margin = local->at_100.u;
+		bounds_max_2 = frame + 0x9Cu;
+		y = x87_round((double)Vector3_y(bounds_max) + (double)Vector3_y(size_margin));
+		t24 = x87_round((double)Vector3_z(bounds_max) + (double)Vector3_z(size_margin));
+		Vector3_x(bounds_max_2) = (float)x87_round((double)Vector3_x(bounds_max) + (double)Vector3_x(size_margin));
+		Vector3_y(bounds_max_2) = (float)y;
+		Vector3_z(bounds_max_2) = (float)t24;
+		BoundingBoxTransformToLocal(vc_particle_system + 0x60u, frame + 0x90u, vc_particle_system, vc_particle_system + 0x24u);
+		SceneObjectInsertBoundsAndHitBounds(ignored_2, vc_particle_system, vc_particle_system, vc_particle_system + 0x24u);
 	}
-	ecx = MEM32(object_2 + 0x28u);
-	eax = object_2 + 0x24u;
-	MEM32(object_2 + 0x194u) = MEM32(object_2 + 0x24u);
-	edx = MEM32(object_2 + 0x2Cu);
-	MEM32(object_2 + 0x198u) = ecx;
-	MEM32(object_2 + 0x19Cu) = edx;
-	MEM32(object_2 + 0x18Cu) = saved_time;
-	ecx = MEM32(object_2 + 0x100u);
-	if (ecx == 0u || MEM32(object_2 + 0x188u) <= MEM32(object_2 + 0x114u) + MEM32(object_2 + 0x110u) + ecx)
+	system_position_y = Vector3_y(vcSceneObject_position_VA(vc_particle_system));
+	position_3 = vc_particle_system + 0x24u;
+	Vector3_x(vcParticleSystem_last_position_VA(vc_particle_system)) = Vector3_x(vcSceneObject_position_VA(vc_particle_system));
+	system_position_z = Vector3_z(vcSceneObject_position_VA(vc_particle_system));
+	Vector3_y(vcParticleSystem_last_position_VA(vc_particle_system)) = system_position_y;
+	Vector3_z(vcParticleSystem_last_position_VA(vc_particle_system)) = system_position_z;
+	vcParticleSystem_last_update(vc_particle_system) = time_3;
+	emit_duration_ms = vcParticleSystem_emit_duration_ms(vc_particle_system);
+	if (emit_duration_ms == 0u || vcParticleSystem_age_ms(vc_particle_system) <= vcParticleSystem_life_spread_ms(vc_particle_system) + vcParticleSystem_life_ms(vc_particle_system) + emit_duration_ms)
 	{
-		if ((MEM8(object_2 + 0xECu) & 0x10u) == 0u || MEM32(object_2 + 0x17Cu) != 0u)
+		if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 0x10u) == 0u || (uint32_t)vcParticleSystem_live_count(vc_particle_system) != 0u)
 		{
 			g_esp = g_esp + 0x108u;
 			return 1u;
@@ -717,13 +722,13 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 		g_esp = g_esp + 0x108u;
 		return 0u;
 	}
-	MEM32(object_2 + 0x60u) = 0x7F7FFFFFu;
-	MEM32(object_2 + 0x64u) = 0x7F7FFFFFu;
-	MEM32(object_2 + 0x68u) = 0x7F7FFFFFu;
-	MEM32(object_2 + 0x6Cu) = 0xFF7FFFFFu;
-	MEM32(object_2 + 0x70u) = 0xFF7FFFFFu;
-	MEM32(object_2 + 0x74u) = 0xFF7FFFFFu;
-	SceneObjectInsertBoundsAndHitBounds(object_2, object_2, eax, &ignored_2, &ignored_3);
+	LevelBox_min_x(vcSceneObject_bounds_VA(vc_particle_system)) = 3.4028235e+38f;
+	LevelBox_min_y(vcSceneObject_bounds_VA(vc_particle_system)) = 3.4028235e+38f;
+	LevelBox_min_z(vcSceneObject_bounds_VA(vc_particle_system)) = 3.4028235e+38f;
+	LevelBox_max_x(vcSceneObject_bounds_VA(vc_particle_system)) = -3.4028235e+38f;
+	LevelBox_max_y(vcSceneObject_bounds_VA(vc_particle_system)) = -3.4028235e+38f;
+	LevelBox_max_z(vcSceneObject_bounds_VA(vc_particle_system)) = -3.4028235e+38f;
+	SceneObjectInsertBoundsAndHitBounds(position_3, vc_particle_system, vc_particle_system, position_3);
 	g_esp = g_esp + 0x108u;
 	return 0u;
 }
@@ -738,152 +743,147 @@ typedef volatile struct
 uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
 	vcParticleSystemQueueDraw_Locals *local = NULL;
-	uint32_t zero = 0;
-	uint32_t draw_record = 0, draw_record_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, view_2 = 0;
-	uint32_t saved_visible = 0;
+	uint32_t box_corner = 0, clip_flags = 0, cull_result = 0, draw_record = 0, draw_record_2 = 0, frame = 0, object_data = 0, object_record = 0, vc_class = 0, vc_particle_system = 0, vc_particle_system_handle = 0, view_2 = 0, view_direction = 0;
+	uint32_t visible_2 = 0;
 
 	g_esp = g_esp - 0x78u;
 	frame = g_esp;
 	local = (vcParticleSystemQueueDraw_Locals *)XBOX_PTR(frame);
-	saved_visible = visible;
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	visible_2 = visible;
+	vc_particle_system_handle = handle;
+	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			edi = 0u;
+		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = handle_2;
-			edi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = edi;
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
+			vcObjectCacheHandle = vc_particle_system_handle;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		edi = vcObjectCacheData;
-	eax = MEM32(edi + 0x17Cu);
-	ebp = 0x7Fu;
-	if (eax == 0u)
+		vc_particle_system = vcObjectCacheData;
+	cull_result = vcParticleSystem_live_count(vc_particle_system);
+	clip_flags = 0x7Fu;
+	if (cull_result == 0u)
 	{
 		g_esp = g_esp + 0x78u;
-		return eax;
+		return cull_result;
 	}
 	view_2 = view;
-	PlaneSetTransformInverse(frame + 0x18u, view_2 + 0x90u, edi, edi + 0x24u);
-	if (saved_visible == 0u)
+	PlaneSetTransformInverse(frame + 0x18u, view_2 + 0x90u, vc_particle_system, vc_particle_system + 0x24u);
+	if (visible_2 == 0u)
 	{
-		BoxClassifyAgainstPlanes(frame + 0x18u, edi + 0x60u, &eax, &ignored_2);
-		if (eax == 0u)
+		cull_result = BoxClassifyAgainstPlanes(frame + 0x18u, vc_particle_system + 0x60u);
+		if (cull_result == 0u)
 		{
 			g_esp = g_esp + 0x78u;
-			return eax;
+			return cull_result;
 		}
-		zero = eax - 2u == 0u;
-		ebp = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+		clip_flags = (((cull_result != 2u) - 1u) & 0x1Fu) + 0x60u;
 	}
-	BoxGetCornersByDirection(edi + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &edx);
-	draw_record = ArrayAppendSlot(edx, view_2, 1u);
+	BoxGetCornersByDirection(vc_particle_system + 0x60u, frame + 0x18u, frame, frame + 0xCu);
+	draw_record = ArrayAppendSlot(view_2, 1u);
 	draw_record_2 = draw_record;
 	DrawRecord_draw(draw_record_2) = vcParticleSystemDraw_VA;
-	DrawRecord_object(draw_record_2) = handle_2;
-	MEM32(draw_record_2 + 0x48u) = 0u;
-	ebx = frame + 0x18u;
-	ecx = frame;
-	DrawRecord_depth(draw_record_2) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) - (double)local->at_24);
-	eax = MEM32(edi + 0xC8u);
-	vcObjectCacheResolve(&eax, &ignored_2);
-	if (eax == 0u)
+	DrawRecord_object(draw_record_2) = vc_particle_system_handle;
+	DrawRecord_part(draw_record_2) = 0u;
+	view_direction = frame + 0x18u;
+	box_corner = frame;
+	DrawRecord_depth(draw_record_2) = (float)x87_round((float)x87_round(x87_round((double)Vector3_z(view_direction) * (double)Vector3_z(box_corner)) + x87_round(x87_round((double)Vector3_y(view_direction) * (double)Vector3_y(box_corner)) + x87_round((double)Vector3_x(view_direction) * (double)Vector3_x(box_corner)))) - (double)local->at_24);
+	object_record = vcParticleSystem_object(vc_particle_system);
+	object_data = vcObjectCacheResolve(object_record);
+	if (object_data == 0u)
 		DrawRecord_sort_order(draw_record_2) = 0x32;
 	else
-		DrawRecord_sort_order(draw_record_2) = MEM32(eax + 0x40u);
-	eax = MEM32(edi + 0xC8u);
-	DrawRecord_sort_handle(draw_record_2) = eax;
-	MEM32(draw_record_2 + 0x54u) = ebp;
+		DrawRecord_sort_order(draw_record_2) = MEM32(object_data + 0x40u);
+	cull_result = vcParticleSystem_object(vc_particle_system);
+	DrawRecord_sort_handle(draw_record_2) = cull_result;
+	DrawRecord_clip_flags(draw_record_2) = clip_flags;
 	g_esp = g_esp + 0x78u;
-	return eax;
+	return cull_result;
 }
 
 /* Computes the box a particle system's particles can reach, from its emitter box, cone, speeds, life,
    acceleration and particle size, and puts it in the scene. */
-void vcParticleSystemComputeBounds(uint32_t *p_eax, uint32_t *p_edx)
+uint32_t vcParticleSystemComputeBounds(uint32_t handle)
 {
-	uint32_t eax = *p_eax;
-	uint32_t eax_2 = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
-	uint32_t stack_6C = 0, stack_74 = 0, stack_78 = 0, stack_7C = 0, stack_80 = 0, stack_84 = 0, stack_88 = 0, stack_8C = 0;
-	float stack = 0, stack_90 = 0;
-	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, t1 = 0, t2 = 0, t3 = 0;
+	uint32_t axis_offset = 0, emitter_max = 0, emitter_min = 0, emitter_size = 0, frame = 0, ignored = 0, ignored_2 = 0, longest_life_ms = 0, result = 0, vc_particle_system = 0, vc_particle_system_2 = 0;
+	uint32_t stack_74 = 0, stack_84 = 0, stack_88 = 0, emitter_size_2 = 0;
+	float spread_angle = 0, stack = 0, stack_78 = 0, stack_7C = 0, stack_80 = 0, stack_90 = 0, stack_8C = 0;
+	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x68u;
 	frame = g_esp;
-	if (eax != vcObjectCacheHandle)
+	if (handle != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (handle == 0u || (handle & ~0xFFFFFFu) != 0u)
+			vc_particle_system = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax_2 = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-			vcObjectCacheData = eax_2;
-			esi = eax_2;
+			vcObjectCacheHandle = handle;
+			vc_particle_system_2 = MEM32((handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle >> 16)));
+			vcObjectCacheData = vc_particle_system_2;
+			vc_particle_system = vc_particle_system_2;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	eax_2 = MEM32(esi + 0x180u);
-	*p_edx = esi + 0xF4u;
-	stack_8C = *p_edx;
-	if (eax_2 == 0u)
+		vc_particle_system = vcObjectCacheData;
+	result = vcParticleSystem_particles(vc_particle_system);
+	emitter_size_2 = vc_particle_system + 0xF4u;
+	if (result == 0u)
 	{
 		g_esp = g_esp + 0x68u;
-		*p_eax = eax_2;
-		return;
+		return result;
 	}
-	eax_2 = MEM32(esi + 0x114u) + MEM32(esi + 0x110u);
-	MEM32(frame + 0x34u) = eax_2;
+	longest_life_ms = vcParticleSystem_life_spread_ms(vc_particle_system) + vcParticleSystem_life_ms(vc_particle_system);
+	MEM32(frame + 0x34u) = longest_life_ms;
 	f0 = (double)(int32_t)MEM32(frame + 0x34u);
-	if ((int32_t)eax_2 < 0)
+	if ((int32_t)longest_life_ms < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	MEMF(frame + 0x18u) = (float)x87_round(f0 * 0.001f);
-	if (!(FLOAT_AT(esi + 0x12Cu) < 1.8e+02))
-		stack_6C = 0x43340000u;
+	if (!((double)vcParticleSystem_spread_angle(vc_particle_system) < 1.8e+02))
+		spread_angle = 1.8e+02;
 	else
-		stack_6C = MEM32(esi + 0x12Cu);
-	Matrix3x3MultiplyVectorTransposed(frame + 0x1Cu, esi, esi + 0xBCu, &ignored, &ignored_2);
-	ebx = stack_8C;
-	eax_2 = frame + 0x28u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(0xBF000000u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0xBF000000u));
-	MEMF(eax_2) = (float)x87_round(FLOAT_AT(ebx) * x87_float(0xBF000000u));
-	MEMF(eax_2 + 4u) = (float)f1;
-	MEMF(eax_2 + 8u) = (float)t1;
-	ebx = stack_8C;
-	eax_2 = frame + 0x40u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x3F000000u));
-	t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x3F000000u));
-	MEMF(eax_2) = (float)x87_round(FLOAT_AT(ebx) * x87_float(0x3F000000u));
-	MEMF(eax_2 + 4u) = (float)f1;
-	MEMF(eax_2 + 8u) = (float)t2;
+		spread_angle = vcParticleSystem_spread_angle(vc_particle_system);
+	Matrix3x3MultiplyVectorTransposed(frame + 0x1Cu, vc_particle_system, vc_particle_system + 0xBCu, &ignored, &ignored_2);
+	emitter_size = emitter_size_2;
+	emitter_min = frame + 0x28u;
+	y = x87_round((double)Vector3_y(emitter_size) * x87_float(0xBF000000u));
+	t1 = x87_round((double)Vector3_z(emitter_size) * x87_float(0xBF000000u));
+	Vector3_x(emitter_min) = (float)x87_round((double)Vector3_x(emitter_size) * x87_float(0xBF000000u));
+	Vector3_y(emitter_min) = (float)y;
+	Vector3_z(emitter_min) = (float)t1;
+	emitter_size = emitter_size_2;
+	emitter_max = frame + 0x40u;
+	y = x87_round((double)Vector3_y(emitter_size) * x87_float(0x3F000000u));
+	t2 = x87_round((double)Vector3_z(emitter_size) * x87_float(0x3F000000u));
+	Vector3_x(emitter_max) = (float)x87_round((double)Vector3_x(emitter_size) * x87_float(0x3F000000u));
+	Vector3_y(emitter_max) = (float)y;
+	Vector3_z(emitter_max) = (float)t2;
 	f0 = 0.0f;
 	stack_88 = MEM32(frame + 0x28u);
-	stack = (float)x87_round(x87_float(stack_6C) + 45.0);
+	stack = (float)x87_round(spread_angle + 45.0);
 	stack_84 = MEM32(frame + 0x2Cu);
-	stack_80 = MEM32(frame + 0x30u);
-	stack_7C = MEM32(frame + 0x40u);
-	stack_78 = MEM32(frame + 0x44u);
+	stack_80 = MEMF(frame + 0x30u);
+	stack_7C = MEMF(frame + 0x40u);
+	stack_78 = MEMF(frame + 0x44u);
 	stack_74 = MEM32(frame + 0x48u);
 	do
 	{
 		if (f0 > stack)
 			break;
-		if (!(f0 < x87_float(stack_6C)))
-			f1 = x87_float(stack_6C);
+		if (!(f0 < spread_angle))
+			f1 = spread_angle;
 		else
 			f1 = f0;
 		f1 = x87_round(f1 * 0.017453292f);
 		MEMD(frame + 0x34u) = f1;
 		f1 = x87_sin(f1);
 		f2 = 0.0f;
-		MEMF(frame + 0x5Cu) = (float)x87_round(FLOAT_AT(esi + 0x120u) + FLOAT_AT(esi + 0x124u));
+		MEMF(frame + 0x5Cu) = (float)x87_round((double)vcParticleSystem_speed(vc_particle_system) + (double)vcParticleSystem_speed_spread(vc_particle_system));
 		MEMF(frame + 0x34u) = (float)x87_cos(MEMD(frame + 0x34u));
 		do
 		{
@@ -893,322 +893,314 @@ void vcParticleSystemComputeBounds(uint32_t *p_eax, uint32_t *p_edx)
 			MEMF(frame + 0x4Cu) = (float)x87_round(x87_sin(f4) * f1);
 			for (;;)
 			{
-				ecx = 0u;
+				axis_offset = 0u;
 				MEMF(frame + 0x50u) = (float)x87_round(FLOAT_AT(frame + 0x60u) * f3);
 				MEMF(frame + 0x54u) = (float)x87_round(FLOAT_AT(frame + 0x4Cu) * f3);
 				MEMF(frame + 0x58u) = (float)x87_round(FLOAT_AT(frame + 0x34u) * f3);
 				do
 				{
-					stack_8C = float_to_bits((float)x87_round(x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x18u) * FLOAT_AT(frame + 0x1Cu + ecx)) * 0.5) + FLOAT_AT(frame + 0x50u + ecx)) * FLOAT_AT(frame + 0x18u)));
+					stack_8C = (float)x87_round(x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x18u) * FLOAT_AT(frame + 0x1Cu + axis_offset)) * 0.5) + FLOAT_AT(frame + 0x50u + axis_offset)) * FLOAT_AT(frame + 0x18u));
 					f4 = 0.0f;
-					if (FLOAT_AT(frame + 0x1Cu + ecx) > 0.0001f || FLOAT_AT(frame + 0x1Cu + ecx) < -0.0001f)
+					if (FLOAT_AT(frame + 0x1Cu + axis_offset) > 0.0001f || FLOAT_AT(frame + 0x1Cu + axis_offset) < -0.0001f)
 					{
-						f5 = -x87_round(FLOAT_AT(frame + 0x50u + ecx) / FLOAT_AT(frame + 0x1Cu + ecx));
+						f5 = -x87_round(FLOAT_AT(frame + 0x50u + axis_offset) / FLOAT_AT(frame + 0x1Cu + axis_offset));
 						stack_90 = (float)f5;
 						if (f5 > 0.0f && stack_90 < FLOAT_AT(frame + 0x18u))
-							f4 = x87_round(x87_round(x87_round(x87_round(stack_90 * FLOAT_AT(frame + 0x1Cu + ecx)) * 0.5) + FLOAT_AT(frame + 0x50u + ecx)) * stack_90);
+							f4 = x87_round(x87_round(x87_round(x87_round(stack_90 * FLOAT_AT(frame + 0x1Cu + axis_offset)) * 0.5) + FLOAT_AT(frame + 0x50u + axis_offset)) * stack_90);
 					}
-					if (!(x87_float(stack_8C) < f4))
+					if (!(stack_8C < f4))
 						f5 = f4;
 					else
-						f5 = x87_float(stack_8C);
-					MEMF(frame + 0xCu + ecx) = (float)f5;
-					f6 = x87_round(f5 + FLOAT_AT(frame + 0x28u + ecx));
+						f5 = stack_8C;
+					MEMF(frame + 0xCu + axis_offset) = (float)f5;
+					f6 = x87_round(f5 + FLOAT_AT(frame + 0x28u + axis_offset));
 					stack_90 = (float)f6;
 					if (f6 < f5)
-						MEMF(frame + 0xCu + ecx) = stack_90;
-					if (x87_float(stack_8C) > f4)
-						f4 = x87_float(stack_8C);
-					MEMF(frame + ecx) = (float)f4;
-					f5 = x87_round(f4 + FLOAT_AT(frame + 0x40u + ecx));
+						MEMF(frame + 0xCu + axis_offset) = stack_90;
+					if (stack_8C > f4)
+						f4 = stack_8C;
+					MEMF(frame + axis_offset) = (float)f4;
+					f5 = x87_round(f4 + FLOAT_AT(frame + 0x40u + axis_offset));
 					stack_90 = (float)f5;
 					if (f5 > f4)
-						MEMF(frame + ecx) = stack_90;
-					ecx += 4u;
-				} while ((int32_t)ecx < 0xC);
+						MEMF(frame + axis_offset) = stack_90;
+					axis_offset += 4u;
+				} while ((int32_t)axis_offset < 0xC);
 				if (FLOAT_AT(frame + 0xCu) < x87_float(stack_88))
 					stack_88 = MEM32(frame + 0xCu);
 				if (FLOAT_AT(frame + 0x10u) < x87_float(stack_84))
 					stack_84 = MEM32(frame + 0x10u);
-				if (FLOAT_AT(frame + 0x14u) < x87_float(stack_80))
-					stack_80 = MEM32(frame + 0x14u);
-				if (FLOAT_AT(frame + 0xCu) > x87_float(stack_7C))
-					stack_7C = MEM32(frame + 0xCu);
-				if (FLOAT_AT(frame + 0x10u) > x87_float(stack_78))
-					stack_78 = MEM32(frame + 0x10u);
+				if (FLOAT_AT(frame + 0x14u) < stack_80)
+					stack_80 = MEMF(frame + 0x14u);
+				if (FLOAT_AT(frame + 0xCu) > stack_7C)
+					stack_7C = MEMF(frame + 0xCu);
+				if (FLOAT_AT(frame + 0x10u) > stack_78)
+					stack_78 = MEMF(frame + 0x10u);
 				if (FLOAT_AT(frame + 0x14u) > x87_float(stack_74))
 					stack_74 = MEM32(frame + 0x14u);
 				if (FLOAT_AT(frame) < x87_float(stack_88))
 					stack_88 = MEM32(frame);
 				if (FLOAT_AT(frame + 4u) < x87_float(stack_84))
 					stack_84 = MEM32(frame + 4u);
-				if (FLOAT_AT(frame + 8u) < x87_float(stack_80))
-					stack_80 = MEM32(frame + 8u);
-				if (FLOAT_AT(frame) > x87_float(stack_7C))
-					stack_7C = MEM32(frame);
-				if (FLOAT_AT(frame + 4u) > x87_float(stack_78))
-					stack_78 = MEM32(frame + 4u);
+				if (FLOAT_AT(frame + 8u) < stack_80)
+					stack_80 = MEMF(frame + 8u);
+				if (FLOAT_AT(frame) > stack_7C)
+					stack_7C = MEMF(frame);
+				if (FLOAT_AT(frame + 4u) > stack_78)
+					stack_78 = MEMF(frame + 4u);
 				if (FLOAT_AT(frame + 8u) > x87_float(stack_74))
 					stack_74 = MEM32(frame + 8u);
-				if (!(FLOAT_AT(esi + 0x124u) > 0.0f) || !(f3 > FLOAT_AT(esi + 0x120u)))
+				if (!((double)vcParticleSystem_speed_spread(vc_particle_system) > 0.0f) || !(f3 > (double)vcParticleSystem_speed(vc_particle_system)))
 					break;
-				f3 = x87_round(FLOAT_AT(esi + 0x120u) - FLOAT_AT(esi + 0x124u));
+				f3 = x87_round((double)vcParticleSystem_speed(vc_particle_system) - (double)vcParticleSystem_speed_spread(vc_particle_system));
 			}
 			f2 = x87_round(f2 + 9e+01);
 		} while (f2 < 3.6e+02);
 		f0 = x87_round(f0 + 45.0);
 	} while (f0 <= 1.8e+02);
-	f0 = x87_round(FLOAT_AT(esi + 0x10Cu) + FLOAT_AT(esi + 0x108u));
-	stack_80 = float_to_bits((float)x87_round(x87_float(stack_80) - f0));
-	MEM32(esi + 0x68u) = stack_80;
-	stack_7C = float_to_bits((float)x87_round(f0 + x87_float(stack_7C)));
-	MEM32(esi + 0x6Cu) = stack_7C;
-	stack_78 = float_to_bits((float)x87_round(f0 + x87_float(stack_78)));
-	*p_edx = stack_78;
+	f0 = x87_round((double)vcParticleSystem_size_spread(vc_particle_system) + (double)vcParticleSystem_size(vc_particle_system));
+	stack_80 = (float)x87_round(stack_80 - f0);
+	LevelBox_min_z(vcSceneObject_bounds_VA(vc_particle_system)) = stack_80;
+	stack_7C = (float)x87_round(f0 + stack_7C);
+	LevelBox_max_x(vcSceneObject_bounds_VA(vc_particle_system)) = stack_7C;
+	stack_78 = (float)x87_round(f0 + stack_78);
 	t3 = x87_round(x87_float(stack_84) - f0);
-	MEM32(esi + 0x70u) = *p_edx;
+	LevelBox_max_y(vcSceneObject_bounds_VA(vc_particle_system)) = stack_78;
 	stack_74 = float_to_bits((float)x87_round(f0 + x87_float(stack_74)));
-	eax_2 = stack_74;
-	MEM32(esi + 0x74u) = eax_2;
-	MEMF(esi + 0x60u) = (float)x87_round(x87_float(stack_88) - f0);
-	MEMF(esi + 0x64u) = (float)t3;
-	SceneObjectInsertBoundsAndHitBounds(esi, esi, esi + 0x24u, &eax_2, p_edx);
+	result = stack_74;
+	LevelBox_max_z_BITS(vcSceneObject_bounds_VA(vc_particle_system)) = result;
+	LevelBox_min_x(vcSceneObject_bounds_VA(vc_particle_system)) = (float)x87_round(x87_float(stack_88) - f0);
+	LevelBox_min_y(vcSceneObject_bounds_VA(vc_particle_system)) = (float)t3;
+	result = SceneObjectInsertBoundsAndHitBounds(result, vc_particle_system, vc_particle_system, vc_particle_system + 0x24u);
 	g_esp = g_esp + 0x68u;
-	*p_eax = eax_2;
+	return result;
 }
 
 /* Gives a particle system room for a number of particles (particle_capacity, a new array only when it
    changes), with every particle free and its age at 0. */
-void vcParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
+void vcParticleSystemSetCount(uint32_t handle, uint32_t count)
 {
-	uint32_t count_2 = 0, eax = 0, edx_2 = 0, esi = 0, handle_2 = 0;
+	uint32_t count_2 = 0, particles = 0, vc_particle_system = 0, vc_particle_system_2 = 0, vc_particle_system_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_particle_system_handle = handle;
+	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
+			vc_particle_system_2 = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			edx = vcClassByType(handle_2 >> 16);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vcObjectCacheHandle = vc_particle_system_handle;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_particle_system_handle >> 16)));
+			vcObjectCacheData = vc_particle_system;
+			vc_particle_system_2 = vc_particle_system;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
+		vc_particle_system_2 = vcObjectCacheData;
 	count_2 = count;
-	if (MEM32(esi + 0x178u) != count_2)
+	if ((uint32_t)vcParticleSystem_particle_capacity(vc_particle_system_2) != count_2)
 	{
-		edx_2 = MEM32(esi + 0x180u);
-		g_edx = edx_2;
-		x86_call(crt_free, 0x001333D3u, 1, edx_2);
-		edx_2 = g_edx;
-		g_edx = edx_2;
+		x86_call(crt_free, 0x001333D3u, 1, vcParticleSystem_particles(vc_particle_system_2));
 		x86_call(crt_calloc, 0x001333DEu, 2, count_2 + 1u, 0x48u);
-		eax = g_eax;
-		MEM32(esi + 0x178u) = count_2;
-		MEM32(esi + 0x180u) = eax;
-		ObjectBuildElementFreeList(esi);
-		MEM32(esi + 0x188u) = 0u;
+		particles = g_eax;
+		vcParticleSystem_particle_capacity(vc_particle_system_2) = count_2;
+		vcParticleSystem_particles(vc_particle_system_2) = particles;
+		ObjectBuildElementFreeList(vc_particle_system_2);
+		vcParticleSystem_age_ms(vc_particle_system_2) = 0u;
 		return;
 	}
-	if (MEM32(esi + 0x180u) == 0u)
+	if (vcParticleSystem_particles(vc_particle_system_2) == 0u)
 	{
-		g_edx = edx;
 		x86_call(crt_calloc, 0x001333FCu, 2, count_2 + 1u, 0x48u);
-		eax = g_eax;
-		MEM32(esi + 0x180u) = eax;
+		particles = g_eax;
+		vcParticleSystem_particles(vc_particle_system_2) = particles;
 	}
-	ObjectBuildElementFreeList(esi);
-	MEM32(esi + 0x188u) = 0u;
+	ObjectBuildElementFreeList(vc_particle_system_2);
+	vcParticleSystem_age_ms(vc_particle_system_2) = 0u;
 }
 
 /* Lets the system make particles again (clears bit 0x20), counting and timing from now. */
-uint32_t vcParticleSystemStartEmitting(uint32_t handle)
+void vcParticleSystemStartEmitting(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, handle_2 = 0;
+	uint32_t flags = 0, game_time = 0, result = 0, vc_class = 0, vc_particle_system_handle = 0;
 	uint8_t t1 = 0;
+	float position_y = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_particle_system_handle = handle;
+	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			eax = 0u;
+		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
+			result = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = eax;
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
+			vcObjectCacheHandle = vc_particle_system_handle;
+			result = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = result;
 		}
 	}
 	else
-		eax = vcObjectCacheData;
-	edx = vcGameTime;
-	ecx = MEM32(eax + 0xECu) & ~0x20u;
-	MEM32(eax + 0xECu) = ecx;
-	if ((ecx & 8u) == 0u)
+		result = vcObjectCacheData;
+	game_time = vcGameTime;
+	flags = vcParticleSystem_flags(result) & ~0x20u;
+	vcParticleSystem_flags(result) = flags;
+	if ((flags & 8u) == 0u)
 	{
-		MEM32(eax + 0x188u) = 0u;
-		MEM32(eax + 0x18Cu) = edx;
-		MEM32(eax + 0x190u) = edx;
+		vcParticleSystem_age_ms(result) = 0u;
+		vcParticleSystem_last_update(result) = game_time;
+		vcParticleSystem_last_spawn(result) = game_time;
 	}
 	else
 	{
-		MEM32(eax + 0xECu) = ecx | 0x1000u;
-		if (MEM32(eax + 0x188u) == 0u)
+		vcParticleSystem_flags(result) = flags | 0x1000u;
+		if (vcParticleSystem_age_ms(result) == 0u)
 		{
-			MEM32(eax + 0x18Cu) = edx;
-			MEM32(eax + 0x190u) = edx;
-			edx = MEM32(eax + 0x28u);
-			MEM32(eax + 0x194u) = MEM32(eax + 0x24u);
-			MEM32(eax + 0x19Cu) = MEM32(eax + 0x2Cu);
-			t1 = MEM8(eax + 0xECu) & 1u;
-			MEM32(eax + 0x198u) = edx;
+			vcParticleSystem_last_update(result) = game_time;
+			vcParticleSystem_last_spawn(result) = game_time;
+			position_y = Vector3_y(vcSceneObject_position_VA(result));
+			Vector3_x(vcParticleSystem_last_position_VA(result)) = Vector3_x(vcSceneObject_position_VA(result));
+			Vector3_z(vcParticleSystem_last_position_VA(result)) = Vector3_z(vcSceneObject_position_VA(result));
+			t1 = ((uint8_t)vcParticleSystem_flags(result)) & 1u;
+			Vector3_y(vcParticleSystem_last_position_VA(result)) = position_y;
 			if (t1 == 0u)
 			{
-				eax = handle_2;
-				vcParticleSystemComputeBounds(&eax, &edx);
+				result = vc_particle_system_handle;
+				vcParticleSystemComputeBounds(result);
 			}
-			vcObjectReleaseLater(handle_2, 0u);
-			return edx;
+			vcObjectReleaseLater(vc_particle_system_handle, 0u);
+			return;
 		}
 	}
-	edx = MEM32(eax + 0x28u);
-	MEM32(eax + 0x194u) = MEM32(eax + 0x24u);
-	MEM32(eax + 0x19Cu) = MEM32(eax + 0x2Cu);
-	t1 = MEM8(eax + 0xECu) & 1u;
-	MEM32(eax + 0x198u) = edx;
+	position_y = Vector3_y(vcSceneObject_position_VA(result));
+	Vector3_x(vcParticleSystem_last_position_VA(result)) = Vector3_x(vcSceneObject_position_VA(result));
+	Vector3_z(vcParticleSystem_last_position_VA(result)) = Vector3_z(vcSceneObject_position_VA(result));
+	t1 = ((uint8_t)vcParticleSystem_flags(result)) & 1u;
+	Vector3_y(vcParticleSystem_last_position_VA(result)) = position_y;
 	if (t1 == 0u)
 	{
-		eax = handle_2;
-		vcParticleSystemComputeBounds(&eax, &edx);
+		result = vc_particle_system_handle;
+		vcParticleSystemComputeBounds(result);
 	}
-	vcObjectReleaseLater(handle_2, 0u);
-	return edx;
+	vcObjectReleaseLater(vc_particle_system_handle, 0u);
 }
 
 /* Stops the system from making new particles (bit 0x20 of its flags); those alive finish their lives. */
 uint32_t vcParticleSystemStopEmitting(uint32_t handle)
 {
-	uint32_t eax = 0;
+	uint32_t vc_particle_system = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	vc_particle_system = handle;
+	if (vc_particle_system == vcObjectCacheHandle)
 	{
-		eax = vcObjectCacheData;
-		if (eax != 0u)
-			MEM32(eax + 0xECu) = MEM32(eax + 0xECu) | 0x20u;
-		return eax;
+		vc_particle_system = vcObjectCacheData;
+		if (vc_particle_system != 0u)
+			vcParticleSystem_flags(vc_particle_system) |= 0x20u;
+		return vc_particle_system;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-		return eax;
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	if (eax != 0u)
-		MEM32(eax + 0xECu) = MEM32(eax + 0xECu) | 0x20u;
-	return eax;
+	if (vc_particle_system == 0u || (vc_particle_system & ~0xFFFFFFu) != 0u)
+		return vc_particle_system;
+	vcObjectCacheHandle = vc_particle_system;
+	vc_particle_system = MEM32((vc_particle_system & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_particle_system >> 16)));
+	vcObjectCacheData = vc_particle_system;
+	if (vc_particle_system != 0u)
+		vcParticleSystem_flags(vc_particle_system) |= 0x20u;
+	return vc_particle_system;
 }
 
 /* Clears every particle of a system (vcParticleSystemSetCount with the same capacity) and starts it
    emitting again. */
-void vcParticleSystemRestart(uint32_t edx, uint32_t handle)
+void vcParticleSystemRestart(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, handle_2 = 0;
+	uint32_t vc_class = 0, vc_particle_system = 0, vc_particle_system_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_particle_system_handle = handle;
+	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			eax = 0u;
+		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
-			edx = (handle_2 & 0xFFFFu) * 0x4Cu;
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32(edx + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = eax;
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
+			vcObjectCacheHandle = vc_particle_system_handle;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		eax = vcObjectCacheData;
-	vcParticleSystemSetCount(edx, handle_2, MEM32(eax + 0x178u));
-	vcParticleSystemStartEmitting(handle_2);
+		vc_particle_system = vcObjectCacheData;
+	vcParticleSystemSetCount(vc_particle_system_handle, vcParticleSystem_particle_capacity(vc_particle_system));
+	vcParticleSystemStartEmitting(vc_particle_system_handle);
 }
 
 /* Pauses a particle system (its update stops, its age keeping the time it had run) or lets it go on,
    spawning from now and back in the update queue. */
 void vcParticleSystemSetPaused(uint32_t handle, uint32_t paused)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0;
+	uint32_t flags = 0, game_time = 0, last_update = 0, vc_class = 0, vc_particle_system = 0, vc_particle_system_handle = 0;
 	uint32_t t1 = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_particle_system_handle = handle;
+	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			eax = 0u;
+		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = eax;
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
+			vcObjectCacheHandle = vc_particle_system_handle;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		eax = vcObjectCacheData;
-	ecx = vcGameTime;
+		vc_particle_system = vcObjectCacheData;
+	game_time = vcGameTime;
 	t1 = paused;
-	edx = MEM32(eax + 0xECu);
+	flags = vcParticleSystem_flags(vc_particle_system);
 	if (t1 == 0u)
 	{
-		if ((edx & 4u) != 0u)
+		if ((flags & 4u) != 0u)
 		{
-			MEM32(eax + 0xECu) = edx & ~4u;
-			MEM32(eax + 0x18Cu) = ecx;
-			MEM32(eax + 0x190u) = ecx;
-			vcObjectReleaseLater(handle_2, 0u);
+			vcParticleSystem_flags(vc_particle_system) = flags & ~4u;
+			vcParticleSystem_last_update(vc_particle_system) = game_time;
+			vcParticleSystem_last_spawn(vc_particle_system) = game_time;
+			vcObjectReleaseLater(vc_particle_system_handle, 0u);
 		}
 		return;
 	}
-	if ((edx & 4u) != 0u)
+	if ((flags & 4u) != 0u)
 		return;
-	esi = MEM32(eax + 0x18Cu);
-	MEM32(eax + 0xECu) = edx | 4u;
-	MEM32(eax + 0x188u) = MEM32(eax + 0x188u) + (ecx - esi);
+	last_update = vcParticleSystem_last_update(vc_particle_system);
+	vcParticleSystem_flags(vc_particle_system) = flags | 4u;
+	vcParticleSystem_age_ms(vc_particle_system) += game_time - last_update;
 }
 
 /* Emits one particle of a particle system from outside, at a position with a velocity and a size
    (vcParticleSystemNewParticle), and puts the system in the update queue. */
 uint32_t vcParticleSystemEmitParticle(uint32_t handle, uint32_t position, uint32_t velocity, uint32_t size)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, handle_2 = 0, ignored = 0, position_2 = 0;
+	uint32_t ignored = 0, position_2 = 0, vc_class = 0, vc_particle = 0, vc_particle_system = 0, vc_particle_system_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_particle_system_handle = handle;
+	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			edi = 0u;
+		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = handle_2;
-			edi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = edi;
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
+			vcObjectCacheHandle = vc_particle_system_handle;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		edi = vcObjectCacheData;
+		vc_particle_system = vcObjectCacheData;
 	position_2 = position;
-	vcParticleSystemNewParticle(position_2, edi, velocity, size, &eax, &ignored);
-	g_eax = eax;
-	vcObjectReleaseLater(handle_2, 0u);
-	return eax;
+	vcParticleSystemNewParticle(position_2, vc_particle_system, velocity, size, &vc_particle, &ignored);
+	g_eax = vc_particle;
+	vcObjectReleaseLater(vc_particle_system_handle, 0u);
+	return vc_particle;
 }
 
 /* The vcParticleSystem class copy: fills the new system from the given one (0x6A words), takes a
@@ -1216,42 +1208,43 @@ uint32_t vcParticleSystemEmitParticle(uint32_t handle, uint32_t position, uint32
    particles (vcParticleSystemSetCount), then copies the scene object part. */
 uint32_t vcParticleSystem_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t ebx = 0, ecx = 0, handle_2 = 0, particle_capacity = 0, vc_particle_system = 0;
+	uint32_t vc_class = 0, vc_particle_system = 0, vc_particle_system_3 = 0, vc_particle_system_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_particle_system_handle = handle;
+	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			ebx = 0u;
+		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = handle_2;
-			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = ebx;
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
+			vcObjectCacheHandle = vc_particle_system_handle;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		ebx = vcObjectCacheData;
-	x86_rep_movs32(ebx, source, 0x6Au);
-	vcObjectAddRef(MEM32(ebx + 0xC8u));
-	vc_particle_system = source;
-	MEM32(ebx + 0x1A0u) = 0u;
-	MEM32(ebx + 0x1A4u) = 0u;
-	MEM32(ebx + 0x184u) = 0u;
-	MEM32(ebx + 0x180u) = 0u;
-	MEM32(ebx + 0x178u) = 0u;
-	MEM32(ebx + 0x17Cu) = 0u;
-	MEM32(ebx + 0x188u) = 0u;
-	particle_capacity = vcParticleSystem_particle_capacity(vc_particle_system);
-	vcParticleSystemSetCount(particle_capacity, handle_2, particle_capacity);
-	vcSceneObjectCopy(handle_2, vc_particle_system);
-	return ebx;
+		vc_particle_system = vcObjectCacheData;
+	x86_rep_movs32(vc_particle_system, source, 0x6Au);
+	vcObjectAddRef(vcParticleSystem_object(vc_particle_system));
+	vc_particle_system_3 = source;
+	vcParticleSystem_hit_callback(vc_particle_system) = 0u;
+	vcParticleSystem_hit_callback_data(vc_particle_system) = 0u;
+	vcParticleSystem_free_particle(vc_particle_system) = 0u;
+	vcParticleSystem_particles(vc_particle_system) = 0u;
+	vcParticleSystem_particle_capacity(vc_particle_system) = 0;
+	vcParticleSystem_live_count(vc_particle_system) = 0;
+	vcParticleSystem_age_ms(vc_particle_system) = 0u;
+	vcParticleSystemSetCount(vc_particle_system_handle, vcParticleSystem_particle_capacity(vc_particle_system_3));
+	vcSceneObjectCopy(vc_particle_system_handle, vc_particle_system_3);
+	return vc_particle_system;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t handle;    /* the handle of a vcParticleSystem */
+	uint32_t file;
+	uint32_t version;
 	uint32_t at_C[4];
 } vcParticleSystem_Load_Locals;
 
@@ -1259,82 +1252,71 @@ typedef volatile struct
    settings (a triple at +0xBC, the object it draws its particles with at +0xC8 through vcObjectLoad, the
    particle count, then words and triples from +0xEC on, the newer ones by version), and makes room for
    that many particles (vcParticleSystemSetCount). Hands back 1. */
-uint32_t vcParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+uint32_t vcParticleSystem_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcParticleSystem_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t emission = 0, emitter_size = 0, file_2 = 0, frame = 0, object_2 = 0, vc_particle_system = 0, version_2 = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
 	local = (vcParticleSystem_Load_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = arg0;
-	local->at_0[1] = arg1;
-	local->at_0[2] = arg2;
-	local->at_C[0] = arg3;
+	local->handle = handle;
+	local->file = file;
+	local->version = version;
+	local->at_C[0] = object;
 	local->at_C[1] = arg4;
 	local->at_C[2] = arg5;
 	local->at_C[3] = arg6;
-	ebx = local->at_C[0];
-	ebp = ebx + 0xF4u;
-	edi = ebx + 0x108u;
-	if (local->at_0[2] < 3u)
+	vc_particle_system = local->at_C[0];
+	emitter_size = vc_particle_system + 0xF4u;
+	emission = vc_particle_system + 0x108u;
+	if (local->version < 3u)
 	{
 		g_esp = g_esp + 0x1Cu;
 		return 0u;
 	}
-	esi = local->at_0[1];
-	FileReadTriples(esi, ebx + 0xBCu, 1u, &ignored, &ignored_2);
-	eax = vcObjectLoad(esi);
-	MEM32(ebx + 0xC8u) = eax;
-	vcFileReadU32(esi, frame + 0xCu);
-	vcFileReadU32(esi, ebx + 0xECu);
-	vcFileReadU32(esi, ebx + 0xF0u);
-	FileReadTriples(esi, ebp, 1u, &ignored, &ignored_2);
-	vcFileReadU32(esi, ebp + 0xCu);
-	vcFileReadU32(esi, ebp + 0x10u);
-	vcFileReadU32(esi, edi);
-	vcFileReadU32(esi, edi + 4u);
-	vcFileReadU32(esi, edi + 8u);
-	vcFileReadU32(esi, edi + 0xCu);
-	vcFileReadU32(esi, edi + 0x10u);
-	vcFileReadU32(esi, edi + 0x18u);
-	vcFileReadU32(esi, edi + 0x1Cu);
-	vcFileReadU32(esi, edi + 0x24u);
-	vcFileReadU32(esi, edi + 0x28u);
-	vcFileReadU32(esi, edi + 0x2Cu);
-	vcFileReadU32s(esi, edi + 0x30u, 8u);
-	vcFileReadU32(esi, edi + 0x50u);
-	vcFileReadU32(esi, edi + 0x54u);
-	vcFileReadU32(esi, edi + 0x60u);
-	edx = g_edx;
-	ebx = local->at_0[2];
-	if (ebx < 4u)
+	file_2 = local->file;
+	FileReadTriples(file_2, vc_particle_system + 0xBCu, 1u);
+	object_2 = vcObjectLoad(file_2);
+	vcParticleSystem_object(vc_particle_system) = object_2;
+	vcFileReadU32(file_2, frame + 0xCu);
+	vcFileReadU32(file_2, vc_particle_system + 0xECu);
+	vcFileReadU32(file_2, vc_particle_system + 0xF0u);
+	FileReadTriples(file_2, emitter_size, 1u);
+	vcFileReadU32(file_2, emitter_size + 0xCu);
+	vcFileReadU32(file_2, emitter_size + 0x10u);
+	vcFileReadU32(file_2, emission);
+	vcFileReadU32(file_2, emission + 4u);
+	vcFileReadU32(file_2, emission + 8u);
+	vcFileReadU32(file_2, emission + 0xCu);
+	vcFileReadU32(file_2, emission + 0x10u);
+	vcFileReadU32(file_2, emission + 0x18u);
+	vcFileReadU32(file_2, emission + 0x1Cu);
+	vcFileReadU32(file_2, emission + 0x24u);
+	vcFileReadU32(file_2, emission + 0x28u);
+	vcFileReadU32(file_2, emission + 0x2Cu);
+	vcFileReadU32s(file_2, emission + 0x30u, 8u);
+	vcFileReadU32(file_2, emission + 0x50u);
+	vcFileReadU32(file_2, emission + 0x54u);
+	vcFileReadU32(file_2, emission + 0x60u);
+	version_2 = local->version;
+	if (version_2 < 4u)
 	{
-		MEM32(edi + 0x64u) = 0x3F800000u;
-		MEM32(edi + 0x14u) = 0u;
+		MEM32(emission + 0x64u) = 0x3F800000u;
+		MEM32(emission + 0x14u) = 0u;
 	}
 	else
 	{
-		vcFileReadU32(esi, edi + 0x64u);
-		vcFileReadU32(esi, edi + 0x14u);
-		edx = g_edx;
+		vcFileReadU32(file_2, emission + 0x64u);
+		vcFileReadU32(file_2, emission + 0x14u);
 	}
-	if (ebx >= 5u)
-	{
-		vcFileReadU32(esi, edi + 0x6Cu);
-		edx = g_edx;
-	}
-	if (ebx >= 6u)
-	{
-		vcFileReadU32(esi, edi + 0x58u);
-		edx = g_edx;
-	}
-	if (ebx >= 7u)
-	{
-		vcFileReadU32(esi, edi + 0x5Cu);
-		edx = g_edx;
-	}
-	vcParticleSystemSetCount(edx, local->at_0[0], local->at_C[0]);
+	if (version_2 >= 5u)
+		vcFileReadU32(file_2, emission + 0x6Cu);
+	if (version_2 >= 6u)
+		vcFileReadU32(file_2, emission + 0x58u);
+	if (version_2 >= 7u)
+		vcFileReadU32(file_2, emission + 0x5Cu);
+	vcParticleSystemSetCount(local->handle, local->at_C[0]);
 	g_esp = g_esp + 0x1Cu;
 	return 1u;
 }
@@ -1343,16 +1325,15 @@ uint32_t vcParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint
    with (+0xC8) and sizes its particle array again (vcParticleSystemSetCount). Hands back 1. */
 uint32_t vcParticleSystem_Reload(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t edx = 0, file_2 = 0, vc_particle_system = 0;
-	uint32_t saved_handle = 0;
+	uint32_t file_2 = 0, vc_particle_system = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	file_2 = file;
 	vcFileSkip(file_2, 0xCu);
 	vc_particle_system = object;
 	vcObjectReload(file_2, vcParticleSystem_object(vc_particle_system));
-	edx = saved_handle;
-	vcParticleSystemSetCount(edx, edx, vcParticleSystem_particle_capacity(vc_particle_system));
+	vcParticleSystemSetCount(handle_2, vcParticleSystem_particle_capacity(vc_particle_system));
 	return 1u;
 }
 
@@ -1360,42 +1341,38 @@ uint32_t vcParticleSystem_Reload(uint32_t handle, uint32_t file, uint32_t object
    unless it keeps a fixed box. */
 uint32_t vcParticleSystemMoved(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, ignored = 0;
+	uint32_t result = 0, vc_class = 0, vc_particle_system = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	result = handle;
+	if (result == vcObjectCacheHandle)
 	{
-		ecx = vcObjectCacheData;
-		if ((MEM8(ecx + 0xECu) & 1u) != 0u)
-			return eax;
-		vcParticleSystemComputeBounds(&eax, &ignored);
-		return eax;
+		vc_particle_system = vcObjectCacheData;
+		if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u) != 0u)
+			return result;
+		return vcParticleSystemComputeBounds(result);
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (result == 0u || (result & ~0xFFFFFFu) != 0u)
 	{
-		ecx = 0u;
-		if ((MEM8(ecx + 0xECu) & 1u) != 0u)
-			return eax;
-		vcParticleSystemComputeBounds(&eax, &ignored);
-		return eax;
+		vc_particle_system = 0u;
+		if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u) != 0u)
+			return result;
+		return vcParticleSystemComputeBounds(result);
 	}
-	edx = vcClassByType(eax >> 16);
-	vcObjectCacheHandle = eax;
-	ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-	vcObjectCacheData = ecx;
-	if ((MEM8(ecx + 0xECu) & 1u) != 0u)
-		return eax;
-	vcParticleSystemComputeBounds(&eax, &ignored);
-	return eax;
+	vc_class = vcClassByType(result >> 16);
+	vcObjectCacheHandle = result;
+	vc_particle_system = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+	vcObjectCacheData = vc_particle_system;
+	if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u) != 0u)
+		return result;
+	return vcParticleSystemComputeBounds(result);
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
-	uint8_t at_14;
-	uint8_t gap_15[15];
-	uint16_t at_24;
-	uint8_t at_26;
+	uint32_t desc;
+	uint8_t gap_4[32];
+	uint16_t name_word;
+	uint8_t name_byte;
 	uint8_t gap_27[1];
 	uint32_t at_28;
 	uint8_t gap_2C[4];
@@ -1415,24 +1392,17 @@ typedef volatile struct
 uint32_t vcParticleSystem_Register(void)
 {
 	vcParticleSystem_Register_Locals *local = NULL;
-	uint8_t eax_2 = 0, ecx = 0;
-	uint32_t eax = 0, edx = 0, frame = 0;
+	uint8_t name_byte = 0;
+	uint32_t frame = 0, name_word = 0, type_descriptor = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcParticleSystem_Register_Locals *)XBOX_PTR(frame);
-	edx = MEM32(VcParticleSystemText_VA + 0x8u);
+	name_word = MEM32(VcParticleSystemText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	eax = MEM32(VcParticleSystemText_VA);
-	local->at_0[2] = MEM32(VcParticleSystemText_VA + 0x4u);
-	ecx = MEM8(VcParticleSystemText_VA + 0x10u);
-	local->at_0[1] = eax;
-	eax = MEM32(VcParticleSystemText_VA + 0xCu);
-	local->at_14 = ecx;
-	local->at_0[3] = edx;
-	edx = (edx & ~0xFFFFu) | MEM16(0x1A8CDCu);
-	local->at_0[4] = eax;
-	eax_2 = MEM8(0x1A8CDEu);
+	x86_rep_movs8(frame + 4u, VcParticleSystemText_VA, 0x11u);
+	name_word = (name_word & ~0xFFFFu) | MEM16(0x1A8CDCu);
+	name_byte = MEM8(0x1A8CDEu);
 	local->at_30[0] = 4u;
 	local->at_30[3] = vcParticleSystem_Collect_VA;
 	local->at_4C[2] = vcParticleSystem_GetSize_VA;
@@ -1442,132 +1412,127 @@ uint32_t vcParticleSystem_Register(void)
 	local->at_30[4] = vcParticleSystem_Load_VA;
 	local->at_30[5] = vcParticleSystem_Reload_VA;
 	local->at_4C[1] = vcParticleSystem_InUse_VA;
-	local->at_0[0] = 0xBu;
-	local->at_24 = edx;
-	local->at_26 = eax_2;
+	local->desc = 0xBu;
+	local->name_word = name_word;
+	local->name_byte = name_byte;
 	local->at_28 = 7u;
 	vcRegisterClass(frame, 0x200u);
-	edx = frame + 0x5Cu;
+	type_descriptor = frame + 0x5Cu;
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
 	local->at_7C = ObjectCacheGetData_VA;
 	local->at_60[1] = vcParticleSystemQueueDraw_VA;
 	local->at_60[0] = vcParticleSystemMoved_VA;
 	local->at_6C = 0u;
-	vcSceneObjectRegisterType(0xBu, edx);
+	vcSceneObjectRegisterType(0xBu, type_descriptor);
 	g_esp = g_esp + 0x84u;
-	return edx;
+	return type_descriptor;
 }
 
 /* The collect of vcParticleSystem and vcBeamParticleSystem: collects the one object they draw with
    (+0xC8) and hands back the changed bits with its. */
 uint32_t vcParticleSystem_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, object_2 = 0;
+	uint32_t changed_bits = 0, object_2 = 0;
 
 	object_2 = vcParticleSystem_object(object);
-	eax = vcObjectCollectChanged(object_2, list);
-	eax |= changed;
-	return eax;
+	changed_bits = vcObjectCollectChanged(object_2, list);
+	changed_bits |= changed;
+	return changed_bits;
 }
 
 /* Takes a free beam of a beam particle system and sets it at a position with a velocity, its life and
    color from the system's settings; hands back the beam, or 0 when none is free. */
-void vcBeamParticleSystemNewParticle(uint32_t edi, uint32_t velocity, uint32_t scale, uint32_t *p_eax, uint32_t *p_ecx)
+void vcBeamParticleSystemNewParticle(uint32_t vc_beam_particle_system, uint32_t velocity, uint32_t scale, uint32_t *p_particle, uint32_t *p_ecx)
 {
-	uint32_t eax = *p_eax;
-	uint32_t ecx = *p_ecx;
-	uint32_t eax_2 = 0, ebx = 0, ecx_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, vector3 = 0, vector3_2 = 0;
-	uint32_t stack = 0;
-	float y = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0;
+	uint32_t color = 0, color_count = 0, free_particle = 0, ignored = 0, life_ms = 0, vc_beam_particle = 0, vector3 = 0, vector3_2 = 0;
+	uint32_t saved_ecx = 0;
+	float random_spread_2 = 0;
+	float velocity_y = 0;
+	double f0 = 0, f1 = 0, random_spread = 0, random_unit = 0, turn_cos = 0, turn_cos_2 = 0;
 
-	stack = ecx;
+	saved_ecx = *p_ecx;
 	vector3 = velocity;
-	esi = MEM32(edi + 0x17Cu);
-	vector3_2 = eax;
-	if (esi == 0u)
+	free_particle = vcBeamParticleSystem_free_particle(vc_beam_particle_system);
+	vector3_2 = *p_particle;
+	if (free_particle == 0u)
 	{
-		eax_2 = 0u;
-		ecx_2 = stack;
-		*p_eax = eax_2;
-		*p_ecx = ecx_2;
+		*p_particle = 0u;
+		*p_ecx = saved_ecx;
 		return;
 	}
-	ecx_2 = vcParticleSystem_particle_capacity(edi);
-	MEM32(edi + 0x174u)++;
-	MEM32(edi + 0x17Cu) = MEM32(esi + 0x48u);
-	MEM32(esi + 0x48u) = MEM32(ecx_2 + 0x48u);
-	MEM32(vcParticleSystem_particle_capacity(edi) + 0x48u) = esi;
-	MEM32(esi) = 0u;
-	f0 = vcRandomSpread();
-	f1 = (double)(int32_t)MEM32(edi + 0x114u);
-	if ((int32_t)MEM32(edi + 0x114u) < 0)
+	vc_beam_particle = vcBeamParticleSystem_particles(vc_beam_particle_system);
+	vcBeamParticleSystem_live_count(vc_beam_particle_system)++;
+	vcBeamParticleSystem_free_particle(vc_beam_particle_system) = vcBeamParticle_next(free_particle);
+	vcBeamParticle_next(free_particle) = vcBeamParticle_next(vc_beam_particle);
+	vcBeamParticle_next(vcBeamParticleSystem_particles(vc_beam_particle_system)) = free_particle;
+	vcBeamParticle_flags(free_particle) = 0u;
+	random_spread = vcRandomSpread();
+	f1 = (double)(int32_t)vcBeamParticleSystem_life_spread_ms(vc_beam_particle_system);
+	if ((int32_t)vcBeamParticleSystem_life_spread_ms(vc_beam_particle_system) < 0)
 		f1 = x87_round(f1 + 4.2949673e+09f);
-	eax_2 = x87_ftol(x87_round(f0 * f1)) + MEM32(edi + 0x110u);
-	MEM32(esi + 0x2Cu) = eax_2;
-	MEM32(esi + 0x30u) = eax_2;
-	MEMF(esi + 4u) = Vector3_x(vector3_2);
-	MEMF(esi + 8u) = Vector3_y(vector3_2);
-	MEMF(esi + 0xCu) = Vector3_z(vector3_2);
-	MEMF(esi + 0x10u) = Vector3_x(vector3_2);
-	MEMF(esi + 0x14u) = Vector3_y(vector3_2);
-	MEMF(esi + 0x18u) = Vector3_z(vector3_2);
-	MEMF(esi + 0x1Cu) = Vector3_x(vector3);
-	y = Vector3_y(vector3);
-	MEMF(esi + 0x20u) = y;
-	MEMF(esi + 0x24u) = Vector3_z(vector3);
-	eax_2 = MEM32(edi + 0x134u);
-	ebx = 0u;
-	if (eax_2 != 0u)
+	life_ms = x87_ftol(x87_round(random_spread * f1)) + vcBeamParticleSystem_life_ms(vc_beam_particle_system);
+	vcBeamParticle_life_ms(free_particle) = life_ms;
+	vcBeamParticle_life_left_ms(free_particle) = life_ms;
+	Vector3_x(vcBeamParticle_position_VA(free_particle)) = Vector3_x(vector3_2);
+	Vector3_y(vcBeamParticle_position_VA(free_particle)) = Vector3_y(vector3_2);
+	Vector3_z(vcBeamParticle_position_VA(free_particle)) = Vector3_z(vector3_2);
+	Vector3_x(vcBeamParticle_end_position_VA(free_particle)) = Vector3_x(vector3_2);
+	Vector3_y(vcBeamParticle_end_position_VA(free_particle)) = Vector3_y(vector3_2);
+	Vector3_z(vcBeamParticle_end_position_VA(free_particle)) = Vector3_z(vector3_2);
+	Vector3_x(vcBeamParticle_velocity_VA(free_particle)) = Vector3_x(vector3);
+	velocity_y = Vector3_y(vector3);
+	Vector3_y(vcBeamParticle_velocity_VA(free_particle)) = velocity_y;
+	Vector3_z(vcBeamParticle_velocity_VA(free_particle)) = Vector3_z(vector3);
+	color_count = vcBeamParticleSystem_color_count(vc_beam_particle_system);
+	if (color_count != 0u)
 	{
-		if (eax_2 != 1u)
+		if (color_count != 1u)
 		{
-			f0 = vcRandomUnit();
-			MEM32(esi + 0x34u) = MEM32((uint32_t)(edi + x87_ftol(x87_round(f0 * (double)(int32_t)MEM32(edi + 0x134u))) * 4u + 0x138u)) & 0xFFFFFFu;
+			random_unit = vcRandomUnit();
+			vcBeamParticle_color(free_particle) = vcBeamParticleSystem_colors(vc_beam_particle_system)[(int32_t)((uint32_t)x87_ftol(x87_round(random_unit * (double)(int32_t)vcBeamParticleSystem_color_count(vc_beam_particle_system))))] & 0xFFFFFFu;
 		}
 		else
-			MEM32(esi + 0x34u) = MEM32(edi + 0x138u) & 0xFFFFFFu;
+			vcBeamParticle_color(free_particle) = vcBeamParticleSystem_colors(vc_beam_particle_system)[0] & 0xFFFFFFu;
 	}
 	else
-		MEM32(esi + 0x34u) = 0xFFFFFFu;
-	eax_2 = ColorGetPackedVertexColor();
-	ColorAveragePacked(MEM32(esi + 0x34u), eax_2, &eax_2, &ignored, &ignored_2);
-	MEM32(esi + 0x34u) = eax_2;
-	if (FLOAT_AT(edi + 0xF0u) >= 1.0)
-		MEM32(esi) = MEM32(esi) | 1u;
+		vcBeamParticle_color(free_particle) = 0xFFFFFFu;
+	color = ColorGetPackedVertexColor();
+	ColorAveragePacked(vcBeamParticle_color(free_particle), color, &color, &ignored);
+	vcBeamParticle_color(free_particle) = color;
+	if ((double)vcBeamParticleSystem_collide_fraction(vc_beam_particle_system) >= 1.0)
+		vcBeamParticle_flags(free_particle) |= 1u;
 	else
 	{
-		f0 = vcRandomUnit();
-		if (f0 < FLOAT_AT(edi + 0xF0u))
-			MEM32(esi) = MEM32(esi) | 1u;
+		random_unit = vcRandomUnit();
+		if (random_unit < (double)vcBeamParticleSystem_collide_fraction(vc_beam_particle_system))
+			vcBeamParticle_flags(free_particle) |= 1u;
 	}
-	MEM32(esi + 0x28u) = scale;
-	f0 = vcRandomSpread();
-	MEMF(esi + 0x38u) = (float)f0;
-	f0 = vcRandomSpread();
-	stack = float_to_bits((float)f0);
-	f0_2 = FLOAT_AT(esi + 0x38u);
-	MEM32(esi + 0x3Cu) = stack;
-	if ((!(f0_2 < 0.0001f) || !(FLOAT_AT(esi + 0x38u) > -0.0001f)) && (!(x87_float(stack) < 0.0001f) || !(x87_float(stack) > -0.0001f)))
+	vcBeamParticle_size_BITS(free_particle) = scale;
+	turn_cos = vcRandomSpread();
+	vcBeamParticle_turn_cos(free_particle) = (float)turn_cos;
+	random_spread = vcRandomSpread();
+	random_spread_2 = (float)random_spread;
+	turn_cos_2 = (double)vcBeamParticle_turn_cos(free_particle);
+	vcBeamParticle_turn_sin(free_particle) = random_spread_2;
+	if ((!(turn_cos_2 < 0.0001f) || !((double)vcBeamParticle_turn_cos(free_particle) > -0.0001f)) && (!(random_spread_2 < 0.0001f) || !(random_spread_2 > -0.0001f)))
 	{
-		f0_2 = FLOAT_AT(esi + 0x38u);
-		f0_2 = x87_round(1.0 / x87_round(sqrt(x87_round(x87_round(x87_float(stack) * x87_float(stack)) + x87_round(f0_2 * f0_2)))));
-		MEMF(esi + 0x38u) = (float)x87_round(f0_2 * FLOAT_AT(esi + 0x38u));
-		MEMF(esi + 0x3Cu) = (float)x87_round(x87_float(stack) * f0_2);
+		f0 = (double)vcBeamParticle_turn_cos(free_particle);
+		f0 = x87_round(1.0 / x87_round(sqrt(x87_round(x87_round((double)random_spread_2 * random_spread_2) + x87_round(f0 * f0)))));
+		vcBeamParticle_turn_cos(free_particle) = (float)x87_round(f0 * (double)vcBeamParticle_turn_cos(free_particle));
+		vcBeamParticle_turn_sin(free_particle) = (float)x87_round(random_spread_2 * f0);
 	}
-	MEM32(esi + 0x40u) = ebx;
-	MEM32(esi + 0x44u) = ebx;
-	if ((MEM8(edi + 0xECu) & 2u) != 0u)
-		MEM32(esi) = MEM32(esi) | 4u;
-	eax_2 = esi;
-	ecx_2 = stack;
-	*p_eax = eax_2;
-	*p_ecx = ecx_2;
+	vcBeamParticle_length(free_particle) = 0.0f;
+	vcBeamParticle_grown_length(free_particle) = 0.0f;
+	if ((((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 2u) != 0u)
+		vcBeamParticle_flags(free_particle) |= 4u;
+	*p_particle = free_particle;
+	*p_ecx = float_to_bits(random_spread_2);
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t start_out;
+	uint32_t at_4;
 	union { uint32_t u; float f; } at_8[2];
 	uint32_t at_10;
 	float at_14[2];
@@ -1584,31 +1549,37 @@ typedef volatile struct
 	union { uint32_t u; float f; } at_68;
 	uint32_t at_6C[2];
 	union { uint32_t u; float f; } at_74[2];
-	float at_7C;
-	union { uint32_t u; float f; } at_80[2];
-	uint32_t at_88[3];
-	float at_94;
-	union { uint32_t u; float f; } at_98[2];
-	uint32_t at_A0;
+	float at_7C[2];
+	union { uint32_t u; float f; } at_84;
+	uint32_t color;
+	uint32_t at_8C[2];
+	float at_94[2];
+	union { uint32_t u; float f; } at_9C;
+	uint32_t color_2;
 	float at_A4;
 	uint32_t at_A8;
-	float at_AC;
-	union { uint32_t u; float f; } at_B0[2];
-	uint32_t at_B8;
+	float at_AC[2];
+	union { uint32_t u; float f; } at_B4;
+	uint32_t color_3;
 	union { uint32_t u; float f; } at_BC;
 	float at_C0;
-	float at_C4;
-	union { uint32_t u; float f; } at_C8[2];
-	uint32_t at_D0[2];
+	float at_C4[2];
+	union { uint32_t u; float f; } at_CC;
+	uint32_t color_4;
+	uint32_t at_D4;
 	union { uint32_t u; float f; } at_D8;
 	uint8_t gap_DC[12];
-	uint32_t at_E8[3];
+	uint32_t color_5;
+	uint32_t at_EC[2];
 	uint8_t gap_F4[12];
-	uint32_t at_100[3];
+	uint32_t color_6;
+	uint32_t at_104[2];
 	uint8_t gap_10C[12];
-	uint32_t at_118[3];
+	uint32_t color_7;
+	uint32_t at_11C[2];
 	uint8_t gap_124[12];
-	uint32_t at_130[3];
+	uint32_t color_8;
+	uint32_t at_134[2];
 	uint8_t gap_13C[56];
 	uint32_t at_174[2];
 } vcParticleSystemDraw_Locals;
@@ -1619,283 +1590,278 @@ typedef volatile struct
 uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 {
 	vcParticleSystemDraw_Locals *local = NULL;
-	uint16_t eax_2 = 0;
-	uint32_t camera_2 = 0, camera_4 = 0, camera_5 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_camera = 0;
-	uint32_t t1 = 0, t7 = 0, t8 = 0;
-	double f0 = 0, f1 = 0, f2 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0;
+	uint16_t system_flags = 0;
+	uint32_t age_ms = 0, camera_2 = 0, camera_4 = 0, camera_5 = 0, camera_offset = 0, camera_offset_2 = 0, camera_rotation = 0, color = 0, eax = 0, ecx = 0, edx = 0, fade_in_ms = 0, fade_out_elapsed = 0, fade_out_ms = 0, frame = 0, frame_count = 0, frames_across = 0, frames_down = 0, life_left_ms = 0, object = 0, particle = 0, particle_position = 0, picture = 0, picture_column = 0, result = 0, side = 0, side_2 = 0, side_3 = 0, tail_position = 0, vc_object_cache_data = 0, vc_particle_system = 0, vertex = 0, vertices = 0, view_position = 0, view_position_2 = 0, view_tail = 0, view_tail_2 = 0;
+	uint32_t camera_6 = 0;
+	uint32_t t1 = 0, t4 = 0, t5 = 0;
+	double f0 = 0, f1 = 0, f2 = 0, size = 0, y = 0, t2 = 0, t3 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0;
 
 	g_esp = g_esp - 0x180u;
 	frame = g_esp;
 	local = (vcParticleSystemDraw_Locals *)XBOX_PTR(frame);
-	saved_camera = camera;
-	eax = MEM32(item + 0x40u);
-	if (eax != vcObjectCacheHandle)
+	camera_6 = camera;
+	object = DrawRecord_object(item);
+	if (object != vcObjectCacheHandle)
 	{
-		ecx = 0u;
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-			local->at_50[0] = ecx;
+		if (object == 0u || (object & ~0xFFFFFFu) != 0u)
+			local->at_50[0] = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			local->at_50[0] = eax;
+			vcObjectCacheHandle = object;
+			vc_object_cache_data = MEM32((object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(object >> 16)));
+			vcObjectCacheData = vc_object_cache_data;
+			local->at_50[0] = vc_object_cache_data;
 		}
-		edi = local->at_50[0];
+		vc_particle_system = local->at_50[0];
 	}
 	else
 	{
-		edi = vcObjectCacheData;
-		local->at_50[0] = edi;
-		ecx = 0u;
+		vc_particle_system = vcObjectCacheData;
+		local->at_50[0] = vc_particle_system;
 	}
-	eax = MEM32(edi + 0x180u);
-	t1 = MEM32(eax + 0x40u);
-	local->at_50[2] = ecx;
-	local->at_64 = ecx;
-	if (t1 == ecx)
+	result = vcParticleSystem_particles(vc_particle_system);
+	t1 = vcParticle_next(result);
+	local->at_50[2] = 0u;
+	local->at_64 = 0u;
+	if (t1 == 0u)
 	{
 		g_esp = g_esp + 0x180u;
-		return eax;
+		return result;
 	}
-	eax = MEM32(edi + 0x118u);
-	local->at_174[0] = eax;
-	if (eax == ecx)
+	fade_out_ms = vcParticleSystem_fade_out_ms(vc_particle_system);
+	local->at_174[0] = fade_out_ms;
+	if (fade_out_ms == 0u)
 		local->at_74[1].u = 0u;
 	else
 	{
-		local->at_5C[1].u = eax;
+		local->at_5C[1].u = fade_out_ms;
 		f0 = (double)(int32_t)local->at_5C[1].u;
-		if ((int32_t)eax < 0)
+		if ((int32_t)fade_out_ms < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_74[1].f = (float)x87_round(255.0 / f0);
 	}
-	eax = MEM32(edi + 0x11Cu);
-	local->at_174[1] = eax;
-	if (eax == ecx)
+	fade_in_ms = vcParticleSystem_fade_in_ms(vc_particle_system);
+	local->at_174[1] = fade_in_ms;
+	if (fade_in_ms == 0u)
 		local->at_74[0].u = 0u;
 	else
 	{
-		local->at_5C[1].u = eax;
+		local->at_5C[1].u = fade_in_ms;
 		f0 = (double)(int32_t)local->at_5C[1].u;
-		if ((int32_t)eax < 0)
+		if ((int32_t)fade_in_ms < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_74[0].f = (float)x87_round(255.0 / f0);
 	}
-	ecx = MEM32(edi + 0x158u);
-	eax = MEM32(edi + 0x15Cu);
-	ebx = ecx * eax;
-	local->at_6C[1] = ebx;
-	if ((int32_t)ebx <= 1)
+	frames_across = vcParticleSystem_frames_across(vc_particle_system);
+	frames_down = vcParticleSystem_frames_down(vc_particle_system);
+	frame_count = frames_across * frames_down;
+	local->at_6C[1] = frame_count;
+	if ((int32_t)frame_count <= 1)
 	{
 		local->at_68.u = 0x3F800000u;
 		local->at_5C[0].u = 0x3F800000u;
 	}
 	else
 	{
-		local->at_5C[1].u = ecx;
+		local->at_5C[1].u = frames_across;
 		f0 = (double)(int32_t)local->at_5C[1].u;
-		if ((int32_t)ecx < 0)
+		if ((int32_t)frames_across < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		local->at_5C[1].u = eax;
+		local->at_5C[1].u = frames_down;
 		local->at_68.f = (float)x87_round(1.0 / f0);
 		f0 = (double)(int32_t)local->at_5C[1].u;
-		if ((int32_t)eax < 0)
+		if ((int32_t)frames_down < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_5C[0].f = (float)x87_round(1.0 / f0);
 	}
-	eax = VertexBufferLockSpace(2u, MEM32(edi + 0x17Cu) << 3, frame);
-	local->at_50[1] = eax;
-	esi = MEM32(MEM32(edi + 0x180u) + 0x40u);
-	local->at_6C[0] = esi;
-	if (esi != 0u)
+	vertices = VertexBufferLockSpace(2u, (uint32_t)vcParticleSystem_live_count(vc_particle_system) << 3, frame);
+	local->at_50[1] = vertices;
+	particle = vcParticle_next(vcParticleSystem_particles(vc_particle_system));
+	local->at_6C[0] = particle;
+	if (particle != 0u)
 	{
 		for (;;)
 		{
-			f0 = FLOAT_AT(esi + 0x28u);
-			eax_2 = (uint16_t)MEM32(edi + 0xECu);
-			f1 = x87_round(1.0 - x87_round((double)(int32_t)MEM32(esi + 0x30u) / (double)(int32_t)MEM32(esi + 0x2Cu)));
-			local->at_8[1].f = (float)x87_round(x87_round(x87_round(f1 * FLOAT_AT(edi + 0x16Cu)) * f0) + x87_round(x87_round(1.0 - f1) * f0));
-			if (((eax_2 >> 8) & 1u) == 0u)
+			size = (double)vcParticle_size(particle);
+			system_flags = (uint16_t)vcParticleSystem_flags(vc_particle_system);
+			f1 = x87_round(1.0 - x87_round((double)(int32_t)vcParticle_life_left_ms(particle) / (double)(int32_t)vcParticle_life_ms(particle)));
+			local->at_8[1].f = (float)x87_round(x87_round(x87_round(f1 * (double)vcParticleSystem_end_size_scale(vc_particle_system)) * size) + x87_round(x87_round(1.0 - f1) * size));
+			if (((system_flags >> 8) & 1u) == 0u)
 			{
-				local->at_10 = esi + 4u;
+				local->at_10 = particle + 4u;
 				local->at_2C[0].u = frame + 0x38u;
-				ebx = local->at_10;
-				camera_2 = saved_camera;
-				eax = local->at_2C[0].u;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Camera_position(camera_2)[1]);
-				t2 = x87_round(FLOAT_AT(ebx + 8u) - (double)Camera_position(camera_2)[2]);
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Camera_position(camera_2)[0]);
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t2;
-				camera_5 = saved_camera;
+				particle_position = local->at_10;
+				camera_2 = camera_6;
+				camera_offset = local->at_2C[0].u;
+				y = x87_round((double)Vector3_y(particle_position) - (double)Camera_position(camera_2)[1]);
+				t2 = x87_round((double)Vector3_z(particle_position) - (double)Camera_position(camera_2)[2]);
+				Vector3_x(camera_offset) = (float)x87_round((double)Vector3_x(particle_position) - (double)Camera_position(camera_2)[0]);
+				Vector3_y(camera_offset) = (float)y;
+				Vector3_z(camera_offset) = (float)t2;
+				camera_5 = camera_6;
 				local->at_2C[0].u = frame + 0x38u;
 				local->at_10 = camera_5 + 0xCu;
-				local->at_0[1] = frame + 0x14u;
-				eax = local->at_0[1];
-				ebx = local->at_10;
-				ecx = local->at_2C[0].u;
-				t3 = x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u));
-				t4 = x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 8u));
-				f1 = x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx))));
-				t5 = x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u));
-				t6 = x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx))));
-				MEMF(eax) = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t6;
+				local->at_4 = frame + 0x14u;
+				view_position = local->at_4;
+				camera_rotation = local->at_10;
+				camera_offset_2 = local->at_2C[0].u;
+				y = x87_round(x87_round((double)Matrix3x3_zy(camera_rotation) * (double)Vector3_z(camera_offset_2)) + x87_round(x87_round((double)Matrix3x3_yy(camera_rotation) * (double)Vector3_y(camera_offset_2)) + x87_round((double)Matrix3x3_xy(camera_rotation) * (double)Vector3_x(camera_offset_2))));
+				t3 = x87_round(x87_round((double)Matrix3x3_zz(camera_rotation) * (double)Vector3_z(camera_offset_2)) + x87_round(x87_round((double)Matrix3x3_yz(camera_rotation) * (double)Vector3_y(camera_offset_2)) + x87_round((double)Matrix3x3_xz(camera_rotation) * (double)Vector3_x(camera_offset_2))));
+				Vector3_x(view_position) = (float)x87_round(x87_round((double)Matrix3x3_zx(camera_rotation) * (double)Vector3_z(camera_offset_2)) + x87_round(x87_round((double)Matrix3x3_yx(camera_rotation) * (double)Vector3_y(camera_offset_2)) + x87_round((double)Matrix3x3_xx(camera_rotation) * (double)Vector3_x(camera_offset_2))));
+				Vector3_y(view_position) = (float)y;
+				Vector3_z(view_position) = (float)t3;
 				if (x87_float(local->at_1C) < (double)Camera_near_plane(camera_5))
 				{
-					esi = MEM32(esi + 0x40u);
-					local->at_6C[0] = esi;
-					if (esi == 0u)
+					particle = vcParticle_next(particle);
+					local->at_6C[0] = particle;
+					if (particle == 0u)
 						break;
-					esi = local->at_6C[0];
-					ebx = local->at_6C[1];
+					particle = local->at_6C[0];
+					frame_count = local->at_6C[1];
 					continue;
 				}
-				ebx = local->at_6C[1];
+				frame_count = local->at_6C[1];
 			}
-			if ((int32_t)ebx <= 1)
+			if ((int32_t)frame_count <= 1)
 			{
 				local->at_2C[2].u = 0u;
 				local->at_2C[1].u = 0u;
 			}
 			else
 			{
-				if (MEM32(edi + 0x164u) == 0u)
+				if (vcParticleSystem_animate_frames(vc_particle_system) == 0u)
 				{
-					eax = MEM32(edi + 0x160u);
-					if ((int32_t)eax < 0)
-						eax = MEM32(esi + 0x44u);
+					picture = vcParticleSystem_frame(vc_particle_system);
+					if ((int32_t)picture < 0)
+						picture = vcParticle_frame(particle);
 				}
 				else
-					eax = x87_ftol(x87_round(x87_round(1.0 - x87_round((double)(int32_t)MEM32(esi + 0x30u) / (double)(int32_t)MEM32(esi + 0x2Cu))) * (double)(int32_t)local->at_6C[1]));
-				if (eax == ebx)
-					eax = ebx - 1u;
-				ecx = MEM32(edi + 0x158u);
-				t7 = x86_urem64(0u, eax, ecx);
-				eax = x86_udiv64(0u, eax, ecx);
-				edx = t7;
-				local->at_8[0].u = edx;
+					picture = x87_ftol(x87_round(x87_round(1.0 - x87_round((double)(int32_t)vcParticle_life_left_ms(particle) / (double)(int32_t)vcParticle_life_ms(particle))) * (double)(int32_t)local->at_6C[1]));
+				if (picture == frame_count)
+					picture = frame_count - 1u;
+				frames_across = vcParticleSystem_frames_across(vc_particle_system);
+				t4 = x86_urem64(0u, picture, frames_across);
+				picture = x86_udiv64(0u, picture, frames_across);
+				picture_column = t4;
+				local->at_8[0].u = picture_column;
 				f0 = (double)(int32_t)local->at_8[0].u;
-				if ((int32_t)edx < 0)
+				if ((int32_t)picture_column < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
 				f0 = x87_round(f0 * x87_float(local->at_68.u));
-				local->at_8[0].u = eax;
+				local->at_8[0].u = picture;
 				local->at_2C[2].f = (float)f0;
 				f0 = (double)(int32_t)local->at_8[0].u;
-				if ((int32_t)eax < 0)
+				if ((int32_t)picture < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
 				local->at_2C[1].f = (float)x87_round(f0 * x87_float(local->at_5C[0].u));
 			}
-			eax = MEM32(esi + 0x30u);
-			ecx = local->at_174[0];
-			if (ecx <= eax)
+			life_left_ms = vcParticle_life_left_ms(particle);
+			fade_out_elapsed = local->at_174[0];
+			if (fade_out_elapsed <= life_left_ms)
 			{
-				ecx = MEM32(esi + 0x2Cu) - eax;
-				t8 = local->at_174[1];
-				local->at_0[1] = ecx;
-				if (t8 <= ecx)
-					edx = MEM32(esi + 0x34u) | 0xFF000000u;
+				age_ms = vcParticle_life_ms(particle) - life_left_ms;
+				t5 = local->at_174[1];
+				local->at_4 = age_ms;
+				if (t5 <= age_ms)
+					color = vcParticle_color(particle) | 0xFF000000u;
 				else
-					edx = (x87_ftol(x87_round((double)(int32_t)local->at_0[1] * x87_float(local->at_74[0].u))) << 24) | MEM32(esi + 0x34u);
+					color = (x87_ftol(x87_round((double)(int32_t)local->at_4 * x87_float(local->at_74[0].u))) << 24) | vcParticle_color(particle);
 			}
 			else
 			{
-				ecx -= eax;
-				local->at_8[0].u = ecx;
+				fade_out_elapsed -= life_left_ms;
+				local->at_8[0].u = fade_out_elapsed;
 				f0 = (double)(int32_t)local->at_8[0].u;
-				if ((int32_t)ecx < 0)
+				if ((int32_t)fade_out_elapsed < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
-				edx = (x87_ftol(x87_round(255.0 - x87_round(f0 * x87_float(local->at_74[1].u)))) << 24) | MEM32(esi + 0x34u);
+				color = (x87_ftol(x87_round(255.0 - x87_round(f0 * x87_float(local->at_74[1].u)))) << 24) | vcParticle_color(particle);
 			}
-			eax_2 = (uint16_t)MEM32(edi + 0xECu);
+			system_flags = (uint16_t)vcParticleSystem_flags(vc_particle_system);
 			local->at_10 = frame + 0x7Cu;
-			if ((eax_2 & 2u) == 0u)
+			if ((system_flags & 2u) == 0u)
 			{
-				f0 = x87_round(x87_float(local->at_8[1].u) * FLOAT_AT(esi + 0x38u));
+				f0 = x87_round(x87_float(local->at_8[1].u) * (double)vcParticle_turn_cos(particle));
 				ecx = local->at_2C[2].u;
-				local->at_8[1].f = (float)x87_round(x87_float(local->at_8[1].u) * FLOAT_AT(esi + 0x3Cu));
-				if (((eax_2 >> 8) & 1u) != 0u)
+				local->at_8[1].f = (float)x87_round(x87_float(local->at_8[1].u) * (double)vcParticle_turn_sin(particle));
+				if (((system_flags >> 8) & 1u) != 0u)
 				{
-					local->at_7C = (float)x87_round(f0 + FLOAT_AT(esi + 4u));
+					local->at_7C[0] = (float)x87_round(f0 + (double)Vector3_x(vcParticle_position_VA(particle)));
 					f1 = x87_float(local->at_8[1].u);
-					local->at_80[0].u = MEM32(esi + 8u);
-					f1 = x87_round(f1 + FLOAT_AT(esi + 0xCu));
+					local->at_7C[1] = Vector3_y(vcParticle_position_VA(particle));
+					f1 = x87_round(f1 + (double)Vector3_z(vcParticle_position_VA(particle)));
 					eax = local->at_2C[1].u;
-					local->at_88[0] = edx;
-					local->at_88[1] = ecx;
-					local->at_80[1].f = (float)f1;
-					local->at_88[2] = eax;
-					local->at_94 = (float)x87_round(x87_float(local->at_8[1].u) + FLOAT_AT(esi + 4u));
-					local->at_98[0].u = MEM32(esi + 8u);
-					f1 = x87_round(FLOAT_AT(esi + 0xCu) - f0);
-					local->at_A0 = edx;
+					local->color = color;
+					local->at_8C[0] = ecx;
+					local->at_84.f = (float)f1;
+					local->at_8C[1] = eax;
+					local->at_94[0] = (float)x87_round(x87_float(local->at_8[1].u) + (double)Vector3_x(vcParticle_position_VA(particle)));
+					local->at_94[1] = Vector3_y(vcParticle_position_VA(particle));
+					f1 = x87_round((double)Vector3_z(vcParticle_position_VA(particle)) - f0);
+					local->color_2 = color;
 					local->at_A8 = eax;
-					local->at_98[1].f = (float)f1;
+					local->at_9C.f = (float)f1;
 					f1 = x87_round(x87_float(local->at_2C[2].u) + x87_float(local->at_68.u));
 					local->at_A4 = (float)f1;
-					local->at_AC = (float)x87_round(FLOAT_AT(esi + 4u) - f0);
-					local->at_B0[0].u = MEM32(esi + 8u);
-					f2 = x87_round(FLOAT_AT(esi + 0xCu) - x87_float(local->at_8[1].u));
-					local->at_B8 = edx;
-					local->at_B0[1].f = (float)f2;
+					local->at_AC[0] = (float)x87_round((double)Vector3_x(vcParticle_position_VA(particle)) - f0);
+					local->at_AC[1] = Vector3_y(vcParticle_position_VA(particle));
+					f2 = x87_round((double)Vector3_z(vcParticle_position_VA(particle)) - x87_float(local->at_8[1].u));
+					local->color_3 = color;
+					local->at_B4.f = (float)f2;
 					local->at_BC.f = (float)f1;
 					f1 = x87_round(x87_float(local->at_2C[1].u) + x87_float(local->at_5C[0].u));
 					local->at_C0 = (float)f1;
-					local->at_C4 = (float)x87_round(FLOAT_AT(esi + 4u) - x87_float(local->at_8[1].u));
-					t9 = f1;
+					local->at_C4[0] = (float)x87_round((double)Vector3_x(vcParticle_position_VA(particle)) - x87_float(local->at_8[1].u));
+					t6 = f1;
 					f1 = f0;
-					f0 = t9;
-					local->at_C8[0].u = MEM32(esi + 8u);
-					local->at_C8[1].f = (float)x87_round(FLOAT_AT(esi + 0xCu) - -f1);
+					f0 = t6;
+					local->at_C4[1] = Vector3_y(vcParticle_position_VA(particle));
+					local->at_CC.f = (float)x87_round((double)Vector3_z(vcParticle_position_VA(particle)) - -f1);
 				}
 				else
 				{
 					f1 = x87_round((double)local->at_14[0] + f0);
-					local->at_80[1].u = local->at_1C;
+					local->at_84.u = local->at_1C;
 					eax = local->at_2C[1].u;
-					local->at_88[1] = ecx;
-					local->at_7C = (float)f1;
+					local->at_8C[0] = ecx;
+					local->at_7C[0] = (float)f1;
 					ecx = local->at_1C;
 					f1 = x87_float(local->at_8[1].u);
-					local->at_88[2] = eax;
+					local->at_8C[1] = eax;
 					f1 = x87_round(f1 + (double)local->at_14[1]);
 					local->at_A8 = eax;
-					local->at_88[0] = edx;
-					local->at_80[0].f = (float)f1;
-					local->at_98[1].u = ecx;
+					local->color = color;
+					local->at_7C[1] = (float)f1;
+					local->at_9C.u = ecx;
 					f1 = x87_float(local->at_8[1].u);
-					local->at_A0 = edx;
+					local->color_2 = color;
 					f1 = x87_round(f1 + (double)local->at_14[0]);
-					local->at_B0[1].u = ecx;
-					local->at_B8 = edx;
-					local->at_C8[1].u = ecx;
-					local->at_94 = (float)f1;
-					local->at_98[0].f = (float)x87_round((double)local->at_14[1] - f0);
+					local->at_B4.u = ecx;
+					local->color_3 = color;
+					local->at_CC.u = ecx;
+					local->at_94[0] = (float)f1;
+					local->at_94[1] = (float)x87_round((double)local->at_14[1] - f0);
 					f1 = x87_round(x87_float(local->at_2C[2].u) + x87_float(local->at_68.u));
 					local->at_A4 = (float)f1;
-					local->at_AC = (float)x87_round((double)local->at_14[0] - f0);
-					local->at_B0[0].f = (float)x87_round((double)local->at_14[1] - x87_float(local->at_8[1].u));
+					local->at_AC[0] = (float)x87_round((double)local->at_14[0] - f0);
+					local->at_AC[1] = (float)x87_round((double)local->at_14[1] - x87_float(local->at_8[1].u));
 					local->at_BC.f = (float)f1;
 					f1 = x87_round(x87_float(local->at_2C[1].u) + x87_float(local->at_5C[0].u));
 					local->at_C0 = (float)f1;
-					local->at_C4 = (float)x87_round((double)local->at_14[0] - x87_float(local->at_8[1].u));
-					t10 = f1;
+					local->at_C4[0] = (float)x87_round((double)local->at_14[0] - x87_float(local->at_8[1].u));
+					t7 = f1;
 					f1 = f0;
-					f0 = t10;
-					local->at_C8[0].f = (float)x87_round((double)local->at_14[1] - -f1);
+					f0 = t7;
+					local->at_C4[1] = (float)x87_round((double)local->at_14[1] - -f1);
 				}
 				ecx = local->at_2C[2].u;
 				local->at_D8.f = (float)f0;
-				local->at_D0[0] = edx;
-				local->at_D0[1] = ecx;
-				local->at_0[1] = 0x60u;
+				local->color_4 = color;
+				local->at_D4 = ecx;
+				local->at_4 = 0x60u;
 				local->at_8[0].u = frame + 0x7Cu;
-				x86_rep_movs32(local->at_50[1], local->at_8[0].u, local->at_0[1] >> 2);
-				edi = local->at_50[0];
-				esi = local->at_6C[0];
+				x86_rep_movs32(local->at_50[1], local->at_8[0].u, local->at_4 >> 2);
+				vc_particle_system = local->at_50[0];
+				particle = local->at_6C[0];
 				ecx = local->at_50[2] + 2u;
 				eax = local->at_64 + 4u;
 				local->at_50[1] = local->at_50[1] + 0x60u;
@@ -1904,221 +1870,217 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 			}
 			else
 			{
-				local->at_2C[0].u = esi + 0x10u;
-				local->at_0[1] = frame + 0x38u;
-				ebx = local->at_2C[0].u;
-				camera_2 = saved_camera;
-				eax = local->at_0[1];
-				f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Camera_position(camera_2)[1]);
-				t11 = x87_round(FLOAT_AT(ebx + 8u) - (double)Camera_position(camera_2)[2]);
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Camera_position(camera_2)[0]);
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t11;
-				local->at_0[1] = frame + 0x38u;
-				local->at_2C[0].u = saved_camera + 0xCu;
+				local->at_2C[0].u = particle + 0x10u;
+				local->at_4 = frame + 0x38u;
+				tail_position = local->at_2C[0].u;
+				camera_2 = camera_6;
+				camera_offset = local->at_4;
+				y = x87_round((double)Vector3_y(tail_position) - (double)Camera_position(camera_2)[1]);
+				t8 = x87_round((double)Vector3_z(tail_position) - (double)Camera_position(camera_2)[2]);
+				Vector3_x(camera_offset) = (float)x87_round((double)Vector3_x(tail_position) - (double)Camera_position(camera_2)[0]);
+				Vector3_y(camera_offset) = (float)y;
+				Vector3_z(camera_offset) = (float)t8;
+				local->at_4 = frame + 0x38u;
+				local->at_2C[0].u = camera_6 + 0xCu;
 				local->at_8[0].u = frame + 0x44u;
-				eax = local->at_8[0].u;
-				ebx = local->at_2C[0].u;
-				ecx = local->at_0[1];
-				t12 = x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u));
-				t13 = x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 8u));
-				f1 = x87_round(t13 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx))));
-				t14 = x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u));
-				t15 = x87_round(t14 + x87_round(x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx))));
-				MEMF(eax) = (float)x87_round(t12 + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t15;
+				view_tail = local->at_8[0].u;
+				camera_rotation = local->at_2C[0].u;
+				camera_offset_2 = local->at_4;
+				y = x87_round(x87_round((double)Matrix3x3_zy(camera_rotation) * (double)Vector3_z(camera_offset_2)) + x87_round(x87_round((double)Matrix3x3_yy(camera_rotation) * (double)Vector3_y(camera_offset_2)) + x87_round((double)Matrix3x3_xy(camera_rotation) * (double)Vector3_x(camera_offset_2))));
+				t9 = x87_round(x87_round((double)Matrix3x3_zz(camera_rotation) * (double)Vector3_z(camera_offset_2)) + x87_round(x87_round((double)Matrix3x3_yz(camera_rotation) * (double)Vector3_y(camera_offset_2)) + x87_round((double)Matrix3x3_xz(camera_rotation) * (double)Vector3_x(camera_offset_2))));
+				Vector3_x(view_tail) = (float)x87_round(x87_round((double)Matrix3x3_zx(camera_rotation) * (double)Vector3_z(camera_offset_2)) + x87_round(x87_round((double)Matrix3x3_yx(camera_rotation) * (double)Vector3_y(camera_offset_2)) + x87_round((double)Matrix3x3_xx(camera_rotation) * (double)Vector3_x(camera_offset_2))));
+				Vector3_y(view_tail) = (float)y;
+				Vector3_z(view_tail) = (float)t9;
 				f0 = x87_round((double)local->at_14[1] - (double)local->at_44[1]);
 				local->at_28 = 0u;
 				local->at_20[0] = (float)f0;
 				f0 = (double)local->at_44[0];
 				local->at_8[0].u = frame + 0x20u;
 				f0 = x87_round(f0 - (double)local->at_14[0]);
-				local->at_0[1] = frame + 0x20u;
+				local->at_4 = frame + 0x20u;
 				local->at_20[1] = (float)f0;
-				ebx = local->at_0[1];
-				ecx = local->at_8[0].u;
-				t16 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-				local->at_5C[1].f = (float)x87_round(t16 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+				side_3 = local->at_4;
+				side_2 = local->at_8[0].u;
+				local->at_5C[1].f = (float)x87_round(x87_round((double)Vector3_z(side_3) * (double)Vector3_z(side_2)) + x87_round(x87_round((double)Vector3_y(side_3) * (double)Vector3_y(side_2)) + x87_round((double)Vector3_x(side_3) * (double)Vector3_x(side_2))));
 				f0 = x87_round(sqrt(x87_float(local->at_5C[1].u)));
 				if (f0 < 0.0001f)
 				{
-					esi = MEM32(esi + 0x40u);
-					local->at_6C[0] = esi;
-					if (esi == 0u)
+					particle = vcParticle_next(particle);
+					local->at_6C[0] = particle;
+					if (particle == 0u)
 						break;
-					esi = local->at_6C[0];
-					ebx = local->at_6C[1];
+					particle = local->at_6C[0];
+					frame_count = local->at_6C[1];
 					continue;
 				}
 				f1 = x87_round(x87_float(local->at_8[1].u) / f0);
 				local->at_2C[0].u = frame + 0x20u;
-				local->at_0[1] = frame + 0x20u;
+				local->at_4 = frame + 0x20u;
 				local->at_8[0].f = (float)f1;
-				ebx = local->at_2C[0].u;
-				eax = local->at_0[1];
-				f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_8[0].u));
-				t17 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_8[0].u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_8[0].u));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t17;
+				side_3 = local->at_2C[0].u;
+				side = local->at_4;
+				y = x87_round((double)Vector3_y(side_3) * x87_float(local->at_8[0].u));
+				t10 = x87_round((double)Vector3_z(side_3) * x87_float(local->at_8[0].u));
+				Vector3_x(side) = (float)x87_round((double)Vector3_x(side_3) * x87_float(local->at_8[0].u));
+				Vector3_y(side) = (float)y;
+				Vector3_z(side) = (float)t10;
 				local->at_8[0].u = frame + 0x20u;
-				local->at_0[1] = frame + 0x14u;
-				ebx = local->at_0[1];
-				ecx = local->at_8[0].u;
-				eax = local->at_10;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-				t18 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t18;
+				local->at_4 = frame + 0x14u;
+				view_position_2 = local->at_4;
+				side_2 = local->at_8[0].u;
+				vertex = local->at_10;
+				y = x87_round((double)Vector3_y(view_position_2) + (double)Vector3_y(side_2));
+				t11 = x87_round((double)Vector3_z(view_position_2) + (double)Vector3_z(side_2));
+				Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(view_position_2) + (double)Vector3_x(side_2));
+				Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+				Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t11;
 				eax = local->at_2C[1].u;
-				local->at_88[1] = local->at_2C[2].u;
-				local->at_88[2] = eax;
+				local->at_8C[0] = local->at_2C[2].u;
+				local->at_8C[1] = eax;
 				local->at_10 = frame + 0x94u;
-				local->at_88[0] = edx;
+				local->color = color;
 				local->at_8[0].u = frame + 0x20u;
-				local->at_0[1] = frame + 0x44u;
-				ebx = local->at_0[1];
-				ecx = local->at_8[0].u;
-				eax = local->at_10;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-				t19 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t19;
+				local->at_4 = frame + 0x44u;
+				view_tail_2 = local->at_4;
+				side_2 = local->at_8[0].u;
+				vertex = local->at_10;
+				y = x87_round((double)Vector3_y(view_tail_2) + (double)Vector3_y(side_2));
+				t12 = x87_round((double)Vector3_z(view_tail_2) + (double)Vector3_z(side_2));
+				Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(view_tail_2) + (double)Vector3_x(side_2));
+				Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+				Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t12;
 				f0 = x87_round(x87_float(local->at_2C[2].u) + x87_float(local->at_68.u));
 				local->at_A8 = local->at_2C[1].u;
 				local->at_10 = frame + 0xACu;
 				local->at_8[1].f = (float)f0;
 				local->at_A4 = (float)f0;
-				local->at_A0 = edx;
+				local->color_2 = color;
 				local->at_8[0].u = frame + 0x20u;
-				local->at_0[1] = frame + 0x44u;
-				ebx = local->at_0[1];
-				ecx = local->at_8[0].u;
-				eax = local->at_10;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-				t20 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t20;
+				local->at_4 = frame + 0x44u;
+				view_tail_2 = local->at_4;
+				side_2 = local->at_8[0].u;
+				vertex = local->at_10;
+				y = x87_round((double)Vector3_y(view_tail_2) - (double)Vector3_y(side_2));
+				t13 = x87_round((double)Vector3_z(view_tail_2) - (double)Vector3_z(side_2));
+				Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(view_tail_2) - (double)Vector3_x(side_2));
+				Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+				Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t13;
 				f0 = x87_round(x87_float(local->at_2C[1].u) + x87_float(local->at_5C[0].u));
 				local->at_BC.u = local->at_8[1].u;
 				local->at_10 = frame + 0xC4u;
 				local->at_2C[0].f = (float)f0;
 				local->at_C0 = (float)f0;
-				local->at_B8 = edx;
+				local->color_3 = color;
 				local->at_8[0].u = frame + 0x20u;
-				local->at_0[1] = frame + 0x14u;
-				ebx = local->at_0[1];
-				ecx = local->at_8[0].u;
-				eax = local->at_10;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-				t21 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t21;
+				local->at_4 = frame + 0x14u;
+				view_position_2 = local->at_4;
+				side_2 = local->at_8[0].u;
+				vertex = local->at_10;
+				y = x87_round((double)Vector3_y(view_position_2) - (double)Vector3_y(side_2));
+				t14 = x87_round((double)Vector3_z(view_position_2) - (double)Vector3_z(side_2));
+				Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(view_position_2) - (double)Vector3_x(side_2));
+				Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+				Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t14;
 				f0 = (double)local->at_20[1];
 				ecx = local->at_2C[0].u;
 				f1 = -(double)local->at_20[0];
-				local->at_D0[1] = local->at_2C[2].u;
+				local->at_D4 = local->at_2C[2].u;
 				local->at_20[1] = (float)f1;
 				local->at_D8.u = ecx;
 				local->at_10 = frame + 0xDCu;
 				local->at_20[0] = (float)-f0;
-				local->at_D0[0] = edx;
+				local->color_4 = color;
 				local->at_8[0].u = frame + 0x20u;
-				local->at_0[1] = frame + 0x14u;
-				ebx = local->at_0[1];
-				ecx = local->at_8[0].u;
-				eax = local->at_10;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-				t22 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t22;
+				local->at_4 = frame + 0x14u;
+				view_position_2 = local->at_4;
+				side_2 = local->at_8[0].u;
+				vertex = local->at_10;
+				y = x87_round((double)Vector3_y(view_position_2) + (double)Vector3_y(side_2));
+				t15 = x87_round((double)Vector3_z(view_position_2) + (double)Vector3_z(side_2));
+				Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(view_position_2) + (double)Vector3_x(side_2));
+				Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+				Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t15;
 				eax = local->at_2C[1].u;
-				local->at_E8[1] = local->at_2C[2].u;
-				local->at_E8[2] = eax;
-				local->at_E8[0] = edx;
+				local->at_EC[0] = local->at_2C[2].u;
+				local->at_EC[1] = eax;
+				local->color_5 = color;
 				local->at_10 = frame + 0xF4u;
 				local->at_8[0].u = frame + 0x20u;
-				local->at_0[1] = frame + 0x44u;
-				ebx = local->at_0[1];
-				ecx = local->at_8[0].u;
-				eax = local->at_10;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-				t23 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t23;
+				local->at_4 = frame + 0x44u;
+				view_tail_2 = local->at_4;
+				side_2 = local->at_8[0].u;
+				vertex = local->at_10;
+				y = x87_round((double)Vector3_y(view_tail_2) + (double)Vector3_y(side_2));
+				t16 = x87_round((double)Vector3_z(view_tail_2) + (double)Vector3_z(side_2));
+				Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(view_tail_2) + (double)Vector3_x(side_2));
+				Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+				Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t16;
 				ecx = local->at_2C[1].u;
-				local->at_100[1] = local->at_8[1].u;
-				local->at_100[2] = ecx;
+				local->at_104[0] = local->at_8[1].u;
+				local->at_104[1] = ecx;
 				local->at_10 = frame + 0x10Cu;
-				local->at_100[0] = edx;
+				local->color_6 = color;
 				local->at_8[0].u = frame + 0x20u;
-				local->at_0[1] = frame + 0x44u;
-				ebx = local->at_0[1];
-				ecx = local->at_8[0].u;
-				eax = local->at_10;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-				t24 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t24;
+				local->at_4 = frame + 0x44u;
+				view_tail_2 = local->at_4;
+				side_2 = local->at_8[0].u;
+				vertex = local->at_10;
+				y = x87_round((double)Vector3_y(view_tail_2) - (double)Vector3_y(side_2));
+				t17 = x87_round((double)Vector3_z(view_tail_2) - (double)Vector3_z(side_2));
+				Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(view_tail_2) - (double)Vector3_x(side_2));
+				Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+				Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t17;
 				eax = local->at_2C[0].u;
-				local->at_118[1] = local->at_8[1].u;
-				local->at_118[2] = eax;
+				local->at_11C[0] = local->at_8[1].u;
+				local->at_11C[1] = eax;
 				local->at_10 = frame + 0x124u;
-				local->at_118[0] = edx;
+				local->color_7 = color;
 				local->at_8[0].u = frame + 0x20u;
-				local->at_0[1] = frame + 0x14u;
-				ebx = local->at_0[1];
-				ecx = local->at_8[0].u;
-				eax = local->at_10;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-				t25 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t25;
+				local->at_4 = frame + 0x14u;
+				view_position_2 = local->at_4;
+				side_2 = local->at_8[0].u;
+				vertex = local->at_10;
+				y = x87_round((double)Vector3_y(view_position_2) - (double)Vector3_y(side_2));
+				t18 = x87_round((double)Vector3_z(view_position_2) - (double)Vector3_z(side_2));
+				Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(view_position_2) - (double)Vector3_x(side_2));
+				Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+				Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t18;
 				eax = local->at_2C[0].u;
-				local->at_130[0] = edx;
+				local->color_8 = color;
 				edx = local->at_2C[2].u;
-				local->at_130[2] = eax;
-				local->at_130[1] = edx;
-				local->at_0[1] = 0xC0u;
+				local->at_134[1] = eax;
+				local->at_134[0] = edx;
+				local->at_4 = 0xC0u;
 				local->at_8[0].u = frame + 0x7Cu;
-				x86_rep_movs32(local->at_50[1], local->at_8[0].u, local->at_0[1] >> 2);
-				edi = local->at_50[0];
-				esi = local->at_6C[0];
+				x86_rep_movs32(local->at_50[1], local->at_8[0].u, local->at_4 >> 2);
+				vc_particle_system = local->at_50[0];
+				particle = local->at_6C[0];
 				ecx = local->at_50[2] + 4u;
 				eax = local->at_64 + 8u;
 				local->at_50[1] = local->at_50[1] + 0xC0u;
 				local->at_50[2] = ecx;
 				local->at_64 = eax;
 			}
-			esi = MEM32(esi + 0x40u);
-			local->at_6C[0] = esi;
-			if (esi == 0u)
+			particle = vcParticle_next(particle);
+			local->at_6C[0] = particle;
+			if (particle == 0u)
 				break;
-			esi = local->at_6C[0];
-			ebx = local->at_6C[1];
+			particle = local->at_6C[0];
+			frame_count = local->at_6C[1];
 		}
 	}
 	DoNothing();
-	eax = local->at_50[2];
-	if ((int32_t)eax <= 0)
+	result = local->at_50[2];
+	if ((int32_t)result <= 0)
 	{
 		g_esp = g_esp + 0x180u;
-		return eax;
+		return result;
 	}
-	camera_4 = saved_camera;
-	RenderMaterialBind(edi + 0xC8u, camera_4, &ignored, &ignored_2);
+	camera_4 = camera_6;
+	RenderMaterialBind(vc_particle_system + 0xC8u, camera_4);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	TransformSetOrDefault(0u);
-	if (((MEM32(edi + 0xECu) >> 8) & 1u) == 0u)
+	if (((vcParticleSystem_flags(vc_particle_system) >> 8) & 1u) == 0u)
 		WorldTransformSet(0u);
 	VertexBufferSetStream(2u);
 	if (vcRenderStates(147) != 0u)
@@ -2126,22 +2088,21 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 		vcRenderStates(147) = 0u;
 		x86_call(D3DDevice_SetRenderState_CullMode, 0x001440BFu, 1, 0u);
 	}
-	x86_call(D3DDevice_DrawVertices, 0x001440D3u, 3, 8u, local->at_0[0], local->at_64);
-	eax = 0x901u;
+	x86_call(D3DDevice_DrawVertices, 0x001440D3u, 3, 8u, local->start_out, local->at_64);
 	if (vcRenderStates(147) != 0x901u)
 	{
-		vcRenderStates(147) = eax;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x001440EDu, 1, eax);
+		vcRenderStates(147) = 0x901u;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x001440EDu, 1, 0x901u);
 	}
-	eax = WorldTransformSet(camera_4 + 0x150u);
+	result = WorldTransformSet(camera_4 + 0x150u);
 	g_esp = g_esp + 0x180u;
-	return eax;
+	return result;
 }
 
 void vcParticleSystem_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcParticleSystem_Create(g_edx, ARG32(0));
+	g_eax = vcParticleSystem_Create(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2152,7 +2113,7 @@ void vcParticleSystem_Create_entry(void)
 void vcParticleSystem_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcParticleSystem_Destroy(g_edx, ARG32(0), ARG32(1));
+	g_eax = vcParticleSystem_Destroy(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2217,22 +2178,18 @@ void vcParticleSystemQueueDraw_entry(void)
 void vcParticleSystemComputeBounds_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	vcParticleSystemComputeBounds(&eax_out, &edx_out);
+	g_eax = vcParticleSystemComputeBounds(g_eax);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 
 void vcParticleSystemSetCount_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	vcParticleSystemSetCount(g_edx, ARG32(0), ARG32(1));
+	vcParticleSystemSetCount(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2243,7 +2200,7 @@ void vcParticleSystemSetCount_entry(void)
 void vcParticleSystemStartEmitting_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = vcParticleSystemStartEmitting(ARG32(0));
+	vcParticleSystemStartEmitting(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2260,7 +2217,7 @@ void vcParticleSystemStopEmitting_entry(void)
 void vcParticleSystemRestart_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	vcParticleSystemRestart(g_edx, ARG32(0));
+	vcParticleSystemRestart(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

@@ -1,9 +1,9 @@
 """
 Name:        scenario.py
 Description: runs the game through scripted scenarios and compares every dumped frame with the reference
-Version:     0.6.0
+Version:     0.8.0
 Created:     25-10-2026
-Modified:    01-12-2026
+Modified:    17-12-2026
 Author:      Sebastian Toyos
 
 A scenario (tests/scenarios/NAME.txt) is a pad script by frame, how many
@@ -20,6 +20,14 @@ change wrote. A function rewritten by hand has to leave every frame as it was.
     py -3 tools/scenario.py --fixes off loading_disks   # a fix's scenario without its fix: it has to fail
     py -3 tools/scenario.py --repeat 20 force_of_arms   # twenty times, to see how often it comes out apart
     py -3 tools/scenario.py --no-records # nothing recorded: what a records line adds changes no frame
+    py -3 tools/scenario.py --second-world menu   # a second, headless world beside it (src/world.h)
+
+With --second-world the game runs a second world in the same process (ROBOTECH_SECOND_WORLD=1), fed the
+same script, which takes its turn at each frame. The scenario is checked as always, which says that the
+first world is as its reference while the second runs; and the second world's state and sound, recorded
+at every picture (in the run's folder world-b/), have to be the first world's, as do the files it saved
+(saves.world-b/, with saves compare). Its turns add to every frame's time, so the watchdog and the run's
+time limit are twice a run's alone.
 
 A run has to end by itself once its last frame is presented. One that ends any
 other way fails, even with every frame dumped and exit code 0 (the window
@@ -44,7 +52,8 @@ Scenario lines (# starts a comment):
     frames  N        run until frame N is presented
     dump    K        dump every K-th frame
     movies  no       run from a copy of the game without its movies (analysis/game_nomovies,
-                     made from game/ the first time), which boots to the menu in seconds
+                     made from game/ the first time), and none of the ones converted from the disc
+                     (ROBOTECH_MOVIES_DIR empty, src/bink_bridge.c), which boots to the menu in seconds
     saves   compare  compare the files the game saved too (their hashes, by path)
     fixes   on       run with the port's fixes of the game's own bugs (src/port_fixes.c), for the
                      scenario of a fix; without the line they are off (ROBOTECH_FIXES=0), since the
@@ -90,6 +99,8 @@ RUNS_LOG = os.path.join(REPO, "analysis", "scenarios_runs.tsv")
 LEAVING = "presented: leaving (ROBOTECH_EXIT_FRAME)"    # what src/d3d11_bridge.c logs as a whole run ends
 TOLD = ("[CRASH]", "[WATCHDOG]", "[LIBRARY OUT]")    # how the log says why a run ended some other way
 RECORDERS = ("record_frames", "record_state", "record_sound")   # what a records line compares besides the frames
+SECOND_RECORDERS = ("record_state", "record_sound")     # the second world's: it draws nothing
+SECOND = "world-b"      # the second world's recordings, in the run's folder
 WATCHED = 16        # the words the port follows at once (WATCH_MAX, src/d3d11_bridge.c)
 EXPECT = re.compile(r"f(\d+)-f(\d+)\s+(\S+)\s+(?:(rises)\s+(\d+)|(becomes|leaves)\s+(0x[0-9A-Fa-f]+|\d+)|(stays))")
 WORD = re.compile(r"(0x[0-9A-Fa-f]+|[A-Za-z_]\w*)(?:\[(\d+)\])?(?:\+([0-9A-Fa-f]+))?((?:>[0-9A-Fa-f]+)*)")
@@ -296,6 +307,46 @@ def check_records(name, sc, save):
     return [it for it in wrong if it], to_save
 
 
+def saved_files(saves):
+    """{path under the hard disk: hash} of the saves (UDATA and TDATA, not the runtime's partition images)."""
+    found = {}
+    for root, _, names in os.walk(saves):
+        for n in names:
+            path = os.path.join(root, n)
+            rel = os.path.relpath(path, saves).replace("\\", "/")
+            if rel.startswith(("UDATA/", "TDATA/")):
+                found[rel] = hashlib.md5(open(path, "rb").read()).hexdigest()
+    return found
+
+
+def check_second_world(name, sc, log):
+    """What is apart between the second world (src/world.h) and the first in a run of a scenario with
+    --second-world: [] when it ran beside it to the end and its state, its sound and its saves are the
+    first's."""
+    out = os.path.join(RUNS, name)
+    wrong = []
+    if "[WORLD] the second world starts" not in log:
+        return ["the second world did not start"]
+    if "the game goes on alone" in log:
+        wrong.append("the second world ended before the run did")
+    if sc["records"] == "yes":
+        for module in (importlib.import_module(m) for m in SECOND_RECORDERS):
+            try:
+                first, second = module.read(out, sc), module.read(os.path.join(out, SECOND), sc)
+                apart = (module.first_difference(first, second) if hasattr(module, "first_difference")
+                         else module.difference(second, first))
+                if apart:
+                    wrong.append("the second world's %s is not the first's: %s" % (module.EXTENSION[1:], apart))
+            except ValueError as error:
+                wrong.append("the second world: %s" % error)
+    if sc["saves"] == "compare":
+        first, second = (saved_files(os.path.join(out, d)) for d in ("saves", "saves.world-b"))
+        if first != second:
+            apart = sorted(k for k in set(first) | set(second) if first.get(k) != second.get(k))
+            wrong.append("the second world saved other files: %s" % ", ".join(apart))
+    return wrong
+
+
 def save_all(to_save):
     """Writes the references, (path, a function of the path to write) each: every one beside its place first,
     so that one that cannot be written leaves them all as they were."""
@@ -337,9 +388,9 @@ def keep_failed(name, why, code, seconds, build, differ, sc=None):
     return os.path.relpath(kept, REPO).replace("\\", "/")
 
 
-def run(name, sc):
+def run(name, sc, second_world=False):
     """Runs a scenario: ({frame or saved file: its hash}, what is wrong with how it ended or None, its exit
-    code or None, the seconds it took)."""
+    code or None, the seconds it took). With second_world, a second world beside it (src/world.h)."""
     out = os.path.join(RUNS, name)
     shutil.rmtree(out, ignore_errors=True)
     saves = os.path.join(out, "saves")
@@ -364,6 +415,8 @@ def run(name, sc):
         "ROBOTECH_D3D11_DUMP_EVERY": str(sc["dump"]),
         "ROBOTECH_EXIT_FRAME": str(sc["frames"]),
         "ROBOTECH_GAME_DIR": game_dir(sc["movies"]),
+        # the movies converted from the disc (tools/assets/movies.py): none where the game has none
+        **({"ROBOTECH_MOVIES_DIR": ""} if sc["movies"] == "no" else {}),
         # its own empty save folder: what the game finds saved changes its menus
         "ROBOTECH_SAVE_DIR": saves,
         "ROBOTECH_FIXES": "1" if sc["fixes"] == "on" else "0",
@@ -373,12 +426,21 @@ def run(name, sc):
         env["ROBOTECH_WATCH"] = ",".join(sorted({it["path"] for it in sc["expect"]}))
     for module in recorders(sc):
         env.update(module.settings(out, sc))
+    if second_world:
+        env["ROBOTECH_SECOND_WORLD"] = "1"
+        # the second world's turns add to every frame: the watchdog and the time to end, twice a run's alone
+        env["RECOMP_WATCHDOG_SECS"] = str(sc["frames"] // 60 * 6 + 60)
+        if sc["records"] == "yes":
+            second = os.path.join(os.path.abspath(out), SECOND)
+            os.makedirs(second, exist_ok=True)
+            env["ROBOTECH_SECOND_WORLD_STATE"] = os.path.join(second, importlib.import_module("record_state").FILE)
+            env["ROBOTECH_SECOND_WORLD_SOUND"] = os.path.join(second, importlib.import_module("record_sound").RECORDING)
     log = os.path.join(out, "stderr.txt")
     started = time.monotonic()
     with open(log, "w") as err:
         try:
             code = subprocess.run([EXE], cwd=REPO, env=env, stdout=subprocess.DEVNULL, stderr=err,
-                                  timeout=sc["frames"] // 60 * 4 + 120).returncode
+                                  timeout=sc["frames"] // 60 * (8 if second_world else 4) + 120).returncode
         except subprocess.TimeoutExpired:
             code = None
     seconds = time.monotonic() - started
@@ -421,10 +483,13 @@ def compare(frames, ref):
 def once(name, sc, args, ref_path):
     """Runs a scenario once and checks it, or saves its reference: (what is wrong or None, the frames and
     files that differ, the exit code, the seconds, how many frames and files it has)."""
-    frames, ended, code, seconds = run(name, sc)
+    frames, ended, code, seconds = run(name, sc, args.second_world)
     with open(os.path.join(RUNS, name, "stderr.txt"), encoding="utf-8", errors="replace") as log:
-        missed = unmet(sc["expect"], log.read())
+        text = log.read()
+    missed = unmet(sc["expect"], text)
     wrong, to_save = check_records(name, sc, args.save)
+    if args.second_world:
+        wrong += check_second_world(name, sc, text)
     expected_count = sc["frames"] // sc["dump"]
     dumped = sum(1 for k in frames if not k.startswith("save:"))
     why, differ = None, []
@@ -450,7 +515,12 @@ def main():
                     help="run with the port's fixes on or off, whatever each scenario says")
     ap.add_argument("--no-records", action="store_true",
                     help="record nothing, whatever each scenario says: only the dumped frames are compared")
+    ap.add_argument("--second-world", action="store_true",
+                    help="run a second, headless world beside the game (ROBOTECH_SECOND_WORLD, src/world.h): its "
+                         "state, sound and saves have to be the first world's")
     args = ap.parse_args()
+    if args.second_world and args.save:
+        ap.error("--second-world checks a build against the references, and does not write them")
     if args.no_records and args.save:
         ap.error("--save writes every reference of a scenario, and --no-records records none")
     if args.repeat < 1 or (args.save and args.repeat > 1):
@@ -468,6 +538,12 @@ def main():
         if args.no_records:
             sc["records"] = "no"
         told = "frames and files%s" % (", every picture, the state and the sound" if sc["records"] == "yes" else "")
+        if args.second_world:
+            same = ((["state", "sound"] if sc["records"] == "yes" else [])
+                    + (["saves"] if sc["saves"] == "compare" else []))
+            told += "; the second world beside it to the end%s" % (
+                ", its %s the first's" % " and ".join([", ".join(same[:-1]), same[-1]] if len(same) > 1 else same)
+                if same else "")
         wrong = 0
         for number in range(1, args.repeat + 1):
             why, differ, code, seconds, count = once(name, sc, args, os.path.join(SCENARIOS, name + ".frames"))

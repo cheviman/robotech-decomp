@@ -7,12 +7,13 @@
 The game's folder is game/ (ROBOTECH_GAME names another); the assets go to assets/ (ROBOTECH_ASSETS).
 An extractor a kind: textures (PNG), meshes (glTF), models (nodes, motions and terrain as text and PNG),
 scene (materials, lights, particles and the small classes as text), sounds (voices, music and effects
-as WAV), levels and ai (text), strings (the game's texts).
+as WAV), levels and ai (text), strings (the game's texts), movies (MPEG-1 with MP2 sound, which the port
+plays: FFmpeg on the PATH, or FFMPEG naming it).
 """
 import os, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EXTRACTORS = ["strings", "textures", "meshes", "models", "scene", "sounds", "levels", "ai"]
+EXTRACTORS = ["strings", "textures", "meshes", "models", "scene", "sounds", "levels", "ai", "movies"]
 
 
 def main():

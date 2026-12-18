@@ -34,9 +34,11 @@
 #include "d3d11_bridge.h"
 #include "d3d_resources.h"
 #include "sound_mixer.h"
+#include "port_limits.h"
 #include "state_record.h"
 #include "vertex_program_hlsl.h"
 #include "video/video.h"
+#include "world.h"
 
 extern RECOMP_TLS uint32_t g_esp, g_eax, g_ecx, g_edx;
 extern ptrdiff_t g_xbox_mem_offset;
@@ -261,7 +263,7 @@ static void bridge_pick(const char *what)
     uint32_t now = 0;
 
     if (frame == -2) {
-        const char *e = getenv("ROBOTECH_D3D11_PICK");
+        const char *e = world_Getenv("ROBOTECH_D3D11_PICK");
         frame = e && sscanf(e, "%ld:%u,%u", &frame, &px, &py) == 3 ? frame : -1;
     }
     if (frame < 0 || s_frame != (unsigned)frame || s_target)
@@ -321,7 +323,7 @@ static int dump_asked(void)
     const char *at;
 
     if (list == (const char *)-1)
-        list = getenv("ROBOTECH_D3D11_DUMP_FRAMES");
+        list = world_Getenv("ROBOTECH_D3D11_DUMP_FRAMES");
     for (at = list; at && *at; at += strcspn(at, ","), at += *at == ',') {
         unsigned first, last;
         int found = sscanf(at, "%u-%u", &first, &last);
@@ -356,7 +358,7 @@ static void bridge_dump(void)
 
     if (prefix == (const char *)-1) {
         const char *e = getenv("ROBOTECH_D3D11_DUMP_EVERY");
-        prefix = getenv("ROBOTECH_D3D11_DUMP");
+        prefix = world_Getenv("ROBOTECH_D3D11_DUMP");
         every = e ? (unsigned)atoi(e) : 30;
         if (!every)
             every = 1;
@@ -442,7 +444,7 @@ static int watch_word(int i, const char **text)
 /* Reads ROBOTECH_WATCH: how many words it has. */
 static int watch_load(void)
 {
-    const char *e = getenv("ROBOTECH_WATCH"), *from;
+    const char *e = world_Getenv("ROBOTECH_WATCH"), *from;
     int count = 0;
 
     if (!e || !*e)
@@ -502,6 +504,7 @@ static void bridge_present(uint32_t flags)
         return;
     bridge_dump();
     record_State(s_frame);
+    limits_Report(s_frame);     /* ROBOTECH_LIMITS_REPORT: what the limits hold (port_limits.c) */
     if (fps < 0.0) {
         const char *e = getenv("ROBOTECH_FPS");
         fps = e ? atof(e) : 60.0;
@@ -513,12 +516,13 @@ static void bridge_present(uint32_t flags)
     s_presents++;
     s_frame++;
     mixer_Presented();
+    world_Presented(s_frame);   /* the second world's turn, when there is one (world.c) */
     {
         /* ROBOTECH_EXIT_FRAME=<n>: leave once frame n is presented, so a run
          * compared with another ends on the same frame (tools/scenario.py) */
         static long exit_at = -2;
         if (exit_at == -2) {
-            const char *e = getenv("ROBOTECH_EXIT_FRAME");
+            const char *e = world_Getenv("ROBOTECH_EXIT_FRAME");
             exit_at = e ? atol(e) : -1;
         }
         if (exit_at > 0 && (long)s_frame >= exit_at) {

@@ -12,34 +12,34 @@
 
 /* Draws the streaks' vertices once more, shifted by one box width (spread) along the offset handed to
    it: one of the copies that tile the space around the camera. */
-void vcLineEffectDrawTile(uint32_t arg0, uint32_t offset_direction, uint32_t origin, uint32_t first_vertex)
+void vcLineEffectDrawTile(uint32_t object, uint32_t offset_direction, uint32_t origin, uint32_t first_vertex)
 {
-	uint32_t esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	uint32_t saved_offset_direction = 0;
+	uint32_t frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_line_effect = 0;
+	uint32_t offset_direction_2 = 0;
 
 	g_esp = g_esp - 0x88u;
 	frame = g_esp;
-	saved_offset_direction = offset_direction;
-	esi = arg0;
-	if (MEM32(esi) != 1u)
+	offset_direction_2 = offset_direction;
+	vc_line_effect = object;
+	if ((uint32_t)vcLineEffect_mode(vc_line_effect) != 1u)
 		Matrix3x3Identity(frame + 0x24u, &ignored, &ignored_3);
 	else
 	{
 		Vector3Set(frame + 0xCu, 0x3F800000u, 0u, 0u);
-		Vector3Cross(frame + 0x18u, esi + 0x18u, frame + 0xCu);
+		Vector3Cross(frame + 0x18u, vc_line_effect + 0x18u, frame + 0xCu);
 		OrthonormalBasisBuildFromDirection(frame + 0x24u, frame + 0x18u, &ignored, &ignored_2);
 		Matrix3x3Identity(frame + 0x24u, &ignored, &ignored_3);
 	}
-	Vector3AddScaled(frame, origin, saved_offset_direction, MEM32(esi + 0x10u));
+	Vector3AddScaled(frame, origin, offset_direction_2, vcLineEffect_spread_BITS(vc_line_effect));
 	Matrix4x4FromRotationAndTranslation(frame + 0x48u, frame + 0x24u, frame);
 	TransformSetOrDefault(frame + 0x48u);
-	if (MEM32(esi) != 2u)
+	if ((uint32_t)vcLineEffect_mode(vc_line_effect) != 2u)
 	{
-		x86_call(D3DDevice_DrawVertices, 0x0013410Eu, 3, 8u, first_vertex, MEM32(esi + 0x14u) << 3);
+		x86_call(D3DDevice_DrawVertices, 0x0013410Eu, 3, 8u, first_vertex, (uint32_t)vcLineEffect_point_count(vc_line_effect) << 3);
 		g_esp = g_esp + 0x88u;
 		return;
 	}
-	x86_call(D3DDevice_DrawVertices, 0x001340F0u, 3, 8u, first_vertex, MEM32(esi + 0x14u) << 2);
+	x86_call(D3DDevice_DrawVertices, 0x001340F0u, 3, 8u, first_vertex, (uint32_t)vcLineEffect_point_count(vc_line_effect) << 2);
 	g_esp = g_esp + 0x88u;
 }
 
@@ -61,7 +61,8 @@ typedef volatile struct
 	uint32_t at_9C[3];
 	uint8_t gap_A8[12];
 	uint32_t at_B4[12];
-	uint32_t at_E4[2];
+	uint32_t material;
+	uint32_t material_flags;
 	uint8_t gap_EC[28];
 	union { uint32_t u; float f; } at_108;
 	uint32_t at_10C;
@@ -70,86 +71,88 @@ typedef volatile struct
 	uint8_t gap_11C[12];
 	uint32_t at_128[3];
 	uint8_t gap_134[12];
-	uint32_t at_140;
-	union { uint32_t u; float f; } at_144;
+	union { uint32_t u; float f; } at_140[2];
 	uint8_t gap_148[12];
-	uint32_t at_154[3];
+	float at_154;
+	float direction_y;
+	float direction_z;
 	uint8_t gap_160[48];
 	uint32_t at_190;
 	uint8_t gap_194[8];
-	uint32_t at_19C[5];
+	uint32_t start_out;
+	uint32_t at_1A0[4];
 } vcLineEffectDrawStreaks_Locals;
 
 /* Draws the effect's points as streaks around the camera, along its fall direction (mode 1) or the
    camera's motion. */
-void vcLineEffectDrawStreaks(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t *p_eax, uint32_t *p_ecx)
+void vcLineEffectDrawStreaks(uint32_t handle, uint32_t view, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	vcLineEffectDrawStreaks_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0;
+	uint32_t box_width = 0, cube_direction = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, direction = 0, ecx = 0, eye_before = 0, fall_component = 0, fog_end = 0, fog_start = 0, forward = 0, frame = 0, half_width_of_box = 0, i = 0, ignored = 0, line_effect = 0, magnitude = 0, next_offset = 0, next_point = 0, point = 0, point_2 = 0, point_count = 0, point_offset = 0, render_state_stack_index = 0, right = 0, snapped = 0, tail_point = 0, up = 0, value = 0, value_2 = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0, vertex = 0, vertices = 0, view_2 = 0, view_2_2 = 0, view_base = 0, view_rotation = 0;
+	float direction_y = 0, direction_z = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, f3 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
 
 	g_esp = g_esp - 0x1B0u;
 	frame = g_esp;
 	local = (vcLineEffectDrawStreaks_Locals *)XBOX_PTR(frame);
-	local->at_19C[0] = arg0;
-	local->at_19C[1] = arg1;
-	local->at_19C[2] = arg2;
-	local->at_19C[3] = arg3;
-	local->at_19C[4] = arg4;
-	eax = local->at_19C[0];
-	if (eax != vcObjectCacheHandle)
+	local->start_out = handle;
+	local->at_1A0[0] = view;
+	local->at_1A0[1] = arg2;
+	local->at_1A0[2] = arg3;
+	local->at_1A0[3] = arg4;
+	vc_line_effect_handle = local->start_out;
+	if (vc_line_effect_handle != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (vc_line_effect_handle == 0u || (vc_line_effect_handle & ~0xFFFFFFu) != 0u)
 			local->at_128[2] = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			local->at_128[2] = eax;
+			vcObjectCacheHandle = vc_line_effect_handle;
+			vc_line_effect = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_line_effect_handle >> 16)));
+			vcObjectCacheData = vc_line_effect;
+			local->at_128[2] = vc_line_effect;
 		}
-		esi = local->at_128[2];
+		vc_line_effect_2 = local->at_128[2];
 	}
 	else
 	{
-		esi = vcObjectCacheData;
-		local->at_128[2] = esi;
+		vc_line_effect_2 = vcObjectCacheData;
+		local->at_128[2] = vc_line_effect_2;
 	}
-	if (MEM32(esi) != 1u)
+	if ((uint32_t)vcLineEffect_mode(vc_line_effect_2) != 1u)
 	{
-		edi = local->at_19C[1];
-		ebx = esi + 0x30u;
-		Vector3Subtract(frame + 0x160u, edi, ebx);
-		Vector3Scale(frame + 0x160u, frame + 0x160u, float_to_bits((float)x87_round(FLOAT_AT(esi + 4u) * 0.083333336f)));
-		Vector3Copy(ebx, esi + 0x24u);
-		Vector3Copy(esi + 0x24u, edi);
-		Vector3Distance(ebx, esi + 0x24u, &eax, &ecx, &f0);
+		view_2 = local->at_1A0[0];
+		eye_before = vc_line_effect_2 + 0x30u;
+		Vector3Subtract(frame + 0x160u, view_2, eye_before);
+		Vector3Scale(frame + 0x160u, frame + 0x160u, float_to_bits((float)x87_round((double)vcLineEffect_streak_length(vc_line_effect_2) * 0.083333336f)));
+		Vector3Copy(eye_before, vc_line_effect_2 + 0x24u);
+		Vector3Copy(vc_line_effect_2 + 0x24u, view_2);
+		Vector3Distance(eye_before, vc_line_effect_2 + 0x24u, p_eax, &ecx, &f0);
 		t1 = 1e+02;
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
+		*p_eax = (*p_eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 		if (f0 > t1)
 		{
 			g_esp = g_esp + 0x1B0u;
-			*p_eax = eax;
 			*p_ecx = ecx;
 			return;
 		}
 	}
 	else
 	{
-		Vector3Set(frame + 0x160u, float_to_bits((float)x87_round(FLOAT_AT(esi + 0x18u) * FLOAT_AT(esi + 4u))), float_to_bits((float)x87_round(FLOAT_AT(esi + 0x1Cu) * FLOAT_AT(esi + 4u))), float_to_bits((float)x87_round(FLOAT_AT(esi + 0x20u) * FLOAT_AT(esi + 4u))));
-		edi = local->at_19C[1];
+		Vector3Set(frame + 0x160u, float_to_bits((float)x87_round((double)Vector3_x(vcLineEffect_fall_direction_VA(vc_line_effect_2)) * (double)vcLineEffect_streak_length(vc_line_effect_2))), float_to_bits((float)x87_round((double)Vector3_y(vcLineEffect_fall_direction_VA(vc_line_effect_2)) * (double)vcLineEffect_streak_length(vc_line_effect_2))), float_to_bits((float)x87_round((double)Vector3_z(vcLineEffect_fall_direction_VA(vc_line_effect_2)) * (double)vcLineEffect_streak_length(vc_line_effect_2))));
+		view_2 = local->at_1A0[0];
 	}
-	ebx = edi + 0xCu;
-	MatrixGetColumnX(frame + 0x184u, ebx);
-	MatrixGetColumnY(frame + 0x178u, ebx);
-	MatrixGetColumnZ(frame + 0x134u, ebx);
-	Vector3Scale(frame + 0x178u, frame + 0x178u, MEM32(esi + 8u));
-	Vector3Scale(frame + 0x184u, frame + 0x184u, MEM32(esi + 8u));
-	eax = VertexBufferLockSpace(2u, MEM32(esi + 0x14u) << 3, frame + 0x19Cu);
-	local->at_10C = eax;
-	eax = MEM32(esi + 0x14u);
+	view_rotation = view_2 + 0xCu;
+	MatrixGetColumnX(frame + 0x184u, view_rotation);
+	MatrixGetColumnY(frame + 0x178u, view_rotation);
+	MatrixGetColumnZ(frame + 0x134u, view_rotation);
+	Vector3Scale(frame + 0x178u, frame + 0x178u, vcLineEffect_half_width_BITS(vc_line_effect_2));
+	Vector3Scale(frame + 0x184u, frame + 0x184u, vcLineEffect_half_width_BITS(vc_line_effect_2));
+	vertices = VertexBufferLockSpace(2u, (uint32_t)vcLineEffect_point_count(vc_line_effect_2) << 3, frame + 0x19Cu);
+	local->at_10C = vertices;
+	point_count = vcLineEffect_point_count(vc_line_effect_2);
 	local->at_114[0] = 0u;
-	if ((int32_t)eax > 0)
+	if ((int32_t)point_count > 0)
 	{
 		local->at_B4[5] = frame + 0x178u;
 		local->at_B4[7] = frame + 0x178u;
@@ -161,300 +164,294 @@ void vcLineEffectDrawStreaks(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32
 		local->at_B4[9] = frame + 0x184u;
 		local->at_B4[11] = frame + 0x184u;
 		local->at_108.u = frame + 0x148u;
-		edi = 0u;
+		point_offset = 0u;
 		local->at_110.u = frame + 0x184u;
 		local->at_114[1] = frame + 0x148u;
-		local->at_144.u = 0xC0u;
-		local->at_140 = frame;
+		local->at_140[1].u = 0xC0u;
+		local->at_140[0].u = frame;
 		local->at_128[1] = 0u;
 		for (;;)
 		{
-			Vector3AddScaled(frame + 0x148u, MEM32(esi + 0x40u) + edi, frame + 0x160u, 0x40C00000u);
-			ecx = MEM32(esi + 0x40u) + edi;
+			Vector3AddScaled(frame + 0x148u, vcLineEffect_points(vc_line_effect_2) + point_offset, frame + 0x160u, 0x40C00000u);
+			point_2 = vcLineEffect_points(vc_line_effect_2) + point_offset;
 			local->at_190 = frame;
-			local->at_128[0] = ecx;
-			ebx = local->at_128[0];
-			ecx = local->at_B4[5];
-			eax = local->at_190;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-			t2 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t2;
+			local->at_128[0] = point_2;
+			point = local->at_128[0];
+			up = local->at_B4[5];
+			vertex = local->at_190;
+			y = x87_round((double)Vector3_y(point) + (double)Vector3_y(up));
+			t2 = x87_round((double)Vector3_z(point) + (double)Vector3_z(up));
+			Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(point) + (double)Vector3_x(up));
+			Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+			Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t2;
 			local->at_C[0] = 0xFFFFFFFFu;
 			local->at_C[1] = 0u;
 			local->at_C[2] = 0u;
-			ecx = MEM32(esi + 0x40u) + edi;
+			ecx = vcLineEffect_points(vc_line_effect_2) + point_offset;
 			local->at_190 = frame + 0x18u;
 			local->at_128[0] = ecx;
-			ebx = local->at_128[0];
-			ecx = local->at_B4[7];
-			eax = local->at_190;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-			t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t3;
+			point = local->at_128[0];
+			up = local->at_B4[7];
+			vertex = local->at_190;
+			y = x87_round((double)Vector3_y(point) - (double)Vector3_y(up));
+			t3 = x87_round((double)Vector3_z(point) - (double)Vector3_z(up));
+			Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(point) - (double)Vector3_x(up));
+			Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+			Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t3;
 			local->at_24[0] = 0xFFFFFFFFu;
 			local->at_24[1] = 0u;
 			local->at_24[2] = 0x3F800000u;
 			local->at_190 = frame + 0x30u;
-			ebx = local->at_B4[10];
-			ecx = local->at_B4[3];
-			eax = local->at_190;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-			t4 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t4;
+			tail_point = local->at_B4[10];
+			up = local->at_B4[3];
+			vertex = local->at_190;
+			y = x87_round((double)Vector3_y(tail_point) - (double)Vector3_y(up));
+			t4 = x87_round((double)Vector3_z(tail_point) - (double)Vector3_z(up));
+			Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(tail_point) - (double)Vector3_x(up));
+			Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+			Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t4;
 			local->at_3C[0] = 0xFFFFFFFFu;
 			local->at_3C[1] = 0x3F800000u;
 			local->at_3C[2] = 0x3F800000u;
 			local->at_190 = frame + 0x48u;
-			ebx = local->at_B4[6];
-			ecx = local->at_B4[8];
-			eax = local->at_190;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-			t5 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t5;
+			tail_point = local->at_B4[6];
+			up = local->at_B4[8];
+			vertex = local->at_190;
+			y = x87_round((double)Vector3_y(tail_point) + (double)Vector3_y(up));
+			t5 = x87_round((double)Vector3_z(tail_point) + (double)Vector3_z(up));
+			Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(tail_point) + (double)Vector3_x(up));
+			Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+			Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t5;
 			local->at_54[0] = 0xFFFFFFFFu;
 			local->at_54[1] = 0x3F800000u;
 			local->at_54[2] = 0u;
-			ecx = MEM32(esi + 0x40u) + edi;
+			ecx = vcLineEffect_points(vc_line_effect_2) + point_offset;
 			local->at_190 = frame + 0x60u;
 			local->at_128[0] = ecx;
-			ebx = local->at_128[0];
-			ecx = local->at_B4[4];
-			eax = local->at_190;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-			t6 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t6;
+			point = local->at_128[0];
+			right = local->at_B4[4];
+			vertex = local->at_190;
+			y = x87_round((double)Vector3_y(point) + (double)Vector3_y(right));
+			t6 = x87_round((double)Vector3_z(point) + (double)Vector3_z(right));
+			Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(point) + (double)Vector3_x(right));
+			Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+			Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t6;
 			local->at_6C[0] = 0xFFFFFFFFu;
 			local->at_6C[1] = 0u;
 			local->at_6C[2] = 0u;
-			ecx = MEM32(esi + 0x40u) + edi;
+			ecx = vcLineEffect_points(vc_line_effect_2) + point_offset;
 			local->at_190 = frame + 0x78u;
 			local->at_128[0] = ecx;
-			ebx = local->at_128[0];
-			ecx = local->at_B4[9];
-			eax = local->at_190;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-			t7 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t7;
+			point = local->at_128[0];
+			right = local->at_B4[9];
+			vertex = local->at_190;
+			y = x87_round((double)Vector3_y(point) - (double)Vector3_y(right));
+			t7 = x87_round((double)Vector3_z(point) - (double)Vector3_z(right));
+			Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(point) - (double)Vector3_x(right));
+			Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+			Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t7;
 			local->at_84[0] = 0xFFFFFFFFu;
 			local->at_84[1] = 0u;
 			local->at_84[2] = 0x3F800000u;
 			local->at_190 = frame + 0x90u;
-			ebx = local->at_108.u;
-			ecx = local->at_B4[11];
-			eax = local->at_190;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-			t8 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t8;
+			tail_point = local->at_108.u;
+			right = local->at_B4[11];
+			vertex = local->at_190;
+			y = x87_round((double)Vector3_y(tail_point) - (double)Vector3_y(right));
+			t8 = x87_round((double)Vector3_z(tail_point) - (double)Vector3_z(right));
+			Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(tail_point) - (double)Vector3_x(right));
+			Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+			Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t8;
 			local->at_9C[0] = 0xFFFFFFFFu;
 			local->at_9C[1] = 0x3F800000u;
 			local->at_9C[2] = 0x3F800000u;
 			local->at_190 = frame + 0xA8u;
-			ebx = local->at_114[1];
-			ecx = local->at_110.u;
-			eax = local->at_190;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-			t9 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t9;
+			tail_point = local->at_114[1];
+			right = local->at_110.u;
+			vertex = local->at_190;
+			y = x87_round((double)Vector3_y(tail_point) + (double)Vector3_y(right));
+			t9 = x87_round((double)Vector3_z(tail_point) + (double)Vector3_z(right));
+			Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(tail_point) + (double)Vector3_x(right));
+			Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+			Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t9;
 			local->at_B4[0] = 0xFFFFFFFFu;
 			local->at_B4[1] = 0x3F800000u;
 			local->at_B4[2] = 0u;
-			x86_rep_movs32(local->at_10C, local->at_140, local->at_144.u >> 2);
-			eax = local->at_114[0] + 1u;
-			edx = local->at_128[1] + 0xCu;
+			x86_rep_movs32(local->at_10C, local->at_140[0].u, local->at_140[1].u >> 2);
+			next_point = local->at_114[0] + 1u;
+			next_offset = local->at_128[1] + 0xCu;
 			local->at_10C = local->at_10C + 0xC0u;
-			local->at_114[0] = eax;
-			local->at_128[1] = edx;
-			edx = local->at_128[2];
-			esi = edx;
-			if ((int32_t)MEM32(edx + 0x14u) <= (int32_t)eax)
+			local->at_114[0] = next_point;
+			local->at_128[1] = next_offset;
+			line_effect = local->at_128[2];
+			vc_line_effect_2 = line_effect;
+			if (vcLineEffect_point_count(line_effect) <= (int32_t)next_point)
 				break;
-			edi = local->at_128[1];
+			point_offset = local->at_128[1];
 		}
-		edi = local->at_19C[1];
+		view_2 = local->at_1A0[0];
 	}
 	DoNothing();
-	Vector3Copy(frame + 0x11Cu, edi);
-	ebx = edi - (frame + 0x16Cu);
+	Vector3Copy(frame + 0x11Cu, view_2);
+	view_base = view_2 - (frame + 0x16Cu);
 	local->at_114[0] = 0u;
-	local->at_128[1] = esi + 0x18u;
-	local->at_140 = frame + 0x11Cu - edi;
-	local->at_144.u = ebx;
+	local->at_128[1] = vc_line_effect_2 + 0x18u;
+	local->at_140[0].u = frame + 0x11Cu - view_2;
+	local->at_140[1].u = view_base;
 	for (;;)
 	{
-		edi = x87_ftol(FLOAT_AT(esi + 0x10u));
-		ecx = frame + 0x16Cu + (ebx + local->at_114[0] * 4u);
-		f0_2 = FLOAT_AT(ecx + local->at_140);
+		box_width = x87_ftol((double)vcLineEffect_spread(vc_line_effect_2));
+		ecx = frame + 0x16Cu + (view_base + local->at_114[0] * 4u);
+		f0_2 = FLOAT_AT(ecx + local->at_140[0].u);
 		local->at_110.u = ecx;
-		ebx = (int32_t)(edi - ((int32_t)edi >> 31)) >> 1;
-		ecx = x87_ftol(f0_2) - ebx;
-		eax = ecx;
-		if ((int32_t)ecx <= 0)
+		half_width_of_box = (int32_t)(box_width - ((int32_t)box_width >> 31)) >> 1;
+		snapped = x87_ftol(f0_2) - half_width_of_box;
+		magnitude = snapped;
+		if ((int32_t)snapped <= 0)
 		{
-			eax = 0u - eax;
-			ecx += x86_srem64((uint32_t)((int32_t)eax >> 31), eax, edi) - edi;
+			magnitude = 0u - magnitude;
+			snapped += x86_srem64((uint32_t)((int32_t)magnitude >> 31), magnitude, box_width) - box_width;
 		}
 		else
-			ecx -= x86_srem64((uint32_t)((int32_t)eax >> 31), eax, edi);
-		edi = local->at_114[0];
-		local->at_114[1] = ebx + ecx;
-		ebx = 1u;
-		MEMF(frame + 0x16Cu + edi * 4u) = (float)(double)(int32_t)local->at_114[1];
-		if (MEM32(esi) == 1u)
+			snapped -= x86_srem64((uint32_t)((int32_t)magnitude >> 31), magnitude, box_width);
+		i = local->at_114[0];
+		local->at_114[1] = half_width_of_box + snapped;
+		MEMF(frame + 0x16Cu + i * 4u) = (float)(double)(int32_t)local->at_114[1];
+		if ((uint32_t)vcLineEffect_mode(vc_line_effect_2) == 1u)
 		{
 			f0_2 = (double)(int32_t)vcGameTime;
 			if ((int32_t)vcGameTime < 0)
 				f0_2 = x87_round(f0_2 + 4.2949673e+09f);
-			f0_2 = x87_CIfmod(0x13464Fu, x87_round(x87_round(x87_round(f0_2 * FLOAT_AT(esi + 0xCu)) * FLOAT_AT(local->at_128[1])) * 0.001f), 1.0);
-			MEMF(frame + 0x16Cu + edi * 4u) = (float)f0_2;
-			MEMF(frame + 0x16Cu + edi * 4u) = (float)x87_round(FLOAT_AT(local->at_110.u) - x87_round(f0_2 * FLOAT_AT(esi + 0x10u)));
+			f0_2 = x87_CIfmod(0x13464Fu, x87_round(x87_round(x87_round(f0_2 * (double)vcLineEffect_fall_speed(vc_line_effect_2)) * FLOAT_AT(local->at_128[1])) * 0.001f), 1.0);
+			MEMF(frame + 0x16Cu + i * 4u) = (float)f0_2;
+			MEMF(frame + 0x16Cu + i * 4u) = (float)x87_round(FLOAT_AT(local->at_110.u) - x87_round(f0_2 * (double)vcLineEffect_spread(vc_line_effect_2)));
 		}
-		ecx = local->at_128[1] + 4u;
-		edi++;
-		local->at_114[0] = edi;
-		local->at_128[1] = ecx;
-		if ((int32_t)edi >= 3)
+		fall_component = local->at_128[1] + 4u;
+		i++;
+		local->at_114[0] = i;
+		local->at_128[1] = fall_component;
+		if ((int32_t)i >= 3)
 			break;
-		ebx = local->at_144.u;
+		view_base = local->at_140[1].u;
 	}
-	ecx = local->at_19C[1];
-	edi = 0u;
-	local->at_E4[1] = 0u;
-	local->at_E4[0] = MEM32(esi + 0x3Cu);
-	RenderMaterialBind(frame + 0xE4u, ecx, &ignored_2, &ignored);
+	view_2_2 = local->at_1A0[0];
+	local->material_flags = 0u;
+	local->material = vcLineEffect_linked_object(vc_line_effect_2);
+	RenderMaterialBind(frame + 0xE4u, view_2_2);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	VertexBufferSetStream(2u);
 	if (vcRenderStates(147) != 0u)
 	{
-		vcRenderStates(147) = edi;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x001346B4u, 1, edi);
+		vcRenderStates(147) = 0u;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x001346B4u, 1, 0u);
 	}
-	ecx = vcRenderStates(138);
-	f0_2 = x87_round(FLOAT_AT(esi + 0x10u) * 0.5);
-	edx = vcRenderStates(94);
-	local->at_140 = MEM32(esi + 0x10u);
-	eax = vcRenderStateStackTop;
-	local->at_144.f = (float)f0_2;
-	RenderStateSave_state(RenderStateStack(eax + 1)) = 0x8Au;
-	eax++;
-	RenderStateSave_value(RenderStateStack(eax)) = ecx;
-	eax++;
-	RenderStateSave_state(RenderStateStack(eax)) = 0x5Eu;
-	RenderStateSave_value(RenderStateStack(eax)) = edx;
-	edx = vcRenderStates(95);
-	eax++;
-	RenderStateSave_state(RenderStateStack(eax)) = 0x5Fu;
-	RenderStateSave_value(RenderStateStack(eax)) = edx;
-	edx = vcRenderStates(92);
-	eax++;
-	RenderStateSave_state(RenderStateStack(eax)) = 0x5Cu;
-	vcRenderStateStackTop = eax;
-	RenderStateSave_value(RenderStateStack(eax)) = edx;
-	if (ecx != edi)
+	value = vcRenderStates(138);
+	f0_2 = x87_round((double)vcLineEffect_spread(vc_line_effect_2) * 0.5);
+	value_2 = vcRenderStates(94);
+	local->at_140[0].f = vcLineEffect_spread(vc_line_effect_2);
+	render_state_stack_index = vcRenderStateStackTop;
+	local->at_140[1].f = (float)f0_2;
+	RenderStateSave_state(RenderStateStack(render_state_stack_index + 1)) = 0x8Au;
+	render_state_stack_index++;
+	RenderStateSave_value(RenderStateStack(render_state_stack_index)) = value;
+	render_state_stack_index++;
+	RenderStateSave_state(RenderStateStack(render_state_stack_index)) = 0x5Eu;
+	RenderStateSave_value(RenderStateStack(render_state_stack_index)) = value_2;
+	value_2 = vcRenderStates(95);
+	render_state_stack_index++;
+	RenderStateSave_state(RenderStateStack(render_state_stack_index)) = 0x5Fu;
+	RenderStateSave_value(RenderStateStack(render_state_stack_index)) = value_2;
+	value_2 = vcRenderStates(92);
+	render_state_stack_index++;
+	RenderStateSave_state(RenderStateStack(render_state_stack_index)) = 0x5Cu;
+	vcRenderStateStackTop = render_state_stack_index;
+	RenderStateSave_value(RenderStateStack(render_state_stack_index)) = value_2;
+	if (value != 0u)
 	{
-		vcRenderStates(138) = edi;
-		x86_call(D3DDevice_SetRenderState_FogColor, 0x00134744u, 1, edi);
+		vcRenderStates(138) = 0u;
+		x86_call(D3DDevice_SetRenderState_FogColor, 0x00134744u, 1, 0u);
 	}
-	eax = local->at_144.u;
-	ecx = 0x2000u;
-	if (eax != vcRenderStates(94))
+	fog_start = local->at_140[1].u;
+	if (fog_start != vcRenderStates(94))
 	{
-		edx = D3D__DirtyFlags | ecx;
-		vcRenderStates(94) = eax;
-		D3D__DirtyFlags = edx;
-		D3D__RenderState(94) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x2000u;
+		vcRenderStates(94) = fog_start;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
+		D3D__RenderState(94) = fog_start;
 	}
-	eax = local->at_140;
-	if (eax != vcRenderStates(95))
+	fog_end = local->at_140[0].u;
+	if (fog_end != vcRenderStates(95))
 	{
-		edx = D3D__DirtyFlags | ecx;
-		vcRenderStates(95) = eax;
-		D3D__DirtyFlags = edx;
-		D3D__RenderState(95) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x2000u;
+		vcRenderStates(95) = fog_end;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
+		D3D__RenderState(95) = fog_end;
 	}
-	if (vcRenderStates(92) != ebx)
+	if (vcRenderStates(92) != 1u)
 	{
-		eax = D3D__DirtyFlags | ecx;
-		vcRenderStates(92) = ebx;
-		D3D__DirtyFlags = eax;
-		D3D__RenderState(92) = ebx;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x2000u;
+		vcRenderStates(92) = 1u;
+		D3D__DirtyFlags = d3_d_dirty_flags;
+		D3D__RenderState(92) = 1u;
 	}
-	local->at_144.u = frame + 0x154u;
-	local->at_140 = frame + 0x134u;
+	local->at_140[1].u = frame + 0x154u;
+	local->at_140[0].u = frame + 0x134u;
 	local->at_114[1] = frame + 0x154u;
-	edi = RibbonTrailCubeDirections_VA;
+	cube_direction = RibbonTrailCubeDirections_VA;
 	do
 	{
-		ecx = MEM32(edi + 4u);
-		edx = MEM32(edi + 8u);
-		local->at_154[0] = MEM32(edi);
-		local->at_154[1] = ecx;
-		local->at_154[2] = edx;
-		ebx = local->at_144.u;
-		t10 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
-		f0_2 = x87_round(t10 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
+		direction_y = Vector3_y(cube_direction);
+		direction_z = Vector3_z(cube_direction);
+		local->at_154 = Vector3_x(cube_direction);
+		local->direction_y = direction_y;
+		local->direction_z = direction_z;
+		direction = local->at_140[1].u;
+		f0_2 = x87_round(x87_round((double)Vector3_z(direction) * (double)Vector3_z(direction)) + x87_round(x87_round((double)Vector3_y(direction) * (double)Vector3_y(direction)) + x87_round((double)Vector3_x(direction) * (double)Vector3_x(direction))));
 		if (!(0.0f >= f0_2))
 		{
 			f0_2 = x87_round(sqrt(f0_2));
 			f1 = x87_round(1.0 / f0_2);
 			f3 = f1;
-			t11 = x87_round(FLOAT_AT(ebx + 8u) * f3);
-			t12 = x87_round(FLOAT_AT(ebx + 4u) * f1);
-			t13 = x87_round(f3 * FLOAT_AT(ebx));
-			MEMF(ebx + 8u) = (float)t11;
-			MEMF(ebx + 4u) = (float)t12;
-			MEMF(ebx) = (float)t13;
+			t10 = x87_round((double)Vector3_y(direction) * f1);
+			t11 = x87_round(f3 * (double)Vector3_x(direction));
+			Vector3_z(direction) = (float)x87_round((double)Vector3_z(direction) * f3);
+			Vector3_y(direction) = (float)t10;
+			Vector3_x(direction) = (float)t11;
 			local->at_108.f = (float)f0_2;
 		}
 		else
 			local->at_108.f = (float)f0_2;
-		ebx = local->at_114[1];
-		ecx = local->at_140;
-		t14 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		local->at_110.f = (float)x87_round(t14 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+		direction = local->at_114[1];
+		forward = local->at_140[0].u;
+		local->at_110.f = (float)x87_round(x87_round((double)Vector3_z(direction) * (double)Vector3_z(forward)) + x87_round(x87_round((double)Vector3_y(direction) * (double)Vector3_y(forward)) + x87_round((double)Vector3_x(direction) * (double)Vector3_x(forward))));
 		if (x87_float(local->at_110.u) > -0.0001f)
-			vcLineEffectDrawTile(esi, edi, frame + 0x16Cu, local->at_19C[0]);
-		edi += 0xCu;
-	} while ((int32_t)edi < 0x1BADEC);
+			vcLineEffectDrawTile(vc_line_effect_2, cube_direction, frame + 0x16Cu, local->start_out);
+		cube_direction += 0xCu;
+	} while ((int32_t)cube_direction < 0x1BADEC);
 	ecx = vcRenderStates(147);
-	eax = 0x901u;
 	if (ecx != 0x901u)
 	{
-		vcRenderStates(147) = eax;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x0013489Du, 1, eax);
+		vcRenderStates(147) = 0x901u;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x0013489Du, 1, 0x901u);
 		ecx = g_ecx;
 	}
-	vcRenderRestoreStateStacks(&eax, &ecx, &ignored_3);
+	vcRenderRestoreStateStacks(p_eax, &ecx, &ignored);
 	g_esp = g_esp + 0x1B0u;
-	*p_eax = eax;
 	*p_ecx = ecx;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t start_out;
 	union { uint32_t u; float f; } at_4;
 	uint8_t gap_8[12];
 	uint32_t at_14[2];
 	union { uint32_t u; float f; } at_1C;
 	uint8_t gap_20[36];
-	uint32_t at_44[2];
-	uint32_t at_4C[2];
+	union { uint32_t u; float f; } at_44;
+	float at_48;
+	uint32_t material;
+	uint32_t material_flags;
 	uint8_t gap_54[28];
 	uint32_t at_70[13];
 	float at_A4;
@@ -462,137 +459,136 @@ typedef volatile struct
 	float at_AC;
 	uint32_t at_B0;
 	uint8_t gap_B4[12];
-	uint32_t at_C0[3];
+	uint32_t color;
+	uint32_t at_C4[2];
 	uint8_t gap_CC[12];
-	uint32_t at_D8[3];
+	uint32_t color_2;
+	uint32_t at_DC[2];
 	uint8_t gap_E4[12];
-	uint32_t at_F0[3];
+	uint32_t color_3;
+	uint32_t at_F4[2];
 	uint8_t gap_FC[12];
-	uint32_t at_108[3];
+	uint32_t color_4;
+	uint32_t at_10C[2];
 } vcLineEffectDrawQuads_Locals;
 
 /* Draws the effect's points as quads that face the camera, tiled in a box around it. */
 void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	vcLineEffectDrawQuads_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_view = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
+	uint32_t camera = 0, camera_3 = 0, camera_offset = 0, camera_offset_2 = 0, camera_offset_3 = 0, center = 0, color = 0, cull_state = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, frame = 0, line_effect = 0, line_effect_2 = 0, next_point = 0, point_count = 0, point_count_2 = 0, point_count_3 = 0, point_offset = 0, position_index = 0, right = 0, right_2 = 0, right_3 = 0, rotation = 0, up = 0, up_2 = 0, up_3 = 0, vc_line_effect = 0, vc_line_effect_handle = 0, vertex = 0, vertices = 0;
+	uint32_t view_2 = 0;
+	double f0 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
 	g_esp = g_esp - 0x138u;
 	frame = g_esp;
 	local = (vcLineEffectDrawQuads_Locals *)XBOX_PTR(frame);
-	saved_view = view;
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	view_2 = view;
+	vc_line_effect_handle = handle;
+	if (vc_line_effect_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
+		if (vc_line_effect_handle == 0u || (vc_line_effect_handle & ~0xFFFFFFu) != 0u)
 			local->at_14[1] = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			local->at_14[1] = eax;
+			vcObjectCacheHandle = vc_line_effect_handle;
+			vc_line_effect = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_line_effect_handle >> 16)));
+			vcObjectCacheData = vc_line_effect;
+			local->at_14[1] = vc_line_effect;
 		}
-		esi = local->at_14[1];
+		line_effect = local->at_14[1];
 	}
 	else
 	{
-		esi = vcObjectCacheData;
-		local->at_14[1] = esi;
+		line_effect = vcObjectCacheData;
+		local->at_14[1] = line_effect;
 	}
-	edi = view;
-	ebx = edi + 0xCu;
-	MatrixGetColumnX(frame + 0x2Cu, ebx);
-	MatrixGetColumnY(frame + 0x20u, ebx);
-	local->at_44[0] = MEM32(esi + 8u);
+	camera = view;
+	rotation = camera + 0xCu;
+	MatrixGetColumnX(frame + 0x2Cu, rotation);
+	MatrixGetColumnY(frame + 0x20u, rotation);
+	local->at_44.f = vcLineEffect_half_width(line_effect);
 	local->at_1C.u = frame + 0x20u;
 	local->at_14[0] = frame + 0x20u;
-	ebx = local->at_1C.u;
-	eax = local->at_14[0];
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_44[0]));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_44[0]));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_44[0]));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t1;
-	local->at_44[0] = MEM32(esi + 8u);
+	up_2 = local->at_1C.u;
+	up = local->at_14[0];
+	y = x87_round((double)Vector3_y(up_2) * x87_float(local->at_44.u));
+	t1 = x87_round((double)Vector3_z(up_2) * x87_float(local->at_44.u));
+	Vector3_x(up) = (float)x87_round((double)Vector3_x(up_2) * x87_float(local->at_44.u));
+	Vector3_y(up) = (float)y;
+	Vector3_z(up) = (float)t1;
+	local->at_44.f = vcLineEffect_half_width(line_effect);
 	local->at_1C.u = frame + 0x2Cu;
 	local->at_14[0] = frame + 0x2Cu;
-	ebx = local->at_1C.u;
-	eax = local->at_14[0];
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_44[0]));
-	t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_44[0]));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_44[0]));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t2;
-	ebx = 0u;
-	local->at_4C[1] = 0u;
-	local->at_4C[0] = MEM32(esi + 0x3Cu);
-	RenderMaterialBind(frame + 0x4Cu, edi, &ignored_2, &ignored);
+	right_2 = local->at_1C.u;
+	right = local->at_14[0];
+	y = x87_round((double)Vector3_y(right_2) * x87_float(local->at_44.u));
+	t2 = x87_round((double)Vector3_z(right_2) * x87_float(local->at_44.u));
+	Vector3_x(right) = (float)x87_round((double)Vector3_x(right_2) * x87_float(local->at_44.u));
+	Vector3_y(right) = (float)y;
+	Vector3_z(right) = (float)t2;
+	point_offset = 0u;
+	local->material_flags = 0u;
+	local->material = vcLineEffect_linked_object(line_effect);
+	RenderMaterialBind(frame + 0x4Cu, camera);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	if (vcRenderStates(147) != 0u)
 	{
-		vcRenderStates(147) = ebx;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x001349E8u, 1, ebx);
+		vcRenderStates(147) = 0u;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x001349E8u, 1, 0u);
 	}
-	edx = 1u;
 	if (vcRenderStates(59) != 1u)
 	{
-		vcRenderStates(59) = edx;
+		vcRenderStates(59) = 1u;
 		g_ecx = 0x40304u;
-		g_edx = edx;
+		g_edx = 1u;
 		x86_call(D3DDevice_SetRenderState_Simple, 0x00134A06u, 0);
 	}
-	eax = 2u;
-	ecx = 0x800u;
 	if (vcRenderTextureStageStates(18) != 2u)
 	{
-		edx = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(18) = eax;
-		D3D__DirtyFlags = edx;
-		D3D__TextureState(18) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(18) = 2u;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
+		D3D__TextureState(18) = 2u;
 	}
-	if (vcRenderTextureStageStates(19) != ebx)
+	if (vcRenderTextureStageStates(19) != 0u)
 	{
-		eax = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(19) = ebx;
-		D3D__DirtyFlags = eax;
-		D3D__TextureState(19) = ebx;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(19) = 0u;
+		D3D__DirtyFlags = d3_d_dirty_flags;
+		D3D__TextureState(19) = 0u;
 	}
-	eax = 4u;
 	if (vcRenderTextureStageStates(16) != 4u)
 	{
-		edx = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(16) = eax;
-		D3D__DirtyFlags = edx;
-		D3D__TextureState(16) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
+		vcRenderTextureStageStates(16) = 4u;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
+		D3D__TextureState(16) = 4u;
 	}
-	TransformSetOrDefault(ebx);
-	edx = MEM32(esi + 0x14u);
-	local->at_44[1] = MEM32(esi + 0x10u);
-	local->at_1C.f = (float)x87_round(x87_float(local->at_44[1]) * 0.5);
-	eax = VertexBufferLockSpace(2u, edx << 2, frame);
-	local->at_14[0] = eax;
-	eax = MEM32(esi + 0x14u);
-	local->at_44[0] = ebx;
-	if ((int32_t)eax <= (int32_t)ebx)
+	TransformSetOrDefault(0u);
+	point_count_3 = vcLineEffect_point_count(line_effect);
+	local->at_48 = vcLineEffect_spread(line_effect);
+	local->at_1C.f = (float)x87_round((double)local->at_48 * 0.5);
+	vertices = VertexBufferLockSpace(2u, point_count_3 << 2, frame);
+	local->at_14[0] = vertices;
+	point_count = vcLineEffect_point_count(line_effect);
+	local->at_44.u = 0u;
+	if ((int32_t)point_count <= 0)
 	{
 		DoNothing();
 		VertexBufferSetStream(2u);
-		x86_call(D3DDevice_DrawVertices, 0x00134E2Du, 3, 8u, local->at_0, MEM32(esi + 0x14u) << 2);
-		ecx = vcRenderStates(147);
-		eax = 0x901u;
-		if (ecx != 0x901u)
+		x86_call(D3DDevice_DrawVertices, 0x00134E2Du, 3, 8u, local->start_out, (uint32_t)vcLineEffect_point_count(line_effect) << 2);
+		cull_state = vcRenderStates(147);
+		*p_eax = 0x901u;
+		if (cull_state != 0x901u)
 		{
-			vcRenderStates(147) = eax;
-			x86_call(D3DDevice_SetRenderState_CullMode, 0x00134E47u, 1, eax);
-			eax = g_eax;
-			ecx = g_ecx;
+			vcRenderStates(147) = 0x901u;
+			x86_call(D3DDevice_SetRenderState_CullMode, 0x00134E47u, 1, 0x901u);
+			*p_eax = g_eax;
+			cull_state = g_ecx;
 		}
 		g_esp = g_esp + 0x138u;
-		*p_eax = eax;
-		*p_ecx = ecx;
+		*p_ecx = cull_state;
 		return;
 	}
 	f0 = x87_round(x87_float(local->at_1C.u) * x87_float(local->at_1C.u));
@@ -613,32 +609,31 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 	local->at_AC = (float)x87_round(1.0 / f0);
 	for (;;)
 	{
-		esi = 0u;
+		position_index = 0u;
 		do
 		{
-			f0 = x87_CIfmod(0x134B89u, x87_round(FLOAT_AT(ebx + MEM32(local->at_14[1] + 0x40u)) - FLOAT_AT(edi + esi * 4u)), x87_float(local->at_44[1]));
+			f0 = x87_CIfmod(0x134B89u, x87_round(FLOAT_AT(point_offset + MEM32(local->at_14[1] + 0x40u)) - (double)Camera_position(camera)[(int32_t)position_index]), (double)local->at_48);
 			local->at_4.f = (float)f0;
-			MEMF(frame + 8u + esi * 4u) = (float)f0;
+			MEMF(frame + 8u + position_index * 4u) = (float)f0;
 			if (x87_float(local->at_4.u) < 0.0f)
-				MEMF(frame + 8u + esi * 4u) = (float)x87_round(x87_float(local->at_4.u) + x87_float(local->at_44[1]));
-			f0 = x87_round(FLOAT_AT(edi + esi * 4u) - x87_float(local->at_1C.u));
-			ebx += 4u;
-			esi++;
-			MEMF(frame + 4u + esi * 4u) = (float)x87_round(f0 + FLOAT_AT(frame + 4u + esi * 4u));
-		} while ((int32_t)esi < 3);
-		local->at_70[5] = ebx;
-		ebx = local->at_70[7];
-		ecx = saved_view;
-		eax = local->at_70[10];
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t3;
-		ebx = local->at_70[11];
-		ecx = local->at_70[9];
-		t4 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		local->at_A4 = (float)x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+				MEMF(frame + 8u + position_index * 4u) = (float)x87_round(x87_float(local->at_4.u) + (double)local->at_48);
+			f0 = x87_round((double)Camera_position(camera)[(int32_t)position_index] - x87_float(local->at_1C.u));
+			position_index++;
+			MEMF(frame + 4u + position_index * 4u) = (float)x87_round(f0 + FLOAT_AT(frame + 4u + position_index * 4u));
+			point_offset += 4u;
+		} while ((int32_t)position_index < 3);
+		local->at_70[5] = point_offset;
+		center = local->at_70[7];
+		camera_3 = view_2;
+		camera_offset = local->at_70[10];
+		y = x87_round((double)Vector3_y(center) - (double)Camera_position(camera_3)[1]);
+		t3 = x87_round((double)Vector3_z(center) - (double)Camera_position(camera_3)[2]);
+		Vector3_x(camera_offset) = (float)x87_round((double)Vector3_x(center) - (double)Camera_position(camera_3)[0]);
+		Vector3_y(camera_offset) = (float)y;
+		Vector3_z(camera_offset) = (float)t3;
+		camera_offset_2 = local->at_70[11];
+		camera_offset_3 = local->at_70[9];
+		local->at_A4 = (float)x87_round(x87_round((double)Vector3_z(camera_offset_2) * (double)Vector3_z(camera_offset_3)) + x87_round(x87_round((double)Vector3_y(camera_offset_2) * (double)Vector3_y(camera_offset_3)) + x87_round((double)Vector3_x(camera_offset_2) * (double)Vector3_x(camera_offset_3))));
 		f0 = x87_round(1.0 - x87_round((double)local->at_A4 * (double)local->at_AC));
 		if (!(f0 < 0.0f))
 		{
@@ -647,169 +642,162 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 		}
 		else
 			f0 = 0.0f;
-		edx = (x87_ftol(x87_round(f0 * 255.0)) << 24) | 0xFFFFFFu;
+		color = (x87_ftol(x87_round(f0 * 255.0)) << 24) | 0xFFFFFFu;
 		local->at_4.u = frame + 0xB4u;
-		ebx = local->at_70[0];
-		ecx = local->at_70[2];
-		eax = local->at_4.u;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-		t5 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t5;
-		local->at_C0[0] = edx;
-		local->at_C0[1] = 0u;
-		local->at_C0[2] = 0u;
+		center = local->at_70[0];
+		up_3 = local->at_70[2];
+		vertex = local->at_4.u;
+		y = x87_round((double)Vector3_y(center) + (double)Vector3_y(up_3));
+		t4 = x87_round((double)Vector3_z(center) + (double)Vector3_z(up_3));
+		Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(center) + (double)Vector3_x(up_3));
+		Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+		Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t4;
+		local->color = color;
+		local->at_C4[0] = 0u;
+		local->at_C4[1] = 0u;
 		local->at_4.u = frame + 0xCCu;
-		ebx = local->at_A8;
-		ecx = local->at_70[4];
-		eax = local->at_4.u;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-		t6 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t6;
-		local->at_D8[0] = edx;
-		local->at_D8[1] = 0u;
-		local->at_D8[2] = 0x3F800000u;
+		center = local->at_A8;
+		right_3 = local->at_70[4];
+		vertex = local->at_4.u;
+		y = x87_round((double)Vector3_y(center) + (double)Vector3_y(right_3));
+		t5 = x87_round((double)Vector3_z(center) + (double)Vector3_z(right_3));
+		Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(center) + (double)Vector3_x(right_3));
+		Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+		Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t5;
+		local->color_2 = color;
+		local->at_DC[0] = 0u;
+		local->at_DC[1] = 0x3F800000u;
 		local->at_4.u = frame + 0xE4u;
-		ebx = local->at_70[12];
-		ecx = local->at_70[6];
-		eax = local->at_4.u;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t7 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t7;
-		local->at_F0[0] = edx;
-		local->at_F0[1] = 0x3F800000u;
-		local->at_F0[2] = 0x3F800000u;
+		center = local->at_70[12];
+		up_3 = local->at_70[6];
+		vertex = local->at_4.u;
+		y = x87_round((double)Vector3_y(center) - (double)Vector3_y(up_3));
+		t6 = x87_round((double)Vector3_z(center) - (double)Vector3_z(up_3));
+		Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(center) - (double)Vector3_x(up_3));
+		Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+		Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t6;
+		local->color_3 = color;
+		local->at_F4[0] = 0x3F800000u;
+		local->at_F4[1] = 0x3F800000u;
 		local->at_4.u = frame + 0xFCu;
-		ebx = local->at_B0;
-		ecx = local->at_70[8];
-		eax = local->at_4.u;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t8 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t8;
-		local->at_108[0] = edx;
-		local->at_108[1] = 0x3F800000u;
-		local->at_108[2] = 0u;
+		center = local->at_B0;
+		right_3 = local->at_70[8];
+		vertex = local->at_4.u;
+		y = x87_round((double)Vector3_y(center) - (double)Vector3_y(right_3));
+		t7 = x87_round((double)Vector3_z(center) - (double)Vector3_z(right_3));
+		Vector3_x(ColorUvVertex_position_VA(vertex)) = (float)x87_round((double)Vector3_x(center) - (double)Vector3_x(right_3));
+		Vector3_y(ColorUvVertex_position_VA(vertex)) = (float)y;
+		Vector3_z(ColorUvVertex_position_VA(vertex)) = (float)t7;
+		local->color_4 = color;
+		local->at_10C[0] = 0x3F800000u;
+		local->at_10C[1] = 0u;
 		x86_rep_movs32(local->at_14[0], local->at_70[1], local->at_70[3] >> 2);
-		edx = local->at_14[1];
-		ecx = MEM32(edx + 0x14u);
-		ebx = local->at_70[5];
-		eax = local->at_44[0] + 1u;
+		line_effect_2 = local->at_14[1];
+		point_count_2 = vcLineEffect_point_count(line_effect_2);
+		point_offset = local->at_70[5];
+		next_point = local->at_44.u + 1u;
 		local->at_14[0] = local->at_14[0] + 0x60u;
-		local->at_44[0] = eax;
-		if ((int32_t)ecx <= (int32_t)eax)
+		local->at_44.u = next_point;
+		if ((int32_t)point_count_2 <= (int32_t)next_point)
 			break;
-		edi = saved_view;
+		camera = view_2;
 	}
-	esi = edx;
+	line_effect = line_effect_2;
 	DoNothing();
 	VertexBufferSetStream(2u);
-	x86_call(D3DDevice_DrawVertices, 0x00134E2Du, 3, 8u, local->at_0, MEM32(esi + 0x14u) << 2);
-	ecx = vcRenderStates(147);
-	eax = 0x901u;
-	if (ecx != 0x901u)
+	x86_call(D3DDevice_DrawVertices, 0x00134E2Du, 3, 8u, local->start_out, (uint32_t)vcLineEffect_point_count(line_effect) << 2);
+	cull_state = vcRenderStates(147);
+	*p_eax = 0x901u;
+	if (cull_state != 0x901u)
 	{
-		vcRenderStates(147) = eax;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x00134E47u, 1, eax);
-		eax = g_eax;
-		ecx = g_ecx;
+		vcRenderStates(147) = 0x901u;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x00134E47u, 1, 0x901u);
+		*p_eax = g_eax;
+		cull_state = g_ecx;
 	}
 	g_esp = g_esp + 0x138u;
-	*p_eax = eax;
-	*p_ecx = ecx;
+	*p_ecx = cull_state;
 }
 
 /* Draws a line effect: quads when its mode is 2, else streaks. */
-uint32_t vcLineEffectDraw(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)
+uint32_t vcLineEffectDraw(uint32_t handle, uint32_t camera, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, ignored = 0;
+	uint32_t ignored = 0, line_effect = 0, result = 0, vc_class = 0, vc_line_effect_handle = 0;
 
-	eax = arg0;
-	if (eax != vcObjectCacheHandle)
+	vc_line_effect_handle = handle;
+	if (vc_line_effect_handle != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-			ecx = 0u;
+		if (vc_line_effect_handle == 0u || (vc_line_effect_handle & ~0xFFFFFFu) != 0u)
+			line_effect = 0u;
 		else
 		{
-			edx = vcClassByType(eax >> 16);
-			vcObjectCacheHandle = eax;
-			ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = ecx;
+			vc_class = vcClassByType(vc_line_effect_handle >> 16);
+			vcObjectCacheHandle = vc_line_effect_handle;
+			line_effect = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = line_effect;
 		}
 	}
 	else
-		ecx = vcObjectCacheData;
-	if (eax == 0u)
-		return ecx;
-	if (MEM32(ecx) == 2u)
+		line_effect = vcObjectCacheData;
+	if (vc_line_effect_handle == 0u)
+		return line_effect;
+	if ((uint32_t)vcLineEffect_mode(line_effect) == 2u)
 	{
-		vcLineEffectDrawQuads(eax, arg1, &ignored, &ecx);
-		return ecx;
+		vcLineEffectDrawQuads(vc_line_effect_handle, camera, &ignored, &result);
+		return result;
 	}
-	vcLineEffectDrawStreaks(eax, arg1, arg2, arg3, arg4, &ignored, &ecx);
-	return ecx;
+	vcLineEffectDrawStreaks(vc_line_effect_handle, camera, arg2, arg3, arg4, &ignored, &result);
+	return result;
 }
 
 /* The vcLineEffect class create: a record of 0x44 bytes with its settings at their starts (+4 12.0, +8
    0.5, +0xC 1.0, +0x10 1000.0, +0x1C 1.0) and no object linked and no random points. */
-uint32_t vcLineEffect_Create(uint32_t edx)
+uint32_t vcLineEffect_Create(void)
 {
-	uint32_t eax = 0;
+	uint32_t line_effect = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0013F1A9u, 2, 1u, 0x44u);
-	eax = g_eax;
-	MEM32(eax + 0x3Cu) = 0u;
-	MEM32(eax + 0x10u) = 0x447A0000u;
-	MEM32(eax + 8u) = 0x3F000000u;
-	MEM32(eax + 4u) = 0x41400000u;
-	MEM32(eax + 0xCu) = 0x3F800000u;
-	MEM32(eax + 0x14u) = 0u;
-	MEM32(eax + 0x18u) = 0u;
-	MEM32(eax + 0x1Cu) = 0x3F800000u;
-	MEM32(eax + 0x20u) = 0u;
-	MEM32(eax) = 0u;
-	MEM32(eax + 0x40u) = 0u;
-	return eax;
+	line_effect = g_eax;
+	vcLineEffect_linked_object(line_effect) = 0u;
+	vcLineEffect_spread(line_effect) = 1e+03;
+	vcLineEffect_half_width(line_effect) = 0.5;
+	vcLineEffect_streak_length(line_effect) = 12.0;
+	vcLineEffect_fall_speed(line_effect) = 1.0;
+	vcLineEffect_point_count(line_effect) = 0;
+	Vector3_x(vcLineEffect_fall_direction_VA(line_effect)) = 0.0f;
+	Vector3_y(vcLineEffect_fall_direction_VA(line_effect)) = 1.0;
+	Vector3_z(vcLineEffect_fall_direction_VA(line_effect)) = 0.0f;
+	vcLineEffect_mode(line_effect) = 0;
+	vcLineEffect_points(line_effect) = 0u;
+	return line_effect;
 }
 
 /* The vcLineEffect class destroy: lets go of the object it is linked to (+0x3C), frees its random points
    (+0x40) and the record. */
-uint32_t vcLineEffect_Destroy(uint32_t edx, uint32_t object)
+uint32_t vcLineEffect_Destroy(uint32_t object)
 {
-	uint32_t eax = 0, points = 0, vc_line_effect = 0;
+	uint32_t points = 0, result = 0, vc_line_effect = 0;
 
 	vc_line_effect = object;
 	vcObjectRelease(vcLineEffect_linked_object(vc_line_effect));
 	points = vcLineEffect_points(vc_line_effect);
 	if (points != 0u)
-	{
-		g_edx = edx;
 		x86_call(crt_free, 0x0013F1FEu, 1, points);
-		edx = g_edx;
-	}
-	g_edx = edx;
 	x86_call(crt_free, 0x0013F207u, 1, vc_line_effect);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The vcLineEffect class collect: collects the object it is linked to and hands back the changed bits
    with its. */
 uint32_t vcLineEffect_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, linked_object = 0;
+	uint32_t changed_bits = 0, linked_object = 0;
 
 	linked_object = vcLineEffect_linked_object(object);
-	eax = vcObjectCollectChanged(linked_object, list);
-	eax |= changed;
-	return eax;
+	changed_bits = vcObjectCollectChanged(linked_object, list);
+	changed_bits |= changed;
+	return changed_bits;
 }
 
 /* The vcLineEffect size in bytes: 0x44, always. */
@@ -820,96 +808,86 @@ uint32_t vcLineEffect_GetSize(void)
 
 /* Makes a line effect's random points anew (point_count, at most 500), each coordinate from 0 to its
    spread. */
-void vcLineEffectInitRandomPoints(uint32_t edx, uint32_t handle, uint32_t count)
+void vcLineEffectInitRandomPoints(uint32_t handle, uint32_t count)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, handle_2 = 0;
-	uint32_t saved_edx = 0;
+	uint32_t ecx = 0, point_count = 0, point_offset = 0, points = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0;
+	float spread = 0;
 	uint32_t t1 = 0;
-	double f0 = 0;
+	double random_unit = 0;
 
-	handle_2 = handle;
-	ecx = vcObjectCacheHandle;
-	edi = 0u;
-	if (handle_2 != ecx)
+	vc_line_effect_handle = handle;
+	point_offset = 0u;
+	if (vc_line_effect_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == edi || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_line_effect_handle == 0u || (vc_line_effect_handle & ~0xFFFFFFu) != 0u)
+			vc_line_effect_2 = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			edx = vcClassByType(handle_2 >> 16);
-			ecx = MEM32(edx + 0x6Cu);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + ecx);
-			vcObjectCacheData = eax;
-			esi = eax;
+			vcObjectCacheHandle = vc_line_effect_handle;
+			vc_line_effect = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_line_effect_handle >> 16)));
+			vcObjectCacheData = vc_line_effect;
+			vc_line_effect_2 = vc_line_effect;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	eax = MEM32(esi + 0x40u);
-	if (eax != edi)
+		vc_line_effect_2 = vcObjectCacheData;
+	points = vcLineEffect_points(vc_line_effect_2);
+	if (points != 0u)
 	{
-		g_edx = edx;
-		x86_call(crt_free, 0x0013F29Du, 1, eax);
-		ecx = g_ecx;
-		MEM32(esi + 0x40u) = edi;
-		MEM32(esi + 0x14u) = edi;
+		x86_call(crt_free, 0x0013F29Du, 1, points);
+		vcLineEffect_points(vc_line_effect_2) = 0u;
+		vcLineEffect_point_count(vc_line_effect_2) = 0;
 	}
-	ebx = count;
-	if ((int32_t)ebx > 0x1F4)
-		ebx = 0x1F4u;
-	edx_2 = MEM32(esi + 0x10u);
-	saved_edx = edx_2;
-	MEM32(esi + 0x14u) = ebx;
-	g_ecx = ecx;
-	g_edx = edx_2;
-	x86_call(crt_calloc, 0x0013F2C9u, 2, ebx, 0xCu);
-	eax = g_eax;
+	point_count = count;
+	if ((int32_t)point_count > 0x1F4)
+		point_count = 0x1F4u;
+	spread = vcLineEffect_spread(vc_line_effect_2);
+	vcLineEffect_point_count(vc_line_effect_2) = point_count;
+	x86_call(crt_calloc, 0x0013F2C9u, 2, point_count, 0xCu);
+	points = g_eax;
 	ecx = g_ecx;
-	MEM32(esi + 0x40u) = eax;
-	if ((int32_t)edi < (int32_t)ebx)
+	vcLineEffect_points(vc_line_effect_2) = points;
+	if ((int32_t)point_count > 0)
 	{
 		do
 		{
-			f0 = vcRandomCosmeticUnit();
-			MEMF(edi + MEM32(esi + 0x40u)) = (float)x87_round(f0 * x87_float(saved_edx));
-			f0 = vcRandomCosmeticUnit();
-			ecx = MEM32(esi + 0x40u);
-			MEMF(ecx + edi + 4u) = (float)x87_round(f0 * x87_float(saved_edx));
-			f0 = vcRandomCosmeticUnit();
-			edi += 0xCu;
-			t1 = ebx;
-			ebx = t1 - 1u;
-			MEMF(MEM32(esi + 0x40u) + edi - 4u) = (float)x87_round(f0 * x87_float(saved_edx));
+			random_unit = vcRandomCosmeticUnit();
+			MEMF(point_offset + vcLineEffect_points(vc_line_effect_2)) = (float)x87_round(random_unit * spread);
+			random_unit = vcRandomCosmeticUnit();
+			ecx = vcLineEffect_points(vc_line_effect_2);
+			MEMF(ecx + point_offset + 4u) = (float)x87_round(random_unit * spread);
+			random_unit = vcRandomCosmeticUnit();
+			t1 = point_count;
+			point_count = t1 - 1u;
+			point_offset += 0xCu;
+			MEMF(vcLineEffect_points(vc_line_effect_2) + point_offset - 4u) = (float)x87_round(random_unit * spread);
 		} while (t1 != 1u);
 	}
 }
 
 /* Sets the material a line effect draws with (vcLineEffect.linked_object), moving the references. */
-uint32_t vcLineEffectSetMaterial(uint32_t handle, uint32_t object_handle)
+void vcLineEffectSetMaterial(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, handle_2 = 0;
+	uint32_t linked_object = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_line_effect_handle = handle;
+	if (vc_line_effect_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_line_effect_handle == 0u || (vc_line_effect_handle & ~0xFFFFFFu) != 0u)
+			vc_line_effect_2 = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vcObjectCacheHandle = vc_line_effect_handle;
+			vc_line_effect = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_line_effect_handle >> 16)));
+			vcObjectCacheData = vc_line_effect;
+			vc_line_effect_2 = vc_line_effect;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	edx = MEM32(esi + 0x3Cu);
-	vcObjectRelease(edx);
-	eax = vcObjectAddRef(object_handle);
-	MEM32(esi + 0x3Cu) = eax;
-	return edx;
+		vc_line_effect_2 = vcObjectCacheData;
+	vcObjectRelease(vcLineEffect_linked_object(vc_line_effect_2));
+	linked_object = vcObjectAddRef(object_handle);
+	vcLineEffect_linked_object(vc_line_effect_2) = linked_object;
 }
 
 /* The vcLineEffect class load: loads the object it links to (vcLineEffectSetMaterial), reads its six
@@ -917,26 +895,26 @@ uint32_t vcLineEffectSetMaterial(uint32_t handle, uint32_t object_handle)
    says (vcLineEffectInitRandomPoints). Hands back 1. */
 uint32_t vcLineEffect_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, file_2 = 0, object_2 = 0;
-	uint32_t saved_handle = 0;
+	uint32_t file_2 = 0, object_handle = 0, object_handle_3 = 0, point_count_ptr = 0, vc_line_effect = 0, vc_line_effect_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	file_2 = file;
-	eax = vcObjectLoad(file_2);
-	object_2 = object;
-	ebx = eax;
-	vcFileReadU32(file_2, object_2);
-	vcFileReadU32(file_2, object_2 + 4u);
-	vcFileReadU32(file_2, object_2 + 8u);
-	vcFileReadU32(file_2, object_2 + 0xCu);
-	vcFileReadU32(file_2, object_2 + 0x10u);
-	ebp = object_2 + 0x14u;
-	vcFileReadU32(file_2, ebp);
-	vcFileReadU32s(file_2, object_2 + 0x18u, 3u);
-	esi = saved_handle;
-	edx = vcLineEffectSetMaterial(esi, ebx);
-	vcObjectRelease(ebx);
-	vcLineEffectInitRandomPoints(edx, esi, MEM32(ebp));
+	object_handle = vcObjectLoad(file_2);
+	vc_line_effect = object;
+	object_handle_3 = object_handle;
+	vcFileReadU32(file_2, vc_line_effect);
+	vcFileReadU32(file_2, vc_line_effect + 4u);
+	vcFileReadU32(file_2, vc_line_effect + 8u);
+	vcFileReadU32(file_2, vc_line_effect + 0xCu);
+	vcFileReadU32(file_2, vc_line_effect + 0x10u);
+	point_count_ptr = vc_line_effect + 0x14u;
+	vcFileReadU32(file_2, point_count_ptr);
+	vcFileReadU32s(file_2, vc_line_effect + 0x18u, 3u);
+	vc_line_effect_handle = handle_2;
+	vcLineEffectSetMaterial(vc_line_effect_handle, object_handle_3);
+	vcObjectRelease(object_handle_3);
+	vcLineEffectInitRandomPoints(vc_line_effect_handle, MEM32(point_count_ptr));
 	return 1u;
 }
 
@@ -944,15 +922,14 @@ uint32_t vcLineEffect_Load(uint32_t handle, uint32_t file, uint32_t object)
    Hands back 1. */
 uint32_t vcLineEffect_Reload(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t file_2 = 0, point_count = 0, vc_line_effect = 0;
-	uint32_t saved_handle = 0;
+	uint32_t file_2 = 0, vc_line_effect = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	file_2 = file;
 	vc_line_effect = object;
 	vcObjectReload(file_2, vcLineEffect_linked_object(vc_line_effect));
-	point_count = vcLineEffect_point_count(vc_line_effect);
-	vcLineEffectInitRandomPoints(point_count, saved_handle, point_count);
+	vcLineEffectInitRandomPoints(handle_2, vcLineEffect_point_count(vc_line_effect));
 	return 1u;
 }
 
@@ -1011,7 +988,7 @@ void vcLineEffectDraw_entry(void)
 void vcLineEffect_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcLineEffect_Create(g_edx);
+	g_eax = vcLineEffect_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1022,7 +999,7 @@ void vcLineEffect_Create_entry(void)
 void vcLineEffect_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcLineEffect_Destroy(g_edx, ARG32(1));
+	g_eax = vcLineEffect_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1050,7 +1027,7 @@ void vcLineEffect_GetSize_entry(void)
 void vcLineEffectInitRandomPoints_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	vcLineEffectInitRandomPoints(g_edx, ARG32(0), ARG32(1));
+	vcLineEffectInitRandomPoints(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1061,7 +1038,7 @@ void vcLineEffectInitRandomPoints_entry(void)
 void vcLineEffectSetMaterial_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = vcLineEffectSetMaterial(ARG32(0), ARG32(1));
+	vcLineEffectSetMaterial(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

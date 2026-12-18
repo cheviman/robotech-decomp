@@ -1,9 +1,9 @@
 """
 Name:        symbols.py
 Description: symbols/symbols.txt, the one place the names, descriptions and files of the C live
-Version:     0.5.1
+Version:     0.6.0
 Created:     25-10-2026
-Modified:    30-11-2026
+Modified:    17-12-2026
 Author:      Sebastian Toyos
 
 symbols/symbols.txt holds, by address, every name the C gets (functions and
@@ -51,12 +51,23 @@ the names of the decompiled C's parameters and locals (tools/decompile.py), as S
                                             fields, STRUCT_field(NAME); @STRUCT, a handle of
                                             one: what GameObjectFromHandle (or GameObjectLastObject)
                                             gives for it is read so
-    ret     FUNCTION  [REG]  STRUCT         what FUNCTION hands back in REG (eax unless said; another
-                                            register is a result its C writes through p_REG) points
-                                            at a STRUCT (@STRUCT: is a handle of one), in its callers
-    local   FUNCTION  WHERE  REG  NAME      the local variable that holds what the instructions at
+    ret     FUNCTION  [REG]  [STRUCT]  [=NAME]
+                                            what FUNCTION hands back in REG (eax unless said; another
+                                            register is a result its C writes through p_REG; f0 a float):
+                                            STRUCT says it points at one (@STRUCT: is a handle of one),
+                                            in its callers; NAME is what the value is: its callers' locals
+                                            take it, and FUNCTION's own pointer parameter is p_NAME. A
+                                            line says a STRUCT, a NAME or both
+    local   FUNCTION  WHERE  REG  NAME  [STRUCT]
+                                            the local variable that holds what the instructions at
                                             WHERE (addresses, separated by commas) write in REG;
-                                            "entry" what REG holds when the function starts
+                                            "entry" what REG holds when the function starts; STRUCT,
+                                            a structure it points at there (@STRUCT: a handle of one):
+                                            the typing starts there, as for a param line's
+    frame   FUNCTION  OFFSET  NAME  [TYPE]  the member OFFSET (hexadecimal) bytes into the guest frame
+                                            of FUNCTION (local->NAME in its C, x86/frame_records.py):
+                                            TYPE a value or N of them (u32, f32[3]), or a STRUCT whose
+                                            fields its words are (local->NAME_field)
 
 and the game's object types by name, which name their functions:
 
@@ -81,6 +92,8 @@ import json
 import os
 import re
 import sys
+
+import limits as limits_txt   # symbols/limits.txt: the limits a setting can raise
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYMBOLS = os.path.join(REPO, "symbols", "symbols.txt")
@@ -190,9 +203,10 @@ HEADER = """\
 #            what FUNCTION takes in REG (eax... or arg0 up, on the stack) is NAME in the decompiled C; STRUCT the
 #            structure it points at, read by its fields (STRUCT_field(NAME)); @STRUCT: a handle of one, whose
 #            object (GameObjectFromHandle's, GameObjectLastObject) is read by STRUCT's fields
-#   ret  FUNCTION  [REG]  STRUCT
+#   ret  FUNCTION  [REG]  [STRUCT]  [=NAME]
 #            what FUNCTION hands back in REG (eax unless said; another register is a result its C writes
-#            through p_REG) points at a STRUCT, @STRUCT a handle of one: its callers read it so
+#            through p_REG; f0 a float) points at a STRUCT, @STRUCT a handle of one: its callers read it so.
+#            NAME is what the value is: its callers' locals take it, FUNCTION's pointer parameter is p_NAME
 #   type  FAMILY  NUMBER  NAME  [# what it is]
 #            the game's object type NUMBER of the family FAMILY (symbols/registries.json) is NAME: its
 #            registering function is NAME_Register and its callbacks NAME_Startup, NAME_StateMachine...
@@ -232,6 +246,7 @@ TYPE_RE = re.compile(r"^(u8|s8|u16|s16|u32|s32|f32|f64|char)(?:\[(\d*)\])?$")
 # a variable that is records of a structure in place: STRUCT, STRUCT[N], STRUCT[]
 STRUCT_TYPE_RE = re.compile(r"^([A-Za-z_]\w*)(?:\[(\d*)\])?$")
 REGISTER_RE = re.compile(r"^(eax|ecx|edx|ebx|ebp|esi|edi|arg\d+)$")
+FLOAT_RE = re.compile(r"^f[0-7]$")      # (an x87 register, in ret lines: a float handed back)
 
 
 def pointed(word):
@@ -244,6 +259,25 @@ def pointed(word):
     if not IDENT.match(name):
         return None, None
     return (None, name) if handle else (name, None)
+
+
+def handed(words):
+    """(register, STRUCT or None, the STRUCT it is a handle of or None, the value's name or None) of the words
+    after a ret line's function: [REG] [STRUCT|@STRUCT] [=NAME], at least one of the last two; None else."""
+    register = "eax"
+    if words and (REGISTER_RE.match(words[0]) or FLOAT_RE.match(words[0])):
+        register, words = words[0], words[1:]
+    value = None
+    if words and words[-1].startswith("="):
+        value, words = words[-1][1:], words[:-1]
+        if not IDENT.match(value):
+            return None
+    if len(words) > 1:
+        return None
+    struct, handle = pointed(words[0] if words else None)
+    if words and struct is None and handle is None or not words and value is None:
+        return None
+    return register, struct, handle, value
 
 
 def entries(lines):
@@ -262,16 +296,27 @@ def entries(lines):
             struct, handle = pointed(f[4] if len(f) == 5 else None)
             out.append({"kind": "param", "function": f[1], "register": f[2], "name": f[3],
                         "struct": struct, "handle": handle, "note": note})
-        elif len(f) in (3, 4) and f[0] == "ret" and (len(f) == 4) == bool(REGISTER_RE.match(f[2])) and                 pointed(f[-1]) != (None, None):
+        elif len(f) >= 3 and f[0] == "ret" and handed(f[2:]) is not None:
             # what a function hands back (eax, or the result REG its C writes through p_REG) points at a
-            # STRUCT, or is a handle of one (@STRUCT): its callers' typing reads it so
-            struct, handle = pointed(f[-1])
-            out.append({"kind": "ret", "function": f[1], "register": f[2] if len(f) == 4 else "eax",
-                        "struct": struct or handle, "handle": handle is not None, "note": note})
-        elif len(f) == 5 and f[0] == "local" and REGISTER_RE.match(f[3]) and \
-                all(where == "entry" or re.match(r"^[0-9A-Fa-f]{8}$", where) for where in f[2].split(",")):
+            # STRUCT, or is a handle of one (@STRUCT): its callers' typing reads it so; =NAME, what the
+            # value is called
+            register, struct, handle, value = handed(f[2:])
+            out.append({"kind": "ret", "function": f[1], "register": register, "struct": struct or handle,
+                        "handle": handle is not None, "name": value, "note": note})
+        elif len(f) in (4, 5) and f[0] == "frame" and re.match(r"^(?:0x)?[0-9A-Fa-f]+$", f[2]) and IDENT.match(f[3]) \
+                and (len(f) == 4 or TYPE_RE.match(f[4]) or STRUCT_TYPE_RE.match(f[4]) and "[" not in f[4]):
+            # a member of a function's guest frame named by hand (x86/frame_records.py): FUNCTION OFFSET NAME,
+            # and its type, a value or an array of N (u32, f32[3]) or a STRUCT whose fields its words are
+            out.append({"kind": "frame", "function": f[1], "offset": int(f[2], 16), "name": f[3],
+                        "type": f[4] if len(f) == 5 else None, "note": note})
+        elif len(f) in (5, 6) and f[0] == "local" and REGISTER_RE.match(f[3]) and \
+                all(where == "entry" or re.match(r"^[0-9A-Fa-f]{8}$", where) for where in f[2].split(",")) and \
+                (len(f) == 5 or pointed(f[5]) != (None, None)):
+            # (a sixth word: the structure the local points at where it is written, @STRUCT a handle of one, as
+            # the core's parser reads it: tools/core/disassemble.py)
+            struct, handle = pointed(f[5] if len(f) == 6 else None)
             out.append({"kind": "local", "function": f[1], "where": f[2].split(","), "register": f[3],
-                        "name": f[4], "note": note})
+                        "name": f[4], "struct": struct, "handle": handle, "note": note})
         elif len(f) == 4 and f[0] == "type" and f[2].isdigit():
             out.append({"kind": "type", "family": f[1], "number": int(f[2]), "name": f[3], "note": note})
         elif len(f) in (3, 4) and f[0] == "struct" and re.match(r"^[0-9A-Fa-f]+$", f[2]):
@@ -308,10 +353,14 @@ def load(path=SYMBOLS):
     "param_structs": {(function, register): the structure the parameter points at},
     "param_handles": {(function, register): the structure the handle it is resolves to},
     "results": {(function, register): (the structure its result points at, True for a handle of one)},
-    "locals": {(function, where, register): name} (where an address or "entry")}."""
+    "result_names": {(function, register): what the value it hands back there is called},
+    "locals": {(function, where, register): name} (where an address or "entry"),
+    "local_structs": {(function, where, register): (the structure the local points at there, True for a
+    handle of one)},
+    "frames": {(function, offset): (name, type or None)}: a guest frame's members named by hand}."""
     out = {"func": {}, "data": {}, "files": [], "comments": {}, "hand": set(), "structs": {}, "vars": {},
            "hand_comments": set(), "types": {}, "params": {}, "param_structs": {}, "param_handles": {},
-           "results": {}, "locals": {}, "hand_files": {}}
+           "results": {}, "result_names": {}, "locals": {}, "local_structs": {}, "hand_files": {}, "frames": {}}
     for title, lines in parse(path):
         for e in entries(lines):
             if e["kind"] == "param":
@@ -324,10 +373,18 @@ def load(path=SYMBOLS):
                     out["param_handles"].pop(key, None)
                     out["param_handles" if e["handle"] else "param_structs"][key] = e["handle"] or e["struct"]
             elif e["kind"] == "ret":
-                out["results"][(e["function"], e["register"])] = (e["struct"], e["handle"])
+                if e["struct"]:
+                    out["results"][(e["function"], e["register"])] = (e["struct"], e["handle"])
+                if e["name"]:
+                    out["result_names"][(e["function"], e["register"])] = e["name"]
+            elif e["kind"] == "frame":
+                out["frames"][(e["function"], e["offset"])] = (e["name"], e["type"])
             elif e["kind"] == "local":
                 for where in e["where"]:
                     out["locals"][(e["function"], where if where == "entry" else int(where, 16), e["register"])] = e["name"]
+                    if e["struct"] or e["handle"]:
+                        out["local_structs"][(e["function"], where if where == "entry" else int(where, 16),
+                                              e["register"])] = (e["struct"] or e["handle"], e["handle"] is not None)
             elif e["kind"] == "comment":
                 if not is_generated(title):
                     out["hand_comments"].add(e["name"])
@@ -789,6 +846,23 @@ def header():
            "#define ROBOTECH_SYMBOLS_H",
            ""]
     problems = []
+    # the fixed limits a setting can raise (symbols/limits.txt): the counts, and the homes of the variables
+    # that move when theirs is raised, whose NAME_VA below reads port_home_va[]
+    limits = limits_txt.load()
+    homes = limits["homes"]
+    for var in homes:
+        if var not in {v["name"] for v in sym["vars"].values()}:
+            problems.append("symbols/limits.txt: home %s, a variable symbols.txt does not have" % var)
+    try:
+        out += limits_txt.header_lines(limits, {v["name"]: (addr,) + var_record(v, sym["structs"])
+                                                for addr, v in sym["vars"].items() if v["name"] in homes})
+    except limits_txt.LimitsError as problem:
+        problems.append(str(problem))
+
+    def var_va(name, addr):
+        if name in homes:
+            return "#define %s_VA (port_home_va[PORT_HOME_%s])   /* 0x%08X in the original */" % (name, name, addr)
+        return "#define %s_VA 0x%08Xu" % (name, addr)
     for name, st in sorted(sym["structs"].items()):
         out.append("/* %s (0x%X bytes%s)%s */" % (name, st.get("size", 0),
                                                   (", a %s first: %s_field(p) reads its fields" % (st["base"], st["base"]))
@@ -851,7 +925,7 @@ def header():
             count = STRUCT_TYPE_RE.match(v["type"]).group(2)
             if v["note"]:
                 out.append("/* %s */" % v["note"])
-            out.append("#define %s_VA 0x%08Xu" % (v["name"], addr))
+            out.append(var_va(v["name"], addr))
             if count is not None:
                 if count:
                     out.append("#define %s_COUNT %du" % (v["name"], int(count)))
@@ -864,7 +938,7 @@ def header():
             what = ("points at a %s" % v["points"] if v["points"] else "a handle of a %s" % v["handle"])                 + ("; " + what if what else "")
         if what:
             out.append("/* %s */" % what)
-        out.append("#define %s_VA 0x%08Xu" % (v["name"], addr))
+        out.append(var_va(v["name"], addr))
         if count is None:
             out.append("#define %s (*(volatile %s *)XBOX_PTR(%s_VA))" % (v["name"], ctype, v["name"]))
         else:
@@ -923,6 +997,15 @@ def field_size(field, structs):
     kind, count = field_shape(field)
     one = WIDTHS[kind] if field.get("embed") is None else structs.get(kind, {}).get("size", 0)
     return one * (1 if count is None else max(count, 0))
+
+
+def var_record(var, structs):
+    """(a record's bytes, how many) of a variable that is an array: of a structure, or of a scalar."""
+    if var.get("struct"):
+        count = STRUCT_TYPE_RE.match(var["type"]).group(2)
+        return structs[var["struct"]].get("size", 0), int(count) if count else 1
+    m = TYPE_RE.match(var["type"])
+    return WIDTHS[m.group(1)], int(m.group(2)) if m.group(2) else 1
 
 
 def var_size(var, structs):

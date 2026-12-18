@@ -12,52 +12,50 @@
 
 /* Makes a gcComponent: 4 bytes, one word for the handle of its one object, 0 at first. gcAIData uses it
    too. */
-uint32_t gcComponent_Create(uint32_t edx)
+uint32_t gcComponent_Create(void)
 {
-	uint32_t eax = 0;
+	uint32_t component = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x000D6F79u, 2, 1u, 4u);
-	eax = g_eax;
-	MEM32(eax) = 0u;
-	return eax;
+	component = g_eax;
+	gcComponent_object_handle(component) = 0u;
+	return component;
 }
 
 /* Frees a gcComponent. gcAIData uses it too. */
-uint32_t gcComponent_Destroy(uint32_t edx, uint32_t component)
+uint32_t gcComponent_Destroy(uint32_t component)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	g_edx = edx;
 	x86_call(crt_free, 0x000D6F9Au, 1, component);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The collect callback of gcComponent: collects the object its word holds (GameObjectCollect) and hands
    back the changed bits it was given with its. */
 uint32_t gcComponent_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, object_handle = 0;
+	uint32_t changed_bits = 0, object_handle = 0;
 
 	object_handle = gcComponent_object_handle(object);
-	eax = GameObjectCollect(object_handle, list);
-	eax |= changed;
-	return eax;
+	changed_bits = GameObjectCollect(object_handle, list);
+	changed_bits |= changed;
+	return changed_bits;
 }
 
 /* Reads a gcComponent: makes the object it holds from the file (GameObjectLoad), keeps its handle and,
    when there is one, sends it message 0 down its tree (NodeSendMoved). Hands back 1. */
 uint32_t gcComponent_Load(uint32_t file, uint32_t out)
 {
-	uint32_t eax = 0, ignored = 0;
-	uint32_t saved_out = 0;
+	uint32_t object_handle = 0;
+	uint32_t out_2 = 0;
 
-	saved_out = out;
-	GameObjectLoad(file, &eax, &ignored);
-	MEM32(saved_out) = eax;
-	if (eax != 0u)
-		NodeSendMoved(eax);
+	out_2 = out;
+	object_handle = GameObjectLoad(file);
+	gcComponent_object_handle(out_2) = object_handle;
+	if (object_handle != 0u)
+		NodeSendMoved(object_handle);
 	return 1u;
 }
 
@@ -71,7 +69,7 @@ uint32_t gcComponent_GetSize(void)
 void gcComponent_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = gcComponent_Create(g_edx);
+	g_eax = gcComponent_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -82,7 +80,7 @@ void gcComponent_Create_entry(void)
 void gcComponent_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = gcComponent_Destroy(g_edx, ARG32(1));
+	g_eax = gcComponent_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

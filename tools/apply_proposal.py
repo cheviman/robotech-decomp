@@ -22,8 +22,8 @@ proposal before this runs; this does what it says:
 
 A param line that takes the place of one there keeps that line's comment, its own after it; a
 `param ... @STRUCT` (a handle) takes the place of one that said STRUCT, and so does a field or var line
-that adds @STRUCT to one there; a `ret FUNCTION [REG] STRUCT` line, of the ret line there for the same
-FUNCTION and REG. The section
+that adds @STRUCT to one there; a `ret FUNCTION [REG] [STRUCT] [=NAME]` line, of the ret line there for the
+same FUNCTION and REG, keeping the STRUCT or the =NAME it does not say itself. The section
 TITLE, if symbols.txt has one already (an earlier round's), gets the new lines at its end.
 
 Last, with --write, the functions only a newly named type has lose the name a naming wave's model gave
@@ -37,9 +37,28 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYM = os.path.join(REPO, "symbols", "symbols.txt")
+sys.path.insert(0, os.path.join(REPO, "tools"))
+import symbols as S  # noqa: E402  (handed: the words of a ret line)
+
 HAND_C = [os.path.join(REPO, "src", "game"), os.path.join(REPO, "src")]
 BEFORE = "# ======== functions named from their decompiled C (w1;"
 ADDR = re.compile(r"^[0-9A-Fa-f]{8}$")
+
+
+def joined_ret(there, new):
+    """The ret line with what the line there and the new one say: the new one's STRUCT and =NAME, and the one
+    there's where the new says none; both whys."""
+    def words(line):
+        register, struct, handle, value = S.handed(line.partition("#")[0].split()[2:])
+        return register, ("@" + handle) if handle else struct, value
+    register, old_struct, old_value = words(there)
+    _, struct, value = words(new)
+    struct, value = struct or old_struct, value or old_value
+    line = "ret  %-44s %-23s %s" % (new.split()[1], register, " ".join(
+        w for w in (struct, value and "=" + value) if w))
+    notes = [n for n in (there.partition("#")[2].strip(), new.partition("#")[2].strip()) if n]
+    notes = notes[:1] if len(set(notes)) == 1 else notes
+    return line.rstrip() + ("  # " + "; ".join(notes) if notes else "")
 
 
 def hand_c_files():
@@ -77,8 +96,8 @@ def main():
             variables[int(f[0], 16)] = (i, f[2])
         elif len(f) in (4, 5) and f[0] == "param":
             params[(f[1], f[2])] = i
-        elif len(f) in (3, 4) and f[0] == "ret":
-            rets[(f[1], f[2] if len(f) == 4 else "eax")] = i
+        elif len(f) >= 3 and f[0] == "ret" and S.handed(f[2:]):
+            rets[(f[1], S.handed(f[2:])[0])] = i
         elif len(f) in (3, 4) and f[0] == "struct":
             structs[f[1]] = (i, int(f[2], 16))
         elif len(f) >= 5 and f[0] == "field":
@@ -159,9 +178,10 @@ def main():
                 s = body.rstrip() + "  # " + was + ("; " + note.strip() if note.strip() else "")
             lines[params[(f[1], f[2])]] = s
             print("  param %s %s: in place of the line there" % (f[1], f[2]))
-        elif f[0] == "ret" and len(f) in (3, 4) and (f[1], f[2] if len(f) == 4 else "eax") in rets:
-            lines[rets[(f[1], f[2] if len(f) == 4 else "eax")]] = s
-            print("  ret %s: in place of the line there" % f[1])
+        elif f[0] == "ret" and S.handed(f[2:]) and (f[1], S.handed(f[2:])[0]) in rets:
+            i = rets[(f[1], S.handed(f[2:])[0])]
+            lines[i] = joined_ret(lines[i], s)
+            print("  ret %s: joined with the line there: %s" % (f[1], lines[i].partition("#")[0].split()[2:]))
         elif f[0] == "comment" and f[1] in comments:
             lines[comments[f[1]]] = s
             print("  comment %s: in place of the one by hand" % f[1])
@@ -215,8 +235,6 @@ def drop_model_names(new_types):
     merge` then writes: a type's own name wins over a model's guess at the function."""
     import collections
     import json
-    sys.path.insert(0, os.path.join(REPO, "tools"))
-    import symbols as S
     sym = S.load()
     users = collections.defaultdict(list)
     for fam in json.load(open(S.REGISTRIES))["families"]:

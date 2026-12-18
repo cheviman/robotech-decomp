@@ -14,96 +14,92 @@
    fields at +0x1C..+0x38 (allocated with D3DBeginPushBlock after
    vcObjectCacheResolve/TextureStageBind/VertexShaderSetCurrent setup) but only when the scaled quad
    falls inside the viewport rectangle at vcViewportRect_VA and the bounds at 0x23D2F0/0x23D2F4/0x23D2EC. */
-void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
+void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t eax = *p_eax;
-	uint32_t eax_2 = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_sprite = 0;
-	uint32_t stack_14 = 0, stack_18 = 0;
-	float stack = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0, stack_200000 = 0;
+	uint32_t texture_record = 0, vc_sprite = 0, vertex = 0, vertices = 0;
+	uint32_t stage = 0, texture = 0;
+	float stack = 0, stack_1FFFF8 = 0, x_2 = 0, y_2 = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	vc_sprite = element;
-	stack_1FFFFC = (float)x87_round(x87_round((double)vcSprite_offset_x(vc_sprite) * (double)vcSprite_scale(vc_sprite)) + x87_float(x));
-	stack_200000 = (float)x87_round(x87_round((double)vcSprite_offset_y(vc_sprite) * (double)vcSprite_scale(vc_sprite)) + x87_float(y));
+	x_2 = (float)x87_round(x87_round((double)vcSprite_offset_x(vc_sprite) * (double)vcSprite_scale(vc_sprite)) + x87_float(x));
+	y_2 = (float)x87_round(x87_round((double)vcSprite_offset_y(vc_sprite) * (double)vcSprite_scale(vc_sprite)) + x87_float(y));
 	stack_1FFFF8 = (float)x87_round((double)vcSprite_width(vc_sprite) * (double)vcSprite_scale(vc_sprite));
 	stack = (float)x87_round((double)vcSprite_height(vc_sprite) * (double)vcSprite_scale(vc_sprite));
 	f0 = (double)(int32_t)vcRect_right(vcViewportRect_VA);
-	t1 = stack_1FFFFC;
+	t1 = x_2;
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 	if (!(f0 < t1))
 	{
 		f0 = x87_round((double)(int32_t)vcRect_left(vcViewportRect_VA) - stack_1FFFF8);
-		t2 = stack_1FFFFC;
+		t2 = x_2;
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 		if (!(f0 > t2))
 		{
 			f0 = (double)(int32_t)vcRect_bottom(vcViewportRect_VA);
-			t3 = stack_200000;
+			t3 = y_2;
 			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
 			if (!(f0 < t3))
 			{
 				f0 = x87_round((double)(int32_t)vcRect_top(vcViewportRect_VA) - stack);
-				t4 = stack_200000;
+				t4 = y_2;
 				eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 				if (f0 > t4)
 				{
-					ecx = float_to_bits(stack);
+					*p_ecx = float_to_bits(stack);
 					*p_eax = eax;
-					*p_ecx = ecx;
 					return;
 				}
-				eax_2 = vcSprite_texture(vc_sprite);
-				vcObjectCacheResolve(&eax_2, &ignored);
-				edi = 0u;
-				stack_14 = 0u;
-				if (eax_2 != 0u)
-					stack_18 = eax_2;
+				texture_record = vcSprite_texture(vc_sprite);
+				texture_record = vcObjectCacheResolve(texture_record);
+				stage = 0u;
+				if (texture_record != 0u)
+					texture = texture_record;
 				else
-					stack_18 = edi;
-				TextureStageBind(ignored, stack_18, stack_14);
-				VertexShaderSetCurrent(0x144u, &ignored_2, &ignored_3);
-				eax_2 = D3DBeginPushBlock(4u, 0x1Cu, 8u);
-				f0 = x87_round((double)stack_1FFFF8 + stack_1FFFFC);
-				MEMF(eax_2 + 4u) = stack_200000;
-				MEMF(eax_2) = stack_1FFFFC;
-				MEM32(eax_2 + 8u) = edi;
-				MEM32(eax_2 + 0xCu) = 0x3F800000u;
-				MEM32(eax_2 + 0x10u) = vcSprite_colour_top_left(vc_sprite);
-				MEMF(eax_2 + 0x14u) = vcSprite_u_left(vc_sprite);
-				MEMF(eax_2 + 0x18u) = vcSprite_v_top(vc_sprite);
-				MEMF(eax_2 + 0x1Cu) = (float)f0;
-				MEMF(eax_2 + 0x20u) = stack_200000;
-				MEM32(eax_2 + 0x24u) = edi;
-				MEM32(eax_2 + 0x28u) = 0x3F800000u;
-				MEM32(eax_2 + 0x2Cu) = vcSprite_colour_top_right(vc_sprite);
-				MEMF(eax_2 + 0x30u) = vcSprite_u_right(vc_sprite);
-				MEMF(eax_2 + 0x34u) = vcSprite_v_top(vc_sprite);
-				ecx = eax_2 + 0x1Cu;
-				MEMF(ecx + 0x1Cu) = (float)f0;
-				ecx += 0x1Cu;
-				MEM32(ecx + 8u) = edi;
-				f0 = x87_round((double)stack + stack_200000);
-				MEM32(ecx + 0xCu) = 0x3F800000u;
-				ecx += 0x1Cu;
-				MEMF(ecx - 0x18u) = (float)f0;
-				MEM32(ecx - 0xCu) = vcSprite_colour_bottom_right(vc_sprite);
-				MEMF(ecx - 8u) = vcSprite_u_right(vc_sprite);
-				MEMF(ecx - 4u) = vcSprite_v_bottom(vc_sprite);
-				MEMF(ecx + 4u) = (float)f0;
-				MEMF(ecx) = stack_1FFFFC;
-				MEM32(ecx + 8u) = edi;
-				MEM32(ecx + 0xCu) = 0x3F800000u;
-				MEM32(ecx + 0x10u) = vcSprite_colour_bottom_left(vc_sprite);
-				MEMF(ecx + 0x14u) = vcSprite_u_left(vc_sprite);
-				*p_edx = vcSprite_v_bottom_BITS(vc_sprite);
-				MEM32(ecx + 0x18u) = *p_edx;
-				eax = D3DEndPushBlock(eax_2 + 0x70u);
+					texture = 0u;
+				TextureStageBind(texture, stage);
+				VertexShaderSetCurrent(0x144u);
+				vertices = D3DBeginPushBlock(4u, 0x1Cu, 8u);
+				f0 = x87_round((double)stack_1FFFF8 + x_2);
+				ScreenVertex_y(vertices) = y_2;
+				ScreenVertex_x(vertices) = x_2;
+				ScreenVertex_z(vertices) = 0.0f;
+				ScreenVertex_rhw(vertices) = 1.0;
+				ScreenVertex_colour(vertices) = vcSprite_colour_top_left(vc_sprite);
+				ScreenVertex_u(vertices) = vcSprite_u_left(vc_sprite);
+				ScreenVertex_v(vertices) = vcSprite_v_top(vc_sprite);
+				MEMF(vertices + 0x1Cu) = (float)f0;
+				MEMF(vertices + 0x20u) = y_2;
+				MEM32(vertices + 0x24u) = 0u;
+				MEM32(vertices + 0x28u) = 0x3F800000u;
+				MEM32(vertices + 0x2Cu) = vcSprite_colour_top_right(vc_sprite);
+				MEMF(vertices + 0x30u) = vcSprite_u_right(vc_sprite);
+				MEMF(vertices + 0x34u) = vcSprite_v_top(vc_sprite);
+				vertex = vertices + 0x1Cu;
+				MEMF(vertex + 0x1Cu) = (float)f0;
+				vertex += 0x1Cu;
+				MEM32(vertex + 8u) = 0u;
+				f0 = x87_round((double)stack + y_2);
+				MEM32(vertex + 0xCu) = 0x3F800000u;
+				vertex += 0x1Cu;
+				MEMF(vertex - 0x18u) = (float)f0;
+				MEM32(vertex - 0xCu) = vcSprite_colour_bottom_right(vc_sprite);
+				MEMF(vertex - 8u) = vcSprite_u_right(vc_sprite);
+				MEMF(vertex - 4u) = vcSprite_v_bottom(vc_sprite);
+				MEMF(vertex + 4u) = (float)f0;
+				MEMF(vertex) = x_2;
+				MEM32(vertex + 8u) = 0u;
+				MEM32(vertex + 0xCu) = 0x3F800000u;
+				MEM32(vertex + 0x10u) = vcSprite_colour_bottom_left(vc_sprite);
+				MEMF(vertex + 0x14u) = vcSprite_u_left(vc_sprite);
+				MEMF(vertex + 0x18u) = vcSprite_v_bottom(vc_sprite);
+				eax = D3DEndPushBlock(vertices + 0x70u);
 			}
 		}
 	}
-	ecx = float_to_bits(stack);
+	*p_ecx = float_to_bits(stack);
 	*p_eax = eax;
-	*p_ecx = ecx;
 }
 
 /* Rotates the object's quad corners by arg3 degrees (x87_cos/x87_sin of arg3*0.017453292), offsets them
@@ -111,15 +107,14 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
    TextureStageBind/VertexShaderSetCurrent and the vcObjectCacheHandle lookup. */
 void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, ignored = 0, ignored_3 = 0, texture = 0, vc_sprite = 0;
-	uint32_t saved_edi = 0, stack_60 = 0;
+	uint32_t texture = 0, texture_record = 0, vc_sprite = 0, vertex = 0, vertices = 0;
+	uint32_t stage = 0, texture_3 = 0;
 	float stack_C = 0, stack = 0, stack_1C = 0, stack_20 = 0, stack_2C = 0, stack_30 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, stack_48 = 0, stack_4C = 0, stack_1FFFF4 = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0;
 
 	f0 = x87_round(x87_float(degrees) * 0.017453292f);
 	vc_sprite = element;
 	texture = vcSprite_texture(vc_sprite);
-	edi = 0u;
 	f1 = f0;
 	f0 = x87_cos(f0);
 	f1 = x87_sin(f1);
@@ -146,86 +141,84 @@ void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees,
 	stack_C = (float)x87_round(x87_round(f0 + (float)f3) + x87_float(y));
 	if (texture != vcObjectCacheHandle)
 	{
-		if (texture == edi || (texture & ~0xFFFFFFu) != 0u)
+		if (texture == 0u || (texture & ~0xFFFFFFu) != 0u)
 		{
-			saved_edi = edi;
-			stack_60 = edi;
+			stage = 0u;
+			texture_3 = 0u;
 		}
 		else
 		{
 			vcObjectCacheHandle = texture;
-			eax = MEM32((texture & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(texture >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			if (eax != edi)
+			texture_record = MEM32((texture & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(texture >> 16)));
+			vcObjectCacheData = texture_record;
+			if (texture_record != 0u)
 			{
-				saved_edi = edi;
-				stack_60 = eax;
+				stage = 0u;
+				texture_3 = texture_record;
 			}
 			else
 			{
-				saved_edi = edi;
-				stack_60 = edi;
+				stage = 0u;
+				texture_3 = 0u;
 			}
 		}
 	}
 	else
 	{
-		eax = vcObjectCacheData;
-		if (eax != edi)
+		texture_record = vcObjectCacheData;
+		if (texture_record != 0u)
 		{
-			saved_edi = edi;
-			stack_60 = eax;
+			stage = 0u;
+			texture_3 = texture_record;
 		}
 		else
 		{
-			saved_edi = edi;
-			stack_60 = edi;
+			stage = 0u;
+			texture_3 = 0u;
 		}
 	}
-	TextureStageBind(0u, stack_60, saved_edi);
-	VertexShaderSetCurrent(0x144u, &ignored, &ignored_3);
-	eax = x86_call(D3DDevice_BeginPush_4, 0x00126B60u, 1, 0x21u);
-	MEM32(eax) = 0x417FCu;
-	MEM32(eax + 4u) = 8u;
-	MEM32(eax + 8u) = 0x40701818u;
-	MEMF(eax + 0xCu) = stack_40;
-	MEM32(eax + 0x14u) = edi;
-	MEMF(eax + 0x10u) = stack_3C;
-	MEM32(eax + 0x18u) = 0x3F800000u;
-	MEM32(eax + 0x1Cu) = vcSprite_colour_top_left(vc_sprite);
-	MEMF(eax + 0x20u) = vcSprite_u_left(vc_sprite);
-	MEMF(eax + 0x24u) = vcSprite_v_top(vc_sprite);
-	MEMF(eax + 0x28u) = stack_30;
-	MEMF(eax + 0x2Cu) = stack_2C;
-	MEM32(eax + 0x30u) = edi;
-	MEM32(eax + 0x34u) = 0x3F800000u;
-	MEM32(eax + 0x38u) = vcSprite_colour_top_right(vc_sprite);
-	MEMF(eax + 0x3Cu) = vcSprite_u_right(vc_sprite);
-	MEMF(eax + 0x40u) = vcSprite_v_top(vc_sprite);
-	ecx = eax + 0x28u;
-	MEMF(ecx + 0x1Cu) = stack;
-	MEMF(ecx + 0x20u) = stack_C;
-	MEM32(ecx + 0x24u) = edi;
-	MEM32(ecx + 0x28u) = 0x3F800000u;
-	MEM32(ecx + 0x2Cu) = vcSprite_colour_bottom_right(vc_sprite);
-	ecx += 0x1Cu;
-	MEMF(ecx + 0x14u) = vcSprite_u_right(vc_sprite);
-	MEMF(ecx + 0x18u) = vcSprite_v_bottom(vc_sprite);
-	ecx += 0x1Cu;
-	MEMF(ecx) = stack_20;
-	MEMF(ecx + 4u) = stack_1C;
-	MEM32(ecx + 8u) = edi;
-	MEM32(ecx + 0xCu) = 0x3F800000u;
-	MEM32(ecx + 0x10u) = vcSprite_colour_bottom_left(vc_sprite);
-	MEMF(ecx + 0x14u) = vcSprite_u_left(vc_sprite);
-	MEMF(ecx + 0x18u) = vcSprite_v_bottom(vc_sprite);
-	MEM32(eax + 0x7Cu) = 0x417FCu;
-	MEM32(eax + 0x80u) = edi;
-	x86_call(D3DDevice_EndPush, 0x00126C31u, 1, eax + 0x84u);
-	eax = g_eax;
-	ecx = g_ecx;
-	*p_eax = eax;
-	*p_ecx = ecx;
+	TextureStageBind(texture_3, stage);
+	VertexShaderSetCurrent(0x144u);
+	vertices = x86_call(D3DDevice_BeginPush_4, 0x00126B60u, 1, 0x21u);
+	MEM32(vertices) = 0x417FCu;
+	MEM32(vertices + 4u) = 8u;
+	MEM32(vertices + 8u) = 0x40701818u;
+	MEMF(vertices + 0xCu) = stack_40;
+	MEM32(vertices + 0x14u) = 0u;
+	MEMF(vertices + 0x10u) = stack_3C;
+	MEM32(vertices + 0x18u) = 0x3F800000u;
+	MEM32(vertices + 0x1Cu) = vcSprite_colour_top_left(vc_sprite);
+	MEMF(vertices + 0x20u) = vcSprite_u_left(vc_sprite);
+	MEMF(vertices + 0x24u) = vcSprite_v_top(vc_sprite);
+	MEMF(vertices + 0x28u) = stack_30;
+	MEMF(vertices + 0x2Cu) = stack_2C;
+	MEM32(vertices + 0x30u) = 0u;
+	MEM32(vertices + 0x34u) = 0x3F800000u;
+	MEM32(vertices + 0x38u) = vcSprite_colour_top_right(vc_sprite);
+	MEMF(vertices + 0x3Cu) = vcSprite_u_right(vc_sprite);
+	MEMF(vertices + 0x40u) = vcSprite_v_top(vc_sprite);
+	vertex = vertices + 0x28u;
+	MEMF(vertex + 0x1Cu) = stack;
+	MEMF(vertex + 0x20u) = stack_C;
+	MEM32(vertex + 0x24u) = 0u;
+	MEM32(vertex + 0x28u) = 0x3F800000u;
+	MEM32(vertex + 0x2Cu) = vcSprite_colour_bottom_right(vc_sprite);
+	vertex += 0x1Cu;
+	MEMF(vertex + 0x14u) = vcSprite_u_right(vc_sprite);
+	MEMF(vertex + 0x18u) = vcSprite_v_bottom(vc_sprite);
+	vertex += 0x1Cu;
+	MEMF(vertex) = stack_20;
+	MEMF(vertex + 4u) = stack_1C;
+	MEM32(vertex + 8u) = 0u;
+	MEM32(vertex + 0xCu) = 0x3F800000u;
+	MEM32(vertex + 0x10u) = vcSprite_colour_bottom_left(vc_sprite);
+	MEMF(vertex + 0x14u) = vcSprite_u_left(vc_sprite);
+	MEMF(vertex + 0x18u) = vcSprite_v_bottom(vc_sprite);
+	MEM32(vertices + 0x7Cu) = 0x417FCu;
+	MEM32(vertices + 0x80u) = 0u;
+	x86_call(D3DDevice_EndPush, 0x00126C31u, 1, vertices + 0x84u);
+	*p_eax = g_eax;
+	*p_ecx = g_ecx;
 }
 
 /* Stores a float at the object's +0x10 offset and arg2 at +0x14, the x/y offset fields the quad drawing
@@ -270,7 +263,7 @@ uint32_t UiElementSetColor(uint32_t element, uint32_t color)
    refcounting the object with vcObjectAddRef and vcObjectRelease. */
 uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32_t height)
 {
-	uint32_t eax = 0, object_2 = 0, ui_element = 0;
+	uint32_t object_2 = 0, result = 0, ui_element = 0;
 
 	ui_element = element;
 	UiElement_height_BITS(ui_element) = height;
@@ -287,19 +280,21 @@ uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32
 	UiElement_colors(ui_element)[1] = 0xFFFFFFFFu;
 	UiElement_colors(ui_element)[2] = 0xFFFFFFFFu;
 	UiElement_colors(ui_element)[3] = 0xFFFFFFFFu;
-	eax = vcObjectAddRef(object_2);
-	g_eax = eax;
-	eax = vcObjectRelease(UiElement_object(ui_element));
+	result = vcObjectAddRef(object_2);
+	g_eax = result;
+	result = vcObjectRelease(UiElement_object(ui_element));
 	UiElement_object(ui_element) = object_2;
 	if (object_2 != 0u)
-		eax = vcObjectHandleGetData(object_2);
-	return eax;
+		result = vcObjectHandleGetData(object_2);
+	return result;
 }
 
 typedef volatile struct
 {
-	float at_0[2];
-	float at_8[2];
+	float vector2_x;
+	float vector2_y;
+	float vector2_x_2;
+	float vector2_y_2;
 } UiElementSetBoundsFromObject_Locals;
 
 /* Computes normalized bounds for a UI element from its rect and vcTextureGetWidth/vcTextureGetHeight of
@@ -307,54 +302,54 @@ typedef volatile struct
 uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t object, uint32_t rect, uint32_t flip_x, uint32_t flip_y)
 {
 	UiElementSetBoundsFromObject_Locals *local = NULL;
-	uint32_t eax_2 = 0, esi = 0, frame = 0, object_2 = 0, rect_2 = 0;
-	uint32_t saved_element = 0;
-	float stack = 0, stack_18 = 0, stack_1FFFFC = 0;
+	uint32_t frame = 0, height = 0, object_2 = 0, quad = 0, vc_rect = 0, width = 0;
+	uint32_t element_2 = 0;
+	float width_3 = 0, height_3 = 0, stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
 	local = (UiElementSetBoundsFromObject_Locals *)XBOX_PTR(frame);
-	saved_element = element;
+	element_2 = element;
 	object_2 = object;
 	if (object_2 == 0u)
 	{
 		g_esp = g_esp + 0x10u;
 		return eax;
 	}
-	rect_2 = rect;
-	stack = (float)(double)(int32_t)(MEM32(rect_2 + 8u) - MEM32(rect_2));
-	stack_18 = (float)(double)(int32_t)(MEM32(rect_2 + 0xCu) - MEM32(rect_2 + 4u));
-	eax_2 = vcTextureGetWidth(object_2);
-	stack_1FFFFC = (float)x87_round(1.0 / (double)(int32_t)eax_2);
-	eax_2 = vcTextureGetHeight(object_2);
-	f0 = x87_round(1.0 / (double)(int32_t)eax_2);
-	f1 = x87_round((double)(int32_t)MEM32(rect_2) * stack_1FFFFC);
+	vc_rect = rect;
+	width_3 = (float)(double)(int32_t)((uint32_t)vcRect_right(vc_rect) - vcRect_left(vc_rect));
+	height_3 = (float)(double)(int32_t)((uint32_t)vcRect_bottom(vc_rect) - vcRect_top(vc_rect));
+	width = vcTextureGetWidth(object_2);
+	stack_1FFFFC = (float)x87_round(1.0 / (double)(int32_t)width);
+	height = vcTextureGetHeight(object_2);
+	f0 = x87_round(1.0 / (double)(int32_t)height);
+	f1 = x87_round((double)(int32_t)vcRect_left(vc_rect) * stack_1FFFFC);
 	if (flip_x == 0u)
 	{
-		local->at_0[0] = (float)f1;
-		local->at_8[0] = (float)x87_round((double)(int32_t)MEM32(rect_2 + 8u) * stack_1FFFFC);
+		local->vector2_x = (float)f1;
+		local->vector2_x_2 = (float)x87_round((double)(int32_t)vcRect_right(vc_rect) * stack_1FFFFC);
 	}
 	else
 	{
-		local->at_8[0] = (float)f1;
-		local->at_0[0] = (float)x87_round((double)(int32_t)MEM32(rect_2 + 8u) * stack_1FFFFC);
+		local->vector2_x_2 = (float)f1;
+		local->vector2_x = (float)x87_round((double)(int32_t)vcRect_right(vc_rect) * stack_1FFFFC);
 	}
-	f1 = x87_round((double)(int32_t)MEM32(rect_2 + 4u) * f0);
+	f1 = x87_round((double)(int32_t)vcRect_top(vc_rect) * f0);
 	if (flip_y == 0u)
 	{
-		local->at_0[1] = (float)f1;
-		local->at_8[1] = (float)x87_round((double)(int32_t)MEM32(rect_2 + 0xCu) * f0);
+		local->vector2_y = (float)f1;
+		local->vector2_y_2 = (float)x87_round((double)(int32_t)vcRect_bottom(vc_rect) * f0);
 	}
 	else
 	{
-		local->at_8[1] = (float)f1;
-		local->at_0[1] = (float)x87_round((double)(int32_t)MEM32(rect_2 + 0xCu) * f0);
+		local->vector2_y_2 = (float)f1;
+		local->vector2_y = (float)x87_round((double)(int32_t)vcRect_bottom(vc_rect) * f0);
 	}
-	esi = saved_element;
-	UiElementInit(esi, object_2, float_to_bits(stack), float_to_bits(stack_18));
-	Vector2Copy(esi + 0x1Cu, frame);
-	eax = Vector2Copy(esi + 0x24u, frame + 8u);
+	quad = element_2;
+	UiElementInit(quad, object_2, float_to_bits(width_3), float_to_bits(height_3));
+	Vector2Copy(quad + 0x1Cu, frame);
+	eax = Vector2Copy(quad + 0x24u, frame + 8u);
 	g_esp = g_esp + 0x10u;
 	return eax;
 }
@@ -364,15 +359,13 @@ void QuadDrawClipped_entry(void)
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	uint32_t edx_out = g_edx;
-	QuadDrawClipped(ARG32(0), ARG32(1), ARG32(2), &eax_out, &ecx_out, &edx_out);
+	QuadDrawClipped(ARG32(0), ARG32(1), ARG32(2), &eax_out, &ecx_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ecx = ecx_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 

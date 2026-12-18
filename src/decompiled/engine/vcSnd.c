@@ -15,60 +15,53 @@
    format's byte rate and the size, plus 250. */
 uint32_t vcSnd_LoadChunk(uint32_t file, uint32_t snd)
 {
-	uint32_t bytes = 0, eax = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, snd_2 = 0;
+	uint32_t bytes = 0, data = 0, data_size_ptr = 0, file_2 = 0, format = 0, vc_snd = 0;
 
 	file_2 = file;
-	snd_2 = snd;
-	esi = snd_2 + 8u;
-	vcFileReadIfOpen(file_2, esi, 0x12u);
-	edi = esi + 0x14u;
-	vcFileReadU32(file_2, edi);
-	edx = g_edx;
-	g_edx = edx;
-	x86_call(crt_malloc, 0x0010CACAu, 1, MEM32(edi));
-	eax = g_eax;
-	bytes = MEM32(edi);
-	MEM32(esi + 0x18u) = eax;
-	vcFileReadIfOpen(file_2, eax, bytes);
-	MEM32(snd_2 + 4u) = x86_udiv64(0u, MEM32(esi + 8u) * 0x3E8u, MEM32(edi)) + 0xFAu;
-	return 1u;
+	vc_snd = snd;
+	format = vc_snd + 8u;
+	vcFileReadIfOpen(file_2, format, 0x12u);
+	data_size_ptr = format + 0x14u;
+	vcFileReadU32(file_2, data_size_ptr);
+	data = x86_call(crt_malloc, 0x0010CACAu, 1, MEM32(data_size_ptr));
+	bytes = MEM32(data_size_ptr);
+	MEM32(format + 0x18u) = data;
+	vcFileReadIfOpen(file_2, data, bytes);
+	vcSnd_play_time_ms(vc_snd) = x86_udiv64(0u, WaveFormatEx_avg_bytes_per_sec(format) * 0x3E8u, MEM32(data_size_ptr)) + 0xFAu;
+	data = 1u;
+	return data;
 }
 
 /* Frees a vcSnd's data and clears its fields from +8 on. */
-uint32_t vcSndFreeData(uint32_t edx, uint32_t snd)
+void vcSndFreeData(uint32_t snd)
 {
 	uint32_t vc_snd = 0;
 
 	vc_snd = snd;
-	g_edx = edx;
 	x86_call(crt_free, 0x0010CB11u, 1, vcSnd_data(vc_snd));
-	edx = g_edx;
 	x86_rep_stos32(vc_snd + 8u, 0u, 7u);
-	return edx;
 }
 
 /* The create callback of vcSnd: allocates its 0x24 bytes, zeroed. */
-uint32_t vcSnd_Create(uint32_t edx)
+uint32_t vcSnd_Create(void)
 {
-	uint32_t eax = 0;
+	uint32_t vc_snd = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0010DFD9u, 2, 1u, 0x24u);
-	eax = g_eax;
-	return eax;
+	vc_snd = g_eax;
+	return vc_snd;
 }
 
 /* The destroy callback of vcSnd: frees its sound channel (vcSndFreeData) and the record. */
-uint32_t vcSnd_Destroy(uint32_t edx, uint32_t snd)
+uint32_t vcSnd_Destroy(uint32_t snd)
 {
-	uint32_t eax = 0, snd_2 = 0;
+	uint32_t result = 0, snd_2 = 0;
 
 	snd_2 = snd;
-	edx = vcSndFreeData(edx, snd_2);
-	g_edx = edx;
+	vcSndFreeData(snd_2);
 	x86_call(crt_free, 0x0010DFF6u, 1, snd_2);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* Hands back the size of a vcSnd: 0x24 bytes. */
@@ -82,16 +75,16 @@ uint32_t vcSnd_GetSize(void)
 uint32_t vcSnd_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t snd)
 {
 	uint32_t file_2 = 0, frame = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_3 = 0;
 
 	g_esp = g_esp - 0x40u;
 	frame = g_esp;
-	saved_handle = handle;
+	handle_3 = handle;
 	file_2 = file;
 	if (version == 0u)
 		vcFileReadBytes(file_2, frame, 0x40u);
 	vcFileReadU32(file_2, snd);
-	vcObjectLoadChunk(file_2, saved_handle);
+	vcObjectLoadChunk(file_2, handle_3);
 	g_esp = g_esp + 0x40u;
 	return 1u;
 }
@@ -118,7 +111,7 @@ void vcSnd_LoadChunk_entry(void)
 void vcSndFreeData_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = vcSndFreeData(g_edx, ARG32(1));
+	vcSndFreeData(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -129,7 +122,7 @@ void vcSndFreeData_entry(void)
 void vcSnd_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSnd_Create(g_edx);
+	g_eax = vcSnd_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -140,7 +133,7 @@ void vcSnd_Create_entry(void)
 void vcSnd_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSnd_Destroy(g_edx, ARG32(1));
+	g_eax = vcSnd_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

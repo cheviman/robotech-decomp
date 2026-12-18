@@ -120,7 +120,7 @@ def main():
             e = found[0]
             if e["function"] not in functions:
                 tell(n, "%s is no function of symbols.txt" % e["function"])
-            elif not sym["structs"].get(e["struct"], {}).get("size"):
+            elif e["struct"] and not sym["structs"].get(e["struct"], {}).get("size"):
                 tell(n, "%s is no structure of symbols.txt (no struct line)" % e["struct"])
             elif (e["function"], e["register"]) in rets:
                 tell(n, "ret %s %s is on line %d already" % (e["function"], e["register"],

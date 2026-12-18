@@ -2,9 +2,9 @@
 Name:        decompile.py
 Description: the game's functions decompiled to C by arcade-decomp's decompiler (tools/core) through the
              x86 frontend (console-decomp's, tools/console/x86)
-Version:     0.4.5
+Version:     0.6.0
 Created:     26-10-2026
-Modified:    08-12-2026
+Modified:    17-12-2026
 Author:      Sebastian Toyos
 
 The recompiled C (xboxrecomp) runs the game an instruction at a time; this is its way to C a person reads:
@@ -43,6 +43,7 @@ import glob
 import collections
 import hashlib
 import json
+import keyword
 import os
 import pickle
 import re
@@ -61,12 +62,14 @@ from decompiler.gotos import GotoError                                          
 from v60 import ir                                                       # noqa: E402
 from x86 import arguments, disassembler, function, lift, recompiled      # noqa: E402
 from x86 import emit                                                     # noqa: E402
+from x86 import answered, library_abi                                    # noqa: E402
 from x86.driver import Analysis, Flow, NoNames, call_results, called_from_outside, calls_of, classify  # noqa: E402
 from x86.driver import deep, describe, entry_text, outside_signatures, outside_summary               # noqa: E402
 from x86.driver import overlapping_slots, targets_of, typed_accesses, with_jit                       # noqa: E402
 from x86.emit import REGISTER_GLOBALS                                    # noqa: E402
 from x86.profile import ARG0, ARGUMENTS, EAX, FLOAT0, FRAME, NAMES, X86         # noqa: E402
 
+import callee_counts                                                     # noqa: E402
 import decompiled_c                                                      # noqa: E402
 import hand_functions                                                    # noqa: E402
 import symbols                                                           # noqa: E402
@@ -74,6 +77,7 @@ import symbols                                                           # noqa:
 GAME_CODE_END = 0x00147000    # the game's and the engine's code; past it the C runtime and XAPI
 NOT_FUNCTIONS = hand_functions.NOT_FUNCTIONS    # entries that are no function (tools/hand_functions.py)
 REPO = os.path.dirname(TOOLS)
+XDK_CONVENTIONS = os.path.join(REPO, "symbols", "xdk_symbols.json")   # the XDK's (library_abi.py)
 BUILD_DIR = os.path.join(REPO, "src", "decompiled")
 DECOMPILED_JSON = os.path.join(REPO, "analysis", "decompiled_functions.json")
 DECOMPILED_SIGNATURES = os.path.join(REPO, "analysis", "decompiled_signatures.json")
@@ -95,6 +99,7 @@ def check():
     of_subject = left_alone(sym)[1]
     summaries = recompiled.Summaries(program, call_targets_seen(),
                                      lambda entry: of_subject(entry).startswith(("xdk/d3d8", "xdk/dsound")))
+    summaries.answered = answered.contracts(program, answered_by_hand(sym, of_subject))
     builder = function.Builder(program, certain_icalls(program, summaries))
     reasons = collections.Counter()
     examples = {}
@@ -175,6 +180,17 @@ def left_alone(sym):
         position = bisect.bisect_right(starts, address) - 1
         return files[position][1] if position >= 0 else ""
     return found, subject
+
+
+def answered_by_hand(sym, of_subject):
+    """The libraries' entries src/recomp_manual.c answers by hand (a `void NAME(void)` of a function in a file of
+    the XDK's or Bink's that does not call NAME_gen, the library's own code, after it): their machine code no
+    longer runs, so where it cannot be followed their convention says what a call of them does (answered.py)."""
+    text = COMMENT_OR_LITERAL.sub(" ", open(MANUAL, encoding="utf-8").read())
+    wrapped = set(re.findall(r"\b(\w+)_gen\b", text))
+    names = {name: address for address, name in sym["func"].items()}
+    return {names[name] for name in re.findall(r"(?m)^void (\w+)\(void\)\s*$", text)
+            if name in names and name not in wrapped and of_subject(names[name]).startswith(library_abi.LIBRARIES)}
 
 
 MEMORY_REFUSED = set()  # the ones whose C the writer refused as lifted: all their stack in memory (write)
@@ -275,6 +291,8 @@ def site_count(program, caller, return_address, summary):
         call = next((instruction for instruction in instructions.values()
                      if instruction.next == return_address and instruction.flow == disassembler.FLOW_CALL), None)
         words = recompiled.dropped_at_once(instructions, call) if call is not None else None
+    if words is None:
+        words = callee_counts.said(program, caller, return_address)     # by the C written by hand
     return words if words is not None and words >= summary.arguments else None
 
 
@@ -503,6 +521,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
     dataflow.configure()
     dataflow.HANDLER_SLOTS = (None,)    # no object loop calls handlers through a field of its objects
     signatures.CONTEXT = (stack.MEMORY_SP,)      # the guest's SP, g_esp, where a stack stays in memory
+    conditions.FLAG_READS = True    # an sbb's or a setcc's flag read as the compare its block made (flag_joins.py)
     sym = symbols.load()
     names = sym["func"]
     program = disassembler.Program(names)
@@ -514,6 +533,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
     ported = {entry for entry, name in names.items() if name in fixed}
     summaries = recompiled.Summaries(program, call_targets_seen(),
                                      lambda entry: of_subject(entry).startswith(("xdk/d3d8", "xdk/dsound")))
+    summaries.answered = answered.contracts(program, answered_by_hand(sym, of_subject))
     SCANNED[0] = summaries
     builder = function.Builder(program)
     icalls = certain_icalls(program, summaries)
@@ -632,9 +652,14 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
         except arguments.Straddles as problem:
             raise SystemExit(str(problem))
         spent("the arguments")
+        # a library's function as the game's compiler called it: its registers by its convention (library_abi.py)
+        known = library_abi.conventions(XDK_CONVENTIONS)
+        compiled = lambda real: library_abi.as_compiled(summaries.found[real], library_abi.takes(
+            real, names.get(real, ""), known)) if library_abi.is_library(real, of_subject, names.get(real, "")) \
+            else summaries.found[real]
         float_returns = {target for target in outside_counts
                          if builder.x87.effect(aliases.get(target, target)) == (0, 1)}
-        flow = Flow(built, Analysis(), {target: outside_summary(summaries.found[aliases.get(target, target)], count,
+        flow = Flow(built, Analysis(), {target: outside_summary(compiled(aliases.get(target, target)), count,
                                                                 target in float_returns)
                                         for target, count in outside_counts.items()})
         flow.float_returns = float_returns
@@ -714,7 +739,9 @@ def pointer_fields(sym):
     """{(struct, offset): (the structure it points at, 32)}: the u32 fields symbols.txt says point at a
     structure (field ... u32 STRUCT), for the typing (pointers.TARGETS): a word read from one through a
     pointer the typing knows points at that structure (Entity_spec(entity) is an EntitySpec). A structure
-    has the fields of the one it extends too, where it names none there."""
+    has the fields of the one it extends too, where it names none there. And, by ("global", address), the
+    variables that hold such a pointer (ADDRESS var NAME u32 STRUCT, each element of a u32[N]; a u32[]
+    goes on up to the next variable): what is loaded from one points at that structure too."""
     found = {}
 
     def walk(owner, name, start, size, depth):
@@ -736,6 +763,19 @@ def pointer_fields(sym):
             at = sym["structs"][at].get("base")
     for name, st in sym["structs"].items():
         walk(name, name, 0, st.get("size", 0), 0)
+    addresses = sorted(set(sym["vars"]) | set(sym["data"]))
+    for address, var in sym["vars"].items():
+        points = var.get("points")
+        kind, _, count = var["type"].partition("[")
+        if not points or kind != "u32" or not sym["structs"].get(points, {}).get("size"):
+            continue
+        if count == "]":    # u32[]
+            after = addresses[addresses.index(address) + 1:]
+            count = (after[0] - address) // 4 if after else 1
+        else:
+            count = int(count[:-1]) if count else 1
+        for number in range(count):
+            found["global", address + 4 * number] = (points, 32)
     return found
 
 
@@ -745,19 +785,107 @@ class NamedTyping(Typing):
     locals (emit.X86Writer.def_hint). It goes after the analysis (this file, down to pointer_fields, is part
     of the analysis' key)."""
 
-    def __init__(self, *arguments, indexed=False, **named):
+    def __init__(self, *arguments, indexed=False, facts=None, **named):
         super().__init__(*arguments, **named)
         self.defs = {}       # entry -> {id(statement): {register: ("pointer" or "handle", structure, offset)}}
         self.indexed = indexed      # TYPED_INDEXED
         self.elements = {}   # entry -> {id(access): typed_values.indexed_hit()'s answer}, for the writer
         self.now = None
+        # the guest frames' members: what x86/frame_view.facts reads of each function with one, and what the
+        # stores put in each ({entry: {offset: kinds as in defs, None for one not known}})
+        self.facts, self.stored = facts or {}, {}
 
     def analyse(self, entry, record):
         self.now = entry
         super().analyse(entry, record)
 
+    # A member of the guest frame is followed as the core follows a slot of the stack: what is stored in it is
+    # what a load of it has, until something else may write it. Its state is under ("member", offset).
+
+    def member_at(self, address):
+        """The offset in the frame of the word at 'address', or None."""
+        if self.now not in self.facts:
+            return None
+        from x86 import frame_view
+        where = frame_view.over_frame(address)
+        return where[0] if where is not None and not where[1] else None
+
+    def follow_members(self, statement, state, zeros):
+        """The members' part of the typing's step, after the rest of it."""
+        if isinstance(statement, ir.Store):
+            offset = self.member_at(statement.address)
+            if offset is None:
+                from x86 import frame_view
+                if frame_view.over_frame(statement.address) is not None:    # (a place worked out: any member)
+                    for key in [key for key in state if isinstance(key, tuple) and key[0] == "member"]:
+                        del state[key]
+                return
+            kind = self.value_kind(statement.value, state, zeros) if statement.bits == 32 else None
+            if kind is None or kind == "none":
+                state.pop(("member", offset), None)
+            else:
+                state[("member", offset)] = kind[1:] if kind[0] == "pointer" else ("@", kind[1])
+        elif isinstance(statement, (ir.Call, ir.Effect)):
+            # (what is handed the address of one may write it)
+            for offset in self.facts[self.now].taken:
+                state.pop(("member", offset), None)
+        elif isinstance(statement, (ir.SetReg, ir.SetTemp, ir.SetStack)):
+            value = statement.value
+            offset = self.member_at(value.address) if isinstance(value, ir.Load) and value.bits == 32 else None
+            kind = state.get(("member", offset)) if offset is not None else None
+            if kind is None:
+                return
+            where = (statement.index,) if isinstance(statement, ir.SetReg) else \
+                ("temp", statement.temp.name) if isinstance(statement, ir.SetTemp) else ("stack", statement.offset)
+            key = where[0] if len(where) == 1 else where
+            if kind[0] == "@":
+                state[("handle",) + where] = kind
+                state.pop(key, None)
+            else:
+                state[key] = kind
+                state.pop(("handle",) + where, None)
+
+    def value_kind(self, node, state, zeros):
+        """What the value 'node' stored in a frame member points at or is the handle of; "none" for 0 or -1,
+        no record and no handle; None where the typing does not know."""
+        while isinstance(node, ir.Op) and node.name in ("zext", "fits", "trunc") and node.args[0].bits == 32:
+            node = node.args[0]
+        if isinstance(node, ir.Const):
+            return "none" if node.value & 0xFFFFFFFF in (0, 0xFFFFFFFF) else None
+        offset = self.member_at(node.address) if isinstance(node, ir.Load) and node.bits == 32 else None
+        if offset is not None:
+            kind = state.get(("member", offset))
+            if kind is None:
+                return None
+            return ("handle", kind[1], 0) if kind[0] == "@" else ("pointer",) + kind[:2]
+        self.values.show_last(state)
+        kind = pointers.kind_of(node, state, zeros)
+        struct = self.values.handle_of(node, state, zeros)
+        self.values.hide_last()
+        if kind is not None and kind[0] in pointers.STRUCTS:
+            return "pointer", kind[0], kind[1]
+        return ("handle", struct, 0) if struct is not None else None
+
+    def member_kinds(self):
+        """{entry: {offset: the kind}} of the members every store to which puts the same kind of value in,
+        and that take a name from it (Facts.private)."""
+        found = {}
+        for entry, members in self.stored.items():
+            for offset, kinds in members.items():
+                known = kinds - {"none"}
+                if len(known) == 1 and None not in known and self.facts[entry].private(offset):
+                    found.setdefault(entry, {})[offset] = next(iter(known))
+        return found
+
     def note(self, statement, state, record, zeros=None):
         super().note(statement, state, record, zeros)
+        if self.locals is not None and statement is not None:
+            self.locals.note(statement, state, record)
+        if isinstance(statement, ir.Store):
+            offset = self.member_at(statement.address)
+            if offset is not None:
+                kind = self.value_kind(statement.value, state, zeros or {}) if statement.bits == 32 else None
+                self.stored.setdefault(self.now, {}).setdefault(offset, set()).add(kind)
         if not self.indexed or statement is None:
             return
         import typed_values
@@ -769,7 +897,10 @@ class NamedTyping(Typing):
             if hit is not None and record[0].get(key) is None:
                 self.elements.setdefault(self.now, {})[key] = hit
 
+    locals = None       # typed_locals.Locals: local lines with a STRUCT, elements of typed tables, typed slots
+
     def step(self, statement, state, zeros, record):
+        pending = self.locals.before(statement, state, zeros) if self.locals is not None else None
         pointed = None
         if self.indexed and isinstance(statement, ir.SetReg) and isinstance(statement.value, ir.Load) \
                 and statement.value.bits == 32:
@@ -783,6 +914,10 @@ class NamedTyping(Typing):
         super().step(statement, state, zeros, record)
         if pointed in pointers.STRUCTS:
             state[statement.index] = (pointed, 0)
+        if self.locals is not None:
+            self.locals.after(statement, state, zeros, pending)
+        if self.now in self.facts:
+            self.follow_members(statement, state, zeros)
         if record is None:
             return
         if isinstance(statement, ir.SetReg):
@@ -1014,6 +1149,10 @@ ONLY = None     # --only: the names of the only functions decompiled (write)
 # one: the Python the work is made for has none (py -3.14t), and with it threads only slow it down
 DEFAULT_THREADS = 1 if getattr(sys, "_is_gil_enabled", lambda: True)() else min(16, os.cpu_count() or 1)
 THREADS = DEFAULT_THREADS
+SLOT_RULES = True       # --no-slot-names turns it off: a stack slot the other rules leave as stack_N is named by its
+                        # stores and reads (slot_names.py)
+SLOT_SPLIT = True       # --no-slot-split turns it off: a stack slot the code uses again for another value is a variable
+                        # for each web, each named on its own (the core's slot_webs.py, an option only this turns on)
 HINT_STATS = False      # --hint-stats: print what named the locals, and why the rest are not (X86Writer.local_hint)
 TYPED_LOCALS = True     # --register-names turns it off: a local is named by the field it is read from or the structure
                         # it points at (what the typing notes: tools/console/x86/emit.py, X86Writer.local_hint), not by
@@ -1034,11 +1173,17 @@ def analysis_key(for_build, refused):
     digest = hashlib.sha256()
     tools = os.path.dirname(os.path.abspath(__file__))
     writing = {os.path.join(tools, "console", "x86", "emit.py"), os.path.join(tools, "core", "decompiler", "emit.py"),
-               os.path.join(tools, "core", "decompiler", "cprint.py")}
+               os.path.join(tools, "core", "decompiler", "cprint.py"),
+               os.path.join(tools, "console", "x86", "worked_out.py"), os.path.join(tools, "console", "x86", "slot_names.py"),
+               os.path.join(tools, "console", "x86", "x87_names.py"), os.path.join(tools, "console", "x86", "constant_reads.py"),
+               os.path.join(tools, "console", "x86", "webs.py"), os.path.join(tools, "console", "x86", "byte_switches.py"),
+               os.path.join(tools, "core", "decompiler", "slot_webs.py"), os.path.join(tools, "console", "x86", "string_copies.py"),
+               os.path.join(tools, "console", "x86", "named_places.py")}
     # of this file, what the analysis is made of: all of it down to where the writing of the C starts
     own = open(os.path.abspath(__file__), encoding="utf-8").read()
     digest.update(own[:own.index("\ndef pointer_fields(")].encode())
     paths = [os.path.join(tools, "hand_functions.py"), os.path.join(tools, "symbols.py")]
+    paths += [os.path.join(tools, "callee_counts.py"), XDK_CONVENTIONS]
     for folder in (("console", "x86"), ("core", "decompiler"), ("core", "v60")):
         paths += sorted(glob.glob(os.path.join(tools, *folder, "*.py")))
     paths += [disassembler.XBE, disassembler.ANALYSIS_JSON, disassembler.FUNCTIONS, ICALL_SITES, MANUAL,
@@ -1096,6 +1241,37 @@ def kept_analysis(for_build, refused):
 INLINE_RETRIED = []     # the functions written again without their values put into the calls (write_once)
 FLOAT_VARIABLES = []    # of each function with variables declared as floats, how many (write_once)
 ANALYSIS_SECONDS = collections.Counter()    # what each part of analyse took the last time, and its rounds
+C_KEYWORDS = frozenset(("auto break case char const continue default do double else enum extern float for goto if "
+                        "inline int long register restrict return short signed sizeof static struct switch typedef "
+                        "union unsigned void volatile while").split())
+
+
+def check_result_names(emitter, sym, functions, entries_by_name, register_number):
+    """Stops on the ret lines whose =NAME cannot be written: of no function of the program, a C keyword or
+    something global's, or one that leaves a function two variables of one name (two of its parameters and
+    results, in different registers). All of them at once."""
+    problems = []
+    for (function, register), name in sorted(sym["result_names"].items()):
+        line = f"ret {function} {register} ={name}"
+        if function not in functions:
+            problems.append(f"{line}: no such function")
+            continue
+        if keyword.iskeyword(name) or name in C_KEYWORDS or emitter.local_name(name) is None:
+            problems.append(f"{line}: the name is taken")
+            continue
+        entry = entries_by_name.get(function)
+        if entry is None or entry not in emitter.signatures:
+            continue
+        number = register_number(register)
+        if any(value[0] == "r" and value[1] != number and named(entry, value) == name
+               for values, named in ((emitter.by_value(entry), emitter.param_name),
+                                     (emitter.by_pointer(entry), emitter.result_name))
+               for value in values):
+            problems.append(f"{line}: {function} has that name already")
+    if problems:
+        raise SystemExit("\n".join(problems))
+
+
 def write_once(out_dir, for_build, refused):
     """write's round: the functions the C writer refused, for the build, before anything is written;
     else nothing. (The writing shared among processes was tried, 11-11-2026, and left out: each had to
@@ -1142,6 +1318,7 @@ def write_once(out_dir, for_build, refused):
         arguments_by_value[entry] = registers
     whole = set(signatures.CONTEXT)     # global variables in C: the guest's SP, g_esp
     slot_values = cpu.current.slot_values
+    import constant_webs    # (here, not at the top: the analysis' key, as typed_values)
 
     def tidied(entry):
         f = built[entry]
@@ -1166,11 +1343,13 @@ def write_once(out_dir, for_build, refused):
             expressions.tidy(f, flow, after, whole)
         knownbits.simplify(f, found[entry], signatures.CONTEXT, results_of_calls)
         expressions.simplify_function(f)
-        return after, start
+        return constant_webs.fold(f, flow, results_of_calls, whole, after, start, lambda: cleanup.eliminate(
+            flow, f, found[entry].results, signatures.CONTEXT, arguments_by_value), whole)
     live_after, live_at_start = {}, {}
     for entry, (after, start) in zip(built, scoped.run(list(built), tidied, THREADS)):
         live_after[entry], live_at_start[entry] = after, start
     stage("each function tidied")
+    print("  " + constant_webs.report(os.path.join(os.path.dirname(DECOMPILED_CACHE), "constant_webs.json")))
     emit.use_memory_map()
     known = NoNames()
     # what symbols.txt says a parameter points at (param ... STRUCT), for the typing to follow in its function
@@ -1180,10 +1359,23 @@ def write_once(out_dir, for_build, refused):
     import typed_values     # (here, not at the top: what this file is before NoNames is the analysis' key)
     values = typed_values.Values(sym, program, flow, built, found)
     values.indexed = TYPED_INDEXED
+    from x86 import frame_view      # (here, not at the top: what this file is before pointer_fields is the key)
+    frame_facts = {entry: frame_view.facts(f) for entry, f in built.items()
+                   if getattr(f, "guest_frame", None) is not None}
+    # what a local line's STRUCT says a local points at, the elements of typed tables (tools/typed_locals.py)
+    import typed_locals
+    locals_ = typed_locals.Locals(sym, names, built, found)
+    locals_.flow = flow
     typing = NamedTyping(built, flow, found, {entry: call_results(f, found, flow) for entry, f in built.items()},
-                         (), pointer_fields(sym), values.with_hints(hints), {}, indexed=TYPED_INDEXED)
-    typing.values = values
+                         (), pointer_fields(sym), locals_.with_hints(values.with_hints(hints)), locals_.sites,
+                         indexed=TYPED_INDEXED, facts=frame_facts)
+    typing.values, typing.locals = values, locals_
+    pointers.NESTED = locals_.nested()
     fields, accesses = typing.run()
+    pointers.NESTED = {}
+    frame_kinds = typing.member_kinds()
+    print("  guest frame members that keep a pointer or a handle: %d in %d functions" % (
+        sum(len(found_) for found_ in frame_kinds.values()), len(frame_kinds)))
     struct_hits = typed_accesses(fields)
     accesses = [access for access in accesses if access[0] not in pointers.STRUCTS]
     if for_build:
@@ -1196,6 +1388,8 @@ def write_once(out_dir, for_build, refused):
         out.write("".join("param  %s  %s  ...  %s  # refused: %s\n" % line for line in refused_structs))
         out.write("".join("%s  %s  # refused: %s\n" % (kind, "  ".join(words), why)
                           for kind, words, why in values.refused))
+        out.write("".join("local  %s  # refused: %s\n" % ("  ".join(words), why)
+                          for words, why in locals_.refused + locals_.unseen()))
     print("  param structures: %d parameters followed, %d accesses through them in %d functions; %d refused%s" % (
         sum(len(found_) for found_ in hints.values()), sum(len(found_) for found_ in struct_hits.values()),
         len(struct_hits), len(refused_structs),
@@ -1203,6 +1397,10 @@ def write_once(out_dir, for_build, refused):
     print("  handles and results: %d handle parameters, %d handle fields, %d words of handle variables, %d ret "
           "lines; %d refused" % (values.params, len(values.fields), len(values.variables), values.rets,
                                  len(values.refused)))
+    print("  local structures: %d sites and %d entries followed, %d refused; %d values typed as an element of "
+          "a typed table; %d accesses through a typed stack slot" % (
+              len(locals_.seen), sum(len(found_) for found_ in locals_.hints.values()),
+              len(locals_.refused) + len(locals_.unseen()), len(locals_.typed), locals_.slot_hits))
     stage("the typing")
     named = memory.Memory(known, memory.accesses_of(built.values()), {})
     always = {entry: set(summary.always) for entry, summary in list(flow.summaries.items()) + list(flow.outside.items())}
@@ -1210,6 +1408,7 @@ def write_once(out_dir, for_build, refused):
     # the jump tables a switch can be written on the index of
     emitter.tables = program.index_tables(entry for entry, f in built.items()
                                           if any(isinstance(block.end, ir.Switch) for block in f.blocks.values()))
+    emitter.byte_tables = emit.byte_switches.tables(program, built)     # (and the sparse switches')
     emitter.writes = {entry: set(summary.writes)
                       for entry, summary in list(flow.summaries.items()) + list(flow.outside.items())}
     emitter.recompiled = set(flow.outside)
@@ -1220,7 +1419,9 @@ def write_once(out_dir, for_build, refused):
     emitter.code_addresses = {address: "%s_VA" % name for address, name in sym["func"].items()}
     emitter.struct_hits = struct_hits
     emitter.typed_local_names = TYPED_LOCALS
+    emitter.slot_rules = SLOT_RULES     # (the slots' own names: tools/console/x86/slot_names.py)
     emitter.typed_def_names, emitter.def_kinds = TYPED_DEFS, typing.defs
+    emitter.frame_kinds = frame_kinds
     emitter.typed_indexed, emitter.indexed_hits = TYPED_INDEXED, typing.elements
     if HINT_STATS:
         emitter.hint_stats = collections.Counter()
@@ -1264,15 +1465,58 @@ def write_once(out_dir, for_build, refused):
         real = flow.aliases.get(target, target)
         for register, name in callee_names.get(program.functions[real][1], {}).items():
             emitter.param_names.setdefault((target, register_number(register)), name)
+    # symbols.txt's names for what functions hand back (ret ... =NAME): the callers' locals by the callee's
+    # name (X86Writer.result_hint), and the callee's own pointer parameter p_NAME (param_name: a param
+    # line of the register still wins)
+    emitter.value_names = {(function, register_number(register)): name
+                           for (function, register), name in sym["result_names"].items()}
+    # (one that stays recompiled is called by its entry's name, or its port's: the same name)
+    called_as = collections.defaultdict(set)
+    for target in flow.outside:
+        if target not in flow.icalls:
+            called_as[program.functions[flow.aliases.get(target, target)][1]].add(names[target])
+    emitter.value_names.update({(called, register): name
+                                for (function, register), name in list(emitter.value_names.items())
+                                for called in called_as.get(function, ())})
+    # (x86/frame_records.py: the structure a parameter points at, by each target that calls the function, and
+    # the guest frame's members symbols.txt names by hand)
+    outside = collections.defaultdict(set)
+    for target in flow.outside:
+        if target not in flow.icalls:
+            outside[program.functions[flow.aliases.get(target, target)][1]].add(target)
+    emitter.frame_param_structs = {(entry, register_number(register)): struct
+                                   for (function, register), struct in sym["param_structs"].items()
+                                   for entry in {entries_by_name.get(function)} - {None} | outside[function]}
+    emitter.frame_hand = {(entries_by_name[function], offset): given
+                          for (function, offset), given in sym.get("frames", {}).items() if function in entries_by_name}
+    # (the pointer parameter of a result takes the name too, not of a register the function also reads: it
+    # holds what comes in before what goes out)
+    emitter.result_names = {
+        (entries_by_name[function], register): name
+        for (function, register), name in emitter.value_names.items()
+        if function in entries_by_name and entries_by_name[function] in emitter.signatures
+        and ("r", register) not in emitter.signatures[entries_by_name[function]].params}
+    check_result_names(emitter, sym, set(emitter.names.values()) | set(called_as), entries_by_name,
+                       register_number)
     emitter.local_sites ={(where, "r%d" % register_number(register)): name
                            for (function, where, register), name in sym["locals"].items() if where != "entry"}
     emitter.local_names = {(entries_by_name[function], "entry", "r%d" % register_number(register)): name
                            for (function, where, register), name in sym["locals"].items()
                            if where == "entry" and function in entries_by_name}
+    # (and the ones by an instruction's address, under no function, which takes none of them as its entry's: a
+    # name symbols.txt gives as it is keeps its number, requested_state_less_1, core_emit.renumbered; not one
+    # whose unnumbered name another function's line gives: there the C's own direction_2 would keep its number)
+    emitter.local_names.update({(None, where, register): name for (where, register), name in emitter.local_sites.items()
+                                if not typed_locals.numbered_elsewhere(name, sym["locals"])})
     emitter.flow = flow
     emitter.comments = dict(sym["comments"])
     scoped.run(list(built), lambda entry: structure.split_loop_entries(built[entry], (live_after[entry], fields[entry])),
                THREADS)
+    from decompiler import slot_webs     # (here, not at the top: what this file is before pointer_fields is the key)
+    slot_webs.SPLIT = SLOT_SPLIT
+    split = slot_webs.split_all(built, lambda work: scoped.run(list(built), work, THREADS))
+    stage("the stack slots used again split into their webs (%d slots; left whole: %s)" % (
+        split, ", ".join("%s %d" % item for item in slot_webs.LEFT.most_common()) or "none"))
     texts, problems = {}, collections.Counter()
     examples = {}
 
@@ -1347,8 +1591,13 @@ def write_once(out_dir, for_build, refused):
         # the webs the writer names variables for, by what named each or why nothing did (X86Writer.local_hint)
         found = emitter.hint_stats
         print("  the locals' names (webs, mentions: reads and writes):")
-        for kind in sorted({kind for kind, _ in found}, key=lambda kind: -found[kind, "mentions"]):
-            print("    %-72s %8d %8d" % (kind, found[kind, "webs"], found[kind, "mentions"]))
+        kinds = sorted({kind for kind, _ in found}, key=lambda kind: (-found[kind, "mentions"], kind))
+        for kind in kinds:
+            if not kind.startswith("mix: "):
+                print("    %-72s %8d %8d" % (kind, found[kind, "webs"], found[kind, "mentions"]))
+        print("  the unnamed webs of several kinds, by the kinds (the 30 sets with the most mentions):")
+        for kind in [kind for kind in kinds if kind.startswith("mix: ")][:30]:
+            print("    %6d %6d  %s" % (found[kind, "webs"], found[kind, "mentions"], kind.removeprefix("mix: ")))
     if for_build and len(texts) < len(built):
         for key, count in problems.most_common(15):
             print("  %5d  %s  e.g. %08X" % (count, key, examples[key]))
@@ -1480,13 +1729,21 @@ def write_sources(folder, cache, ordered):
         position = bisect.bisect_right(starts, int(key, 16)) - 1
         members[files[position][1] if position >= 0 else "game/unsorted"].append(key)
     written = set()
+    # the fixed limits a setting can raise (symbols/limits.txt): their counts written in as LIMIT_NAME, here as
+    # the C is written out, so the analysis is not made again for them
+    import limits
+    fixed_limits = limits.load()
+    texts = {key: limits.apply(cache[key]["name"], cache[key]["text"], fixed_limits) for key in ordered}
+    unused = set(fixed_limits["uses"]) - {cache[key]["name"] for key in ordered}
+    if unused:
+        raise limits.LimitsError("symbols/limits.txt: uses in functions not decompiled: " + ", ".join(sorted(unused)))
     for path, keys in sorted(members.items()):
         target = os.path.join(folder, *path.split("/")) + ".c"
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "w", encoding="ascii", errors="replace", newline="\n") as out:
             out.write(file_header(path + ".c", notes.get(path, "the functions of " + path)))
             out.write("#include \"decompiled.h\"\n\n")
-            out.write("\n".join(cache[key]["text"] for key in keys))
+            out.write("\n".join(texts[key] for key in keys))
             out.write("\n" + "\n".join(cache[key]["entry_text"] for key in keys))
         written.add(os.path.normcase(os.path.abspath(target)))
     for old in decompiled_c.paths(folder):
@@ -1600,11 +1857,17 @@ def main():
                         help="a local not named by what its values point at or the variable it copies (to compare)")
     parser.add_argument("--no-indexed", action="store_true",
                         help="an indexed access into a typed record's array left by its address (to compare)")
+    parser.add_argument("--no-slot-names", action="store_true",
+                        help="build/write: the stack slots the other rules leave keep stack_N (slot_names.py's rules off)")
+    parser.add_argument("--no-slot-split", action="store_true",
+                        help="build/write: a stack slot used again for another value stays one variable (slot_webs.py off)")
     parser.add_argument("--hint-stats", action="store_true",
                         help="after the writing, how many locals each rule named and why the others were not")
     args = parser.parse_args()
-    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, TYPED_DEFS, TYPED_INDEXED, HINT_STATS
+    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, TYPED_DEFS, TYPED_INDEXED, HINT_STATS, SLOT_RULES, SLOT_SPLIT
     HINT_STATS = args.hint_stats
+    SLOT_SPLIT = not args.no_slot_split
+    SLOT_RULES = not args.no_slot_names
     FRESH = args.fresh
     THREADS = max(1, args.threads)
     FRAMES = not args.whole_stacks

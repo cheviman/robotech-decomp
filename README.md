@@ -162,6 +162,11 @@ CMake 3.20 or newer, and Visual Studio Build Tools (MSVC, x64).
    is played. The XDK's DirectSound and the USB side of its XAPI are out of the build: the port answers
    what the game calls of them (`py -3 tools/console/xbox/tools/lib_boundary.py --each xdk --whole bink` lists each library's frontier).
 
+   The movies are the disc's turned into MPEG-1 with MP2 sound, which the port plays in RAD's Bink's
+   place: `py -3 tools/assets/movies.py` (a minute, with FFmpeg on the PATH) writes them into
+   `assets/movies/`, and `ROBOTECH_MOVIES_DIR` names another folder for them. Without them the game skips
+   its movies, as it skips any it cannot open.
+
 A build from a clean clone, with these steps, played the eleven scenarios there were frame for frame
 (30-11-2026), on one Windows machine and with the game's folder without its movies. **That was before
 `symbols/icall_targets.json` and `symbols/icall_sites.json` were in the repository**: with them the recompiled
@@ -226,6 +231,15 @@ hand.
   in `src/recomp_manual.c`. The scenarios run with the fixes
   off, as the original, but for the one of each fix (its `fixes on` line), which has to fail with
   `tools/scenario.py --fixes off`.
+- **A fixed limit of the game's** (missiles in flight, decals, sound voices, the target lists) is raised
+  with `ROBOTECH_LIMIT_<NAME>=<count>`; unset, it is the original's count, and the game runs as the original.
+  `symbols/limits.txt` lists them: the count, the tables that move to a larger home when it is raised (the
+  runtime's mapped memory grows by as much, so the game's 64 MB keep their room), and each place of the
+  decompiled C that has the number, which `tools/decompile.py` writes as `LIMIT_<NAME>` (a use whose text
+  the C no longer has stops the build). `py -3 tools/limits.py` checks the C against it.
+  `ROBOTECH_LIMITS_REPORT=<pictures>` prints, every so many pictures and at the end, how full each limit
+  is and how much of the guest's memory is free. The state a run records (`ROBOTECH_RECORD`) is read at the
+  original's places: record with the limits unset.
 - **Checking that nothing changed**, after every change:
 
   ```bash
@@ -341,6 +355,7 @@ src/crt_bridge.c        the rest of what is called of the C runtime: the heap, s
                         helpers, the date
 src/clock_bridge.c      the clock tied to the frames, for runs compared frame for frame
 src/port_fixes.c        the port's fixes of the game's own bugs, each behind a setting that is on by default
+src/port_limits.c       the game's fixed limits raised by ROBOTECH_LIMIT_<NAME>, their tables moved, and the report
 tests/scenarios/        the scripted scenarios and their references (tools/scenario.py): the dumped frames and,
                         for the ones that record, every picture, the state and the sound
 tests/scenarios/levels/ a short scenario for each other level, with its dumped frames, and two that lose a
@@ -361,8 +376,10 @@ symbols/registries.json the game's object types and their functions, by family
 symbols/icall_targets.json  the functions the game's runs reached through pointers (addresses)
 symbols/icall_sites.json  what each call through a pointer reached in those runs (addresses)
 symbols/symbols.txt     the one place of the names, descriptions and files of the C
+symbols/limits.txt      the fixed limits a setting raises: their counts, the tables that move, the C that has them
 tools/pipeline.py       xboxrecomp's pipeline, with every output inside this repository
 tools/symbols.py        writes the tools' names and the file lines into symbols/symbols.txt
+tools/limits.py         reads symbols/limits.txt for symbols.py and decompile.py, and checks the C against it
 tools/string_table.py   lists the game's texts by their number, from main.pak's string table (into analysis/)
 tools/apply_names.py    writes the names of symbols.txt into the disassembly before recompiling
 tools/apply_files.py    tells the recompiler each function's file, from symbols.txt
@@ -411,6 +428,7 @@ docs/rounds.md          the log of the rounds up to 30-11-2026: a history, nothi
 analysis/               the pipeline's data: a copy of the XBE, disassembly, function and ABI databases
                         (ignored by git)
 licenses/               licenses of the code this project starts from
+third_party/            code of others built into the port as it is: pl_mpeg, the movies' decoder
 ```
 
 ## How the port works
@@ -419,8 +437,8 @@ licenses/               licenses of the code this project starts from
   registers and flags as variables and the Xbox's memory at the addresses the game expects; the C is
   compiled into a native executable. A function that is decompiled takes its recompiled version's place.
   Of the libraries the game linked statically, Direct3D, DirectSound, XAPI's USB side and the C runtime
-  are not run: the port answers what the game calls of them. Bink and the rest of XAPI run as recompiled
-  code too.
+  are not run: the port answers what the game calls of them. Nor is RAD's Bink (below). The rest of XAPI
+  runs as recompiled code too.
 - **Kernel.** The Xbox kernel calls the game imports are answered by the runtime with the host's
   operating system: files from `game/`, threads, events, memory.
 - **Graphics.** The game's Direct3D is not run either: each of its entries is answered on the host
@@ -429,6 +447,14 @@ licenses/               licenses of the code this project starts from
 - **Sound.** The game's DirectSound is not run: each of its entries is answered on the host, as the
   XDK's own would answer it, and each buffer the game fills is a voice of a mixer that reads it in the
   game's memory, decodes the Xbox's ADPCM and plays it through the host's audio device.
+- **Movies.** RAD's Bink is not run either: the 9 entries the game calls are answered on the host
+  (`src/bink_bridge.c`) and play the movies through the port's own movie interface (`src/movie/`), whose
+  backend decodes MPEG-1 video with MP2 sound (pl_mpeg). The disc's `.bik` files are turned into that
+  format when the assets are extracted (`tools/assets/movies.py`, with FFmpeg), into `assets/movies/`
+  (`ROBOTECH_MOVIES_DIR` names another folder; empty, the game plays none, as with a copy of the game
+  without them); the movies' sound is a voice of the same mixer. A build without `third_party/pl_mpeg/`
+  has a backend with no movies (`src/movie/movie_none.c`), and `-DROBOTECH_MOVIE_BACKEND=FILE.c` builds
+  another one.
 - **The game's files** are read where the game asks for them, from your copy, unchanged.
 
 ## Legal
@@ -443,6 +469,9 @@ licenses/               licenses of the code this project starts from
 - `tools/reference/xemu/xemu-reference.patch` changes xemu and is licensed as xemu is, GPL-2.0-or-later;
   xemu itself is not part of this repository, and neither are the console's MCPX ROM, BIOS or hard disk
   it runs with.
+- `third_party/pl_mpeg/pl_mpeg.h` is pl_mpeg by Dominic Szablewski (MIT; see
+  `third_party/pl_mpeg/LICENSE`, and `SOURCE.md` beside it for where it was taken from and its SHA-256),
+  the movies' decoder.
 - `symbols/xdk_symbols.json` is the output of XbSymbolDatabase (MIT): names and addresses, no code.
 - `symbols/lib_matches.json` holds names and addresses only: the XDK's libraries are read on your
   machine, and no XDK code or file is part of this repository.

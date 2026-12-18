@@ -12,87 +12,86 @@
 
 /* The vcPhysiqueManager class create: a scene object of 0x4744 bytes (vcSceneObjectInit) with nothing in
    its slots. */
-uint32_t vcPhysiqueManager_Create(uint32_t edx, uint32_t handle)
+uint32_t vcPhysiqueManager_Create(uint32_t handle)
 {
-	uint32_t eax = 0, esi = 0;
-	uint32_t saved_handle = 0;
+	uint32_t allocated = 0, result = 0, vc_physique_manager = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
-	g_edx = edx;
+	handle_2 = handle;
 	x86_call(crt_calloc, 0x00139E4Du, 2, 1u, 0x4744u);
-	eax = g_eax;
-	esi = eax;
-	vcSceneObjectInit(saved_handle, esi, 0x16u);
-	return esi;
+	allocated = g_eax;
+	vc_physique_manager = allocated;
+	vcSceneObjectInit(handle_2, vc_physique_manager, 0x16u);
+	result = vc_physique_manager;
+	return result;
 }
 
 /* The vcPhysiqueManager class destroy: lets go of its own object (+0xBC) and of the six objects of each
    of its four groups, then frees it. */
 uint32_t vcPhysiqueManager_Destroy(uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, vc_physique_manager = 0;
+	uint32_t freed = 0, motion_ptr = 0, swatch_ptr = 0, types_left = 0, vc_physique_manager = 0;
 	uint32_t t1 = 0;
 
 	vc_physique_manager = object;
 	vcObjectRelease(vcPhysiqueManager_object(vc_physique_manager));
-	esi = vc_physique_manager + 0xF4u;
-	edi = vc_physique_manager + 0x310u;
-	ebx = 4u;
+	swatch_ptr = vc_physique_manager + 0xF4u;
+	motion_ptr = vc_physique_manager + 0x310u;
+	types_left = 4u;
 	do
 	{
-		vcObjectRelease(MEM32(edi - 0x250u));
-		vcObjectRelease(MEM32(edi));
-		vcObjectRelease(MEM32(esi - 0x24u));
-		vcObjectRelease(MEM32(esi));
-		edx = MEM32(esi + 0x24u);
-		vcObjectRelease(edx);
-		vcObjectRelease(MEM32(esi + 0x48u));
-		edi += 4u;
-		esi += 0x90u;
-		t1 = ebx;
-		ebx = t1 - 1u;
+		vcObjectRelease(MEM32(motion_ptr - 0x250u));
+		vcObjectRelease(MEM32(motion_ptr));
+		vcObjectRelease(MEM32(swatch_ptr - 0x24u));
+		vcObjectRelease(MaterialInstance_material(swatch_ptr));
+		vcObjectRelease(MEM32(swatch_ptr + 0x24u));
+		vcObjectRelease(MEM32(swatch_ptr + 0x48u));
+		motion_ptr += 4u;
+		swatch_ptr += 0x90u;
+		t1 = types_left;
+		types_left = t1 - 1u;
 	} while (t1 != 1u);
-	g_edx = edx;
 	x86_call(crt_free, 0x00139EECu, 1, vc_physique_manager);
-	eax = g_eax;
-	return eax;
+	freed = g_eax;
+	return freed;
 }
 
 /* The vcPhysiqueManager class collect: collects its own object and the six of each of its four groups,
    and hands back the changed bits with theirs. */
 uint32_t vcPhysiqueManager_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, list_2 = 0;
+	uint32_t changed_2 = 0, changed_bits = 0, list_2 = 0, physique_manager_ptr = 0, result = 0, swatch_ptr = 0;
 	uint32_t stack_1FFFFC = 0;
 	uint32_t t1 = 0;
 
-	ebp = object;
+	physique_manager_ptr = object;
 	list_2 = list;
-	eax = vcObjectCollectChanged(MEM32(ebp + 0xBCu), list_2);
-	esi = changed | eax;
-	ebx = ebp + 0xF4u;
-	ebp += 0x310u;
+	changed_2 = vcObjectCollectChanged(vcPhysiqueManager_object(physique_manager_ptr), list_2);
+	changed_bits = changed | changed_2;
+	swatch_ptr = physique_manager_ptr + 0xF4u;
+	physique_manager_ptr += 0x310u;
 	stack_1FFFFC = 4u;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(ebp - 0x250u), list_2);
-		esi |= eax;
-		eax = vcObjectCollectChanged(MEM32(ebp), list_2);
-		esi |= eax;
-		eax = vcObjectCollectChanged(MEM32(ebx - 0x24u), list_2);
-		esi |= eax;
-		eax = vcObjectCollectChanged(MEM32(ebx), list_2);
-		esi |= eax;
-		eax = vcObjectCollectChanged(MEM32(ebx + 0x24u), list_2);
-		esi |= eax;
-		eax = vcObjectCollectChanged(MEM32(ebx + 0x48u), list_2);
-		esi |= eax;
-		ebp += 4u;
-		ebx += 0x90u;
+		changed_2 = vcObjectCollectChanged(MEM32(physique_manager_ptr - 0x250u), list_2);
+		changed_bits |= changed_2;
+		changed_2 = vcObjectCollectChanged(MEM32(physique_manager_ptr), list_2);
+		changed_bits |= changed_2;
+		changed_2 = vcObjectCollectChanged(MEM32(swatch_ptr - 0x24u), list_2);
+		changed_bits |= changed_2;
+		changed_2 = vcObjectCollectChanged(MaterialInstance_material(swatch_ptr), list_2);
+		changed_bits |= changed_2;
+		changed_2 = vcObjectCollectChanged(MEM32(swatch_ptr + 0x24u), list_2);
+		changed_bits |= changed_2;
+		changed_2 = vcObjectCollectChanged(MEM32(swatch_ptr + 0x48u), list_2);
+		changed_bits |= changed_2;
+		physique_manager_ptr += 4u;
+		swatch_ptr += 0x90u;
 		t1 = stack_1FFFFC;
 		stack_1FFFFC = t1 - 1u;
 	} while (t1 != 1u);
-	return esi;
+	result = changed_bits;
+	return result;
 }
 
 /* The vcPhysiqueManager size in bytes: 0x4744, always. */
@@ -103,58 +102,55 @@ uint32_t vcPhysiqueManager_GetSize(void)
 
 /* Resolves the object handle and appends a new instance slot (vtable 0x145630, owner and 0x32 duration
    fields) with ArrayAppendSlot, first checking BoxClassifyAgainstPlanes when arg2 is 0. */
-uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera, uint32_t skip_cull)
+uint32_t vcPhysiqueManagerQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
-	uint32_t camera_2 = 0, draw_record = 0, ecx = 0, edi = 0, handle_2 = 0;
+	uint32_t camera_2 = 0, draw_record = 0, vc_class = 0, vc_physique_manager = 0, vc_physique_manager_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_physique_manager_handle = handle;
+	if (vc_physique_manager_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			edi = 0u;
+		if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
+			vc_physique_manager = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
-			edx = (handle_2 & 0xFFFFu) * 0x4Cu;
-			vcObjectCacheHandle = handle_2;
-			edi = MEM32(edx + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = edi;
+			vc_class = vcClassByType(vc_physique_manager_handle >> 16);
+			vcObjectCacheHandle = vc_physique_manager_handle;
+			vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_physique_manager;
 		}
 	}
 	else
-		edi = vcObjectCacheData;
+		vc_physique_manager = vcObjectCacheData;
 	camera_2 = camera;
 	if (skip_cull == 0u)
 	{
-		edx = camera_2 + 0x90u;
-		BoxClassifyAgainstPlanes(edx, edi + 0x60u, &draw_record, &edx);
+		draw_record = BoxClassifyAgainstPlanes(camera_2 + 0x90u, vc_physique_manager + 0x60u);
 		if (draw_record != 0u)
 		{
-			draw_record = ArrayAppendSlot(edx, camera_2, 0u);
+			draw_record = ArrayAppendSlot(camera_2, 0u);
 			DrawRecord_depth(draw_record) = 0.0f;
 			DrawRecord_draw(draw_record) = MeshDrawSkinnedVisibleObjects_VA;
-			DrawRecord_object(draw_record) = handle_2;
-			MEM32(draw_record + 0x48u) = 0u;
+			DrawRecord_object(draw_record) = vc_physique_manager_handle;
+			DrawRecord_part(draw_record) = 0u;
 			DrawRecord_sort_order(draw_record) = 0x32;
-			DrawRecord_sort_handle(draw_record) = MEM32(edi + 0xD0u);
+			DrawRecord_sort_handle(draw_record) = MaterialInstance_material(vcPhysiqueManager_swatches(vc_physique_manager, 0));
 		}
 		return draw_record;
 	}
-	draw_record = ArrayAppendSlot(edx, camera_2, 0u);
+	draw_record = ArrayAppendSlot(camera_2, 0u);
 	DrawRecord_depth(draw_record) = 0.0f;
 	DrawRecord_draw(draw_record) = MeshDrawSkinnedVisibleObjects_VA;
-	DrawRecord_object(draw_record) = handle_2;
-	MEM32(draw_record + 0x48u) = 0u;
+	DrawRecord_object(draw_record) = vc_physique_manager_handle;
+	DrawRecord_part(draw_record) = 0u;
 	DrawRecord_sort_order(draw_record) = 0x32;
-	DrawRecord_sort_handle(draw_record) = MEM32(edi + 0xD0u);
+	DrawRecord_sort_handle(draw_record) = MaterialInstance_material(vcPhysiqueManager_swatches(vc_physique_manager, 0));
 	return draw_record;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
-	uint16_t at_14;
-	uint8_t gap_16[18];
+	uint32_t at_0;
+	uint8_t gap_4[36];
 	uint32_t at_28;
 	uint8_t gap_2C[4];
 	uint32_t at_30[5];
@@ -170,25 +166,17 @@ typedef volatile struct
 
 /* Registers the vcPhysiqueManager class (type 0x30, room for 8) with its callbacks, and its object type
    for the scene. */
-uint32_t vcPhysiqueManager_Register(void)
+void vcPhysiqueManager_Register(void)
 {
 	vcPhysiqueManager_Register_Locals *local = NULL;
-	uint16_t ecx_2 = 0;
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t class_record = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcPhysiqueManager_Register_Locals *)XBOX_PTR(frame);
-	edx = MEM32(VcPhysiqueManagerText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	eax = MEM32(VcPhysiqueManagerText_VA);
-	ecx = MEM32(VcPhysiqueManagerText_VA + 0x4u);
-	local->at_0[3] = edx;
-	local->at_0[1] = eax;
-	eax = MEM32(VcPhysiqueManagerText_VA + 0xCu);
-	local->at_0[2] = ecx;
-	ecx_2 = MEM16(VcPhysiqueManagerText_VA + 0x10u);
-	edx = frame;
+	x86_rep_movs8(frame + 4u, VcPhysiqueManagerText_VA, 0x12u);
+	class_record = frame;
 	local->at_30[0] = 4u;
 	local->at_30[3] = vcPhysiqueManager_Collect_VA;
 	local->at_54 = vcPhysiqueManager_GetSize_VA;
@@ -196,45 +184,42 @@ uint32_t vcPhysiqueManager_Register(void)
 	local->at_4C = vcDefault_ReturnZero_VA;
 	local->at_30[2] = vcPhysiqueManager_Destroy_VA;
 	local->at_30[4] = vcDefault_ReturnOne_VA;
-	local->at_0[0] = 0x30u;
-	local->at_0[4] = eax;
-	local->at_14 = ecx_2;
+	local->at_0 = 0x30u;
 	local->at_28 = 1u;
-	vcRegisterClass(edx, 8u);
+	vcRegisterClass(class_record, 8u);
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
 	local->at_7C = ObjectCacheGetData_VA;
 	local->at_64 = vcPhysiqueManagerQueueDraw_VA;
 	vcSceneObjectRegisterType(0x30u, frame + 0x5Cu);
 	g_esp = g_esp + 0x84u;
-	return edx;
 }
 
 /* Calls vcObjectAddRef on arg1, vcObjectRelease on the object's existing 0xC0+arg2*4 slot, and stores
    arg1 there (a ref-counted indexed reference slot). */
 void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0, index_2 = 0, object_handle_2 = 0;
+	uint32_t index_2 = 0, object_handle_2 = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_physique_manager_handle = handle;
+	if (vc_physique_manager_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
+			vc_physique_manager_2 = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vcObjectCacheHandle = vc_physique_manager_handle;
+			vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_physique_manager_handle >> 16)));
+			vcObjectCacheData = vc_physique_manager;
+			vc_physique_manager_2 = vc_physique_manager;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
+		vc_physique_manager_2 = vcObjectCacheData;
 	object_handle_2 = object_handle;
 	vcObjectAddRef(object_handle_2);
 	index_2 = index;
-	vcObjectRelease(MEM32(esi + index_2 * 4u + 0xC0u));
-	MEM32(esi + index_2 * 4u + 0xC0u) = object_handle_2;
+	vcObjectRelease(vcPhysiqueManager_models(vc_physique_manager_2)[(int32_t)index_2]);
+	vcPhysiqueManager_models(vc_physique_manager_2)[(int32_t)index_2] = object_handle_2;
 }
 
 /* Resolves the object handle, addrefs the given object with vcObjectAddRef, releases the previous object
@@ -242,139 +227,138 @@ void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index
    there. */
 void ObjectRefArraySetElement(uint32_t handle, uint32_t object_handle, uint32_t model_index, uint32_t swatch_index)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, object_handle_2 = 0;
+	uint32_t element_offset = 0, physique_manager_ptr = 0, previous_object = 0, vc_material_handle = 0, vc_physique_manager = 0, vc_physique_manager_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_physique_manager_handle = handle;
+	if (vc_physique_manager_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
+			physique_manager_ptr = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vcObjectCacheHandle = vc_physique_manager_handle;
+			vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_physique_manager_handle >> 16)));
+			vcObjectCacheData = vc_physique_manager;
+			physique_manager_ptr = vc_physique_manager;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	object_handle_2 = object_handle;
-	vcObjectAddRef(object_handle_2);
-	ecx = (swatch_index + model_index * 4u) * 9u;
-	edx = MEM32(esi + ecx * 4u + 0xD0u);
-	esi = esi + ecx * 4u + 0xD0u;
-	vcObjectRelease(edx);
-	MEM32(esi) = object_handle_2;
+		physique_manager_ptr = vcObjectCacheData;
+	vc_material_handle = object_handle;
+	vcObjectAddRef(vc_material_handle);
+	element_offset = (swatch_index + model_index * 4u) * 9u;
+	previous_object = MaterialInstance_material(physique_manager_ptr + 0xD0u + element_offset * 4u);
+	physique_manager_ptr = physique_manager_ptr + element_offset * 4u + 0xD0u;
+	vcObjectRelease(previous_object);
+	MEM32(physique_manager_ptr) = vc_material_handle;
 }
 
 /* Stores the CiviliansNodeMotions object for the given index into the Civilians object's node-motion
    array at offset 0x310, releasing the previous object. */
 void CiviliansSetMotion(uint32_t handle, uint32_t motion_handle, uint32_t index)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0, index_2 = 0, motion_handle_2 = 0;
+	uint32_t index_2 = 0, vc_motion_files_handle = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_physique_manager_handle = handle;
+	if (vc_physique_manager_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
+			vc_physique_manager_2 = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vcObjectCacheHandle = vc_physique_manager_handle;
+			vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_physique_manager_handle >> 16)));
+			vcObjectCacheData = vc_physique_manager;
+			vc_physique_manager_2 = vc_physique_manager;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	motion_handle_2 = motion_handle;
-	vcObjectAddRef(motion_handle_2);
+		vc_physique_manager_2 = vcObjectCacheData;
+	vc_motion_files_handle = motion_handle;
+	vcObjectAddRef(vc_motion_files_handle);
 	index_2 = index;
-	vcObjectRelease(MEM32(esi + index_2 * 4u + 0x310u));
-	MEM32(esi + index_2 * 4u + 0x310u) = motion_handle_2;
+	vcObjectRelease(vcPhysiqueManager_motions(vc_physique_manager_2)[(int32_t)index_2]);
+	vcPhysiqueManager_motions(vc_physique_manager_2)[(int32_t)index_2] = vc_motion_files_handle;
 }
 
 /* Initializes the Civilians object's 128-node free list at offset 0x320 and clears the active list head
    at 0x2720. */
 void CiviliansInitUnitPool(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0;
+	uint32_t next_unit = 0, unit = 0, units_left = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
 	uint32_t t1 = 0;
 
-	handle_2 = handle;
-	edi = 0u;
-	if (handle_2 == vcObjectCacheHandle)
+	vc_physique_manager_handle = handle;
+	if (vc_physique_manager_handle == vcObjectCacheHandle)
 	{
-		edx = vcObjectCacheData;
-		eax = edx + 0x320u;
-		MEM32(edx + 0x2724u) = eax;
-		MEM32(eax + 0x40u) = edi;
-		esi = 0x7Fu;
+		vc_physique_manager_2 = vcObjectCacheData;
+		unit = vc_physique_manager_2 + 0x320u;
+		vcPhysiqueManager_free_unit(vc_physique_manager_2) = unit;
+		CosmeticUnit_previous(unit) = 0u;
+		units_left = 0x7Fu;
 		do
 		{
-			t1 = esi;
-			esi = t1 - 1u;
-			ecx = eax + 0x48u;
-			MEM32(eax + 0x44u) = ecx;
-			MEM32(eax + 0x88u) = eax;
-			MEM32(eax + 0x30u) = edi;
-			eax = ecx;
+			t1 = units_left;
+			units_left = t1 - 1u;
+			next_unit = unit + 0x48u;
+			CosmeticUnit_next(unit) = next_unit;
+			MEM32(unit + 0x88u) = unit;
+			CosmeticUnit_state_time(unit) = 0u;
+			unit = next_unit;
 		} while (t1 != 1u);
-		MEM32(eax + 0x44u) = edi;
-		MEM32(eax + 0x30u) = edi;
-		MEM32(edx + 0x2720u) = edi;
+		CosmeticUnit_next(unit) = 0u;
+		CosmeticUnit_state_time(unit) = 0u;
+		vcPhysiqueManager_first_unit(vc_physique_manager_2) = 0u;
 		return;
 	}
-	if (handle_2 == edi || (handle_2 & ~0xFFFFFFu) != 0u)
+	if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
 	{
-		edx = 0u;
-		eax = edx + 0x320u;
-		MEM32(edx + 0x2724u) = eax;
-		MEM32(eax + 0x40u) = edi;
-		esi = 0x7Fu;
+		vc_physique_manager_2 = 0u;
+		unit = vc_physique_manager_2 + 0x320u;
+		vcPhysiqueManager_free_unit(vc_physique_manager_2) = unit;
+		CosmeticUnit_previous(unit) = 0u;
+		units_left = 0x7Fu;
 		do
 		{
-			t1 = esi;
-			esi = t1 - 1u;
-			ecx = eax + 0x48u;
-			MEM32(eax + 0x44u) = ecx;
-			MEM32(eax + 0x88u) = eax;
-			MEM32(eax + 0x30u) = edi;
-			eax = ecx;
+			t1 = units_left;
+			units_left = t1 - 1u;
+			next_unit = unit + 0x48u;
+			CosmeticUnit_next(unit) = next_unit;
+			MEM32(unit + 0x88u) = unit;
+			CosmeticUnit_state_time(unit) = 0u;
+			unit = next_unit;
 		} while (t1 != 1u);
-		MEM32(eax + 0x44u) = edi;
-		MEM32(eax + 0x30u) = edi;
-		MEM32(edx + 0x2720u) = edi;
+		CosmeticUnit_next(unit) = 0u;
+		CosmeticUnit_state_time(unit) = 0u;
+		vcPhysiqueManager_first_unit(vc_physique_manager_2) = 0u;
 		return;
 	}
-	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	edx = eax;
-	eax = edx + 0x320u;
-	MEM32(edx + 0x2724u) = eax;
-	MEM32(eax + 0x40u) = edi;
-	esi = 0x7Fu;
+	vcObjectCacheHandle = vc_physique_manager_handle;
+	vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_physique_manager_handle >> 16)));
+	vcObjectCacheData = vc_physique_manager;
+	vc_physique_manager_2 = vc_physique_manager;
+	unit = vc_physique_manager_2 + 0x320u;
+	vcPhysiqueManager_free_unit(vc_physique_manager_2) = unit;
+	CosmeticUnit_previous(unit) = 0u;
+	units_left = 0x7Fu;
 	do
 	{
-		t1 = esi;
-		esi = t1 - 1u;
-		ecx = eax + 0x48u;
-		MEM32(eax + 0x44u) = ecx;
-		MEM32(eax + 0x88u) = eax;
-		MEM32(eax + 0x30u) = edi;
-		eax = ecx;
+		t1 = units_left;
+		units_left = t1 - 1u;
+		next_unit = unit + 0x48u;
+		CosmeticUnit_next(unit) = next_unit;
+		MEM32(unit + 0x88u) = unit;
+		CosmeticUnit_state_time(unit) = 0u;
+		unit = next_unit;
 	} while (t1 != 1u);
-	MEM32(eax + 0x44u) = edi;
-	MEM32(eax + 0x30u) = edi;
-	MEM32(edx + 0x2720u) = edi;
+	CosmeticUnit_next(unit) = 0u;
+	CosmeticUnit_state_time(unit) = 0u;
+	vcPhysiqueManager_first_unit(vc_physique_manager_2) = 0u;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t margin[3];
 } CiviliansUpdateBoundingBox_Locals;
 
 /* Computes the bounding box of the Civilians object's active node list at 0x2720, expands it by 5.0, and
@@ -382,220 +366,219 @@ typedef volatile struct
 uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 {
 	CiviliansUpdateBoundingBox_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0;
-	double f1 = 0, t1 = 0, t2 = 0;
+	uint32_t bounds = 0, bounds_max = 0, bounds_min = 0, bounds_ptr = 0, cosmetic_unit = 0, frame = 0, level_box = 0, margin = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
+	double min_y = 0, y = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (CiviliansUpdateBoundingBox_Locals *)XBOX_PTR(frame);
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_physique_manager_handle = handle;
+	if (vc_physique_manager_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
+			vc_physique_manager_2 = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vcObjectCacheHandle = vc_physique_manager_handle;
+			vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_physique_manager_handle >> 16)));
+			vcObjectCacheData = vc_physique_manager;
+			vc_physique_manager_2 = vc_physique_manager;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	local->at_0[0] = 0x40A00000u;
-	local->at_0[1] = 0x40A00000u;
-	local->at_0[2] = 0x40A00000u;
-	edx = esi + 0x60u;
-	MEM32(edx) = 0x7F7FFFFFu;
-	MEM32(edx + 4u) = 0x7F7FFFFFu;
-	MEM32(edx + 8u) = 0x7F7FFFFFu;
-	MEM32(edx + 0xCu) = 0xFF7FFFFFu;
-	MEM32(edx + 0x10u) = 0xFF7FFFFFu;
-	MEM32(edx + 0x14u) = 0xFF7FFFFFu;
-	ecx = MEM32(esi + 0x2720u);
-	if (ecx != 0u)
+		vc_physique_manager_2 = vcObjectCacheData;
+	local->margin[0] = 0x40A00000u;
+	local->margin[1] = 0x40A00000u;
+	local->margin[2] = 0x40A00000u;
+	bounds = vc_physique_manager_2 + 0x60u;
+	LevelBox_min_x(bounds) = 3.4028235e+38f;
+	LevelBox_min_y(bounds) = 3.4028235e+38f;
+	LevelBox_min_z(bounds) = 3.4028235e+38f;
+	LevelBox_max_x(bounds) = -3.4028235e+38f;
+	LevelBox_max_y(bounds) = -3.4028235e+38f;
+	LevelBox_max_z(bounds) = -3.4028235e+38f;
+	cosmetic_unit = vcPhysiqueManager_first_unit(vc_physique_manager_2);
+	if (cosmetic_unit != 0u)
 	{
 		do
 		{
-			if (FLOAT_AT(ecx + 0x24u) < FLOAT_AT(edx))
-				MEM32(edx) = MEM32(ecx + 0x24u);
-			if (FLOAT_AT(ecx + 0x28u) < FLOAT_AT(edx + 4u))
-				MEM32(edx + 4u) = MEM32(ecx + 0x28u);
-			if (FLOAT_AT(ecx + 0x2Cu) < FLOAT_AT(edx + 8u))
-				MEM32(edx + 8u) = MEM32(ecx + 0x2Cu);
-			if (FLOAT_AT(ecx + 0x24u) > FLOAT_AT(edx + 0xCu))
-				MEM32(edx + 0xCu) = MEM32(ecx + 0x24u);
-			if (FLOAT_AT(ecx + 0x28u) > FLOAT_AT(edx + 0x10u))
-				MEM32(edx + 0x10u) = MEM32(ecx + 0x28u);
-			if (FLOAT_AT(ecx + 0x2Cu) > FLOAT_AT(edx + 0x14u))
-				MEM32(edx + 0x14u) = MEM32(ecx + 0x2Cu);
-			ecx = MEM32(ecx + 0x44u);
-		} while (ecx != 0u);
+			if ((double)CosmeticUnit_position(cosmetic_unit)[0] < (double)LevelBox_min_x(bounds))
+				LevelBox_min_x(bounds) = CosmeticUnit_position(cosmetic_unit)[0];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[1] < (double)LevelBox_min_y(bounds))
+				LevelBox_min_y(bounds) = CosmeticUnit_position(cosmetic_unit)[1];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[2] < (double)LevelBox_min_z(bounds))
+				LevelBox_min_z(bounds) = CosmeticUnit_position(cosmetic_unit)[2];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[0] > (double)LevelBox_max_x(bounds))
+				LevelBox_max_x(bounds) = CosmeticUnit_position(cosmetic_unit)[0];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[1] > (double)LevelBox_max_y(bounds))
+				LevelBox_max_y(bounds) = CosmeticUnit_position(cosmetic_unit)[1];
+			if ((double)CosmeticUnit_position(cosmetic_unit)[2] > (double)LevelBox_max_z(bounds))
+				LevelBox_max_z(bounds) = CosmeticUnit_position(cosmetic_unit)[2];
+			cosmetic_unit = CosmeticUnit_next(cosmetic_unit);
+		} while (cosmetic_unit != 0u);
 	}
-	eax = esi + 0x6Cu;
-	ebx = eax;
-	ecx = frame;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t1;
-	ebx = edx;
-	ecx = frame;
-	eax = edx;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t2;
-	SceneObjectInsertBoundsAndHitBounds(esi, esi, esi + 0x24u, &eax, &ignored);
+	bounds_max = vc_physique_manager_2 + 0x6Cu;
+	bounds_ptr = bounds_max;
+	margin = frame;
+	y = x87_round((double)Vector3_y(bounds_ptr) + (double)Vector3_y(margin));
+	t1 = x87_round((double)Vector3_z(bounds_ptr) + (double)Vector3_z(margin));
+	Vector3_x(bounds_max) = (float)x87_round((double)Vector3_x(bounds_ptr) + (double)Vector3_x(margin));
+	Vector3_y(bounds_max) = (float)y;
+	Vector3_z(bounds_max) = (float)t1;
+	level_box = bounds;
+	margin = frame;
+	bounds_min = bounds;
+	min_y = x87_round((double)LevelBox_min_y(level_box) - (double)Vector3_y(margin));
+	t2 = x87_round((double)LevelBox_min_z(level_box) - (double)Vector3_z(margin));
+	LevelBox_min_x(bounds_min) = (float)x87_round((double)LevelBox_min_x(level_box) - (double)Vector3_x(margin));
+	LevelBox_min_y(bounds_min) = (float)min_y;
+	LevelBox_min_z(bounds_min) = (float)t2;
+	bounds_min = SceneObjectInsertBoundsAndHitBounds(bounds_min, vc_physique_manager_2, vc_physique_manager_2, vc_physique_manager_2 + 0x24u);
 	g_esp = g_esp + 0xCu;
-	return eax;
+	return bounds_min;
 }
 
 /* Pops a node from the Civilians object's free list at 0x2724 and inserts it at the head of the active
    list at 0x2720, returning the node. */
 uint32_t CiviliansAllocUnit(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, handle_2 = 0;
+	uint32_t first_unit = 0, free_unit = 0, next = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_physique_manager_handle = handle;
+	if (vc_physique_manager_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			ecx = 0u;
+		if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
+			vc_physique_manager_2 = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			ecx = eax;
+			vcObjectCacheHandle = vc_physique_manager_handle;
+			vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_physique_manager_handle >> 16)));
+			vcObjectCacheData = vc_physique_manager;
+			vc_physique_manager_2 = vc_physique_manager;
 		}
 	}
 	else
-		ecx = vcObjectCacheData;
-	eax = MEM32(ecx + 0x2724u);
-	if (eax == 0u)
-		return eax;
-	edx = MEM32(eax + 0x44u);
-	MEM32(ecx + 0x2724u) = edx;
-	if (edx != 0u)
-		MEM32(edx + 0x40u) = 0u;
-	MEM32(eax + 0x40u) = 0u;
-	edx = MEM32(ecx + 0x2720u);
-	MEM32(eax + 0x44u) = edx;
-	if (edx != 0u)
-		MEM32(edx + 0x40u) = eax;
-	MEM32(ecx + 0x2720u) = eax;
-	return eax;
+		vc_physique_manager_2 = vcObjectCacheData;
+	free_unit = vcPhysiqueManager_free_unit(vc_physique_manager_2);
+	if (free_unit == 0u)
+		return free_unit;
+	next = CosmeticUnit_next(free_unit);
+	vcPhysiqueManager_free_unit(vc_physique_manager_2) = next;
+	if (next != 0u)
+		CosmeticUnit_previous(next) = 0u;
+	CosmeticUnit_previous(free_unit) = 0u;
+	first_unit = vcPhysiqueManager_first_unit(vc_physique_manager_2);
+	CosmeticUnit_next(free_unit) = first_unit;
+	if (first_unit != 0u)
+		CosmeticUnit_previous(first_unit) = free_unit;
+	vcPhysiqueManager_first_unit(vc_physique_manager_2) = free_unit;
+	return free_unit;
 }
 
 /* Clears the given node's fields, unlinks it from the Civilians object's active list at 0x2720, and
    pushes it onto the free list at 0x2724. */
 uint32_t CiviliansFreeUnit(uint32_t handle, uint32_t node)
 {
-	uint32_t cosmetic_unit = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, handle_2 = 0, next = 0, previous = 0;
+	uint32_t cosmetic_unit = 0, free_unit = 0, next = 0, previous = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
 
-	handle_2 = handle;
-	ebx = 0u;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_physique_manager_handle = handle;
+	if (vc_physique_manager_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == ebx || (handle_2 & ~0xFFFFFFu) != 0u)
-			ecx = 0u;
+		if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
+			vc_physique_manager_2 = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			ecx = eax;
+			vcObjectCacheHandle = vc_physique_manager_handle;
+			vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_physique_manager_handle >> 16)));
+			vcObjectCacheData = vc_physique_manager;
+			vc_physique_manager_2 = vc_physique_manager;
 		}
 	}
 	else
-		ecx = vcObjectCacheData;
+		vc_physique_manager_2 = vcObjectCacheData;
 	cosmetic_unit = node;
-	if (cosmetic_unit == ebx || ecx == ebx)
-		return ecx;
-	CosmeticUnit_model_index(cosmetic_unit) = ebx;
-	CosmeticUnit_state(cosmetic_unit) = ebx;
-	CosmeticUnit_swatch_index(cosmetic_unit) = ebx;
-	CosmeticUnit_state_time(cosmetic_unit) = ebx;
-	CosmeticUnit_lane_speed(cosmetic_unit) = ebx;
-	if (MEM32(ecx + 0x2720u) == cosmetic_unit)
-		MEM32(ecx + 0x2720u) = CosmeticUnit_next(cosmetic_unit);
+	if (cosmetic_unit == 0u || vc_physique_manager_2 == 0u)
+		return vc_physique_manager_2;
+	CosmeticUnit_model_index(cosmetic_unit) = 0u;
+	CosmeticUnit_state(cosmetic_unit) = 0u;
+	CosmeticUnit_swatch_index(cosmetic_unit) = 0u;
+	CosmeticUnit_state_time(cosmetic_unit) = 0u;
+	CosmeticUnit_lane_speed(cosmetic_unit) = 0u;
+	if (vcPhysiqueManager_first_unit(vc_physique_manager_2) == cosmetic_unit)
+		vcPhysiqueManager_first_unit(vc_physique_manager_2) = CosmeticUnit_next(cosmetic_unit);
 	previous = CosmeticUnit_previous(cosmetic_unit);
-	if (previous != ebx)
+	if (previous != 0u)
 		CosmeticUnit_next(previous) = CosmeticUnit_next(cosmetic_unit);
 	next = CosmeticUnit_next(cosmetic_unit);
-	if (next != ebx)
+	if (next != 0u)
 		CosmeticUnit_previous(next) = CosmeticUnit_previous(cosmetic_unit);
-	edx = MEM32(ecx + 0x2724u);
-	if (edx != ebx)
+	free_unit = vcPhysiqueManager_free_unit(vc_physique_manager_2);
+	if (free_unit != 0u)
 	{
-		MEM32(edx + 0x40u) = cosmetic_unit;
-		CosmeticUnit_next(cosmetic_unit) = MEM32(ecx + 0x2724u);
-		MEM32(ecx + 0x2724u) = cosmetic_unit;
-		CosmeticUnit_previous(cosmetic_unit) = ebx;
-		return ecx;
+		CosmeticUnit_previous(free_unit) = cosmetic_unit;
+		CosmeticUnit_next(cosmetic_unit) = vcPhysiqueManager_free_unit(vc_physique_manager_2);
+		vcPhysiqueManager_free_unit(vc_physique_manager_2) = cosmetic_unit;
+		CosmeticUnit_previous(cosmetic_unit) = 0u;
+		return vc_physique_manager_2;
 	}
-	MEM32(ecx + 0x2724u) = cosmetic_unit;
-	CosmeticUnit_next(cosmetic_unit) = ebx;
-	CosmeticUnit_previous(cosmetic_unit) = ebx;
-	return ecx;
+	vcPhysiqueManager_free_unit(vc_physique_manager_2) = cosmetic_unit;
+	CosmeticUnit_next(cosmetic_unit) = 0u;
+	CosmeticUnit_previous(cosmetic_unit) = 0u;
+	return vc_physique_manager_2;
 }
 
 /* Resolves the object handle arg0 and returns the value of its 0x2720 field, probably the cosmetic unit
    count read by SceneObjectUpdateCosmeticUnits. */
 void vcPhysiqueManagerGetFirstUnit(uint32_t handle, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t handle_2 = 0;
+	uint32_t vc_physique_manager = 0, vc_physique_manager_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 == vcObjectCacheHandle)
+	vc_physique_manager_handle = handle;
+	if (vc_physique_manager_handle == vcObjectCacheHandle)
 	{
-		*p_eax = MEM32(vcObjectCacheData + 0x2720u);
+		*p_eax = vcPhysiqueManager_first_unit(vcObjectCacheData);
 		return;
 	}
-	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
+	if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
 	{
 		*p_eax = MEM32(0x2720u);
 		return;
 	}
-	vcObjectCacheHandle = handle_2;
-	*p_ecx = MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu);
-	*p_eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + *p_ecx);
-	vcObjectCacheData = *p_eax;
-	*p_eax = MEM32(*p_eax + 0x2720u);
+	vcObjectCacheHandle = vc_physique_manager_handle;
+	*p_ecx = vcClass_instances(vcClassByType(vc_physique_manager_handle >> 16));
+	vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + *p_ecx);
+	vcObjectCacheData = vc_physique_manager;
+	*p_eax = vcPhysiqueManager_first_unit(vc_physique_manager);
 }
 
 /* Resolves arg0 against vcObjectCacheHandle/vcObjectCacheData through vcClassByType and stores arg1 and
    arg2 at +0x473C and +0x4740 of the resolved object. */
 void CiviliansSetFadeDistances(uint32_t handle, uint32_t near_distance, uint32_t far_distance)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t vc_physique_manager = 0, vc_physique_manager_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_physique_manager_handle = handle;
+	if (vc_physique_manager_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			eax = 0u;
+		if (vc_physique_manager_handle == 0u || (vc_physique_manager_handle & ~0xFFFFFFu) != 0u)
+			vc_physique_manager = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
+			vcObjectCacheHandle = vc_physique_manager_handle;
+			vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_physique_manager_handle >> 16)));
+			vcObjectCacheData = vc_physique_manager;
 		}
 	}
 	else
-		eax = vcObjectCacheData;
-	MEM32(eax + 0x473Cu) = near_distance;
-	MEM32(eax + 0x4740u) = far_distance;
+		vc_physique_manager = vcObjectCacheData;
+	vcPhysiqueManager_fade_near_BITS(vc_physique_manager) = near_distance;
+	vcPhysiqueManager_fade_far_BITS(vc_physique_manager) = far_distance;
 }
 
 void vcPhysiqueManager_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcPhysiqueManager_Create(g_edx, ARG32(0));
+	g_eax = vcPhysiqueManager_Create(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -634,7 +617,7 @@ void vcPhysiqueManager_GetSize_entry(void)
 void vcPhysiqueManagerQueueDraw_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcPhysiqueManagerQueueDraw(g_edx, ARG32(0), ARG32(1), ARG32(2));
+	g_eax = vcPhysiqueManagerQueueDraw(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -645,7 +628,7 @@ void vcPhysiqueManagerQueueDraw_entry(void)
 void vcPhysiqueManager_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = vcPhysiqueManager_Register();
+	vcPhysiqueManager_Register();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

@@ -2,9 +2,9 @@
 Name:        check_c_structure.py
 Description: checks that the ifs, loops, switches and control variables of the decompiled C go where the
              original's jumps go, in every function of the build
-Version:     0.1.1
+Version:     0.2.0
 Created:     30-11-2026
-Modified:    08-12-2026
+Modified:    17-12-2026
 Author:      Sebastian Toyos
 
 Decompiles the game again as `decompile.py build` does, into OUT_DIR, and compares two things in each
@@ -24,6 +24,11 @@ Two ways, each with its own code:
   the same value over the same cases (then each case), or end the same way. Only a test that does nothing
   is passed over, and told: one whose two ways lead to the very same step, which is looked at, and made
   of registers, constants and plain operations alone (IDLE_OPS), so that leaving it out is no loss either.
+  Its reads of memory count as that where reading does nothing else (cleanup.has_effect): the rule the
+  elimination leaves out a read nobody uses by, in the statements of the graph walked here. A test is the
+  one place such a read stays, as a jump is no statement to leave out (vcMovieDrawFrame's "FrameNum ==
+  Frames", which picks a result no caller reads; GameLaunch's look at its launch data, for an argument
+  GameMain does not take). One at a place where reading does something is still a difference.
   There is no list of functions it is for, and nothing else of theirs is passed over.
   The same thing is the graph's own: its very statement, return or value switched on, and in a condition
   its very registers and reads, as the writer names variables and fields by those objects, not by what they
@@ -50,7 +55,10 @@ Two ways, each with its own code:
 The trees compared have a switch's cases by their labels' addresses; the C has most of them by the index the
 original reads its table with, which comes after. So each number written there is looked up apart: word N
 of the table, read from the XBE, has to be the address of the case N is written for, and the numbers have
-to be all of the table's. And each switch of the tree has to be written, once.
+to be all of the table's. A sparse switch's (x86/byte_switches.py: the jump table read by a byte of a table of
+its own) are its index's: word B of the table, B the byte N of the byte table, all the numbers the compare
+lets through; or, where the C switches on the byte, word N, all the numbers of the jump table. And each
+switch of the tree has to be written, once.
 
 A function counts as checked only if the build has it, its tree was seen once and has no goto left, the
 walk came to its end, some run of it ended (or, where no way gets to an end, its runs compared some block),
@@ -93,15 +101,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import decompile                                        # noqa: E402  (the game's: it finds the core's)
 import decompiled_c                                     # noqa: E402
-from decompiler import floats, gotos, structure         # noqa: E402
+from decompiler import cleanup, floats, gotos, structure  # noqa: E402
 from v60 import ir                                      # noqa: E402
 
 RUNS = 100                  # of each function, the core's number
 WALK_LIMIT = 2000000        # states the walk of one function may look at
 SPINS = "goes round for ever, doing nothing"    # the one way to stop that is right, where both do it
 GOING = 4                   # the steps before a difference the report tells
-# the operations a test that does nothing may have: no read of memory, call of a helper, division (which can
-# stop the program) or comparison of floats (which leaves the x87's status behind)
+# the operations a test that does nothing may have: no call of a helper, division (which can stop the program)
+# or comparison of floats (which leaves the x87's status behind); a read of memory only where reading does
+# nothing else (Machine.find_idle)
 IDLE_OPS = frozenset(("add", "sub", "and", "or", "xor", "not", "neg", "shl", "shr", "sar", "zext", "sext", "trunc",
                       "eq", "ne", "lt", "le", "ult", "ule"))
 
@@ -243,6 +252,7 @@ class Machine:
         END:", ObjectGetSoundSlotIndex), and no if is written for it."""
         tests = [at for at, what in enumerate(self.steps) if what[0] == "test" and all(
             node.name in IDLE_OPS if isinstance(node, ir.Op) else
+            not cleanup.has_effect(node) if isinstance(node, ir.Load) else
             isinstance(node, (ir.Const, ir.Reg, ir.Flag, ir.Temp, ir.Stack))
             for part in what[1][1:] for node in ir.walk(part))]
         more = True
@@ -572,7 +582,8 @@ class Check:
         self.split = False          # split_loop_entries changed its graph
         self.controls = self.switches = self.tried = 0
         self.written = 0            # the switches the writer wrote
-        self.indexed = []           # (value, {case: numbers}) of the switches written on their index
+        self.indexed = []           # (value, {case: numbers}) of the switches written on their index, and
+                                    # (the jump table, the byte table or None, how many) of a sparse one's
 
     def state(self):
         if self.error is not None or self.structured != 1:
@@ -613,6 +624,7 @@ class Checker:
             structure.split_loop_entries, structure.structure, structure.structured
         self.write_once, self.switch_index = decompile.write_once, decompile.core_emit.switch_index
         self.write = decompile.core_emit.FunctionWriter.write
+        self.byte_index = decompile.emit.byte_switches.index
         self.caught = collections.Counter()     # faults, by (kind, "put", "walk", "runs" or "runs alone")
         self.missed = []                        # the faults the walk lets by
         self.seconds = collections.Counter()
@@ -652,6 +664,7 @@ class Checker:
         structure.structure = self.structuring
         structure.structured = self.checking
         decompile.core_emit.switch_index = self.indexing
+        decompile.emit.byte_switches.index = self.byte_indexing
         decompile.core_emit.FunctionWriter.write = lambda writer: self.printing(writer)
         decompile.write_once = self.writing
 
@@ -750,6 +763,16 @@ class Checker:
             self.current.indexed.append((value, found[1]))
         return found
 
+    def byte_indexing(self, writer, value, keys):
+        """byte_switches.index(), the same for a sparse switch, which the x86 writer asks before the core's
+        switch_index and writes itself where it is one: (the jump table, the byte table or None, how many
+        numbers) are kept too."""
+        found = self.byte_index(writer, value, keys)
+        if found is not None:
+            self.current.written += 1
+            self.current.indexed.append((value, found[1], found[2]))
+        return found
+
     def look_at_switches(self):
         """Compares the switches written with the trees', and the numbers of the ones written on their
         index with the XBE's tables."""
@@ -758,11 +781,16 @@ class Checker:
         for check in self.checks.values():
             if check.written != check.switches:
                 check.problems.append("%d switches in its tree, %d written" % (check.switches, check.written))
-            for value, numbers in check.indexed:
+            for value, numbers, *sparse in check.indexed:
                 added = value.address.args if isinstance(value, ir.Load) and isinstance(value.address, ir.Op) else ()
                 table = next((arg.value for arg in added if isinstance(arg, ir.Const)), None)
                 written = sorted((number, case) for case, found in numbers.items() for number in found)
                 read = [(number, program.word(table + 4 * number)) for number in range(len(tables.get(table, ())))]
+                if sparse:
+                    table, byte_table, count = sparse[0]
+                    read = [(number, program.word(table + 4 * (program.read(byte_table + number, 1)[0]
+                                                               if byte_table is not None else number)))
+                            for number in range(count)]
                 if written != read or not read:
                     check.problems.append("the switch on the table at %s: written %s, the table %s" % (
                         shown(table), short(written), short(read)))
@@ -1073,10 +1101,12 @@ def report(checker, expected, project, out_dir, hashes):
           "switches (%d)" % (sum(check.split for check in all_of), sum(check.controls > 0 for check in all_of),
                              sum(check.controls for check in all_of), sum(check.switches > 0 for check in all_of),
                              sum(check.switches for check in all_of)))
-    indexed = [numbers for check in all_of for _, numbers in check.indexed]
-    print("  the switches written: %d, of them %d on their index (%d numbers, looked up in the XBE's tables)" % (
-        sum(check.written for check in all_of), len(indexed),
-        sum(len(found) for numbers in indexed for found in numbers.values())))
+    indexed = [numbers for check in all_of for _, numbers, *_ in check.indexed]
+    print("  the switches written: %d, of them %d on their index (%d numbers, looked up in the XBE's tables; %d "
+          "sparse, through a byte table too or on the byte)" % (
+              sum(check.written for check in all_of), len(indexed),
+              sum(len(found) for numbers in indexed for found in numbers.values()),
+              sum(len(one) > 2 for check in all_of for one in check.indexed)))
     ended, cut = sum(check.ended for check in all_of), sum((check.cut for check in all_of), collections.Counter())
     never = [check for check in all_of if not check.ended]
     short_of = [check for check in all_of if check.run_blocks < check.blocks]

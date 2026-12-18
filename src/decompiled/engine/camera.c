@@ -11,61 +11,48 @@
 #include "decompiled.h"
 
 /* Allocates a zeroed Camera with an identity rotation and the time it was made. */
-uint32_t CameraCreate(uint32_t edx)
+uint32_t CameraCreate(void)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t camera = 0;
 
-	esi = 0u;
 	if ((uint32_t)CameraNotYetCreated != 0u)
-		CameraNotYetCreated = esi;
-	g_edx = edx;
+		CameraNotYetCreated = 0u;
 	x86_call(crt_calloc, 0x00112DCEu, 2, 1u, 0x2F0u);
-	eax = g_eax;
-	MEM32(eax) = esi;
-	MEM32(eax + 4u) = esi;
-	MEM32(eax + 8u) = esi;
-	MEM32(eax + 0x10u) = esi;
-	MEM32(eax + 0x14u) = esi;
-	MEM32(eax + 0x18u) = esi;
-	MEM32(eax + 0x20u) = esi;
-	MEM32(eax + 0x24u) = esi;
-	MEM32(eax + 0x28u) = esi;
-	MEM32(eax + 0x2ACu) = esi;
-	MEM32(eax + 0x2B0u) = esi;
-	MEM32(eax + 0xCu) = 0x3F800000u;
-	MEM32(eax + 0x1Cu) = 0x3F800000u;
-	MEM32(eax + 0x2Cu) = 0x3F800000u;
-	MEM32(eax + 0x2B8u) = vcGameTime;
-	return eax;
+	camera = g_eax;
+	Camera_position(camera)[0] = 0.0f;
+	Camera_position(camera)[1] = 0.0f;
+	Camera_position(camera)[2] = 0.0f;
+	Matrix3x3_xy(Camera_rotation_VA(camera)) = 0.0f;
+	Matrix3x3_xz(Camera_rotation_VA(camera)) = 0.0f;
+	Matrix3x3_yx(Camera_rotation_VA(camera)) = 0.0f;
+	Matrix3x3_yz(Camera_rotation_VA(camera)) = 0.0f;
+	Matrix3x3_zx(Camera_rotation_VA(camera)) = 0.0f;
+	Matrix3x3_zy(Camera_rotation_VA(camera)) = 0.0f;
+	Camera_near_plane(camera) = 0.0f;
+	Camera_far_plane(camera) = 0.0f;
+	Matrix3x3_xx(Camera_rotation_VA(camera)) = 1.0;
+	Matrix3x3_yy(Camera_rotation_VA(camera)) = 1.0;
+	Matrix3x3_zz(Camera_rotation_VA(camera)) = 1.0;
+	Camera_time(camera) = vcGameTime;
+	return camera;
 }
 
 /* Frees a camera and the buffers of its two draw lists. */
-void CameraFree(uint32_t camera, uint32_t *p_eax, uint32_t *p_edx)
+uint32_t CameraFree(uint32_t eax, uint32_t camera)
 {
-	uint32_t edx = *p_edx;
 	uint32_t camera_2 = 0;
 
 	camera_2 = camera;
 	if (camera_2 != 0u)
 	{
-		g_edx = edx;
 		x86_call(crt_free, 0x00112E35u, 1, Camera_first_list_records(camera_2));
-		edx = g_edx;
-		g_edx = edx;
 		x86_call(crt_free, 0x00112E41u, 1, Camera_second_list_records(camera_2));
-		edx = Camera_first_list_sorted(camera_2);
-		g_edx = edx;
-		x86_call(crt_free, 0x00112E4Du, 1, edx);
-		edx = g_edx;
-		g_edx = edx;
+		x86_call(crt_free, 0x00112E4Du, 1, Camera_first_list_sorted(camera_2));
 		x86_call(crt_free, 0x00112E59u, 1, Camera_second_list_sorted(camera_2));
-		edx = g_edx;
-		g_edx = edx;
 		x86_call(crt_free, 0x00112E5Fu, 1, camera_2);
-		*p_eax = g_eax;
-		edx = g_edx;
+		eax = g_eax;
 	}
-	*p_edx = edx;
+	return eax;
 }
 
 /* Copies a camera's position, rotation, projection matrix and frustum planes to another; GameFrameRender
@@ -79,15 +66,15 @@ void CameraCopy(uint32_t camera, uint32_t source)
 	Camera_position(camera_3)[0] = Camera_position(camera_2)[0];
 	Camera_position(camera_3)[1] = Camera_position(camera_2)[1];
 	Camera_position(camera_3)[2] = Camera_position(camera_2)[2];
-	Camera_rotation(camera_3)[0] = Camera_rotation(camera_2)[0];
-	Camera_rotation(camera_3)[1] = Camera_rotation(camera_2)[1];
-	Camera_rotation(camera_3)[2] = Camera_rotation(camera_2)[2];
-	Camera_rotation(camera_3)[3] = Camera_rotation(camera_2)[3];
-	Camera_rotation(camera_3)[4] = Camera_rotation(camera_2)[4];
-	Camera_rotation(camera_3)[5] = Camera_rotation(camera_2)[5];
-	Camera_rotation(camera_3)[6] = Camera_rotation(camera_2)[6];
-	Camera_rotation(camera_3)[7] = Camera_rotation(camera_2)[7];
-	Camera_rotation(camera_3)[8] = Camera_rotation(camera_2)[8];
+	Matrix3x3_xx(Camera_rotation_VA(camera_3)) = Matrix3x3_xx(Camera_rotation_VA(camera_2));
+	Matrix3x3_xy(Camera_rotation_VA(camera_3)) = Matrix3x3_xy(Camera_rotation_VA(camera_2));
+	Matrix3x3_xz(Camera_rotation_VA(camera_3)) = Matrix3x3_xz(Camera_rotation_VA(camera_2));
+	Matrix3x3_yx(Camera_rotation_VA(camera_3)) = Matrix3x3_yx(Camera_rotation_VA(camera_2));
+	Matrix3x3_yy(Camera_rotation_VA(camera_3)) = Matrix3x3_yy(Camera_rotation_VA(camera_2));
+	Matrix3x3_yz(Camera_rotation_VA(camera_3)) = Matrix3x3_yz(Camera_rotation_VA(camera_2));
+	Matrix3x3_zx(Camera_rotation_VA(camera_3)) = Matrix3x3_zx(Camera_rotation_VA(camera_2));
+	Matrix3x3_zy(Camera_rotation_VA(camera_3)) = Matrix3x3_zy(Camera_rotation_VA(camera_2));
+	Matrix3x3_zz(Camera_rotation_VA(camera_3)) = Matrix3x3_zz(Camera_rotation_VA(camera_2));
 	x86_rep_movs32(camera_3 + 0x1D0u, camera_2 + 0x1D0u, 0x10u);
 	ProjectionFrustumCopy(camera_3 + 0x30u, camera_2 + 0x30u);
 }
@@ -96,86 +83,86 @@ void CameraCopy(uint32_t camera, uint32_t source)
    first. */
 uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
 {
-	uint32_t array_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0;
-	uint32_t stack = 0, stack_8 = 0, saved_high = 0, stack_1FFFFC = 0;
+	uint32_t array_2 = 0, boundary_record = 0, high_2 = 0, low_2 = 0, lower = 0, moved_record = 0, moved_record_2 = 0, pivot = 0, pivot_order = 0, record = 0, scan_slot = 0, sort_order = 0, swap_slot = 0, top_record = 0, upper = 0;
+	uint32_t pivot_2 = 0, low_4 = 0, high_3 = 0, low_3 = 0;
 
-	stack_1FFFFC = low;
-	saved_high = high;
-	eax = low;
-	ebx = high;
-	if ((int32_t)ebx <= (int32_t)eax)
-		return eax;
+	low_3 = low;
+	high_3 = high;
+	low_2 = low;
+	high_2 = high;
+	if ((int32_t)high_2 <= (int32_t)low_2)
+		return low_2;
 	array_2 = array;
 	do
 	{
-		edi = ebx + 1u;
-		stack = MEM32(array_2 + ((int32_t)(eax + ebx) >> 1) * 4u);
-		stack_8 = eax;
-		edx = eax - 1u;
-		if ((int32_t)eax < (int32_t)edi)
+		upper = high_2 + 1u;
+		pivot_2 = MEM32(array_2 + ((int32_t)(low_2 + high_2) >> 1) * 4u);
+		low_4 = low_2;
+		lower = low_2 - 1u;
+		if ((int32_t)low_2 < (int32_t)upper)
 		{
-			ecx = array_2 + eax * 4u;
+			scan_slot = array_2 + low_2 * 4u;
 			do
 			{
-				ebx = MEM32(ecx);
-				eax = MEM32(ebx + 0x4Cu);
-				ebp = MEM32(stack + 0x4Cu);
-				if (eax < ebp)
+				record = MEM32(scan_slot);
+				sort_order = MEM32(record + 0x4Cu);
+				pivot_order = MEM32(pivot_2 + 0x4Cu);
+				if (sort_order < pivot_order)
 				{
-					ebp = MEM32(array_2 + edx * 4u + 4u);
-					eax = ecx;
-					ecx += 4u;
-					edx++;
-					stack_8 = stack_8 + 1u;
-					ebx = MEM32(eax);
-					MEM32(eax) = ebp;
-					MEM32(array_2 + edx * 4u) = ebx;
+					boundary_record = MEM32(array_2 + lower * 4u + 4u);
+					swap_slot = scan_slot;
+					scan_slot += 4u;
+					lower++;
+					low_4 = low_4 + 1u;
+					moved_record_2 = MEM32(swap_slot);
+					MEM32(swap_slot) = boundary_record;
+					MEM32(array_2 + lower * 4u) = moved_record_2;
 				}
-				else if (ebp < eax)
+				else if (pivot_order < sort_order)
 				{
-					ebx = MEM32(array_2 + edi * 4u - 4u);
-					eax = MEM32(ecx);
-					edi--;
-					MEM32(ecx) = ebx;
-					MEM32(array_2 + edi * 4u) = eax;
+					top_record = MEM32(array_2 + upper * 4u - 4u);
+					moved_record = MEM32(scan_slot);
+					upper--;
+					MEM32(scan_slot) = top_record;
+					MEM32(array_2 + upper * 4u) = moved_record;
 				}
 				else
 				{
-					ebp = stack;
-					if (FLOAT_AT(ebx + 0x50u) < FLOAT_AT(ebp + 0x50u))
+					pivot = pivot_2;
+					if (FLOAT_AT(record + 0x50u) < FLOAT_AT(pivot + 0x50u))
 					{
-						ebx = MEM32(array_2 + edi * 4u - 4u);
-						eax = MEM32(ecx);
-						edi--;
-						MEM32(ecx) = ebx;
-						MEM32(array_2 + edi * 4u) = eax;
+						top_record = MEM32(array_2 + upper * 4u - 4u);
+						moved_record = MEM32(scan_slot);
+						upper--;
+						MEM32(scan_slot) = top_record;
+						MEM32(array_2 + upper * 4u) = moved_record;
 					}
-					else if (!(FLOAT_AT(ebx + 0x50u) > FLOAT_AT(ebp + 0x50u)))
+					else if (!(FLOAT_AT(record + 0x50u) > FLOAT_AT(pivot + 0x50u)))
 					{
-						stack_8 = stack_8 + 1u;
-						ecx += 4u;
+						low_4 = low_4 + 1u;
+						scan_slot += 4u;
 					}
 					else
 					{
-						ebp = MEM32(array_2 + edx * 4u + 4u);
-						eax = ecx;
-						ecx += 4u;
-						edx++;
-						stack_8 = stack_8 + 1u;
-						ebx = MEM32(eax);
-						MEM32(eax) = ebp;
-						MEM32(array_2 + edx * 4u) = ebx;
+						boundary_record = MEM32(array_2 + lower * 4u + 4u);
+						swap_slot = scan_slot;
+						scan_slot += 4u;
+						lower++;
+						low_4 = low_4 + 1u;
+						moved_record_2 = MEM32(swap_slot);
+						MEM32(swap_slot) = boundary_record;
+						MEM32(array_2 + lower * 4u) = moved_record_2;
 					}
 				}
-			} while ((int32_t)stack_8 < (int32_t)edi);
-			eax = stack_1FFFFC;
-			ebx = saved_high;
+			} while ((int32_t)low_4 < (int32_t)upper);
+			low_2 = low_3;
+			high_2 = high_3;
 		}
-		DrawListSortByDepth(array_2, eax, edx);
-		eax = edi;
-		stack_1FFFFC = eax;
-	} while ((int32_t)edi < (int32_t)ebx);
-	return eax;
+		DrawListSortByDepth(array_2, low_2, lower);
+		low_2 = upper;
+		low_3 = low_2;
+	} while ((int32_t)upper < (int32_t)high_2);
+	return low_2;
 }
 
 /* Gives the camera's projection its near and far planes and its field of view in degrees: builds the
@@ -184,66 +171,76 @@ uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
    PlayerCameraUpdate and PlayerViewResetFromSniper call it. */
 uint32_t CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t fov_degrees)
 {
-	uint32_t camera_2 = 0, eax = 0, ebx = 0, ecx = 0, frame = 0;
-	uint32_t stack_1FFFF4 = 0, saved_far_plane = 0, saved_near_plane = 0;
-	float stack = 0, stack_48 = 0, stack_200000 = 0;
-	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0;
+	uint32_t camera_2 = 0, depth_scale = 0, frame = 0, projection_matrix = 0, result = 0, viewport_height = 0;
+	uint32_t stack_1FFFF4 = 0, far_plane_2 = 0, near_plane_2 = 0;
+	float half_width_2 = 0, half_height_2 = 0, stack = 0, depth_scale_2 = 0;
+	double f0 = 0, f1 = 0, f2 = 0, field_of_view = 0, half_height = 0, half_width = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x40u;
 	frame = g_esp;
-	saved_near_plane = near_plane;
-	saved_far_plane = far_plane;
+	near_plane_2 = near_plane;
+	far_plane_2 = far_plane;
 	camera_2 = camera;
-	ebx = camera_2 + 0x1D0u;
+	projection_matrix = camera_2 + 0x1D0u;
 	f0 = x87_tan(x87_round(x87_round(x87_float(fov_degrees) * 0.017453292f) * 0.5));
-	x86_rep_stos32(ebx, 0u, 0x10u);
-	stack_1FFFF4 = MEM32(camera_2 + 0x2C8u) - MEM32(camera_2 + 0x2C0u);
-	ecx = MEM32(camera_2 + 0x2CCu) - MEM32(camera_2 + 0x2C4u);
-	MEM32(camera_2 + 0x2ACu) = near_plane;
-	MEM32(camera_2 + 0x2B0u) = far_plane;
-	stack_200000 = (float)f0;
-	f0 = atan2(x87_round(x87_round(x87_round(f0 * x87_float(near_plane)) / x87_round((double)(int32_t)stack_1FFFF4 / (double)(int32_t)ecx)) / x87_float(near_plane)), 1.0);
+	x86_rep_stos32(projection_matrix, 0u, 0x10u);
+	stack_1FFFF4 = (uint32_t)Camera_viewport(camera_2)[2] - Camera_viewport(camera_2)[0];
+	viewport_height = (uint32_t)Camera_viewport(camera_2)[3] - Camera_viewport(camera_2)[1];
+	Camera_near_plane_BITS(camera_2) = near_plane;
+	Camera_far_plane_BITS(camera_2) = far_plane;
+	stack = (float)f0;
+	f0 = atan2(x87_round(x87_round(x87_round(f0 * x87_float(near_plane)) / x87_round((double)(int32_t)stack_1FFFF4 / (double)(int32_t)viewport_height)) / x87_float(near_plane)), 1.0);
 	f0 = x87_round(f0 + f0);
 	f1 = x87_float(near_plane);
 	f1 = x87_round(f1 + f1);
-	f2 = x87_round(stack_200000 * f1);
-	stack_200000 = (float)x87_round(x87_tan(x87_round(f0 * 0.5)) * f1);
-	stack_1FFFF4 = float_to_bits((float)x87_round(x87_float(far_plane) / x87_round(x87_float(far_plane) - x87_float(near_plane))));
+	f2 = x87_round(stack * f1);
+	stack = (float)x87_round(x87_tan(x87_round(f0 * 0.5)) * f1);
+	depth_scale_2 = (float)x87_round(x87_float(far_plane) / x87_round(x87_float(far_plane) - x87_float(near_plane)));
 	t1 = f2;
-	f2 = f0;
+	field_of_view = f0;
 	f0 = t1;
-	MEMF(camera_2 + 0x2B4u) = (float)f2;
-	ecx = stack_1FFFF4;
-	f2 = x87_round(0.5 * f0);
-	MEM32(camera_2 + 0x1F8u) = ecx;
-	stack = (float)f2;
-	MEMF(camera_2 + 0x2A0u) = (float)f2;
-	f2 = x87_round(stack_200000 * 0.5);
-	stack_48 = (float)f2;
-	MEMF(camera_2 + 0x2A4u) = (float)f2;
+	Camera_field_of_view(camera_2) = (float)field_of_view;
+	depth_scale = float_to_bits(depth_scale_2);
+	half_width = x87_round(0.5 * f0);
+	Camera_projection_matrix_BITS(camera_2)[10] = depth_scale;
+	half_width_2 = (float)half_width;
+	Camera_half_width(camera_2) = (float)half_width;
+	half_height = x87_round(stack * 0.5);
+	half_height_2 = (float)half_height;
+	Camera_half_height(camera_2) = (float)half_height;
 	f0 = x87_round(1.0 / f0);
-	MEMF(camera_2 + 0x2A8u) = (float)x87_round(stack_200000 * f0);
+	Camera_aspect(camera_2) = (float)x87_round(stack * f0);
 	t2 = f1;
 	f1 = f0;
 	f0 = t2;
-	MEMF(ebx) = (float)x87_round(f1 * f0);
-	MEMF(camera_2 + 0x1E4u) = (float)x87_round(f0 / stack_200000);
-	f0 = -x87_round(x87_float(stack_1FFFF4) * x87_float(near_plane));
-	MEMF(camera_2 + 0x208u) = (float)f0;
-	MEM32(camera_2 + 0x1FCu) = 0x3F800000u;
-	Matrix4x4Invert(ecx, frame, ebx);
-	Matrix4x4Multiply(camera_2 + 0x210u, camera_2 + 0x150u, ebx);
+	MEMF(projection_matrix) = (float)x87_round(f1 * f0);
+	Camera_projection_matrix(camera_2)[5] = (float)x87_round(f0 / stack);
+	f0 = -x87_round(depth_scale_2 * x87_float(near_plane));
+	Camera_projection_matrix(camera_2)[14] = (float)f0;
+	Camera_projection_matrix(camera_2)[11] = 1.0;
+	Matrix4x4Invert(depth_scale, frame, projection_matrix);
+	Matrix4x4Multiply(camera_2 + 0x210u, camera_2 + 0x150u, projection_matrix);
 	Matrix4x4Multiply(camera_2 + 0x250u, frame, camera_2 + 0x190u);
-	eax = ProjectionFrustumBuild(camera_2 + 0x30u, saved_near_plane, saved_far_plane, float_to_bits(-stack), float_to_bits(stack), float_to_bits(stack_48), float_to_bits(-stack_48));
+	result = ProjectionFrustumBuild(camera_2 + 0x30u, near_plane_2, far_plane_2, float_to_bits(-half_width_2), float_to_bits(half_width_2), float_to_bits(half_height_2), float_to_bits(-half_height_2));
 	g_esp = g_esp + 0x40u;
-	return eax;
+	return result;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t position_x;
+	uint32_t position_y;
+	uint32_t position_z;
 	uint32_t at_C[5];
-	uint32_t at_20[9];
+	uint32_t rotation_xx;
+	uint32_t rotation_xy;
+	uint32_t rotation_xz;
+	uint32_t rotation_yx;
+	uint32_t rotation_yy;
+	uint32_t rotation_yz;
+	uint32_t rotation_zx;
+	uint32_t rotation_zy;
+	uint32_t rotation_zz;
 } CameraBuildViewProjectionMatrices_Locals;
 
 /* Puts a camera at a position with a rotation and rebuilds from them its view, world, view-projection
@@ -251,110 +248,125 @@ typedef volatile struct
 uint32_t CameraBuildViewProjectionMatrices(uint32_t camera, uint32_t orientation, uint32_t position)
 {
 	CameraBuildViewProjectionMatrices_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, orientation_2 = 0, position_2 = 0;
-	uint32_t saved_camera = 0;
-	double f0 = 0, f1 = 0, t1 = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, forward_out = 0, frame = 0, matrix3x3 = 0, rotation = 0, rotation_2 = 0, vector3 = 0, z_axis = 0, zy = 0;
+	uint32_t camera_4 = 0;
+	float zz = 0;
+	double f0 = 0, f1 = 0, y = 0, t1 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (CameraBuildViewProjectionMatrices_Locals *)XBOX_PTR(frame);
-	saved_camera = camera;
-	position_2 = position;
-	esi = camera;
-	MEM32(esi) = MEM32(position_2);
-	MEM32(esi + 4u) = MEM32(position_2 + 4u);
-	MEM32(esi + 8u) = MEM32(position_2 + 8u);
-	orientation_2 = orientation;
-	MEM32(esi + 0xCu) = MEM32(orientation_2);
-	MEM32(esi + 0x10u) = MEM32(orientation_2 + 4u);
-	MEM32(esi + 0x14u) = MEM32(orientation_2 + 8u);
-	MEM32(esi + 0x18u) = MEM32(orientation_2 + 0xCu);
-	MEM32(esi + 0x1Cu) = MEM32(orientation_2 + 0x10u);
-	MEM32(esi + 0x20u) = MEM32(orientation_2 + 0x14u);
-	MEM32(esi + 0x24u) = MEM32(orientation_2 + 0x18u);
-	ebp = esi + 0xCu;
-	MEM32(esi + 0x28u) = MEM32(orientation_2 + 0x1Cu);
-	MEM32(esi + 0x2Cu) = MEM32(orientation_2 + 0x20u);
-	MEM32(esi + 0x190u) = MEM32(orientation_2);
-	MEM32(esi + 0x194u) = MEM32(orientation_2 + 0xCu);
-	MEM32(esi + 0x198u) = MEM32(orientation_2 + 0x18u);
-	MEM32(esi + 0x19Cu) = 0u;
-	MEM32(esi + 0x1A0u) = MEM32(orientation_2 + 4u);
-	MEM32(esi + 0x1A4u) = MEM32(orientation_2 + 0x10u);
-	MEM32(esi + 0x1A8u) = MEM32(orientation_2 + 0x1Cu);
-	MEM32(esi + 0x1ACu) = 0u;
-	MEM32(esi + 0x1B0u) = MEM32(orientation_2 + 8u);
-	MEM32(esi + 0x1B4u) = MEM32(orientation_2 + 0x14u);
-	MEM32(esi + 0x1B8u) = MEM32(orientation_2 + 0x20u);
-	MEM32(esi + 0x1BCu) = 0u;
-	MEM32(esi + 0x1C0u) = MEM32(position_2);
-	MEM32(esi + 0x1C4u) = MEM32(position_2 + 4u);
-	MEM32(esi + 0x1C8u) = MEM32(position_2 + 8u);
-	MEM32(esi + 0x1CCu) = 0x3F800000u;
-	MEM32(esi + 0x150u) = MEM32(orientation_2);
-	MEM32(esi + 0x154u) = MEM32(orientation_2 + 4u);
-	MEM32(esi + 0x158u) = MEM32(orientation_2 + 8u);
-	MEM32(esi + 0x15Cu) = 0u;
-	MEM32(esi + 0x160u) = MEM32(orientation_2 + 0xCu);
-	MEM32(esi + 0x164u) = MEM32(orientation_2 + 0x10u);
-	MEM32(esi + 0x168u) = MEM32(orientation_2 + 0x14u);
-	MEM32(esi + 0x16Cu) = 0u;
-	MEM32(esi + 0x170u) = MEM32(orientation_2 + 0x18u);
-	ecx = MEM32(orientation_2 + 0x1Cu);
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
-	MEM32(esi + 0x174u) = ecx;
-	edx = MEM32(orientation_2 + 0x20u);
-	MEM32(esi + 0x17Cu) = 0u;
-	MEM32(esi + 0x178u) = edx;
-	MEMF(esi + 0x180u) = (float)-x87_round(x87_round(x87_round(FLOAT_AT(orientation_2 + 0x18u) * FLOAT_AT(position_2 + 8u)) + x87_round(FLOAT_AT(orientation_2) * FLOAT_AT(position_2))) + x87_round(FLOAT_AT(orientation_2 + 0xCu) * FLOAT_AT(position_2 + 4u)));
-	MEMF(esi + 0x184u) = (float)-x87_round(x87_round(x87_round(FLOAT_AT(orientation_2 + 0x1Cu) * FLOAT_AT(position_2 + 8u)) + x87_round(FLOAT_AT(position_2 + 4u) * FLOAT_AT(orientation_2 + 0x10u))) + x87_round(FLOAT_AT(orientation_2 + 4u) * FLOAT_AT(position_2)));
-	f0 = x87_round(x87_round(FLOAT_AT(orientation_2 + 8u) * FLOAT_AT(position_2)) + x87_round(FLOAT_AT(position_2 + 4u) * FLOAT_AT(orientation_2 + 0x14u)));
-	f1 = x87_round(FLOAT_AT(orientation_2 + 0x20u) * FLOAT_AT(position_2 + 8u));
-	MEM32(esi + 0x18Cu) = 0x3F800000u;
-	MEMF(esi + 0x188u) = (float)-x87_round(f0 + f1);
-	Matrix4x4Invert(ecx, frame + 0x44u, esi + 0x1D0u);
-	Matrix4x4Multiply(esi + 0x210u, esi + 0x150u, esi + 0x1D0u);
-	Matrix4x4Multiply(esi + 0x250u, frame + 0x44u, esi + 0x190u);
-	PlaneSetTransform(esi + 0x90u, esi + 0x30u, orientation_2, position_2);
-	local->at_20[0] = 0x3F800000u;
-	local->at_20[1] = 0u;
-	local->at_20[2] = 0u;
-	local->at_20[3] = 0u;
-	local->at_20[4] = 0x3F800000u;
-	local->at_20[5] = 0u;
-	local->at_20[6] = 0u;
-	local->at_20[7] = 0u;
-	local->at_20[8] = 0x3F800000u;
-	PlaneSetTransformInverse(esi + 0xF0u, esi + 0x90u, frame + 0x20u, frame);
+	camera_4 = camera;
+	vector3 = position;
+	camera_2 = camera;
+	Camera_position(camera_2)[0] = Vector3_x(vector3);
+	Camera_position(camera_2)[1] = Vector3_y(vector3);
+	Camera_position(camera_2)[2] = Vector3_z(vector3);
+	matrix3x3 = orientation;
+	Matrix3x3_xx(Camera_rotation_VA(camera_2)) = Matrix3x3_xx(matrix3x3);
+	Matrix3x3_xy(Camera_rotation_VA(camera_2)) = Matrix3x3_xy(matrix3x3);
+	Matrix3x3_xz(Camera_rotation_VA(camera_2)) = Matrix3x3_xz(matrix3x3);
+	Matrix3x3_yx(Camera_rotation_VA(camera_2)) = Matrix3x3_yx(matrix3x3);
+	Matrix3x3_yy(Camera_rotation_VA(camera_2)) = Matrix3x3_yy(matrix3x3);
+	Matrix3x3_yz(Camera_rotation_VA(camera_2)) = Matrix3x3_yz(matrix3x3);
+	Matrix3x3_zx(Camera_rotation_VA(camera_2)) = Matrix3x3_zx(matrix3x3);
+	rotation_2 = camera_2 + 0xCu;
+	Matrix3x3_zy(Camera_rotation_VA(camera_2)) = Matrix3x3_zy(matrix3x3);
+	Matrix3x3_zz(Camera_rotation_VA(camera_2)) = Matrix3x3_zz(matrix3x3);
+	Camera_world_matrix(camera_2)[0] = Matrix3x3_xx(matrix3x3);
+	Camera_world_matrix(camera_2)[1] = Matrix3x3_yx(matrix3x3);
+	Camera_world_matrix(camera_2)[2] = Matrix3x3_zx(matrix3x3);
+	Camera_world_matrix(camera_2)[3] = 0.0f;
+	Camera_world_matrix(camera_2)[4] = Matrix3x3_xy(matrix3x3);
+	Camera_world_matrix(camera_2)[5] = Matrix3x3_yy(matrix3x3);
+	Camera_world_matrix(camera_2)[6] = Matrix3x3_zy(matrix3x3);
+	Camera_world_matrix(camera_2)[7] = 0.0f;
+	Camera_world_matrix(camera_2)[8] = Matrix3x3_xz(matrix3x3);
+	Camera_world_matrix(camera_2)[9] = Matrix3x3_yz(matrix3x3);
+	Camera_world_matrix(camera_2)[10] = Matrix3x3_zz(matrix3x3);
+	Camera_world_matrix(camera_2)[11] = 0.0f;
+	Camera_world_matrix(camera_2)[12] = Vector3_x(vector3);
+	Camera_world_matrix(camera_2)[13] = Vector3_y(vector3);
+	Camera_world_matrix(camera_2)[14] = Vector3_z(vector3);
+	Camera_world_matrix(camera_2)[15] = 1.0;
+	Camera_view_matrix(camera_2)[0] = Matrix3x3_xx(matrix3x3);
+	Camera_view_matrix(camera_2)[1] = Matrix3x3_xy(matrix3x3);
+	Camera_view_matrix(camera_2)[2] = Matrix3x3_xz(matrix3x3);
+	Camera_view_matrix(camera_2)[3] = 0.0f;
+	Camera_view_matrix(camera_2)[4] = Matrix3x3_yx(matrix3x3);
+	Camera_view_matrix(camera_2)[5] = Matrix3x3_yy(matrix3x3);
+	Camera_view_matrix(camera_2)[6] = Matrix3x3_yz(matrix3x3);
+	Camera_view_matrix(camera_2)[7] = 0.0f;
+	Camera_view_matrix(camera_2)[8] = Matrix3x3_zx(matrix3x3);
+	zy = Matrix3x3_zy_BITS(matrix3x3);
+	local->position_x = 0u;
+	local->position_y = 0u;
+	local->position_z = 0u;
+	Camera_view_matrix_BITS(camera_2)[9] = zy;
+	zz = Matrix3x3_zz(matrix3x3);
+	Camera_view_matrix(camera_2)[11] = 0.0f;
+	Camera_view_matrix(camera_2)[10] = zz;
+	Camera_view_matrix(camera_2)[12] = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Vector3_z(vector3)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3))) + x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Vector3_y(vector3)));
+	Camera_view_matrix(camera_2)[13] = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Vector3_z(vector3)) + x87_round((double)Vector3_y(vector3) * (double)Matrix3x3_yy(matrix3x3))) + x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_x(vector3)));
+	f0 = x87_round(x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_x(vector3)) + x87_round((double)Vector3_y(vector3) * (double)Matrix3x3_yz(matrix3x3)));
+	f1 = x87_round((double)Matrix3x3_zz(matrix3x3) * (double)Vector3_z(vector3));
+	Camera_view_matrix(camera_2)[15] = 1.0;
+	Camera_view_matrix(camera_2)[14] = (float)-x87_round(f0 + f1);
+	Matrix4x4Invert(zy, frame + 0x44u, camera_2 + 0x1D0u);
+	Matrix4x4Multiply(camera_2 + 0x210u, camera_2 + 0x150u, camera_2 + 0x1D0u);
+	Matrix4x4Multiply(camera_2 + 0x250u, frame + 0x44u, camera_2 + 0x190u);
+	PlaneSetTransform(camera_2 + 0x90u, camera_2 + 0x30u, matrix3x3, vector3);
+	local->rotation_xx = 0x3F800000u;
+	local->rotation_xy = 0u;
+	local->rotation_xz = 0u;
+	local->rotation_yx = 0u;
+	local->rotation_yy = 0x3F800000u;
+	local->rotation_yz = 0u;
+	local->rotation_zx = 0u;
+	local->rotation_zy = 0u;
+	local->rotation_zz = 0x3F800000u;
+	PlaneSetTransformInverse(camera_2 + 0xF0u, camera_2 + 0x90u, frame + 0x20u, frame);
 	local->at_C[0] = 0u;
 	local->at_C[1] = 0u;
 	local->at_C[2] = 0x3F800000u;
 	local->at_C[3] = 0u;
 	local->at_C[4] = frame + 0xCu;
-	esi += 0x290u;
-	eax = esi;
-	ebx = ebp;
-	ecx = local->at_C[4];
-	f1 = x87_round(x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx))));
-	t1 = x87_round(x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx))));
-	MEMF(eax) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t1;
-	ebx = esi;
-	ecx = saved_camera;
-	MEMF(esi + 0xCu) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) + x87_float(local->at_C[3]));
+	camera_2 += 0x290u;
+	forward_out = camera_2;
+	rotation = rotation_2;
+	z_axis = local->at_C[4];
+	y = x87_round(x87_round((double)Matrix3x3_yz(rotation) * (double)Vector3_z(z_axis)) + x87_round(x87_round((double)Matrix3x3_yy(rotation) * (double)Vector3_y(z_axis)) + x87_round((double)Matrix3x3_yx(rotation) * (double)Vector3_x(z_axis))));
+	t1 = x87_round(x87_round((double)Matrix3x3_zz(rotation) * (double)Vector3_z(z_axis)) + x87_round(x87_round((double)Matrix3x3_zy(rotation) * (double)Vector3_y(z_axis)) + x87_round((double)Matrix3x3_zx(rotation) * (double)Vector3_x(z_axis))));
+	Vector3_x(forward_out) = (float)x87_round(x87_round((double)Matrix3x3_xz(rotation) * (double)Vector3_z(z_axis)) + x87_round(x87_round((double)Matrix3x3_xy(rotation) * (double)Vector3_y(z_axis)) + x87_round((double)Matrix3x3_xx(rotation) * (double)Vector3_x(z_axis))));
+	Vector3_y(forward_out) = (float)y;
+	Vector3_z(forward_out) = (float)t1;
+	vector3 = camera_2;
+	camera_3 = camera_4;
+	MEMF(camera_2 + 0xCu) = (float)x87_round((float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Camera_position(camera_3)[2]) + x87_round(x87_round((double)Vector3_y(vector3) * (double)Camera_position(camera_3)[1]) + x87_round((double)Vector3_x(vector3) * (double)Camera_position(camera_3)[0]))) + x87_float(local->at_C[3]));
 	g_esp = g_esp + 0x84u;
-	return eax;
+	return forward_out;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint32_t at_C[3];
-	uint32_t at_18[3];
-	uint32_t at_24[9];
+	uint32_t vector3_x;
+	uint32_t vector3_y;
+	uint32_t vector3_z;
+	uint32_t up_axis_x;
+	uint32_t up_axis_y;
+	uint32_t up_axis_z;
+	uint32_t forward_x;
+	uint32_t forward_y;
+	uint32_t forward_z;
+	uint32_t orientation_xx;
+	uint32_t orientation_xy;
+	uint32_t orientation_xz;
+	uint32_t orientation_yx;
+	uint32_t orientation_yy;
+	uint32_t orientation_yz;
+	uint32_t orientation_zx;
+	uint32_t orientation_zy;
+	uint32_t orientation_zz;
 } CameraBuildLookAt_Locals;
 
 /* Puts a camera at a point looking at another, with the up vector given
@@ -362,69 +374,77 @@ typedef volatile struct
 void CameraBuildLookAt(uint32_t camera_object, uint32_t eye, uint32_t target, uint32_t up)
 {
 	CameraBuildLookAt_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, eye_2 = 0, frame = 0, ignored = 0, position = 0, target_2 = 0, up_2 = 0;
-	uint32_t saved_camera_object = 0;
-	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
+	uint32_t forward = 0, forward_2 = 0, forward_3 = 0, forward_element = 0, frame = 0, ignored = 0, right = 0, right_2 = 0, right_element = 0, up_axis = 0, up_element = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
+	uint32_t camera_object_2 = 0;
+	double ignored64 = 0, x = 0, y = 0, t1 = 0;
 
 	g_esp = g_esp - 0x48u;
 	frame = g_esp;
 	local = (CameraBuildLookAt_Locals *)XBOX_PTR(frame);
-	saved_camera_object = camera_object;
-	target_2 = target;
-	eye_2 = eye;
-	eax = frame + 0x18u;
-	f1 = x87_round(FLOAT_AT(target_2 + 4u) - FLOAT_AT(eye_2 + 4u));
-	t1 = x87_round(FLOAT_AT(target_2 + 8u) - FLOAT_AT(eye_2 + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(target_2) - FLOAT_AT(eye_2));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t1;
+	camera_object_2 = camera_object;
+	vector3 = target;
+	vector3_2 = eye;
+	forward_3 = frame + 0x18u;
+	y = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
+	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
+	Vector3_x(forward_3) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
+	Vector3_y(forward_3) = (float)y;
+	Vector3_z(forward_3) = (float)t1;
 	VectorNormalize(frame + 0x18u, &ignored, &ignored64);
-	up_2 = up;
-	ecx = frame + 0x18u;
-	eax = frame;
-	f0 = x87_round(x87_round(FLOAT_AT(up_2 + 4u) * FLOAT_AT(ecx + 8u)) - x87_round(FLOAT_AT(up_2 + 8u) * FLOAT_AT(ecx + 4u)));
-	f1 = x87_round(x87_round(FLOAT_AT(up_2 + 8u) * FLOAT_AT(ecx)) - x87_round(FLOAT_AT(up_2) * FLOAT_AT(ecx + 8u)));
-	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(up_2) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(up_2 + 4u) * FLOAT_AT(ecx)));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax) = (float)f0;
+	vector3 = up;
+	forward_2 = frame + 0x18u;
+	right_2 = frame;
+	x = x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_z(forward_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(forward_2)));
+	y = x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(forward_2)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(forward_2)));
+	Vector3_z(right_2) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_y(forward_2)) - x87_round((double)Vector3_y(vector3) * (double)Vector3_x(forward_2)));
+	Vector3_y(right_2) = (float)y;
+	Vector3_x(right_2) = (float)x;
 	VectorNormalize(frame, &ignored, &ignored64);
-	ebx = frame + 0x18u;
-	ecx = frame;
-	eax = frame + 0xCu;
-	f0 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 8u)) - x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 4u)));
-	f1 = x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx)) - x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 8u)));
-	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx)));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax) = (float)f0;
+	forward = frame + 0x18u;
+	right = frame;
+	up_axis = frame + 0xCu;
+	x = x87_round(x87_round((double)Vector3_y(forward) * (double)Vector3_z(right)) - x87_round((double)Vector3_z(forward) * (double)Vector3_y(right)));
+	y = x87_round(x87_round((double)Vector3_z(forward) * (double)Vector3_x(right)) - x87_round((double)Vector3_x(forward) * (double)Vector3_z(right)));
+	Vector3_z(up_axis) = (float)x87_round(x87_round((double)Vector3_x(forward) * (double)Vector3_y(right)) - x87_round((double)Vector3_y(forward) * (double)Vector3_x(right)));
+	Vector3_y(up_axis) = (float)y;
+	Vector3_x(up_axis) = (float)x;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
-	ecx = local->at_C[0];
-	edx = local->at_18[0];
-	local->at_24[0] = local->at_0[0];
-	eax = local->at_0[1];
-	local->at_24[1] = ecx;
-	ecx = local->at_C[1];
-	local->at_24[2] = edx;
-	edx = local->at_18[1];
-	local->at_24[3] = eax;
-	eax = local->at_0[2];
-	local->at_24[4] = ecx;
-	ecx = local->at_C[2];
-	local->at_24[5] = edx;
-	edx = local->at_18[2];
-	local->at_24[6] = eax;
-	local->at_24[7] = ecx;
-	position = eye;
-	local->at_24[8] = edx;
-	CameraBuildViewProjectionMatrices(saved_camera_object, frame + 0x24u, position);
+	up_element = local->up_axis_x;
+	forward_element = local->forward_x;
+	local->orientation_xx = local->vector3_x;
+	right_element = local->vector3_y;
+	local->orientation_xy = up_element;
+	up_element = local->up_axis_y;
+	local->orientation_xz = forward_element;
+	forward_element = local->forward_y;
+	local->orientation_yx = right_element;
+	right_element = local->vector3_z;
+	local->orientation_yy = up_element;
+	up_element = local->up_axis_z;
+	local->orientation_yz = forward_element;
+	forward_element = local->forward_z;
+	local->orientation_zx = right_element;
+	local->orientation_zy = up_element;
+	vector3_3 = eye;
+	local->orientation_zz = forward_element;
+	CameraBuildViewProjectionMatrices(camera_object_2, frame + 0x24u, vector3_3);
 	g_esp = g_esp + 0x48u;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	uint8_t gap_C[12];
-	uint32_t at_18[4];
-	float at_28[2];
+	float at_0;
+	float forward_y;
+	float forward_z;
+	float to_point_x;
+	float to_point_y;
+	float to_point_z;
+	float point_x;
+	float point_y;
+	float point_z;
+	uint32_t at_24;
+	float vector3_x;
+	float vector3_y;
 } CameraProjectToScreen_Locals;
 
 /* Where a world point falls in the camera's viewport: x and y, or -1 and -1 when it is behind the
@@ -432,61 +452,62 @@ typedef volatile struct
 uint32_t CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t screen_x, uint32_t screen_y)
 {
 	CameraProjectToScreen_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, world_point_2 = 0, world_point_3 = 0;
-	uint32_t saved_screen_x = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, forward = 0, frame = 0, ignored = 0, offset_from_bottom = 0, result = 0, to_point = 0, to_point_2 = 0, vector3 = 0, vector3_2 = 0, viewport_bottom = 0, viewport_left = 0, viewport_width = 0;
+	uint32_t screen_x_2 = 0;
+	float forward_y = 0, forward_z = 0, point_x = 0, point_y = 0, point_z = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x38u;
 	frame = g_esp;
 	local = (CameraProjectToScreen_Locals *)XBOX_PTR(frame);
-	saved_screen_x = screen_x;
+	screen_x_2 = screen_x;
 	camera_2 = camera;
-	ecx = MEM32(camera_2 + 0x1B4u);
-	edx = MEM32(camera_2 + 0x1B8u);
-	local->at_0[0] = MEM32(camera_2 + 0x1B0u);
-	local->at_0[1] = ecx;
-	local->at_0[2] = edx;
-	world_point_2 = world_point;
+	forward_y = Camera_world_matrix(camera_2)[9];
+	forward_z = Camera_world_matrix(camera_2)[10];
+	local->at_0 = Camera_world_matrix(camera_2)[8];
+	local->forward_y = forward_y;
+	local->forward_z = forward_z;
+	vector3 = world_point;
 	camera_3 = camera;
-	eax = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(world_point_2 + 4u) - FLOAT_AT(camera_3 + 4u));
-	t1 = x87_round(FLOAT_AT(world_point_2 + 8u) - FLOAT_AT(camera_3 + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(world_point_2) - FLOAT_AT(camera_3));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t1;
+	to_point_2 = frame + 0xCu;
+	f1 = x87_round((double)Vector3_y(vector3) - (double)Camera_position(camera_3)[1]);
+	t1 = x87_round((double)Vector3_z(vector3) - (double)Camera_position(camera_3)[2]);
+	local->to_point_x = (float)x87_round((double)Vector3_x(vector3) - (double)Camera_position(camera_3)[0]);
+	local->to_point_y = (float)f1;
+	local->to_point_z = (float)t1;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
-	eax = frame;
-	ebx = eax;
-	ecx = frame + 0xCu;
-	f0 = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+	result = frame;
+	forward = result;
+	to_point = frame + 0xCu;
+	f0 = (float)x87_round(x87_round(FLOAT_AT(forward + 8u) * (double)local->to_point_z) + x87_round(x87_round(FLOAT_AT(forward + 4u) * (double)local->to_point_y) + x87_round(FLOAT_AT(forward) * (double)local->to_point_x)));
 	t2 = 0.0f;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
+	result = (result & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 	if (f0 < t2)
 	{
 		MEM32(screen_x) = 0xFFFFFFFFu;
 		MEM32(screen_y) = 0xFFFFFFFFu;
 		g_esp = g_esp + 0x38u;
-		return eax;
+		return result;
 	}
-	world_point_3 = world_point;
-	ecx = MEM32(world_point_3);
-	edx = MEM32(world_point_3 + 4u);
-	eax = MEM32(world_point_3 + 8u);
-	local->at_18[0] = ecx;
-	local->at_18[1] = edx;
-	local->at_18[2] = eax;
-	local->at_18[3] = 0x3F800000u;
+	vector3_2 = world_point;
+	point_x = Vector3_x(vector3_2);
+	point_y = Vector3_y(vector3_2);
+	point_z = Vector3_z(vector3_2);
+	local->point_x = point_x;
+	local->point_y = point_y;
+	local->point_z = point_z;
+	local->at_24 = 0x3F800000u;
 	Matrix4x4TransformPointProjective(frame + 0x28u, frame + 0x18u, camera_2 + 0x210u);
-	edi = MEM32(camera_2 + 0x2C0u);
-	ecx = MEM32(camera_2 + 0x2C8u) - edi;
-	f0 = x87_round(x87_round((double)local->at_28[0] + 1.0) * 0.5);
-	local->at_28[1] = (float)x87_round(x87_round((double)local->at_28[1] + 1.0) * 0.5);
-	MEM32(saved_screen_x) = x87_ftol(x87_round((double)(int32_t)ecx * f0)) + edi;
-	edi = MEM32(camera_2 + 0x2CCu);
-	eax = x87_ftol(x87_round((double)(int32_t)(edi - MEM32(camera_2 + 0x2C4u)) * (double)local->at_28[1]));
-	MEM32(screen_y) = edi - eax;
+	viewport_left = Camera_viewport(camera_2)[0];
+	viewport_width = Camera_viewport(camera_2)[2] - viewport_left;
+	f0 = x87_round(x87_round((double)local->vector3_x + 1.0) * 0.5);
+	local->vector3_y = (float)x87_round(x87_round((double)local->vector3_y + 1.0) * 0.5);
+	MEM32(screen_x_2) = x87_ftol(x87_round((double)(int32_t)viewport_width * f0)) + viewport_left;
+	viewport_bottom = Camera_viewport(camera_2)[3];
+	offset_from_bottom = x87_ftol(x87_round((double)(int32_t)(viewport_bottom - Camera_viewport(camera_2)[1]) * (double)local->vector3_y));
+	MEM32(screen_y) = viewport_bottom - offset_from_bottom;
 	g_esp = g_esp + 0x38u;
-	return eax;
+	return offset_from_bottom;
 }
 
 /* Quicksorts the camera's first draw list by DrawRecord.sort_order and then by the resource its
@@ -494,159 +515,159 @@ uint32_t CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t s
 void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 {
 	bool L_113BB7 = false;
-	uint32_t array_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, ignored = 0;
-	uint32_t stack = 0, saved_ebx = 0, stack_C = 0, saved_high = 0, stack_1FFFFC = 0;
+	uint32_t array_2 = 0, boundary_record = 0, eax = 0, high_2 = 0, low_2 = 0, lower = 0, moved_record = 0, moved_record_2 = 0, object_data = 0, object_key = 0, pivot_key = 0, pivot_order = 0, record = 0, record_object = 0, scan_slot = 0, sort_handle = 0, sort_order = 0, swap_slot = 0, top_record = 0, upper = 0, vc_object_cache_data = 0;
+	uint32_t stack = 0, upper_2 = 0, low_4 = 0, high_3 = 0, low_3 = 0;
 
-	stack_1FFFFC = low;
-	saved_high = high;
-	eax = low;
-	ecx = high;
-	if ((int32_t)ecx <= (int32_t)eax)
+	low_3 = low;
+	high_3 = high;
+	low_2 = low;
+	high_2 = high;
+	if ((int32_t)high_2 <= (int32_t)low_2)
 		return;
 	array_2 = array;
 	for (;;)
 	{
-		ebx = ecx + 1u;
-		stack_C = eax;
-		stack = MEM32(array_2 + ((int32_t)(eax + ecx) >> 1) * 4u);
-		ebp = eax - 1u;
-		saved_ebx = ebx;
-		if ((int32_t)eax < (int32_t)ebx)
+		upper = high_2 + 1u;
+		low_4 = low_2;
+		stack = MEM32(array_2 + ((int32_t)(low_2 + high_2) >> 1) * 4u);
+		lower = low_2 - 1u;
+		upper_2 = upper;
+		if ((int32_t)low_2 < (int32_t)upper)
 		{
-			esi = array_2 + eax * 4u;
+			scan_slot = array_2 + low_2 * 4u;
 			do
 			{
-				eax = MEM32(esi);
-				ecx = MEM32(eax + 0x4Cu);
-				edx = MEM32(stack + 0x4Cu);
-				if (ecx < edx)
+				record = MEM32(scan_slot);
+				sort_order = DrawRecord_sort_order(record);
+				pivot_order = MEM32(stack + 0x4Cu);
+				if (sort_order < pivot_order)
 				{
-					edx = MEM32(array_2 + ebp * 4u + 4u);
-					eax = esi;
-					esi += 4u;
-					ebp++;
-					stack_C = stack_C + 1u;
-					ecx = MEM32(eax);
-					MEM32(eax) = edx;
-					MEM32(array_2 + ebp * 4u) = ecx;
+					boundary_record = MEM32(array_2 + lower * 4u + 4u);
+					swap_slot = scan_slot;
+					scan_slot += 4u;
+					lower++;
+					low_4 = low_4 + 1u;
+					moved_record_2 = MEM32(swap_slot);
+					MEM32(swap_slot) = boundary_record;
+					MEM32(array_2 + lower * 4u) = moved_record_2;
 				}
-				else if (ecx != edx)
+				else if (sort_order != pivot_order)
 				{
-					ecx = MEM32(array_2 + ebx * 4u - 4u);
-					eax = MEM32(esi);
-					ebx--;
-					MEM32(esi) = ecx;
-					saved_ebx = ebx;
-					MEM32(array_2 + ebx * 4u) = eax;
+					top_record = MEM32(array_2 + upper * 4u - 4u);
+					moved_record = MEM32(scan_slot);
+					upper--;
+					MEM32(scan_slot) = top_record;
+					upper_2 = upper;
+					MEM32(array_2 + upper * 4u) = moved_record;
 				}
 				else
 				{
-					eax = MEM32(eax + 0x44u);
-					if (eax == MEM32(stack + 0x44u))
+					sort_handle = DrawRecord_sort_handle(record);
+					if (sort_handle == MEM32(stack + 0x44u))
 					{
-						stack_C = stack_C + 1u;
-						esi += 4u;
+						low_4 = low_4 + 1u;
+						scan_slot += 4u;
 					}
 					else
 					{
-						if (eax == vcObjectCacheHandle)
+						if (sort_handle == vcObjectCacheHandle)
 						{
-							ebx = vcObjectCacheData;
+							record_object = vcObjectCacheData;
 							L_113BB7 = true;
 						}
-						if (!L_113BB7 && (eax == 0u || (eax & ~0xFFFFFFu) != 0u))
+						if (!L_113BB7 && (sort_handle == 0u || (sort_handle & ~0xFFFFFFu) != 0u))
 						{
-							edx = MEM32(array_2 + ebp * 4u + 4u);
-							eax = esi;
-							esi += 4u;
-							ebp++;
-							stack_C = stack_C + 1u;
-							ecx = MEM32(eax);
-							MEM32(eax) = edx;
-							MEM32(array_2 + ebp * 4u) = ecx;
+							boundary_record = MEM32(array_2 + lower * 4u + 4u);
+							swap_slot = scan_slot;
+							scan_slot += 4u;
+							lower++;
+							low_4 = low_4 + 1u;
+							moved_record_2 = MEM32(swap_slot);
+							MEM32(swap_slot) = boundary_record;
+							MEM32(array_2 + lower * 4u) = moved_record_2;
 						}
 						else
 						{
 							if (!L_113BB7)
 							{
-								vcObjectCacheHandle = eax;
-								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-								vcObjectCacheData = eax;
-								ebx = eax;
+								vcObjectCacheHandle = sort_handle;
+								vc_object_cache_data = MEM32((sort_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(sort_handle >> 16)));
+								vcObjectCacheData = vc_object_cache_data;
+								record_object = vc_object_cache_data;
 							}
 							L_113BB7 = false;
-							if (ebx == 0u)
+							if (record_object == 0u)
 							{
-								ebx = saved_ebx;
-								edx = MEM32(array_2 + ebp * 4u + 4u);
-								eax = esi;
-								esi += 4u;
-								ebp++;
-								stack_C = stack_C + 1u;
-								ecx = MEM32(eax);
-								MEM32(eax) = edx;
-								MEM32(array_2 + ebp * 4u) = ecx;
+								upper = upper_2;
+								boundary_record = MEM32(array_2 + lower * 4u + 4u);
+								swap_slot = scan_slot;
+								scan_slot += 4u;
+								lower++;
+								low_4 = low_4 + 1u;
+								moved_record_2 = MEM32(swap_slot);
+								MEM32(swap_slot) = boundary_record;
+								MEM32(array_2 + lower * 4u) = moved_record_2;
 							}
 							else
 							{
 								eax = MEM32(stack + 0x44u);
-								vcObjectCacheResolve(&eax, &ignored);
-								if (eax == 0u)
+								object_data = vcObjectCacheResolve(eax);
+								if (object_data == 0u)
 								{
-									ebx = saved_ebx;
-									ecx = MEM32(array_2 + ebx * 4u - 4u);
-									eax = MEM32(esi);
-									ebx--;
-									MEM32(esi) = ecx;
-									saved_ebx = ebx;
-									MEM32(array_2 + ebx * 4u) = eax;
+									upper = upper_2;
+									top_record = MEM32(array_2 + upper * 4u - 4u);
+									moved_record = MEM32(scan_slot);
+									upper--;
+									MEM32(scan_slot) = top_record;
+									upper_2 = upper;
+									MEM32(array_2 + upper * 4u) = moved_record;
 								}
 								else
 								{
-									ecx = MEM32(ebx + 0x50u);
-									eax = MEM32(eax + 0x50u);
-									if (ecx < eax)
+									object_key = MEM32(record_object + 0x50u);
+									pivot_key = MEM32(object_data + 0x50u);
+									if (object_key < pivot_key)
 									{
-										ebx = saved_ebx;
-										edx = MEM32(array_2 + ebp * 4u + 4u);
-										eax = esi;
-										esi += 4u;
-										ebp++;
-										stack_C = stack_C + 1u;
-										ecx = MEM32(eax);
-										MEM32(eax) = edx;
-										MEM32(array_2 + ebp * 4u) = ecx;
+										upper = upper_2;
+										boundary_record = MEM32(array_2 + lower * 4u + 4u);
+										swap_slot = scan_slot;
+										scan_slot += 4u;
+										lower++;
+										low_4 = low_4 + 1u;
+										moved_record_2 = MEM32(swap_slot);
+										MEM32(swap_slot) = boundary_record;
+										MEM32(array_2 + lower * 4u) = moved_record_2;
 									}
-									else if (eax < ecx)
+									else if (pivot_key < object_key)
 									{
-										ebx = saved_ebx;
-										ecx = MEM32(array_2 + ebx * 4u - 4u);
-										eax = MEM32(esi);
-										ebx--;
-										MEM32(esi) = ecx;
-										saved_ebx = ebx;
-										MEM32(array_2 + ebx * 4u) = eax;
+										upper = upper_2;
+										top_record = MEM32(array_2 + upper * 4u - 4u);
+										moved_record = MEM32(scan_slot);
+										upper--;
+										MEM32(scan_slot) = top_record;
+										upper_2 = upper;
+										MEM32(array_2 + upper * 4u) = moved_record;
 									}
 									else
 									{
-										ebx = saved_ebx;
-										stack_C = stack_C + 1u;
-										esi += 4u;
+										upper = upper_2;
+										low_4 = low_4 + 1u;
+										scan_slot += 4u;
 									}
 								}
 							}
 						}
 					}
 				}
-			} while ((int32_t)stack_C < (int32_t)ebx);
-			eax = stack_1FFFFC;
+			} while ((int32_t)low_4 < (int32_t)upper);
+			low_2 = low_3;
 		}
-		DrawListSortByState(array_2, eax, ebp);
-		stack_1FFFFC = ebx;
-		if ((int32_t)saved_high <= (int32_t)ebx)
+		DrawListSortByState(array_2, low_2, lower);
+		low_3 = upper;
+		if ((int32_t)high_3 <= (int32_t)upper)
 			break;
-		ecx = saved_high;
-		eax = ebx;
+		high_2 = high_3;
+		low_2 = upper;
 	}
 }
 
@@ -655,59 +676,61 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
    given, or the whole screen). */
 uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t width, uint32_t height, uint32_t rect)
 {
-	uint32_t eax = 0, edx = 0, esi = 0;
-	uint32_t saved_rect = 0;
+	uint32_t camera_2 = 0, projection_matrix = 0, result = 0, screen_rect = 0;
+	uint32_t rect_3 = 0;
 	float stack = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
-	saved_rect = rect;
-	esi = camera;
+	rect_3 = rect;
+	camera_2 = camera;
 	f0 = x87_round(x87_float(far_plane) / x87_round(x87_float(far_plane) - x87_float(near_plane)));
-	Camera_near_plane_BITS(esi) = near_plane;
-	edx = esi + 0x1D0u;
-	Camera_view_matrix(esi)[0] = 1.0;
-	Camera_view_matrix(esi)[1] = 0.0f;
-	Camera_view_matrix(esi)[2] = 0.0f;
-	Camera_view_matrix(esi)[3] = 0.0f;
-	Camera_view_matrix(esi)[4] = 0.0f;
-	Camera_view_matrix(esi)[5] = 1.0;
-	Camera_view_matrix(esi)[6] = 0.0f;
-	Camera_view_matrix(esi)[7] = 0.0f;
-	Camera_view_matrix(esi)[8] = 0.0f;
-	Camera_view_matrix(esi)[9] = 0.0f;
-	Camera_view_matrix(esi)[10] = 1.0;
-	Camera_view_matrix(esi)[11] = 0.0f;
-	Camera_view_matrix(esi)[12] = 0.0f;
-	Camera_view_matrix(esi)[13] = 0.0f;
-	Camera_view_matrix(esi)[14] = 0.0f;
-	Camera_view_matrix(esi)[15] = 1.0;
+	Camera_near_plane_BITS(camera_2) = near_plane;
+	projection_matrix = camera_2 + 0x1D0u;
+	Camera_view_matrix(camera_2)[0] = 1.0;
+	Camera_view_matrix(camera_2)[1] = 0.0f;
+	Camera_view_matrix(camera_2)[2] = 0.0f;
+	Camera_view_matrix(camera_2)[3] = 0.0f;
+	Camera_view_matrix(camera_2)[4] = 0.0f;
+	Camera_view_matrix(camera_2)[5] = 1.0;
+	Camera_view_matrix(camera_2)[6] = 0.0f;
+	Camera_view_matrix(camera_2)[7] = 0.0f;
+	Camera_view_matrix(camera_2)[8] = 0.0f;
+	Camera_view_matrix(camera_2)[9] = 0.0f;
+	Camera_view_matrix(camera_2)[10] = 1.0;
+	Camera_view_matrix(camera_2)[11] = 0.0f;
+	Camera_view_matrix(camera_2)[12] = 0.0f;
+	Camera_view_matrix(camera_2)[13] = 0.0f;
+	Camera_view_matrix(camera_2)[14] = 0.0f;
+	Camera_view_matrix(camera_2)[15] = 1.0;
 	f1 = x87_float(near_plane);
 	f1 = x87_round(f1 + f1);
 	f2 = atan2(x87_round(x87_float(width) / f1), 1.0);
-	Camera_field_of_view(esi) = (float)x87_round(f2 + f2);
+	Camera_field_of_view(camera_2) = (float)x87_round(f2 + f2);
 	stack = (float)x87_round(x87_float(width) * 0.5);
-	Camera_half_width(esi) = stack;
-	Camera_far_plane_BITS(esi) = far_plane;
+	Camera_half_width(camera_2) = stack;
+	Camera_far_plane_BITS(camera_2) = far_plane;
 	stack_200000 = (float)x87_round(x87_float(height) * 0.5);
 	f2 = x87_round(1.0 / x87_float(width));
-	Camera_half_height(esi) = stack_200000;
-	Camera_aspect(esi) = (float)x87_round(x87_float(height) * f2);
-	x86_rep_stos32(edx, 0u, 0x10u);
-	MEMF(edx) = (float)x87_round(f2 * f1);
-	Camera_projection_matrix(esi)[11] = 1.0;
-	Camera_projection_matrix(esi)[5] = (float)x87_round(f1 / x87_float(height));
-	Camera_projection_matrix(esi)[10] = (float)f0;
-	Camera_projection_matrix(esi)[14] = (float)-x87_round(f0 * x87_float(near_plane));
-	ProjectionFrustumBuild(esi + 0x30u, near_plane, far_plane, float_to_bits(-stack), float_to_bits(stack), float_to_bits(stack_200000), float_to_bits(-stack_200000));
-	CameraBuildViewProjectionMatrices(esi, esi + 0xCu, esi);
-	MEM32(esi + 0x2BCu) = 0u;
+	Camera_half_height(camera_2) = stack_200000;
+	Camera_aspect(camera_2) = (float)x87_round(x87_float(height) * f2);
+	x86_rep_stos32(projection_matrix, 0u, 0x10u);
+	MEMF(projection_matrix) = (float)x87_round(f2 * f1);
+	Camera_projection_matrix(camera_2)[11] = 1.0;
+	Camera_projection_matrix(camera_2)[5] = (float)x87_round(f1 / x87_float(height));
+	Camera_projection_matrix(camera_2)[10] = (float)f0;
+	Camera_projection_matrix(camera_2)[14] = (float)-x87_round(f0 * x87_float(near_plane));
+	ProjectionFrustumBuild(camera_2 + 0x30u, near_plane, far_plane, float_to_bits(-stack), float_to_bits(stack), float_to_bits(stack_200000), float_to_bits(-stack_200000));
+	CameraBuildViewProjectionMatrices(camera_2, camera_2 + 0xCu, camera_2);
+	MEM32(camera_2 + 0x2BCu) = 0u;
 	DoNothing();
-	eax = saved_rect;
-	esi += 0x2C0u;
-	if (eax == 0u)
-		return vcScreenGetRect(esi);
-	eax = vcRectCopy(esi, eax);
-	return eax;
+	screen_rect = rect_3;
+	camera_2 += 0x2C0u;
+	if (screen_rect == 0u)
+	{
+		result = vcScreenGetRect(camera_2);
+		return result;
+	}
+	return vcRectCopy(camera_2, screen_rect);
 }
 
 /* Sets a camera's rectangle on the screen (the whole screen with none) and its projection from its near
@@ -715,64 +738,64 @@ uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plan
    (ProjectionSetup). */
 uint32_t CameraSetPerspective(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t field_of_view, uint32_t screen_rect)
 {
-	uint32_t camera_2 = 0, esi = 0, screen_rect_2 = 0;
-	uint32_t saved_near_plane = 0;
+	uint32_t camera_2 = 0, vc_rect = 0, viewport = 0;
+	uint32_t near_plane_2 = 0;
 	float stack = 0;
-	double f0 = 0, f1 = 0;
+	double f0 = 0, f1 = 0, field_of_view_2 = 0;
 
-	saved_near_plane = near_plane;
+	near_plane_2 = near_plane;
 	DoNothing();
-	screen_rect_2 = screen_rect;
+	vc_rect = screen_rect;
 	camera_2 = camera;
-	esi = camera_2 + 0x2C0u;
-	if (screen_rect_2 == 0u)
-		vcScreenGetRect(esi);
+	viewport = camera_2 + 0x2C0u;
+	if (vc_rect == 0u)
+		vcScreenGetRect(viewport);
 	else
-		vcRectCopy(esi, screen_rect_2);
-	f0 = x87_round(x87_float(field_of_view) * 0.017453292f);
-	f1 = x87_tan(x87_round(0.5 * f0));
+		vcRectCopy(viewport, vc_rect);
+	field_of_view_2 = x87_round(x87_float(field_of_view) * 0.017453292f);
+	f1 = x87_tan(x87_round(0.5 * field_of_view_2));
 	stack = (float)f1;
-	f1 = atan2(x87_round(x87_round(x87_round(f1 * x87_float(saved_near_plane)) / x87_round((double)(int32_t)(MEM32(esi + 8u) - MEM32(esi)) / (double)(int32_t)(MEM32(esi + 0xCu) - MEM32(esi + 4u)))) / x87_float(saved_near_plane)), 1.0);
-	MEMF(camera_2 + 0x2B4u) = (float)f0;
-	f0 = x87_float(saved_near_plane);
+	f1 = atan2(x87_round(x87_round(x87_round(f1 * x87_float(near_plane_2)) / x87_round((double)(int32_t)(MEM32(viewport + 8u) - MEM32(viewport)) / (double)(int32_t)(MEM32(viewport + 0xCu) - MEM32(viewport + 4u)))) / x87_float(near_plane_2)), 1.0);
+	Camera_field_of_view(camera_2) = (float)field_of_view_2;
+	f0 = x87_float(near_plane_2);
 	f0 = x87_round(f0 + f0);
-	return ProjectionSetup(camera_2, saved_near_plane, far_plane, float_to_bits((float)x87_round(f0 * stack)), float_to_bits((float)x87_round(x87_tan(x87_round((float)x87_round(f1 + f1) * 0.5)) * f0)), esi);
+	return ProjectionSetup(camera_2, near_plane_2, far_plane, float_to_bits((float)x87_round(f0 * stack)), float_to_bits((float)x87_round(x87_tan(x87_round((float)x87_round(f1 + f1) * 0.5)) * f0)), viewport);
 }
 
 /* Points a camera's two sorted arrays at the records of its draw lists and sorts them
    (DrawListSortByState, DrawListSortByDepth). */
 uint32_t CameraSortDrawLists(uint32_t camera)
 {
-	uint32_t camera_2 = 0, eax = 0, ecx = 0, edx = 0;
+	uint32_t camera_2 = 0, record = 0, records_left = 0, sorted_slot = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	camera_2 = camera;
-	edx = Camera_first_list_count(camera_2);
-	ecx = Camera_first_list_sorted(camera_2);
-	eax = Camera_first_list_records(camera_2);
-	if ((int32_t)edx > 0)
+	records_left = Camera_first_list_count(camera_2);
+	sorted_slot = Camera_first_list_sorted(camera_2);
+	record = Camera_first_list_records(camera_2);
+	if ((int32_t)records_left > 0)
 	{
 		do
 		{
-			MEM32(ecx) = eax;
-			eax += 0x5Cu;
-			ecx += 4u;
-			t1 = edx;
-			edx = t1 - 1u;
+			MEM32(sorted_slot) = record;
+			record += 0x5Cu;
+			sorted_slot += 4u;
+			t1 = records_left;
+			records_left = t1 - 1u;
 		} while (t1 != 1u);
 	}
-	edx = Camera_second_list_count(camera_2);
-	ecx = Camera_second_list_sorted(camera_2);
-	eax = Camera_second_list_records(camera_2);
-	if ((int32_t)edx > 0)
+	records_left = Camera_second_list_count(camera_2);
+	sorted_slot = Camera_second_list_sorted(camera_2);
+	record = Camera_second_list_records(camera_2);
+	if ((int32_t)records_left > 0)
 	{
 		do
 		{
-			MEM32(ecx) = eax;
-			eax += 0x5Cu;
-			ecx += 4u;
-			t2 = edx;
-			edx = t2 - 1u;
+			MEM32(sorted_slot) = record;
+			record += 0x5Cu;
+			sorted_slot += 4u;
+			t2 = records_left;
+			records_left = t2 - 1u;
 		} while (t2 != 1u);
 	}
 	DrawListSortByState(Camera_first_list_sorted(camera_2), 0u, Camera_first_list_count(camera_2) - 1u);
@@ -788,7 +811,9 @@ void ProjectionFrustumCopy(uint32_t destination, uint32_t source)
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[3];
+	union { uint32_t u; float f; } vector3_x;
+	union { uint32_t u; float f; } vector3_y;
+	union { uint32_t u; float f; } vector3_z;
 } ProjectionFrustumBuild_Locals;
 
 /* Builds the six planes of a view frustum from the near and far distances and the near plane's left,
@@ -796,75 +821,76 @@ typedef volatile struct
 uint32_t ProjectionFrustumBuild(uint32_t frustum, uint32_t near_distance, uint32_t far_distance, uint32_t left, uint32_t right, uint32_t top, uint32_t bottom)
 {
 	ProjectionFrustumBuild_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0;
-	uint32_t saved_frustum = 0;
+	uint32_t frame = 0, frustum_2 = 0, ignored = 0, normal_y = 0;
+	uint32_t frustum_3 = 0;
 	float stack_1FFFF4 = 0;
+	float normal_x = 0, normal_y_2 = 0, normal_y_3 = 0, normal_z = 0, normal_z_2 = 0, normal_z_3 = 0;
 	double f0 = 0, ignored64 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (ProjectionFrustumBuild_Locals *)XBOX_PTR(frame);
-	saved_frustum = frustum;
-	local->at_0[2].f = (float)-x87_float(left);
-	local->at_0[0].u = near_distance;
-	local->at_0[1].u = 0u;
+	frustum_3 = frustum;
+	local->vector3_z.f = (float)-x87_float(left);
+	local->vector3_x.u = near_distance;
+	local->vector3_y.u = 0u;
 	VectorNormalize(frame, &ignored, &ignored64);
-	esi = saved_frustum;
-	edx = local->at_0[1].u;
-	MEMF(esi + 0x20u) = (float)x87_float(local->at_0[0].u);
-	eax = local->at_0[2].u;
+	frustum_2 = frustum_3;
+	normal_y_2 = local->vector3_y.f;
+	Frustum_planes(frustum_2)[8] = (float)x87_float(local->vector3_x.u);
+	normal_z = local->vector3_z.f;
 	f0 = -x87_float(near_distance);
-	MEM32(esi + 0x24u) = edx;
+	Frustum_planes(frustum_2)[9] = normal_y_2;
 	stack_1FFFF4 = (float)f0;
-	local->at_0[0].f = (float)f0;
-	MEM32(esi + 0x28u) = eax;
-	MEM32(esi + 0x2Cu) = 0u;
-	local->at_0[1].u = 0u;
-	local->at_0[2].u = right;
+	local->vector3_x.f = (float)f0;
+	Frustum_planes(frustum_2)[10] = normal_z;
+	Frustum_planes(frustum_2)[11] = 0.0f;
+	local->vector3_y.u = 0u;
+	local->vector3_z.u = right;
 	VectorNormalize(frame, &ignored, &ignored64);
-	eax = local->at_0[0].u;
-	ecx = local->at_0[1].u;
-	MEM32(esi + 0x38u) = local->at_0[2].u;
-	MEM32(esi + 0x30u) = eax;
-	MEM32(esi + 0x34u) = ecx;
-	MEM32(esi + 0x3Cu) = 0u;
-	local->at_0[0].u = 0u;
-	local->at_0[1].f = stack_1FFFF4;
-	local->at_0[2].u = top;
+	normal_x = local->vector3_x.f;
+	normal_y_3 = local->vector3_y.f;
+	Frustum_planes(frustum_2)[14] = local->vector3_z.f;
+	Frustum_planes(frustum_2)[12] = normal_x;
+	Frustum_planes(frustum_2)[13] = normal_y_3;
+	Frustum_planes(frustum_2)[15] = 0.0f;
+	local->vector3_x.u = 0u;
+	local->vector3_y.f = stack_1FFFF4;
+	local->vector3_z.u = top;
 	VectorNormalize(frame, &ignored, &ignored64);
-	ecx = local->at_0[1].u;
-	eax = local->at_0[0].u;
-	edx = local->at_0[2].u;
-	local->at_0[2].f = (float)-x87_float(bottom);
-	MEM32(esi + 0x44u) = ecx;
-	MEM32(esi + 0x40u) = eax;
-	MEM32(esi + 0x48u) = edx;
-	MEM32(esi + 0x4Cu) = 0u;
-	local->at_0[0].u = 0u;
-	local->at_0[1].u = near_distance;
+	normal_y_3 = local->vector3_y.f;
+	normal_x = local->vector3_x.f;
+	normal_z_2 = local->vector3_z.f;
+	local->vector3_z.f = (float)-x87_float(bottom);
+	Frustum_planes(frustum_2)[17] = normal_y_3;
+	Frustum_planes(frustum_2)[16] = normal_x;
+	Frustum_planes(frustum_2)[18] = normal_z_2;
+	Frustum_planes(frustum_2)[19] = 0.0f;
+	local->vector3_x.u = 0u;
+	local->vector3_y.u = near_distance;
 	VectorNormalize(frame, &ignored, &ignored64);
-	eax = local->at_0[1].u;
-	ecx = local->at_0[2].u;
-	MEM32(esi + 0x50u) = local->at_0[0].u;
-	MEM32(esi + 0x54u) = eax;
-	MEM32(esi + 0x58u) = ecx;
-	MEM32(esi + 0x5Cu) = 0u;
-	MEM32(esi) = 0u;
-	MEM32(esi + 4u) = 0u;
-	MEM32(esi + 8u) = 0x3F800000u;
-	MEM32(esi + 0xCu) = near_distance;
-	MEM32(esi + 0x10u) = 0u;
-	MEM32(esi + 0x14u) = 0u;
-	MEM32(esi + 0x18u) = 0xBF800000u;
-	MEMF(esi + 0x1Cu) = (float)-x87_float(far_distance);
+	normal_y = local->vector3_y.u;
+	normal_z_3 = local->vector3_z.f;
+	Frustum_planes(frustum_2)[20] = local->vector3_x.f;
+	Frustum_planes_BITS(frustum_2)[21] = normal_y;
+	Frustum_planes(frustum_2)[22] = normal_z_3;
+	Frustum_planes(frustum_2)[23] = 0.0f;
+	Frustum_planes(frustum_2)[0] = 0.0f;
+	Frustum_planes(frustum_2)[1] = 0.0f;
+	Frustum_planes(frustum_2)[2] = 1.0;
+	Frustum_planes_BITS(frustum_2)[3] = near_distance;
+	Frustum_planes(frustum_2)[4] = 0.0f;
+	Frustum_planes(frustum_2)[5] = 0.0f;
+	Frustum_planes(frustum_2)[6] = -1.0;
+	Frustum_planes(frustum_2)[7] = (float)-x87_float(far_distance);
 	g_esp = g_esp + 0xCu;
-	return eax;
+	return normal_y;
 }
 
 void CameraCreate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CameraCreate(g_edx);
+	g_eax = CameraCreate();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -875,15 +901,11 @@ void CameraCreate_entry(void)
 void CameraFree_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	CameraFree(ARG32(0), &eax_out, &edx_out);
+	g_eax = CameraFree(g_eax, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 

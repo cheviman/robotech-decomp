@@ -12,186 +12,183 @@
 
 /* Draws a string with a font's texture at a height and a scale, a quad per character, pushed to the GPU
    64 at a time; proportional with the default font's widths if told so. */
-uint32_t vcFontDrawString(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7)
+uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text, uint32_t font, uint32_t size, uint32_t spacing, uint32_t proportional)
 {
-	uint8_t ebx_2 = 0, ecx = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, ignored = 0;
-	uint32_t stack_8 = 0, saved_eax = 0, stack_14 = 0, stack_18 = 0, saved_arg1 = 0, stack_200000 = 0;
-	float stack = 0, stack_C = 0;
+	uint32_t character = 0, character_byte = 0, chunk_end = 0, drawn = 0, glyph = 0, glyph_vertices = 0, index = 0, length = 0, push_cursor = 0, result = 0, text_next = 0, vertex = 0, vertex_colour = 0, vertex_words = 0;
+	uint32_t stack_8 = 0, chunk_end_2 = 0, length_2 = 0, stack_18 = 0, y_2 = 0, stack_200000 = 0;
+	float stack = 0, stack_C = 0, stack_18_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0;
 
-	stack_200000 = arg0;
-	saved_arg1 = arg1;
-	eax = arg3;
-	if (eax == 0u)
-		return eax;
-	edx = eax + 1u;
+	stack_200000 = x;
+	y_2 = y;
+	result = text;
+	if (result == 0u)
+		return result;
+	text_next = result + 1u;
 	do
 	{
-		ecx = MEM8(eax);
-		eax++;
-	} while (ecx != 0u);
-	edi = eax - edx;
-	eax = arg4;
-	stack_8 = edi;
-	if (eax != vcObjectCacheHandle)
+		character = MEM8(result);
+		result++;
+	} while (character != 0u);
+	length = result - text_next;
+	result = font;
+	stack_8 = length;
+	if (result != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-			return eax;
-		vcObjectCacheHandle = eax;
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-		vcObjectCacheData = eax;
+		if (result == 0u || (result & ~0xFFFFFFu) != 0u)
+			return result;
+		vcObjectCacheHandle = result;
+		result = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(result >> 16)));
+		vcObjectCacheData = result;
 	}
 	else
-		eax = vcObjectCacheData;
-	if (eax == 0u)
-		return eax;
-	TextureStageBind(edx, eax, 0u);
-	VertexShaderSetCurrent(0x144u, &eax, &ignored);
-	ebx = 0u;
-	if ((int32_t)edi <= 0)
-		return eax;
-	esi = arg2;
-	ebp = 0x3F800000u;
+		result = vcObjectCacheData;
+	if (result == 0u)
+		return result;
+	TextureStageBind(result, 0u);
+	result = VertexShaderSetCurrent(0x144u);
+	drawn = 0u;
+	if ((int32_t)length <= 0)
+		return result;
+	vertex_colour = color;
 	for (;;)
 	{
-		stack_14 = edi;
-		if ((int32_t)edi >= 0x40)
-			stack_14 = 0x40u;
-		edi = (int32_t)(stack_14 * 0x70u) >> 2;
-		eax = x86_call(D3DDevice_BeginPush_4, 0x0013E0ABu, 1, edi + 5u);
-		MEM32(eax + 8u) = (edi << 18) + 0x40001818u;
-		MEM32(eax) = 0x417FCu;
-		MEM32(eax + 4u) = 8u;
-		edx = eax + 0xCu;
-		eax = stack_14;
-		edi = ebx;
-		if (arg7 == 0u)
+		length_2 = length;
+		if ((int32_t)length >= 0x40)
+			length_2 = 0x40u;
+		vertex_words = (int32_t)(length_2 * 0x70u) >> 2;
+		push_cursor = x86_call(D3DDevice_BeginPush_4, 0x0013E0ABu, 1, vertex_words + 5u);
+		MEM32(push_cursor + 8u) = (vertex_words << 18) + 0x40001818u;
+		MEM32(push_cursor) = 0x417FCu;
+		MEM32(push_cursor + 4u) = 8u;
+		glyph_vertices = push_cursor + 0xCu;
+		chunk_end = length_2;
+		index = drawn;
+		if (proportional == 0u)
 		{
-			eax += ebx;
-			saved_eax = eax;
-			stack_C = (float)x87_round(x87_float(arg5) * x87_float(arg6));
-			if ((int32_t)ebx < (int32_t)eax)
+			chunk_end += drawn;
+			chunk_end_2 = chunk_end;
+			stack_C = (float)x87_round(x87_float(size) * x87_float(spacing));
+			if ((int32_t)drawn < (int32_t)chunk_end)
 			{
-				eax = edx + 0x5Cu;
-				f0 = x87_round(x87_float(saved_arg1) + x87_float(arg5));
+				vertex = glyph_vertices + 0x5Cu;
+				f0 = x87_round(x87_float(y_2) + x87_float(size));
 				f1 = x87_float(stack_200000);
 				do
 				{
-					ecx = MEM8(edi + arg3);
-					MEM32(eax - 0x58u) = saved_arg1;
-					MEM32(eax - 0x50u) = ebp;
-					stack = (float)x87_round((double)(int32_t)(int8_t)(ecx & 0xFu) * 0.0625);
-					MEM32(eax - 0x4Cu) = esi;
-					MEM32(eax - 0x54u) = 0u;
-					edi++;
-					edx += 0x70u;
-					eax += 0x70u;
-					stack_18 = float_to_bits((float)x87_round((double)(int32_t)(int8_t)((int8_t)ecx >> 4) * 0.0625));
-					MEM32(eax - 0xB4u) = stack_18;
-					MEMF(edx - 0x70u) = (float)f1;
+					character = MEM8(index + text);
+					MEM32(vertex - 0x58u) = y_2;
+					MEM32(vertex - 0x50u) = 0x3F800000u;
+					stack = (float)x87_round((double)(int32_t)(int8_t)(character & 0xFu) * 0.0625);
+					MEM32(vertex - 0x4Cu) = vertex_colour;
+					MEM32(vertex - 0x54u) = 0u;
+					glyph_vertices += 0x70u;
+					vertex += 0x70u;
+					index++;
+					stack_18_2 = (float)x87_round((double)(int32_t)(int8_t)((int8_t)character >> 4) * 0.0625);
+					MEMF(vertex - 0xB4u) = stack_18_2;
+					MEMF(glyph_vertices - 0x70u) = (float)f1;
 					f2 = x87_round(stack + 0.0078f);
-					MEMF(eax - 0xB8u) = (float)f2;
-					MEM32(eax - 0xACu) = saved_arg1;
-					f3 = x87_round(f1 + x87_float(arg5));
-					MEM32(eax - 0xA8u) = 0u;
-					MEM32(eax - 0xA4u) = ebp;
-					MEM32(eax - 0xA0u) = esi;
-					MEMF(eax - 0xB0u) = (float)f3;
-					MEM32(eax - 0x98u) = stack_18;
+					MEMF(vertex - 0xB8u) = (float)f2;
+					MEM32(vertex - 0xACu) = y_2;
+					f3 = x87_round(f1 + x87_float(size));
+					MEM32(vertex - 0xA8u) = 0u;
+					MEM32(vertex - 0xA4u) = 0x3F800000u;
+					MEM32(vertex - 0xA0u) = vertex_colour;
+					MEMF(vertex - 0xB0u) = (float)f3;
+					MEMF(vertex - 0x98u) = stack_18_2;
 					f4 = x87_round(stack + 0.0625);
-					MEMF(eax - 0x9Cu) = (float)f4;
-					MEM32(eax - 0x8Cu) = 0u;
-					MEM32(eax - 0x88u) = ebp;
-					MEMF(eax - 0x94u) = (float)f3;
-					MEM32(eax - 0x84u) = esi;
-					MEMF(eax - 0x90u) = (float)f0;
-					MEMF(eax - 0x80u) = (float)f4;
-					f3 = x87_round(x87_float(stack_18) + 0.0625);
-					MEMF(eax - 0x7Cu) = (float)f3;
-					MEM32(eax - 0x70u) = 0u;
-					MEMF(eax - 0x78u) = (float)f1;
-					MEM32(eax - 0x6Cu) = ebp;
-					MEMF(eax - 0x74u) = (float)f0;
-					MEM32(eax - 0x68u) = esi;
-					MEMF(eax - 0x64u) = (float)f2;
-					MEMF(eax - 0x60u) = (float)f3;
+					MEMF(vertex - 0x9Cu) = (float)f4;
+					MEM32(vertex - 0x8Cu) = 0u;
+					MEM32(vertex - 0x88u) = 0x3F800000u;
+					MEMF(vertex - 0x94u) = (float)f3;
+					MEM32(vertex - 0x84u) = vertex_colour;
+					MEMF(vertex - 0x90u) = (float)f0;
+					MEMF(vertex - 0x80u) = (float)f4;
+					f3 = x87_round(stack_18_2 + 0.0625);
+					MEMF(vertex - 0x7Cu) = (float)f3;
+					MEM32(vertex - 0x70u) = 0u;
+					MEMF(vertex - 0x78u) = (float)f1;
+					MEM32(vertex - 0x6Cu) = 0x3F800000u;
+					MEMF(vertex - 0x74u) = (float)f0;
+					MEM32(vertex - 0x68u) = vertex_colour;
+					MEMF(vertex - 0x64u) = (float)f2;
+					MEMF(vertex - 0x60u) = (float)f3;
 					f1 = x87_round(f1 + stack_C);
-				} while ((int32_t)edi < (int32_t)saved_eax);
+				} while ((int32_t)index < (int32_t)chunk_end_2);
 				stack_200000 = float_to_bits((float)f1);
 			}
 		}
 		else
 		{
-			eax += ebx;
-			saved_eax = eax;
-			if ((int32_t)ebx < (int32_t)eax)
+			chunk_end += drawn;
+			chunk_end_2 = chunk_end;
+			if ((int32_t)drawn < (int32_t)chunk_end)
 			{
-				eax = edx + 0x5Cu;
-				f0 = x87_round(x87_float(saved_arg1) + x87_float(arg5));
+				vertex = glyph_vertices + 0x5Cu;
+				f0 = x87_round(x87_float(y_2) + x87_float(size));
 				do
 				{
-					ebx_2 = MEM8(edi + arg3);
-					ecx_2 = ebx_2;
-					f1 = (double)(int32_t)vcDefaultFontWidths(ecx_2);
+					character_byte = MEM8(index + text);
+					glyph = character_byte;
+					f1 = (double)(int32_t)vcDefaultFontWidths(glyph);
 					stack = (float)f1;
-					stack_18 = vcDefaultFontLefts(ecx_2) + ((ecx_2 & 0xFu) << 4);
-					MEM32(eax - 0x4Cu) = esi;
-					ebp = 0x3F800000u;
-					MEM32(eax - 0x50u) = 0x3F800000u;
-					stack_C = (float)x87_round(x87_round(x87_round(f1 * x87_float(arg5)) * x87_float(arg6)) * 0.0625);
+					stack_18 = vcDefaultFontLefts(glyph) + ((glyph & 0xFu) << 4);
+					MEM32(vertex - 0x4Cu) = vertex_colour;
+					MEM32(vertex - 0x50u) = 0x3F800000u;
+					stack_C = (float)x87_round(x87_round(x87_round(f1 * x87_float(size)) * x87_float(spacing)) * 0.0625);
 					f1 = (double)(int32_t)stack_18;
-					edx += 0x70u;
-					MEM32(edx - 0x70u) = stack_200000;
+					glyph_vertices += 0x70u;
+					MEM32(glyph_vertices - 0x70u) = stack_200000;
 					f1 = x87_round(f1 * 0.0039f);
-					MEM32(eax - 0x58u) = saved_arg1;
-					MEM32(eax - 0x54u) = 0u;
-					f2 = x87_round((double)(int32_t)(ebx_2 >> 4) * 0.0625);
-					eax += 0x70u;
-					edi++;
-					stack_18 = float_to_bits((float)f2);
+					MEM32(vertex - 0x58u) = y_2;
+					MEM32(vertex - 0x54u) = 0u;
+					f2 = x87_round((double)(int32_t)(character_byte >> 4) * 0.0625);
+					index++;
+					vertex += 0x70u;
+					stack_18_2 = (float)f2;
 					stack = (float)x87_round(stack * 0.0039f);
-					MEMF(eax - 0xB8u) = (float)f1;
-					MEMF(eax - 0xB4u) = (float)f2;
-					MEM32(eax - 0xACu) = saved_arg1;
+					MEMF(vertex - 0xB8u) = (float)f1;
+					MEMF(vertex - 0xB4u) = (float)f2;
+					MEM32(vertex - 0xACu) = y_2;
 					f2 = x87_round(stack_C + x87_float(stack_200000));
-					MEM32(eax - 0xA8u) = 0u;
-					MEM32(eax - 0x98u) = stack_18;
-					MEM32(eax - 0xA4u) = 0x3F800000u;
-					MEMF(eax - 0xB0u) = (float)f2;
-					MEM32(eax - 0xA0u) = esi;
+					MEM32(vertex - 0xA8u) = 0u;
+					MEMF(vertex - 0x98u) = stack_18_2;
+					MEM32(vertex - 0xA4u) = 0x3F800000u;
+					MEMF(vertex - 0xB0u) = (float)f2;
+					MEM32(vertex - 0xA0u) = vertex_colour;
 					f3 = x87_round(stack + f1);
-					MEMF(eax - 0x9Cu) = (float)f3;
-					MEM32(eax - 0x8Cu) = 0u;
-					MEM32(eax - 0x88u) = 0x3F800000u;
-					MEMF(eax - 0x94u) = (float)f2;
-					MEM32(eax - 0x84u) = esi;
-					MEMF(eax - 0x90u) = (float)f0;
-					MEMF(eax - 0x80u) = (float)f3;
-					f3 = x87_round(x87_float(stack_18) + 0.0625);
-					MEMF(eax - 0x7Cu) = (float)f3;
-					MEM32(eax - 0x70u) = 0u;
-					MEMF(eax - 0x74u) = (float)f0;
-					MEM32(eax - 0x78u) = stack_200000;
-					MEMF(eax - 0x64u) = (float)f1;
-					MEM32(eax - 0x6Cu) = 0x3F800000u;
-					MEM32(eax - 0x68u) = esi;
-					MEMF(eax - 0x60u) = (float)f3;
+					MEMF(vertex - 0x9Cu) = (float)f3;
+					MEM32(vertex - 0x8Cu) = 0u;
+					MEM32(vertex - 0x88u) = 0x3F800000u;
+					MEMF(vertex - 0x94u) = (float)f2;
+					MEM32(vertex - 0x84u) = vertex_colour;
+					MEMF(vertex - 0x90u) = (float)f0;
+					MEMF(vertex - 0x80u) = (float)f3;
+					f3 = x87_round(stack_18_2 + 0.0625);
+					MEMF(vertex - 0x7Cu) = (float)f3;
+					MEM32(vertex - 0x70u) = 0u;
+					MEMF(vertex - 0x74u) = (float)f0;
+					MEM32(vertex - 0x78u) = stack_200000;
+					MEMF(vertex - 0x64u) = (float)f1;
+					MEM32(vertex - 0x6Cu) = 0x3F800000u;
+					MEM32(vertex - 0x68u) = vertex_colour;
+					MEMF(vertex - 0x60u) = (float)f3;
 					stack_200000 = float_to_bits((float)f2);
-				} while ((int32_t)edi < (int32_t)saved_eax);
+				} while ((int32_t)index < (int32_t)chunk_end_2);
 			}
 		}
-		MEM32(edx) = 0x417FCu;
-		MEM32(edx + 4u) = 0u;
-		x86_call(D3DDevice_EndPush, 0x0013E390u, 1, edx + 8u);
-		ebx = saved_eax;
-		eax = stack_8 - stack_14;
-		stack_8 = eax;
-		if ((int32_t)eax <= 0)
+		MEM32(glyph_vertices) = 0x417FCu;
+		MEM32(glyph_vertices + 4u) = 0u;
+		x86_call(D3DDevice_EndPush, 0x0013E390u, 1, glyph_vertices + 8u);
+		drawn = chunk_end_2;
+		result = stack_8 - length_2;
+		stack_8 = result;
+		if ((int32_t)result <= 0)
 			break;
-		edi = eax;
+		length = result;
 	}
-	return eax;
+	return result;
 }
 
 void vcFontDrawString_entry(void)

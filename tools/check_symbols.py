@@ -20,8 +20,15 @@ Tells, and hands back 1 if it tells anything:
 - a field that is a record of another structure in place (`field OWNER OFFSET NAME INNER`, `INNER[N]`)
   whose INNER symbols.txt does not declare, or that does not fit (INNER's size times N) before the next
   field or inside its owner; a structure that holds itself in place, directly or through others;
+- a `frame FUNCTION OFFSET NAME [TYPE]` line of a function symbols.txt does not name, whose STRUCT it does
+  not declare, two of one member, and two members of one function that share bytes or a name;
 - a field accessor (STRUCT_field, STRUCT_field_VA, STRUCT_field_BITS, STRUCT_field_COUNT) by the name of a
-  function, a variable or a data label: symbols.h's macro would take the place of that name in the C.
+  function, a variable or a data label: symbols.h's macro would take the place of that name in the C;
+- a `local` line the build drops without a word: its NAME a word the C or the writer keeps for itself (a C
+  keyword or type, `zero` and the other flags' names, a register's, `frame`), or a function's name; its NAME a
+  variable's or a data label's (or NAME_VA, NAME_BITS), which symbols.h's macro would take the place of; two
+  names for what one instruction writes in one register (the last one is taken); a STRUCT (its sixth word)
+  symbols.txt does not declare.
 """
 import bisect
 import collections
@@ -47,7 +54,7 @@ def main():
 
     sym = S.load()
     generated = False
-    funcs, variables, comments, structs = (collections.defaultdict(list) for _ in range(4))
+    funcs, variables, comments, structs, frames = (collections.defaultdict(list) for _ in range(5))
     names = collections.defaultdict(set)
     for n, l in enumerate(open(S.SYMBOLS, encoding="utf-8").read().split("\n"), 1):
         if l.startswith("# ========"):
@@ -59,7 +66,7 @@ def main():
             names[f[2]].add((f[1], f[0].upper()))
         if generated:
             continue
-        starts = f[0] in ("field", "struct", "type", "param", "local", "comment", "ret") or \
+        starts = f[0] in ("field", "struct", "type", "param", "local", "comment", "ret", "frame") or \
             (len(f) > 1 and ADDR.match(f[0]) and f[1] in ("func", "var", "data", "file"))
         if starts and not S.entries([l]):
             tell("line %d is read as nothing: %s" % (n, l[:100]))
@@ -71,7 +78,10 @@ def main():
             comments[f[1]].append(n)
         elif f[0] == "struct" and len(f) in (3, 4):
             structs[f[1]].append(n)
-    for what, d in (("function at", funcs), ("variable at", variables), ("comment of", comments), ("struct", structs)):
+        elif f[0] == "frame" and len(f) >= 3:
+            frames[(f[1], f[2].upper().replace("0X", ""))].append(n)
+    for what, d in (("function at", funcs), ("variable at", variables), ("comment of", comments), ("struct", structs),
+                    ("frame member", frames)):
         for key, where in d.items():
             if len(where) > 1:
                 tell("%s %s on lines %s" % (what, key, ", ".join(map(str, where))))
@@ -167,6 +177,24 @@ def main():
             tell("%s is a handle of a %s: %s" % (v["name"], v["handle"], "symbols.txt does not declare it"
                                                  if v["handle"] not in declared else "a u32 or u32[N] is"))
     functions = set(sym["func"].values())
+    # the guest frame's members named by hand: a function symbols.txt names, a STRUCT it declares, and two
+    # members of one function that would share bytes or a name
+    by_function = collections.defaultdict(list)
+    for (function, offset), (name, kind) in sorted(sym["frames"].items()):
+        if function not in functions:
+            tell("frame %s 0x%X %s: no function of symbols.txt" % (function, offset, name))
+        if kind and not S.TYPE_RE.match(kind) and kind not in declared:
+            tell("frame %s 0x%X %s: %s is not declared" % (function, offset, name, kind))
+            continue
+        by_function[function].append((offset, offset + (length(kind) if kind else 4), name))
+    for function, members in by_function.items():
+        for (a, end, name), (b, _, other) in zip(members, members[1:]):
+            if b < end:
+                tell("frame %s: %s at 0x%X runs into %s at 0x%X" % (function, name, a, other, b))
+        names_ = collections.Counter(name for _, _, name in members)
+        for name, count in names_.items():
+            if count > 1:
+                tell("frame %s: %s names %d members" % (function, name, count))
     rets = collections.defaultdict(list)
     for n, l in enumerate(open(S.SYMBOLS, encoding="utf-8").read().split("\n"), 1):
         if not l.startswith("ret"):
@@ -176,7 +204,7 @@ def main():
                 rets[(e["function"], e["register"])].append(n)
                 if e["function"] not in functions:
                     tell("line %d: ret %s: no function of symbols.txt" % (n, e["function"]))
-                if e["struct"] not in declared:
+                if e["struct"] and e["struct"] not in declared:
                     tell("line %d: ret %s: %s is not declared" % (n, e["function"], e["struct"]))
     for (function, register), where in sorted(rets.items()):
         if len(where) > 1:
@@ -191,6 +219,39 @@ def main():
     for v in sym["vars"].values():
         if v["type"].startswith("f32") and v["name"] + "_BITS" in taken:
             tell("%s: its u32 view %s_BITS is the name of a function or a variable" % (v["name"], v["name"]))
+    # the local lines the build drops in silence (decompile.py: the core's emit.local_name, symbols.h)
+    sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "core"),
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)), "console")]
+    from decompiler import cprint, emit as core_emit
+    from x86 import profile
+    kept = set(core_emit.GLOBAL_WORDS) | set(cprint.UNSIGNED.values()) | set(cprint.SIGNED.values()) \
+        | set(profile.X86.register_names.values()) | set(profile.X86.flag_names.values()) | {"g_esp"}
+    macros = {word for name in list(sym["data"].values()) for word in (name, name + "_VA", name + "_BITS")}
+    named = {}
+    for n, l in enumerate(open(S.SYMBOLS, encoding="utf-8").read().split("\n"), 1):
+        if not l.startswith("local"):
+            continue
+        for e in S.entries([l]):
+            if e["kind"] != "local":
+                continue
+            name = e["name"]
+            if name in kept:
+                tell("line %d: local %s %s: %s is a word the C keeps for itself: the build drops it" % (
+                    n, e["function"], name, name))
+            elif name in functions:
+                tell("line %d: local %s %s: a function's name: the build drops it" % (n, e["function"], name))
+            elif name in macros:
+                tell("line %d: local %s %s: a variable's or a data label's name, which symbols.h's macro takes" % (
+                    n, e["function"], name))
+            if e.get("struct") and e["struct"] not in declared or e.get("handle") and e["handle"] not in declared:
+                tell("line %d: local %s %s points at a %s, which symbols.txt does not declare" % (
+                    n, e["function"], name, e.get("struct") or e.get("handle")))
+            for where in e["where"]:
+                key = (e["function"], where, e["register"])
+                if key in named and named[key][1] != name:
+                    tell("line %d: local %s %s %s %s: line %d names it %s already (the last is taken)" % (
+                        n, e["function"], where, e["register"], name, named[key][0], named[key][1]))
+                named[key] = (n, name)
     print("%d structures, %d variables, %d functions: %d told" % (len(sym["structs"]), len(sym["vars"]), len(sym["func"]), told))
     sys.exit(1 if told else 0)
 
