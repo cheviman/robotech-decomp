@@ -1297,8 +1297,8 @@ uint32_t TargetListBuild(void)
 	uint32_t entity = 0, entity_ai = 0, game_object_family = 0, ignored = 0, index = 0, is_player = 0, is_vehicle = 0, object = 0, object_count = 0, object_handle = 0, object_type = 0, player_handle = 0, target_list_negative_index = 0, target_list_positive_index = 0, type_count = 0, type_index = 0, valid_target = 0;
 	uint32_t object_count_2 = 0, type_index_2 = 0, index_2 = 0, stack = 0;
 
-	x86_rep_stos32(TargetListNegative_VA, 0u, 0x1Eu);
-	x86_rep_stos32(TargetListPositive_VA, 0u, 0x1Eu);
+	x86_rep_stos32(TargetListNegative_VA, 0u, LIMIT_TARGETS);
+	x86_rep_stos32(TargetListPositive_VA, 0u, LIMIT_TARGETS);
 	game_object_family = GameObjectFamilies(2);
 	type_count = GameObjectFamily_type_count(game_object_family);
 	TargetListPositiveCount = 0u;
@@ -1337,13 +1337,13 @@ uint32_t TargetListBuild(void)
 							if (valid_target != 0u)
 							{
 								target_list_positive_index = TargetListPositiveCount;
-								if ((int32_t)target_list_positive_index < 0x1E && (uint32_t)Entity_side(entity) == 1u)
+								if ((int32_t)target_list_positive_index < (int32_t)LIMIT_TARGETS && (uint32_t)Entity_side(entity) == 1u)
 								{
 									TargetListPositive(target_list_positive_index) = object_handle;
 									TargetListPositiveCount = target_list_positive_index + 1u;
 								}
 								target_list_negative_index = TargetListNegativeCount;
-								if ((int32_t)target_list_negative_index < 0x1E && (uint32_t)Entity_side(entity) == 0xFFFFFFFFu)
+								if ((int32_t)target_list_negative_index < (int32_t)LIMIT_TARGETS && (uint32_t)Entity_side(entity) == 0xFFFFFFFFu)
 								{
 									TargetListNegative(target_list_negative_index) = object_handle;
 									TargetListNegativeCount = target_list_negative_index + 1u;
@@ -1366,13 +1366,13 @@ uint32_t TargetListBuild(void)
 								if (valid_target != 0u)
 								{
 									target_list_positive_index = TargetListPositiveCount;
-									if ((int32_t)target_list_positive_index < 0x1E && (uint32_t)Entity_side(entity) == 1u)
+									if ((int32_t)target_list_positive_index < (int32_t)LIMIT_TARGETS && (uint32_t)Entity_side(entity) == 1u)
 									{
 										TargetListPositive(target_list_positive_index) = object_handle;
 										TargetListPositiveCount = target_list_positive_index + 1u;
 									}
 									target_list_negative_index = TargetListNegativeCount;
-									if ((int32_t)target_list_negative_index < 0x1E && (uint32_t)Entity_side(entity) == 0xFFFFFFFFu)
+									if ((int32_t)target_list_negative_index < (int32_t)LIMIT_TARGETS && (uint32_t)Entity_side(entity) == 0xFFFFFFFFu)
 									{
 										TargetListNegative(target_list_negative_index) = object_handle;
 										TargetListNegativeCount = target_list_negative_index + 1u;
