@@ -56,6 +56,7 @@
 #include "clock_bridge.h"
 #include "dsound_bridge.h"
 #include "port_limits.h"
+#include "world.h"
 
 /*
  * If xboxrecomp.h is not an umbrella header in your setup, include
@@ -417,6 +418,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         }
         if (dir)
             CreateDirectoryA(dir, NULL);
+        /* ROBOTECH_SECOND_WORLD=1: a second world beside this one (world.c), with a copy of this disk
+         * taken before either touches it */
+        world_StartSecond(s_game_dir, dir);
         xbox_path_init(s_game_dir, dir);
         fprintf(stderr, "[BOOT] hard disk in %s\n", dir ? dir : "(toolkit default)");
     }

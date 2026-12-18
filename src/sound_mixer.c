@@ -46,6 +46,7 @@
 #include "sound_mixer.h"
 #include "clock_bridge.h"
 #include "d3d11_bridge.h"
+#include "world.h"
 
 extern ptrdiff_t g_xbox_mem_offset;
 
@@ -309,7 +310,7 @@ static void write_recording(void)
 
 static void start_recording(void)
 {
-    const char *path = getenv("ROBOTECH_RECORD_SOUND");
+    const char *path = world_Getenv("ROBOTECH_RECORD_SOUND");
 
     if (!path || !*path)
         return;
@@ -544,7 +545,7 @@ static DWORD WINAPI mixer_thread(LPVOID unused)
 
 void mixer_Init(void)
 {
-    const char *wav = getenv("RECOMP_AUDIO_WAV");
+    const char *wav = world_Getenv("RECOMP_AUDIO_WAV");
     const char *secs = getenv("RECOMP_AUDIO_WAV_SECS");
     const char *volume = getenv("ROBOTECH_VOLUME");
     HANDLE thread;
@@ -561,7 +562,8 @@ void mixer_Init(void)
     }
     if (wav && *wav)
         apu_wav_open(wav, secs ? atof(secs) : 0.0);
-    if (xa2_init()) {
+    /* the headless second world (world.h) mixes as the shown one does, and plays it nowhere */
+    if (!world_Headless() && xa2_init()) {
         int low;
 
         xa2_pacing_marks(xa2_get_buffer_size(), xa2_get_buffer_count(), PERIOD, &low, &s_high);
