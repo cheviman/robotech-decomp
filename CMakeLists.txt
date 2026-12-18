@@ -73,6 +73,17 @@ add_subdirectory(${XBOXRECOMP_DIR} ${CMAKE_BINARY_DIR}/xboxrecomp)
 # is silently left out of the build and shows up as unresolved externals.
 file(GLOB_RECURSE RECOMP_GEN_SOURCES CONFIGURE_DEPENDS "src/recomp/gen/*.c")
 
+# git ignores src/recomp/gen, so a checkout or a naming round leaves it older than symbols.txt and the tools
+# it is written from. Each build first compares the files tools/pipeline.py read with what they are now
+# (src/recomp/gen/inputs.txt) and stops if one changed, saying from which step to run the pipeline again.
+option(ROBOTECH_ANY_GEN "Build with whatever src/recomp/gen holds, however old" OFF)
+if(NOT ROBOTECH_ANY_GEN)
+    add_custom_target(gen_version ALL
+        COMMAND ${CMAKE_COMMAND} "-DROBOTECH_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_gen.cmake"
+        COMMENT "Checking src/recomp/gen against what it is written from" VERBATIM)
+endif()
+
 # The XDK's libraries the port answers whole at their API (PENDING, "The libraries"): their recompiled C
 # leaves the build, and a file of traps takes its place (console-decomp's xbox_libraries_out,
 # tools/console/xbox/docs/libraries.md), so that one of their functions reached stops the game and says
@@ -195,6 +206,9 @@ add_library(robotech_objects OBJECT
     ${RECOMP_GEN_SOURCES}
 )
 target_link_libraries(robotech_objects PRIVATE xboxrecomp)
+if(TARGET gen_version)
+    add_dependencies(robotech_objects gen_version)
+endif()
 target_include_directories(robotech_objects PRIVATE ${GAME_INCLUDES})
 
 add_executable(${PROJECT_NAME} WIN32

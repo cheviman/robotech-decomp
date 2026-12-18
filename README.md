@@ -136,6 +136,11 @@ CMake 3.20 or newer, and Visual Studio Build Tools (MSVC, x64).
    py -3 tools/pipeline.py
    ```
 
+   git ignores `src/recomp/gen/`, so a checkout or a naming round leaves it older than `symbols/` and the
+   tools it is written from. The pipeline writes down what each step read (`src/recomp/gen/inputs.txt`),
+   and the build compares it with the files and stops if one changed, saying from which step to run the
+   pipeline again (`names` takes some two minutes). `-DROBOTECH_ANY_GEN=ON` builds with it all the same.
+
 4. Build:
 
    ```bash
@@ -366,7 +371,8 @@ tests/video/            the checks of the video interface (build/tests/test_vide
 tests/crt/              the C runtime's functions written by hand against their recompiled originals
                         (--target test_crt; build/tests/test_crt.exe)
 xboxrecomp.txt          the version of xboxrecomp this project is built with
-cmake/                  the check of that version, as the build is configured and each time it is built
+cmake/                  the check of that version, as the build is configured and each time it is built,
+                        and that src/recomp/gen is not older than what it is written from (check_gen.cmake)
 src/recomp/gen/         the recompiled C, laid out by subject: xdk/, bink/, engine/, game/ (ignored by git;
                         tools/pipeline.py writes it)
 symbols/xdk_symbols.json  the XDK library symbols XbSymbolDatabase finds in the XBE (names and addresses)

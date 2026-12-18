@@ -1,9 +1,9 @@
 """
 Name:        pipeline.py
 Description: runs xboxrecomp's pipeline on the game's XBE, from parsing it to the generated C
-Version:     0.2.0
+Version:     0.3.0
 Created:     25-10-2026
-Modified:    30-11-2026
+Modified:    18-12-2026
 Author:      Sebastian Toyos
 
 Every output lands in this repo: analysis data under analysis/, generated C under
@@ -12,12 +12,19 @@ src/recomp/gen/, and in symbols/ what the game's runs reached through pointers
 a run's dump to them). The toolkit clone and the extracted game folder are never
 written to. The clone has to be the version xboxrecomp.txt names, unchanged.
 
+A run that ends well writes src/recomp/gen/inputs.txt: each step, the files of this repo it reads, and the
+SHA-256 each had as the step ran (INPUTS). The build checks it (cmake/check_gen.cmake) and stops on a
+generated C older than what it is written from, which compiles to false errors (a symbols.h without the
+accessors a naming round added) or to a game that stops. A run that stops leaves none, and a step that
+ran without the ones after it leaves those marked not-run.
+
     py -3 tools/pipeline.py              # all steps
     py -3 tools/pipeline.py recomp       # from that step on
     py -3 tools/pipeline.py --only abi   # just that step
     py -3 tools/pipeline.py --any-toolkit   # with whatever version is there
 """
 import argparse
+import hashlib
 import os
 import shutil
 import subprocess
@@ -35,6 +42,23 @@ ICALL_SITES = os.path.join(REPO, "symbols", "icall_sites.json")
 SEEDS = os.path.join(REPO, "symbols", "seed_functions.json")
 COALESCE = os.path.join(REPO, "symbols", "coalesce.json")
 PIN = os.path.join(REPO, "xboxrecomp.txt")
+STAMP = os.path.join(GEN_DIR, "inputs.txt")
+
+# What each step reads of this repo besides the XBE and what the steps before it write in analysis/: the
+# scripts, with the modules all of them import, and symbols/. A toolkit step reads xboxrecomp.txt besides
+# (step_inputs). src/game/ is not one: a body written there again needs no new run, and a function newly
+# written there, left in the generated C, stops the link with its name twice.
+SYMBOLS = ["tools/symbols.py", "tools/limits.py", "symbols/symbols.txt", "symbols/limits.txt"]
+INPUTS = {
+    "disasm": ["symbols/seed_functions.json", "symbols/icall_targets.json"],
+    "names": ["tools/apply_names.py"] + SYMBOLS + ["symbols/seed_functions.json"],
+    "files": ["tools/apply_files.py"] + SYMBOLS,
+    "hand": ["tools/hand_functions.py", "tools/decompiled_c.py"] + SYMBOLS + ["symbols/joined_pieces.json"],
+    "recomp": ["symbols/coalesce.json", "symbols/icall_sites.json"],
+    "organize": ["tools/organize_gen.py"] + SYMBOLS,
+    "header": SYMBOLS + ["symbols/classes.json", "symbols/lib_matches.json", "symbols/registries.json",
+                         "symbols/xdk_symbols.json"],
+}
 
 
 def toolkit_problem(toolkit):
@@ -114,6 +138,47 @@ def steps():
     ]
 
 
+def step_inputs(name, cmd):
+    """The files of this repo the step reads, as paths from its root"""
+    return INPUTS.get(name, []) + (["xboxrecomp.txt"] if cmd[0].startswith("tools.") else [])
+
+
+def digest(path):
+    with open(os.path.join(REPO, path), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def read_stamp():
+    """{(step, path): SHA-256} of the last run's inputs.txt, or {}"""
+    records = {}
+    if os.path.exists(STAMP):
+        with open(STAMP, encoding="utf-8") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) == 3 and not line.startswith("#"):
+                    records[(parts[0], parts[1])] = parts[2]
+    return records
+
+
+def write_stamp(before, ran, last):
+    """inputs.txt after a run that ended well: what each step that ran read (ran); a step before the first
+    that ran keeps what the last run had (before), or what is there now, for a gen without the file; one
+    after the last that ran (last, its place in steps()) is not-run, as its output is older than theirs"""
+    with open(STAMP, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# What src/recomp/gen was written from: each step of tools/pipeline.py, a file of the repo it\n"
+                "# read and its SHA-256 as the step ran. cmake/check_gen.cmake compares them with the files.\n")
+        for place, (name, cmd) in enumerate(steps()):
+            for path in step_inputs(name, cmd):
+                key = (name, path)
+                if key in ran:
+                    value = ran[key]
+                elif place > last:
+                    value = "not-run"
+                else:
+                    value = before.get(key) or digest(path)
+                f.write("%s %s %s\n" % (name, path, value))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("start", nargs="?", help="step to start from")
@@ -137,7 +202,13 @@ def main():
     if not os.path.exists(XBE):
         shutil.copyfile(GAME_XBE, XBE)
 
+    before = read_stamp()
+    if os.path.exists(STAMP):
+        os.remove(STAMP)
+    ran = {}
     for name, cmd in todo:
+        for path in step_inputs(name, cmd):
+            ran[(name, path)] = digest(path)
         if name == "feedback" and not os.path.exists(ICALL_DUMP):
             print("== feedback: no dump yet, skipped", flush=True)
             continue
@@ -150,6 +221,9 @@ def main():
         print("== %s: exit %d in %.0fs" % (name, rc, time.time() - t0), flush=True)
         if rc:
             sys.exit(rc)
+    if os.path.isdir(GEN_DIR):
+        write_stamp(before, ran, names.index(todo[-1][0]))
+        print("== %s written" % os.path.relpath(STAMP, REPO), flush=True)
 
 
 if __name__ == "__main__":

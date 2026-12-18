@@ -3,9 +3,9 @@
  *    Description: the entries of the XDK's C runtime the game and its XAPI call, in standard C and on the
  *                 port's system: the heap, the strings, qsort, the compiler's helpers, the date, the
  *                 start-up
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     08-12-2026
- *    Modified:    08-12-2026
+ *    Modified:    18-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The XBE carries its C runtime (LIBCMT). None of it is in the build: each function something outside
@@ -584,11 +584,52 @@ void crt_initmbctable(void)
     nothing_to_set_up();
 }
 
-/* _setdefaultprecision, as the program starts: the x87 to 53 bits (the control word as _controlfp
- * puts it back together: the exceptions' masks, the rounding and the infinity kept) */
-void crt_setdefaultprecision(void)
+/* _fpclear, which crt_FPmtinit and crt_FPmtterm point at: nothing */
+void crt_fpclear(void)
+{
+    g_esp += 4u;
+}
+
+/* crt_cfltcvt_tab, the runtime's formatting of the floats, which its printf reaches through the table for
+ * %e, %f and %g. crt_format.c's printf reads none of it; it is filled as the original leaves it. */
+static void float_formats(void)
+{
+    MEM32(crt_cfltcvt_tab_VA) = crt_cfltcvt_VA;
+    MEM32(crt_cfltcvt_tab_VA + 4u) = crt_cropzeros_VA;
+    MEM32(crt_cfltcvt_tab_VA + 8u) = crt_fassign_VA;
+    MEM32(crt_cfltcvt_tab_VA + 12u) = crt_forcdecpt_VA;
+    MEM32(crt_cfltcvt_tab_VA + 16u) = crt_positive_VA;
+    MEM32(crt_cfltcvt_tab_VA + 20u) = crt_cfltcvt_VA;
+}
+
+/* the x87 to 53 bits, as _controlfp puts the control word back together: the exceptions' masks, the
+ * rounding and the infinity kept */
+static void default_precision(void)
 {
     g_fp_control_word = (uint16_t)((g_fp_control_word & 0x1C3Fu) | 0x0200u);
+}
+
+/* _cfltcvt_init */
+void crt_cfltcvt_init(void)
+{
+    float_formats();
+    g_esp += 4u;
+}
+
+/* _setdefaultprecision */
+void crt_setdefaultprecision(void)
+{
+    default_precision();
+    g_esp += 4u;
+}
+
+/* _fpmath, which XAPI's start reaches through xapi_FPinit as the program starts: _cfltcvt_init and
+ * _setdefaultprecision. The fnclex after them clears the x87's exception flags, which the port's x87 does
+ * not keep. */
+void crt_fpmath(void)
+{
+    float_formats();
+    default_precision();
     g_esp += 4u;
 }
 
@@ -597,4 +638,10 @@ void crt_amsg_exit(void)
 {
     fprintf(stderr, "[CRT] runtime error R60%02u\n", ARG32(0));
     exit(255);
+}
+
+/* _purecall, what a pure virtual function's slot holds: run-time error 25 */
+void crt_purecall(void)
+{
+    CALL(crt_amsg_exit, 25u);
 }

@@ -2,9 +2,9 @@
  *    Name:        test_crt.c
  *    Description: runs the C runtime's functions written by hand and their recompiled originals over the
  *                 same arguments, and compares what each leaves
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     08-12-2026
- *    Modified:    08-12-2026
+ *    Modified:    18-12-2026
  *    Author:      Sebastian Toyos
  *
  *    cmake --build build --config Release --target test_crt
@@ -17,7 +17,8 @@
  *
  *    Each case runs the original and then the one by hand from the same memory and registers, and compares
  *    the registers the contract has, the x87's top, st(0) and control word, and the memory the arguments
- *    point into. The heap, the date and the start-up are not compared: they are the system's.
+ *    point into. The heap, the date and the start-up are not compared: they are the system's. Of the
+ *    start-up, _fpclear, _cfltcvt_init and _fpmath are: they fill a table of the runtime's and set the x87.
  */
 #include <windows.h>
 #include <setjmp.h>
@@ -45,7 +46,7 @@ PAIR(crt_wcslen);       PAIR(crt_wcscat);       PAIR(crt_wcscmp);       PAIR(crt
 PAIR(crt_wcsstr);       PAIR(crt_qsort);
 PAIR(crt_chkstk);       PAIR(crt_SEH_prolog);   PAIR(crt_SEH_epilog);   PAIR(crt_allmul);
 PAIR(crt_alldiv);       PAIR(crt_aulldiv);      PAIR(crt_aullrem);      PAIR(crt_aullshr);
-PAIR(crt_setdefaultprecision);
+PAIR(crt_setdefaultprecision); PAIR(crt_fpclear);    PAIR(crt_cfltcvt_init); PAIR(crt_fpmath);
 
 /* ── What the game's program has and this one stands in for ──────────────────────────────────────── */
 
@@ -882,6 +883,59 @@ static void check_helpers(Tally *tallies, long cases)
     }
 }
 
+/* ── The start-up ────────────────────────────────────────────────────────────────────────────────── */
+
+/* _fpclear, _cfltcvt_init and _fpmath, which XAPI's start calls: each runs with crt_cfltcvt_tab cleared,
+ * which the last two fill, and what it leaves in the table is copied where the cases' memory is compared.
+ * They return nothing: eax and edx are left as they come (_setdefaultprecision's, inside _fpmath, are
+ * _controlfp's), as with _setdefaultprecision among the helpers. */
+enum { FPCLEAR, CFLTCVT_INIT, FPMATH, STARTUPS };
+#define FORMATS         6u              /* crt_cfltcvt_tab's entries */
+static int startup;
+static void (*const startup_originals[STARTUPS])(void) = { orig_crt_fpclear, orig_crt_cfltcvt_init,
+    orig_crt_fpmath };
+static void (*const startup_by_hand[STARTUPS])(void) = { crt_fpclear, crt_cfltcvt_init, crt_fpmath };
+
+static void startup_run(void (*function)(void))
+{
+    uint32_t i;
+
+    for (i = 0; i < FORMATS; i++)
+        MEM32(crt_cfltcvt_tab_VA + 4u * i) = 0xCDCDCDCDu;
+    PUSH32(g_esp, 0x3333u);
+    function();
+    for (i = 0; i < FORMATS; i++)
+        MEM32(scratch + 4u * i) = MEM32(crt_cfltcvt_tab_VA + 4u * i);
+    g_esp += 4u;
+}
+
+static void original_startup(void)
+{
+    startup_run(startup_originals[startup]);
+}
+
+static void by_hand_startup(void)
+{
+    startup_run(startup_by_hand[startup]);
+}
+
+static void check_startup(Tally *tallies, long cases)
+{
+    static const char *const names[STARTUPS] = { "_fpclear", "_cfltcvt_init", "_fpmath" };
+    long i;
+
+    for (startup = 0; startup < STARTUPS; startup++) {
+        from_the_start(&tallies[startup], names[startup]);
+        for (i = 0; i < cases; i++) {
+            Case c = { 0 };
+
+            c.cw = (uint16_t)random64();
+            c.eax = (uint32_t)random64();
+            compare_case(&tallies[startup], original_startup, by_hand_startup, &c, 0, 0);
+        }
+    }
+}
+
 /* __SEH_prolog and then __SEH_epilog, which the original's functions open and close their frame with */
 static void original_frame(void)
 {
@@ -952,7 +1006,8 @@ static long report(const Tally *tallies, int count)
 int main(int argc, char **argv)
 {
     const char *path = argc > 1 ? argv[1] : "game/default.xbe";
-    static Tally maths[MATHS], printfs[PRINTFS], strings[STRINGWISE], helpers[HELPERS], frames;
+    static Tally maths[MATHS], printfs[PRINTFS], strings[STRINGWISE], helpers[HELPERS], startups[STARTUPS];
+    static Tally frames;
     FILE *file = fopen(path, "rb");
     long size, bad;
     void *xbe;
@@ -987,12 +1042,14 @@ int main(int argc, char **argv)
     check_printf(printfs, 150000);
     check_strings(strings, 20000);
     check_helpers(helpers, 20000);
+    check_startup(startups, 1000);
     check_frames(&frames, 1000);
 
     bad = report(maths, MATHS);
     bad += report(printfs, PRINTFS);
     bad += report(strings, STRINGWISE);
     bad += report(helpers, HELPERS);
+    bad += report(startups, STARTUPS);
     bad += report(&frames, 1);
     printf(bad ? "%ld cases differ\n" : "all alike\n", bad);
     return bad != 0;

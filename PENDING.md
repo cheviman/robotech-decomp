@@ -142,9 +142,8 @@ makes a file worse, and verify_c puts no function in another group.
   none of the round's accessor macros, so the build gave 426 errors: C2106 278, C2109 124, and 6 calls of
   `x87_round`. m-bink built `57877df` on top of it after a fresh pipeline, and all 14 scenarios passed.
   - A fresh pipeline writes crt_fpclear, crt_cfltcvt_init, crt_fpmath and crt_purecall into `gen/xdk/crt.c`,
-    which is out of the build. The game then stops at boot on `crt_fpmath`.
-  - The lanes move the four into `game/unsorted.c` by hand.
-  - The repository's fix is still to make.
+    which is out of the build. The game then stopped at boot on `crt_fpmath`, and the lanes moved the four
+    into `game/unsorted.c` by hand. Fixed 18-12-2026: `src/crt_bridge.c` answers them (below).
 - The merge of all of them is lane merge-tools (notes in `build/tanda-1216/TOOLS-notes.md`, its report in
   `build/tanda-1216/merge-tools/`).
   - The merged C: 146,159 of 181,182 lines clean by the port's rule (80.7%), 2,038 of 4,593 functions.
@@ -160,6 +159,22 @@ makes a file worse, and verify_c puts no function in another group.
   - force_of_arms with the seven limits raised: its 30 frames are as the reference. Its state differs at
     `TargetListPositive`, because the recorder reads the moved table at the original's place, as the
     README says.
+- **The CRT's last four by hand, and the generated C checked by the build** (18-12-2026,
+  `build/tanda-1216/crt-guard/`):
+  - `src/crt_bridge.c` answers `_fpclear`, `_cfltcvt_init`, `_fpmath` and `_purecall`, so the pipeline's C
+    builds and boots as it comes, with no block moved.
+  - `tools/pipeline.py` writes `src/recomp/gen/inputs.txt`: each step, the files of the repo it read and
+    their SHA-256.
+  - Each build checks it first (`cmake/check_gen.cmake`): if one of them changed, or a step did not run
+    after the ones before it, it stops and says from which step to run the pipeline again.
+    `-DROBOTECH_ANY_GEN=ON` builds all the same.
+  - Checked:
+    - the build stops on a gen with no `inputs.txt`;
+    - on copies of the inputs, it stops on a changed `symbols.txt` (from `names`), a changed
+      `icall_targets.json` (from `disasm`), two steps not run, and a file gone;
+    - after `pipeline.py names`: 0 errors, the 14 scenarios as their references, check_pads 0 of 23, and
+      `--second-world` on menu with B as A;
+    - `test_crt`: the three of the start-up as their originals, 1,000 cases each.
 - **Bink is out, in lane m-bink** (17-12-2026; `keep/m-bink` bf21d19, console `m-bink` 203d500). In main since
   18-12-2026.
   - `src/bink_bridge.c` answers Bink's 9 entries through the port's movie interface, `src/movie/movie.h`.
@@ -837,7 +852,7 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   an open format when the assets are extracted), the engine's movie player (`0x00118740`, `0x00118980`,
   `0x00118940`) fed from it.
 - **The CRT** (LIBCMT): out of the build (8-12-2026, decision 6): `crt` in `ROBOTECH_XDK_OUT`, 201 of its
-  246 functions in `xdk/crt.c` traps and the 45 that something outside it calls written by hand. Sebas,
+  250 functions in `xdk/crt.c` traps and the 49 that something outside it calls written by hand. Sebas,
   29-11-2026: "lo que vos decis que cambian el sentido del juego hay que acomodarlo".
   - `src/crt_math.c`: `floor`, `modf`, `_ftol2`, `_CIacos`, `_CIasin`, `_CIfmod`, `_CIpow`, by the
     original's operations: the host's functions give other bits, and `fmod`'s special cases are not C's.
@@ -849,7 +864,8 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
     `qsort` (the original's, which leaves equal items in an order of its own); the compiler's helpers
     (`_chkstk`, `__SEH_prolog` and `__SEH_epilog`, the 64-bit ones); `time`, through the clock and
     `sys.h`; `srand`, which does nothing since the XBE has no `rand`; the start-up's four, which have
-    nothing to do; `_amsg_exit`.
+    nothing to do; `_amsg_exit`. Since 18-12-2026 also `_fpclear`, `_cfltcvt_init`, `_fpmath`, which fill
+    the table of the float formats as the original and set the x87's precision, and `_purecall`.
   - **The 24 entries left to the traps**: the exception handlers (xboxrecomp raises none through the guest's
     chain), the insides of the x87 maths that their tables point at, the float formats `_cfltcvt_init`
     stores and `printf` no longer calls, `_vsnprintf` and `__allshr` (only D3D8 and the USB stack called
@@ -860,11 +876,12 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
     formats, the strings, `qsort`, the helpers. With the library out, the fourteen scenarios are as their
     references in every picture, the state and the sound, with no trap reached, and the 23 checks of
     `tools/check_pads.py` are as they have to be.
-  - **Not run**: the levels' scenarios (`tests/scenarios/levels/`) with the library out. S.
-  - **Not compared**: the other ten, the heap, the date and the start-up, which are the system's. `errno`
-    is no longer set: nothing outside the runtime read it.
-  - **Left**: `crt_fpclear`, `crt_cfltcvt_init`, `crt_fpmath` and `crt_purecall` are still recompiled, in
-    `game/unsorted.c`: `symbols/symbols.txt` has them out of the CRT's file. S.
+    Since 18-12-2026 it runs 38 of the 49: `_fpclear`, `_cfltcvt_init` and `_fpmath` too.
+  - The levels' scenarios (`tests/scenarios/levels/`) with the library out: 53 of 53 as their references
+    (18-12-2026, `build/tanda-1216/check-all/`).
+  - **Not compared**: the other eleven: the heap, the date, the start-up's four that do nothing,
+    `_amsg_exit` and `_purecall`, which stop the program. `errno` is no longer set: nothing outside the
+    runtime read it.
 - DirectSound: `lib_boundary.py` finds 33 of its 34 entries by hand. The other,
   `DirectSound_CMcpxAPU_DeletingDtor` (0x16A70E), is a trap that a jump in XAPI's stretch reaches; whether
   anything gets there, and to the 3 functions that only return, has not been read. S. (old 149-151)
